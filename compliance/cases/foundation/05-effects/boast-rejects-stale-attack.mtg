@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.boast_rejects_stale_attack";
+case = "boast rejects stale attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boast", "activation-limit", "attack-history"];
+covers = ["702.142a", "508.1", "602.5"];
+
+state {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_three { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_four { owner = A; controller = A; zone = battlefield; }
+  card oracle "d0d4ab83-8b9b-49cd-86b8-720abd0550f4" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_a { owner = A; zone = library; }
+}
+actions {
+  A attack [$subject] at B;
+  A activate $subject ability printed 1;
+  B attack [] at A;
+  B pass priority;
+  A activate $subject ability printed 1;
+}

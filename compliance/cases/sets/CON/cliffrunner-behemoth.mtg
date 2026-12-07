@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.CON.cliffrunner-behemoth";
+case = "Cliffrunner Behemoth gains haste from a red permanent and lifelink from a white permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Cliffrunner Behemoth", "haste", "lifelink", "red permanent", "white permanent", "combat"];
+covers = ["302.6", "702.10", "702.15", "611.3"];
+
+state {
+  card "Cliffrunner Behemoth" as $behemoth { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Fire" as $red_permanent { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $white_permanent { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$behemoth] at B;
+}

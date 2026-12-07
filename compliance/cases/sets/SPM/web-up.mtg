@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.SPM.web-up";
+case = "Web Up exiles an opponent's nonland permanent until Web Up leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Web Up", "temporary-exile", "nonland", "opponent-controls"];
+covers = ["603.2", "608.2c", "610.3", "610.3a", "610.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4 };
+  card "Web Up" as $webup { owner = A; controller = A; zone = hand; }
+  card "Web Up" as $second { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $relic { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $victim { owner = A; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $own_permanent { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $webup;
+  A choose for $webup choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $relic;
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $removal targeting $webup;
+  A pass priority;
+  B pass priority;
+}

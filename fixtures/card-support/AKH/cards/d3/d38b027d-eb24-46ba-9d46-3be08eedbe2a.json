@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Hyena Pack",
+  "oracle_id": "d38b027d-eb24-46ba-9d46-3be08eedbe2a",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AKH.hyena-pack"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.hyena-pack",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Hyena\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

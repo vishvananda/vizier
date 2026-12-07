@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.effects.attached_land_destroy_current_controller";
+case = "The land’s controller at destruction chooses a land that Kudzu can destroy on its next tap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "destroy", "land", "boundary:recipient-root-order"];
+covers = ["608.2c", "608.2h", "701.3a", "701.8a"];
+
+state {
+  card oracle "9a410f83-ed92-4b55-834a-c7cec8f5d1e2" as $steal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f4819061-b0b5-48ab-af7b-6525c3d2eab7" as $enchanted { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $replacement { owner = B; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $untouched { owner = A; zone = battlefield; }
+  mana A = { green: 2, red: 2, colorless: 2 };
+  mana B = { red: 0 };
+}
+
+actions {
+  A cast oracle "51ca5965-ae39-4e51-8948-9a230a03f906" as $kudzu targeting $enchanted hold;
+  A payment spend green; A payment spend green; A payment spend colorless; A payment commit;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $spell targeting A hold;
+  B pass priority;
+  A activate $steal ability printed 1 targeting $enchanted hold;
+  A payment spend red; A payment spend red; A payment spend colorless; A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $kudzu choice 0 = [$replacement];
+  A pass priority;
+  B pass priority;
+  A activate $replacement ability printed 1;
+  A pass priority;
+  B pass priority;
+  A choose for $kudzu choice 0 = [];
+}

@@ -1,0 +1,68 @@
+compliance = 3;
+id = "foundation.combat.combat_block_delays_destruction_and_excludes_walls";
+case = "Combat-block triggers destroy non-Walls at end of combat and exclude Walls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "delayed-trigger", "destruction", "subtype"];
+covers = ["509.1h", "603.2", "603.7", "701.8"];
+
+definitions {
+  card @basilisk_one {
+    name = "Generic First Basilisk";
+    types = [creature]; subtypes = [basilisk]; power = 0; toughness = 1;
+    abilities {
+      trigger combat_block source_role either matching non_subtype wall
+        effect destroy_at_end_of_combat;
+    }
+  }
+  card @basilisk_two {
+    name = "Generic Second Basilisk";
+    types = [creature]; subtypes = [basilisk]; power = 0; toughness = 5;
+    abilities {
+      trigger combat_block source_role either matching non_subtype wall
+        effect destroy_at_end_of_combat;
+    }
+  }
+  card @nonwall {
+    name = "Generic Non-Wall Blocker";
+    types = [creature]; subtypes = [beast]; power = 1; toughness = 5;
+  }
+  card @wall {
+    name = "Generic Wall Blocker";
+    types = [creature]; subtypes = [wall]; power = 0; toughness = 5;
+    abilities { keyword defender; }
+  }
+}
+
+state {
+  card @basilisk_one as $basilisk_one {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @basilisk_two as $basilisk_two {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @nonwall as $nonwall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @wall as $wall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$basilisk_one, $basilisk_two] at B hold;
+  B block [$nonwall -> $basilisk_one, $wall -> $basilisk_two];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

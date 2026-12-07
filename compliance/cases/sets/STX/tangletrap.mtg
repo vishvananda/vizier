@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.STX.tangletrap";
+case = "Tangletrap chooses between damaging a flyer and destroying an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Tangletrap", "modal", "choose one", "flying", "damage", "artifact", "destroy"];
+covers = ["608.2c", "701.8a", "701.21a", "120.3", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Tangletrap" as $damage_trap { owner = A; zone = hand; }
+  card "Tangletrap" as $destroy_trap { owner = A; zone = hand; }
+  card "Silent Observer" as $flyer { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4, colorless: 2 };
+}
+
+actions {
+  A cast $damage_trap choosing { mode_group 1 = [mode 1]; target_group 1 = [$flyer]; };
+  A cast $destroy_trap choosing { mode_group 1 = [mode 2]; target_group 1 = [$artifact]; };
+}

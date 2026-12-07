@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.ICE.centaur-archer";
+case = "Centaur Archer uses its canonical ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["602.2b"];
+state {
+ card "Centaur Archer" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card "Ghost Ship" as $target { owner = B; controller = B; zone = battlefield; }
+ mana A = { green: 1, colorless: 1 };
+}
+actions { A activate $source ability printed 1 targeting $target; }

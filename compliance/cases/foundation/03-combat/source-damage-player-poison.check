@@ -1,0 +1,7 @@
+legal;
+A.life = 20;
+A.counter["poison"] = 1;
+B.life = %{20 - damage};
+B.counter["poison"] = %{2 + poison};
+$source.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.BLC.octomancer-declines-gift";
+case = "Octomancer enters with no gift when none is promised";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC"];
+covers = ["601.2b", "608.2c", "702.174"];
+
+state {
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  card oracle "1cf7e5a0-cc8f-4bf7-9767-2f3bcae26339" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject choosing { choice 0 = false; };
+  A pass priority; B pass priority;
+}

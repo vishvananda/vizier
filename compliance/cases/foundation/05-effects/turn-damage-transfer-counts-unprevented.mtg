@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.turn_damage_transfer_counts_unprevented";
+case = "A turn-damage transfer counts damage after prevention";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "history", "life-gain", "prevention", "turn"];
+covers = ["119.3", "120.3a", "120.3e", "608.2c", "615.1a"];
+
+state {
+  mana A = { white: 1, red: 1, black: 1, colorless: 6 };
+  player A { life = 20; }
+  card "Valiant Guard" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Healing Salve" as $prevention choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [A];
+  };
+  A cast "Explosive Impact" as $damage targeting A;
+  A cast "Simulacrum" as $transfer targeting $creature;
+}

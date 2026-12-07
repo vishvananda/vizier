@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Guiding Bolt",
+  "oracle_id": "b433cf1f-a7f3-4b68-8bfb-e4196f6e3a12",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_greater_beyond",
+    "foundation.effects.destroy_power_greater_equal",
+    "foundation.effects.destroy_power_greater_near_miss",
+    "foundation.effects.destroy_power_greater_noncreature",
+    "foundation.effects.destroy_power_greater_rechecks",
+    "foundation.effects.destroy_power_then_scry_illegal_target",
+    "foundation.effects.scry_two_order"
+  ],
+  "set_cases": [
+    "set.CLB.guiding-bolt"
+  ]
+}

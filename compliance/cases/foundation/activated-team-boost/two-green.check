@@ -1,0 +1,17 @@
+legal;
+$source.tapped = true;
+$source.power = 4;
+$source.toughness = 4;
+$ally.power = 5;
+$ally.toughness = 6;
+$borrowed.power = 5;
+$borrowed.toughness = 6;
+$stolen.power = 3;
+$stolen.toughness = 4;
+$opponent.power = 3;
+$opponent.toughness = 4;
+$artifact.card_types = ["Artifact", "Creature", "Kindred"];
+$artifact.power = 4;
+$artifact.toughness = 4;
+$dead.zone = A.graveyard;
+stack.objects = [];

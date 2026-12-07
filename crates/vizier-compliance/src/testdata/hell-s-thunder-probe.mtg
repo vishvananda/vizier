@@ -1,0 +1,58 @@
+compliance = 3;
+id = "set.ALA.hell-s-thunder";
+case = "Hell's Thunder sacrifices normally at end step while unearth grants haste and exiles the creature when it leaves or at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Hell's Thunder", "flying", "haste", "sacrifice", "end-step", "unearth", "exile", "leave-battlefield", "sorcery"];
+covers = ["603.2", "701.17a", "702.9a", "702.10a", "702.84a", "302.6"];
+
+definitions {
+  card @flying_blocker {
+    name = "Generic Flying Blocker";
+    types = [creature];
+    power = 4;
+    toughness = 4;
+    abilities { keyword flying; }
+  }
+}
+
+state {
+  player B { life = 20; }
+  mana A = { colorless: 8, red: 2 };
+  card "Hell's Thunder" as $normal {
+    owner = A; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hell's Thunder" as $unearth_leaves { owner = A; controller = A; zone = A.graveyard; }
+  card "Hell's Thunder" as $unearth_end { owner = A; controller = A; zone = A.graveyard; }
+  card @flying_blocker as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $unearth_leaves ability printed 3;
+  A activate $unearth_end ability printed 3;
+  A attack [$unearth_leaves] at B hold;
+  A pass priority;
+  B block [$blocker -> $unearth_leaves];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $unearth_end choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

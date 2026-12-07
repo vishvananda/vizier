@@ -1,0 +1,13 @@
+legal;
+$subject.power = 5;
+$subject.toughness = 6;
+$subject.damage = 1;
+$created_token_1.name = "Monster";
+$created_token_1.controller = A;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Enchantment"];
+$created_token_1.subtypes = ["Aura", "Role"];
+$created_token_1.zone = battlefield;
+$blocker.zone = B.graveyard;
+B.life = 17;
+stack.objects = [];

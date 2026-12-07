@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.disappear.end_step_counters";
+case = "Disappear counters checks own end step and departure condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "disappear", "departure-history"];
+covers = ["207.2c", "400.7", "603.4", "614.12"];
+# Owner: compiler_revolt, existing typed departure query and game/revolt history.
+# Positive and negative proof: foundation.disappear.entry_counters, foundation.disappear.no_departure.
+# Recipient impact: existing entry replacement and trigger/choice shapes; recipient support unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "594c6b1f-ff0e-4122-8b29-852632a22a79" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "594c6b1f-ff0e-4122-8b29-852632a22a79" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $relic { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A activate $relic ability printed 1 targeting A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

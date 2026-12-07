@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.source_combat_counter.unblocked";
+case = "Source combat counter: unblocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "combat", "counter", "trigger"];
+covers = ["120.3a", "510.2", "603.2", "122.1"];
+
+
+state {
+  card oracle "7149de06-d676-47bc-a50f-e1058d89c890" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions { A attack [$subject] at B; }

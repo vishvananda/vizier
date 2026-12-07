@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.cycling_rejects_wrong_color";
+case = "A colored cycling cost cannot be paid with another color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cycling", "activated-ability", "illegal", "payment", "zone"];
+covers = ["107.4a", "118.3", "602.2b", "702.29a"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "6ad18589-ece4-4809-80f6-6764d2822372" as $cycler { owner = A; controller = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 1;
+}

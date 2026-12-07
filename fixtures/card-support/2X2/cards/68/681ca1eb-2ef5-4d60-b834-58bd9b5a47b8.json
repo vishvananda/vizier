@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Tower Gargoyle",
+  "oracle_id": "681ca1eb-2ef5-4d60-b834-58bd9b5a47b8",
+  "collector_numbers": [
+    "288"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.2X2.tower-gargoyle",
+    "set.2X2.tower-gargoyle.flying",
+    "set.ALA.tower-gargoyle",
+    "set.ALA.tower-gargoyle.flying",
+    "set.C13.tower-gargoyle",
+    "set.C13.tower-gargoyle.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.2X2.tower-gargoyle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[black, blue, white]",
+        "power": 4,
+        "subtypes": "[\"Gargoyle\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.2X2.tower-gargoyle.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

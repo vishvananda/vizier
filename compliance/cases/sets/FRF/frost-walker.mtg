@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FRF.frost-walker";
+case = "Frost Walker sacrifices only targeted instances to spells and abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Frost Walker", "triggered-ability", "targeting", "sacrifice"];
+covers = ["115.1a", "603.2", "701.17a"];
+
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ghost Warden" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frost Walker" as $ability_target { owner = A; controller = B; zone = battlefield; }
+  card "Frost Walker" as $untargeted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frost Walker" as $frost_walker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Flight" as $aura targeting $frost_walker;
+  A activate $pinger ability printed 1 targeting $ability_target;
+}

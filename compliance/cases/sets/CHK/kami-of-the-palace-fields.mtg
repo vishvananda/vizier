@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.CHK.kami-of-the-palace-fields";
+case = "Kami of the Palace Fields returns a Spirit at the inclusive Soulshift limit and declines another return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kami of the Palace Fields", "flying", "first-strike", "soulshift", "graveyard", "optional-trigger", "targeting"];
+covers = ["603.2", "603.3", "608.2b", "608.2c", "702.7a", "702.9a", "702.46a"];
+
+state {
+  mana A = { colorless: 2, black: 4 };
+  card "Kami of the Palace Fields" as $kami {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Kami of the Palace Fields" as $declined { owner = A; controller = A; zone = battlefield; }
+  card "Wandering Ones" as $decline_target { owner = A; zone = A.graveyard; }
+  card "Wandering Ones" as $spirit {
+    owner = A; zone = A.graveyard;
+  }
+  card "Wandering Ones" as $too_large {
+    owner = A; zone = A.graveyard;
+  }
+  card "Fugitive Wizard" as $wrong_type {
+    owner = A; zone = A.graveyard;
+  }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $kami;
+  A choose for $kami choice 0 = $spirit;
+  A pass priority;
+  B pass priority;
+  A choose for $kami choice 0 = $kami;
+  A cast "Bilbo's Deadly Slice" as $second_removal targeting $declined;
+  A choose for $declined choice 0 = $decline_target;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

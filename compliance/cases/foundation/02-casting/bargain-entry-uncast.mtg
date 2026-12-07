@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.bargain.entry_uncast";
+case = "Entering without being cast does not inherit bargain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "bargain", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "603.2", "603.4", "702.166"];
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "90ecd452-333a-43b0-be08-a61f3779b3bd" as $subject { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $returner { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $payment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $returner targeting $subject;
+}

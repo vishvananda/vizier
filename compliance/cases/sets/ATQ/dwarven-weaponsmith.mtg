@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ATQ.dwarven_weaponsmith";
+case = "Dwarven Weaponsmith sacrifices an artifact during upkeep to strengthen a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Dwarven Weaponsmith", "activated-ability", "additional-cost", "counter", "sacrifice", "upkeep"];
+covers = ["122.1a", "503.1", "602.2b", "602.5", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  card "Dwarven Weaponsmith" as $smith {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sol Ring" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $smith ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $fodder;
+  };
+}

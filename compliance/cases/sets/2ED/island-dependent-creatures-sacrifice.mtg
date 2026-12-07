@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.2ED.island_dependent_creatures_sacrifice";
+case = "Sea Serpent and Pirate Ship sacrifice themselves without a controlled Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Sea Serpent", "Pirate Ship", "state-trigger", "sacrifice", "Island"];
+covers = ["603.8", "701.21a"];
+
+state {
+  card "Sea Serpent" as $serpent {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Pirate Ship" as $pirate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  A choose for $serpent choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

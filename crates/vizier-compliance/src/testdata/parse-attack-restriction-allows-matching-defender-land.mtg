@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.attack_restriction_allows_matching_defender_land";
+case = "A defender's matching basic land satisfies an attack restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attack-restriction", "basic-land-type", "static-ability"];
+covers = ["508.1c", "604.1", "611.3a", "611.3b"];
+
+definitions {
+  card @attacker {
+    name = "Generic Island-Hunting Attacker";
+    types = [creature]; power = 5; toughness = 5;
+    abilities { static attack_unless_defender_controls basic_land island; }
+  }
+}
+
+state {
+  card @attacker as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+}

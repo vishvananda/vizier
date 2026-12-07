@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.discovery.83cdf6dd3446";
+case = "An Adventure root round-trips while a private wait refuses an incomplete root";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "discovery", "adventure", "recipient-root", "root-round-trip", "private-wait-refusal", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2d", "601.2f", "715.3", "715.4", "715.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = []; }
+  card "Garenbrig Carver // Shield's Might" as $warden { owner = A; zone = hand; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $warden choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$ally];
+  };
+}

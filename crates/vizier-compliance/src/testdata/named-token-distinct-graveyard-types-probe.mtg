@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.named_token_distinct_graveyard_types";
+case = "A reminder-defined token counts distinct card types across both graveyards and updates after creation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura-packet"];
+covers = ["208.2a", "604.3a", "613.4a", "707.2"];
+
+definitions {
+  card @aura { name = "Generic Named Token Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant land\nEnchanted land has \"{1}{G}, {T}: Create a Generic Goyf token.\" (It's a {1}{G} Lhurgoyf creature with \"Generic Goyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.\")"; }
+  card @mixed { name = "Generic Two Type Card"; types = [artifact, creature]; power = 1; toughness = 1; }
+  card @creature { name = "Generic Duplicate Creature"; types = [creature]; power = 1; toughness = 1; }
+  card @instant { name = "Generic Duplicate Instant"; types = [instant]; }
+  card @sorcery { name = "Generic New Type Sorcery"; types = [sorcery]; }
+}
+state {
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card @mixed as $mixed { owner = A; zone = A.graveyard; }
+  card @creature as $creature { owner = B; zone = B.graveyard; }
+  card @instant as $first { owner = A; zone = A.graveyard; }
+  card @instant as $second { owner = B; zone = B.graveyard; }
+  mana A = { green: 1, colorless: 1 };
+}
+actions {
+  A cast @aura as $aura targeting $land;
+  A activate $land ability printed 2 creating $token;
+  A cast @sorcery as $sorcery;
+}

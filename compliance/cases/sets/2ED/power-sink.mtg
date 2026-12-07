@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.2ED.power_sink";
+case = "Power Sink counters after declined payment, taps mana lands, and empties mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Power Sink", "counter", "land", "mana", "optional-payment", "tap", "variable-cost"];
+covers = ["106.4", "107.3", "107.3a", "115.1a", "118.12", "608.2b", "608.2c", "701.5a", "701.26a"];
+
+state {
+  card "Island" as $target_island {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Lightning Bolt" as $bolt {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Power Sink" as $power_sink {
+    owner = B; controller = B; zone = hand;
+  }
+  mana A = { red: 2 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $power_sink choosing {
+    target_group 1 = [$bolt];
+    variable x = 1;
+  };
+  A payment cancel;
+}

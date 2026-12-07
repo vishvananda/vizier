@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.RNA.deface";
+case = "Deface resolves each of its printed modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "modal", "destroy", "artifact"];
+covers = ["115.1a", "601.2b", "601.2c", "608.2c", "701.8a"];
+
+state {
+  mana A = { red: 2 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Tundra Wall" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Deface" as $artifact_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+  A cast "Deface" as $other_spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$victim]; };
+}

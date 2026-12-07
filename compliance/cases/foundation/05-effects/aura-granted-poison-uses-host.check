@@ -1,0 +1,8 @@
+legal;
+A.life = 20;
+A.counter["poison"] = 1;
+B.life = 17;
+B.counter["poison"] = %{2 + poison};
+$aura.zone = battlefield;
+$host.zone = battlefield;
+stack.objects = [];

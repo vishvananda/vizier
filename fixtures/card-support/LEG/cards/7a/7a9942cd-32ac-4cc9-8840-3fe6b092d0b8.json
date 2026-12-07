@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Sir Shandlar of Eberyn",
+  "oracle_id": "7a9942cd-32ac-4cc9-8840-3fe6b092d0b8",
+  "collector_numbers": [
+    "257"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.sir-shandlar-of-eberyn"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.sir-shandlar-of-eberyn",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 7
+      }
+    }
+  ]
+}

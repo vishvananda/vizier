@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.OTJ.make-your-own-luck";
+case = "Make Your Own Luck plots a chosen nonland and takes the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "plot"];
+covers = ["116.2", "702.170"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Make Your Own Luck" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $below;
+    card "Urza's Bauble" as $artifact;
+    card "Maze of Ith" as $land;
+    card "Scaled Wurm" as $creature;
+  }
+  mana A = { green: 4, blue: 1 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = $creature;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $creature;
+}

@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.DSK.the-wandering-rescuer";
+case = "The Wandering Rescuer flashes in with convoke, double strike damages twice, and protects tapped helpers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "The Wandering Rescuer", "flash", "convoke", "double-strike", "hexproof", "tapped"];
+covers = ["601.2h", "702.4a", "702.4b", "702.8", "702.51", "702.11b"];
+
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $protected_probe { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $untapped_probe { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $self_probe { owner = A; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 2, blue: 1, black: 2, colorless: 2 };
+  mana B = { black: 4, colorless: 2 };
+  card oracle "b8ef65df-f8e7-44e3-9864-9c127232a2b6" as $attacking_rescuer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b8ef65df-f8e7-44e3-9864-9c127232a2b6" as $flash_rescuer { owner = A; controller = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $helper_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $untapped { owner = A; controller = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $helper_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacking_rescuer] at A hold;
+  B cast $protected_probe targeting $helper_one hold;
+  B pass priority;
+  A cast $flash_rescuer hold;
+  A payment spend white; A payment spend white;
+  A payment activate $helper_one; A payment activate $helper_two;
+  A payment spend colorless; A payment commit;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $untapped hold;
+  A pass priority; B pass priority;
+  B cast $untapped_probe targeting $untapped hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $self_probe targeting $attacking_rescuer hold;
+  A pass priority; B pass priority;
+}

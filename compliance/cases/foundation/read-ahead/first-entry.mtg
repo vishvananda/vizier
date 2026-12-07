@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.read_ahead.first_entry";
+case = "Choosing chapter I starts at one and triggers chapter I";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "read-ahead", "saga", "boundary:recipient-root-order", "persistence:read-ahead-first_entry"];
+covers = ["702.155", "714.2", "714.3", "714.4", "704.5s"];
+
+
+state { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = A; zone = library; } mana A = { green: 1, colorless: 2 };
+  card oracle "7d723a6f-854f-43df-9401-a4eb0c0f639f" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = [$basic];
+}

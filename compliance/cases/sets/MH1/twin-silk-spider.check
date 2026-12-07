@@ -1,0 +1,15 @@
+legal;
+$spider.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Spider"];
+$flyer.zone = B.graveyard;
+$token_flyer.zone = B.graveyard;
+A.life = 20;
+stack.objects = [];
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Spider Token";

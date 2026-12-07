@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LEG.ring-of-immortals";
+case = "Ring of Immortals counters an instant targeting its controller's permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Ring of Immortals", "artifact", "counter", "targeting"];
+covers = ["115.1a", "601.2c", "608.2b", "701.5a"];
+
+state {
+  card "Ring of Immortals" as $ring {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $permanent {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Lightning Bolt" as $spell {
+    owner = A; controller = A; zone = hand;
+  }
+  mana A = { red: 1 };
+  card "Mountain" as $mana_one { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mana_two { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mana_three { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $permanent hold;
+  A pass priority;
+  B activate $ring ability printed 1 targeting $spell;
+}

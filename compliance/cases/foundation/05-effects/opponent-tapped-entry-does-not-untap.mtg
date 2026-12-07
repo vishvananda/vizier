@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.opponent_tapped_entry_does_not_untap";
+case = "An opposing Moss Diamond entering tapped does not trigger your Amulet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "trigger", "untap", "near-miss"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { colorless: 2 };
+  card "Amulet of Vigor" as $amulet { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { B cast "Moss Diamond" as $device; }

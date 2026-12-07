@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.INV.nightscape-master";
+case = "Nightscape Master returns a creature to its owner's hand and deals two damage to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Nightscape Master", "activated-ability", "damage", "return-to-owner-hand", "tap"];
+covers = ["602.1", "602.2b", "608.2c", "701.8a", "701.20", "120.3a"];
+
+state {
+  card "Nightscape Master" as $bouncer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nightscape Master" as $shooter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $returned {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $damaged {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $bouncer ability printed 1 targeting $returned;
+  A activate $shooter ability printed 2 targeting $damaged;
+}

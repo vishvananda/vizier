@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.counter-placement.adjust-each-existing-kind";
+case = "Quarry Hauler adds one existing kind and removes one of another from an opposing permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "choice", "persistence:adjust-existing-counters", "boundary:recipient-root-order"];
+covers = ["115.1d", "122.1", "603.3d", "608.2d", "608.2h"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  card oracle "a55bdb73-e17a-414d-b27f-dc53af2f345c" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = battlefield; counters = {"charge": 2}; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = false;
+}

@@ -1,0 +1,14 @@
+legal;
+$mana_disciple.tapped = true;
+$token_disciple.zone = A.graveyard;
+$dragon.zone = battlefield;
+$dragon.controller = A;
+$dragon.name = "Dragon Token";
+$dragon.colors = [red];
+$dragon.card_types = ["Creature"];
+$dragon.subtypes = ["Dragon"];
+$dragon.power = 5;
+$dragon.toughness = 5;
+$green_spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+$flyer.zone = battlefield;

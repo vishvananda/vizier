@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.turn.revealed_draw_replacement_order";
+case = "The drawing player orders reveal replacements and the remaining source can deny the draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "draw", "replacement-effect", "life-payment", "persistence:revealed-draw-replacement-order"];
+covers = ["121.1", "614.5", "616.1", "616.1f"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  card "Zur's Weirding" as $first { owner = A; zone = battlefield; }
+  card "Zur's Weirding" as $second { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Island" as $remaining;
+    card "Mountain" as $drawn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $second choice 0 = true;
+  checkpoint;
+  B choose for $second choice 0 = false;
+  checkpoint;
+  B choose for $first choice 0 = true;
+}

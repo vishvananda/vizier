@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.2ED.jade_monolith";
+case = "Jade Monolith redirects the chosen source's next damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Jade Monolith", "activated-ability", "choice", "damage", "redirection", "source"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "609.7", "614.1a", "614.9"];
+
+state {
+  mana A = { colorless: 1 };
+  mana B = { colorless: 8 };
+  card "Jade Monolith" as $monolith { owner = A; controller = A; zone = battlefield; }
+  card "Aegis Turtle" as $protected { owner = A; controller = A; zone = battlefield; }
+  card "Aladdin's Ring" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $monolith ability printed 1 targeting $protected;
+  A choose for $monolith choice 0 = $source;
+  A pass priority;
+  B activate $source ability printed 1 targeting $protected;
+}

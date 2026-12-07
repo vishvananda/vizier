@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.flip_noncreature";
+case = "Rune-Tail flips after its life threshold is lost and protects only its controller's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "flip", "layout", "damage-prevention", "state-trigger"];
+covers = ["603.8", "710.1", "710.2"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 30; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = B.hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $sweep { owner = A; zone = A.hand; }
+  card oracle "710f1f8a-e5f7-4889-9f12-2611f42d5c73" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A cast $sweep choosing { variable x = 2; };
+}

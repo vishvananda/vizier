@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.KLD.angel-of-invention";
+case = "Angel of Invention fabricates counters or two Servos, boosts only other allies, and attacks with vigilance and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "flying", "vigilance", "lifelink", "fabricate", "anthem", "servo"];
+covers = ["611.3b", "613.4c", "702.15a", "702.20b", "702.123a", "702.123b", "603.2", "608.2c"];
+
+state {
+  card "Angel of Invention" as $veteran { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Angel of Invention" as $counters { owner = A; zone = hand; }
+  card "Angel of Invention" as $angel { owner = A; zone = hand; }
+  card "Dwarven Trader" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 20, white: 4 };
+}
+
+actions {
+  A cast $angel;
+  A choose for $angel choice 0 = false;
+  A cast $counters;
+  A choose for $counters choice 0 = true;
+  A attack [$veteran] at B;
+}

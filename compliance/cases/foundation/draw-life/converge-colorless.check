@@ -1,0 +1,9 @@
+legal;
+A.cards_drawn = 0;
+A.life = 20;
+B.life = 20;
+$subject.zone = A.graveyard;
+$discover.zone = A.graveyard;
+$draw1.zone = A.library;
+$undrawn.zone = A.library;
+stack.objects = [];

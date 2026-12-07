@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Blackcleave Goblin",
+  "oracle_id": "156d1a58-c970-4b81-b6c7-5a0caa1699cd",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.infect_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.SOM.blackcleave-goblin",
+    "set.SOM.blackcleave-goblin.haste",
+    "set.SOM.blackcleave-goblin.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.blackcleave-goblin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Phyrexian\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SOM.blackcleave-goblin.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SOM.blackcleave-goblin.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "vector.invalid.schedule_payload_missing_semicolon";
+case = "A scheduled payload requires its statement terminator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+definitions {
+  card @source {
+    name = "Invalid Scheduled Source";
+    types = [artifact];
+    abilities {
+      activated deal_damage target 1 {
+        mana_cost = [generic 2];
+        schedule next_end_step { destroy source }
+      }
+    }
+  }
+}
+state {}
+actions {}

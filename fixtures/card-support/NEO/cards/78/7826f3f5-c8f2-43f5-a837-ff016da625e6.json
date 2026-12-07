@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Webspinner Cuff",
+  "oracle_id": "7826f3f5-c8f2-43f5-a837-ff016da625e6",
+  "collector_numbers": [
+    "214"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.reconfigure_attach",
+    "foundation.effects.reconfigure_cost_near_miss",
+    "foundation.effects.reconfigure_detach",
+    "foundation.effects.reconfigure_detach_timing_near_miss",
+    "foundation.effects.reconfigure_detach_unattached",
+    "foundation.effects.reconfigure_host_leaves",
+    "foundation.effects.reconfigure_noncreature_near_miss",
+    "foundation.effects.reconfigure_opponent_near_miss",
+    "foundation.effects.reconfigure_ordinary_creature_near_miss",
+    "foundation.effects.reconfigure_reattach",
+    "foundation.effects.reconfigure_self_near_miss",
+    "foundation.effects.reconfigure_stack_timing_near_miss"
+  ],
+  "set_cases": [
+    "set.NEO.webspinner-cuff"
+  ]
+}

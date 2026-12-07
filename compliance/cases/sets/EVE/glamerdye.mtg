@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.EVE.glamerdye";
+case = "Glamerdye retraces twice and replaces every green word on a permanent and a spell with red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Glamerdye", "Retrace", "text-changing", "color-word"];
+covers = ["601.2", "612.1", "612.2", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, white: 4 };
+  card "Glamerdye" as $spell { owner = A; zone = graveyard; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+  card "Maze of Ith" as $second_land { owner = A; zone = hand; }
+  card "Green Scarab" as $booster { owner = A; zone = hand; }
+  card "Green Scarab" as $booster_spell { owner = A; zone = hand; }
+  card "Balduvian Bears" as $green { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Raider" as $red { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $red_witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $booster targeting $red;
+  A cast $spell choosing { target_group 1 = [$booster]; discard = $land; };
+  A choose for $spell choice 0 = color_words green red;
+  A cast $booster_spell targeting $red hold;
+  A cast $spell choosing { target_group 1 = [$booster_spell]; discard = $second_land; };
+  A choose for $spell choice 0 = color_words green red;
+  A pass priority;
+  B pass priority;
+}

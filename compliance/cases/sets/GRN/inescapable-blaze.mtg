@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.GRN.inescapable-blaze";
+case = "Inescapable Blaze resolves through Counterspell and deals six to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Inescapable Blaze", "can't-be-countered", "damage", "target"];
+covers = ["115.1a", "120.3a", "601.2", "608.2b", "608.2c", "701.5a"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 2, colorless: 4 };
+  card "Inescapable Blaze" as $blaze { owner = A; controller = A; zone = hand; }
+  card "Island" as $island_one { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island_two { owner = B; controller = B; zone = battlefield; }
+  mana B = { blue: 0 };
+}
+
+actions {
+  A cast $blaze targeting B hold;
+  A pass priority;
+  B cast "Counterspell" as $counterspell targeting $blaze;
+}

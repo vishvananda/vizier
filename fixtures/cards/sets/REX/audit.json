@@ -1,0 +1,924 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 101,
+    "evidence_manifest": 1
+  },
+  "card_count": 26,
+  "status_counts": {
+    "parsed": 5,
+    "unsupported": 21
+  },
+  "cards": [
+    {
+      "name": "Blue, Loyal Raptor",
+      "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner with",
+          "semantic_fragments": [
+            "keyword:partner",
+            "keyword:with"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Command Tower",
+      "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Compy Swarm",
+      "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Cresting Mosasaurus",
+      "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dino DNA",
+      "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Don't Move",
+      "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ellie and Alan, Paleontologists",
+      "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Forest",
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Grim Giganotosaurus",
+      "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Henry Wu, InGen Geneticist",
+      "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hunting Velociraptor",
+      "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ian Malcolm, Chaotician",
+      "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Indominus Rex, Alpha",
+      "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Indoraptor, the Perfect Hybrid",
+      "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Island",
+      "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Life Finds a Way",
+      "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mountain",
+      "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Owen Grady, Raptor Trainer",
+      "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner with",
+          "semantic_fragments": [
+            "keyword:partner",
+            "keyword:with"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Permission Denied",
+      "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Plains",
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ravenous Tyrannosaurus",
+      "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Savage Order",
+      "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Spitting Dilophosaurus",
+      "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Swamp",
+      "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Swooping Pteranodon",
+      "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Welcome to . . . // Jurassic Park",
+      "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast saga chapters or printed groups",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast operands",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 18,
+      "complete_unlock_count": 18,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 19795,
+      "blocked_cards": [
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
+        },
+        {
+          "name": "Compy Swarm",
+          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266"
+        },
+        {
+          "name": "Cresting Mosasaurus",
+          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d"
+        },
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        },
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
+        },
+        {
+          "name": "Ellie and Alan, Paleontologists",
+          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
+        },
+        {
+          "name": "Grim Giganotosaurus",
+          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb"
+        },
+        {
+          "name": "Henry Wu, InGen Geneticist",
+          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
+        },
+        {
+          "name": "Hunting Velociraptor",
+          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
+        },
+        {
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
+        },
+        {
+          "name": "Indominus Rex, Alpha",
+          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
+        },
+        {
+          "name": "Indoraptor, the Perfect Hybrid",
+          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5"
+        },
+        {
+          "name": "Life Finds a Way",
+          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d"
+        },
+        {
+          "name": "Permission Denied",
+          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c"
+        },
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
+        },
+        {
+          "name": "Savage Order",
+          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed"
+        },
+        {
+          "name": "Spitting Dilophosaurus",
+          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843"
+        },
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
+        },
+        {
+          "name": "Compy Swarm",
+          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266"
+        },
+        {
+          "name": "Cresting Mosasaurus",
+          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d"
+        },
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        },
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
+        },
+        {
+          "name": "Ellie and Alan, Paleontologists",
+          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
+        },
+        {
+          "name": "Grim Giganotosaurus",
+          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb"
+        },
+        {
+          "name": "Henry Wu, InGen Geneticist",
+          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
+        },
+        {
+          "name": "Hunting Velociraptor",
+          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
+        },
+        {
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
+        },
+        {
+          "name": "Indominus Rex, Alpha",
+          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
+        },
+        {
+          "name": "Indoraptor, the Perfect Hybrid",
+          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5"
+        },
+        {
+          "name": "Life Finds a Way",
+          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d"
+        },
+        {
+          "name": "Permission Denied",
+          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c"
+        },
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
+        },
+        {
+          "name": "Savage Order",
+          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed"
+        },
+        {
+          "name": "Spitting Dilophosaurus",
+          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843"
+        },
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast saga chapters or printed groups",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Welcome to . . . // Jurassic Park",
+          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Welcome to . . . // Jurassic Park",
+          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "partner",
+      "semantic_fragments": [
+        "keyword:partner"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 215,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
+        },
+        {
+          "name": "Owen Grady, Raptor Trainer",
+          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "partner with",
+      "semantic_fragments": [
+        "keyword:partner",
+        "keyword:with"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 215,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
+        },
+        {
+          "name": "Owen Grady, Raptor Trainer",
+          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "ability_clauses": [
+        "unsupported oracle ast operands",
+        "unsupported oracle ast saga chapters or printed groups"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 19,
+      "complete_unlock_count": 19,
+      "score": 20902,
+      "blocked_cards": [
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Compy Swarm",
+          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cresting Mosasaurus",
+          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ellie and Alan, Paleontologists",
+          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Grim Giganotosaurus",
+          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Henry Wu, InGen Geneticist",
+          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hunting Velociraptor",
+          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Indominus Rex, Alpha",
+          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Indoraptor, the Perfect Hybrid",
+          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Life Finds a Way",
+          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Permission Denied",
+          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Savage Order",
+          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Spitting Dilophosaurus",
+          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Welcome to . . . // Jurassic Park",
+          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
+        },
+        {
+          "name": "Compy Swarm",
+          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266"
+        },
+        {
+          "name": "Cresting Mosasaurus",
+          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d"
+        },
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        },
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
+        },
+        {
+          "name": "Ellie and Alan, Paleontologists",
+          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
+        },
+        {
+          "name": "Grim Giganotosaurus",
+          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb"
+        },
+        {
+          "name": "Henry Wu, InGen Geneticist",
+          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
+        },
+        {
+          "name": "Hunting Velociraptor",
+          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
+        },
+        {
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
+        },
+        {
+          "name": "Indominus Rex, Alpha",
+          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
+        },
+        {
+          "name": "Indoraptor, the Perfect Hybrid",
+          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5"
+        },
+        {
+          "name": "Life Finds a Way",
+          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d"
+        },
+        {
+          "name": "Permission Denied",
+          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c"
+        },
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
+        },
+        {
+          "name": "Savage Order",
+          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed"
+        },
+        {
+          "name": "Spitting Dilophosaurus",
+          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843"
+        },
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        },
+        {
+          "name": "Welcome to . . . // Jurassic Park",
+          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "keyword:partner"
+      ],
+      "ability_clauses": [
+        "partner"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 201,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Owen Grady, Raptor Trainer",
+          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "keyword:partner",
+        "keyword:with"
+      ],
+      "ability_clauses": [
+        "partner with"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 201,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Owen Grady, Raptor Trainer",
+          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ]
+}

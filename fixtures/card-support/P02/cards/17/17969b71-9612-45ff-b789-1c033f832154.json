@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Alaborn Trooper",
+  "oracle_id": "17969b71-9612-45ff-b789-1c033f832154",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.your_creatures_modifier_near_miss"
+  ],
+  "set_cases": [
+    "set.P02.alaborn-trooper"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.alaborn-trooper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.PLC.serendib-sorcerer";
+case = "Serendib Sorcerer sets another creature's power and toughness to 0/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Serendib Sorcerer", "activated-ability", "other-than-this-creature", "base-power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4b"];
+
+state {
+  card "Serendib Sorcerer" as $sorcerer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Serendib Sorcerer" as $other_creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A activate $sorcerer ability printed 1 targeting $other_creature; }

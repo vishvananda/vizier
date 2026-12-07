@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Spell Burst",
+  "oracle_id": "141d9b88-5326-4e3d-8f16-5293246fab88",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election",
+    "foundation.stack.chosen_x_counter_matches_mana_value",
+    "foundation.stack.chosen_x_counter_rejects_other_mana_value"
+  ],
+  "set_cases": [
+    "set.TSP.spell-burst"
+  ]
+}

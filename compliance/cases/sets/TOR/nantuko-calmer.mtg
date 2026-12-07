@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.TOR.nantuko-calmer";
+case = "Nantuko Calmer pays green, tap and sacrifice to destroy an enchantment and enable threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Nantuko Calmer", "threshold", "sacrifice", "destroy", "enchantment"];
+covers = ["701.8a", "701.17a", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1 };
+  card "Nantuko Calmer" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nantuko Calmer" as $threshold { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Annul" as $a1 { owner = A; controller = A; zone = graveyard; }
+  card "Annul" as $a2 { owner = A; controller = A; zone = graveyard; }
+  card "Annul" as $a3 { owner = A; controller = A; zone = graveyard; }
+  card "Annul" as $a4 { owner = A; controller = A; zone = graveyard; }
+  card "Annul" as $a5 { owner = A; controller = A; zone = graveyard; }
+  card "Annul" as $a6 { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

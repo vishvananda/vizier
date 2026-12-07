@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.BLB.lifecreed-duo";
+case = "Lifecreed Duo observes repeated allied entries, ignores other entries, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["603.2", "603.6a", "119.1", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Lifecreed Duo" as $duo { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lifecreed Duo" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Lifecreed Duo" as $opposing_source { owner = B; zone = B.hand; }
+  mana B = { white: 1, red: 1, colorless: 2 };
+  mana A = { blue: 2 };
+}
+
+actions {
+  B cast $opposing_source;
+  B cast "Urza's Bauble" as $artifact;
+  B cast "Impetuous Sunchaser" as $opponent;
+  B pass priority;
+  A cast "Spectral Sailor" as $first;
+  A choose for $second choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Spectral Sailor" as $last;
+  A choose for $second choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$opponent] at A hold;
+  A block [$duo -> $opponent];
+}

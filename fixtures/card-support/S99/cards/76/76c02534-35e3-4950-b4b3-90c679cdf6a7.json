@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Goblin Commando",
+  "oracle_id": "76c02534-35e3-4950-b4b3-90c679cdf6a7",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature"
+  ],
+  "set_cases": [
+    "set.S99.goblin-commando",
+    "set.S99.goblin-commando.enters-damage"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.goblin-commando",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.S99.goblin-commando.enters-damage",
+      "template": "foundation.effects.enters_damage_target_creature",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ red: 1, colorless: 4 }"
+      }
+    }
+  ]
+}

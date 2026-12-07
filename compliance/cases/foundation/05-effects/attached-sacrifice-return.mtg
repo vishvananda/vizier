@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.attached_sacrifice_return";
+case = "Phantom Wings grants flying and can be sacrificed to return its enchanted creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "parsed-oracle"];
+covers = ["303.4", "602.2b", "608.2c", "701.17a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bounced { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $flying_witness { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4, blue: 4 };
+}
+
+actions {
+  A cast oracle "9da74f0f-143d-4db2-81eb-c7873744a2d0" as $sacrificed_wings targeting $bounced;
+  A cast oracle "9da74f0f-143d-4db2-81eb-c7873744a2d0" as $flying_wings targeting $flying_witness;
+  A activate $sacrificed_wings ability printed 3;
+  A attack [$flying_witness] at B hold;
+  B block [];
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Ridge Rannet",
+  "oracle_id": "562aaf81-e70a-401d-a638-bb7ce4f40626",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cycling_colored",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_near_miss"
+  ],
+  "set_cases": [
+    "set.ALA.ridge-rannet",
+    "set.ALA.ridge-rannet.cycling"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.ridge-rannet",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ALA.ridge-rannet.cycling",
+      "template": "foundation.effects.cycling_generic_two",
+      "bindings": {
+        "pool": "{ colorless: 2 }"
+      }
+    }
+  ]
+}

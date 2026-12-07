@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.destroy-gain-life.appetite-removes-life-replacement";
+case = "Appetite for the Unnatural removes Lich before gaining life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "destroy", "life-gain", "boundary:recipient-root-order", "persistence:destroy-before-life", "replacement"];
+covers = ["603.3", "608.2c", "614.6", "701.8a"];
+
+state {
+  player A { life = 7; }
+  mana A = { colorless: 2, green: 1 };
+  card oracle "f041b37e-25af-4aff-b7e3-f07a4d5c6f9a" as $removal { owner = A; zone = hand; }
+  card oracle "5b7515f2-7a5a-4e2a-9784-6cbacd768172" as $lich { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $removal targeting $lich hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

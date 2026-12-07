@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.OTJ.mystical-tether";
+case = "Mystical Tether flashes in, exiles an opposing artifact, and returns it on departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "paid-flash", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Mystical Tether" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 9, blue: 1 };
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast "Disperse" as $bounce targeting $subject;
+  B pass priority;
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $creature;
+  B pass priority; A pass priority;
+}

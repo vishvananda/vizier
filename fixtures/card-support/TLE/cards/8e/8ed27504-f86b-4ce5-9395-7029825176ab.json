@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Fire Nation Ambushers",
+  "oracle_id": "8ed27504-f86b-4ce5-9395-7029825176ab",
+  "collector_numbers": [
+    "229"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn"
+  ],
+  "set_cases": [
+    "set.TLE.fire-nation-ambushers",
+    "set.TLE.fire-nation-ambushers.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.fire-nation-ambushers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TLE.fire-nation-ambushers.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

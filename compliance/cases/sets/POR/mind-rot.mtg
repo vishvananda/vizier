@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.POR.mind-rot";
+case = "Mind Rot lets either player be targeted to discard two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Mind Rot", "target-player", "discard-two"];
+covers = ["115.1a", "601.2c", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 4 };
+  card "Mind Rot" as $self_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $self_0 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $self_1 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $self_2 { owner = A; zone = hand; }
+
+  card "Mind Rot" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first { owner = B; zone = hand; }
+  card "Urza's Bauble" as $second { owner = B; zone = hand; }
+  card "Urza's Bauble" as $remaining { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B;
+  B choose for $spell choice 0 = [$first, $second];
+  A cast $self_spell targeting A;
+  A choose for $self_spell choice 0 = [$self_0, $self_1];
+}

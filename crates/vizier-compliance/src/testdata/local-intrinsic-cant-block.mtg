@@ -1,0 +1,36 @@
+compliance = 4;
+id = "foundation.combat.intrinsic_cant_block_rejects_block";
+case = "An intrinsic blocking restriction rejects an otherwise legal block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "blocking", "static-ability", "restriction"];
+covers = ["509.1b", "509.1i", "604.1", "611.3b"];
+
+template {
+  subject @blocker;
+}
+
+definitions {
+  card @attacker {
+    name = "Generic Unrestricted Attacker";
+    types = [creature]; power = 2; toughness = 2;
+  }
+  card @blocker {
+    name = "Generic Intrinsic Restricted Blocker";
+    types = [creature]; power = 2; toughness = 3;
+    abilities {
+      static cant_block;
+    }
+  }
+}
+
+state {
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

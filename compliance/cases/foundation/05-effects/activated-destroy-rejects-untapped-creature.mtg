@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.activated_destroy_rejects_untapped_creature";
+case = "An activated destroy effect rejects an untapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "destroy", "illegal", "targeting"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $eligible { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "9ed6f28f-a3db-48c5-9ab0-b90a7fba5f57" as $assassin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $assassin ability printed 1 targeting $target;
+}

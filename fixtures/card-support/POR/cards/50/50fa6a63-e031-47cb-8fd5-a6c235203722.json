@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Whiptail Wurm",
+  "oracle_id": "50fa6a63-e031-47cb-8fd5-a6c235203722",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.whiptail-wurm",
+    "set.S99.whiptail-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.whiptail-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 8,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

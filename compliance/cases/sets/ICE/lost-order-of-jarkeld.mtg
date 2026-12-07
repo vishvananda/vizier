@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ICE.lost-order-of-jarkeld";
+case = "Lost Order of Jarkeld counts creatures controlled by its chosen opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Lost Order of Jarkeld", "choice", "characteristic-defining-ability", "power", "toughness"];
+covers = ["208.2", "208.2a", "614.12", "603.1"];
+
+state {
+  card "Dwarven Trader" as $b_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $b_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $a_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lost Order of Jarkeld" as $lost_order { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 2 };
+}
+
+actions {
+  A cast $lost_order;
+  A choose for $lost_order choice 0 = B;
+}

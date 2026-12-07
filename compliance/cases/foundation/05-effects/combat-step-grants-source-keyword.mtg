@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.combat_step_grants_source_keyword";
+case = "A beginning-of-combat trigger grants its source a keyword until end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "banding", "continuous-effect", "duration", "source", "trigger"];
+covers = ["603.1", "603.2", "603.3", "611.2a", "613.1f", "702.22c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Battering Ram" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Seagraf Skaab" as $ally {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$source, $ally] at B band [$source, $ally] hold;
+}

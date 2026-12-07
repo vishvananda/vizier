@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MH2.fodder-tosser";
+case = "Fodder Tosser taps and discards a card to deal two damage to a player or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Fodder Tosser", "activated-ability", "tap", "discard", "damage", "player-or-planeswalker"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Fodder Tosser" as $player_source { owner = A; controller = A; zone = battlefield; }
+  card "Fodder Tosser" as $walker_source { owner = A; controller = A; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $player_fodder { owner = A; zone = hand; }
+  card "Urza's Bauble" as $walker_fodder { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $player_source ability printed 1 targeting B choosing { discard = $player_fodder; };
+  A pass priority;
+  B pass priority;
+  A activate $walker_source ability printed 1 targeting $walker choosing { discard = $walker_fodder; };
+  A pass priority;
+  B pass priority;
+}

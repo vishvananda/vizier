@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.FDN.healer-s-hawk.lifelink";
+case = "Healer's Hawk in the place of the generic card of foundation.combat.lifelink_gains_its_power_from_a_blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "class:generated"];
+covers = ["120.3e", "120.3f", "702.15a", "702.15b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Healer's Hawk" as $lifelinker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arachnoid" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$lifelinker] at B hold;
+  B block [$blocker -> $lifelinker];
+}

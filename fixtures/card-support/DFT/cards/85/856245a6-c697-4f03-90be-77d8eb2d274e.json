@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Terrian, World Tyrant",
+  "oracle_id": "856245a6-c697-4f03-90be-77d8eb2d274e",
+  "collector_numbers": [
+    "182"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.DFT.terrian-world-tyrant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DFT.terrian-world-tyrant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 9,
+        "subtypes": "[\"Dinosaur\", \"Ooze\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 7
+      }
+    }
+  ]
+}

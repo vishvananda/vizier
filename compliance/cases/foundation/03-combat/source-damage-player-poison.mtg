@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.combat.source_damage_player_poison";
+case = "A creature's damage to the defender gives that player its printed poison amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "poison", "combat", "trigger", "class-template"];
+covers = ["119.3", "122.1", "510.1", "603.1", "603.2", "603.3"];
+
+template {
+  subject @source from "Pit Scorpion";
+  parameters { damage = 1; poison = 1; }
+}
+
+state {
+  player A { counters = {"poison": 1}; }
+  player B { counters = {"poison": 2}; }
+  card @source as $source { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions { A attack [$source] at B; }

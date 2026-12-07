@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.revolt.counters_no_departure";
+case = "No revolt entry counters without a departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "revolt", "departure-history"];
+covers = ["207.2c", "603.4", "614.12", "400.7"];
+
+template {
+  subject @subject from "Greenwheel Liberator";
+  parameters { pool = { colorless: 1, green: 1 }; base_power = 2; base_toughness = 1; }
+}
+
+
+state {
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

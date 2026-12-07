@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.ARN.island_fish_jasconius";
+case = "Island Fish Jasconius pays to untap, attacks an Island defender, then loses its Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Island Fish Jasconius", "attack-restriction", "optional-payment", "sacrifice", "state-trigger", "untap"];
+covers = ["305.6", "502.3", "503.1", "508.1c", "603.8", "701.21a", "701.26"];
+
+state {
+  card "Island" as $defending_island { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $controlled_island { owner = B; controller = B; zone = battlefield; }
+  card "Island Fish Jasconius" as $fish {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  mana A = { red: 3 };
+  mana B = { blue: 3 };
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B attack [$fish] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Stone Rain" as $rain targeting $controlled_island;
+}

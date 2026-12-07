@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.2ED.circles_of_protection";
+case = "Unlimited's five Circles prevent the next damage event from their chosen matching source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Circle of Protection: Black", "Circle of Protection: Blue", "Circle of Protection: Green", "Circle of Protection: Red", "Circle of Protection: White", "choice", "color", "damage", "prevention", "source"];
+covers = ["105.2", "115.1a", "120.3", "602.2b", "608.2c", "609.7", "615.1a", "615.7"];
+
+state {
+  mana A = { colorless: 5 };
+  mana B = { red: 1 };
+  card "Circle of Protection: Black" as $black_circle { owner = A; controller = A; zone = battlefield; }
+  card "Circle of Protection: Blue" as $blue_circle { owner = A; controller = A; zone = battlefield; }
+  card "Circle of Protection: Green" as $green_circle { owner = A; controller = A; zone = battlefield; }
+  card "Circle of Protection: Red" as $red_circle { owner = A; controller = A; zone = battlefield; }
+  card "Circle of Protection: White" as $white_circle { owner = A; controller = A; zone = battlefield; }
+  card "Cuombajj Witches" as $black_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Sorcerer" as $blue_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Granger Guildmage" as $green_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Pyromancer" as $red_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Witch Hunter" as $white_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $black_circle ability printed 1;
+  A choose for $black_circle choice 0 = $black_source;
+  A activate $blue_circle ability printed 1;
+  A choose for $blue_circle choice 0 = $blue_source;
+  A activate $green_circle ability printed 1;
+  A choose for $green_circle choice 0 = $green_source;
+  A activate $red_circle ability printed 1;
+  A choose for $red_circle choice 0 = $red_source;
+  A activate $white_circle ability printed 1;
+  A choose for $white_circle choice 0 = $white_source;
+  A pass priority;
+  B activate $black_source ability printed 1 targeting A;
+  A choose for $black_source choice 0 = B;
+  A pass priority;
+  B activate $blue_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $green_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $red_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $white_source ability printed 1 targeting A;
+}

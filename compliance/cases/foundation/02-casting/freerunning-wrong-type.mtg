@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.casting.freerunning_wrong_type";
+case = "An undesignated Warrior dealing player combat damage does not unlock freerunning";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "freerunning", "casting", "combat"];
+covers = ["702.173a", "601.2b", "601.2f", "120.3", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 0 };
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b921a672-721e-4bd8-a10b-a6de8c13c7d8" as $subject { owner = A; zone = hand; }
+  card oracle "9f63ab29-b86e-4337-b9dd-2b35c8415f90" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land1 { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B;
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+}

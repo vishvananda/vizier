@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.SOM.trigon-of-rage";
+case = "Trigon of Rage adds and spends charge counters, increases combat damage, and expires at end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Trigon of Rage", "charge-counter", "activated-ability", "power-toughness", "duration"];
+covers = ["106.1", "122.1", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Trigon of Rage" as $charger { owner = A; zone = hand; }
+  card "Aphetto Alchemist" as $untapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 10, green: 10 };
+}
+
+actions {
+  A cast $charger;
+  A activate $charger ability printed 2;
+  A activate $untapper ability printed 1 targeting $charger;
+  A activate $charger ability printed 3 targeting $target;
+  A attack [$target] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

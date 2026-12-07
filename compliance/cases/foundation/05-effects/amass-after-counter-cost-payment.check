@@ -1,0 +1,10 @@
+legal;
+$army.zone = battlefield;
+$army.subtypes = ["Army", "Zombie"];
+$army.counter["+1/+1"] = 2;
+$army.power = 2;
+$army.toughness = 2;
+$subject.zone = A.graveyard;
+$draw.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.equip_grants_flying";
+case = "A creature equipped with a flying-granting Equipment rejects a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equip", "attachment", "flying", "combat"];
+covers = ["702.6", "702.9b"];
+
+state {
+  card "Neurok Hoversail" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $carrier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wall of Wood" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $carrier;
+  A attack [$carrier] at B hold;
+  B block [$blocker -> $carrier];
+}

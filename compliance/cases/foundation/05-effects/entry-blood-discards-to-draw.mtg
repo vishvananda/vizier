@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.entry_blood_discards_to_draw";
+case = "Blood Servitor creates a Blood that discards a chosen card as part of its activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry", "create-token", "blood", "additional-cost", "discard", "draw"];
+covers = ["111.10g", "118.6", "602.2b", "603.2"];
+
+state {
+  mana A = { colorless: 4 };
+  card "Blood Servitor" as $source { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $discard { owner = A; zone = A.hand; }
+  card "Island" as $kept { owner = A; zone = A.hand; }
+  card "Forest" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $source;
+  A activate $created_token_1 ability printed 1 choosing { discard = $discard; };
+  A pass priority; B pass priority;
+}

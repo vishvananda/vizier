@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Mob",
+  "oracle_id": "5307a61f-2142-4e12-8329-ceb729f6eb79",
+  "collector_numbers": [
+    "97"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_instant",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_casts_with_creature",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.MH1.mob"
+  ]
+}

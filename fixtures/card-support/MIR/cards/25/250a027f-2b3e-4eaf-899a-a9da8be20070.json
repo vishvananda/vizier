@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Cadaverous Knight",
+  "oracle_id": "250a027f-2b3e-4eaf-899a-a9da8be20070",
+  "collector_numbers": [
+    "110"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.combat.flanking_zero_toughness",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.MIR.cadaverous-knight"
+  ]
+}

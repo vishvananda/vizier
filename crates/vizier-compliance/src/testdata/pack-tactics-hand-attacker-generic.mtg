@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.combat.pack_tactics_hand_attacker";
+case = "Pack tactics hand attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "pack-tactics", "trigger"];
+covers = ["207.2c", "508.1", "603.4", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Pack Observer"; types = [creature]; power = 2; toughness = 4; oracle_text = "Pack tactics — Whenever this creature attacks, if you attacked with creatures with total power 6 or greater this combat, you may put a Dragon creature card from your hand onto the battlefield tapped and attacking."; }
+  card @ally { name = "Generic Pack Companion"; types = [creature]; power = 4; toughness = 4; }
+  card @idle { name = "Generic Nonattacking Giant"; types = [creature]; power = 20; toughness = 20; }
+  card @removal { name = "Generic Pack Removal"; types = [instant]; oracle_text = "Destroy target creature."; }
+  card @dragon { name = "Generic Entry Dragon"; types = [creature]; subtypes = [Dragon]; power = 4; toughness = 4; oracle_text = "Whenever this creature attacks, it gets +2/+2 until end of turn."; }
+  card @wrong { name = "Dragon In Name Only"; types = [creature]; subtypes = [Bear]; power = 9; toughness = 9; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @ally as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @idle as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @removal as $removal { owner = B; zone = hand; }
+  card @dragon as $dragon { owner = A; zone = hand; }
+  card @wrong as $wrong { owner = A; zone = hand; }
+}
+actions {
+  A attack [$subject, $ally] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $dragon;
+  B block [];
+}

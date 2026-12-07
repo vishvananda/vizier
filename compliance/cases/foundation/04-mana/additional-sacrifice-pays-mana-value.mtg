@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.mana.additional_sacrifice_pays_mana_value";
+case = "An additional creature sacrifice produces mana from its last-known mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "additional-cost", "choice", "last-known-information", "sacrifice"];
+covers = ["106.1a", "106.3", "106.4", "202.3", "601.2b", "601.2f", "601.2h", "608.2c", "701.21a"];
+
+state {
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $large { counters = {"+1/+0": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $small { counters = {"-0/-2": 1}; owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 0 };
+}
+
+actions {
+  A cast "Sacrifice" as $ritual choosing { sacrifice = $large; };
+  A cast "Dread Shade" as $consumer;
+}

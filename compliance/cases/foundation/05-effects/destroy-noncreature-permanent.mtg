@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.destroy_noncreature_permanent";
+case = "Parsed noncreature destruction accepts all four other permanent types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "noncreature", "target"];
+covers = ["601.2c", "608.2b", "701.7a"];
+
+state {
+  mana A = { colorless: 8, green: 8 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 3}; owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Bramblecrush" as $first targeting $artifact;
+  A cast "Bramblecrush" as $second targeting $enchantment;
+  A cast "Bramblecrush" as $third targeting $land;
+  A cast "Bramblecrush" as $fourth targeting $walker;
+}

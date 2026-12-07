@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Golgari Rot Farm",
+  "oracle_id": "1b301478-b14f-4ef8-94e6-9647d582eabe",
+  "collector_numbers": [
+    "279"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.permanent_enters_tapped",
+    "foundation.land_entry_return.no_lands",
+    "foundation.land_entry_return.nonland_rejected",
+    "foundation.land_entry_return.opponent_rejected",
+    "foundation.land_entry_return.owner",
+    "foundation.land_entry_return.self",
+    "foundation.land_entry_return.source_left"
+  ],
+  "set_cases": [
+    "set.RAV.golgari-rot-farm"
+  ]
+}

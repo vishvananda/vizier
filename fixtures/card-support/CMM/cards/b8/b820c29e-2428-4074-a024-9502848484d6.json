@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Skysnare Spider",
+  "oracle_id": "b820c29e-2428-4074-a024-9502848484d6",
+  "collector_numbers": [
+    "322"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.CMM.skysnare-spider",
+    "set.CMM.skysnare-spider.reach",
+    "set.CMM.skysnare-spider.vigilance",
+    "set.ORI.skysnare-spider",
+    "set.ORI.skysnare-spider.reach",
+    "set.ORI.skysnare-spider.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CMM.skysnare-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.CMM.skysnare-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CMM.skysnare-spider.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

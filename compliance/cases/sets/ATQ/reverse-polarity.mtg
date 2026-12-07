@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ATQ.reverse_polarity";
+case = "Reverse Polarity gains twice the damage dealt by artifacts this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Reverse Polarity", "artifact", "damage", "history", "life-gain", "turn"];
+covers = ["119.3", "120.3a", "608.2c"];
+
+state {
+  mana A = { white: 2 };
+  card "Moonglove Extract" as $artifact {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lightning Crafter" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $artifact ability printed 1 targeting A;
+  A activate $creature ability printed 2 targeting A;
+  A cast "Reverse Polarity" as $reverse_polarity;
+}

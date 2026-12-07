@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ARB.kathari-remnant";
+case = "Kathari Remnant declines its cascade, regenerates, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Kathari Remnant", "cascade", "flying", "regeneration"];
+covers = ["701.15a", "701.15b", "702.9a", "702.85a", "702.85b", "702.85c"];
+
+
+state {
+  card "Kathari Remnant" as $defender { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kathari Remnant" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1, black: 4, colorless: 3 };
+  zone A.library bottom_to_top { card "Grizzly Bears" as $hit; card "Maze of Ith" as $land; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A activate $subject ability printed 2;
+  A cast "Murder" as $destruction targeting $subject;
+  A attack [$flyer] at B hold;
+  B block [$defender -> $flyer];
+}

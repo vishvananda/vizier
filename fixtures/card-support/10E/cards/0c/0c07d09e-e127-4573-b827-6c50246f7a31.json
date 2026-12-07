@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "name": "Skyhunter Skirmisher",
+  "oracle_id": "0c07d09e-e127-4573-b827-6c50246f7a31",
+  "collector_numbers": [
+    "43",
+    "43★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.skyhunter-skirmisher",
+    "set.10E.skyhunter-skirmisher.double-strike",
+    "set.10E.skyhunter-skirmisher.flying",
+    "set.5DN.skyhunter-skirmisher",
+    "set.5DN.skyhunter-skirmisher.double-strike",
+    "set.5DN.skyhunter-skirmisher.flying",
+    "set.C14.skyhunter-skirmisher",
+    "set.C14.skyhunter-skirmisher.double-strike",
+    "set.C14.skyhunter-skirmisher.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.skyhunter-skirmisher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cat\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.10E.skyhunter-skirmisher.double-strike",
+      "template": "foundation.combat.double_strike_one_power_blocked_hits_twice",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.10E.skyhunter-skirmisher.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

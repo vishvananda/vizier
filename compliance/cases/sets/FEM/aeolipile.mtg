@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FEM.aeolipile";
+case = "Aeolipile pays mana, taps and sacrifices itself to deal two damage to a player or creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Aeolipile", "activated-ability", "mana", "tap", "sacrifice", "damage", "targeting"];
+covers = ["107.5", "113.7a", "115.1c", "118.3", "120.3a", "120.3e", "602.2b", "608.2c", "701.21a"];
+
+
+state {
+  mana A = { colorless: 4, black: 1 };
+  card oracle "0897adea-2759-40e8-a05a-c722473e1cf3" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "0897adea-2759-40e8-a05a-c722473e1cf3" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $survivor { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "5c641df8-97d7-484b-8d0e-790279fd6177" as $tap_witness targeting $source;
+  A activate $source ability printed 1 targeting B;
+  A activate $second ability printed 1 targeting $survivor;
+}

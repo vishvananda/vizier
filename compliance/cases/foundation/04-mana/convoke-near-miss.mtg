@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.mana.convoke_near_miss";
+case = "A creature cannot pay for an ordinary spell without convoke";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "convoke", "casting", "near-miss"];
+covers = ["601.2h", "702.51"];
+
+
+state {
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $ordinary { owner = A; controller = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $helper { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions { A cast $ordinary; }

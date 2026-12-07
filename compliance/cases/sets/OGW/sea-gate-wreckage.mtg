@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.OGW.sea-gate-wreckage";
+case = "Sea Gate Wreckage spends its colorless mana and draws with an empty hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Sea Gate Wreckage", "land", "mana", "colorless", "tap", "draw", "restriction", "hand"];
+covers = ["106.1a", "106.1b", "305.1", "602.2b", "602.5", "121.2"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, green: 2 };
+  card "Sea Gate Wreckage" as $spell_mana_gate { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Sea Gate Wreckage" as $draw_colorless_gate { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Sea Gate Wreckage" as $first_draw_gate { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Urza's Bauble" as $drawn { owner = A; controller = A; zone = library; }
+}
+
+actions {
+  A activate $spell_mana_gate ability printed 1;
+  A cast "Spatial Contortion" as $mana_spell targeting $witness;
+  A activate $draw_colorless_gate ability printed 1;
+  A activate $first_draw_gate ability printed 2 hold creating $draw_activation;
+  A payment spend green;
+  A payment spend green;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

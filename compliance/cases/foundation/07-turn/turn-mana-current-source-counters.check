@@ -1,0 +1,10 @@
+legal;
+$bears.zone = B.graveyard;
+$bolt.zone = A.graveyard;
+$market.counter["charge"] = 3;
+$market.counter["time"] = 4;
+A.mana[0].kind = black;
+A.mana[0].amount = 3;
+A.mana[0].source = $market;
+stack.objects = [];
+turn.phase = precombat_main;

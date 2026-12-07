@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.combat.mentor_rechecks_after_counter";
+case = "One mentor counter makes the remaining equal-power target illegal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "mentor", "trigger", "targeting", "counter", "boundary:recipient-root-order", "persistence:mentor-rechecks-after-counter"];
+covers = ["508.1", "603.3d", "608.2b", "608.2h", "702.134a", "702.134b"];
+
+state {
+  card oracle "bc6b40b1-0d17-4dd2-bec9-f1653611dba3" as $mentor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc6b40b1-0d17-4dd2-bec9-f1653611dba3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$mentor, $second, $target] at B hold;
+  checkpoint;
+  A choose for $mentor choice 0 = ordered [1, 2];
+  A choose for $mentor choice 0 = $target;
+  checkpoint;
+  A choose for $second choice 0 = $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

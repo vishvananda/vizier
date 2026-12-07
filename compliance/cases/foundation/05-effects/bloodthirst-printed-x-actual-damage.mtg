@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.bloodthirst.printed_x_actual_damage";
+case = "Petrified Wood-Kin enters with counters equal to actual opponent damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "bloodthirst", "entry-counters", "damage-history"];
+covers = ["120.3", "614.12", "702.54b"];
+
+state {
+  mana A = { red: 2, green: 1, colorless: 6 };
+  card oracle "3bc9649c-4350-4c6a-8441-dc76a5f833af" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first targeting B;
+  A cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second targeting B;
+  A cast $subject;
+}

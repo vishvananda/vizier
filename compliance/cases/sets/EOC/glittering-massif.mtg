@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.EOC.glittering-massif";
+case = "Glittering Massif enters tapped, adds red or white, and cycles for two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Glittering Massif", "land", "enters-tapped", "mana", "cycling", "draw"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "701.21a", "702.29"];
+
+state {
+  card "Glittering Massif" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Glittering Massif" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Glittering Massif" as $white_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Glittering Massif" as $cycling { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Urza's Bauble" as $drawn;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $cycling ability printed 2;
+  A play $entered;
+  A cast "Seal of Fire" as $red_spell;
+  A cast "Gerrard's Battle Cry" as $white_spell;
+}

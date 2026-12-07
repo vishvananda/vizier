@@ -1,0 +1,16 @@
+legal;
+$aura.zone = battlefield;
+$land.card_types = ["Land"];
+$land.subtypes = ["Forest", "Mountain", "Plains"];
+stack.objects = [];
+$second_land.subtypes = ["Forest", "Mountain", "Plains"];
+$third_land.subtypes = ["Forest", "Mountain", "Plains"];
+$land.tapped = true;
+$second_land.tapped = true;
+$third_land.tapped = true;
+$payment.zone = battlefield;
+$payment.name = "Woolly Thoctar";
+$payment.card_types = ["Creature"];
+$payment.colors = [green, red, white];
+$payment.power = 5;
+$payment.toughness = 4;

@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Ajani's Response",
+  "oracle_id": "bf7ec320-64bb-46ca-aac0-ca3d4224b69e",
+  "collector_numbers": [
+    "6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.destroy_creature_indestructible",
+    "foundation.effects.destroy_creature_instant",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.destroy_creature_rejects_hand",
+    "foundation.effects.destroy_creature_rejects_noncreature",
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_creature_target_leaves",
+    "foundation.mana.self_target_discount_colored_still_required",
+    "foundation.mana.self_target_discount_generic_floor",
+    "foundation.mana.self_target_discount_tapped_artifact_no_discount",
+    "foundation.mana.self_target_discount_tapped_insufficient",
+    "foundation.mana.self_target_discount_tapped_three_destroy",
+    "foundation.mana.self_target_discount_tapped_three_exile",
+    "foundation.mana.self_target_discount_tapped_two_exile",
+    "foundation.mana.self_target_discount_untapped_full_price",
+    "foundation.mana.self_target_discount_untapped_no_discount"
+  ],
+  "set_cases": [
+    "set.SOS.ajani-s-response"
+  ]
+}

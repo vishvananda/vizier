@@ -1,0 +1,13 @@
+compliance = 5;
+id = "foundation.effects.amass_zombies_creates_army";
+case = "Amass Zombies creates and grows a black Zombie Army when no Army is controlled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "amass", "token", "counters"];
+covers = ["701.47a", "701.47b"];
+
+
+state { card oracle "f54573d1-9950-46c3-b8f1-cd6f081d62ad" as $source0 { owner = A; zone = hand; } mana A = { blue: 1, colorless: 3 }; }
+
+actions { A cast $source0 as $subject; }

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Jasmine Boreal",
+  "oracle_id": "942407bf-862a-4a0b-b19d-b9f8ee833026",
+  "collector_numbers": [
+    "233"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.jasmine-boreal"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.jasmine-boreal",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 4,
+        "subtypes": "[\"Human\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 5
+      }
+    }
+  ]
+}

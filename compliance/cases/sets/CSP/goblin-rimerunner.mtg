@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.CSP.goblin-rimerunner";
+case = "Snow-paid haste enables an immediate tap and attack, and a block restriction expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Goblin Rimerunner", "snow", "haste", "can't block", "expiration"];
+covers = ["107.4h", "302.6", "509.1b", "602.2b", "611.2a", "702.10"];
+
+# Recipient impact: composes existing snow payment, keyword grants and block restrictions.
+# Positive snow_source_pays_snow_cost and negative ordinary_source_rejects_snow_cost
+# foundation cases cover payment provenance. Native proof is not PlayerView admission;
+# recipient support is unverified on this base.
+state {
+  card "Goblin Rimerunner" as $rimerunner { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Rimerunner" as $runner { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Swamp" as $snow_one { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Swamp" as $snow_two { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $held_back { owner = B; controller = B; zone = battlefield; }
+  card "Mountain Bandit" as $hasty { counters = {"+0/+2": 1, "-1/-1": 1}; owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Forest" as $a_draw { owner = A; zone = A.library; }
+  card "Forest" as $b_draw { owner = B; zone = B.library; }
+  mana A = { green: 3, blue: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $rimerunner ability printed 2;
+  A activate $rimerunner ability printed 1 targeting $held_back;
+  A activate $runner ability printed 2;
+  A cast "Unsummon" as $bounce targeting $rimerunner;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker, $runner] at B hold;
+  B block [$blocker -> $attacker];
+  B attack [] at A hold;
+  B cast "Shock" as $expiration_probe targeting $hasty;
+  A attack [$attacker, $runner] at B hold;
+  B block [$held_back -> $attacker];
+}

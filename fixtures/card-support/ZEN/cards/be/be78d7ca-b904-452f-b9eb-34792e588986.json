@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Grim Discovery",
+  "oracle_id": "be78d7ca-b904-452f-b9eb-34792e588986",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_both_both",
+    "foundation.effects.choose_one_or_both_first",
+    "foundation.effects.choose_one_or_both_rejects_no_modes",
+    "foundation.effects.choose_one_or_both_rejects_wrong_target",
+    "foundation.effects.choose_one_or_both_second",
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_land_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand"
+  ],
+  "set_cases": [
+    "set.ZEN.grim-discovery"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Benalish Cavalry",
+  "oracle_id": "0bf619f9-4b19-404c-995f-f23a4b859dd4",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flanking_blocking_near_miss",
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_multiple_blockers",
+    "foundation.combat.flanking_multiple_instances",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.combat.flanking_source_departs",
+    "foundation.combat.flanking_zero_toughness"
+  ],
+  "set_cases": [
+    "set.TSP.benalish-cavalry"
+  ]
+}

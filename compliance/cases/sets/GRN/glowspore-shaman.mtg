@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.GRN.glowspore-shaman";
+case = "Glowspore Shaman mills first and can put a freshly milled land on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "mill", "entry-trigger", "optional", "graveyard", "library"];
+covers = ["401.2", "603.6a", "608.2c", "701.13a"];
+
+state {
+  mana A = { black: 1, green: 1 };
+  card "Maze of Ith" as $old_land { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $third;
+    card "Urza's Bauble" as $second;
+    card "Maze of Ith" as $top_land;
+  }
+  card "Urza's Bauble" as $opponent_draw { owner = B; zone = library; }
+}
+actions {
+  A cast "Glowspore Shaman" as $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$top_land];
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

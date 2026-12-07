@@ -1,0 +1,14 @@
+[package]
+name = "vizier-structure"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[build-dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+sha2.workspace = true
+syn = { version = "2", features = ["full", "visit"] }
+
+[lints]
+workspace = true

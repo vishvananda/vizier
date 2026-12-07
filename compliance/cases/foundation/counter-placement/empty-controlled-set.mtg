@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.counter-placement.empty-controlled-set";
+case = "Canopy Gargantuan resolves without placing counters when it is the only controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "upkeep", "boundary:recipient-root-order"];
+covers = ["503.1", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "ec1e69b1-f664-494b-8da2-c7199872b08b" as $subject { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

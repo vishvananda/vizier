@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.oracle_drain_sacrifice_costs_before_resolution";
+case = "Repeated drain activations sacrifice another creature and the source before either resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "activated-ability", "sacrifice", "life-loss", "life-gain"];
+covers = ["115.1a", "119.3", "602.2b", "608.2c", "701.17a", "113.7a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2, black: 2 };
+  card "Gnawing Zombie" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B hold creating $first choosing { sacrifice = $creature; };
+  A activate $source ability printed 1 targeting A hold creating $second choosing { sacrifice = $source; };
+}

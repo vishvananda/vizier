@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.exile_artifact_or_enchantment";
+case = "Parsed type-union exile accepts either permitted type regardless of control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "type-union", "targeting"];
+covers = ["115.1a", "601.2c", "602.2b", "608.2c", "701.11a"];
+
+state {
+  mana A = { colorless: 4, white: 2 };
+  card "Urza's Bauble" as $target0 { owner = A; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $target1 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Fate Forgotten" as $spell0 targeting $target0;
+  A cast "Fate Forgotten" as $spell1 targeting $target1;
+}

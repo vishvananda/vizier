@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.static_controller_modifier_source_departure";
+case = "Removing a static grant source restores creature toughness and moves the source to its owner graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "static", "controller", "power", "toughness", "reach"];
+covers = ["109.5", "509.1b", "702.9b", "611.3", "613.1", "613.4", "702.17"];
+
+state {
+  mana A = { white: 1 };
+  card "Spidersilk Armor" as $armor { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $ground { owner = A; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Demystify" as $remove targeting $armor;
+  A attack [$flyer] at B hold;
+  B block [];
+}

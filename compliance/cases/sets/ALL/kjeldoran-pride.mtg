@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ALL.kjeldoran-pride";
+case = "Kjeldoran Pride moves its bonus when it reattaches to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Kjeldoran Pride", "aura", "attachment", "targeting"];
+covers = ["115.1a", "303.4", "303.4a", "602.1", "602.2b", "701.3"];
+
+state {
+  mana A = { white: 1, blue: 3, colorless: 1 };
+  card "Balduvian Bears" as $old { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $new { owner = B; controller = B; zone = battlefield; }
+  card "Kjeldoran Pride" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $old;
+  A activate $aura ability printed 3 targeting $new;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.activated_team_boost.unpaid";
+case = "A missing colored mana refuses activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activated-ability", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "611.2c", "613.4c", "514.2"];
+
+
+state {
+  card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $ally { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $source ability printed 1;
+}

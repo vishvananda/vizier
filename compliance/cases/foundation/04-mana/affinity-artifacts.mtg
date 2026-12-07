@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.affinity.artifacts";
+case = "Affinity for artifacts discounts only artifacts the caster controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "affinity", "artifact", "cost-reduction"];
+covers = ["601.2f", "601.2h", "702.41"];
+
+state {
+  card "Frogmite" as $subject { owner = A; zone = A.hand; }
+  card "Darksteel Relic" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Darksteel Relic" as $second { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Darksteel Relic" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  mana A = { colorless: 2 };
+}
+
+actions { A cast $subject; }

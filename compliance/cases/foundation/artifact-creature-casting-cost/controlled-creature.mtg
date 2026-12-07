@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.artifact-creature-casting-cost.controlled-creature";
+case = "Improvised Club accepts a nonartifact creature as its casting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "creature", "damage"];
+covers = ["601.2c", "601.2f", "601.2h", "701.21a", "608.2c"];
+
+state {
+  card oracle "20c705e3-4141-41f8-ad73-bf953f0e1ddd" as $club { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions { A cast $club choosing { target_group 1 = [B]; sacrifice = $bear; }; }

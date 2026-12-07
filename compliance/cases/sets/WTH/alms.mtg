@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.WTH.alms";
+case = "Alms pays successive top-graveyard costs, consumes one point, and expires unused shields";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Alms", "damage-prevention", "graveyard", "activated-ability"];
+covers = ["602.2b", "608.2c", "615.1a", "615.12"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Alms" as $alms { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $buried { owner = A; zone = A.graveyard; }
+  card "Reach Through Mists" as $fuel { owner = A; zone = A.graveyard; }
+  card "Crimson Kobolds" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Crimson Kobolds" as $expires { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $unprotected { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = B.library; }
+  card "Goblin Bombardment" as $probe { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $fodder1 { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $fodder2 { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $fodder3 { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $fodder4 { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $alms ability printed 1 targeting $victim choosing { exile = $fuel; };
+  A activate $alms ability printed 1 targeting $expires choosing { exile = $buried; };
+  A pass priority;
+  B activate $probe ability printed 1 choosing { target_group 1 = [$victim]; sacrifice = $fodder1; };
+  A pass priority;
+  B activate $probe ability printed 1 choosing { target_group 1 = [$victim]; sacrifice = $fodder2; };
+  A pass priority;
+  B activate $probe ability printed 1 choosing { target_group 1 = [$unprotected]; sacrifice = $fodder3; };
+  B attack [] at A;
+  B activate $probe ability printed 1 choosing { target_group 1 = [$expires]; sacrifice = $fodder4; };
+}

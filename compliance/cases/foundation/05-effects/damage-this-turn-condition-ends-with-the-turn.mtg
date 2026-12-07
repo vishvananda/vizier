@@ -1,0 +1,49 @@
+compliance = 3;
+id = "foundation.effects.damage_this_turn_condition_ends_with_the_turn";
+case = "Damage dealt this turn is not damage dealt in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "intervening-if", "damage", "this-turn", "Whirling Dervish"];
+covers = ["120.3", "500.1", "603.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Whirling Dervish" as $dervish {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_draw { owner = A; controller = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; controller = B; zone = library; }
+}
+
+actions {
+A attack [$dervish] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

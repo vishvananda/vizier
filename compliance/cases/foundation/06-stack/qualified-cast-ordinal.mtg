@@ -1,0 +1,42 @@
+compliance = 5;
+id = "foundation.stack.qualified_cast_ordinal";
+case = "Esper Sentinel counts the opponent’s noncreature spells separately from other casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "cast-ordinal", "optional-payment", "boundary:recipient-root-order", "persistence:qualified-cast-payment"];
+covers = ["118.12", "601.2i", "603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "5def9f38-0a0b-4e8d-9f9d-29dcb46520b4" as $sentinel { owner = A; zone = battlefield; }
+  card oracle "4b515bb0-f275-4400-8032-3173b799ab40" as $ballista { owner = B; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $first { owner = B; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $second { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $remaining;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 2 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  B cast $ballista hold choosing { variable x = 0; };
+  B pass priority;
+  A cast $bolt targeting B hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B cast $first hold;
+  checkpoint;
+  B pass priority;
+  A cast $counter targeting $first hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  checkpoint;
+  B payment cancel;
+  B cast $second;
+}

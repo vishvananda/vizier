@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.combat.berserk_doubles_power_and_tramples";
+case = "Berserk uses resolution-time power and grants trample to an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "casting-restriction", "continuous-effect", "delayed-trigger", "power", "trample"];
+covers = ["107.1b", "508.1", "510.1c", "608.2c", "611.2a", "702.19b"];
+
+state {
+  player B { life = 20; }
+  card "Alaborn Trooper" as $attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crimson Kobolds" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+  mana B = { white: 1 };
+  card "Plains" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A cast "Berserk" as $berserk targeting $attacker hold;
+  A pass priority;
+  B cast "Defiant Strike" as $pump targeting $attacker;
+  A assign combat_damage from $attacker = [$blocker: 2, B: 6];
+}

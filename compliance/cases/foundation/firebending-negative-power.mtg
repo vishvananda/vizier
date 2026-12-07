@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.firebending.negative_power";
+case = "Negative power firebending adds no mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["firebending", "foundation"];
+covers = ["702.189", "106.4", "603.1"];
+
+state {
+  mana A = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Firebending Student" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Saltfield Recluse" as $shrink { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Catapult" as $spend { owner = A; zone = hand; }
+}
+actions {
+  A activate $shrink ability printed 1 targeting $subject;
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  A cast $spend choosing { target_group 1 = [B]; variable x = 0; };
+}

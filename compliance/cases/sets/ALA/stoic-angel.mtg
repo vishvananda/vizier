@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ALA.stoic-angel";
+case = "Stoic Angel limits the next player's untap to one creature while lands untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Stoic Angel", "flying", "vigilance", "untap-step", "restriction"];
+covers = ["502.3", "502.4", "604.1", "611.3b", "702.9b", "702.10a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card "Stoic Angel" as $angel { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $chosen { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Plains" as $land { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  B pass priority;
+  B choose for $angel choice 0 = $chosen;
+}

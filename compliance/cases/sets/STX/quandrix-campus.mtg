@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.STX.quandrix-campus";
+case = "Quandrix Campus enters tapped, makes green or blue mana, and can either bottom or keep the scryed card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Quandrix Campus", "land", "enters-tapped", "mana", "scry", "optional-choice"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "701.22a"];
+
+state {
+  card "Quandrix Campus" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Quandrix Campus" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Quandrix Campus" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Quandrix Campus" as $scry_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Quandrix Campus" as $keep_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $first;
+  }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A play $entered;
+  A activate $scry_source ability printed 3;
+  A choose for $scry_source choice 0 = $first;
+  A activate $keep_source ability printed 3;
+  A choose for $keep_source choice 0 = [];
+  A cast "Seal of Strength" as $green_spell;
+  A cast "Seal of Removal" as $blue_spell;
+}

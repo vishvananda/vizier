@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DMU.argivian-cavalier";
+case = "Argivian Cavalier creates a Soldier and tests both enlist choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Argivian Cavalier", "enlist", "optional choice", "enters", "Soldier", "token"];
+covers = ["111.1", "111.2", "603.6a", "608.2c", "702.154a", "702.154b", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Argivian Cavalier" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Argivian Cavalier" as $decliner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Argivian Cavalier" as $spell { owner = A; controller = A; zone = hand; }
+  card "Blanchwood Treefolk" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blanchwood Treefolk" as $other_helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $spell;
+  A attack [$subject, $decliner] at B hold;
+  A choose for $subject choice 0 = [$helper];
+  A choose for $decliner choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [];
+}

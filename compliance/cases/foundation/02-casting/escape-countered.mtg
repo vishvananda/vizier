@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.casting.escape_countered";
+case = "Countering an escaped spell leaves it in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "escape"];
+covers = ["601.2", "702.138a", "702.138b"];
+
+
+state {
+  card oracle "02d78e76-8151-4851-bb4e-e0a1fa98756f" as $subject { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f1 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f2 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f3 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f4 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f5 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f6 { owner = A; zone = graveyard; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $subject hold choosing { exile = $f1; exile = $f2; exile = $f3; exile = $f4; exile = $f5; };
+  A pass priority;
+  B cast oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter targeting $subject;
+}

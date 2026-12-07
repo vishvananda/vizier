@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.imprint_copied_origin_near_miss";
+case = "A copied exiler does not extend the intrinsic linked reference";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "imprint", "linked-abilities", "boundary:recipient-root-order"];
+covers = ["207.2c", "607.2a", "607.5"];
+
+
+state { mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ea2cbf5a-2def-450b-9db8-40a5b6a604d0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea2cbf5a-2def-450b-9db8-40a5b6a604d0" as $copied { owner = A; zone = graveyard; }
+  card oracle "54b5e429-7a44-480d-bea4-4f8eeb7449b5" as $donor { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 1 targeting $copied hold;
+  A pass priority;
+  B pass priority;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $untap targeting $host hold;
+  A payment spend blue; A payment commit;
+  A pass priority; B pass priority;
+  A choose for $untap choice 0 = untap;
+  A pass priority; B pass priority;
+  A activate $host ability printed 3 targeting $donor hold;
+  A pass priority;
+  B pass priority;
+  A activate $host ability printed 4;
+}

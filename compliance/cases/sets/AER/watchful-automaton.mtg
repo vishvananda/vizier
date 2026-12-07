@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AER.watchful-automaton";
+case = "Watchful Automaton pays {2}{U} twice to scry, putting one card on bottom and keeping the next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Watchful Automaton", "activated-ability", "mana-cost", "scry", "optional-choice"];
+covers = ["602.2b", "608.2c", "701.22a"];
+
+state {
+  mana A = { blue: 2, colorless: 4 };
+  card "Watchful Automaton" as $source { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $first;
+    card "Urza's Bauble" as $second;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = $second;
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = [];
+}

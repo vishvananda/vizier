@@ -1,0 +1,67 @@
+use super::{EffectCondition, GrantedKeyword, ObjectSetSelector, PermanentType};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TriggerConditionSpec {
+    SourceToughnessAtMost(i64),
+    DepartedObjectHadCounters,
+    SourceHasNoCounter {
+        counter: crate::CounterKind,
+    },
+    EnteringCreatureGreaterPowerOrToughness,
+    SpellManaSpentGreaterThanSourcePowerOrToughness,
+    MeldPartners,
+    SourceWasCast,
+    SourceGiftPromised,
+    SourceWasBargained,
+    SoulbondAvailable,
+    SourceChosenXAtLeast {
+        minimum: u32,
+    },
+    SourceWasKicked,
+    SourceManaSpentAtLeast {
+        color: Option<crate::ManaColor>,
+        minimum: u32,
+    },
+    SourceWasEvoked,
+    SourceWasWebSlung,
+    SourceSpectaclePaid,
+    SourceProwlPaid,
+    SourceOffspringPaid(crate::ManaCostExpr),
+    /// Optional casualty sacrifice paid while casting this source spell.
+    SourceCasualtyPaid(u16),
+    /// Casualty X uses the announced X as its sacrifice power threshold.
+    SourceCasualtyVariablePaid,
+    NoSpellsCastLastTurn,
+    PlayerCastTwoOrMoreSpellsLastTurn,
+    SourceControlledSincePreviousUpkeep,
+    SourceControllerAttackedThisTurn,
+    SourceControllerPermanentLeftBattlefieldThisTurn,
+    SourceControllerCelebration,
+    SourceControllerDidNotAttackThisTurn,
+
+    NoPermanents {
+        permanent_types: Vec<PermanentType>,
+    },
+    AttachedObjectHasKeyword {
+        keyword: GrantedKeyword,
+    },
+    AttachedObjectIsTapped,
+    SourceAttackedOrBlockedThisCombat,
+    SourceNotRenowned,
+    SourceTributeNotPaid,
+    /// The printed condition and the source's unsolved designation both intervene.
+    CaseUnsolved(Box<super::EffectCondition>),
+    UniqueGreatestLifePlayerExists,
+    PermanentCountParity {
+        even: bool,
+    },
+    OpponentControlsMoreLands,
+    All(Vec<EffectCondition>),
+    MatchingPermanentsExist {
+        selector: ObjectSetSelector,
+    },
+    AttachedObjectHasRelatedPermanent {
+        relation: crate::ObjectRelationKind,
+        permanent_type: PermanentType,
+    },
+}

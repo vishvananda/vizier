@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.PIP.ruthless-radrat";
+case = "Squad exiles eight friendly graveyard cards for two copies and a menace attacker admits two blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "squad", "casting", "copy", "additional-cost"];
+covers = ["601.2b", "601.2f", "702.157a", "707.2"];
+
+state {
+  card "Ruthless Radrat" as $rat { owner = A; zone = hand; }
+  card "Ruthless Radrat" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, colorless: 1 };
+  card "Tormod's Crypt" as $m1 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m2 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m3 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m4 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m5 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m6 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m7 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m8 { owner = A; zone = graveyard; }
+}
+actions {
+  A cast $rat choosing { choice 0 = 2; exile = $m1; exile = $m2; exile = $m3; exile = $m4; exile = $m5; exile = $m6; exile = $m7; exile = $m8; };
+  A attack [$ready] at B hold;
+  B block [$blocker -> $ready, $second -> $ready];
+}

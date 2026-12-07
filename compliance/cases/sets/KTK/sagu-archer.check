@@ -1,0 +1,17 @@
+legal;
+$face_down.zone = battlefield;
+$face_down.face_down = true;
+$face_down.power = 2;
+$face_down.toughness = 2;
+$face_down.colors = [];
+$face_down.card_types = ["Creature"];
+$face_down.subtypes = [];
+$reach_blocker.zone = battlefield;
+$attacker.damage = 2;
+$morph.zone = battlefield;
+$morph.face_down = false;
+$morph.power = 2;
+$morph.toughness = 5;
+$morph.colors = [green];
+$morph.subtypes = ["Snake", "Archer"];
+stack.objects = [];

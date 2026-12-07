@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.combat.toxic_noncombat";
+case = "Noncombat damage from a toxic creature gives no poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "toxic", "poison"];
+covers = ["120.3g", "702.164a", "702.164b", "702.164c"];
+
+
+state {
+  mana A = { colorless: 2, red: 2, black: 1 };
+  card oracle "ff58459a-0015-4012-86c0-580da4e02676" as $aura { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "8307bfb0-3ab2-467f-b13c-ad4acadf319c" as $subject { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $subject;
+  A activate $subject ability printed 1 targeting B;
+}

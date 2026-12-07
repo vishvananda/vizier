@@ -1,0 +1,14 @@
+legal;
+$destroy.zone = A.graveyard;
+$victim.zone = B.graveyard;
+$attacking_wurm.zone = battlefield;
+$blocker.zone = B.graveyard;
+$new_wurm.zone = battlefield;
+$new_wurm.counter["+1/+1"] = 4;
+B.life = 17;
+$before_death.zone = battlefield;
+$before_death.power = 4;
+$before_death.toughness = 4;
+$new_wurm.power = 8;
+$new_wurm.toughness = 8;
+stack.objects = [];

@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Putrefy",
+  "oracle_id": "9b271430-f53d-42d6-a547-2f286dd9bcb6",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact",
+    "foundation.effects.destroy_target_without_regeneration"
+  ],
+  "set_cases": [
+    "set.RAV.putrefy"
+  ]
+}

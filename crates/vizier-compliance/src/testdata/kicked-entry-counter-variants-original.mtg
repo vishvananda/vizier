@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.kicked-entry.counter-variants";
+case = "Printed counter amounts and stat modifiers are preserved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "kicker", "entry-counters"];
+covers = ["601.2b", "614.1c", "702.33"];
+
+definitions {
+  card @subject { name = "Generic Kicked Entry"; types = [creature]; mana_cost = [generic 1]; power = 2; toughness = 3; oracle_text = "Kicker {2}\nIf this creature was kicked, it enters with three +1/+1 counters on it."; }
+  card @other { name = "Generic Other Kicked Entry"; types = [creature]; mana_cost = [generic 1]; power = 2; toughness = 3; oracle_text = "Kicker {2}\nIf this creature was kicked, it enters with two +2/+2 counters on it."; }
+}
+
+state {
+  mana A = { colorless: 6 };
+  card @subject as $three { owner = A; zone = hand; }
+  card @other as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $three hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+  A cast $big hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+}

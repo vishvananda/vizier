@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.EVE.nip-gwyllion";
+case = "Nip Gwyllion gains life equal to combat damage it deals to a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "combat", "lifelink", "damage"];
+covers = ["120.3e", "120.3f", "702.15a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Nip Gwyllion" as $nip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$nip] at B hold;
+  B block [$blocker -> $nip];
+}

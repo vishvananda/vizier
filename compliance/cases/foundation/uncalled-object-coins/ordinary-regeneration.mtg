@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.uncalled_object_coins.ordinary_regeneration";
+case = "Rakdos uses an existing regeneration shield when the creature's flip is tails";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "coin-flip", "destroy", "replacement"];
+covers = ["608.2c", "614.1a", "701.8", "701.19", "705.2"];
+
+state {
+  mana A = { black: 5, red: 1, green: 1 };
+  card oracle "03a4b997-4738-41a9-933f-e1f765e3a75a" as $rakdos { owner = A; zone = hand; }
+  card oracle "6ecc61ff-719a-405d-b02a-01607729d05c" as $troll { owner = A; zone = battlefield; damage = 1; }
+}
+
+actions {
+  A activate $troll ability printed 1;
+  A cast $rakdos;
+}

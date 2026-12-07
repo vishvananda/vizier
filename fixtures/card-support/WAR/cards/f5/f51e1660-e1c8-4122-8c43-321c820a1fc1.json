@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Shriekdiver",
+  "oracle_id": "f51e1660-e1c8-4122-8c43-321c820a1fc1",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.activated_self_keyword_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.WAR.shriekdiver",
+    "set.WAR.shriekdiver-haste-expired"
+  ]
+}

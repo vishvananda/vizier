@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_transformation_subject_reenters";
+case = "The transformation does not follow a returning creature incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect", "characteristics"];
+covers = ["303.4", "400.7", "611.3b", "613.1d", "613.1f", "613.4b"];
+
+definitions {
+  card @mutation { name = "Generic Mutation Aura"; mana_cost = [colored blue 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types."; }
+  card @target { name = "Generic Flying Characteristic Subject"; colors = [green]; types = [artifact, creature, enchantment]; subtypes = [human, wizard]; power = 4; toughness = 5; abilities { keyword flying; } }
+  card @return { name = "Generic Subject Return"; types = [instant]; abilities { spell move_target owner_hand card_type creature; } }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @target as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast @mutation as $mutation targeting $target;
+  A cast @return as $return targeting $target;
+  A cast $target;
+}

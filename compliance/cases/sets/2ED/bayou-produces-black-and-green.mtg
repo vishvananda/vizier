@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.bayou_produces_black_and_green";
+case = "Bayou produces black and green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Bayou", "mana", "dual-land"];
+covers = ["106.3", "106.4", "305.6", "305.7", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Bayou" as $black_source { owner = A; controller = A; zone = battlefield; }
+  card "Bayou" as $green_source { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 0 };
+}
+
+actions {
+  A cast "Will-o'-the-Wisp" as $black_spell;
+  A cast "Llanowar Elves" as $green_spell;
+}

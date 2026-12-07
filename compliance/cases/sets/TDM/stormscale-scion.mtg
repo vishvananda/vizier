@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TDM.stormscale-scion";
+case = "Stormscale Scion storms into a Dragon board and copies do not count as casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Stormscale Scion", "Dragon", "storm", "spell-copy"];
+covers = ["702.40a", "707.10", "613.4c"];
+
+state {
+  player A { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, white: 1, colorless: 4 };
+  card "Healing Salve" as $filler { owner = A; controller = A; zone = hand; }
+  card "Stormscale Scion" as $scion { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; }
+  card "Furnace Whelp" as $opponent_dragon { owner = B; controller = B; zone = battlefield; }
+  card "Furnace Whelp" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $filler hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B pass priority;
+  A cast $scion hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

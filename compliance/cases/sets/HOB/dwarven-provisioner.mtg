@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.HOB.dwarven-provisioner";
+case = "Dwarven Provisioner pumps current controlled creatures, excludes late arrivals, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Dwarven Provisioner", "activated-ability", "controller", "power-toughness", "until-end-of-turn", "cleanup", "snapshot"];
+covers = ["602.2b", "611.2a", "611.2c", "514.2", "613.4c"];
+
+
+state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $flash_forest_0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $flash_forest_1 { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $late { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $generic_0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $generic_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $generic_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $colored { owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 4, white: 1, green: 1 };
+  card oracle "8fcab221-8737-4357-b8ee-bad9421739a3" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ally { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opponent { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A activate $source ability printed 1;
+  B pass priority;
+  A pass priority;
+  A attack [$ally] at B hold;
+  A activate $source ability printed 1;
+  A cast $late;
+}

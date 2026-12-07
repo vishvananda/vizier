@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Midnight Assassin",
+  "oracle_id": "f394d2bf-89aa-44c1-b473-8c7a8874a9a3",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.SNC.midnight-assassin",
+    "set.SNC.midnight-assassin.deathtouch",
+    "set.SNC.midnight-assassin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SNC.midnight-assassin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Assassin\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.SNC.midnight-assassin.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SNC.midnight-assassin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

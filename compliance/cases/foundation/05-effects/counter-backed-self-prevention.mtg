@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.counter_backed_self_prevention";
+case = "Each source counter prevents one damage and is removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "creature", "damage", "prevention", "static-ability"];
+covers = ["120.3", "122.1", "122.1a", "615.1", "615.1a", "615.6"];
+
+state {
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card "Castle" as $support { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Rock Hydra" as $hydra choosing { variable x = 2; };
+  A pass priority;
+  B cast "Lightning Bolt" as $blast targeting $hydra;
+}

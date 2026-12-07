@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Charisma",
+  "oracle_id": "d2abfcd1-c00c-43fa-a9ca-a9577b3c8a60",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_damage_control_ends_with_source",
+    "foundation.effects.attached_damage_control_ignores_players",
+    "foundation.effects.attached_damage_control_lethal_recipient",
+    "foundation.effects.attached_damage_control_repeated_recipients",
+    "foundation.effects.attached_damage_control_simultaneous_recipients",
+    "foundation.effects.attached_damage_control_source_leaves_pending"
+  ],
+  "set_cases": [
+    "set.MMQ.charisma"
+  ]
+}

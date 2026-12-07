@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Detention Vortex",
+  "oracle_id": "5383a1c1-662f-46fe-a0e5-0f38efe1a37a",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_lock_rejects_activation",
+    "foundation.effects.attached_lock_rejects_attack",
+    "foundation.effects.attached_lock_rejects_block",
+    "foundation.effects.nonland_enchant_rejects_artifact_land",
+    "foundation.effects.opponent_activation_rejects_controller",
+    "foundation.effects.opponent_activation_rejects_wrong_turn",
+    "foundation.effects.opponent_sorcery_destroys_aura"
+  ],
+  "set_cases": [
+    "set.STX.detention-vortex"
+  ]
+}

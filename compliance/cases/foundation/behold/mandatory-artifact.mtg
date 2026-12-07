@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.behold.mandatory_artifact";
+case = "Firdoch Core is a noncreature Dragon that lets Molten Exhale be cast on the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "behold"];
+covers = ["701.4", "601.2b", "601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Molten Exhale" as $subject { owner = A; zone = hand; }
+  card "Ancient Carp" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Firdoch Core" as $witness { owner = B; controller = A; zone = battlefield; tapped = true; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [$target]; sacrifice = $witness; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.valiant.retarget";
+case = "retarget";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "valiant", "targeting", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "115.1"];
+
+
+state {
+  mana A = { blue: 2, red: 1 };
+  card oracle "f50bbe5e-a839-40e1-ba79-1e96f91bd218" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $first targeting $other hold;
+  A cast oracle "c68627b1-025c-48c9-9646-98eb2d268e71" as $redirect targeting $first hold;
+  A pass priority; B pass priority;
+  A choose for $redirect choice 0 = $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.NPH.dismember";
+case = "Dismember pays with black mana, mixed mana and life, or four life, shrinks a creature of either player by -5/-5 and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Dismember", "phyrexian-mana", "minus-five-minus-five"];
+covers = ["107.4f", "601.2h", "608.2b", "613.4c"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3, black: 3 };
+  card "Dismember" as $mana_spell { owner = A; zone = A.hand; }
+  card "Dismember" as $mixed_spell { owner = A; zone = A.hand; }
+  card "Dismember" as $life_spell { owner = A; zone = A.hand; }
+  card "Cowl Prowler" as $mana_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cowl Prowler" as $mixed_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Welding Jar" as $artifact0 { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $artifact1 { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $artifact2 { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $artifact3 { owner = B; controller = B; zone = battlefield; }
+  card "Darksteel Juggernaut" as $doomed { owner = B; controller = B; zone = battlefield; }
+  card "Cowl Prowler" as $untargeted { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+A cast $mana_spell targeting $mana_target;
+  A cast $mixed_spell targeting $mixed_target;
+  A cast $life_spell targeting $doomed;
+  A attack [$mana_target, $mixed_target] at B;
+  B attack [] at A;
+}

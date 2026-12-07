@@ -1,0 +1,106 @@
+compliance = 3;
+id = "foundation.mana.fixed_or_chosen_all_kinds";
+case = "Fixed and recorded options each produce exactly their own mana kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+definitions {
+  card @s0 { name = "Generic Choice Source 0"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{T}: Add {W} or one mana of the chosen color."; }
+  card @pfixed0 { name = "Generic Payment fixed0"; mana_cost = [colored white 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @pchosen0 { name = "Generic Payment chosen0"; mana_cost = [colored blue 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @s1 { name = "Generic Choice Source 1"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{T}: Add {U} or one mana of the chosen color."; }
+  card @pfixed1 { name = "Generic Payment fixed1"; mana_cost = [colored blue 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @pchosen1 { name = "Generic Payment chosen1"; mana_cost = [colored black 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @s2 { name = "Generic Choice Source 2"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{T}: Add {B} or one mana of the chosen color."; }
+  card @pfixed2 { name = "Generic Payment fixed2"; mana_cost = [colored black 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @pchosen2 { name = "Generic Payment chosen2"; mana_cost = [colored red 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @s3 { name = "Generic Choice Source 3"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{T}: Add {R} or one mana of the chosen color."; }
+  card @pfixed3 { name = "Generic Payment fixed3"; mana_cost = [colored red 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @pchosen3 { name = "Generic Payment chosen3"; mana_cost = [colored green 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @s4 { name = "Generic Choice Source 4"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{T}: Add {G} or one mana of the chosen color."; }
+  card @pfixed4 { name = "Generic Payment fixed4"; mana_cost = [colored green 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @pchosen4 { name = "Generic Payment chosen4"; mana_cost = [colored white 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @s5 { name = "Generic Choice Source 5"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{T}: Add {C} or one mana of the chosen color."; }
+  card @pfixed5 { name = "Generic Payment fixed5"; mana_cost = [colorless 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+  card @pchosen5 { name = "Generic Payment chosen5"; mana_cost = [colored blue 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+}
+state {
+  mana A = { colorless: 0 };
+  card @s0 as $sfixed0 { owner = A; zone = A.hand; }
+  card @pfixed0 as $pfixed0 { owner = A; zone = A.hand; }
+  card @s0 as $schosen0 { owner = A; zone = A.hand; }
+  card @pchosen0 as $pchosen0 { owner = A; zone = A.hand; }
+  card @s1 as $sfixed1 { owner = A; zone = A.hand; }
+  card @pfixed1 as $pfixed1 { owner = A; zone = A.hand; }
+  card @s1 as $schosen1 { owner = A; zone = A.hand; }
+  card @pchosen1 as $pchosen1 { owner = A; zone = A.hand; }
+  card @s2 as $sfixed2 { owner = A; zone = A.hand; }
+  card @pfixed2 as $pfixed2 { owner = A; zone = A.hand; }
+  card @s2 as $schosen2 { owner = A; zone = A.hand; }
+  card @pchosen2 as $pchosen2 { owner = A; zone = A.hand; }
+  card @s3 as $sfixed3 { owner = A; zone = A.hand; }
+  card @pfixed3 as $pfixed3 { owner = A; zone = A.hand; }
+  card @s3 as $schosen3 { owner = A; zone = A.hand; }
+  card @pchosen3 as $pchosen3 { owner = A; zone = A.hand; }
+  card @s4 as $sfixed4 { owner = A; zone = A.hand; }
+  card @pfixed4 as $pfixed4 { owner = A; zone = A.hand; }
+  card @s4 as $schosen4 { owner = A; zone = A.hand; }
+  card @pchosen4 as $pchosen4 { owner = A; zone = A.hand; }
+  card @s5 as $sfixed5 { owner = A; zone = A.hand; }
+  card @pfixed5 as $pfixed5 { owner = A; zone = A.hand; }
+  card @s5 as $schosen5 { owner = A; zone = A.hand; }
+  card @pchosen5 as $pchosen5 { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $sfixed0;
+  A choose for $sfixed0 choice 0 = 2;
+  A activate $sfixed0 ability printed 2 producing white;
+  A cast $pfixed0;
+  A cast $schosen0;
+  A choose for $schosen0 choice 0 = 2;
+  A activate $schosen0 ability printed 2 producing blue;
+  A cast $pchosen0;
+  A cast $sfixed1;
+  A choose for $sfixed1 choice 0 = 3;
+  A activate $sfixed1 ability printed 2 producing blue;
+  A cast $pfixed1;
+  A cast $schosen1;
+  A choose for $schosen1 choice 0 = 3;
+  A activate $schosen1 ability printed 2 producing black;
+  A cast $pchosen1;
+  A cast $sfixed2;
+  A choose for $sfixed2 choice 0 = 4;
+  A activate $sfixed2 ability printed 2 producing black;
+  A cast $pfixed2;
+  A cast $schosen2;
+  A choose for $schosen2 choice 0 = 4;
+  A activate $schosen2 ability printed 2 producing red;
+  A cast $pchosen2;
+  A cast $sfixed3;
+  A choose for $sfixed3 choice 0 = 5;
+  A activate $sfixed3 ability printed 2 producing red;
+  A cast $pfixed3;
+  A cast $schosen3;
+  A choose for $schosen3 choice 0 = 5;
+  A activate $schosen3 ability printed 2 producing green;
+  A cast $pchosen3;
+  A cast $sfixed4;
+  A choose for $sfixed4 choice 0 = 1;
+  A activate $sfixed4 ability printed 2 producing green;
+  A cast $pfixed4;
+  A cast $schosen4;
+  A choose for $schosen4 choice 0 = 1;
+  A activate $schosen4 ability printed 2 producing white;
+  A cast $pchosen4;
+  A cast $sfixed5;
+  A choose for $sfixed5 choice 0 = 2;
+  A activate $sfixed5 ability printed 2 producing colorless;
+  A cast $pfixed5;
+  A cast $schosen5;
+  A choose for $schosen5 choice 0 = 2;
+  A activate $schosen5 ability printed 2 producing blue;
+  A cast $pchosen5;
+}

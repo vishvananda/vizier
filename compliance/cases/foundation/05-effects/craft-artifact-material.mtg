@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.craft.artifact_material";
+case = "Oteclan Landmark crafts with a graveyard artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+
+state {
+  card oracle "2420828e-b886-42d3-81ba-8ee81b6e1eb8" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $material { owner = A; zone = graveyard; }
+  mana A = { colorless: 2, white: 1 };
+}
+
+actions {
+  A activate $host ability printed 2 choosing { exile = $material; };
+}

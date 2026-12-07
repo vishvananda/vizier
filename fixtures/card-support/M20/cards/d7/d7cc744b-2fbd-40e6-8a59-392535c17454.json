@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Dark Remedy",
+  "oracle_id": "d7cc744b-2fbd-40e6-8a59-392535c17454",
+  "collector_numbers": [
+    "321"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.M20.dark-remedy",
+    "set.M20.dark-remedy.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.dark-remedy",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.M20.dark-remedy.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "power_change": 1,
+        "toughness_change": 3
+      }
+    }
+  ]
+}

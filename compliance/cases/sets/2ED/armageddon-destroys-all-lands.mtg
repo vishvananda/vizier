@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.armageddon_destroys_all_lands";
+case = "Armageddon destroys every land and leaves nonlands on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Armageddon", "destroy", "land", "zone-change"];
+covers = ["400.3", "608.2c", "701.8a", "701.8b"];
+
+state {
+  card "Plains" as $plains_one { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_two { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_three { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_four { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Armageddon" as $armageddon;
+}

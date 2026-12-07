@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Arcane Subtraction",
+  "oracle_id": "4b5806fa-430f-4b78-b874-63d01a8a9de5",
+  "collector_numbers": [
+    "36"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_target_shrink_expires",
+    "foundation.learn.decline",
+    "foundation.learn.discard_draw",
+    "foundation.learn.lesson",
+    "foundation.learn.nonlesson",
+    "foundation.learn.targeted_composition",
+    "foundation.learn.targeted_composition_illegal"
+  ],
+  "set_cases": [
+    "set.STX.arcane-subtraction"
+  ]
+}

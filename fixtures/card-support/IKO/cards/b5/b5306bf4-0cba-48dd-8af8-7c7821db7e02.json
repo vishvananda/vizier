@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Pyroceratops",
+  "oracle_id": "b5306bf4-0cba-48dd-8af8-7c7821db7e02",
+  "collector_numbers": [
+    "130"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage"
+  ],
+  "set_cases": [
+    "set.IKO.pyroceratops"
+  ]
+}

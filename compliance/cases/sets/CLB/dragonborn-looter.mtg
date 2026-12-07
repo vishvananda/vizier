@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CLB.dragonborn-looter";
+case = "Dragonborn Looter draws before choosing a card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Dragonborn Looter", "activated-ability", "draw", "discard", "choice"];
+covers = ["121.1", "121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Dragonborn Looter" as $looter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $kept { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $next;
+    card "Forest" as $drawn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $looter ability printed 1;
+  A choose for $looter choice 0 = $drawn;
+}

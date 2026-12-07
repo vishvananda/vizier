@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.KLD.narnam-cobra";
+case = "Cleanup expires the deathtouch grant after combat: Narnam Cobra pays green to gain deathtouch for the turn and kill its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Narnam Cobra", "activated-ability", "deathtouch", "duration"];
+covers = ["602.2b", "611.2a", "514.2", "702.2a"];
+
+state {
+  card "Seeker of Skybreak" as $untapper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Narnam Cobra" as $unactivated { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $other_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Giant Scorpion" as $permanent_witness { counters = {"-1/-1": 1, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Narnam Cobra" as $cobra {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $cobra ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [$cobra, $unactivated] at B hold;
+  B block [$blocker -> $cobra, $other_blocker -> $unactivated];
+  B attack [$permanent_witness] at A hold;
+  B activate $untapper ability printed 1 targeting $cobra hold;
+  B pass priority;
+  A pass priority;
+  A block [$cobra -> $permanent_witness];
+}

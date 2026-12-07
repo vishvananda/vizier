@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Cavern Thoctar",
+  "oracle_id": "4a1b8db2-8814-45b3-ab8a-a1c8522d7fa1",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ALA.cavern-thoctar",
+    "set.ALA.cavern-thoctar.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.cavern-thoctar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ALA.cavern-thoctar.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 1 }",
+        "position": 1,
+        "power": 5,
+        "power_change": 1,
+        "toughness": 5,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.tap_artifact_sacrifice_draw_self_or_other";
+case = "A tap and artifact sacrifice cost may sacrifice another artifact or the source itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap", "sacrifice", "draw"];
+covers = ["602.2b", "701.17a", "121.2"];
+
+state {
+  card "Ashnod's Transmogrant" as $forge { owner = A; controller = A; zone = battlefield; }
+  card "Sage of Lat-Nam" as $source { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card "Sage of Lat-Nam" as $self_source { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $prop { owner = B; controller = A; zone = battlefield; }
+  card "Welding Jar" as $first { owner = A; zone = library; }
+  card "Welding Jar" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A activate $forge ability printed 1 targeting $self_source;
+  A activate $source ability printed 1 choosing { sacrifice = $prop; };
+  A activate $self_source ability printed 1 choosing { sacrifice = $self_source; };
+}

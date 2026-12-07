@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.wrath_of_god_prevents_regeneration";
+case = "Wrath of God destroys every creature despite an existing regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Wrath of God", "destroy", "mass-effect", "regeneration"];
+covers = ["400.3", "608.2c", "701.8a", "701.8b", "701.15c"];
+
+state {
+  card "Grizzly Bears" as $shielded { owner = B; controller = B; zone = battlefield; }
+  card "Gray Ogre" as $ordinary { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 5 };
+}
+
+actions {
+  A cast "Death Ward" as $ward targeting $shielded;
+  A cast "Wrath of God" as $wrath;
+}

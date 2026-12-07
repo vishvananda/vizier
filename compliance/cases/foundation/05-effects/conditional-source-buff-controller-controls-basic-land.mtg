@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.conditional_source_buff_controller_controls_basic_land";
+case = "A source receives its conditional bonus from a land whose current subtype matches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "conditional", "continuous-effect", "power", "toughness"];
+covers = ["109.5", "305.6", "604.1", "611.3a", "611.3b", "613.1d", "613.4c"];
+
+state {
+  card "Arctic Aven" as $source { counters = {"+0/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $opposing_swamp { owner = B; controller = B; zone = battlefield; }
+  card "Crimson Kobolds" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $b_draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Lush Growth" as $conversion targeting $mountain;
+  A attack [$advance] at B;
+}

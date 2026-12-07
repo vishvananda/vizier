@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.sneak.variable";
+case = "Sneak retains its elected variable cost through the casting continuation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "sneak", "casting", "combat"];
+covers = ["702.190a", "702.190b", "509.1h", "508.4"];
+
+definitions {
+  card @subject { name = "Generic Sneak Subject"; types = [creature]; power = 3; toughness = 2; mana_cost = [generic 7]; oracle_text = "Sneak {X}{B}"; }
+  card @attacker { name = "Generic Sneak Payment"; types = [creature]; power = 1; toughness = 3; }
+
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, black: 1 };
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $subject choosing { mode_group 1 = [mode 2]; variable x = 3; sacrifice = $attacker; };
+}

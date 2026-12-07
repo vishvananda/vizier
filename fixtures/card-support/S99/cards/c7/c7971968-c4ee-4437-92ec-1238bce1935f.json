@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Cinder Storm",
+  "oracle_id": "c7971968-c4ee-4437-92ec-1238bce1935f",
+  "collector_numbers": [
+    "93"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.S99.cinder-storm",
+    "set.S99.cinder-storm.spell-damage-any-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.cinder-storm",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Sorcery\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.S99.cinder-storm.spell-damage-any-target",
+      "template": "foundation.effects.spell_damage_any_target_damages_player",
+      "bindings": {
+        "amount": 7,
+        "pool": "{ red: 1, colorless: 6 }"
+      }
+    }
+  ]
+}

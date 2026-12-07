@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.STH.corrupting-licid";
+case = "Corrupting Licid transforms, grants its attached ability, and pays to return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "licid", "aura", "continuous-effect", "special-action"];
+covers = ["116.2c", "303.4", "602.1", "608.2b", "611.2a", "613.1d", "613.1f", "704.5m"];
+
+state {
+  mana A = { black: 6, green: 2, colorless: 1 };
+  card "Corrupting Licid" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Corrupting Licid" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $old_host { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $host { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $old_host;
+  A take special_action;
+  A activate $subject ability printed 1 targeting $host;
+  A cast "Lure" as $lure targeting $host;
+  A attack [$host] at B hold;
+  B block [];
+}

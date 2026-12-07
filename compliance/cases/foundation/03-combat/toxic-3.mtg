@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.combat.toxic_3";
+case = "Toxic 3 gives its printed value independently of damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "toxic", "poison"];
+covers = ["120.3g", "702.164a", "702.164b", "702.164c"];
+
+
+state {
+  mana A = { blue: 1 };
+  card oracle "0006faf6-7a61-426c-9034-579f2cfcfa83" as $aura { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "08261b68-b261-4e47-a085-c489ba394108" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $subject;
+  A attack [$subject] at B;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.STH.volrath-s-gardens";
+case = "Volrath's Gardens pays two mana and taps a newly entered creature to gain two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Volrath's Gardens", "tap", "life gain", "sorcery speed"];
+covers = ["602.2a", "602.5a", "307.5", "119.3", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Volrath's Gardens" as $gardens { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $cost { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $gardens ability printed 1 choosing { sacrifice = $cost; }
+}

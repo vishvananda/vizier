@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Volunteer Militia",
+  "oracle_id": "4f598459-b776-4ac1-bc69-8fde21674451",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.volunteer-militia",
+    "set.PTK.volunteer-militia"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.volunteer-militia",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

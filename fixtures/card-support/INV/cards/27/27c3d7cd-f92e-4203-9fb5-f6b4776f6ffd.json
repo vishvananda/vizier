@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Shivan Harvest",
+  "oracle_id": "27c3d7cd-f92e-4203-9fb5-f6b4776f6ffd",
+  "collector_numbers": [
+    "167"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.oracle_creature_sacrifice_activation_rejects_opponents_permanent",
+    "foundation.effects.oracle_creature_sacrifice_activation_rejects_wrong_type",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.effects.oracle_nonbasic_activation_rejects_basic"
+  ],
+  "set_cases": [
+    "set.INV.shivan-harvest"
+  ]
+}

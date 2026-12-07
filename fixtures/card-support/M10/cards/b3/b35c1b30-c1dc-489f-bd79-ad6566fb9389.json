@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Stormfront Pegasus",
+  "oracle_id": "b35c1b30-c1dc-489f-bd79-ad6566fb9389",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M10.stormfront-pegasus",
+    "set.M10.stormfront-pegasus.flying",
+    "set.M11.stormfront-pegasus",
+    "set.M11.stormfront-pegasus.flying",
+    "set.M12.stormfront-pegasus",
+    "set.M12.stormfront-pegasus.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.stormfront-pegasus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Pegasus\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M10.stormfront-pegasus.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

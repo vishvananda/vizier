@@ -1,0 +1,39 @@
+compliance = 3;
+id = "foundation.effects.source_attack_other_subtype_count";
+case = "Simultaneous attack triggers count other attacking creatures of a subtype, fix their bonuses on resolution, and expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attack-trigger", "subtype", "other", "duration", "oracle-parser", "persistence:source-attack-subtype-count"];
+covers = ["508.1", "603.2", "608.2c", "611.2a", "613.4c", "514.2"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Goblin Piledriver" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Piledriver" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mons's Goblin Raiders" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mons's Goblin Raiders" as $second_warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mons's Goblin Raiders" as $idle { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Guardians of Meletis" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$first, $second, $warrior, $second_warrior, $other] at B hold;
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast "Murder" as $removal targeting $second_warrior hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $first];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

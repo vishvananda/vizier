@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.withering-wisps";
+case = "Withering Wisps uses a snow Swamp-counted activation to damage every creature and player, then sacrifices itself at an empty end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Withering Wisps", "activated-ability", "activation-limit", "damage", "end-step", "sacrifice", "snow", "swamp", "trigger"];
+covers = ["120.3", "602.2b", "603.2", "608.2c", "615.1a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1 };
+  card "Withering Wisps" as $wisps { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $wisps ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

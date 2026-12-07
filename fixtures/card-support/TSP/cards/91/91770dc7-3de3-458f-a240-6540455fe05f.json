@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "D'Avenant Healer",
+  "oracle_id": "91770dc7-3de3-458f-a240-6540455fe05f",
+  "collector_numbers": [
+    "11"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_prevention_creature",
+    "foundation.effects.activated_targeted_prevention_player",
+    "foundation.effects.combat_target_damage_attacker_blocker",
+    "foundation.effects.combat_target_damage_rejects_idle",
+    "foundation.effects.combat_target_damage_rejects_player",
+    "foundation.effects.next_damage_shield_partial_and_depleted",
+    "foundation.effects.targeted_prevention_expires"
+  ],
+  "set_cases": [
+    "set.TSP.d-avenant-healer"
+  ]
+}

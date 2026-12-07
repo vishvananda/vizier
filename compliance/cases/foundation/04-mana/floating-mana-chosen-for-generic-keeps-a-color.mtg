@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.mana.floating_mana_chosen_for_generic_keeps_a_color";
+case = "Colorless chosen for a generic cost leaves the red floating for a red spell, whichever entered the pool first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "choice"];
+covers = ["106.4", "601.2g", "601.2h"];
+
+
+state {
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Metallic Sliver" as $one;
+  A payment spend colorless;
+  A payment commit;
+  A cast "Raging Goblin" as $red;
+}

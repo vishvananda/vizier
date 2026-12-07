@@ -1,0 +1,11 @@
+legal;
+$sentinel.tapped = false;
+$outsider.tapped = true;
+$attacker.zone = battlefield;
+$attacker.tapped = false;
+$sentinel.damage = 0;
+$outsider.damage = 0;
+$enemy.damage = 0;
+$enemy.tapped = true;
+$draw.zone = B.hand;
+battlefield.objects = [$sentinel, $attacker, $outsider, $enemy];

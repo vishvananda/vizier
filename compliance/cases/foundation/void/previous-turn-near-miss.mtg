@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.void.previous_turn_near_miss";
+case = "Void forgets prior-turn departures even on consecutive turns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "void", "turn-history"];
+covers = ["207.2c", "603.4", "400.7", "702.185a"];
+
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  card oracle "289e1a7c-b301-4395-baf8-e9a1c6d38aab" as $remove { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "69a68dec-4b01-4528-81fc-a3c5f5097f72" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $remove targeting $victim;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

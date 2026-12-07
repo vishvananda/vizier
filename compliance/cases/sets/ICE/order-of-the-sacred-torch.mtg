@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.order-of-the-sacred-torch";
+case = "Order of the Sacred Torch pays life to counter a black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Order of the Sacred Torch", "activated-ability", "color", "counter", "life-payment", "targeting"];
+covers = ["107.5", "115.1a", "118.6", "602.1", "602.2b", "608.2c", "701.5a"];
+
+state {
+  mana A = { colorless: 2 };
+  player B { life = 20; }
+  card "Order of the Sacred Torch" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Touch of Death" as $spell targeting B hold;
+  A pass priority;
+  B activate $source ability printed 1 targeting $spell;
+}

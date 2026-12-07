@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MIR.consuming-ferocity";
+case = "Consuming Ferocity adds an upkeep counter, damages its controller and destroys the enchanted creature at three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Consuming Ferocity", "aura", "upkeep", "counter", "damage", "destroy"];
+covers = ["303.4", "503.1", "122.1", "120.3a", "701.8", "701.15"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Consuming Ferocity" as $ferocity { owner = A; zone = hand; }
+  card "Balduvian Bears" as $bear { owner = B; controller = B; zone = battlefield; counters = { "+1/+0": 2 }; }
+  card "Grizzly Bears" as $drawA { owner = A; zone = library; }
+  card "Grizzly Bears" as $drawB { owner = B; zone = library; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $ferocity targeting $bear hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

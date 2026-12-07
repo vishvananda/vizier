@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Ferocious Zheng",
+  "oracle_id": "a45e0854-28c7-41f5-a9fe-5b76a8070c5b",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.GS1.ferocious-zheng"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GS1.ferocious-zheng",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Beast\", \"Cat\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

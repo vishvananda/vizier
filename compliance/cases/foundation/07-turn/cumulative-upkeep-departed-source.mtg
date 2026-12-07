@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.turn.cumulative_upkeep_departed_source";
+case = "A departed permanent has no cumulative upkeep to pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "upkeep", "counter", "last-known-information", "boundary:recipient-root-order"];
+covers = ["503.1", "603.4", "702.24a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 0 };
+  mana B = { colorless: 0 };
+  card oracle "3f5bbfaa-cbd7-47af-9aa2-abb49d672734" as $source { owner = B; controller = B; zone = battlefield; counters = { "age": 1 }; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $removal { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $removal targeting $source hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

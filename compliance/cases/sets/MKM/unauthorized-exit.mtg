@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.MKM.unauthorized-exit";
+case = "Unauthorized Exit returns a nonland permanent to its owner and surveils one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Unauthorized Exit", "return", "nonland", "owner"];
+covers = ["115.1a", "400.3", "608.2c", "701.25a"];
+
+state {
+  card "Urza's Bauble" as $target { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Island" as $bottom; card "Forest" as $top; }
+  mana A = { colorless: 1, blue: 1 };
+}
+
+actions {
+  A cast "Unauthorized Exit" as $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$top];
+}

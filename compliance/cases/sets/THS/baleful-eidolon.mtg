@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THS.baleful-eidolon";
+case = "Baleful Eidolon bestows a creature with a bonus and deathtouch that destroys a larger blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Baleful Eidolon", "bestow", "aura", "deathtouch", "power-toughness"];
+covers = ["702.103a", "702.103b", "702.103d", "702.103e", "702.103f", "702.2a", "704.5h", "613.4c"];
+
+
+state {
+  card oracle "0930a976-f69e-44a8-8b19-72095f20ed13" as $eidolon { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $eidolon choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+}

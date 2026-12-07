@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.combat.erg_static_control";
+case = "An Aura changing the effective controller establishes a receipt for that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "end-step", "control", "boundary:recipient-root-order", "persistence:erg-static-control"];
+covers = ["603.3a", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; }
+  card "Erg Raiders" as $raiders { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Control Magic" as $aura { owner = A; zone = hand; }
+  card "Island" as $third { owner = A; zone = battlefield; }
+  card "Island" as $fourth { owner = A; zone = battlefield; }
+  card "Swamp" as $first { owner = A; zone = battlefield; }
+  card "Swamp" as $second { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $raiders;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

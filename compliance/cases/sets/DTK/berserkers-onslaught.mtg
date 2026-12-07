@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.DTK.berserkers-onslaught";
+case = "Berserkers' Onslaught gives double strike to every creature attacking under its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Berserkers' Onslaught", "attacking", "double-strike", "combat"];
+covers = ["611.3b", "702.4a", "702.4b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Berserkers' Onslaught" as $onslaught { owner = A; controller = A; zone = battlefield; }
+  card "Capital Guard" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bastion Enforcer" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$red, $white] at B;
+}

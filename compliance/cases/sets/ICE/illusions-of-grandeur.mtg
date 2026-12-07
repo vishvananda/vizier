@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.illusions-of-grandeur";
+case = "Illusions of Grandeur gains life on entry and loses it when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Illusions of Grandeur", "cumulative-upkeep", "life", "zone-change", "trigger"];
+covers = ["119.3", "303.4", "603.1", "603.2", "603.3", "608.2c", "704.5m"];
+
+state {
+  player A { life = 20; }
+  player B { life = 40; }
+  card "Illusions of Grandeur" as $departing {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Illusions of Grandeur" as $entering;
+  A pass priority;
+  B cast "Disenchant" as $destroy targeting $departing hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

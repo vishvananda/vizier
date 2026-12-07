@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M20.barkhide-troll";
+case = "Barkhide Troll pays its entry counter for hexproof, fizzles opposing removal, and permits its controller to target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Barkhide Troll", "enters-with-counters", "hexproof", "activated-ability", "targeting", "duration"];
+covers = ["115.1a", "122.1", "602.2b", "608.2c", "702.11b", "514.2"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  mana A = { green: 4, colorless: 1, red: 1 };
+  card "Barkhide Troll" as $troll { owner = A; controller = A; zone = hand; }
+  card "Barkhide Troll" as $witness { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $troll;
+  A cast $witness;
+  A pass priority;
+  B cast "Murder" as $removal targeting $troll hold;
+  B pass priority;
+  A activate $troll ability printed 2;
+  A cast "Gut Shot" as $ping targeting $troll;
+}

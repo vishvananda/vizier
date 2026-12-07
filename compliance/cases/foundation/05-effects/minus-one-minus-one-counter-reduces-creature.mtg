@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.minus_one_minus_one_counter_reduces_creature";
+case = "A -1/-1 counter reduces a creature's power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "minus-one-minus-one", "creature", "targeting"];
+covers = ["115.1a", "122.1", "613.4"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Scar" as $spell { owner = A; zone = hand; }
+  card "Kalonian Tusker" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Scar" as $second_spell { owner = A; zone = hand; }
+  card "Darksteel Myr" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A cast $second_spell targeting $small;
+  B attack [] at A;
+}

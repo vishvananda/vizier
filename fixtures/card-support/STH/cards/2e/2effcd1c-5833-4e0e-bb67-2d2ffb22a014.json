@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Seething Anger",
+  "oracle_id": "2effcd1c-5833-4e0e-bb67-2d2ffb22a014",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.countered",
+    "foundation.buyback.mana_insufficient",
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.STH.seething-anger"
+  ]
+}

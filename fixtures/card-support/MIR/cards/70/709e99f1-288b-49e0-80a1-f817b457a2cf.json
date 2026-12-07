@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Bay Falcon",
+  "oracle_id": "709e99f1-288b-49e0-80a1-f817b457a2cf",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.MIR.bay-falcon",
+    "set.MIR.bay-falcon.flying",
+    "set.MIR.bay-falcon.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.bay-falcon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MIR.bay-falcon.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MIR.bay-falcon.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

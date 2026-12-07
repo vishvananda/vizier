@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.USG.wild-dogs";
+case = "Wild Dogs cycles for two and gives control to the unique life leader during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Wild Dogs", "life-leader", "upkeep", "control-change", "cycling"];
+covers = ["503.1", "603.2", "603.3", "611.3b", "613.1b", "702.29a", "702.29b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 21; }
+  card "Wild Dogs" as $leader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wild Dogs" as $cycler { owner = A; zone = hand; }
+  card "Mountain" as $cycling_draw { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

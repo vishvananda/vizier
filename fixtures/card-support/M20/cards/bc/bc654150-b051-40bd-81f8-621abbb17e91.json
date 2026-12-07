@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Goblin Assailant",
+  "oracle_id": "bc654150-b051-40bd-81f8-621abbb17e91",
+  "collector_numbers": [
+    "330"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.LTR.goblin-assailant",
+    "set.M20.goblin-assailant",
+    "set.WAR.goblin-assailant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.goblin-assailant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

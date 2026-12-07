@@ -1,0 +1,40 @@
+compliance = 4;
+id = "foundation.effects.enters_scry_template";
+case = "Entry scry bottoms an inspected card and preserves the remaining library order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "trigger", "choice", "library", "scry"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.22a"];
+
+template {
+  subject @subject from "Augury Owl";
+  parameters {
+    pool = { blue: 1, colorless: 1 };
+    amount = 3;
+    scry_bottom = third;
+    scry_remaining_bottom = first;
+    scry_remaining_top = second;
+    scry_top_choice = 0;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Ornithopter" as $third;
+    card "Ornithopter" as $second;
+    card "Ornithopter" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$%{scry_bottom}];
+  A choose for $subject choice %{scry_top_choice?} = ordered [$second, $first];
+}

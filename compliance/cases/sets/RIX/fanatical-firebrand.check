@@ -1,0 +1,10 @@
+legal;
+$firebrand_creature.zone = A.graveyard;
+$firebrand_player.zone = A.graveyard;
+$firebrand_walker.zone = A.graveyard;
+$attacker.tapped = true;
+$creature.zone = battlefield;
+$creature.damage = 1;
+$walker.counter["loyalty"] = 6;
+B.life = 18;
+stack.objects = [];

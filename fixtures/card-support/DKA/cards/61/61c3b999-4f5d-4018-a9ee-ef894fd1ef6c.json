@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Kessig Recluse",
+  "oracle_id": "61c3b999-4f5d-4018-a9ee-ef894fd1ef6c",
+  "collector_numbers": [
+    "121"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.DKA.kessig-recluse",
+    "set.DKA.kessig-recluse.deathtouch",
+    "set.DKA.kessig-recluse.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.kessig-recluse",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DKA.kessig-recluse.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DKA.kessig-recluse.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

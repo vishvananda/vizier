@@ -1,0 +1,11 @@
+legal;
+$vehicle.zone = battlefield;
+$vehicle.card_types = ["Artifact"];
+$vehicle.subtypes = ["Equipment", "Vehicle"];
+$bearer.power = 2;
+$bearer.toughness = 2;
+$helper.tapped = true;
+$helper.zone = battlefield;
+$draw.zone = B.hand;
+B.life = 16;
+stack.objects = [];

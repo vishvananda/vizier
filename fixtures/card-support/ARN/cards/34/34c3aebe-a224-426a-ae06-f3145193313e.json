@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Guardian Beast",
+  "oracle_id": "34c3aebe-a224-426a-ae06-f3145193313e",
+  "collector_numbers": [
+    "26"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.static_selected_permanents_excludes_type",
+    "foundation.effects.static_selected_permanents_preserves_existing_aura",
+    "foundation.effects.static_selected_permanents_rejects_new_aura",
+    "foundation.effects.static_selected_permanents_source_state"
+  ],
+  "set_cases": [
+    "set.ARN.guardian_beast"
+  ]
+}

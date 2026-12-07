@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.TDM.devoted-duelist";
+case = "Devoted Duelist proves every printed clause with only the second spell triggering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "flurry", "cast", "trigger"];
+covers = ["207.2c", "601.2", "603.2", "608.2c", "702.10a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Devoted Duelist" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Urza's Bauble" as $first;
+  A cast "Urza's Bauble" as $second;
+  A cast "Urza's Bauble" as $third;
+  A attack [$subject] at B;
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Slagwurm Armor",
+  "oracle_id": "20b60c93-124b-42c8-93fb-63bbd1888658",
+  "collector_numbers": [
+    "243"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.MRD.slagwurm-armor"
+  ]
+}

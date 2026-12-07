@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.temporary_global_modifier_then_surveil";
+case = "A parsed global penalty followed by surveil kills small creatures, excludes later entrants, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "power", "toughness", "surveil", "until-end-of-turn", "snapshot"];
+covers = ["608.2c", "611.2a", "611.2c", "613.4c", "701.25a", "704.5f"];
+
+state {
+  mana A = { colorless: 2, black: 1, red: 1 };
+  card "Armored Warhorse" as $friendly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $late { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top { card "Swamp" as $bottom; card "Island" as $second; card "Forest" as $first; }
+  card "Forest" as $draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast "Mephitic Vapors" as $survey;
+  A choose for $survey choice 0 = ordered [];
+  A choose for $survey choice 0 = ordered [$second, $first];
+  A cast $late;
+  A attack [$friendly] at B hold;
+  B block [];
+  B attack [] at A hold;
+}

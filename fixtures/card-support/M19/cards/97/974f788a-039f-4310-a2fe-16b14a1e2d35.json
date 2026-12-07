@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Skyscanner",
+  "oracle_id": "974f788a-039f-4310-a2fe-16b14a1e2d35",
+  "collector_numbers": [
+    "245"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.M19.skyscanner",
+    "set.M19.skyscanner.enters-draw",
+    "set.M19.skyscanner.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.skyscanner",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Thopter\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M19.skyscanner.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ colorless: 3 }"
+      }
+    },
+    {
+      "case_id": "set.M19.skyscanner.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

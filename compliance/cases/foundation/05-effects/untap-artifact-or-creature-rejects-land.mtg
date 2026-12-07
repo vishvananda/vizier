@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.untap_artifact_or_creature_rejects_land";
+case = "An artifact-or-creature untap activation rejects a plain land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "untap", "targeting", "illegal"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  card "Aphetto Alchemist" as $source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $land;
+}

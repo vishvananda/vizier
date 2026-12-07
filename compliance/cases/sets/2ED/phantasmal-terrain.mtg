@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.2ED.phantasmal_terrain";
+case = "Phantasmal Terrain chooses Swamp and supplies its intrinsic black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Phantasmal Terrain", "attachment", "aura", "basic-land-type", "choice", "mana"];
+covers = ["303.4", "305.6", "305.7", "608.3b", "611.3b", "613.1d", "614.12"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nighthaze" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Phantasmal Terrain" as $terrain targeting $land;
+  A choose for $terrain choice 0 = swamp;
+  A cast $proof targeting $witness;
+}

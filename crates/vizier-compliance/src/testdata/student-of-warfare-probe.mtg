@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ROE.student-of-warfare";
+case = "Student of Warfare crosses level two and level seven, including first strike and double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Student of Warfare", "level up", "level counter", "first strike", "double strike"];
+covers = ["702.87a", "711.2", "711.3", "702.7a", "702.4a"];
+
+definitions {
+  card @blocker { name = "Student of Warfare First Strike Witness"; types = [creature]; power = 3; toughness = 3; }
+}
+
+state {
+  card "Student of Warfare" as $level_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 1}; }
+  card "Student of Warfare" as $level_seven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 6}; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A activate $level_two ability printed 1;
+  A activate $level_seven ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [$level_two, $level_seven] at B hold;
+  B block [$blocker -> $level_two];
+}

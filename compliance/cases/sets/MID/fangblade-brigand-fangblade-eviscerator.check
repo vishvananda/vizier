@@ -1,0 +1,18 @@
+legal;
+turn.active_player = A;
+$werewolf.name = "Fangblade Brigand";
+$werewolf.power = 3;
+$werewolf.toughness = 4;
+$ally.power = 1;
+$ally.toughness = 1;
+$attacker.zone = B.graveyard;
+stack.objects = [];
+$werewolf.damage = 0;
+A.life = 20;
+$daywolf.zone = battlefield;
+$daywolf.name = "Fangblade Brigand";
+$daywolf.power = 3;
+$daywolf.toughness = 4;
+$dayblocker.zone = B.graveyard;
+$werewolf.zone = battlefield;
+B.life = 22;

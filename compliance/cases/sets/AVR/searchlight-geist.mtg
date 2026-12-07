@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.AVR.searchlight-geist";
+case = "Searchlight Geist's four-mana grant expires at cleanup while a fresh grant kills another blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Searchlight Geist", "activated-ability", "deathtouch", "duration", "flying", "source-only"];
+covers = ["602.2b", "611.2a", "702.2a", "704.5h", "702.9b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 6, black: 2 };
+  card "Searchlight Geist" as $expired { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Searchlight Geist" as $active { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silent Observer" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silent Observer" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Searchlight Geist" as $unactivated { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silent Observer" as $third { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $expired ability printed 2;
+  A pass priority;
+  B pass priority;
+  B attack [$first, $second, $third] at A hold;
+  B pass priority;
+  A activate $active ability printed 2 hold;
+  A block [$active -> $first, $expired -> $second, $unactivated -> $third];
+}

@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.RTR.soulsworn-spirit";
+case = "Soulsworn Spirit cannot be blocked and detains a creature until its controller's next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Soulsworn Spirit", "unblockable", "detain", "restriction", "duration"];
+covers = ["603.6a", "701.35a", "611.2a", "608.2b", "508.1c", "509.1b", "602.1"];
+
+
+state {
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana B = { colorless: 2 };
+  card "Snow-Covered Swamp" as $snow1 { owner = B; controller = B; zone = battlefield; }
+  card "Snow-Covered Swamp" as $snow2 { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 10, green: 2, colorless: 2, black: 1 };
+  card "Phyrexian Snowcrusher" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 4}; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Soulsworn Spirit" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Soulsworn Spirit" as $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast "Fell" as $remove_subject targeting $subject;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  B attack [] at A;
+  A attack [] at B hold;
+  A pass priority;
+  B activate $victim ability printed 2;
+}

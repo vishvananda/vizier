@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.tap_up_to_two_duplicate";
+case = "Optional creature tapping rejects selecting the same creature twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "tap", "targeting", "bounded"];
+covers = ["115.1a", "601.2c", "608.2b", "701.21a"];
+
+
+state {
+  card oracle "9e8e5ad4-05a3-4757-8797-c37bf49506d5" as $spell { owner = A; zone = hand; }
+
+  mana A = { white: 4, colorless: 2 };
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $already { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $untargeted { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$own, $own]; };
+}

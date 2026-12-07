@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.meld.attacking_life_drain";
+case = "Mishra drains life and melds into a tapped attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:layout-meld", "foundation:7", "meld", "boundary:recipient-root-order"];
+covers = ["701.42"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "26a623a1-60c9-47e3-af96-616e29551865" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "022b42a6-ee0f-4080-b973-c1b68938c3be" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$front, $partner] at B hold; checkpoint;
+  A pass priority; checkpoint; B pass priority; checkpoint;
+  A choose for $front choice 0 = $partner;
+  A choose for $partner choice 0 = [4, 5, 6];
+  A pass priority; B pass priority;
+}

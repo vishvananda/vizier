@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Skulking Knight",
+  "oracle_id": "11e4c731-4212-4aad-891f-fe066ed0436f",
+  "collector_numbers": [
+    "130"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.stack.target_sacrifice_opponent_spell",
+    "foundation.stack.target_sacrifice_own_ability",
+    "foundation.stack.target_sacrifice_untargeted_near_miss"
+  ],
+  "set_cases": [
+    "set.TSP.skulking-knight"
+  ]
+}

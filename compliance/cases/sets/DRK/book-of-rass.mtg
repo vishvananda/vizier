@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.book-of-rass";
+case = "Book of Rass pays two generic mana and two life to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Book of Rass", "activated-ability", "draw", "life-payment"];
+covers = ["119.4", "121.1", "121.2", "602.2b", "608.2c"];
+
+state {
+  player A { life = 10; }
+  card "Book of Rass" as $book {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $book ability printed 1;
+}

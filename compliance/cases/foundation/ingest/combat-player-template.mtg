@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.ingest.combat_player_template";
+case = "Ingest exiles the top card of the player dealt combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ingest", "combat", "exile"];
+covers = ["702.115a", "603.2", "510.2"];
+
+template {
+  subject @subject from "Culling Drone";
+  parameters { power = 2; }
+}
+
+
+state {
+  card @subject as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $own_top { owner = A; zone = A.library; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A attack [$attacker] at B;
+}

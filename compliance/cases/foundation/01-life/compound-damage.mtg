@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.life.compound_damage";
+case = "One spell damages its target and its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "damage", "spell", "state-based-action"];
+covers = ["115.1a", "120.3a", "120.3e", "608.2c"];
+
+state {
+  player A { life = 20; }
+  card "Island" as $island_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_three {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $creature { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Psionic Blast" as $spell targeting $creature;
+}

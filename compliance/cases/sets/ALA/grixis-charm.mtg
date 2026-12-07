@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ALA.grixis-charm";
+case = "Grixis Charm resolves each mode, returns to the owner, and expires both pumps at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Existing owners: vizier-content-magic-compiler Oracle lowering; vizier-magic modal casting/zone movement/temporary modifiers.
+# Composition proof: set.ALA.grixis-charm; boundary proof: foundation.effects.controller_mass_pump_snapshot_and_expiration.
+# No representation or continuation changes; recipient support remains unverified.
+# Native evidence does not establish PlayerView admission.
+tags = ["set:ALA", "choose-one", "return-permanent", "owner-hand", "duration", "controller"];
+covers = ["700.2", "608.2c", "611.2a", "611.2c", "514.2"];
+
+state {
+  card "Grixis Charm" as $bounce { owner = A; zone = hand; }
+  card "Grixis Charm" as $shrink { owner = A; zone = hand; }
+  card "Grixis Charm" as $temporary { owner = A; zone = hand; }
+  card "Grixis Charm" as $pump { owner = A; zone = hand; }
+  card "Urza's Bauble" as $permanent { owner = B; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $ally { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $second { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $third { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossapede" as $victim { owner = B; zone = battlefield; }
+  card "Cowl Prowler" as $survivor { owner = B; zone = battlefield; }
+  card "Ancient Carp" as $probe { owner = B; zone = battlefield; }
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  mana A = { blue: 4, black: 4, red: 4 };
+}
+actions {
+  A cast $bounce choosing { mode_group 1 = [mode 1]; target_group 1 = [$permanent]; };
+  A cast $shrink choosing { mode_group 1 = [mode 2]; target_group 1 = [$victim]; };
+  A cast $temporary choosing { mode_group 1 = [mode 2]; target_group 1 = [$survivor]; };
+  A cast $pump choosing { mode_group 1 = [mode 3]; };
+  A attack [$ally, $second, $third] at B hold;
+  B block [$victim -> $ally, $probe -> $second];
+  B attack [] at A;
+  A attack [] at B;
+}

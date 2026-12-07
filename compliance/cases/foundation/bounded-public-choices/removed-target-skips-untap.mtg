@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.bounded_public_choices.removed_target_skips_untap";
+case = "Snap skips the land choice when Unsummon removes its only target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["zone-move", "choice", "untap"];
+covers = ["400.7", "608.2b"];
+
+state {
+  mana A = { colorless: 1, blue: 2 };
+  card oracle "ac914d98-221e-426c-8a50-342896b15f9e" as $subject { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $remove { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $target { owner = B; zone = battlefield; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other { owner = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $subject targeting $target hold;
+  A cast $remove targeting $target;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.AKH.spring-mind";
+case = "Spring finds a basic land tapped and shuffles; Mind casts only from the graveyard, draws two and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "aftermath", "split", "search", "shuffle", "draw"];
+covers = ["702.127a", "709.3", "701.23a", "701.24a", "701.17a", "608.2c"];
+
+state {
+  card "Spring // Mind" as $subject { owner = A; zone = hand; }
+  card "Forest" as $basic { owner = A; zone = library; }
+  card "Island" as $first_draw { owner = A; zone = library; }
+  card "Mountain" as $second_draw { owner = A; zone = library; }
+  card "Island" as $nonbasic { owner = A; zone = library; }
+  mana A = { green: 1, blue: 2, colorless: 6 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1]; };
+  A choose for $subject choice 0 = [$basic];
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+}

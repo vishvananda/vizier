@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Bane Alley Blackguard",
+  "oracle_id": "1134eea5-e931-4cb2-9e30-64c227386d43",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DGM.bane-alley-blackguard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.bane-alley-blackguard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

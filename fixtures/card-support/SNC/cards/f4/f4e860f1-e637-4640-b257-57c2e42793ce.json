@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Antagonize",
+  "oracle_id": "f4e860f1-e637-4640-b257-57c2e42793ce",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.SNC.antagonize"
+  ]
+}

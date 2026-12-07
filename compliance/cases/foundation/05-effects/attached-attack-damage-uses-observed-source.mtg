@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_attack_damage_uses_observed_source";
+case = "Extra Arms deals two damage to a target when its enchanted creature attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Extra Arms", "Aura", "attack", "damage", "trigger", "target"];
+covers = ["303.4", "603.2", "603.3", "508.1", "120.3a"];
+
+state {
+  mana A = { red: 1, colorless: 4 };
+  card "Mesa Unicorn" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Extra Arms" as $aura targeting $bear;
+  A attack [$bear] at B hold;
+  A choose for $aura choice 0 = B;
+  B block [];
+}

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.monarch.combat_controller_changes_then_leaves";
+case = "The transfer uses the damaged creature's controller at resolution, including last known information";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "monarch", "trigger"];
+covers = ["603.2", "603.6a", "725.1", "725.2", "725.3"];
+
+state {
+  mana A = { colorless: 8, white: 1, red: 1, black: 2 };
+  mana B = { colorless: 4, red: 1 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $adraw { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bdraw1 { owner = B; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bdraw2 { owner = B; zone = library; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "d29d3b44-06dd-45dd-bbb2-506a6fce6a8d" as $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [$attacker] at A hold;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast oracle "634d6357-af76-4e25-8c63-81522bc726f5" as $steal targeting $attacker hold;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove targeting $attacker hold;
+  A payment spend black;
+  A payment spend black;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

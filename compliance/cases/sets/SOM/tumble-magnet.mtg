@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SOM.tumble-magnet";
+case = "Tumble Magnet enters with three charge counters and can tap a target artifact or creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Tumble Magnet", "charge-counter", "activated-ability", "artifact", "creature", "tap"];
+covers = ["122.1", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tumble Magnet" as $artifact_magnet { owner = A; zone = hand; }
+  card "Aphetto Alchemist" as $untapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $artifact_magnet;
+  A activate $artifact_magnet ability printed 2 targeting $artifact;
+  A activate $untapper ability printed 1 targeting $artifact_magnet;
+  A activate $artifact_magnet ability printed 2 targeting $creature;
+}

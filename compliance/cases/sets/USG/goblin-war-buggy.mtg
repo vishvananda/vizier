@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.USG.goblin-war-buggy";
+case = "Goblin War Buggy attacks immediately and pays echo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Goblin War Buggy", "haste", "echo", "upkeep", "payment"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "702.10a", "702.30a"];
+
+# Recipient impact: composes existing keyword and compiler_echo.rs trigger/payment shapes.
+# Native echo proof: foundation.turn.echo_paid_preserves_source and foundation.turn.echo_declined_sacrifices_source. Recipient support is unverified on this base.
+state {
+  card "Goblin War Buggy" as $attacker { owner = A; controller = A; zone = battlefield; }
+  card "Goblin War Buggy" as $source { owner = B; controller = B; zone = battlefield; }
+  mana B = { red: 1, colorless: 1 };
+}
+
+actions {
+  A attack [$attacker] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

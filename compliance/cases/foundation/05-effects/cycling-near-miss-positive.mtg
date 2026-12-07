@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.effects.cycling_near_miss_positive";
+case = "A normal activated draw ability works on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cycling", "near-miss", "illegal"];
+covers = ["113.6", "602.2b", "702.29a"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 3, blue: 1 };
+  card oracle "e2725411-a600-4ff3-94fb-5d52f5eda414" as $ordinary { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A activate $ordinary ability printed 1; }

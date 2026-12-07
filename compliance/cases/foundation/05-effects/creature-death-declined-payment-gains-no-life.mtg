@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.creature_death_declined_payment_gains_no_life";
+case = "Declining payment after a creature dies gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "death", "life", "optional-payment", "trigger"];
+covers = ["118.12", "119.3", "603.1", "603.2", "603.3", "608.2c", "700.4", "701.8"];
+
+state {
+  card "Soul Net" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Doom Blade" as $destroy targeting $victim hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

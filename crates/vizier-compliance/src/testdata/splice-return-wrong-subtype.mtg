@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.splice.return_wrong_subtype";
+case = "Splice refuses a return cost paid with an ineligible permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "splice", "casting", "parsed-oracle"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.47"];
+
+definitions {
+  card @host { name = "Generic Arcane Host"; mana_cost = [colored green 1]; types = [instant]; subtypes = [arcane]; oracle_text = "You gain 1 life."; }
+  card @text { name = "Generic Payment Splice"; types = [instant]; subtypes = [arcane]; oracle_text = "You gain 3 life.\nSplice onto Arcane—Return two Islands you control to their owners' hands."; }
+  card @island { name = "Generic Borrowed Island"; types = [land]; subtypes = [island]; }
+  card @swamp { name = "Generic Wrong Land"; types = [land]; subtypes = [swamp]; }
+}
+state {
+  mana A = { green: 1 };
+  card @host as $host { owner = A; zone = hand; }
+  card @text as $text { owner = A; zone = hand; }
+  card @island as $one { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card @island as $two { owner = A; controller = A; zone = battlefield; }
+  card @island as $foreign { owner = B; controller = B; zone = battlefield; }
+  card @swamp as $wrong { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A begin_cast $host;
+  A payment splice $text;
+  A choose for $host choice 0 = [$one, $wrong];
+}

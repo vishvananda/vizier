@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "name": "Goblin Glider",
+  "oracle_id": "72bce821-46f0-40eb-abdb-575d4305b8fd",
+  "collector_numbers": [
+    "189",
+    "189★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.7ED.goblin-glider",
+    "set.7ED.goblin-glider.cant-block",
+    "set.7ED.goblin-glider.flying",
+    "set.8ED.goblin-glider",
+    "set.8ED.goblin-glider.cant-block",
+    "set.8ED.goblin-glider.flying",
+    "set.P02.goblin-glider",
+    "set.P02.goblin-glider.cant-block",
+    "set.P02.goblin-glider.flying",
+    "set.S99.goblin-glider",
+    "set.S99.goblin-glider.cant-block",
+    "set.S99.goblin-glider.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.goblin-glider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.8ED.goblin-glider.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.8ED.goblin-glider.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

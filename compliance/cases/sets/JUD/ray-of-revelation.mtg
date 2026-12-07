@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.JUD.ray-of-revelation";
+case = "Ray of Revelation destroys an enchantment from the graveyard for green flashback mana, then is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Ray of Revelation", "flashback", "enchantment", "destroy"];
+covers = ["601.2", "701.8a", "702.34a"];
+
+state {
+  card "Ray of Revelation" as $ray { owner = A; zone = graveyard; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions { A cast $ray targeting $enchantment; }

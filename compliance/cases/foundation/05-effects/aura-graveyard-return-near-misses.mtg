@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.effects.aura_graveyard_return_near_misses";
+case = "Other deaths and non-graveyard departures do not trigger an Aura and hand-to-graveyard discard does not return it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "zone-change", "trigger"];
+covers = ["303.4", "603.6c", "603.10a", "400.7", "608.2h", "704.5m"];
+
+
+state {
+  card oracle "9d2d6479-531c-4ce1-b52b-00e36fa63b64" as $exiled { owner = A; zone = hand; }
+  card oracle "9d2d6479-531c-4ce1-b52b-00e36fa63b64" as $discarded { owner = A; zone = hand; }
+  card oracle "9d2d6479-531c-4ce1-b52b-00e36fa63b64" as $watcher { owner = A; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy { owner = A; zone = hand; }
+  card oracle "c2ceb15c-5d02-4cf4-a7c9-c1a40b7ca667" as $exile { owner = A; zone = hand; }
+  card oracle "9d8fe3f8-5027-4f9e-999e-e277caa96478" as $bounce { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $discard { owner = A; zone = hand; }
+
+  mana A = { green: 3, white: 2, black: 3, blue: 1, colorless: 2 };
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $exiled targeting $host;
+  A cast $discarded targeting $host;
+  A cast $watcher targeting $host;
+  A cast $destroy targeting $other;
+  A cast $exile targeting $exiled;
+  A cast $bounce targeting $discarded;
+  A cast $discard targeting A;
+  A choose for $discard choice 0 = $discarded;
+}

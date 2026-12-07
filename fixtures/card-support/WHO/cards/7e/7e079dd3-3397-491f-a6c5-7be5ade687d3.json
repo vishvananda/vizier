@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Become the Pilot",
+  "oracle_id": "7e079dd3-3397-491f-a6c5-7be5ade687d3",
+  "collector_numbers": [
+    "37",
+    "354",
+    "642",
+    "945"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.aura_packet_owner_evasion_other",
+    "foundation.combat.aura_packet_owner_evasion_owner",
+    "foundation.effects.aura_packet_control_ends",
+    "foundation.effects.aura_packet_noncommander_rejected"
+  ],
+  "set_cases": [
+    "set.WHO.become-the-pilot"
+  ]
+}

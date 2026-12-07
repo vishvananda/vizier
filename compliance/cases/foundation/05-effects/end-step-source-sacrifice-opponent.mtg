@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.end_step_source_sacrifice_opponent";
+case = "An unqualified end-step sacrifice applies on the opponent turn and only to its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "trigger", "sacrifice", "source"];
+covers = ["603.2", "603.3", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Ball Lightning" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Voodoo Doll" as $witness { owner = A; controller = A; zone = battlefield; counters = {"pin": 2}; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

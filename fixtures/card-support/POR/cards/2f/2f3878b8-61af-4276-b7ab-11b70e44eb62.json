@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Highland Giant",
+  "oracle_id": "2f3878b8-61af-4276-b7ab-11b70e44eb62",
+  "collector_numbers": [
+    "132"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.highland-giant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.highland-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

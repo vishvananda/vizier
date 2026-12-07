@@ -1,0 +1,273 @@
+//! Canonical integrity for primitive records; multiset comparison for summaries.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use vizier_core::{CanonicalEncode, CanonicalHasher, Hash256};
+
+use super::{
+    HistoryBatch, HistoryFlowBaseline, HistoryRecord, HistoryReference, HistoryStart,
+    HistoryUnknown, StreamHistoryFact, StreamHistoryObservation,
+};
+use crate::state::{
+    HistoryFactKind, HistoryObservationKind, HistoryRecipient, HistorySpan, RulesHistoryFamily,
+};
+
+impl CanonicalEncode for HistoryBatch {
+    fn encode_canonical(&self, hash: &mut CanonicalHasher) {
+        hash.bytes(b"vizier-rules-history-batch-v1");
+        hash.u64(self.projection_epoch);
+        hash.u64(self.records.len() as u64);
+        for record in &self.records {
+            match record {
+                HistoryRecord::FlowOpened(value) => {
+                    hash.tag(1);
+                    baseline(hash, value);
+                }
+                HistoryRecord::Observed(value) => {
+                    hash.tag(2);
+                    observation(hash, value);
+                }
+            }
+        }
+    }
+}
+
+fn baseline(hash: &mut CanonicalHasher, value: &HistoryFlowBaseline) {
+    hash.u64(value.flow.0);
+    hash.u64(value.turn.0);
+    hash.u64(value.players.len() as u64);
+    for player in &value.players {
+        hash.value(player);
+    }
+    hash.u32(u32::from(value.capabilities.bits()));
+    match value.start {
+        HistoryStart::Game => hash.tag(1),
+        HistoryStart::Turn => hash.tag(2),
+        HistoryStart::Unknown(reason) => {
+            hash.tag(3);
+            hash.tag(match reason {
+                HistoryUnknown::AbsentBaseline => 1,
+                HistoryUnknown::MissingSegment => 2,
+                HistoryUnknown::UnsupportedEvidence => 3,
+            });
+        }
+    }
+}
+
+fn reference(hash: &mut CanonicalHasher, value: HistoryReference) {
+    match value {
+        HistoryReference::Present(handle) => {
+            hash.tag(1);
+            hash.u64(handle);
+        }
+        HistoryReference::Snapshot(handle) => {
+            hash.tag(2);
+            hash.u64(handle.0);
+        }
+    }
+}
+fn optional_reference(hash: &mut CanonicalHasher, value: Option<HistoryReference>) {
+    hash.bool(value.is_some());
+    if let Some(value) = value {
+        reference(hash, value);
+    }
+}
+fn recipient(hash: &mut CanonicalHasher, value: &HistoryRecipient<HistoryReference>) {
+    match value {
+        HistoryRecipient::Player(player) => {
+            hash.tag(1);
+            hash.value(player);
+        }
+        HistoryRecipient::Object(object) => {
+            hash.tag(2);
+            reference(hash, *object);
+        }
+    }
+}
+fn observation(hash: &mut CanonicalHasher, value: &StreamHistoryObservation) {
+    hash.u64(value.flow.0);
+    hash.u64(value.turn.0);
+    match &value.kind {
+        HistoryObservationKind::NonlandPermanentLeft => hash.tag(9),
+        HistoryObservationKind::SpellWarped => hash.tag(10),
+        HistoryObservationKind::Damage {
+            source,
+            source_types,
+            recipient_types,
+            recipient: damaged,
+            amount,
+        } => {
+            hash.tag(1);
+            optional_reference(hash, *source);
+            hash.tag(*source_types);
+            hash.tag(*recipient_types);
+            recipient(hash, damaged);
+            hash.i64(amount.get());
+        }
+        HistoryObservationKind::LifeGained { player } => {
+            hash.tag(11);
+            hash.value(player);
+        }
+        HistoryObservationKind::PermanentLeft { controller } => {
+            hash.tag(7);
+            hash.value(controller);
+        }
+        HistoryObservationKind::NonlandPermanentEntered { controller } => {
+            hash.tag(12);
+            hash.value(controller);
+        }
+        HistoryObservationKind::PermanentAcquired {
+            permanent,
+            controller,
+        } => {
+            hash.tag(14);
+            reference(hash, *permanent);
+            hash.value(controller);
+        }
+        HistoryObservationKind::FriendlyTargeted { object } => {
+            hash.tag(13);
+            reference(hash, *object);
+        }
+        HistoryObservationKind::CreatureDied { snapshot, arrivals } => {
+            hash.tag(2);
+            reference(hash, *snapshot);
+            hash.u64(arrivals.len() as u64);
+            for arrival in arrivals {
+                reference(hash, *arrival);
+            }
+        }
+        HistoryObservationKind::CardsDrawn { player, cards } => {
+            hash.tag(3);
+            hash.value(player);
+            hash.u64(cards.len() as u64);
+            for card in cards {
+                optional_reference(hash, *card);
+            }
+        }
+        HistoryObservationKind::AbilityCostTapped { permanent, source } => {
+            hash.tag(4);
+            optional_reference(hash, *permanent);
+            reference(hash, *source);
+        }
+        HistoryObservationKind::CardDiscarded { player, card } => {
+            hash.tag(7);
+            hash.value(player);
+            reference(hash, *card);
+        }
+        HistoryObservationKind::TurnBegan { ending, player } => {
+            hash.tag(5);
+            hash.u64(ending.0);
+            hash.value(player);
+        }
+        HistoryObservationKind::Departed { old, snapshot } => {
+            hash.tag(6);
+            reference(hash, *old);
+            reference(hash, *snapshot);
+        }
+    }
+}
+
+pub(super) fn family_digest(facts: &[StreamHistoryFact], family: RulesHistoryFamily) -> Hash256 {
+    let mut entries = facts
+        .iter()
+        .filter(|fact| fact.kind.family() == family)
+        .map(|fact| {
+            let mut hash = CanonicalHasher::new(b"vizier-stream-history-fact-v1");
+            encode_fact(&mut hash, fact);
+            hash.finish()
+        })
+        .collect::<Vec<_>>();
+    entries.sort_unstable();
+    let mut hash = CanonicalHasher::new(b"vizier-stream-history-family-v1");
+    hash.tag(family_tag(family));
+    hash.u64(entries.len() as u64);
+    for entry in entries {
+        hash.hash(entry);
+    }
+    hash.finish()
+}
+fn family_tag(family: RulesHistoryFamily) -> u8 {
+    match family {
+        RulesHistoryFamily::Damage => 1,
+        RulesHistoryFamily::DamagedThisGame => 2,
+        RulesHistoryFamily::Died => 3,
+        RulesHistoryFamily::Drew => 4,
+        RulesHistoryFamily::TappedForAbility => 5,
+        RulesHistoryFamily::TurnEnded => 6,
+        RulesHistoryFamily::PermanentLeft => 7,
+        RulesHistoryFamily::LifeGained => 10,
+        RulesHistoryFamily::Discarded => 8,
+        RulesHistoryFamily::Void => 9,
+        RulesHistoryFamily::NonlandPermanentEntered => 11,
+        RulesHistoryFamily::FriendlyTargeted => 12,
+        RulesHistoryFamily::PermanentAcquired => 13,
+    }
+}
+fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
+    hash.u64(value.flow.0);
+    hash.u64(value.turn.0);
+    hash.tag(match value.span {
+        HistorySpan::Turn => 1,
+        HistorySpan::Game => 2,
+    });
+    hash.tag(family_tag(value.kind.family()));
+    match &value.kind {
+        HistoryFactKind::NonlandPermanentLeft => hash.tag(7),
+        HistoryFactKind::SpellWarped => hash.tag(8),
+        HistoryFactKind::Damage {
+            source,
+            source_types,
+            recipient_types,
+            recipient: damaged,
+            amount,
+        } => {
+            optional_reference(hash, *source);
+            hash.tag(*source_types);
+            hash.tag(*recipient_types);
+            recipient(hash, damaged);
+            hash.i64(amount.get());
+        }
+        HistoryFactKind::DamagedThisGame {
+            source,
+            recipient: damaged,
+        } => {
+            reference(hash, *source);
+            recipient(hash, damaged);
+        }
+        HistoryFactKind::FriendlyTargeted { object } => reference(hash, *object),
+        HistoryFactKind::PermanentAcquired {
+            permanent,
+            controller,
+        } => {
+            reference(hash, *permanent);
+            hash.value(controller);
+        }
+        HistoryFactKind::Died { creature, arrivals } => {
+            reference(hash, *creature);
+            hash.u64(arrivals.len() as u64);
+            for arrival in arrivals {
+                reference(hash, *arrival);
+            }
+        }
+        HistoryFactKind::Drew {
+            player,
+            card,
+            ordinal,
+        } => {
+            hash.value(player);
+            optional_reference(hash, *card);
+            hash.u32(*ordinal);
+        }
+        HistoryFactKind::TappedForAbility { permanent, source } => {
+            optional_reference(hash, *permanent);
+            reference(hash, *source);
+        }
+        HistoryFactKind::PermanentLeft { controller }
+        | HistoryFactKind::NonlandPermanentEntered { controller } => hash.value(controller),
+        HistoryFactKind::Discarded { player, card } => {
+            hash.value(player);
+            reference(hash, *card);
+        }
+        HistoryFactKind::LifeGained { player } | HistoryFactKind::TurnEnded { player } => {
+            hash.value(player);
+        }
+    }
+}

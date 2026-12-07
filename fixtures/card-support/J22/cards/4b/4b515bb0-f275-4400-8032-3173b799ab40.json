@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Walking Ballista",
+  "oracle_id": "4b515bb0-f275-4400-8032-3173b799ab40",
+  "collector_numbers": [
+    "806"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.counter_paid_regeneration_replaces_destruction",
+    "foundation.effects.variable_entry_plus_one_plus_one_counters",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.AER.walking-ballista"
+  ]
+}

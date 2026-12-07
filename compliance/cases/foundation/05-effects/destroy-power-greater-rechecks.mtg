@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.destroy_power_greater_rechecks";
+case = "destroy power greater rechecks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "power", "targeting"];
+covers = ["107.3a", "115.1a", "601.2c", "608.2b", "701.8a"];
+
+state {
+  card "Stand Up for Yourself" as $subject { owner = A; controller = A; zone = hand;  }
+  card "Fortress Crab" as $target { counters = {"+1/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Dizzy Spell" as $pump { owner = A; zone = hand; }
+  mana A = { colorless: 2, white: 1, blue: 1 };
+}
+
+actions {
+  A cast $subject targeting $target hold;
+  A cast $pump targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

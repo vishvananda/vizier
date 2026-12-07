@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.stunted-growth";
+case = "Stunted Growth puts three cards from the target player's hand on top in that player's order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Stunted Growth", "choice", "hand", "library", "ordering", "targeting"];
+covers = ["400.3", "401.4", "601.2c", "608.2c"];
+
+state {
+  mana A = { green: 10 };
+  card "Urza's Bauble" as $first { owner = B; zone = hand; }
+  card "Welding Jar" as $second { owner = B; zone = hand; }
+  card "Tormod's Crypt" as $third { owner = B; zone = hand; }
+  card "Urza's Bauble" as $fourth { owner = B; zone = hand; }
+  card "Urza's Bauble" as $fifth { owner = B; zone = hand; }
+  card "Dwarven Trader" as $library { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Stunted Growth" as $growth choosing {
+    target_group 1 = [B];
+  };
+  B choose for $growth choice 0 = $third;
+  B choose for $growth choice 0 = $second;
+  B choose for $growth choice 0 = $first;
+  A cast "Stunted Growth" as $growth_two choosing {
+    target_group 1 = [B];
+  };
+  B choose for $growth_two choice 0 = $fifth;
+  B choose for $growth_two choice 0 = $fourth;
+}

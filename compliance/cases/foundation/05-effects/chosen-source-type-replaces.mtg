@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.chosen_source_type_replaces";
+case = "Each activation replaces the source's creature types with its new choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "creature-type", "continuous", "persistence:chosen-source-type-replaces"];
+covers = ["205.3d", "608.2d", "611.2a", "613.1d"];
+
+state {
+  card "Mistform Dreamer" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elite Vanguard" as $neighbor { owner = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A choose for $subject choice 0 = Goblin;
+  checkpoint;
+  A activate $subject ability printed 2;
+  A choose for $subject choice 0 = Elf;
+}

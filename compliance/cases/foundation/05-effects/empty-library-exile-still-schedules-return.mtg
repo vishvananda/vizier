@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.empty_library_exile_still_schedules_return";
+case = "Each empty-library activation creates its own delayed return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "delayed-trigger", "boundary:recipient-root-order", "persistence:empty-library-delayed-return"];
+covers = ["603.2b", "603.3b", "603.7a", "603.7b", "608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "94a844d2-0574-45a7-b347-e0e329767c42" as $subject { owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+}
+
+actions {
+  A activate $subject ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A activate $subject ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

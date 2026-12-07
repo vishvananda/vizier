@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.jump.equipment_spell";
+case = "Restricted red mana pays for an Equipment spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["jump", "foundation", "conditional-keyword", "restricted-mana"];
+covers = ["207.2c", "611.3a", "613.1f", "702.9b", "106.6", "605.1a"];
+
+state {
+  card oracle "7e3085d8-9d46-41e0-ad9d-54c44d9ef267" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 0 };
+}
+
+actions {
+  A activate $source ability printed 2;
+  A cast oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $gear;
+}

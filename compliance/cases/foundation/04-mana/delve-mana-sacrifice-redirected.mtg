@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mana.delve_mana_sacrifice_redirected";
+case = "A mana sacrifice redirected to exile cannot pay for delve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "delve", "casting", "mana", "sacrifice", "replacement-effect", "illegal"];
+covers = ["601.2g", "601.2h", "702.66"];
+
+state {
+  card oracle "315772f2-abd2-4681-b8c8-1db4b0ccbbcd" as $subject { owner = A; zone = A.hand; }
+  card oracle "e05c6c80-a91a-45e0-b991-0014fd5a6472" as $source { owner = A; zone = A.graveyard; }
+  card oracle "3b6cf935-3b99-4371-a797-6f40b89adeeb" as $return { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $fodder { owner = A; zone = A.graveyard; }
+  mana A = { blue: 1, colorless: 5 };
+}
+
+actions {
+  A activate $return ability printed 1 targeting $source;
+  A cast $subject;
+}

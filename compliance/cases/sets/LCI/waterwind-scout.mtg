@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.LCI.waterwind-scout";
+case = "Waterwind Scout creates a Map and its flying lets a flyer-only blocker block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Waterwind Scout", "flying", "Map", "explore"];
+covers = ["111.1", "111.2", "602.2b", "603.2", "608.2c", "701.44", "702.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Waterwind Scout" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Waterwind Scout" as $copy { owner = A; controller = A; zone = hand; }
+  card "Waterwind Scout" as $second { owner = A; controller = A; zone = hand; }
+  card "Cloud Sprite" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 3, "-1/-1": 1}; }
+  zone A.library bottom_to_top { card "Island" as $island; }
+  mana A = { colorless: 5, blue: 2 };
+}
+
+actions {
+  A cast $copy hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 targeting $scout hold;
+  A pass priority;
+  B pass priority;
+  A attack [$scout] at B hold;
+  B block [$blocker -> $scout];
+}

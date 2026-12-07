@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Kraul Raider",
+  "oracle_id": "3c741801-bfa5-4ff6-bf06-8d5edc06388d",
+  "collector_numbers": [
+    "270"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.GRN.kraul-raider",
+    "set.GRN.kraul-raider.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.kraul-raider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Insect\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.GRN.kraul-raider.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

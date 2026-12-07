@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.M12.dungrove-elder";
+case = "Dungrove Elder counts your Forests and has hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Dungrove Elder", "creature", "Forest", "hexproof", "power", "toughness"];
+covers = ["208.3", "702.11b"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Dungrove Elder" as $elder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dungrove Elder" as $friendly_elder { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $first_forest { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $second_forest { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $opponent_forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { B cast "Bilbo's Deadly Slice" as $removal targeting $friendly_elder; }

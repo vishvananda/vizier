@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MIR.hammer-of-bogardan";
+case = "Hammer of Bogardan returns during its upkeep and is cast again for three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Hammer of Bogardan", "graveyard", "activated-ability", "upkeep", "return-to-hand"];
+covers = ["602.2a", "304.5", "400.7", "701.19a", "601.2", "120.3a", "503.1", "602.5"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  card "Mountain" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = A; controller = A; zone = library; }
+  card "Hammer of Bogardan" as $decoy { owner = A; controller = A; zone = graveyard; }
+  card "Hammer of Bogardan" as $hammer { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $hammer ability printed 2;
+  A pass priority;
+  B pass priority;
+  A activate $first ability printed 1;
+  A activate $second ability printed 1;
+  A activate $third ability printed 1;
+  A cast $hammer targeting B;
+}

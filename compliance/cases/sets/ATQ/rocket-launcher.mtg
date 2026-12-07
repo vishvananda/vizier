@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ATQ.rocket_launcher";
+case = "Rocket Launcher deals damage and is destroyed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Rocket Launcher", "activated-ability", "damage", "delayed-trigger", "destruction"];
+covers = ["115.1a", "120.3a", "602.2b", "603.7b", "603.7d", "608.2c", "701.8"];
+
+state {
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card "Rocket Launcher" as $launcher {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $launcher ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

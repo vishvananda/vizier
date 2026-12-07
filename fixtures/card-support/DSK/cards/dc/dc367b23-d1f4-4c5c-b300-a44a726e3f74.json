@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Live or Die",
+  "oracle_id": "dc367b23-d1f4-4c5c-b300-a44a726e3f74",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_two.choose_one_near_miss",
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_battlefield"
+  ],
+  "set_cases": [
+    "set.DSK.live-or-die"
+  ]
+}

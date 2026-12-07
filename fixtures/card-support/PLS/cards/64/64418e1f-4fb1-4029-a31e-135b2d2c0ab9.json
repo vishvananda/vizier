@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Slay",
+  "oracle_id": "64418e1f-4fb1-4029-a31e-135b2d2c0ab9",
+  "collector_numbers": [
+    "55"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_destroy_color_rejects_other_color",
+    "foundation.effects.activated_destroys_colored_permanent",
+    "foundation.effects.constrained_destroy_accepts_matching_creature",
+    "foundation.effects.destroy_target_without_regeneration",
+    "foundation.effects.destroy_then_draw_rechecks_color",
+    "foundation.effects.destroy_then_draw_target_leaves"
+  ],
+  "set_cases": [
+    "set.PLS.slay"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Amped Raptor",
+  "oracle_id": "3ed14ea7-ee62-4604-af3b-deafb00108c3",
+  "collector_numbers": [
+    "114",
+    "513"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.energy.cast_declined",
+    "foundation.energy.cast_paid",
+    "foundation.energy.cast_unaffordable",
+    "foundation.energy.controller_locked",
+    "foundation.energy.entry_2",
+    "foundation.energy.entry_without_cast",
+    "foundation.energy.existing_source_near_miss"
+  ],
+  "set_cases": [
+    "set.MH3.amped-raptor"
+  ]
+}

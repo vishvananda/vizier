@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BNG.pheres-band-tromper";
+case = "Pheres-Band Tromper triggers only on actual untaps, including a later repeated untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "inspired", "untap", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "701.21a"];
+
+state {
+  mana A = { blue: 8, green: 4, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  card oracle "41b2876f-0217-4552-9fad-f12f1824d06f" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+actions {
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_1 targeting $subject;
+  A choose for $twiddle_1 choice 0 = untap;
+  A pass priority; B pass priority;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_2 targeting $subject;
+  A choose for $twiddle_2 choice 0 = untap;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_3 targeting $subject;
+  A choose for $twiddle_3 choice 0 = tap;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_4 targeting $subject;
+  A choose for $twiddle_4 choice 0 = untap;
+  A pass priority; B pass priority;
+}

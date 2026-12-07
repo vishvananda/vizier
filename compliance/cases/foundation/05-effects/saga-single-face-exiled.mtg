@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.saga_single_face_exiled";
+case = "A single-faced Copy Enchantment cannot return transformed after copying a Saga";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "saga", "lore", "transform", "copy", "boundary:recipient-root-order"];
+covers = ["603.2", "701.10", "712.14", "714.2", "714.3", "714.4"];
+
+state {
+  mana A = { blue: 3, colorless: 4 };
+  card "The Modern Age // Vector Glider" as $original { owner = B; controller = B; zone = battlefield; }
+  card "Copy Enchantment" as $saga { owner = A; zone = hand; }
+  card "Contentious Plan" as $plan_one { owner = A; zone = hand; }
+  card "Contentious Plan" as $plan_two { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Plains" as $fourth;
+    card "Forest" as $third;
+    card "Island" as $second;
+    card "Mountain" as $first;
+  }
+}
+
+actions {
+  A cast $saga;
+  A choose for $saga choice 0 = $original;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = $first;
+  A cast $plan_one hold;
+  A pass priority; B pass priority;
+  A choose for $plan_one choice 0 = [$saga];
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = $third;
+  A cast $plan_two hold;
+  A pass priority; B pass priority;
+  A choose for $plan_two choice 0 = [$saga];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.oracle_activated_flying_shrink_rejects_ground";
+case = "A parsed flying-only shrink rejects a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "702.9a"];
+
+state {
+  card oracle "42641a05-a6b6-4856-a72c-54181b97c190" as $archer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flying_target { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground_control { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $archer ability printed 1 targeting $ground_control;
+}

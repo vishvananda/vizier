@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.mana.recorded_color_mana_only_cost";
+case = "A mana-only activation converts blue mana into the recorded red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+definitions {
+  card @source { name = "Generic Paid Color Source"; types = [artifact]; oracle_text = "As this artifact enters, choose a color.\n{U}: Add one mana of the chosen color."; }
+  card @payment { name = "Generic Red Payment"; mana_cost = [colored red 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+}
+state {
+  mana A = { blue: 1 };
+  card @source as $source { owner = A; zone = A.hand; }
+  card @payment as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = 4;
+  A activate $source ability printed 2;
+  A cast $payment;
+}

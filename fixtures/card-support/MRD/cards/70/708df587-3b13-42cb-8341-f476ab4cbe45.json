@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Vulshok Battlegear",
+  "oracle_id": "708df587-3b13-42cb-8341-f476ab4cbe45",
+  "collector_numbers": [
+    "272"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.MRD.vulshok-battlegear",
+    "set.MRD.vulshok-battlegear.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.vulshok-battlegear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.MRD.vulshok-battlegear.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 3 }",
+        "power_change": 3,
+        "toughness_change": 3
+      }
+    }
+  ]
+}

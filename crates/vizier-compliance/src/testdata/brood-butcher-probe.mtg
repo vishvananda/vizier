@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BFZ.brood-butcher";
+case = "Brood Butcher creates a Scion and sacrifices a creature to shrink its target until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Brood Butcher", "devoid", "Eldrazi Scion", "sacrifice", "minus-two-minus-two"];
+covers = ["111.1", "603.2", "602.2b", "608.2c", "702.114a", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, black: 2, green: 2 };
+  card "Brood Butcher" as $butcher { owner = A; controller = A; zone = A.hand; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $butcher;
+  A activate $butcher ability printed 3 targeting $target choosing { sacrifice = $fodder; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

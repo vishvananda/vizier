@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.casting.modal_dfc_back_land";
+case = "A generic modal double-faced land can be played as its back face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "modal-dfc", "land", "mana"];
+covers = ["712.10", "712.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Branchloft Pathway // Boulderloft Pathway" as $subject {
+    owner = A; controller = A; zone = A.hand;
+  }
+}
+
+actions {
+  A play $subject face back;
+  A activate $subject ability printed 1;
+  A cast "Holy Day" as $payment;
+}

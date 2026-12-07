@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "War Mammoth",
+  "oracle_id": "b2a8fcf9-2ec2-40a9-9955-90f8605b11a3",
+  "collector_numbers": [
+    228
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_damages_player_after_blocker_leaves",
+    "foundation.combat.trample_divides_through_multiple_blockers",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_requires_lethal_blocker_damage"
+  ],
+  "set_cases": [
+    "set.2ED.war_mammoth_trample"
+  ]
+}

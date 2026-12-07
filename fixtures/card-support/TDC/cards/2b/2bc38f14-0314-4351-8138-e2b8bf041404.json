@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Memorial to Folly",
+  "oracle_id": "2bc38f14-0314-4351-8138-e2b8bf041404",
+  "collector_numbers": [
+    "377"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_fizzles",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.effects.soulshift_target_leaves_before_resolution",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.DOM.memorial-to-folly"
+  ]
+}

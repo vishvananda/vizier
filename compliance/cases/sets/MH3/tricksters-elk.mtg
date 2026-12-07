@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.tricksters-elk";
+case = "Trickster's Elk reverts to its creature form when its host leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "bestow", "aura", "attachment"];
+covers = ["303.4", "702.103a", "702.103e", "702.103f"];
+
+state {
+  card oracle "5bca05c1-1c0a-45f4-aa20-69f68b99cd7e" as $gift { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+  mana A = { green: 1, black: 2, colorless: 2 };
+}
+
+actions {
+  A cast $gift choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A cast $removal targeting $host;
+}

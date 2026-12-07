@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.combat.unlimited_block_capacity_admits_three";
+case = "A blocker with unlimited capacity is admitted against three attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking", "static-ability"];
+covers = ["509.1a", "611.3b"];
+
+template { subject @blocker from "Palace Guard"; }
+
+state {
+  card "Kraken Hatchling" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$first, $second, $third] at B hold;
+  B block [$blocker -> $first, $blocker -> $second, $blocker -> $third];
+}

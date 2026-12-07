@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CHK.hundred-talon-kami";
+case = "Hundred-Talon Kami's Soulshift 4 returns a Spirit with mana value four and a second Kami blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Hundred-Talon Kami", "flying", "soulshift", "spirit", "mana-value"];
+covers = ["603.2", "608.2d", "702.46a"];
+
+state {
+  card "Hundred-Talon Kami" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hundred-Talon Kami" as $kami { owner = A; controller = A; zone = battlefield; }
+  card "Darkling Stalker" as $at_limit { owner = A; zone = A.graveyard; }
+  card "Stormcloud Spirit" as $above_limit { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $kami;
+  A choose for $kami choice 0 = $at_limit;
+  A pass priority;
+  B pass priority;
+  A choose for $kami choice 0 = $kami;
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

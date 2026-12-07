@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.fabricate.zero";
+case = "Fabricate zero still offers the choice and changes neither counters nor tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "fabricate", "entry", "counters", "servo"];
+covers = ["702.123a", "702.123b", "603.2", "608.2c", "400.7"];
+
+definitions {
+  card @subject { name = "Generic Fabricator"; types = [creature]; power = 2; toughness = 3; oracle_text = "Fabricate 0"; }
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = false;
+}

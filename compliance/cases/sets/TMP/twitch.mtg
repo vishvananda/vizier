@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.TMP.twitch";
+case = "Twitch chooses tap, untap, or decline and draws each time, but fizzles when its target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Twitch", "instant", "may", "tap", "untap", "draw"];
+covers = ["701.21", "701.26", "121.1", "608.2c"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Twitch" as $tap_spell { owner = A; controller = A; zone = A.hand; }
+  card "Twitch" as $untap_spell { owner = A; controller = A; zone = A.hand; }
+  card "Twitch" as $decline_spell { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $tap_target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $untap_target { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Island" as $decline_target { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Plains" as $drawn_tap { owner = A; controller = A; zone = library; }
+  card "Forest" as $drawn_untap { owner = A; controller = A; zone = library; }
+  card "Mountain" as $bottom_card { owner = A; controller = A; zone = library; }
+  card "Twitch" as $fizzle_spell { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $gone { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $drawn_decline { owner = A; controller = A; zone = library; }
+  mana A = { blue: 4, colorless: 9, black: 2 };
+}
+
+actions {
+  A cast $tap_spell targeting $tap_target hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tap_spell choice 0 = true;
+  A cast $untap_spell targeting $untap_target hold;
+  A pass priority;
+  B pass priority;
+  A choose for $untap_spell choice 0 = false;
+  A choose for $untap_spell choice 0 = true;
+  A cast $decline_spell targeting $decline_target hold;
+  A pass priority;
+  B pass priority;
+  A choose for $decline_spell choice 0 = false;
+  A choose for $decline_spell choice 0 = false;
+  A cast $fizzle_spell targeting $gone hold;
+  A cast "Murder" as $removal targeting $gone;
+
+}

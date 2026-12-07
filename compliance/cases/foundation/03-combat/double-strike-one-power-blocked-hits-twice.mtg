@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.double_strike_one_power_blocked_hits_twice";
+case = "A one-power double striker needs both damage steps to kill a two-toughness blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "double-strike", "class-template"];
+covers = ["510.4", "702.4a", "702.4b"];
+
+template {
+  subject @striker from "Fencing Ace";
+}
+
+state {
+  card @striker as $striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Consulate Skygate" as $blocker {
+    owner = B; controller = B; zone = battlefield; counters = {"-1/-1": 2};
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$striker] at B hold;
+  B block [$blocker -> $striker];
+}

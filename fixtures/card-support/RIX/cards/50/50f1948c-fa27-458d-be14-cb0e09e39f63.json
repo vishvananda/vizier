@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Cleansing Ray",
+  "oracle_id": "50f1948c-fa27-458d-be14-cb0e09e39f63",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact_or_enchantment",
+    "foundation.effects.modal_destroy_artifact_modes",
+    "foundation.effects.modal_destroy_rejects_two_modes",
+    "foundation.effects.required_subtype_target_revalidation"
+  ],
+  "set_cases": [
+    "set.RIX.cleansing-ray"
+  ]
+}

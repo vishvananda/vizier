@@ -1,0 +1,9 @@
+legal;
+$static_land.power = 2;
+$static_land.toughness = 6;
+$static_land.card_types = ["Creature", "Land"];
+$static_land.subtypes = ["Forest", "Wall"];
+$static_land.colors = [white];
+$dying_land.zone = B.hand;
+$returning_aura.zone = A.graveyard;
+stack.objects = [];

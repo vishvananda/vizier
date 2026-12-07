@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Oakgnarl Warrior",
+  "oracle_id": "5cafdf77-5500-4471-a848-89863eea2a35",
+  "collector_numbers": [
+    "232"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.LRW.oakgnarl-warrior",
+    "set.LRW.oakgnarl-warrior.trample",
+    "set.LRW.oakgnarl-warrior.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.oakgnarl-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Treefolk\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.LRW.oakgnarl-warrior.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    },
+    {
+      "case_id": "set.LRW.oakgnarl-warrior.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.attached-aura-runtime.noncombat-no-mana";
+case = "Noncombat damage does not provide Mark of Sakiko mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attachment", "trigger"];
+covers = ["106.4", "106.4b", "302.6", "510.2", "603.2", "605.1a"];
+
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Mark of Sakiko" as $aura { owner = A; zone = A.hand; }
+  card "Prodigal Pyromancer" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nourish" as $consumer { owner = A; zone = A.hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $attacker;
+  A activate $attacker ability printed 1 targeting B;
+  A cast $consumer as $spell;
+}

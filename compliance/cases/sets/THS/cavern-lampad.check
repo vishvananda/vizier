@@ -1,0 +1,17 @@
+legal;
+$host.power = 4;
+$host.toughness = 4;
+$bestowed.zone = battlefield;
+$bestowed.card_types = ["Enchantment"];
+$bestowed.subtypes = ["Aura"];
+$host_to_remove.zone = A.graveyard;
+$detaching.zone = battlefield;
+$detaching.card_types = ["Enchantment", "Creature"];
+$detaching.power = 2;
+$detaching.toughness = 2;
+$normal.card_types = ["Enchantment", "Creature"];
+$normal.power = 2;
+$normal.toughness = 2;
+$blocker.zone = battlefield;
+B.life = 8;
+stack.objects = [];

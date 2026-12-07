@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.backup.backup_duplicate_triggers";
+case = "Two printed Backup sources grant independent attack triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "backup", "counter", "trigger"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "608.2b", "611.2a"];
+state {
+  card oracle "6ff995f9-080d-4316-8fbe-39bf195db91b" as $first_guide { owner = A; zone = hand; }
+  card oracle "6ff995f9-080d-4316-8fbe-39bf195db91b" as $second_guide { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $own { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 6, white: 2 };
+}
+actions {
+  A cast $first_guide;
+  A choose for $first_guide choice 0 = $recipient;
+  A pass priority; B pass priority;
+  A cast $second_guide;
+  A choose for $second_guide choice 0 = $recipient;
+  A pass priority; B pass priority;
+  A attack [$recipient] at B hold;
+  A choose for $recipient choice 0 = ordered [1, 2];
+  A choose for $recipient choice 0 = $first;
+  A choose for $recipient choice 0 = $second;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

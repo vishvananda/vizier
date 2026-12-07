@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.damage_and_exile_player_target";
+case = "The chosen-X damage operation can target a player without creating a death marker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "player-target", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "120.3a", "608.2c"];
+
+state {
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_four { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Disintegrate" as $spell choosing {
+    target_group 1 = [B];
+    variable x = 3;
+  };
+}

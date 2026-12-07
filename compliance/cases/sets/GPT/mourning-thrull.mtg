@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.GPT.mourning-thrull";
+case = "Mourning Thrull pays its hybrid cost with black and gains life from damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Mourning Thrull", "hybrid-mana", "flying", "damage-trigger", "life-gain"];
+covers = ["107.4", "119.3", "120.3", "603.2", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5, black: 1, white: 1, red: 1 };
+  card "Mourning Thrull" as $cast_thrull { owner = A; controller = A; zone = hand; }
+  card "Mourning Thrull" as $white_thrull { owner = A; controller = A; zone = hand; }
+  card "Mourning Thrull" as $damage_thrull {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hedge Whisperer" as $victim { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Rivals' Duel" as $duel { owner = A; controller = A; zone = hand; }
+  card "Armored Warhorse" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+  player A { life = 10; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $white_thrull;
+  A cast $cast_thrull hold;
+  A pass priority;
+  B pass priority;
+  A cast $duel choosing { target_group 1 = [$damage_thrull]; target_group 2 = [$victim]; };
+  A pass priority;
+  B pass priority;
+  A attack [$damage_thrull] at B hold;
+  A pass priority;
+  B cast $compulsion targeting $blocker hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

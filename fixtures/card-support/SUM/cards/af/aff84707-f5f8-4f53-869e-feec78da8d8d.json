@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Rock Hydra",
+  "oracle_id": "aff84707-f5f8-4f53-869e-feec78da8d8d",
+  "collector_numbers": [
+    "173"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_source_prevention",
+    "foundation.effects.counter_backed_self_prevention",
+    "foundation.effects.upkeep_adds_source_counter",
+    "foundation.effects.upkeep_source_counter_rejects_wrong_step",
+    "foundation.effects.variable_entry_plus_one_plus_one_counters"
+  ],
+  "set_cases": [
+    "set.2ED.rock_hydra_entry_and_prevention",
+    "set.2ED.rock_hydra_upkeep_counter"
+  ]
+}

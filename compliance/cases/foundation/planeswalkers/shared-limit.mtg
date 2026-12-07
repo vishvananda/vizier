@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.planeswalker.shared_limit";
+case = "The per-turn limit is shared by different loyalty abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty"];
+covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
+
+state {
+  card "Chandra, Novice Pyromancer" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+A activate $subject ability printed 1;
+A activate $subject ability printed 3 targeting B;
+}

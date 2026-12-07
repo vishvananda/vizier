@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.voting.dilemma-all-token-votes";
+case = "dilemma all token votes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["council-s-dilemma", "voting", "counters", "life", "tokens", "persistence:dilemma-all-token-votes"];
+covers = ["207.2c", "701.32", "608.2c"];
+
+state {
+  mana A = { white: 1, colorless: 4 };
+  card oracle "80745dea-2335-43fc-9915-f62e0436e73b" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = 2;
+  checkpoint;
+  B choose for $subject choice 0 = 2;
+}

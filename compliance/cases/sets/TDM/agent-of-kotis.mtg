@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TDM.agent-of-kotis";
+case = "Agent of Kotis renews from the graveyard with its exact printed counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "renew", "activated-ability", "counters"];
+covers = ["207.2c", "113.6m", "122.1b", "602.2b", "307.5"];
+
+state {
+  card "Agent of Kotis" as $subject { owner = A; zone = graveyard; }
+  mana A = { colorless: 3, blue: 1 };
+  card "Ageless Guardian" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1 targeting $target;
+
+}

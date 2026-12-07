@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.attached-multicolored-protection-rejects-aura";
+case = "Multicolored protection rejects matching aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["303.4", "702.16b", "702.16c", "702.16f"];
+
+
+state {
+  card oracle "9b598025-80a3-4144-be9a-863165161594" as $source { owner = A; zone = hand; }
+  mana A = { white: 4, green: 1, red: 1, colorless: 2 };
+  card oracle "daff56a6-a5b6-4726-8fee-676b846e0c6b" as $ward { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $ward targeting $subject;
+  A cast $source targeting $subject;
+}

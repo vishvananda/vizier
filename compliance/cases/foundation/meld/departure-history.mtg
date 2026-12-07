@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.meld.departure_history";
+case = "One real melded creature dies and its two physical cards go to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "meld", "persistence:layout-meld-departure-history", "boundary:recipient-root-order"];
+covers = ["701.42"];
+state {
+  mana A = { colorless: 2, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "26a623a1-60c9-47e3-af96-616e29551865" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "022b42a6-ee0f-4080-b973-c1b68938c3be" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+}
+actions {
+  A attack [$front, $partner] at B hold;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $partner;
+  A choose for $partner choice 0 = [4, 5, 6];
+  A pass priority; B pass priority;
+  A cast $kill targeting $partner hold;
+  A pass priority; checkpoint; B pass priority;
+}

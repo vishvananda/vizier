@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Warclamp Mastiff",
+  "oracle_id": "8bd301ea-32f0-4c3a-a215-c04b31fbdc7c",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.M13.warclamp-mastiff",
+    "set.M13.warclamp-mastiff.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.warclamp-mastiff",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M13.warclamp-mastiff.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ONS.nova-cleric";
+case = "Nova Cleric sacrifices itself to destroy all enchantments and leaves other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Nova Cleric", "activated-ability", "creature", "sacrifice", "destroy-all", "enchantment"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+
+state {
+  card "Nova Cleric" as $cleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seal of Cleansing" as $enchantment_a { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment_b { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3 };
+}
+
+actions {
+  A activate $cleric ability printed 1;
+}

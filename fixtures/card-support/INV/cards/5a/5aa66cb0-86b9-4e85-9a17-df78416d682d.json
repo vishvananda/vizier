@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Restrain",
+  "oracle_id": "5aa66cb0-86b9-4e85-9a17-df78416d682d",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cantrip_combat_prevention_expires",
+    "foundation.effects.cantrip_combat_prevention_rejects_idle",
+    "foundation.effects.chosen_unblocked_combat_prevention_filters",
+    "foundation.heroic.draw"
+  ],
+  "set_cases": [
+    "set.INV.restrain"
+  ]
+}

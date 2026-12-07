@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DRK.tower-of-coireall";
+case = "Tower of Coireall makes a creature unblockable by Walls this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Tower of Coireall", "activated-ability", "blocking", "wall", "illegal", "until-end-of-turn"];
+covers = ["509.1b", "602.1", "602.2b", "608.2c", "611.2a"];
+
+state {
+  card "Tower of Coireall" as $tower {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Giant Octopus" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wall of Wood" as $wall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $tower ability printed 1 targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$wall -> $attacker];
+}

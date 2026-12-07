@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOI.inquisitor-s-ox";
+case = "Four graveyard card types boost Inquisitor's Ox and vigilance keeps it untapped after attacking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Inquisitor's Ox", "delirium", "vigilance", "graveyard"];
+covers = ["205.2a", "604.1", "611.3a", "613.4c", "702.20a", "508.1"];
+
+state {
+  card oracle "224788aa-3876-4844-949e-918e6273151d" as $near_miss { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b_artifact_creature { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b_duplicate { owner = B; zone = graveyard; }
+  card oracle "d08e9784-75f7-4164-ac48-d06160f8c56b" as $b_instant { owner = B; zone = graveyard; }
+  card oracle "d08e9784-75f7-4164-ac48-d06160f8c56b" as $b_duplicate_instant { owner = B; zone = graveyard; }
+  player B { life = 20; }
+  card oracle "224788aa-3876-4844-949e-918e6273151d" as $ox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact_creature { owner = A; zone = graveyard; }
+  card oracle "d08e9784-75f7-4164-ac48-d06160f8c56b" as $instant { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$ox] at B;
+}

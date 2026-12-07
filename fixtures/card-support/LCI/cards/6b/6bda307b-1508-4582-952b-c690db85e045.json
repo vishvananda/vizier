@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Hermitic Nautilus",
+  "oracle_id": "6bda307b-1508-4582-952b-c690db85e045",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.LCI.hermitic-nautilus",
+    "set.LCI.hermitic-nautilus.activated-pump",
+    "set.LCI.hermitic-nautilus.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LCI.hermitic-nautilus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Nautilus\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.LCI.hermitic-nautilus.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ blue: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 3,
+        "toughness": 4,
+        "toughness_change": -3
+      }
+    },
+    {
+      "case_id": "set.LCI.hermitic-nautilus.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

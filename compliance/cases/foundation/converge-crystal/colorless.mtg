@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.converge_crystal.colorless";
+case = "Casting a Prism Array without paying mana adds no crystal counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "converge", "crystal", "parsed-oracle"];
+covers = ["207.2c", "601.2h", "614.12", "122.1", "602.2b"];
+
+state {
+  card oracle "06fc3eb1-7a48-42a0-8a5c-d61bd5aacfff" as $cascade { owner = A; zone = hand; }
+  mana A = { colorless: 8 };
+  card oracle "8856d849-dad8-41b8-8212-bb839f2b359c" as $subject { owner = A; zone = library; }
+}
+actions {
+  A cast $cascade hold;
+  A pass priority; B pass priority;
+  A choose for $cascade choice 0 = $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

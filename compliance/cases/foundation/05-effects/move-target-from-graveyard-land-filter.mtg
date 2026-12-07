@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.move_target_from_graveyard_land_filter";
+case = "A land-card graveyard return rejects a nonland card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "graveyard", "illegal", "targeting"];
+covers = ["108.3", "115.1a", "601.2c"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card oracle "be78d7ca-b904-452f-b9eb-34792e588986" as $spell { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = A; zone = graveyard; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $valid { owner = A; zone = graveyard; }
+}
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; };
+}

@@ -1,0 +1,11 @@
+legal;
+$prologue.zone = A.graveyard;
+$drawn.zone = A.hand;
+$remaining.zone = A.library;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+C.cards_drawn = 0;
+A.counter["poison"] = 1;
+B.counter["poison"] = 3;
+C.counter["poison"] = 6;
+stack.objects = [];

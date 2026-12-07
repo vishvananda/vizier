@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.leveler.counter_loss";
+case = "Removing a level counter leaves the open band and restores the bounded band";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "leveler", "level up"];
+covers = ["711.2", "711.3", "702.87a"];
+
+definitions {
+  card @subject { name = "Generic Level Subject"; types = [creature]; power = 2; toughness = 2; oracle_text = "Remove a level counter from this creature: Draw a card.\nLevel up {2}{G}\nLEVEL 1-3\n4/4\nLEVEL 4+\n6/6\nTrample"; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; counters = {"level": 4}; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+}

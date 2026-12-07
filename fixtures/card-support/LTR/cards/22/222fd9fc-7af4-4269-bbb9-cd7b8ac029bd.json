@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Troll of Khazad-dûm",
+  "oracle_id": "222fd9fc-7af4-4269-bbb9-cd7b8ac029bd",
+  "collector_numbers": [
+    "111",
+    "562"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.typecycling_basic_land",
+    "foundation.effects.typecycling_near_miss",
+    "foundation.minimum-three-blockers.allow-three",
+    "foundation.minimum-three-blockers.reject-two",
+    "foundation.minimum-three-blockers.unblocked"
+  ],
+  "set_cases": [
+    "set.LTR.troll-of-khazad-dum"
+  ]
+}

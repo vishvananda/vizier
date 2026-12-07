@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.attached_source_return_simultaneous";
+case = "A source return survives simultaneous source and host departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "attached-object"];
+covers = ["603.6c", "603.10a", "400.7"];
+
+state {
+  card oracle "ae19dce5-c9fc-4fbe-99b5-dc6a12124a68" as $sweep { owner = A; zone = hand; }
+
+  mana A = { green: 1, black: 3, white: 2, red: 1, blue: 1, colorless: 7 };
+  card oracle "1b01dcff-0639-4ed0-bd9e-f28429cb803d" as $aura { owner = A; zone = hand; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $host { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $host;
+  A cast $sweep;
+}

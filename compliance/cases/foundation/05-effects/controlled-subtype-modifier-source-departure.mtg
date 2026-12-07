@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.controlled_subtype_modifier_source_departure";
+case = "A controlled subtype contribution ends on source departure while a simultaneous source continues to apply";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "subtype", "controller", "other", "islandwalk", "zone-change"];
+covers = ["604.1", "611.3b", "613.4c", "702.14a"];
+
+state {
+  mana A = { blue: 1 };
+  card "Master of the Pearl Trident" as $departing { owner = B; controller = A; zone = battlefield; }
+  card "Master of the Pearl Trident" as $remaining { owner = A; controller = A; zone = battlefield; }
+  card "Maritime Guard" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maritime Guard" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Seagraf Skaab" as $outsider { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Unsummon" as $bounce targeting $departing;
+}

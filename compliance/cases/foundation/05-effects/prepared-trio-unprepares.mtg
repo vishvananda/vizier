@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.prepared_trio_unprepares";
+case = "The prepared spell cannot be cast a second time without preparing again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prepared", "activation", "payment"];
+covers = ["602.2b", "722.1", "722.2", "722.3", "722.4"];
+state {
+  card "Harmonized Trio // Brainstorm" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Runeclaw Bear" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $first_draw;
+    card "Island" as $second_draw;
+    card "Forest" as $third_draw;
+  }
+  mana A = { blue: 1 };
+}
+actions {
+  A activate $scout ability printed 1 choosing { sacrifice = $one; sacrifice = $two; };
+  A cast prepared $scout;
+  A choose for $created_copy_1 choice 0 = ordered [$second_draw, $third_draw];
+  A cast prepared $scout;
+}

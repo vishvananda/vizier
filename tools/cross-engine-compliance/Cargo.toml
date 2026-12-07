@@ -1,0 +1,23 @@
+[package]
+name = "cross-engine-compliance"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+cantrip-engine = { path = "../../../cantrip-rs/crates/cantrip-engine" }
+cantrip-script = { path = "../../../cantrip-rs/crates/cantrip-script" }
+serde_json = "1"
+vizier-compliance = { path = "../../crates/vizier-compliance" }
+vizier-compliance-core = { path = "../../crates/vizier-compliance-core" }
+vizier-content-magic = { path = "../../crates/vizier-content-magic" }
+vizier-core = { path = "../../crates/vizier-core" }
+vizier-magic = { path = "../../crates/vizier-magic" }
+vizier-magic-wire = { path = "../../crates/vizier-magic-wire" }
+vizier-protocol = { path = "../../crates/vizier-protocol" }
+vizier-rules = { path = "../../crates/vizier-rules" }
+
+[profile.dev]
+debug = 0

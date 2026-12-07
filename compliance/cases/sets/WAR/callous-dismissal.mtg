@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.WAR.callous-dismissal";
+case = "Callous Dismissal returns the owner's permanent and amasses twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Callous Dismissal", "return", "owner", "amass", "Zombie", "Army"];
+covers = ["608.2c", "701.17a", "701.47a", "701.47b"];
+
+state {
+  card "Urza's Bauble" as $first_target { owner = B; controller = A; zone = battlefield; }
+  card "Universal Automaton" as $army { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Universal Automaton" as $enemy_army { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast "Callous Dismissal" as $army_dismissal targeting $army;
+  A cast "Callous Dismissal" as $first_dismissal targeting $first_target;
+  A choose for $first_dismissal choice 0 = $created_token_1;
+}

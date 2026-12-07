@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.TMT.frog-butler-expired-reach";
+case = "Frog Butler cannot block a flyer after its earlier reach grant expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Frog Butler", "deathtouch", "mana ability", "any color", "reach", "duration"];
+covers = ["605.1a", "605.3a", "702.2a", "702.17a", "611.2a"];
+
+state {
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Frog Butler" as $mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frog Butler" as $reach_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frog Butler" as $expiry_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frog Butler" as $toucher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Flying Men" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A activate $mana_source ability printed 2 producing blue;
+  A cast "Reach Through Mists" as $payment_spell;
+  A activate $expiry_source ability printed 3;
+  A attack [$toucher] at B hold;
+  B block [$blocker -> $toucher];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A activate $reach_source ability printed 3;
+  B attack [$flyer] at A hold;
+  A block [$expiry_source -> $flyer];
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Ravine Raider",
+  "oracle_id": "4c2e84dc-b4f5-4eca-af07-1c53a1caae7c",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.BLB.ravine-raider",
+    "set.BLB.ravine-raider.activated-pump",
+    "set.BLB.ravine-raider.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BLB.ravine-raider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Lizard\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.BLB.ravine-raider.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.BLB.ravine-raider.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

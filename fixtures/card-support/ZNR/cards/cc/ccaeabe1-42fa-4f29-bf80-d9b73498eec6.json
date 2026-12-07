@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Scion of the Swarm",
+  "oracle_id": "ccaeabe1-42fa-4f29-bf80-d9b73498eec6",
+  "collector_numbers": [
+    "121"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.life_gain_source_counter.one_per_event",
+    "foundation.life_gain_source_counter.opponent_gain_near_miss",
+    "foundation.life_gain_source_counter.repeated_gains",
+    "foundation.life_gain_source_counter.source_removed"
+  ],
+  "set_cases": [
+    "set.ZNR.scion-of-the-swarm"
+  ]
+}

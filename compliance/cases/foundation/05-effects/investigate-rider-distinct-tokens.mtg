@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.investigate_rider_distinct_tokens";
+case = "Repeated token creation and investigation reserve distinct objects and paid Clues draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "investigate", "composed-effect"];
+covers = ["111.1", "608.2b", "608.2c", "701.16a"];
+
+state {
+  card oracle "0728b195-2dfe-4d73-91ae-e658a97b0b9a" as $first { owner = A; zone = hand; }
+  card oracle "0728b195-2dfe-4d73-91ae-e658a97b0b9a" as $second { owner = A; zone = hand; }
+  mana A = { colorless: 2, blue: 2 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast $first;
+  A cast $second;
+  A activate $created_token_2 ability printed 1;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ATQ.the_rack";
+case = "The Rack chooses an opponent and damages them for cards missing from three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "The Rack", "choice", "computed-amount", "damage", "hand", "trigger", "upkeep"];
+covers = ["109.5", "120.3a", "503.1", "603.1", "603.2", "603.3", "614.12"];
+
+state {
+  card "Grizzly Bears" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast "The Rack" as $rack;
+  A choose for $rack choice 0 = B;
+  A attack [] at B;
+  B attack [] at A;
+}

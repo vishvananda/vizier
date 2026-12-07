@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.combat.intrinsic_cant_be_blocked_rejects_block";
+case = "intrinsic cant be blocked rejects block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "blocking", "static-ability", "evasion"];
+covers = ["509.1b", "604.1", "611.3b"];
+
+template {
+  subject @attacker from "Phantom Warrior";
+}
+
+state {
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.MIR.granger-guildmage";
+case = "Granger Guildmage damages any target and you, and grants first strike for combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Granger Guildmage", "activated-ability", "compound-damage", "targeting", "first-strike", "duration", "combat"];
+covers = ["602.2b", "608.2c", "611.2a", "613.1f", "702.7a", "702.7b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2, white: 1 };
+  card "Granger Guildmage" as $player_damager {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Granger Guildmage" as $creature_damager {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Granger Guildmage" as $first_strike_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $damage_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $first_striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $player_damager ability printed 1 targeting B;
+  A activate $creature_damager ability printed 1 targeting $damage_target;
+  A activate $first_strike_source ability printed 2 targeting $first_striker;
+  A attack [$first_striker] at B hold;
+  B block [$blocker -> $first_striker];
+}

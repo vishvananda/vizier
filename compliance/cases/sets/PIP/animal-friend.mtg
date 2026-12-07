@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.PIP.animal-friend";
+case = "Animal Friend creates an attacking creature's Squirrel and counts other attached Auras for its counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Animal Friend", "aura", "attack", "create-token", "counter", "attachment"];
+covers = ["303.4", "603.2", "608.2c", "701.6a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 3 };
+  card "Animal Friend" as $animal { owner = A; controller = A; zone = A.hand; }
+  card "Rancor" as $other { owner = A; controller = A; zone = A.hand; }
+  card "Grizzly Bears" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Bonesplitter" as $equipment;
+  A activate $equipment ability printed 2 targeting $creature;
+  A cast $other targeting $creature;
+  A cast $animal targeting $creature;
+  A attack [$creature] at B hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EMN.borrowed-grace";
+case = "Borrowed Grace pays escalate only for both modes and applies each printed effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "escalate", "modal"];
+covers = ["601.2b", "601.2f", "608.2c", "611.2a", "514.2", "702.120a"];
+state {
+  card oracle "e858d26f-db45-4c56-b40a-bbaeedbf5549" as $firstspell { owner = A; zone = hand; }
+  card oracle "e858d26f-db45-4c56-b40a-bbaeedbf5549" as $secondspell { owner = A; zone = hand; }
+  card oracle "e858d26f-db45-4c56-b40a-bbaeedbf5549" as $bothspell { owner = A; zone = hand; }
+  mana A = { white: 4, colorless: 7 };
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $bothplus { owner = A; controller = A; zone = battlefield; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $bothminus { owner = B; controller = B; zone = battlefield; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $untouched { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $firstspell choosing { mode_group 1 = [mode 1]; };
+  A cast $secondspell choosing { mode_group 1 = [mode 2]; };
+  A cast $bothspell choosing { mode_group 1 = [mode 2, mode 1]; };
+}

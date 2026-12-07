@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.STH.stronghold-assassin";
+case = "Stronghold Assassin taps and sacrifices a creature to destroy a target nonblack creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Stronghold Assassin", "activated-ability", "tap", "sacrifice", "creature", "destroy", "target", "nonblack"];
+covers = ["602.2b", "608.2c", "701.17a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Stronghold Assassin" as $assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $assassin ability printed 1 choosing {
+    sacrifice = $fodder;
+    target_group 1 = [$victim];
+  };
+  A pass priority;
+  B pass priority;
+}

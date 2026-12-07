@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ICE.freyalise-s-winds";
+case = "Freyalise's Winds removes wind counters instead of untapping those permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Freyalise's Winds", "counter", "replacement-effect", "untap"];
+covers = ["122.1", "502.2", "603.1", "603.2", "603.3", "614.1"];
+
+state {
+  mana A = { colorless: 1 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Freyalise's Winds" as $winds { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $winded {
+    owner = B; controller = B; zone = battlefield; counters = {"wind": 1};
+    controlled_since = before_current_turn;
+  }
+  card "Icy Manipulator" as $tapper { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $library { owner = B; zone = library; }
+  card "Island" as $ordinary {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $tapper ability printed 1 targeting $winded hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.player-hexproof.source-leaves";
+case = "Removing the source restores opposing player targeting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "player-hexproof", "targeting"];
+covers = ["702.11c", "115.1a", "115.1b", "608.2b"];state {
+  mana B = { blue: 1, green: 1 };
+  card "Aegis of the Gods" as $ward { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  B cast "Unsummon" as $bounce targeting $ward;
+  B cast "Hornet Sting" as $bolt targeting A;
+}

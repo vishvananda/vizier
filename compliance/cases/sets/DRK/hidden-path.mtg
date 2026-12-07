@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DRK.hidden-path";
+case = "Hidden Path gives green creatures forestwalk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Hidden Path", "combat", "forestwalk", "static-ability"];
+covers = ["509.1b", "604.1", "611.3a", "611.3b", "613.1f", "702.14a", "702.14b", "702.14c"];
+
+state {
+  card "Hidden Path" as $path {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scathe Zombies" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$walker] at B hold;
+  B block [$blocker -> $walker];
+}

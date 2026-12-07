@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MH2.foul-watcher";
+case = "Foul Watcher's surveil enables delirium for both controlled copies, a ready copy flies past a ground blocker, and three types in the opponent's graveyard remain insufficient";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Foul Watcher", "flying", "surveil", "delirium", "graveyard", "power-toughness"];
+covers = ["205.2a", "603.2", "613.4c", "701.25a", "702.9b"];
+
+state {
+  card "Foul Watcher" as $watcher { owner = A; zone = A.hand; }
+  card "Foul Watcher" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Foul Watcher" as $unboosted { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Memnite" as $artifact_creature { owner = A; zone = A.graveyard; }
+  card "Opt" as $instant { owner = A; zone = A.graveyard; }
+  card "Memnite" as $enemy_artifact_creature { owner = B; zone = B.graveyard; }
+  card "Opt" as $enemy_instant { owner = B; zone = B.graveyard; }
+  zone A.library bottom_to_top { card "Seal of Strength" as $fourth_type; }
+  mana A = { blue: 1, colorless: 1, green: 1 };
+}
+
+actions {
+  A cast $watcher hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $watcher choice 0 = ordered [$fourth_type];
+  A cast "Lotus Petal" as $lure_mana_1;
+  A activate $lure_mana_1 ability printed 1 producing green;
+  A cast "Lotus Petal" as $lure_mana_2;
+  A activate $lure_mana_2 ability printed 1 producing green;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

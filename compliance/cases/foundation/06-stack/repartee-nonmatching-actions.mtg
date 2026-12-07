@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.repartee.nonmatching_actions";
+case = "Repartee ignores noncreature targets untargeted spells creature Auras abilities and opposing casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "repartee", "cast", "target", "trigger"];
+covers = ["207.2c", "601.2c", "603.2", "603.3"];
+state {
+  mana A = { blue: 1, white: 2, colorless: 1 };
+  mana B = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Moss Monster" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $draw { owner = B; zone = library; }
+  card "Icy Manipulator" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Lecturing Scornmage" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast "Twiddle" as $noncreature targeting $artifact;
+  A choose for $noncreature choice 0 = tap;
+  A cast "Chaplain's Blessing" as $untargeted;
+  A cast "Holy Strength" as $aura targeting $own;
+  A activate $device ability printed 1 targeting $target;
+  A pass priority;
+  B cast "Take into Custody" as $opponent targeting $target;
+  A pass priority; B pass priority;
+}

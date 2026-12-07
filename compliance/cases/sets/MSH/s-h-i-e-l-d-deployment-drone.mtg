@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.MSH.s-h-i-e-l-d-deployment-drone";
+case = "S.H.I.E.L.D. Deployment Drone creates a white Soldier on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "S.H.I.E.L.D. Deployment Drone", "enters", "create-token", "Soldier"];
+covers = ["111.1", "111.3", "603.6a", "608.2c"];
+
+
+state {
+  card "S.H.I.E.L.D. Deployment Drone" as $drone { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1, colorless: 3, green: 1 };
+}
+
+actions {
+  A cast $drone;
+  A cast "Plummet" as $probe targeting $drone;
+}

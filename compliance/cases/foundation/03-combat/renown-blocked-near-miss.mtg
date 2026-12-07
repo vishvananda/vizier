@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.combat.renown_blocked_near_miss";
+case = "Renown blocked near miss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "renown", "counter", "trigger"];
+covers = ["702.112a", "702.112b", "603.4"];
+
+state {
+  card oracle "b9e93832-93b7-409d-91aa-13757225824d" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

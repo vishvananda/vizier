@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WTH.betrothed-of-fire";
+case = "Betrothed of Fire sacrifices the paid creature or enchanted creature for temporary power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Betrothed of Fire", "aura", "sacrifice", "power toughness"];
+covers = ["303.4", "602.2", "701.17", "611.2"];
+
+state {
+  card oracle "77849657-c872-4d54-9149-a08bbe90f787" as $paid_creature_ability { owner = A; zone = hand; }
+  card oracle "77849657-c872-4d54-9149-a08bbe90f787" as $enchanted_creature_ability { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second_target { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $paid_creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other_friendly { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opponent_creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second_payment { owner = B; controller = A; zone = battlefield; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast $paid_creature_ability targeting $first_target;
+  A cast $enchanted_creature_ability targeting $second_target;
+  A activate $paid_creature_ability ability printed 2 choosing { sacrifice = $paid_creature; };
+  A activate $paid_creature_ability ability printed 2 choosing { sacrifice = $second_payment; };
+  A activate $enchanted_creature_ability ability printed 3 choosing { sacrifice = $second_target; };
+}

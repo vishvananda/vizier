@@ -1,0 +1,711 @@
+# Oracle Grammar integration
+
+Status: implemented
+
+Oracle Grammar supplies the canonical Magic source AST. The Magic content
+compiler lowers validated `oracle_ir` into Vizier's typed effect IR and linked
+definition tables. Official cards, local Oracle authoring and compilation of
+Oracle source in compliance all use this boundary. The runtime executes
+verified programs from the catalog. The game-independent boundary is
+`ProgramIr`, whose queries, actions and contributions are supplied by each
+game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
+[Compiler contract](oracle-compiler.md).
+
+## Oracle Grammar 0.20.1
+
+The pinned Oracle Grammar release uses AST schema 240. Cargo and the
+[snapshot manifest](../research/snapshot-manifest.json) identify the compiler,
+IR and matching face export. The latest pinned audit covers 39,245 ordinary
+Oracle identities, with 11,367 admitted catalogs, 27,878 refusals and zero
+catalog errors. The verified pack contains 8,640 Oracle IDs. The
+[lowering tracker](oracle-lowering-backlog.md) records the current audit
+method, known scope limitations and remaining work.
+
+## Lowering contract
+
+1. Supply normalized identity, layout, face links and characteristics along
+   with the original Oracle text. Reuse exported ASTs only after checking the
+   format, schema, provenance, exact face text and context. Cache keys bind
+   the face and source identity, context and grammar pin.
+2. Require one complete semantic reading. A refusal, ambiguity, unknown
+   schema, unbound reference or unsupported operand combination prevents
+   admission and yields a diagnostic. Preserve Oracle text and source
+   positions alongside the emitted definitions.
+3. Lower individual AST forms using typed operands and explicit bindings.
+   Preserve announcement timing, controller and owner, active zones,
+   result identities, replacement windows, ordering, duration and visibility.
+   Check nested operands and composition before admitting a face. Cards
+   using the same supported form inherit the shared implementation.
+4. Verify the linked catalog before admitting it to a pack. Official card
+   display can use the exact source. Oracle Grammar owns source
+   print/reparse checks for drafts, while runtime rendering presents
+   catalog and applied rules.
+
+## Oracle Grammar reference findings
+
+Record upstream findings with the Oracle ID, face, AST path, expected binding
+and a small reproducer. Distinguish a bad binding in the released AST from a
+correct form Vizier has yet to lower. Recheck the source and fixtures against
+the next pinned export before removing a finding. The
+[lowering tracker](oracle-lowering-backlog.md) records the behavior and the
+scope of each affected lowering.
+
+### Flunk's magnitude can become negative
+
+Flunk (`5cd99378-e8e2-43fe-80fc-13d680746a4a`, face 0, ability 0)
+exports both snapshot modifiers in schema 240 as `-1 * (7 - hand size)`.
+At eight cards that expression gives the creature `+1/+1`. The printed
+ruling sets X to zero when the target's controller has seven or more cards
+in hand. The AST needs to floor the magnitude at zero before applying the
+negative modifier on each axis. [Strixhaven release notes](https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16).
+
+### Perilous Forays loses the basic-land-type category
+
+Perilous Forays (`d552f5cb-19b6-4def-90d5-6d2d9570f93d`, face 0,
+ability 0) searches for a land card with a basic land type. Schema 239
+expands the category at
+`readings[0].card.abilities[0].args.body.instructions[0].args.operation.args.choices[0].filter`
+into `AllOf(CardType(Land), AnyOf(Subtype(Forest), Subtype(Island),
+Subtype(Mountain), Subtype(Plains), Subtype(Swamp)))`. The expansion
+carries the same subtype operands as a printed enumeration.
+
+The phrase refers to the fixed rules category. A Magical Hack that
+replaces Forest with Swamp leaves this search unchanged. Preserve the
+category as a distinct predicate or carry explicit word provenance for
+the expanded alternatives. The pinned export's complete land-subtype
+disjunction is lowered to the category in Vizier.
+
+### Nico Minoru, Runaway exiles each card separately
+
+Nico Minoru, Runaway (`5303b3f6-970c-47d8-977e-2d6679206ba5`,
+face 0, ability 1) uses the following normalized sequence at
+`readings[0].card.abilities[1].args.body.instructions` in the pinned export:
+
+```text
+r0 = RevealUntil(library: AbilityController, filter: Not(Land), count: 1)
+r1 = Move(Observed(r0), Exile(FaceUp))
+Optional(AbilityController, Free Cast(First(Matching(Transition(After, r1), Not(Land)))))
+```
+
+The printed ability exiles each top card as a separate event and stops on
+an actual nonland arrival in exile. The export observes a complete prefix
+before attempting a grouped move. With Laelia, the Blade Reforged
+(`a0be9bb2-3234-4c6c-b8ce-0879b1f43003`) under the same player’s control
+and two lands followed by a nonland card, Nico’s one activation gives
+Laelia three triggers even if the player declines to cast the last card.
+The grouped move describes one trigger. If a replacement redirects an
+attempted move, that card cannot satisfy the stop condition.
+
+The pinned schema already expresses the observed exile operation and its
+matching result, as in Amped Raptor’s corresponding entry ability. Bind
+the free cast to the exact matching arrival and leave every other exile
+arrival where it is:
+
+```text
+r0 = ExileLibraryUntil(
+    actor: AbilityController,
+    library: AbilityController,
+    stop: Matching(Not(Land), Constant(1)),
+)
+Optional(AbilityController, Free Cast(ExileUntilMatches(r0)))
+```
+
+Keep production admission gated on a corrected authoritative export and
+a bounded sequential exile owner with an exact cast continuation.
+The [0.19.2 export](#oracle-grammar-0201) has both `ExileLibraryUntil`
+and the `ExileUntilMatches` consumer for Nico. Runtime lowering remains open.
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
+· [Modern Horizons 3 release notes for Laelia](https://magic.wizards.com/en/news/feature/modern-horizons-3-release-notes#:~:text=that%20player%20exiles%20those%20cards%20one%20at%20a%20time).
+
+### Other sequential exile instructions export a reveal and a grouped move
+
+The screen found 48 instruction sequences on 46 pinned faces, including
+Nico. Each printed clause exiles cards from the top of a
+library until an exile condition holds. Each exported pair reveals a
+prefix and then moves the observed objects to exile together. The
+[Laelia ruling](https://magic.wizards.com/en/news/feature/modern-horizons-3-release-notes#:~:text=that%20player%20exiles%20those%20cards%20one%20at%20a%20time)
+applies to each sequence. Preserve the actor, library, matching predicate
+and count in `ExileLibraryUntil`. Bind each later instruction to the
+committed matching or total exile arrivals according to its printed text.
+Casting, placement and cleanup need separate operand checks.
+
+Each path below starts after `readings[0].card` on face 0 and points to
+the reveal instruction. Its immediately following instruction moves
+`Observed` of that exact result to exile.
+
+| Printed face | Oracle ID | Reveal instruction path |
+| --- | --- | --- |
+| Territorial Bruntar | `03f04c2c-1036-497e-8b13-06c61b0b0ba6` | `abilities[1].args.ability.args.body.instructions[0]` |
+| Illuna, Apex of Wishes | `08daa30f-7ce0-4a72-b539-fbb0c585fd73` | `abilities[3].args.body.instructions[0]` |
+| Wanda's Vision | `1448eadb-e8b1-4e8f-9697-3bb919085dab` | `abilities[0].args.body.instructions[0]` |
+| No Secret Is Hidden from Me | `1cb62ecf-91af-4663-b93a-3c3bed17ea74` | `abilities[0].args.body.instructions[0].args.body.instructions[0]` |
+| The Tenth Doctor | `23af0a0a-1d12-47c7-b191-2bd3f84eea93` | `abilities[0].args.ability.args.body.instructions[0]` |
+| Venture Forth | `261f371f-bcda-4761-810f-3216608b31d8` | `abilities[0].args.body.instructions[0]` |
+| Solstice Revelations | `310c1280-dee8-426f-8440-6132a634a1e0` | `abilities[0].args.body.instructions[0]` |
+| Exploratory Mission | `3fdba8ee-6dfe-480d-b84a-43922229d9b4` | `abilities[0].args.ability.args.body.instructions[1]` |
+| Jodah, the Unifier | `490a8045-e160-4ccf-a05e-658ad2b7ac2d` | `abilities[1].args.body.instructions[0]` |
+| Breaching Dragonstorm | `5370ee80-0354-454f-a16e-ec133e432ecb` | `abilities[0].args.body.instructions[0]` |
+| Bre of Clan Stoutarm | `59384481-3ca0-49dd-b94f-d3680b336f1e` | `abilities[1].args.body.instructions[0]` |
+| Unpredictable Cyclone | `5b67a944-ab0b-4155-8bc0-becb1b38b3bb` | `abilities[0].args.body.instructions[0]` |
+| Undying Flames | `5db128ed-69c0-41f3-b8b4-fb7cefdb236c` | `abilities[0].args.ability.args.body.instructions[0]` |
+| Demonlord Belzenlok | `667ece0e-a474-4e11-8ac4-6c8fc354457c` | `abilities[2].args.body.instructions[0].args.instructions[0]` |
+| Codie, Vociferous Codex | `67a9357c-4713-4e01-a60d-532bf0dd80b6` | `abilities[1].args.body.instructions[1].args.operation.args.body.instructions[0]` |
+| Q, Stacking the Deck | `6866f0a4-5fe6-40d9-bbfc-6f116f4e415d` | `abilities[0].args.body.instructions[1]` |
+| Ryan Sinclair | `6c06e2d5-1473-4ce6-bcf6-10dfbbe5f801` | `abilities[0].args.body.instructions[0]` |
+| Sarevok's Tome | `6ec54d84-7026-45a3-a7d7-37cd5c9a8463` | `abilities[2].args.body.instructions[0]` |
+| Lady Loki, Agent of Chaos | `6efae65b-5ae5-4f62-97e7-cd4d1249fa9e` | `abilities[0].args.body.instructions[1]` |
+| Auspicious Starrix | `8432df19-dbf4-457b-8c0b-1f4b3a0a37d2` | `abilities[1].args.body.instructions[0]` |
+| Invasion of Alara | `8faa4330-07bb-4b65-810a-bbce29d3cd42` | `abilities[0].args.body.instructions[0]` |
+| The Day of the Doctor | `c2ee17b2-6119-4ade-b806-1add64513c3a` | `abilities[0].args.ability.args.chapters[0–2].args.body.instructions[0]` |
+| Kang Prime | `c8e0b90c-edfb-4024-9ed5-398966f4ac72` | `abilities[1].args.ability.args.body.instructions[0]` |
+| The Infamous Cruelclaw | `e229d55c-9513-437d-bd67-015ac46aaa18` | `abilities[1].args.body.instructions[0]` |
+| Q, Your Illustrious Host | `e4e96682-1130-49cc-b1e5-04a774024f7a` | `abilities[0].args.body.instructions[0]` |
+| Ketria | `f3b27908-ca10-4793-ab8e-6639c73cfadd` | `abilities[1].args.body.instructions[0]` |
+
+The same pattern also affects instructions in which a target or bound
+player exiles from their own library. Preserve that player's actor and
+library operands, including a separate stop test for each player where
+the surrounding effect iterates players.
+
+| Printed face | Oracle ID | Reveal instruction path |
+| --- | --- | --- |
+| Dazzling Sphinx | `00e8b4c9-3a79-4864-a730-c0081d397c5b` | `abilities[1].args.body.instructions[0]` |
+| Chaos Wand | `0b95c115-6745-4ce1-896b-9021e93c161e` | `abilities[0].args.body.instructions[0]` |
+| Bismuth Mindrender | `12b859f8-36f3-43cd-b537-6e07857b247e` | `abilities[2].args.body.instructions[0]` |
+| Krang & Shredder | `2385c8fb-9c38-4ff3-8f61-4e25a8c7d46b` | `abilities[0].args.body.instructions[0].args.body.instructions[0]` |
+| Strago and Relm | `316e7c28-2b7a-40ae-961b-909644109fe4` | `abilities[0].args.ability.args.body.instructions[0]` |
+| Fevered Suspicion | `51545f6e-d0e3-4b4c-bc73-c731f85e26b0` | `abilities[0].args.body.instructions[0].args.body.instructions[0]` |
+| Tibalt's Trickery | `6623cb85-fb1e-4561-8b21-0977c25096c2` | `abilities[0].args.body.instructions[3]` |
+| Etali, Primal Conqueror | `7514e401-7aa1-405d-9f7a-312b4e630cc2` | `abilities[1].args.body.instructions[0].args.body.instructions[0]` |
+| Guff Rewrites History | `7ff7af5f-e4e3-40af-8882-756564bfa479` | `abilities[0].args.body.instructions[1].args.body.instructions[0]` |
+| Possibility Storm | `8586169f-cb8c-4424-ba64-a7c1cc00680e` | `abilities[0].args.body.instructions[1]` |
+| Wand of Wonder | `8f1123dd-19b7-402b-8ecd-ab62494c9fd5` | `abilities[0].args.body.instructions[1].args.body.instructions[0]` |
+| Stolen Goods | `9294d4d3-0df0-4070-9261-06f15b758a0d` | `abilities[0].args.body.instructions[0]` |
+| Gríma, Saruman's Footman | `9df60bb7-2dd4-4d22-b814-f52145356424` | `abilities[1].args.body.instructions[0]` |
+| Plargg and Nassari | `9e769a65-7aa5-484d-9493-badb485b5964` | `abilities[0].args.body.instructions[0].args.body.instructions[0]` |
+| Transforming Flourish | `9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd` | `abilities[1].args.body.instructions[1].args.then.instructions[0]` |
+| Umbris, Fear Manifest | `af31febb-af53-4b48-b930-9e1f9e5d8f26` | `abilities[1].args.body.instructions[0]` |
+| The Borg Queen | `b03d6bc2-d9f1-4d03-b1b3-77993bec6547` | `abilities[1].args.ability.args.body.instructions[0]` |
+| Nicol Bolas, God-Pharaoh | `cb33e07b-9599-4979-991f-df0c43ddac31` | `abilities[0].args.body.instructions[0]` |
+| The Caretaker | `f77ea393-4142-4c06-8bb3-589ca74a7338` | `abilities[2].args.ability.args.body.instructions[0]` |
+
+### Tasha’s Hideous Laughter and Dream Harvest exile arrivals
+
+Tasha’s Hideous Laughter (`e352f5b9-6406-4914-bc79-f24608be6bc9`,
+face 0, ability 0) and Dream Harvest
+(`70b9497f-0dd6-4b66-9675-57c7041fe3c0`, face 0, ability 0) use the
+same subtree at
+`readings[0].card.abilities[0].args.body.instructions[0].args.body.instructions`.
+The pinned schema 239 export uses this normalized sequence for the
+bound opponent `p`, with `n = 20` for Tasha and `n = 5` for Dream:
+
+```text
+r0 = RevealUntilGroup(library: Bound(p), TotalProperty(ManaValue, >= n))
+r1 = Move(Observed(r0), Exile(FaceUp))
+```
+
+This describes a reveal in the library and tests the observed cards before
+the move. The printed instruction exiles cards from the top and tests
+the total mana value of the cards that actually reach exile. A redirected
+move contributes no mana value, and the procedure examines the next card
+if the current total still falls short. Use the existing schema 239
+operation as the sole instruction in the opponent loop:
+
+```text
+r1 = ExileLibraryUntil(
+    actor: Bound(p),
+    library: Bound(p),
+    stop: CumulativeAtLeast(ManaValue, Constant(n)),
+)
+```
+
+The surrounding `ForEachPlayer(OpponentsOf(AbilityController))` keeps
+each opponent’s threshold separate. Dream Harvest’s permission at
+`readings[0].card.abilities[0].args.body.instructions[1].args.operation.args.changes[0].args.PlayPermission.cards`
+currently reads `Transition(After, r1)` from the inner `Move` across
+the loop. Preserve that binding to the corrected producer. It should
+union each opponent’s actual exile-arrival incarnations. Keep the
+ability controller’s free cast from exile through end of turn and apply
+ordinary spell timing and additional costs.
+
+This is an upstream semantic form issue in both faces. Vizier keeps
+production admission gated on an authoritative corrected export and
+bounded runtime support for the actual exile walk.
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
+· [Lorwyn Eclipsed release notes](https://magic.wizards.com/en/news/feature/lorwyn-eclipsed-release-notes#:~:text=Dream%20Harvest)
+· [Pinned Comprehensive Rules 608.2c, 701.13a, and 701.20a–b](../research/snapshot-manifest.json).
+
+### Ancient Imperiosaur convoke count
+
+Ancient Imperiosaur (`3fe95820-cd7f-4f28-82bf-eb4350ea4179`, face 0,
+ability 3) reads a battlefield query as the right operand of the entry
+counter multiplication at
+`readings[0].card.abilities[3].args.body.instructions[0].args.operation.args.change.AddCounters.amount.args[1]`.
+The pinned export counts current battlefield permanents whose this-game
+history matches `Convoked(EventSubject)`. A creature can convoke this spell
+and leave before it resolves. Rule 702.51c binds the creature to the spell
+when it pays the cost, so its departure does not remove it from the count.
+Use the locked convoke participant count on the exact spell and keep the
+multiplier of two. A reduced witness casts the Imperiosaur with two
+convokers, removes one in response, then checks for four entry counters.
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
+· [Pinned Comprehensive Rule 702.51c](../research/snapshot-manifest.json).
+
+### Full Throttle and World at War placement
+
+Full Throttle (`3c2f87eb-b0f4-4578-b143-6fba313a82ec`, face 0, ability 0)
+uses
+`readings[0].card.abilities[0].args.body.instructions[0].args.operation.args`
+for `AddPhases` with `actor = One(AbilityController)`, `phases = Combat`,
+`count = Constant(2)`, and `at_start = null`. The two combats belong to
+the active player's turn. If A resolves it during B's main phase, B gets
+the two combats immediately after that phase. Use the existing
+`One(Active)` player binding and retain placement after the current phase
+only if it is a main phase. Resolving during another step or phase grants
+no combats. The separate `CreateTrigger` at instruction `[1]` still
+applies to each later combat that turn, including a regular combat.
+[Aetherdrift release notes](https://magic.wizards.com/en/news/feature/aetherdrift-release-notes#:~:text=Full%20Throttle).
+
+World at War (`02a8a5cc-62ce-4ae5-aa7d-760124af7d7b`, face 0, ability 0)
+uses the same operation path with `phases = CombatAndMain`,
+`count = Constant(1)`, and an `at_start` untap program. The placement is
+after the turn's second main phase, which can still be in the future when
+the spell resolves during upkeep through rebound. A World at War that
+resolves during a third main phase adds no phases, even though the third
+main phase is also a postcombat main phase. Preserve that second-main
+anchor and keep the untap bound to the start of the specific combat
+created by this instruction.
+[World at War's June 15, 2010 rulings](https://www.mtg.wtf/card/trc/296/World-at-War)
+· [Pinned Comprehensive Rules 500.8 and 505.1a–b](../research/snapshot-manifest.json).
+
+Schema 239's `AddPhases` has operands for the player, sequence, count,
+and start program. It needs an explicit placement operand to distinguish
+these two anchors. The pinned export omits both anchors.
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4).
+
+### Paradox Haze and The Ninth Doctor upkeep placement
+
+Paradox Haze (`daff0e7b-08f2-435f-97b9-9b000e94ffa8`, face 0, ability 1)
+uses
+`readings[0].card.abilities[1].args.body.instructions[0].args.operation.args`
+for `AddPhases(One(EventSubject), Upkeep, Constant(1), at_start: null)`.
+The trigger already identifies the enchanted player's first upkeep of
+the turn, and the action already uses that captured player. The added
+upkeep is a step in the same beginning phase, immediately after the
+current step. Two Hazes on one player give that player two additional
+upkeep steps before the draw step.
+[Edge of Eternities release notes](https://magic.wizards.com/en/news/feature/edge-of-eternities-release-notes#:~:text=Paradox%20Haze).
+
+The Ninth Doctor (`c99f59c0-5cce-41a4-908f-d34e2c697419`, face 0,
+ability 1) uses
+`readings[0].card.abilities[1].args.ability.args.body.instructions[0].args.operation.args`
+for `AddPhases(One(AbilityController), Upkeep, Constant(1), at_start: null)`.
+The enclosing trigger correctly observes the source becoming untapped
+during its controller's untap step. That trigger waits for the next
+step to go on the stack. The ruling places the additional upkeep after
+the step in which that trigger goes on the stack, usually the upkeep.
+The untap observation identifies the trigger and the current step
+identifies where to insert the added upkeep.
+[Doctor Who release notes](https://magic.wizards.com/en/news/feature/magic-the-gathering-doctor-who-release-notes#:~:text=The%20Ninth%20Doctor%27s%20ability%20triggers).
+
+Both operations need a placement operand for a step immediately after
+the current step. The pinned AST preserves the observations, players,
+and step counts. Its `AddPhases` form omits the placement. Vizier also
+refuses the Doctor's `Into the TARDIS` presentation metadata during
+source-keyword admission. That separate compiler gap leaves the
+Oracle Grammar presentation wrapper intact.
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
+· [Pinned Comprehensive Rules 500.9, 502.4, and 503.1a](../research/snapshot-manifest.json).
+
+### Additional combat, upkeep, and end-step anchors
+
+Four further schema 239 witnesses lose the placement in `AddPhases`.
+Retain the following anchors along with the operation's existing actor,
+count and start program.
+
+| Oracle face | Operation path under `readings[0].card` | Required placement |
+| --- | --- | --- |
+| Obeka, Splitter of Seconds (`1d15a06f-5471-48f2-8c4a-9b0886bef5af`, face 0) | `abilities[1].args.body.instructions[0].args.operation` | Put the upkeep steps after the current phase. Keep the damage amount and the captured ability controller. |
+| Swinging Ship (`65215f0d-d664-44ac-8c27-c4b5a1a01c11`, face 0) | `abilities[0].args.body.args.body.instructions[0].args.then.instructions[0].args.operation` | Put the combat after the turn's first combat and run the untap at the start of the added combat. |
+| Y'shtola Rhul (`a6a7bf77-0560-4572-a826-3bc9df1f78d1`, face 0) | `abilities[0].args.body.instructions[2].args.then.instructions[0].args.operation` | Add an end step directly after the current end step. Keep the first-end-step guard and the preceding exile and return. |
+| Moraug, Fury of Akoum (`6288c0cb-cf32-4ae9-abf0-104ec71654fa`, face 0) | `abilities[1].args.ability.args.body.instructions[0].args.operation` | Put the combat directly after the current main phase. Retain the intervening main-phase check and untap the controller's creatures at the start of the added combat. |
+
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
+· [Pinned Comprehensive Rules 500.8–9](../research/snapshot-manifest.json).
+
+### Vow to Erebor’s pump recipient
+
+Vow to Erebor (`f8961618-ae68-4d13-84eb-8b5464ce4971`, face 0, ability 0)
+untaps a target creature and then says “It gets +2/+2 until end of turn.”
+The pinned schema 239 face export puts `Objects(One(Source))` at
+`readings[0].card.abilities[0].args.body.instructions[1].args.operation.args.affected`.
+Use `Objects(One(Target { slot: 0, index: 0 }))` to bind the pump to the
+announced creature. The preceding untap, the Dwarf test, and the attachment
+host already bind that target. Vizier leaves this face refused on this pin.
+[Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4).
+
+### Covetous Urge and Psychic Intrusion use one cross-zone choice
+
+Covetous Urge (`6f52008f-3365-4cf9-9cae-8e761d657902`) and Psychic
+Intrusion (`fdb10291-b5e0-4da8-a103-8e7ac7f8177b`) require one nonland
+card from the opponent’s revealed hand or graveyard when any qualifying
+card exists. On face 0, ability 0 for both cards, the pinned export uses
+`readings[0].card.abilities[0].args.body.instructions[1]` for an
+unconditional `ChooseOne` with separate hand and graveyard options.
+Each option independently chooses `AsManyAsCan(Constant(1))`. This
+permits choosing the hand and exiling zero cards when the hand has only
+lands and the graveyard contains a nonland card. Use one selection over
+the union of the two nonland domains. Bind the exile move to the
+selected card and the subsequent cast permission to that move’s result.
+[Throne of Eldraine release notes](https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20#:~:text=Covetous%20Urge)
+· [Psychic Intrusion Oracle text](https://www.mtg.wtf/card/ths/200/Psychic-Intrusion).
+
+### Stumpsquall Hydra's required recipient
+
+Stumpsquall Hydra (Oracle ID `9b157b9a-92da-4054-8441-04fb4e415d77`,
+face 0, ability 0) distributes counters among itself and any number of
+commanders. The pinned export's
+`readings[0].card.abilities[0].args.body.instructions[0].args.operation.args`
+sets `any_number: true` and uses
+`objects.args.filter = AnyOf(State(Commander), SameObject(Source))`.
+The flat optional set loses the requirement to include the live source.
+With X equal to three and the Hydra and another commander still on the
+battlefield, the export allows all three counters to go to that other
+commander. The Hydra must receive at least one under rule 608.2d.
+If the Hydra has left the battlefield, its ruling allows any number of
+commanders, including zero. Represent the required recipient when present
+and the optional commanders separately.
+[Commander Legends release notes](https://magic.wizards.com/en/news/feature/commander-legends-release-notes-2020-11-06#:~:text=If%20Stumpsquall%20Hydra%20leaves%20the%20battlefield)
+
+### Alpha Brawl’s original damage recipients
+
+Alpha Brawl (`cfc023e0-9e9d-48ac-bfb5-74bfd5977dee`, face 0, ability 0)
+uses the first damage instruction’s recipient group again when it says
+“each of those creatures.” The pinned schema 239 export puts the same live
+battlefield query at
+`readings[0].card.abilities[0].args.body.instructions[0].args.operation.args.recipients.args`
+and
+`readings[0].card.abilities[0].args.body.instructions[1].args.operation.args.sources`.
+Slot 0, index 0 identifies the announced creature. In the first instruction,
+that creature is the damage source and the queried other creatures controlled
+by its controller are the recipients. In the second instruction, those
+original recipients become the sources, `Affected` supplies each source’s
+power, and the announced creature becomes the recipient.
+
+For a printed reproducer, give B Colossal Dreadmaw
+(`08c7db90-c0cf-4482-b7ee-bb033e5996d2`) and Swans of Bryn Argoll
+(`b187aeeb-5cf5-4b73-a3ef-f39188d2ba33`), with Words of Wilding
+(`888582df-4fe2-4d05-9b62-10c90aaa76f2`) on the battlefield, its ability
+already resolved this turn, and at least five cards in B’s library. A
+resolves Alpha Brawl targeting Dreadmaw. Swans prevents
+all six damage and makes B draw six. Words replaces the first draw with a
+new 2/2 Bear. Swans was the only original recipient and deals four damage
+back. A fresh query also selects the new Bear, which would bring Dreadmaw
+to six marked damage. Retain the identities selected for the first damage
+proposal, including original recipients that received zero damage after
+prevention. If a selected object changed zones, keep that incarnation for
+any applicable last-known information and exclude its replacement incarnation.
+[Pinned Comprehensive Rules 400.7, 608.2c, and 615.5](../research/snapshot-manifest.json).
+
+Schema 239 exposes a preparation-local snapshot through
+`Operation::WithSelections`. Give its `SelectionStep` the original battlefield
+query and `Count::Exactly(Expr::CountObjects(query))`. The full set is the only
+possible selection. Inside the same operation, use `Operation::InOrder` for
+the two damage instructions. Read `ObjectSet::Prepared(binding)` in the first
+operation’s object recipients and the second operation’s sources. This keeps
+the original group available before prevention or draw replacement changes the
+battlefield.
+
+### Graveyard arrivals after separating piles
+
+Intrude on the Mind (Oracle ID `eedb1527-548a-435a-a3e1-8ad7d9d6d8a9`,
+face 0, ability 0) counts cards put into your graveyard by its unchosen
+pile move. The pinned schema 239 export counts
+`Transition { result: 3, phase: Before }` in the final `PutCounters`.
+That receipt includes cards whose move was redirected to exile by Rest in
+Peace. Use `TransitionWhere` on result 3 with first arrival in the
+graveyard. The `Before` phase can still identify the original cards.
+[Public library pile follow-ups](oracle-lowering-backlog.md#public-library-piles).
+
+### Squandered Resources’ sacrificed-land reference
+
+Squandered Resources (`620d0572-6d22-43e2-83a9-000e605c8a2b`, face 0,
+ability 0) says “Add one mana of any type the sacrificed land could
+produce.” In the pinned schema 239 export,
+`readings[0].card.abilities[0].args.body.instructions[0].args.operation.args.mana.CouldProduce.objects`
+is `Earlier { what: Sacrificed, by: None }`. The body has no preceding
+sacrifice instruction. The only sacrifice is activation cost component
+`[0]`, which selects exactly one land.
+
+Bind the mana query to that component’s original land using
+`One(Query { index: 0, objects: CostObjects { payment: Activation,
+component: [0], phase: Before, view: Inputs } })`. This follows the
+selected-object binding already used by Benthic Explorers. It preserves
+the specific land’s prepayment characteristics for CR 106.7, including
+applicable mana replacements. A land with no possible output can still
+pay the sacrifice cost. The activation then produces no mana.
+[Pinned Comprehensive Rules 106.7](../research/snapshot-manifest.json).
+
+### Vikya’s excess-damage recipient
+
+Vikya, Scorching Stalwart (`ad43ccce-3052-4817-8c46-f5c23cb49300`,
+face 0, ability 1) can deal damage to any target. The draw instruction
+requires that excess damage was dealt “to a creature this way.”
+
+In the pinned schema 239 face export, the `ExcessDamage` expression at
+`readings[0].card.abilities[1].args.ability.args.body.instructions[1].args.condition.args.left`
+uses `result: 0, to: Any`. Result 0 correctly identifies the preceding
+damage instruction. Set `to` to `CardType(Creature)` and retain the
+damage instruction’s any-target scope. CR 120.10 also defines excess
+damage for planeswalkers and battles. Excess damage to either as a
+noncreature must leave the draw instruction unexecuted.
+[Pinned Comprehensive Rules 120.10](../research/snapshot-manifest.json).
+
+### Collecting decisions before applying repeated effects
+
+Oracle Grammar 0.17.0, schema 238, exports Rottenmouth Viper
+(`2c75623c-59f4-4449-ab43-9d1225185ad9`, face 0, ability 1) as
+`RepeatableWithLimit`, with `PayCost` and the resulting `If` inside the
+loop. The official ruling has each opponent make every choice before
+the next opponent, in turn order. Each chosen card or permanent is
+unavailable for later choices. The actions occur together, with the
+prescribed number of four-life losses. Torment of Hailfire
+(`30a0a6c2-1fbb-4784-ab96-22611d57e62c`,
+face 0, ability 0) has the same executing body shape, and its ruling
+requires applying each iteration before the next. The two instructions
+need distinct sequencing in the export.
+[Rottenmouth Viper ruling](https://magic.wizards.com/en/news/feature/bloomburrow-release-notes)
+· [Torment of Hailfire ruling](https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30).
+
+Oath of Lim-Dûl (`64e163c2-2378-4e4c-aefe-5e0d2fd19988`, face 0,
+ability 0) also exports `RepeatableWithLimit`, with one immediate
+sacrifice for each declined discard. Cantrip sacrifices the selected
+permanents together. Rottenmouth Viper and the ordered groups in the
+Read the Runes ruling support revisiting the Oath lowering. The earlier
+Dingus Egg fixture demonstrates the observable difference between the
+two executions. A card-specific ruling for Oath remains open. Keep the
+current Oath export and Vizier lowering while the timing is unsettled.
+[Read the Runes ruling](https://mtg.wtf/card/c16/95/Read-the-Runes#rulings)
+· [Oath replay](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/oath-of-lim-dul-exactly-enough-permanents.cantrip)
+· [Comprehensive Rules 118.12a and 608.2f](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
+
+### Mana produced by a granted special action
+
+Channel (`d1b815d1-2848-40d4-a555-66822d1becbc`, face 0, ability 0)
+exports `CreateContinuousEffect`, with source `Source` and a
+`LifeForManaAbility` player rule. The Oracle wording gives permission to
+take an action at the usual mana-ability times. CR 116.2c supports
+modeling this permission as a special action. Vizier retains the granting
+Channel spell as the mana's source. Cantrip grants a player mana ability
+and reports no source object. Both engines agree on timing, repeated use,
+life payment, nested cast payment, and continued access after the spell
+or copy has gone. CR 106.3 supports attributing mana from the spell's
+effect to the spell, and its source sentence leaves the later action
+implicit. A 1999 ruling in the D'Angelo archive describes the payment as
+a mana ability. The 2026 notes for Yavimaya Bloomsage's Channel repeat the
+life-cost ruling. In a diagnostic using Yasharn, Cantrip blocks Channel's
+payment because it treats the action as an activation. Yasharn is outside
+the admitted Vizier replay pack.
+
+For the next export, use the special action at mana-ability times. Yasharn
+allows the life payment because its restriction applies to casting spells
+and activating abilities. Preserve the granting spell as the AST source
+while the attribution question remains open. XMage uses a special mana
+payment action and assigns it the granting source. The Cantrip correction
+needs to preserve the timing of the action during nested mana payments.
+[Cantrip source attribution replay](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/mana-keeps-its-source-a-resolving-spells-and-none-for-a-players-own-mana-ability.cantrip)
+· [Historical Channel ruling](https://www.mtgbans.info/publications/71/archive#:~:text=The%20ability%20is%20a%20mana%20ability.%20%5BBarclay)
+· [Yavimaya Bloomsage release notes](https://magic.wizards.com/en/news/feature/secrets-of-strixhaven-release-notes#:~:text=Yavimaya%20Bloomsage)
+· [Yasharn release notes](https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10#:~:text=Yasharn%2C%20Implacable%20Earth)
+· [XMage Channel](https://github.com/magefree/mage/blob/master/Mage.Sets/src/mage/cards/c/Channel.java#L58-L73)
+· [XMage special-action source assignment](https://github.com/magefree/mage/blob/master/Mage/src/main/java/mage/abilities/effects/common/CreateSpecialActionEffect.java#L37-L42)
+· [Comprehensive Rules 106.3, 116.2c, and 605.3a](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
+
+### Player scope in optional damage elections
+
+Oracle Grammar 0.17.0, schema 238, uses `FirstWilling` for the optional
+payer, acting player and damage recipient in both Vexing Devil
+(`b582e485-c024-47f0-ad6f-b918d32288ba`, face 0, ability 0) and Worms of the
+Earth (`9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241`, face 0, ability 2). The
+official Vexing Devil ruling offers the decision to every opponent in turn
+order. The export needs a separate election for each opponent, damage tied
+to the accepting players, and one sacrifice when any opponent accepts.
+
+Worms of the Earth uses the same construction with all players and two
+payment branches. Cantrip collects every player's choice and applies the
+damage and sacrifices together. Vizier follows the exported first-willing
+scope and finishes after the first accepted choice. Removing the later
+decline from the prevention replay lets Vizier pass the original life and
+graveyard assertions. The draft grammar uses `BatchOptionalPayments`
+to collect each player's choice in turn order before paying. The same
+shape gives Vexing Devil one choice per opponent. Vizier needs to retain
+the accepted branch and any reserved lands through the batch and its
+checkpoint. Accepting damage must count as payment even if all damage is
+prevented.
+[Vexing Devil release notes](https://magic.wizards.com/en/news/feature/innistrad-remastered-release-notes)
+· [Worms of the Earth Cantrip replay](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/worms-of-the-earth-is-destroyed-though-the-damage-is-prevented.cantrip)
+· [Comprehensive Rules 101.4 and 608.2e–f](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
+
+### Damage timing after destroyed-land payments
+
+Schema 238 binds each Stench of Evil payer to the controller recorded
+before that land was destroyed. Its `ForEachObject` body places damage
+inside each declined payment. An interpreter that processes those bodies
+in order will deal multiple damage instances to the same player. The
+shared resolution needs one payment decision per qualifying land followed
+by simultaneous damage, with one total per recipient. Vizier recognizes
+the full destruction and payment shape and groups the damage accordingly.
+The grammar can express the shared damage phase explicitly for other IR
+consumers.
+[Vizier lowering](../crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_spell_destruction.rs#L166)
+· [Oracle Grammar instruction model](https://github.com/vishvananda/oracle-grammar/blob/8d02373e58f4d8cc07d9a002a1bc5b997354d06e/crates/oracle-ir/src/ir/program.rs#L77)
+· [Comprehensive Rules 608.2e–f and 615.8](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
+
+### Card and controller predicates in graveyard replacements
+
+Oracle Grammar 0.18.0, schema 239, exports Leyline of the Void
+(`f4e32fc1-1b8d-441e-8e76-71f19f98e925`, face 0, ability 1) with
+`AllOf(OwnedBy(OpponentsOf(AbilityController)), Not(Token))` for the
+objects moving to a graveyard. The printed word “card” calls for
+`IsCard`. Under CR 108.2 and 707.10, `Not(Token)` admits cardless spell
+copies. CR 608.2n sends a resolving instant or sorcery spell to its
+owner's graveyard, and CR 701.6a does the same for a countered spell.
+CR 704.5e then makes a copy cease to exist outside the stack. Replace the card predicate in Leyline and in the corresponding
+replacement clauses of Dauthi Voidwalker, Dryad Militant, Forbidden
+Crypt, Valgavoth, Terror Eater, Wheel of Sun and Moon, and Yawgmoth's
+Agenda.
+[Pinned card and spell-copy rules](../research/snapshot-manifest.json)
+· [Pinned zone-change and state-based rules](../research/snapshot-manifest.json).
+
+The same copy distinction applies to “a card or token” in Rest in Peace
+(`087f9ad7-e74f-40e2-8102-1ed2925d0418`, face 0, ability 1),
+Festival of Embers (`2de138b0-3159-4a0c-a474-a4e5600b2e51`, face 0,
+ability 1), and Necrodominance (`a10b3e35-8cc4-450e-9e30-0fce8df0fea4`,
+face 0, ability 3). Within each published `Replacement.event.ZoneChange`,
+`objects` carries only the respective `OwnedBy` scope. Retain that scope
+and intersect it with `AnyOf([IsCard, Token])` to enforce the printed
+object kinds.
+[Pinned spell-copy rule](../research/snapshot-manifest.json)
+· [Pinned card and token definitions](../research/snapshot-manifest.json).
+
+A trace of the printed Cipher spell-copy foundation showed the current
+Vizier shortcut. Fork's cardless copy retired directly from the stack
+with zero zone successors. The same production exit helper retires a
+countered copy. That shortcut bypasses graveyard arrival in Vizier.
+The reference mismatch follows from the rules governing the proposed
+move.
+[Printed reproduction](../compliance/cases/foundation/02-casting/cipher-spell-copy.mtg)
+· [Vizier spell exit](../crates/vizier-magic/src/game/zone_move.rs#L288).
+
+Valgavoth, Terror Eater (`cae3ec72-436d-4086-9dcb-17b3d92ad5c4`,
+face 0, ability 3) also exports “you didn't control” as
+`ControlledBy(OthersThan(AbilityController))`. A card in an opponent's
+library has no controller under CR 109.4 and must qualify if it would
+move to that opponent's graveyard. Use the negation of the controller's
+own control predicate so that controllerless cards qualify.
+[Printed wording](https://magic.wizards.com/en/news/feature/duskmourn-house-of-horror-release-notes#:~:text=Valgavoth%2C%20Terror%20Eater)
+· [Pinned control rule](../research/snapshot-manifest.json).
+
+### Drawn-card reference in Krovikan Sorcerer
+
+The 0.15.0 published face for `00e6808c-1f9e-4b6a-807c-83f433b81a41`
+exports the black-discard activation as `DrawThenDiscard` with draw count
+2 and discard count 1. Its printed "one of them" limits the discard to
+cards drawn by this instruction. The export carries no reference to those
+drawn objects. Vizier exposes the whole hand, including a Plains that was
+already there. Bind the discard candidates to this draw's results.
+[Cantrip reproduction](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/krovikan-sorcerer-black-ability-discards-only-one-of-the-drawn-cards.cantrip)
+· [Current Vizier lowering](../crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_cost_effects.rs#L363).
+
+### Payment and fallback timing in Tidal Flats
+
+The 0.15.0 published face `bf39d0f7-f689-45fd-b37b-12d1618fd6e7`
+exports the activation as `ForEachObject` with `Effect/Pay` and the
+conditional first-strike grant in the loop body. A sequential evaluator
+therefore grants first strike before offering payment for the next
+attacker. The printed instruction and CR 608.2e–f call for gathering the
+payment decisions and then applying the grants for unpaid attackers. The
+export should preserve that ordering and the association between each
+attacker and its payment decision.
+[Cantrip reproduction](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/tidal-flats-combat-payments.cantrip)
+· [Comprehensive Rules 608.2e–f](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
+
+### Player choices before land destruction in Cleansing
+
+The 0.15.0 face `46b83657-1699-4162-a4bb-b792da396fe6` nests
+`FirstWillingPayment(All)` inside `ForEachObject` over lands. Vizier follows
+that loop and advances to the next player while asking about the current
+land. Under CR 101.4, 118.12a and 608.2e–f, the active player chooses all
+lands they will pay for before the next player chooses among the remainder.
+The actions follow those choices, and the unpaid lands are destroyed
+together. The export needs to preserve the per-player choices, their land
+bindings and the final unpaid set. Five Cantrip scenarios diverge at the
+payment prompt.
+[Comprehensive Rules 101.4, 118.12a and 608.2e–f](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt)
+· [Cleansing rules discussion](https://www.mtgsalvation.com/forums/magic-fundamentals/magic-rulings/magic-rulings-archives/588525-cleansing-what-order-are-the-lands-chosen-and-who)
+· [Players saving different lands](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/cleansing-players-save-different-lands.cantrip).
+
+### Standalone keywords in rendered lists
+
+The 0.14.3 live reader accepts The Wandering Rescuer's separate `Flash`,
+`Convoke`, and `Double strike` lines, with or without the Convoke reminder.
+It refuses Vizier's display form `Flash, Convoke, Double strike` at token 3.
+It also accepts separate `Menace` and `Daybound` lines and refuses
+`Menace, Daybound` at token 3. Published source and AST admission are sound.
+These probes describe optional grammar input forms.
+
+### Aura attachment conjunctions
+
+The 0.14.3 reader returns
+`Enchant { hosts: Permanents(AnyOf([CardType(Creature), Subtype(Vehicle)])) }`
+for both `Enchant creature and Vehicle` and `Enchant creature or Vehicle`.
+`Enchant artifact and creature` and `Enchant artifact or creature` likewise
+share an `AnyOf` of the two card types. The `and` readings need an
+intersection or an explicit refusal. The printed `or` wording and the
+paired compliance cases for its target union are valid.
+[Vehicle Aura cases](../compliance/cases/foundation/02-casting).
+
+### Singular source reference in a Battalion trigger
+
+With `Battalion — Whenever this creature and at least two other creatures
+attack, put two +1/+1 counters on it.`, the 0.14.3 binder refuses the
+counter recipient with `no recent counter recipient`. The singular
+`it` refers to the source creature. Using `on this creature` binds the
+source explicitly. The finding comes from a synthetic fixture.
+[Battalion fixture](../crates/vizier-content-magic-compiler/src/compiler_triggers/battalion/tests.rs).
+
+## Cross-engine integration preflight
+
+Use the pinned catalog to compare case verdicts and distinguish missing
+cards, adapter failures, engine behavior, fixture errors and rules
+interpretation. Reproduce changed verdicts before updating expectations.
+Keep the current timings for Runesword and Oath of Lim-Dûl. The exact
+Cantrip scenarios and their unresolved differences are recorded in the
+[comparison registry](../compliance/cantrip-expected-differences.json).
+Channel's special action attributes mana to the granting spell or copy.
+
+## Chaos Orb
+
+If Chaos Orb is on the battlefield at resolution, Vizier models the flip as a
+success and offers an optional choice of one nontoken permanent. The flip
+contacts exactly the chosen permanent, if any. The ability destroys the Orb
+through its separate destruction instruction. The
+[form tracker](oracle-lowering-status.json) links printed-card compliance
+evidence for the choice, the decline path, source departure and the exclusion
+of token permanents.
+
+## Release gates
+
+- Verify the pinned Oracle and grammar inputs, recompile verified cards and
+  compare catalog admissions, source mappings and rendering.
+- Cover new engine semantics with printed-card foundation cases. Run native
+  and serialized PlayerView compliance and independently reconstruct recipient
+  roots for new decisions, payments or state shapes.
+- Publish matching pack, runtime, wire and client artifacts. Use the
+  [boundary admission policy](serialized-boundary-admission.md) for version
+  and evidence obligations. Start games and replay roots on the matching
+  generation.
+- For template expansion, bind card, ability and operand data from a
+  reviewed AST shape. Keep expected outcomes authored independently of the
+  compiler. See [printed-card compliance](real-card-compliance.md) and
+  [template structure](compliance-templates.md).

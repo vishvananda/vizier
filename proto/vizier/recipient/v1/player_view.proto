@@ -1,0 +1,137 @@
+syntax = "proto3";
+package vizier.recipient.v1;
+
+import "vizier/core/v1/core.proto";
+import "vizier/mtg/v2/boundary.proto";
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/recipient/v1/checkpoint.proto";
+
+// The only match-player state export for one recipient. Its client state and
+// recipient facts are built from one projection and use the same handles.
+message PlayerView {
+  uint32 schema_version = 1;
+  vizier.core.v1.MatchId match_id = 2;
+  uint32 client_schema_version = 3;
+  vizier.core.v1.PlayerId viewer = 4;
+  vizier.core.v1.StateRevision revision = 5;
+  uint64 projection_epoch = 6;
+  vizier.mtg.v2.MagicClientState client = 7;
+  RecipientCheckpoint recipient = 8;
+  // Ascending by visible object handle, one recipe per text-bearing object.
+  repeated VisibleTextRecipe text_recipes = 9;
+  // Present only for an in-progress command; choices in client belong to it.
+  optional vizier.core.v1.ClientCommandId decision_parent = 10;
+  // Cosmetic match facts, pinned in the host checkpoint and scoped to this
+  // view. Per-card printings remain on face-visible client objects only.
+  MatchPresentation presentation = 11;
+  // Recipient-permitted starting-deck disclosure, bound to the same match and
+  // content. An undisclosed seat carries its size, never its private list.
+  MatchDeckContext deck_context = 12;
+  // Rules-derived evaluation facts on client battlefield handles. Required
+  // for bot-consuming views; no separate bot state export is needed.
+  PlayerEvaluationFacts evaluation = 13;
+  // Candidate-scoped typed text for the current trigger-order decision.
+  repeated TriggerTextRecipe trigger_text_recipes = 14;
+  // Canonical HistoryViewDelivery bytes, admitted with this same root and the
+  // transport's actual delivery. Never decode-and-discard unknown fields.
+  optional bytes history = 15;
+}
+
+message PlayerEvaluationFacts {
+  // Ascending by recipient handle, exactly one row per client battlefield row.
+  repeated PlayerEvaluationPermanent permanents = 1;
+}
+
+message PlayerEvaluationPermanent {
+  vizier.core.v1.ViewHandle object = 1;
+  oneof kind {
+    PlayerEvaluationCreature creature = 2;
+    bool land = 3;
+    bool attachment = 4;
+    sint64 other_mana_value = 5;
+  }
+}
+
+message PlayerEvaluationCreature {
+  sint64 settled_power = 1;
+  sint64 settled_toughness = 2;
+  bool untaps_normally = 3;
+  uint32 blockers = 4;
+  uint32 opposing_creatures = 5;
+  repeated PlayerEvaluationKeyword keywords = 6;
+}
+
+enum PlayerEvaluationKeyword {
+  PLAYER_EVALUATION_KEYWORD_UNSPECIFIED = 0;
+  PLAYER_EVALUATION_KEYWORD_FIRST_STRIKE = 1;
+  PLAYER_EVALUATION_KEYWORD_TRAMPLE = 2;
+  PLAYER_EVALUATION_KEYWORD_INDESTRUCTIBLE = 3;
+  PLAYER_EVALUATION_KEYWORD_DEFENDER = 4;
+  PLAYER_EVALUATION_KEYWORD_BANDING = 5;
+}
+
+message MatchDeckContext {
+  bytes format_policy_hash = 1;
+  // Ascending by player ID, exactly one disclosure per participant.
+  repeated StartingDeckDisclosure decks = 2;
+}
+
+message StartingDeckDisclosure {
+  vizier.core.v1.PlayerId player = 1;
+  bool exact = 2;
+  uint32 cards = 3;
+  // Empty unless exact. Dense IDs are bound by the view's cardpack hash.
+  repeated uint32 definitions = 4;
+  // Starting outside-game inventory uses the same recipient disclosure policy.
+  // Current remaining outside-game count is in the recipient graph.
+  bool sideboard_exact = 5;
+  uint32 sideboard_cards = 6;
+  repeated uint32 sideboard_definitions = 7;
+}
+
+message MatchPresentation {
+  repeated ParticipantPresentation participants = 1;
+  // Empty for old matches that have only the standard fallback art.
+  bytes art_publication_hash = 2;
+}
+
+message ParticipantPresentation {
+  vizier.core.v1.PlayerId player = 1;
+  string display_name = 2;
+  string deck_back_id = 3;
+}
+
+message VisibleTextRecipe {
+  vizier.core.v1.ViewHandle object = 1;
+  TextRecipeBody text = 2;
+}
+
+message TriggerTextRecipe {
+  uint32 candidate_id = 1;
+  TextRecipeBody text = 2;
+}
+
+message TextRecipeBody {
+  uint32 face = 1;
+  uint32 effective_name = 2;
+  repeated VisibleAbilityText abilities = 3;
+  repeated VisibleKeywordText keywords = 4;
+  repeated vizier.mtg.v2.TextWordSubstitution substitutions = 5;
+}
+
+enum TextProvenance {
+  TEXT_PROVENANCE_UNSPECIFIED = 0;
+  TEXT_PROVENANCE_PRINTED = 1;
+  TEXT_PROVENANCE_COPIED = 2;
+  TEXT_PROVENANCE_GRANTED = 3;
+}
+
+message VisibleAbilityText {
+  uint32 ability = 1;
+  TextProvenance provenance = 2;
+}
+
+message VisibleKeywordText {
+  uint32 keyword = 1;
+  TextProvenance provenance = 2;
+}

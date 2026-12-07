@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TSP.thrill-of-the-hunt";
+case = "Thrill of the Hunt pumps creatures by +1/+2 for either cost, stacks across recasting, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Thrill of the Hunt", "flashback", "graveyard", "pump", "duration", "cleanup"];
+covers = ["601.2", "608.2c", "611.2a", "514.2", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, white: 1, colorless: 3, red: 1 };
+  card "Thrill of the Hunt" as $spell { owner = A; controller = A; zone = hand; }
+  card "Thrill of the Hunt" as $normal_spell { owner = B; controller = B; zone = hand; }
+  card "Thrill of the Hunt" as $flashback_spell { owner = B; controller = B; zone = graveyard; }
+  card "Balduvian Bears" as $expired_target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $normal_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $flashback_target { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $plains { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell targeting $expired_target;
+  A cast $spell targeting $expired_target;
+  A cast "Concentrated Fire" as $damage targeting $expired_target;
+  A pass priority;
+  B pass priority;
+  B cast $normal_spell targeting $normal_target;
+  B cast $flashback_spell targeting $flashback_target;
+}

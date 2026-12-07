@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.MMQ.kris-mage";
+case = "Kris Mage discards a card to deal 1 damage to an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Kris Mage", "activated-ability", "spellshaper", "discard", "damage", "any-target"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kris Mage" as $mage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kris Mage" as $mage_creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $discard_creature { owner = A; controller = A; zone = A.hand; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $mage ability printed 1 hold choosing { discard = $discard; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  A activate $mage_creature ability printed 1 hold choosing { discard = $discard_creature; target_group 1 = [$victim]; };
+  A pass priority;
+  B pass priority;
+}

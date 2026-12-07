@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.departed-counter-copy.no-legal-recipient";
+case = "Dockworker Drone cannot put counters on an opponent's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "target", "controller"];
+covers = ["115.1d", "122.8", "603.3d"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "aa704b26-729a-4d0f-b92d-56aadb1e20b9" as $donor { owner = A; zone = battlefield; counters = {"+1/+1": 1, "charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = B; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+}
+
+actions { A cast $kill targeting $donor; }

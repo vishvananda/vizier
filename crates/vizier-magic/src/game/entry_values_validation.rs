@@ -1,0 +1,178 @@
+use super::{
+    EngineFault, EntryValueChoice, EntryValueKind, InFlightAction, InFlightStage, InFlightSubject,
+    MagicEngine,
+};
+use crate::state::{
+    CHOSEN_INTEGER_DESIGNATION, CopyState, DesignationOccurrenceId, DesignationState, Duration,
+    ModeId, ObjectReference, RuleTag, RulesSource, TypedValue,
+};
+
+pub(in crate::game) fn validate(
+    engine: &MagicEngine,
+    in_flight: &InFlightAction,
+) -> Result<(), EngineFault> {
+    if in_flight.evaluation.as_ref().is_some_and(|evaluation| {
+        matches!(
+            evaluation.requests.front(),
+            Some(crate::state::EvaluationRequest::EntryInteger(_))
+        )
+    }) {
+        return super::super::resolution_evaluation::validate(engine, in_flight);
+    }
+    let (
+        InFlightSubject::ResolutionSpell(object) | InFlightSubject::PlayLand(object),
+        InFlightStage::EntryValues(progress),
+    ) = (in_flight.subject, &in_flight.stage)
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let Some((player, choices)) = super::pending_declarations(engine, in_flight, progress) else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    if player != in_flight.decision_player
+        || (matches!(in_flight.subject, InFlightSubject::ResolutionSpell(_))
+            && engine.stack_objects().last() != Some(&object))
+        || (matches!(in_flight.subject, InFlightSubject::PlayLand(_))
+            && !super::super::land_entry_values::valid(engine, in_flight))
+        || progress.chosen.len() >= choices.len()
+        || !valid_copy(
+            engine,
+            object,
+            player,
+            progress.copy.as_ref(),
+            &progress.copy_sources,
+        )
+        || !valid_designations(engine, object, &progress.designations)
+        || (matches!(in_flight.subject, InFlightSubject::ResolutionSpell(_))
+            && super::super::aura_resolution::attachment_target(engine, object).is_err())
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    validate_answers(engine, player, &choices, &progress.chosen)?;
+    if choices[progress.chosen.len()].kind() == EntryValueKind::Opponent
+        && super::opponents(engine, player).is_empty()
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    Ok(())
+}
+
+fn valid_copy(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+    player: vizier_core::PlayerId,
+    copy: Option<&CopyState>,
+    copy_sources: &[vizier_core::ObjectId],
+) -> bool {
+    let Some(copy) = copy else {
+        return copy_sources.is_empty()
+            && super::super::entry_characteristics::choice(engine, object).is_none();
+    };
+    let ObjectReference::Live(source) = copy.copied_from else {
+        return false;
+    };
+    if !copy_sources.is_empty() {
+        return copy_sources.len() >= 2
+            && copy_sources.last() == Some(&source)
+            && super::super::copy_entry::prepared_copy(engine, object, player, copy_sources)
+                .as_ref()
+                == Some(copy);
+    }
+    if source == object {
+        let Some((_, choice)) = super::super::entry_characteristics::choice(engine, object) else {
+            return false;
+        };
+        return (1..=choice.options.len()).any(|ordinal| {
+            super::super::entry_characteristics::prepared_copy(
+                engine,
+                object,
+                ModeId(u32::try_from(ordinal).expect("bounded entry profile")),
+            )
+            .is_some_and(|(controller, expected)| controller == player && expected == *copy)
+        });
+    }
+    super::super::copy_entry::prepared_copy(engine, object, player, &[source]).as_ref()
+        == Some(copy)
+}
+
+fn valid_designations(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+    designations: &[DesignationState],
+) -> bool {
+    let choice = match super::super::entry_stored_integer::choice(engine, object) {
+        Ok(Some((_, choice))) => choice,
+        Ok(None) => return designations.is_empty(),
+        Err(_) => return false,
+    };
+    let [designation] = designations else {
+        return false;
+    };
+    let TypedValue::Integer(value) = designation.value else {
+        return false;
+    };
+    designation.id == DesignationOccurrenceId(engine.state.next_transaction.0)
+        && designation.kind == CHOSEN_INTEGER_DESIGNATION
+        && designation.slot == choice.slot
+        && designation.source == RulesSource::Rule(RuleTag(53))
+        && designation.created_at == engine.state.next_timestamp
+        && designation.duration == Duration::Permanent
+        && value.get() >= choice.minimum
+        && value.get() <= choice.maximum
+}
+
+pub(in crate::game) fn validate_answers(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+    choices: &[EntryValueChoice],
+    chosen: &[Option<TypedValue>],
+) -> Result<(), EngineFault> {
+    if chosen.len() > choices.len() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let opponents = super::opponents(engine, player);
+    let mut previous = None;
+    for (choice, chosen) in choices.iter().zip(chosen) {
+        let kind = choice.kind();
+        let valid = match (kind, chosen) {
+            (
+                EntryValueKind::ColorExceptWhite
+                | EntryValueKind::ColorExceptBlue
+                | EntryValueKind::ColorExceptBlack
+                | EntryValueKind::ColorExceptRed
+                | EntryValueKind::ColorExceptGreen,
+                Some(TypedValue::Color(color)),
+            ) => {
+                kind.excluded_color_index()
+                    != crate::state::Color::ALL
+                        .iter()
+                        .position(|candidate| candidate == color)
+            }
+            (EntryValueKind::Color, Some(TypedValue::Color(_))) => true,
+            (EntryValueKind::BasicLandType, Some(TypedValue::BasicLandType(land_type))) => {
+                super::basic_land_type_exclusion(*choice, previous)
+                    .is_ok_and(|excluded| excluded != Some(*land_type))
+            }
+            (EntryValueKind::CreatureType, Some(TypedValue::CreatureType(value))) => {
+                engine.pack.creature_types.contains(value)
+            }
+            (EntryValueKind::CardType, Some(TypedValue::CardType(value))) => engine
+                .pack
+                .catalog()
+                .registries
+                .card_types
+                .get(*value)
+                .is_some(),
+            (EntryValueKind::Opponent, Some(TypedValue::Player(player))) => {
+                opponents.contains(player)
+            }
+            (EntryValueKind::Opponent, None) => opponents.is_empty(),
+            _ => false,
+        };
+        if !valid {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        previous = chosen.as_ref();
+    }
+    Ok(())
+}

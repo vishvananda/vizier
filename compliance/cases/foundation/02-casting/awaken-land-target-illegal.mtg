@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.awaken.land_target_illegal";
+case = "Awaken resolves its original creature instruction if only the land target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "awaken", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2b", "608.2c", "702.113a", "702.113b", "613.1d", "613.1f", "613.4b", "122.1"];
+
+state {
+  card oracle "ba11a517-1dbd-4797-9f5e-46ce0f6c77c0" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $host { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 1, colorless: 7, red: 1 };
+}
+actions {
+  A cast oracle "2c6658c3-8c0e-46c9-8127-bc5b77eb0dab" as $spell hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; target_group 2 = [$land]; };
+  A cast oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $removal targeting $land;
+}

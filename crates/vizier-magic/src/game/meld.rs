@@ -1,0 +1,308 @@
+//! Typed meld evaluation and planning; card identities come from the catalog.
+use super::EngineFault;
+use super::query::RulesQuery;
+use crate::state::{
+    AttackingEntry, ConditionalZoneMovePlan, DefenderRef, ObjectReference, ObjectRole,
+    RegionPlacement, TargetRef, ZoneChangeRequest, ZoneKind,
+};
+use vizier_content_magic::{AbilityDefId, AbilityOwner, MeldPair};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::ActionKind;
+
+pub(super) use super::program_source_parameter::source_parameter;
+
+pub(super) fn printed_pair(query: RulesQuery<'_>, ability: AbilityDefId) -> Option<MeldPair> {
+    let AbilityOwner::Face(face) = query.pack.catalog().ability(ability)?.owner else {
+        return None;
+    };
+    let card = query.pack.catalog().face(face)?.card;
+    query.pack.catalog().meld_pair(card)
+}
+
+pub(super) fn attacking(program: &vizier_rules::Program) -> Option<bool> {
+    fn operand(operations: &[vizier_rules::Operation]) -> Option<vizier_rules::Register> {
+        operations.iter().find_map(|operation| match operation {
+            vizier_rules::Operation::ApplyAction {
+                kind: ActionKind::MeldObjects,
+                inputs,
+                ..
+            } => inputs.get(4).copied(),
+            vizier_rules::Operation::ForEach { operations, .. } => operand(operations),
+            _ => None,
+        })
+    }
+    super::evaluator::constant_bool(program, operand(&program.operations)?)
+}
+
+pub(super) fn plan(
+    query: RulesQuery<'_>,
+    source: &TargetRef,
+    partner: &TargetRef,
+    ability: AbilityDefId,
+    controller: PlayerId,
+    attacking: bool,
+) -> Result<Option<ConditionalZoneMovePlan>, EngineFault> {
+    let (TargetRef::Object(source), TargetRef::Object(partner)) = (source, partner) else {
+        return Ok(None);
+    };
+    if source == partner {
+        return Ok(None);
+    }
+    let Some(pair) = printed_pair(query, ability) else {
+        return Ok(None);
+    };
+    for id in [*source, *partner] {
+        if !query.object(id).is_some_and(|object| {
+            object.location == query.location(ZoneKind::Battlefield, None)
+                && matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+        }) || query.controller(id) != Some(controller)
+            || query.owner(id) != Some(controller)
+        {
+            return Ok(None);
+        }
+    }
+    // The printed condition checks current names, not the physical definitions:
+    // a copy can be exiled here but will fail the physical join in exile.
+    let AbilityOwner::Face(face) = query
+        .pack
+        .catalog()
+        .ability(ability)
+        .ok_or(EngineFault::AbilityDefinition)?
+        .owner
+    else {
+        return Ok(None);
+    };
+    let printed_source = query
+        .pack
+        .catalog()
+        .face(face)
+        .ok_or(EngineFault::AbilityDefinition)?
+        .card;
+    let printed_partner = pair
+        .partner(printed_source)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let name = query
+        .pack
+        .catalog()
+        .card(printed_partner)
+        .ok_or(EngineFault::AbilityDefinition)?
+        .name;
+    let current = query
+        .current_characteristics(*partner)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let creature = query
+        .pack
+        .creature_type()
+        .ok_or(EngineFault::Characteristics)?;
+    if current.name != name || !current.type_line.card_types.contains(&creature) {
+        return Ok(None);
+    }
+    let entry = if attacking {
+        let combat = query.active_flow().combat.as_ref();
+        let Some(combat) = combat else {
+            return Ok(None);
+        };
+        let Some(first) = combat
+            .attackers
+            .iter()
+            .find(|attacker| attacker.attacker == *source)
+        else {
+            return Ok(None);
+        };
+        if !combat
+            .attackers
+            .iter()
+            .any(|attacker| attacker.attacker == *partner)
+        {
+            return Ok(None);
+        }
+        let defender = match first
+            .current_defender
+            .as_ref()
+            .unwrap_or(&first.declared_defender)
+        {
+            DefenderRef::Player(player) => TargetRef::Player(*player),
+            DefenderRef::Planeswalker(ObjectReference::Live(id))
+            | DefenderRef::Battle(ObjectReference::Live(id)) => TargetRef::Object(*id),
+            DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+            | DefenderRef::Battle(ObjectReference::LastKnown(_)) => return Ok(None),
+        };
+        Some(AttackingEntry {
+            controller,
+            defender,
+            defending_player: first.defending_player,
+        })
+    } else {
+        None
+    };
+    let requests = [*source, *partner]
+        .into_iter()
+        .map(|id: ObjectId| {
+            ZoneChangeRequest::move_to(
+                id,
+                query.address().game,
+                query.location(ZoneKind::Exile, None),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            )
+        })
+        .collect();
+    Ok(Some(ConditionalZoneMovePlan::Meld {
+        requests,
+        result: pair.result,
+        controller,
+        entry_designations: Vec::new(),
+        attacking: entry,
+    }))
+}
+
+/// Materialize every legal named partner, allowing the controller to choose
+/// among same-named permanents. A departed source gives an empty domain.
+pub(super) fn candidates(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    controller: PlayerId,
+    ability: AbilityDefId,
+    attacking: bool,
+) -> Option<Vec<ObjectReference>> {
+    let ObjectReference::Live(source) = source else {
+        return Some(Vec::new());
+    };
+    let objects = query.objects_in(query.location(ZoneKind::Battlefield, None));
+    if objects.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return None;
+    }
+    let mut candidates = Vec::new();
+    for partner in objects {
+        if plan(
+            query,
+            &TargetRef::Object(*source),
+            &TargetRef::Object(*partner),
+            ability,
+            controller,
+            attacking,
+        )
+        .ok()?
+        .is_some()
+        {
+            candidates.push(ObjectReference::Live(*partner));
+        }
+    }
+    Some(candidates)
+}
+
+pub(crate) mod entry {
+    //! Meld uses the combined face's ordinary entry restrictions and counters.
+    use crate::game::{EngineFault, query::RulesQuery};
+    use crate::state::{ObjectRole, ObjectState};
+    use vizier_core::ObjectId;
+
+    pub(crate) fn prepare(
+        query: RulesQuery<'_>,
+        entering: &mut ObjectState,
+        exiled_front: ObjectId,
+        riot_instances: u32,
+    ) -> Result<(), EngineFault> {
+        let card = entering
+            .representation
+            .card_like()
+            .ok_or(EngineFault::Characteristics)?;
+        let face = card.face.face;
+        let definition = card.card_definition().ok_or(EngineFault::Characteristics)?;
+        let ObjectRole::Permanent(permanent) = &mut entering.role else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        permanent.tapped |=
+            query.permanent_types_enter_tapped_with_types(permanent.base_controller, || {
+                query
+                    .pack
+                    .catalog()
+                    .face(face)
+                    .map(|face| face.type_line.clone())
+                    .ok_or(EngineFault::Characteristics)
+            })? || query.intrinsic_enters_tapped_selected_face(
+                exiled_front,
+                Some(face),
+                permanent.base_controller,
+            )?;
+        let abilities = query
+            .pack
+            .abilities(definition)
+            .iter()
+            .filter(|ability| ability.owner == vizier_content_magic::AbilityOwner::Face(face))
+            .map(|ability| ability.id)
+            .collect::<Vec<_>>();
+        entering.counters = query.entry_counters_for_abilities(
+            &abilities,
+            None,
+            None,
+            permanent.base_controller,
+        )?;
+        crate::game::riot::apply_entry(
+            riot_instances,
+            &mut entering.designations,
+            &mut entering.counters,
+        )?;
+        crate::game::saga::read_ahead_lore(
+            query.pack,
+            &abilities,
+            &entering.designations,
+            &mut entering.counters,
+        )?;
+        entering.keyword_counter_stamps =
+            crate::state::keyword_counter_stamps::initial(&entering.counters, entering.created_at);
+        Ok(())
+    }
+}
+
+pub(crate) mod token_attacking {
+    //! Created attackers use the same combat-entry owner as meld and ninjutsu.
+    use crate::game::{EngineFault, MagicEngine};
+    use crate::state::{AttackingEntry, MagicEventKind, ObjectReference, TargetRef};
+    use vizier_core::PlayerId;
+    pub(crate) fn plan(
+        engine: &MagicEngine,
+        _source: &ObjectReference,
+        controller: PlayerId,
+        creations: &[MagicEventKind],
+    ) -> Result<Vec<MagicEventKind>, EngineFault> {
+        let query = engine.rules_query();
+        let Some(combat) = query.active_flow().combat.as_ref() else {
+            return Ok(Vec::new());
+        };
+        let Some(defending_player) = engine.legal_defenders(controller).first().copied() else {
+            return Ok(Vec::new());
+        };
+        // A placeholder in the frozen mutation; effect-entry asks independently
+        // for each created attacker whenever more than one defender exists.
+        let defender = TargetRef::Player(defending_player);
+        let entry = AttackingEntry {
+            controller,
+            defender,
+            defending_player,
+        };
+        let mut after = combat.clone();
+        for event in creations {
+            if let MagicEventKind::ObjectCreated { object, .. } = event {
+                let events = crate::game::ninjutsu::enter_attacking_in_combat(
+                    query, object.id, &entry, &after,
+                )?;
+                if let [
+                    MagicEventKind::CombatChanged {
+                        after: Some(changed),
+                        ..
+                    },
+                ] = events.as_slice()
+                {
+                    after = changed.clone();
+                }
+            }
+        }
+        Ok(vec![MagicEventKind::CombatChanged {
+            game: query.address().game,
+            flow: query.active_flow_id(),
+            before: Some(combat.clone()),
+            after: Some(after),
+        }])
+    }
+}

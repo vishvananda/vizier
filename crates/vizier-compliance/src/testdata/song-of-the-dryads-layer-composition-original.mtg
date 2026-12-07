@@ -1,0 +1,64 @@
+compliance = 3;
+id = "set.C14.song-of-the-dryads";
+case = "Song of the Dryads makes the enchanted permanent a colorless Forest land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Song of the Dryads", "Aura", "Forest", "colorless", "land"];
+covers = ["303.4", "305.7", "613.1d"];
+
+definitions {
+  card @attacker { name = "Generic Static Ability Probe"; types = [creature]; power = 2; toughness = 2; }
+  card @blocker { name = "Generic Ground Blocker"; types = [creature]; power = 0; toughness = 5; }
+  card @casting_mana { name = "Generic Aura Mana Source"; types = [artifact]; oracle_text = "{T}: Add {G}{G}{G}."; }
+  card @target {
+    name = "Generic Blue Artifact Creature";
+    types = [artifact, creature];
+    subtypes = [rogue];
+    colors = [blue];
+    power = 2;
+    toughness = 2;
+    oracle_text = "{T}: Add {U}.";
+  }
+  card @remove { name = "Generic Aura Removal"; types = [instant]; oracle_text = "Destroy target enchantment."; }
+  card @blue_payoff { name = "Generic Blue Spell"; mana_cost = [colored blue 1]; types = [instant]; }
+  card @enchantment { name = "Generic Enchantment Target"; types = [enchantment]; colors = [red]; oracle_text = "Creatures you control have flying.\nAll permanents are colorless."; }
+  card @payoff { name = "Generic Green Spell"; mana_cost = [colored green 1]; types = [instant]; }
+}
+
+state {
+  mana A = { colorless: 0 };
+  card "Song of the Dryads" as $aura { owner = A; zone = A.hand; }
+  card @target as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Song of the Dryads" as $removed_aura { owner = A; zone = A.hand; }
+  card "Song of the Dryads" as $opponent_aura { owner = A; zone = A.hand; }
+  card @target as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @target as $untouched { owner = B; controller = B; zone = battlefield; }
+  card @enchantment as $enchantment { owner = B; controller = A; zone = battlefield; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+  card @casting_mana as $casting1 { owner = A; controller = A; zone = battlefield; }
+  card @casting_mana as $casting2 { owner = A; controller = A; zone = battlefield; }
+  card @casting_mana as $casting3 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A payment activate $casting1;
+  A payment commit;
+  A cast @payoff as $payoff;
+  A payment activate $target;
+  A payment commit;
+  A cast $removed_aura targeting $restored;
+  A payment activate $casting2;
+  A payment commit;
+  A cast $opponent_aura targeting $enchantment;
+  A payment activate $casting3;
+  A payment commit;
+  A cast @remove as $remove targeting $removed_aura;
+  A cast @blue_payoff as $blue_payoff;
+  A payment activate $restored;
+  A payment commit;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

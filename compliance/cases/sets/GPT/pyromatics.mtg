@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.GPT.pyromatics";
+case = "Pyromatics copies damage different legal target kinds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "replicate", "casting", "spell-copy"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 3, colorless: 3 };
+  card "Pyromatics" as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [B]; choice 0 = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $creature;
+  A choose for $subject choice 1 = $walker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+}

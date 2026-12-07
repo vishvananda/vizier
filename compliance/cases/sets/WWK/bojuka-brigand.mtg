@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WWK.bojuka-brigand";
+case = "Bojuka Brigand accepts self and other Ally counters, declines another and ignores non-Allies and opposing Allies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "ally", "optional-counter", "cant-block"];
+covers = ["603.2", "603.3", "603.5", "122.1", "509.1b"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a1d82070-3198-4ead-9431-d90661e29741" as $brigand { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3, white: 3 };
+  mana B = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $brigand;
+  A choose for $brigand choice 0 = $brigand;
+  A cast oracle "97671aac-7322-44ae-8908-d573734db3af" as $ally;
+  A choose for $brigand choice 0 = $brigand;
+  A cast oracle "97671aac-7322-44ae-8908-d573734db3af" as $declined;
+  A cancel decision;
+  A cast oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $nonally;
+  A pass priority;
+  B cast oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $opposing;
+  # An opposing Ally must not leave an optional counter decision pending.
+  A pass priority;
+}

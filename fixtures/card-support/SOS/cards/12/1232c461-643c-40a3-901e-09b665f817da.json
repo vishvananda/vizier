@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Noxious Newt",
+  "oracle_id": "1232c461-643c-40a3-901e-09b665f817da",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.SOS.noxious-newt",
+    "set.SOS.noxious-newt.activated-tap-mana",
+    "set.SOS.noxious-newt.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOS.noxious-newt",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Salamander\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.SOS.noxious-newt.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    },
+    {
+      "case_id": "set.SOS.noxious-newt.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.bolster.response_removes_least";
+case = "Bolster chooses the least survivor after the original least creature leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "bolster", "counter", "choice"];
+covers = ["701.39a", "122.1", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "0e564f52-94fb-4c44-926f-0eebedc7d4c0" as $subject { owner = A; zone = hand; }
+  card oracle "49cade2f-92ab-48c8-aed3-d52ab3263506" as $low { owner = A; controller = A; zone = battlefield; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $high { owner = A; controller = A; zone = battlefield; }
+  card oracle "e7d4e952-d7b9-489d-a9a7-c61d08bf17cc" as $sweeper { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B cast $sweeper;
+  A choose for $subject choice 0 = $high;
+}

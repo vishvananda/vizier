@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.effects.static-selector-anthems";
+case = "Static anthems compose color, legendary, subtype, other and controller filters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "selector", "vigilance"];
+covers = ["611.3b", "613.4c", "702.20b"];
+
+definitions {
+  card @green_lord { name = "Generic Green Anthem"; types = [enchantment]; oracle_text = "Green creatures you control get +1/+1."; }
+  card @legend_lord { name = "Generic Legendary Anthem"; types = [enchantment]; oracle_text = "Legendary creatures you control get +0/+2."; }
+  card @soldier_lord { name = "Generic Soldier Anthem"; colors = [red]; types = [creature]; subtypes = [soldier]; power = 2; toughness = 2; oracle_text = "Other Soldier creatures you control get +1/+1 and have vigilance."; }
+  card @green_legend { name = "Generic Green Legendary Soldier"; colors = [green]; supertypes = [legendary]; types = [creature]; subtypes = [soldier]; power = 1; toughness = 1; }
+  card @green_scout { name = "Generic Green Scout"; colors = [green]; types = [creature]; subtypes = [scout]; power = 1; toughness = 1; }
+  card @red_soldier { name = "Generic Red Soldier"; colors = [red]; types = [creature]; subtypes = [soldier]; power = 1; toughness = 1; }
+  card @red_legend { name = "Generic Red Legendary Scout"; colors = [red]; supertypes = [legendary]; types = [creature]; subtypes = [scout]; power = 1; toughness = 1; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @green_lord as $green_lord { owner = B; controller = A; zone = battlefield; }
+  card @legend_lord as $legend_lord { owner = A; controller = A; zone = battlefield; }
+  card @soldier_lord as $soldier_lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @green_legend as $green_legend { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @green_scout as $green_scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @red_soldier as $red_soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @red_legend as $red_legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @green_legend as $enemy { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$soldier_lord, $green_legend, $green_scout, $red_soldier, $red_legend] at B hold;
+  B block [];
+}

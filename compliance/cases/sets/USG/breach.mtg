@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.USG.breach";
+case = "Breach gives its target +2/+0 and fear against a black blocker, then expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Breach", "target", "power-toughness", "fear", "combat", "until-end-of-turn"];
+covers = ["115.1a", "608.2c", "611.2a", "613.4c", "509.1b", "702.36a", "702.36b"];
+
+state {
+  card "Breach" as $spell { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bane Alley Blackguard" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.amass_after_optional_counter";
+case = "Optional counter payment is followed by amass on both outcomes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "composed-effect", "counter", "optional-payment", "persistence:amass-after-payment", "amass", "zombie"];
+covers = ["118.12", "608.2b", "608.2c", "701.5a", "701.47a", "701.47b"];
+
+
+state { card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $paid_bolt { owner = B; zone = hand; } card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $declined_bolt { owner = B; zone = hand; } card oracle "3ece897d-5b52-4fca-9f97-d7e864134c0b" as $paid_dissent { owner = A; zone = hand; } card oracle "3ece897d-5b52-4fca-9f97-d7e864134c0b" as $declined_dissent { owner = A; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = { red: 2, colorless: 4 };
+}
+
+actions {
+  B cast $paid_bolt targeting A hold;
+  B pass priority;
+  A cast $paid_dissent targeting $paid_bolt;
+  checkpoint;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $declined_bolt targeting A hold;
+  B pass priority;
+  A cast $declined_dissent targeting $declined_bolt;
+  B payment cancel;
+  checkpoint;
+  A choose for $declined_dissent choice 0 = $created_token_1;
+}

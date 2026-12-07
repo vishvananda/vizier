@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.subtype_sacrifice_repeat_and_source_departure";
+case = "Subtype sacrifice activations repeat, accept the source, and remove only its lord effect on departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "sacrifice", "subtype", "destroy", "other", "source-leaves"];
+covers = ["602.2b", "611.3b", "613.4c", "701.8a", "701.17a"];
+
+state {
+  card "Goblin Trashmaster" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Trashmaster" as $second { owner = B; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $ally { owner = B; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $outsider { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $target_1 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $target_2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $first ability printed 2 hold creating $first_activation choosing { sacrifice = $sacrifice; target_group 1 = [$target_1]; };
+  A activate $first ability printed 2 hold creating $second_activation choosing { sacrifice = $first; target_group 1 = [$target_2]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

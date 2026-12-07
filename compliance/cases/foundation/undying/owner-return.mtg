@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.undying.owner-return";
+case = "Death returns under owner with exactly one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "undying", "dies", "counters"];
+covers = ["702.93a", "603.4", "400.7", "122.1a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "8791adf7-16b5-4692-9eaa-0d0c58867d9d" as $subject { owner = B; controller = A; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $destroy targeting $subject;
+}

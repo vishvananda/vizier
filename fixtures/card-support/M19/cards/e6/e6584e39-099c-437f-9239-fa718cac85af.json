@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Field Creeper",
+  "oracle_id": "e6584e39-099c-437f-9239-fa718cac85af",
+  "collector_numbers": [
+    "234"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.EMN.field-creeper",
+    "set.M19.field-creeper"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.field-creeper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Scarecrow\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

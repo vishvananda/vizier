@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Paladin's Shield",
+  "oracle_id": "dc548b03-ef5f-40df-8311-35d4cf26f3c5",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_artifact_opponent_turn",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.effects.equipment_enters_attach_controlled_creature",
+    "foundation.effects.equipment_enters_rejects_opponent_target"
+  ],
+  "set_cases": [
+    "set.AFR.paladin-s-shield"
+  ]
+}

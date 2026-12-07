@@ -1,0 +1,220 @@
+use std::collections::BTreeMap;
+
+use super::{VerificationError, VerificationErrorKind, require_inputs, require_type};
+use crate::{Register, SelectorKind, ValueType};
+
+pub(super) fn verify_inputs(
+    kind: SelectorKind,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<ValueType, VerificationError> {
+    let (signature, result) = selector_signature(kind);
+    if kind == SelectorKind::ObjectsInSetWithAnySubtype {
+        let [candidates, subtypes @ ..] = inputs else {
+            return Err(invalid_alternatives());
+        };
+        if !(2..=crate::MAXIMUM_SUBTYPE_ALTERNATIVES).contains(&subtypes.len()) {
+            return Err(invalid_alternatives());
+        }
+        require_type(*candidates, ValueType::ObjectSet, registers)?;
+        for subtype in subtypes {
+            require_type(*subtype, ValueType::Subtype, registers)?;
+        }
+    } else if kind == SelectorKind::UnionOfOrderedObjectSubsets {
+        if !(3..=1 + crate::MAXIMUM_OBJECT_SUBSETS).contains(&inputs.len()) {
+            return Err(VerificationError::new(
+                VerificationErrorKind::ArityMismatch,
+                "expected an object-set domain and a bounded list of its ordered subsets",
+            ));
+        }
+        for input in inputs {
+            require_type(*input, ValueType::ObjectSet, registers)?;
+        }
+    } else if kind == SelectorKind::ObjectsInSetByCardNames {
+        verify_card_names(inputs, registers)?;
+    } else if kind == SelectorKind::ObjectsInSetByManaValue {
+        verify_mana_value_tests(inputs, registers)?;
+    } else {
+        require_inputs(inputs, signature, registers)?;
+    }
+    Ok(result)
+}
+
+fn verify_card_names(
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let invalid = || {
+        VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "expected an object set, an exclusion flag, and a bounded list of card name hashes",
+        )
+    };
+    let [candidates, exclude, words @ ..] = inputs else {
+        return Err(invalid());
+    };
+    let hashes = words.len() / crate::CARD_NAME_HASH_WORDS;
+    if words.len() % crate::CARD_NAME_HASH_WORDS != 0
+        || !(1..=crate::MAXIMUM_NAME_ALTERNATIVES).contains(&hashes)
+    {
+        return Err(invalid());
+    }
+    require_type(*candidates, ValueType::ObjectSet, registers)?;
+    require_type(*exclude, ValueType::Bool, registers)?;
+    for word in words {
+        require_type(*word, ValueType::Int, registers)?;
+    }
+    Ok(())
+}
+
+fn verify_mana_value_tests(
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let invalid = || {
+        VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "expected candidates, a disjunction flag, and bounded comparison and value pairs",
+        )
+    };
+    let [candidates, any, tests @ ..] = inputs else {
+        return Err(invalid());
+    };
+    let (pairs, remainder) = tests.as_chunks::<2>();
+    if !remainder.is_empty() || !(1..=crate::MAXIMUM_MANA_VALUE_COMPARISONS).contains(&pairs.len())
+    {
+        return Err(invalid());
+    }
+    require_type(*candidates, ValueType::ObjectSet, registers)?;
+    require_type(*any, ValueType::Bool, registers)?;
+    for register in tests {
+        require_type(*register, ValueType::Int, registers)?;
+    }
+    Ok(())
+}
+
+fn invalid_alternatives() -> VerificationError {
+    VerificationError::new(
+        VerificationErrorKind::ArityMismatch,
+        "expected an object set and a bounded list of subtype alternatives",
+    )
+}
+
+pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueType], ValueType) {
+    match kind {
+        SelectorKind::ObjectsFromPair => (
+            &[ValueType::Object, ValueType::Object],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsEnchantableByObject => (&[ValueType::Object], ValueType::ObjectSet),
+        SelectorKind::ObjectsDealtDamage => (&[ValueType::DamageResult], ValueType::ObjectSet),
+        SelectorKind::DeathArrivalsOfCreaturesDamagedBySource => {
+            (&[ValueType::Object], ValueType::ObjectSet)
+        }
+        SelectorKind::ObjectsInRegion => (&[ValueType::Region], ValueType::ObjectSet),
+        SelectorKind::ObjectsInSetCanMoveToRegion => (
+            &[ValueType::ObjectSet, ValueType::Region, ValueType::Player],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetInRegion => (
+            &[ValueType::ObjectSet, ValueType::Region],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::PlayersInTurnOrder => (&[], ValueType::PlayerSet),
+        SelectorKind::ObjectsInGraveyardsOfPlayers => {
+            (&[ValueType::PlayerSet], ValueType::ObjectSet)
+        }
+        SelectorKind::TopLibraryCardsOfPlayers => (
+            &[ValueType::PlayerSet, ValueType::Int],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::CounterKindsForTransfer => (
+            &[ValueType::Target, ValueType::Target],
+            ValueType::DecisionOptionSet,
+        ),
+        SelectorKind::CardNameOptions
+        | SelectorKind::ColorOptions
+        | SelectorKind::BasicLandTypeOptions
+        | SelectorKind::LandTypeOptions
+        | SelectorKind::CreatureTypeOptions
+        | SelectorKind::BooleanOptions => (&[], ValueType::DecisionOptionSet),
+        SelectorKind::TargetsDamagedBySource => (
+            &[ValueType::Object, ValueType::Player],
+            ValueType::TargetSet,
+        ),
+        SelectorKind::LegalTargets => (&[ValueType::Ability], ValueType::TargetSet),
+        SelectorKind::LegalTargetsInGroup => {
+            (&[ValueType::Ability, ValueType::Int], ValueType::TargetSet)
+        }
+        SelectorKind::ObjectsInRegionByCardType
+        | SelectorKind::ObjectsInRegionWithoutCardType
+        | SelectorKind::ObjectsInRegionByBasicLandType
+        | SelectorKind::TopObjectsInRegion => {
+            (&[ValueType::Region, ValueType::Int], ValueType::ObjectSet)
+        }
+        SelectorKind::ObjectsInRegionByCardTypeWithoutColor => (
+            &[ValueType::Region, ValueType::Int, ValueType::Int],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetWithKeyword
+        | SelectorKind::ObjectsInSetWithoutKeyword
+        | SelectorKind::ObjectsInSetByCardType
+        | SelectorKind::ObjectsInSetByRegionCardType
+        | SelectorKind::ObjectsInSetWithoutCardType
+        | SelectorKind::ObjectsInSetWithOriginalExpansion
+        | SelectorKind::ObjectsInSetWithColor
+        | SelectorKind::ObjectsInSetWithSupertype
+        | SelectorKind::ObjectsInSetWithoutSupertype
+        | SelectorKind::ObjectsInSetWithCardProperty => (
+            &[ValueType::ObjectSet, ValueType::Int],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetByPower => (
+            &[ValueType::ObjectSet, ValueType::Int, ValueType::Int],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetTargetOrSharedColor => (
+            &[ValueType::ObjectSet, ValueType::Target],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetControlledByPlayer
+        | SelectorKind::ObjectsInSetControlledByOpponent
+        | SelectorKind::ObjectsInSetNotControlledByPlayer
+        | SelectorKind::ObjectsInSetOwnedByPlayer => (
+            &[ValueType::ObjectSet, ValueType::Player],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetWithAnySubtype
+        | SelectorKind::ObjectsInSetByCardNames
+        | SelectorKind::ObjectsInSetByManaValue
+        | SelectorKind::UnionOfOrderedObjectSubsets => (&[], ValueType::ObjectSet),
+        SelectorKind::ObjectsInSetWithSubtype | SelectorKind::ObjectsInSetWithoutSubtype => (
+            &[ValueType::ObjectSet, ValueType::Subtype],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetOtherThanObject
+        | SelectorKind::ObjectsInSetCreatedByObject
+        | SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat
+        | SelectorKind::ObjectsInSetTappedForAbilityThisTurn
+        | SelectorKind::ObjectsInSetSharingCreatureTypeWithAttachedObject
+        | SelectorKind::ObjectsInSetEnchantableByObject => (
+            &[ValueType::ObjectSet, ValueType::Object],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsInSetWithoutTokens
+        | SelectorKind::ObjectsInSetAttacking
+        | SelectorKind::ObjectsInSetBlocking
+        | SelectorKind::ObjectsInSetWithBasicLandType
+        | SelectorKind::ObjectsInSetWithLeastPower
+        | SelectorKind::ObjectsInSetUntapped
+        | SelectorKind::ObjectsInSetTapped => (&[ValueType::ObjectSet], ValueType::ObjectSet),
+        SelectorKind::TargetsFromObjects => (&[ValueType::ObjectSet], ValueType::TargetSet),
+        SelectorKind::ObjectsFromTargets => (&[ValueType::TargetSet], ValueType::ObjectSet),
+        SelectorKind::PlayersInSetWithUniqueGreatestLifeTotal => {
+            (&[ValueType::PlayerSet], ValueType::PlayerSet)
+        }
+        SelectorKind::RelatedObjectsOfObject => {
+            (&[ValueType::Object, ValueType::Int], ValueType::ObjectSet)
+        }
+    }
+}

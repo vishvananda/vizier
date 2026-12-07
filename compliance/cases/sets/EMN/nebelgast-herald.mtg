@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.EMN.nebelgast-herald";
+case = "Nebelgast Herald taps an opposing creature when it and another Spirit enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Nebelgast Herald", "flash", "flying", "Spirit", "enters", "tap", "target creature an opponent controls"];
+covers = ["601.2", "603.2", "608.2c", "701.21a", "702.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = { blue: 1 };
+  card "Nebelgast Herald" as $herald { owner = A; controller = A; zone = hand; }
+  card "Spectral Sailor" as $other_spirit { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $first_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $second_target { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $flying_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $herald;
+  A choose for $herald choice 0 = $first_target;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Illvoi Galeblade" as $nonspirit;
+  B cast "Spectral Sailor" as $opposing_spirit;
+  B pass priority;
+  A cast $other_spirit;
+  A choose for $herald choice 0 = $second_target;
+  B pass priority;
+  A pass priority;
+  B attack [$flying_attacker] at A hold;
+  A block [$herald -> $flying_attacker];
+}

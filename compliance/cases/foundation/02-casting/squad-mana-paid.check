@@ -1,0 +1,14 @@
+legal;
+$subject.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Zephyrim";
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.subtypes = ["Human", "Warrior"];
+$created_token_2.zone = battlefield;
+$created_token_2.controller = A;
+$created_token_2.power = 3;
+$created_token_2.toughness = 3;
+battlefield.objects = [$subject, $created_token_1, $created_token_2];
+stack.objects = [];

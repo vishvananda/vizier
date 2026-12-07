@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ZEN.akoum-refuge";
+case = "Akoum Refuge enters tapped, gains life, and pays either color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Akoum Refuge", "land", "entry", "tapped", "life", "mana", "choice"];
+covers = ["305.1", "614.1c", "603.2", "119.3", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Soul Warden" as $warden { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest2 { owner = A; controller = A; zone = battlefield; }
+  card "Akoum Refuge" as $entry { owner = A; controller = A; zone = hand; }
+  card "Akoum Refuge" as $black_source { owner = A; controller = A; zone = battlefield; }
+  card "Akoum Refuge" as $red_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A play $entry;
+  A pass priority;
+  B pass priority;
+  A activate $black_source ability printed 3 producing black;
+  A cast "Dark Ritual" as $black_spell;
+  A payment spend black from $black_source;
+  A payment commit;
+  A cast "Sprout" as $first_sprout;
+  A pass priority;
+  B pass priority;
+  A activate $red_source ability printed 3 producing red;
+  A cast "Shock" as $red_spell targeting B;
+  A payment spend red from $red_source;
+  A payment commit;
+  A cast "Sprout" as $second_sprout;
+  A pass priority;
+  B pass priority;
+}

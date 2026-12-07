@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.swap-blockers-reject-mixed-opponents";
+case = "The blocker exchange rejects targets controlled by different opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "Sorrow's Path", "combat", "blocking", "targeting", "multiplayer", "boundary:recipient-root-order"];
+covers = ["506.4", "509.3", "601.2c", "602.2b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card "Sorrow's Path" as $path { owner = A; controller = A; zone = battlefield; }
+  card "Rock Basilisk" as $heavy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzled Leotau" as $light { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $third_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $fourth_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Horned Turtle" as $large { owner = B; controller = B; zone = battlefield; }
+  card "Mardu Scout" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Crab" as $third_blocker { owner = C; controller = C; zone = battlefield; }
+  card "Ancient Crab" as $fourth_blocker { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A attack [$heavy -> B, $light -> B, $third_attacker -> C, $fourth_attacker -> C] at B hold;
+  B block [$small -> $heavy, $large -> $light, $third_blocker -> $third_attacker, $fourth_blocker -> $fourth_attacker];
+  A activate $path ability printed 1 hold choosing { target_group 1 = [$large, $third_blocker]; };
+}

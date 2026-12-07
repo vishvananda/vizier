@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.LEG.kobolds-of-kher-keep";
+case = "Kobolds of Kher Keep has its canonical type and 0/1 characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Kobolds of Kher Keep", "Creature", "Kobold", "power-toughness", "parsed"];
+covers = ["205.2", "205.3", "208.1"];
+
+state {
+  card "Kobolds of Kher Keep" as $kobolds {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions { A pass priority; }

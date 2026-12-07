@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MOR.hostile-realm";
+case = "Hostile Realm taps its enchanted land to restrict only its target while another creature blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Hostile Realm", "aura", "land", "activated-ability", "combat"];
+covers = ["303.4", "302.6", "509.1b", "602.2b", "611.3b"];
+
+state {
+  mana A = { red: 1, colorless: 3, green: 2 };
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $unaffected { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Hostile Realm" as $aura targeting $land;
+  A cast "Lure" as $lure targeting $attacker;
+  A activate $land ability printed 2 targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$unaffected -> $attacker];
+}

@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.effects.threshold_buff_six_opponent_seven";
+case = "A generic graveyard condition ignores six cards and seven in the opponent graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "threshold", "continuous-effect"];
+covers = ["207.2c", "611.3a", "613.4c"];
+
+template {
+  subject @subject from "Mystic Enforcer";
+  parameters { base_power = 3; base_toughness = 3; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Chaplain's Blessing" as $a1 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a2 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a3 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a4 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a5 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a6 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $b1 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b2 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b3 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b4 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b5 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b6 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b7 { owner = B; zone = graveyard; }
+}
+
+actions { A pass priority; }

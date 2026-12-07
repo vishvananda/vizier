@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.staged_sacrifice_search_optional_empty";
+case = "A staged library search may find no card and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "choice", "hidden-zone", "optional", "sacrifice", "search", "shuffle"];
+covers = ["608.2c", "701.17a", "701.20", "701.23a"];
+
+state {
+  mana A = { blue: 2 };
+  card "Trading Post" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Millstone" as $first { owner = A; zone = library; }
+  card "Dreamstone Hedron" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Transmute Artifact" as $transmute;
+  A choose for $transmute choice 0 = $fodder;
+  A cancel decision;
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.PLS.crosis-s-charm";
+case = "Crosis's Charm chooses one mode and its creature destruction prevents regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Crosis's Charm", "modal", "permanent", "nonblack", "regeneration", "artifact", "destroy"];
+covers = ["601.2c", "608.2b", "608.2c", "400.3", "400.7", "701.8a", "701.19", "702.12"];
+
+state {
+  card "Crosis's Charm" as $return { owner = A; zone = hand; }
+  card "Crosis's Charm" as $destroy_creature { owner = A; zone = hand; }
+  card "Crosis's Charm" as $destroy_artifact { owner = A; zone = hand; }
+  card "Maze of Ith" as $permanent { owner = B; controller = A; zone = battlefield; }
+  card "Copper Myr" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 3, black: 3, red: 3, green: 1 };
+}
+
+actions {
+  A cast "Mending Touch" as $shield targeting $creature;
+  A cast $return choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$permanent];
+  };
+  A cast $destroy_creature choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$creature];
+  };
+  A cast $destroy_artifact choosing {
+    mode_group 1 = [mode 3];
+    target_group 1 = [$artifact];
+  };
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.PTK.council-of-advisors";
+case = "Council of Advisors draws one card from its own entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Council of Advisors", "enters", "draw", "trigger"];
+covers = ["121.1", "603.1", "603.2", "603.6a", "608.2h"];
+
+state {
+  card "Council of Advisors" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

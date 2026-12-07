@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.casting.discover_chosen_x";
+case = "Discover as a spell uses its own limit, preserves the lower library and completes ordinary spell resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "discover"];
+covers = ["701.57", "601.2", "603.3", "608.2"];
+
+definitions {
+  card @subject { name = "Generic Discover Subject"; types = [sorcery]; mana_cost = [variable 1]; oracle_text = "Discover X."; }
+  card @hit { name = "Generic Discover Hit"; types = [creature]; mana_cost = [generic 3]; power = 2; toughness = 2; }
+  card @expensive { name = "Generic Discover Expensive"; types = [creature]; mana_cost = [generic 4]; power = 2; toughness = 2; }
+  card @untouched { name = "Generic Discover Untouched"; types = [creature]; mana_cost = [generic 1]; power = 2; toughness = 2; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 3 };
+  zone A.library bottom_to_top {
+    card @untouched as $untouched; card @hit as $hit; card @expensive as $expensive; card "Maze of Ith" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+}

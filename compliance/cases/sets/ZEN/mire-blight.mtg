@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ZEN.mire-blight";
+case = "Mire Blight destroys its enchanted creature after it is dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Mire Blight", "Aura", "damage", "trigger", "destroy"];
+covers = ["303.4", "603.2", "608.2c", "701.7"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1 };
+  card "Mire Blight" as $aura { owner = A; zone = A.hand; }
+  card "Prodigal Sorcerer" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $victim;
+  A pass priority;
+  B activate $source ability printed 1 targeting $victim;
+}

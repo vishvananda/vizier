@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.scavenge.last_known_power";
+case = "Scavenge retains power from the graveyard even though its characteristic-defining power changes in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:scavenge", "graveyard", "counters", "oracle-parser"];
+covers = ["702.97a", "602.2b", "602.5a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b6b83b88-0660-4227-895e-78ac43d01b66" as $grant { owner = A; controller = A; zone = battlefield; }
+  card oracle "2f554218-2072-4d9b-b4d4-34f161f1f2a9" as $source { owner = A; zone = A.graveyard; }
+  card oracle "2f554218-2072-4d9b-b4d4-34f161f1f2a9" as $other { owner = A; zone = A.graveyard; }
+  card oracle "4b6966f6-052f-4d1d-a3bf-1d3cc91c71d4" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, colorless: 2 };
+}
+actions {
+  A activate $source ability granted $grant slot 1 targeting $target;
+}

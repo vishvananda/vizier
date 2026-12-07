@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.EXO.bequeathal";
+case = "Bequeathal draws two cards when the enchanted creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Bequeathal", "Aura", "dies", "trigger", "draw two"];
+covers = ["303.4", "603.2", "603.6c", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 1, black: 2 };
+  card "Bequeathal" as $bequeathal { owner = A; zone = A.hand; }
+  card "Alaborn Trooper" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Island" as $draw_b { owner = A; zone = library; }
+  card "Mountain" as $draw_c { owner = A; zone = library; }
+}
+
+actions {
+  A cast $bequeathal targeting $host;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $host;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

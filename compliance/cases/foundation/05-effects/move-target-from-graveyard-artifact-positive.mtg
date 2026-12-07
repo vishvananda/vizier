@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.move_target_from_graveyard_artifact_positive";
+case = "An artifact card returns from the graveyard to its owner’s hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "graveyard", "targeting"];
+covers = ["108.3", "115.1a", "601.2c"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $eligible { owner = A; zone = graveyard; };
+  mana A = { blue: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast oracle "ad8fb78b-5ca5-4ef1-8c68-ee57d1e32fec" as $return_spell targeting $eligible;
+}

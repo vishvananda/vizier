@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Lightning Elemental",
+  "oracle_id": "58aee5cb-7b88-446e-ab10-9f83c10d7227",
+  "collector_numbers": [
+    "344"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.10E.lightning-elemental",
+    "set.10E.lightning-elemental.haste",
+    "set.7ED.lightning-elemental",
+    "set.7ED.lightning-elemental.haste",
+    "set.8ED.lightning-elemental",
+    "set.8ED.lightning-elemental.haste",
+    "set.JMP.lightning-elemental",
+    "set.JMP.lightning-elemental.haste",
+    "set.M10.lightning-elemental",
+    "set.M10.lightning-elemental.haste",
+    "set.M12.lightning-elemental",
+    "set.M12.lightning-elemental.haste",
+    "set.TMP.lightning-elemental",
+    "set.TMP.lightning-elemental.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JMP.lightning-elemental",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.JMP.lightning-elemental.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

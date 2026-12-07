@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Perilous Shadow",
+  "oracle_id": "3ba3405d-8c9a-4a80-811d-529cd3cb657f",
+  "collector_numbers": [
+    "74"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.RTR.perilous-shadow",
+    "set.RTR.perilous-shadow.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.perilous-shadow",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 0,
+        "subtypes": "[\"Insect\", \"Shade\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.perilous-shadow.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 1,
+        "power": 0,
+        "power_change": 2,
+        "toughness": 4,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

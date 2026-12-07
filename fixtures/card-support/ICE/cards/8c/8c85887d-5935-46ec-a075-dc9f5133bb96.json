@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Skeleton Ship",
+  "oracle_id": "8c85887d-5935-46ec-a075-dc9f5133bb96",
+  "collector_numbers": [
+    "301"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.permanent_counter_and_card_type_change",
+    "foundation.effects.state_no_controlled_card_type_sacrifices_source",
+    "foundation.effects.state_no_permanents_sacrifices_source",
+    "foundation.effects.state_trigger_sacrifices_source_without_subtype"
+  ],
+  "set_cases": [
+    "set.ICE.skeleton-ship"
+  ]
+}

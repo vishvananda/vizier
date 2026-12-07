@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.ferocious.attack_condition_not_rechecked";
+case = "An attack-time condition remains true after the qualifying creature is removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["ferocious", "power-condition"];
+covers = ["207.2c", "608.2h", "603.2", "614.12"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ravening Warg" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blanchwood Treefolk" as $large { owner = A; controller = A; zone = battlefield; }
+  card "Bilbo's Deadly Slice" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  A cast $removal targeting $large;
+}

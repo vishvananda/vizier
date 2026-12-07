@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Bloodfire Expert",
+  "oracle_id": "341cf654-faf7-4db9-bd9a-70783f1ccff0",
+  "collector_numbers": [
+    "524"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.J25.bloodfire-expert",
+    "set.J25.bloodfire-expert.prowess",
+    "set.KTK.bloodfire-expert",
+    "set.KTK.bloodfire-expert.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J25.bloodfire-expert",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Efreet\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.J25.bloodfire-expert.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.equip_rejects_opponent_creature";
+case = "Equip cannot target another player's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equip", "attachment", "illegal", "targeting"];
+covers = ["702.6a", "702.6b", "115.1c"];
+
+state {
+  card "Bonesplitter" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+}

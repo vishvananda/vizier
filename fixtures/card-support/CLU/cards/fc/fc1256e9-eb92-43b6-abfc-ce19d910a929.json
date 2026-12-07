@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Gurmag Swiftwing",
+  "oracle_id": "fc1256e9-eb92-43b6-abfc-ce19d910a929",
+  "collector_numbers": [
+    "113"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.CLU.gurmag-swiftwing",
+    "set.CLU.gurmag-swiftwing.first-strike",
+    "set.CLU.gurmag-swiftwing.flying",
+    "set.CLU.gurmag-swiftwing.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CLU.gurmag-swiftwing",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Bat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CLU.gurmag-swiftwing.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CLU.gurmag-swiftwing.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CLU.gurmag-swiftwing.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

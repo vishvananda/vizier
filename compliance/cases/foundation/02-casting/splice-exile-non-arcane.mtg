@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.splice.exile_non_arcane";
+case = "An ordinary instant cannot receive an Arcane splice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "splice", "casting", "parsed-oracle"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.47"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $host { owner = A; zone = hand; }
+  card oracle "2447f1f4-3569-4afb-a119-2ad9778eaf39" as $text { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $four { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $extra { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hand { owner = A; zone = hand; }
+}
+actions {
+  A begin_cast $host;
+  A choose for $host choice 0 = $victim;
+  A payment spend green;
+  A payment splice $text;
+}

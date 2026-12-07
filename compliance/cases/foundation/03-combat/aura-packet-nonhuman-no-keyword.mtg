@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.aura_packet_nonhuman_no_keyword";
+case = "A non-Human gets the creature-count modifier but no first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura-packet", "attachment"];
+covers = ["303.4a", "509.1b", "603.2", "611.3b", "614.12", "605.1b"];
+
+# Recipient impact: composes attachment selectors, designation checks, continuous
+# restrictions, count/subtype characteristics, captured combat objects and recorded colors.
+# Owners: compiler_aura, static_program, characteristics, combat_attached_triggers,
+# block_oracle and mana_activation_triggers. This aura-packet-* family includes
+# positive/negative targets, source departure, multiple instances and repeated use.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Merfolk of the Pearl Trident" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Dwarven Trader" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Giant Octopus" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+actions {
+  A cast "Hope Against Hope" as $aura targeting $host;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ZNR.scion-of-the-swarm";
+case = "Scion of the Swarm gets one counter per life-gain event and ignores opposing life gains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Scion of the Swarm", "flying", "life-gain", "+1/+1-counter"];
+covers = ["702.9a", "122.1a", "119.3", "603.2"];
+
+definitions {
+  card @life { name = "Scion Life Gain Test"; mana_cost = [colorless 1]; types = [instant]; abilities { spell gain_life 3; } }
+}
+
+state {
+  card "Scion of the Swarm" as $scion { owner = B; controller = A; zone = battlefield; }
+  card @life as $life_spell { owner = A; zone = A.hand; }
+  card "Scion of the Swarm" as $opposing { owner = A; controller = B; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $life_spell targeting A hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @life as $second targeting A;
+  A cast @life as $opponent_gain targeting B;
+}

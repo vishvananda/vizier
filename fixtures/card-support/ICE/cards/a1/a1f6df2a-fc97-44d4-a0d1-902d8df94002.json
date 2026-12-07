@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Kjeldoran Elite Guard",
+  "oracle_id": "a1f6df2a-fc97-44d4-a0d1-902d8df94002",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.delayed_destroy_ignores_zone_changed_target",
+    "foundation.effects.grant_flying_and_destroy_next_end_step",
+    "foundation.effects.source_sacrifice_target_pump",
+    "foundation.effects.temporary_self_animation_rejects_outside_combat"
+  ],
+  "set_cases": [
+    "set.ICE.kjeldoran-elite-guard"
+  ]
+}

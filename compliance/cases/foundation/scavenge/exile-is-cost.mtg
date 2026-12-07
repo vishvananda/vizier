@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.scavenge.exile_is_cost";
+case = "Scavenge exile is cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:scavenge", "graveyard", "counters", "oracle-parser"];
+covers = ["702.97a", "602.2b", "602.5a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4b6966f6-052f-4d1d-a3bf-1d3cc91c71d4" as $source { owner = A; zone = A.graveyard; }
+  card oracle "4b6966f6-052f-4d1d-a3bf-1d3cc91c71d4" as $other { owner = A; zone = A.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield;  }
+  mana A = { green: 1, colorless: 2 };
+}
+actions {
+  A activate $source ability printed 1 targeting $target hold;
+}

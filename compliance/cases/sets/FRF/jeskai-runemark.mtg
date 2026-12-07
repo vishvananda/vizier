@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FRF.jeskai-runemark";
+case = "Jeskai Runemark gives its enchanted creature +2/+2 and flying while the Aura controller has a red permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Aura", "power-toughness", "flying", "color-condition"];
+covers = ["303.4", "613.1f", "613.1g", "702.9a"];
+
+# Compiler owner: compiler_aura_continuous; existing typed owners: PermanentSetCondition and StaticSelectedPermanentEffects.
+# Positive: foundation.auras.attached-color-keyword-red, foundation.auras.attached-color-keyword-white.
+# Negative: foundation.auras.attached-color-keyword-opponent-only,
+# foundation.auras.attached-color-keyword-unmatched, foundation.auras.attached-color-keyword-source-departure.
+# Rules-text owner: conditional_attached_keyword_group_render; new Oracle composition over existing typed shapes.
+# Recipient impact: no new runtime representation or continuation.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+state {
+  mana A = { blue: 1, colorless: 6, red: 1 };
+  card "Jackhammer" as $red { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Jeskai Runemark" as $aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $victim;
+  A cast "Earthquake" as $sweep choosing { variable x = 4; };
+}

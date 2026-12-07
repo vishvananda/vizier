@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.turn.turn_effect_first_main_mana";
+case = "Magus of the Vineyard adds mana on the opponent's first main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "step-trigger", "persistence:turn-effect-first-main-mana"];
+covers = ["505.1", "603.2", "605.1b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = draw; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "e6788809-6b34-4701-89af-b422ba35efb2" as $magus { owner = A; zone = battlefield; }
+  card oracle "9f2e7533-cfc1-4dd8-a9b8-09cdc712ef2f" as $raptor { owner = A; zone = battlefield; }
+}
+actions {
+  B pass priority; A pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+}

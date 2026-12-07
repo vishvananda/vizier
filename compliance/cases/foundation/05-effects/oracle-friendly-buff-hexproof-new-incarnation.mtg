@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.oracle-friendly-buff-hexproof-new-incarnation";
+case = "A resolved buff and hexproof do not follow a creature through a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof", "targeting", "power-toughness", "zone-change"];
+covers = ["115.1a", "400.7", "608.2c", "611.2a", "702.11b"];
+
+state {
+  mana B = { colorless: 3 };
+  mana A = { green: 1, colorless: 4, black: 3 };
+  card "Armored Warhorse" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Rod of Ruin" as $pinger { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Blossoming Defense" as $grant targeting $target;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $target;
+  A cast "Zombify" as $reanimation targeting $target;
+  A pass priority;
+  B activate $pinger ability printed 1 targeting $target;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ZNR.nahiri-s-binding";
+case = "Nahiri's Binding prevents its enchanted creature from activating abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Nahiri's Binding", "aura", "creature", "activated-ability-restriction"];
+covers = ["303.4", "602.1", "611.3b"];
+
+# Recipient impact: Existing enchant union and attached combat/activation prohibitions.
+# foundation.auras.permanent_lock_creature_walker_targets /
+# permanent_lock_creature_walker_rejects_artifact cover target admission;
+# permanent_lock_rejects_attack / permanent_lock_rejects_block cover combat boundaries.
+# No new representation or serialized shape. Recipient support is unverified
+# on this base; these native fixtures do not establish PlayerView admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 1 };
+  card "Nahiri's Binding" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Prodigal Sorcerer" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A pass priority;
+  B activate $target ability printed 1 targeting A;
+}

@@ -1,0 +1,18 @@
+legal;
+$aura.zone = battlefield;
+$second_aura.zone = battlefield;
+$target.card_types = ["Land"];
+$target.subtypes = ["Forest"];
+$target.colors = [];
+$target.tapped = true;
+$dual.card_types = ["Land"];
+$dual.subtypes = ["Forest", "Mountain"];
+$dual.tapped = true;
+$payment.zone = A.graveyard;
+$witness.power = 9;
+$witness.toughness = 3;
+$other.card_types = ["Creature", "Land"];
+$other.subtypes = ["Dryad", "Forest"];
+$other.colors = [green];
+A.mana[0].amount = absent;
+stack.objects = [];

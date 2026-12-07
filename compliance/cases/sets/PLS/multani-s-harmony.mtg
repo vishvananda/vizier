@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.PLS.multani-s-harmony";
+case = "Multani's Harmony grants a creature a mana ability that pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Multani's Harmony", "aura", "attachment", "mana", "activated-ability"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "303.4", "602.1", "605.1a"];
+
+state {
+  mana A = { green: 1 };
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Multani's Harmony" as $aura { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $spell { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A activate $target ability printed 1 producing red;
+  A cast $spell;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.prowess_two_noncreature_spells";
+case = "Prowess triggers separately for artifact and enchantment spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cast", "prowess", "trigger", "power-toughness"];
+covers = ["601.2", "603.2", "702.108a", "611.2a"];
+
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $artifact { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $enchantment { owner = A; zone = hand; }
+  card oracle "09c68fb5-2000-4bb8-b03b-94b093e50bca" as $prowess_subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $artifact;
+  A cast $enchantment;
+}

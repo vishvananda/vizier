@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.WOE.protective-parents";
+case = "Protective Parents dies and selects a controlled host for its Young Hero Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-young-hero", "aura", "counter"];
+covers = ["111.10", "303.4", "603.4", "608.2c", "122.1", "704.5y"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Seagraf Skaab" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Protective Parents" as $source { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Breath of Fire" as $kill targeting $source;
+  A choose for $source choice 0 = $host;
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B;
+}

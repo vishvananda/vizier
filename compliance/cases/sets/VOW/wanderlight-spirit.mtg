@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.VOW.wanderlight-spirit";
+case = "Wanderlight Spirit blocks a flyer and attacks through a legal reach block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Wanderlight Spirit", "flying", "block restriction", "reach"];
+covers = ["509.1b", "702.9b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Wanderlight Spirit" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wanderlight Spirit" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grappling Sundew" as $reacher { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker, $flyer] at B hold;
+  B block [$blocker -> $flyer, $reacher -> $attacker];
+}

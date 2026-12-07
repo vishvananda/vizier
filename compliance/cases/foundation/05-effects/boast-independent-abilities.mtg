@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.boast_independent_abilities";
+case = "Two Necrotic Oozes can each use both borrowed boast abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boast", "activation-limit", "attack-history"];
+covers = ["702.142a", "508.1", "602.5"];
+
+state {
+  card oracle "2fdeb920-2e48-4308-9517-743eec219c04" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fdeb920-2e48-4308-9517-743eec219c04" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d0d4ab83-8b9b-49cd-86b8-720abd0550f4" as $braggart { owner = A; zone = graveyard; }
+  card oracle "b9227f38-7db7-4ea1-9482-94e5de3984fe" as $duskwielder { owner = B; zone = graveyard; }
+  mana A = { white: 2, colorless: 4 };
+}
+
+actions {
+  A attack [$subject, $other] at B hold;
+  A activate $subject ability printed 3 hold;
+  A pass priority; B pass priority;
+  A activate $subject ability printed 2 targeting B hold;
+  A pass priority; B pass priority;
+  A activate $other ability printed 3 hold;
+  A pass priority; B pass priority;
+  A activate $other ability printed 2 targeting B hold;
+  A pass priority; B pass priority;
+}

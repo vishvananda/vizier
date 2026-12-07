@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Stormscale Scion",
+  "oracle_id": "cf37426d-b0ad-42c3-81be-79701aa4e0cf",
+  "collector_numbers": [
+    "123",
+    "303"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.storm.both_players_before_cast",
+    "foundation.storm.copies_not_casts",
+    "foundation.storm.countered_original",
+    "foundation.storm.keep_original_target",
+    "foundation.storm.new_copy_target",
+    "foundation.storm.permanent_copy_is_token",
+    "foundation.storm.permanent_copy_rejects_nontoken",
+    "foundation.storm.without_keyword_near_miss",
+    "foundation.storm.zero_prior_casts"
+  ],
+  "set_cases": [
+    "set.TDM.stormscale-scion"
+  ]
+}

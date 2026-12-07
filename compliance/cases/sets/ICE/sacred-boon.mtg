@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.sacred-boon";
+case = "Sacred Boon prevents the next three damage across two sources and adds one +0/+1 counter per damage prevented at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Sacred Boon", "counter", "damage", "end-step", "prevention", "targeting"];
+covers = ["120.3", "122.1", "603.1", "603.7", "608.2c", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Headwater Sentries" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  mana A = { colorless: 1, white: 1, red: 2 };
+}
+
+actions {
+  A cast "Sacred Boon" as $boon targeting $victim;
+  A cast "Shock" as $first targeting $victim;
+  A cast "Shock" as $second targeting $victim;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

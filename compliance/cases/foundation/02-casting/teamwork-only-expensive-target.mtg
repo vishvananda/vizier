@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.teamwork.only-expensive-target";
+case = "Cruel Alliance: teamwork payment and decline preserve every printed clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["teamwork", "additional-cost", "cast-history"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.194"];
+
+
+state {
+  mana A = { colorless: 4, black: 2 };
+  card oracle "6897f9e0-f654-4c0a-9fda-2ad4e264bf9a" as $paid { owner = A; zone = hand; }
+  card oracle "6897f9e0-f654-4c0a-9fda-2ad4e264bf9a" as $plain { owner = A; zone = hand; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $payer { owner = A; controller = A; zone = battlefield; }
+  card oracle "25a73cfc-a40d-47ea-a7b1-61c7b62a9e6c" as $high { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $paid choosing { choice 0 = true; sacrifice = $payer; target_group 1 = [$high]; };
+}

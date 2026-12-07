@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.CON.ethersworn-adjudicator";
+case = "Ethersworn Adjudicator destroys a creature or an enchantment and untaps itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Ethersworn Adjudicator", "activated-ability", "destroy", "untap", "or-target"];
+covers = ["602.2b", "608.2c", "701.7a", "701.26b"];
+
+state {
+  card "Ethersworn Adjudicator" as $adjudicator {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Catacomb Slug" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Removal" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 9, white: 2, black: 2, blue: 1, red: 2 };
+}
+
+actions {
+  A activate $adjudicator ability printed 2 targeting $creature;
+  A activate $adjudicator ability printed 3;
+  A activate $adjudicator ability printed 2 targeting $enchantment;
+  A cast "Fault Line" as $damage choosing { variable x = 5; };
+}

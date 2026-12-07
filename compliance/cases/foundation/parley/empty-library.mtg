@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.parley.empty_library";
+case = "An empty library contributes no revealed card but still attempts its draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["parley", "reveal", "draw"];
+covers = ["207.2c", "701.16", "121.2a"];
+
+
+state {
+  mana A = { colorless: 4, green: 1 };
+  card oracle "7e6478c1-e5b3-4641-baa7-7cdeab042569" as $subject { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_top { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $subject;
+}

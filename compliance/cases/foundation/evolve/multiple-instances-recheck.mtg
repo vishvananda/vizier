@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.evolve.multiple_instances_recheck";
+case = "Two simultaneous Soldier entries both trigger Evolve, then the second stops meeting the condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "evolve", "counter", "persistence:evolve-multiple-instances-recheck"];
+covers = ["702.100a", "702.100b", "603.4", "122.1"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card "Cloudfin Raptor" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Raise the Alarm" as $entrants { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $entrants;
+  checkpoint;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

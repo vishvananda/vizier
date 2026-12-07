@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Land Leeches",
+  "oracle_id": "228f0afa-146b-4564-a380-71595cdf1ef4",
+  "collector_numbers": [
+    "255"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.4ED.land-leeches",
+    "set.4ED.land-leeches.first-strike",
+    "set.DRK.land-leeches",
+    "set.DRK.land-leeches.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.4ED.land-leeches",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Leech\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.4ED.land-leeches.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

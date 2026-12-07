@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.discovery.0fe301a158bb";
+case = "PlayerView accepts the payable back face instead of demanding the unpayable front cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "discovery", "payment", "modal-dfc", "back-face", "boundary:recipient-root-order"];
+covers = ["601.2h", "712.10", "712.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card "Generic Guard // Generic Spark" as $subject {
+    owner = A; controller = A; zone = A.hand;
+  }
+}
+
+actions { A cast $subject face back targeting B; }

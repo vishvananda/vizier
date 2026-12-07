@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.graveyard_returns";
+case = "Raise Dead and Regrowth return their permitted cards from your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Raise Dead", "Regrowth", "graveyard", "hand", "targeting"];
+covers = ["108.3", "115.1a", "400.3", "400.7", "601.2c", "608.2c"];
+
+state {
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $bears { owner = A; zone = graveyard; }
+  card "Lightning Bolt" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast "Raise Dead" as $raise_dead targeting $bears;
+  A cast "Regrowth" as $regrowth targeting $bolt;
+}

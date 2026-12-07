@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.named_object_counts.controlled_permanents";
+case = "Cleric of the Forward Order counts itself and a borrowed copy when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "battlefield", "entry-trigger", "name"];
+covers = ["603.6a", "608.2h"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  player A { life = 20; }
+  card oracle "84a2a592-0e31-434f-b3b4-f2013d86f29d" as $cleric { owner = A; zone = hand; }
+  card oracle "84a2a592-0e31-434f-b3b4-f2013d86f29d" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "84a2a592-0e31-434f-b3b4-f2013d86f29d" as $opponent_cleric { owner = B; controller = B; zone = battlefield; }
+  card oracle "745be03c-69dc-4239-a5e7-38587b56eac0" as $other_creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $cleric hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

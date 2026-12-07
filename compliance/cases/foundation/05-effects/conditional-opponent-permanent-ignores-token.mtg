@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.conditional_opponent_permanent_ignores_token";
+case = "A white token controlled by an opponent does not satisfy a nontoken condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "token", "controller"];
+covers = ["111.1", "604.2", "611.3a", "613.4c"];
+
+state {
+  mana B = { white: 1 };
+  card "Beasts of Bogardan" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Recruit the Worthy" as $maker { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $maker;
+}

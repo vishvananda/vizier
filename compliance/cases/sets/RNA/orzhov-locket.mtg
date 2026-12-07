@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.RNA.orzhov-locket";
+case = "Orzhov Locket produces both guild colors and sacrifices itself to draw two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Orzhov Locket", "activated-ability", "hybrid-mana", "mana", "tap", "sacrifice", "draw"];
+covers = ["106.1a", "106.1b", "107.4e", "121.2", "602.2b", "605.1a", "605.3a", "701.17a", "701.21a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Orzhov Locket" as $source_a { owner = A; controller = A; zone = battlefield; }
+  card "Orzhov Locket" as $source_b { owner = A; controller = A; zone = battlefield; }
+  card "Orzhov Locket" as $hybrid_1 { owner = A; controller = A; zone = battlefield; }
+  card "Orzhov Locket" as $hybrid_2 { owner = A; controller = A; zone = battlefield; }
+  card "Orzhov Locket" as $hybrid_3 { owner = A; controller = A; zone = battlefield; }
+  card "Orzhov Locket" as $hybrid_4 { owner = A; controller = A; zone = battlefield; }
+  card "Orzhov Locket" as $sacrifice_source { owner = A; controller = A; zone = battlefield; }
+  card "Bandage" as $spell_a { owner = A; controller = A; zone = hand; }
+  card "Nighthaze" as $spell_b { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $bottom_card { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_4 { owner = A; zone = library; }
+  card "Craw Wurm" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A activate $source_a ability printed 1 producing white;
+  A cast $spell_a targeting $target;
+  A activate $source_b ability printed 1 producing black;
+  A cast $spell_b targeting $target;
+  A activate $hybrid_1 ability printed 1 producing white;
+  A activate $hybrid_2 ability printed 1 producing white;
+  A activate $hybrid_3 ability printed 1 producing black;
+  A activate $hybrid_4 ability printed 1 producing black;
+  A activate $sacrifice_source ability printed 2;
+}

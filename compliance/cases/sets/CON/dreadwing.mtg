@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.CON.dreadwing";
+case = "Dreadwing gets +3/+0 and gains flying until end of turn, allowing it to block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Dreadwing", "activated-ability", "flying", "combat", "power-toughness", "until-end-of-turn"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "613.4c", "702.9a"];
+
+state {
+  card "Storm Crow" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+0/+1": 2, "-1/-1": 1};
+  }
+  card "Dreadwing" as $dreadwing { owner = B; controller = B; zone = battlefield; }
+  mana B = { colorless: 1, blue: 1, red: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $dreadwing ability printed 1 hold;
+  B block [$dreadwing -> $attacker];
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MH1.silumgar-scavenger";
+case = "Exploit death puts a source counter and grants temporary haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "exploit", "trigger", "last-known"];
+covers = ["702.110", "603.2", "608.2h"];
+state {
+  mana A = { black: 1, colorless: 4 };
+  card "Silumgar Scavenger" as $subject { owner = A; zone = hand; }
+  card "Ageless Guardian" as $fodder { owner = A; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $fodder;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B;
+}

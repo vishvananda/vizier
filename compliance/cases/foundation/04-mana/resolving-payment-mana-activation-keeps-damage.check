@@ -1,0 +1,8 @@
+legal;
+A.life = 18;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 2;
+A.mana[0].source = $tomb;
+$tomb.tapped = true;
+$artifact.zone = A.graveyard;
+stack.objects = [];

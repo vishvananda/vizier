@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.spell_modal_damage_rejects_artifact";
+case = "An artifact legal for the destruction mode is illegal for the damage mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "damage", "destroy", "targeting", "class-template"];
+covers = ["115.1a", "601.2b", "601.2c", "700.2"];
+
+template {
+  subject @spell from "Abrade";
+  parameters { pool = { red: 1, colorless: 1 }; damage_mode = 1; }
+}
+
+state {
+  mana A = %{pool};
+  card @spell as $spell { owner = A; zone = hand; }
+  card "Sky Skiff" as $artifact { owner = B; zone = battlefield; }
+  card "Silent Observer" as $victim { counters = {"+1/+1": 15}; owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode %{damage_mode}]; target_group 1 = [$artifact]; };
+}

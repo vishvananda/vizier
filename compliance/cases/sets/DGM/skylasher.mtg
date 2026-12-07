@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DGM.skylasher";
+case = "Skylasher survives a counterspell and blocks a blue flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Skylasher", "flash", "counter", "reach", "protection"];
+covers = ["601.3", "608.2b", "702.8", "702.16a", "702.17a", "702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card "Nimbus of the Isles" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Skylasher" as $skylasher { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $skylasher hold;
+  A pass priority;
+  B cast "Counterspell" as $counter targeting $skylasher hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$skylasher -> $flyer];
+}

@@ -1,0 +1,61 @@
+//! An opt-in catalog extension preserves catalogs without mayhem byte for byte.
+use super::{ArtifactError, Decoder, Encoder, FaceDefinition, decode_id, encode_id};
+const MARKER: u32 = 0xCA7A_01B9;
+
+pub(super) fn encode_header(
+    encoder: &mut Encoder,
+    faces: &crate::CatalogTable<FaceDefinition>,
+) -> bool {
+    let present = faces.iter().any(|face| face.mayhem.is_some());
+    if present {
+        encoder.u32(MARKER);
+    }
+    present
+}
+
+pub(super) fn decode_header<'a>(
+    decoder: &mut Decoder<'a>,
+    bytes: &'a [u8],
+) -> Result<(bool, &'a [u8]), ArtifactError> {
+    if bytes.get(..4) == Some(MARKER.to_le_bytes().as_slice()) {
+        decoder.u32()?;
+        Ok((true, &bytes[4..]))
+    } else {
+        Ok((false, bytes))
+    }
+}
+
+pub(super) fn encode(
+    encoder: &mut Encoder,
+    faces: &crate::CatalogTable<FaceDefinition>,
+) -> Result<(), ArtifactError> {
+    super::encode_vec(encoder, faces, |encoder, face| {
+        encoder.option(face.mayhem.as_ref(), |encoder, mayhem| {
+            encoder.option(mayhem.cost.as_ref(), |encoder, cost| {
+                encode_id(encoder, *cost);
+                Ok(())
+            })?;
+            Ok(())
+        })
+    })
+}
+
+pub(super) fn decode(
+    decoder: &mut Decoder<'_>,
+    faces: &mut [FaceDefinition],
+) -> Result<(), ArtifactError> {
+    let costs = decoder.vec(|decoder| {
+        decoder.option(|decoder| {
+            Ok(crate::MayhemDefinition {
+                cost: decoder.option(decode_id)?,
+            })
+        })
+    })?;
+    if costs.len() != faces.len() || costs.iter().all(Option::is_none) {
+        return Err(ArtifactError::InvalidReference);
+    }
+    for (face, mayhem) in faces.iter_mut().zip(costs) {
+        face.mayhem = mayhem;
+    }
+    Ok(())
+}

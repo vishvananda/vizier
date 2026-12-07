@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Faithbearer Paladin",
+  "oracle_id": "725dc451-cae4-4345-9741-6c58e5a1a1dc",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.EMN.faithbearer-paladin",
+    "set.EMN.faithbearer-paladin.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EMN.faithbearer-paladin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

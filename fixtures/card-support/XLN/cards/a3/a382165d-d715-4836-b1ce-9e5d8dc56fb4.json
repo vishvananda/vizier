@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Gilded Sentinel",
+  "oracle_id": "a382165d-d715-4836-b1ce-9e5d8dc56fb4",
+  "collector_numbers": [
+    "239"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.gilded-sentinel"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.gilded-sentinel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

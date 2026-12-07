@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Charging Badger",
+  "oracle_id": "04be1e69-2d5c-4931-8906-a6807b5b08ca",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.BNG.charging-badger",
+    "set.BNG.charging-badger.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BNG.charging-badger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Badger\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.BNG.charging-badger.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

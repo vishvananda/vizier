@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.M14.encroaching-wastes";
+case = "Encroaching Wastes makes spendable colorless mana, then pays four mana, taps, sacrifices itself, and destroys a target nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Encroaching Wastes", "activated-ability", "mana", "colorless", "tap", "sacrifice", "destroy", "nonbasic-land", "targeting"];
+covers = ["106.1", "602.2b", "608.2c", "701.8a", "701.17a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Encroaching Wastes" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Encroaching Wastes" as $destroy_source { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Bayou" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4, colorless: 1, blue: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $mana_source ability printed 1;
+  A cast $payment targeting $witness;
+  A payment spend colorless from $mana_source;
+  A payment spend colorless;
+  A payment commit;
+  A cast "Reach Through Mists" as $draw_spell;
+  A pass priority;
+  B pass priority;
+  A activate $destroy_source ability printed 2 choosing { sacrifice = $destroy_source; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+}

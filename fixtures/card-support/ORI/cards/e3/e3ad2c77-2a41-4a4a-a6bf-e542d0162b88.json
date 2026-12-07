@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Akroan Jailer",
+  "oracle_id": "e3ad2c77-2a41-4a4a-a6bf-e542d0162b88",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.ORI.akroan-jailer",
+    "set.ORI.akroan-jailer.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.akroan-jailer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ORI.akroan-jailer.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 2 }",
+        "position": 1
+      }
+    }
+  ]
+}

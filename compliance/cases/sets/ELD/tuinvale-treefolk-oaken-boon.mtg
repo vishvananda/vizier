@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ELD.tuinvale-treefolk-oaken-boon";
+case = "Oaken Boon puts two +1/+1 counters on its target, exiles after resolving, and its creature face can then be cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Tuinvale Treefolk", "Oaken Boon", "adventure", "plus-one-plus-one-counter", "exile"];
+covers = ["122.1", "608.2c", "715.3", "715.4", "715.5"];
+
+state {
+  mana A = { green: 20, colorless: 20 };
+  card "Devoted Hero" as $first_target { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $second_target { owner = A; controller = A; zone = battlefield; }
+  card "Tuinvale Treefolk // Oaken Boon" as $exiled { owner = A; zone = A.hand; }
+  card "Tuinvale Treefolk // Oaken Boon" as $cast_later { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $exiled choosing { mode_group 1 = [mode 2]; target_group 1 = [$first_target]; };
+  A cast $cast_later choosing { mode_group 1 = [mode 2]; target_group 1 = [$second_target]; };
+  A cast $cast_later;
+}

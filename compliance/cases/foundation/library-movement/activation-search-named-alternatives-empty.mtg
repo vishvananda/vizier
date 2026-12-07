@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.library_movement.activation_search_named_alternatives_empty";
+case = "A name filter with no match shuffles without moving another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "search", "card-name", "shuffle", "boundary:recipient-root-order"];
+covers = ["201.2", "608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "ad138184-ab2d-407a-9f9c-94b0675be19d" as $source { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+}

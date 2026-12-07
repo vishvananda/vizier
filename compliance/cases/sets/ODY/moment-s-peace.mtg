@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ODY.moment-s-peace";
+case = "Moment's Peace prevents both combat steps on normal and flashback casts, allows noncombat damage, and expires each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Moment's Peace", "flashback", "combat damage", "turn duration", "noncombat"];
+covers = ["702.34", "608.2c", "615.1a", "510.1", "514.2"];
+
+state {
+  mana B = { red: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  player A { life = 20; }
+  card "Moment's Peace" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Ferocious Zheng" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Benalish Knight" as $first { counters = {"+1/+1": 3}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $next { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spikeshot Goblin" as $pinger { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $a_draw_two; card "Urza's Bauble" as $a_draw_one; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell as $normal_cast;
+  B activate $pinger ability printed 1 targeting A;
+  B attack [$attacker, $first] at A hold;
+  A block [$blocker -> $first];
+  A attack [$next] at B;
+  B attack [$attacker, $first] at A hold;
+  A block [$blocker -> $first];
+  B pass priority;
+  A cast $spell as $flashback_cast;
+  A attack [$next] at B;
+}

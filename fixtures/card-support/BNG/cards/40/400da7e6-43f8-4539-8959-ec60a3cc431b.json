@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Siren Song Lyre",
+  "oracle_id": "400da7e6-43f8-4539-8959-ec60a3cc431b",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_creature_granted_life_activation",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.BNG.siren-song-lyre"
+  ]
+}

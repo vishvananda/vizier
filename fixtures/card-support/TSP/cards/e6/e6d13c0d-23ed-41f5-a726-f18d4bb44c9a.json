@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Ashcoat Bear",
+  "oracle_id": "e6d13c0d-23ed-41f5-a726-f18d4bb44c9a",
+  "collector_numbers": [
+    "190"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn"
+  ],
+  "set_cases": [
+    "set.TSP.ashcoat-bear",
+    "set.TSP.ashcoat-bear.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TSP.ashcoat-bear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TSP.ashcoat-bear.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

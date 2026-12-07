@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.equip_detaches_when_carrier_leaves";
+case = "Equipment survives and detaches when its carrier leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equip", "attachment", "zone-change"];
+covers = ["702.6", "400.7"];
+
+state {
+  card "Accorder's Shield" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+  A cast "Bilbo's Deadly Slice" as $destruction targeting $creature;
+}

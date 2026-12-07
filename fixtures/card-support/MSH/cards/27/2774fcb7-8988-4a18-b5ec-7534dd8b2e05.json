@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Hour of Defeat",
+  "oracle_id": "2774fcb7-8988-4a18-b5ec-7534dd8b2e05",
+  "collector_numbers": [
+    "99"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_or_planeswalker_then_surveil",
+    "foundation.effects.destroy_then_surveil_invalid_target",
+    "foundation.effects.destroy_then_surveil_keeps_and_reorders"
+  ],
+  "set_cases": [
+    "set.MSH.hour-of-defeat"
+  ]
+}

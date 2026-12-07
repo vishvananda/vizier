@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.food_sacrifice_pump_expires";
+case = "A Food sacrifice cost accepts a nontoken permanent and its -3/-3 expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "sacrifice", "subtype", "power-toughness", "duration"];
+covers = ["514.2", "602.2b", "608.2c", "611.2a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "74303ddb-d3b6-433d-a299-e0c4a7267461" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "25977c02-e2d4-4afd-b12d-37ce4d58f453" as $choice { owner = B; controller = A; zone = battlefield; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, black: 1 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target choosing { sacrifice = $choice; };
+  A pass priority;
+  B pass priority;
+}

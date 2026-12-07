@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ICE.jester-s-cap";
+case = "Jester's Cap sacrifices itself to exile three cards from a target library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Jester's Cap", "activated-ability", "artifact", "exile", "library", "sacrifice", "shuffle", "targeting"];
+covers = ["602.2b", "608.2c", "701.11a", "701.20", "701.23"];
+
+state {
+  card "Jester's Cap" as $cap {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $first { owner = B; zone = library; }
+  card "Island" as $second { owner = B; zone = library; }
+  card "Mountain" as $third { owner = B; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $cap ability printed 1 targeting B;
+  A choose for $cap choice 0 = $first;
+  A choose for $cap choice 0 = $second;
+  A choose for $cap choice 0 = $third;
+}

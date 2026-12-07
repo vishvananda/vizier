@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.combat.blocked_pump_expires";
+case = "The blocked bonus changes combat then expires during cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "becomes-blocked", "power-toughness"];
+covers = ["509.1h", "603.2", "608.2", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Razorclaw Bear" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Axebane Beast" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

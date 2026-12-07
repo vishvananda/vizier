@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Tread Upon",
+  "oracle_id": "0b3bdbc6-cde7-4187-b13c-82fd02ae4037",
+  "collector_numbers": [
+    "211"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.DTK.tread-upon",
+    "set.DTK.tread-upon.spell-pump-trample",
+    "set.DTK.tread-upon.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.tread-upon",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DTK.tread-upon.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "power_change": 2,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.DTK.tread-upon.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "power_change": 2,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

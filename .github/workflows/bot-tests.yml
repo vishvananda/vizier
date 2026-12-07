@@ -1,0 +1,82 @@
+name: Bot tests
+
+on:
+  pull_request:
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'crates/**'
+      - 'proto/**'
+      - 'fixtures/**'
+      - 'policy/required-tests.json'
+      - 'policy/required-analysis-tests.json'
+      - 'scripts/run-rust-tests.py'
+      - 'scripts/rust_*.py'
+      - 'scripts/card_agent_cache_guard.py'
+      - '.github/workflows/bot-tests.yml'
+  push:
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'crates/**'
+      - 'proto/**'
+      - 'fixtures/**'
+      - 'policy/required-tests.json'
+      - 'policy/required-analysis-tests.json'
+      - 'scripts/run-rust-tests.py'
+      - 'scripts/rust_*.py'
+      - 'scripts/card_agent_cache_guard.py'
+      - '.github/workflows/bot-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Independent of backend verification and publication; no deployment consumes
+# this job's result. A failure remains visible as its own check and artifact.
+jobs:
+  bot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CARGO_BUILD_JOBS: '2'
+      VIZIER_RUST_TEST_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/git
+            ~/.cargo/registry
+            target
+          key: bot-native-v1-${{ runner.os }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'crates/**', 'proto/**', 'fixtures/**') }}
+          restore-keys: bot-native-v1-${{ runner.os }}-
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Compile once and run the separate bot lane
+        # An absent or stale manifest rebuilds in this invocation. Keep the
+        # compiler and execution under the same GitHub step environment.
+        run: |
+          python3 scripts/run-rust-tests.py --run-only target/verify/bot-test-binaries.json \
+            --lane bot --report target/verify/bot-report.json
+      - name: Verify exact bot coverage
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          import rust_bot_test_lane
+          rust_bot_test_lane.read_report(Path('target/verify/bot-report.json'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot-test-report
+          path: target/verify/bot-report.json
+          if-no-files-found: warn

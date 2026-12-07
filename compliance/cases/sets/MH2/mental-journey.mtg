@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MH2.mental-journey";
+case = "Mental Journey draws three and basic landcycles only a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Mental Journey", "draw-three", "basic-landcycling", "search", "reveal", "shuffle"];
+covers = ["602.2b", "702.29d", "701.23a", "701.24a", "121.1"];
+
+state {
+  card "Mental Journey" as $spell { owner = A; zone = A.hand; }
+  card "Mental Journey" as $cycler { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Plains" as $basic; card "Alpine Meadow" as $nonbasic;
+    card "Urza's Bauble" as $draw1; card "Urza's Bauble" as $draw2; card "Urza's Bauble" as $draw3;
+  }
+  mana A = { blue: 3, colorless: 5 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $basic;
+  A pass priority;
+  B pass priority;
+}

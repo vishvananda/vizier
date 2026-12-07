@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ONE.vivisurgeon-s-insight";
+case = "Vivisurgeon's Insight draws three cards before proliferating";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Vivisurgeon's Insight", "draw", "proliferate"];
+covers = ["701.34", "121.1"];
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card "Vivisurgeon's Insight" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $marked { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  zone A.library bottom_to_top {
+    card "Welding Jar" as $first;
+    card "Welding Jar" as $second;
+    card "Welding Jar" as $third;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$marked];
+}

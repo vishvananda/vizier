@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.entry_investigate_clue_draw";
+case = "An entry Clue pays two and sacrifices itself to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "investigate", "clue"];
+covers = ["111.1", "603.1", "603.2", "603.6a", "701.16a"];
+
+
+state {
+  card oracle "c206bdcb-d2c4-4bda-a979-6c0627ef8f73" as $subject { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $subject;
+  A activate $created_token_1 ability printed 1;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.5DN.tangle-asp";
+case = "Tangle Asp destroys creatures it blocks and that block it, including Walls, at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Tangle Asp", "combat", "block", "delayed-destroy"];
+covers = ["509.1h", "603.2", "603.7", "701.8"];
+
+state {
+  card "Tangle Asp" as $asp {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Tangle Asp" as $blocking_asp { owner = B; controller = B; zone = battlefield; }
+  card "Tundra Wall" as $wall { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Ancient Carp" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$asp, $attacker] at B hold;
+  B block [$wall -> $asp, $blocking_asp -> $attacker];
+}

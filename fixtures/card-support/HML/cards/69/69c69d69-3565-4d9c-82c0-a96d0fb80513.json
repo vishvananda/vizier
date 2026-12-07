@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Roterothopter",
+  "oracle_id": "69c69d69-3565-4d9c-82c0-a96d0fb80513",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying-only-named-source-blocks-flyer",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_twice_expires_and_resets",
+    "foundation.effects.self_pump_twice_rejects_third"
+  ],
+  "set_cases": [
+    "set.HML.roterothopter"
+  ]
+}

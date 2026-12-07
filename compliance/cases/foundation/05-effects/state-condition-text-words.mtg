@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.state_condition_text_words";
+case = "Changing Island to Forest updates the sacrifice condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "state-trigger", "text-changing", "subtype"];
+covers = ["603.8", "612.1", "612.2"];
+
+state {
+  card "Magical Hack" as $hack { owner = A; controller = A; zone = hand; }
+  card "Sea Serpent" as $serpent { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $hack targeting $serpent;
+  A choose for $hack choice 0 = basic_land_words island forest;
+  A pass priority;
+  B pass priority;
+}

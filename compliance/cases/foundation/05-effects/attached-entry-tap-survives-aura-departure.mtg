@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.attached_entry_tap_survives_aura_departure";
+case = "An entry tap trigger uses the departed Aura attachment information";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "oracle-parser", "attachment"];
+covers = ["303.4", "601.2c", "611.3a"];
+
+state {
+  mana A = { green: 1, white: 1, colorless: 3 };
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Roots" as $aura targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $remove targeting $aura;
+  A pass priority;
+  B pass priority;
+}

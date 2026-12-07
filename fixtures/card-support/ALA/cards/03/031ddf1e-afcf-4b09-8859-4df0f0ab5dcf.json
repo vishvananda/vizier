@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Blood Cultist",
+  "oracle_id": "031ddf1e-afcf-4b09-8859-4df0f0ab5dcf",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.damaged_creature_death_source_dies",
+    "foundation.effects.damaged_creature_death_adds_counter",
+    "foundation.effects.damaged_creature_death_ignores_other_source",
+    "foundation.effects.damaged_creature_death_previous_turn"
+  ],
+  "set_cases": [
+    "set.ALA.blood-cultist"
+  ]
+}

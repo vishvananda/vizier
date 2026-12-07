@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Energy Storm",
+  "oracle_id": "567d3de7-8d56-4b6d-a59a-f8674172f595",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.static_damage_source_type_filter",
+    "foundation.turn.static_untap_restriction",
+    "foundation.turn.upkeep_staged_counter_payment"
+  ],
+  "set_cases": [
+    "set.ICE.energy-storm"
+  ]
+}

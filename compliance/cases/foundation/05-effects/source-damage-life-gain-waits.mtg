@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.source_damage_life_gain_waits";
+case = "Zebra Unicorn’s damage trigger waits on the stack after damage, unlike lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "trigger", "life-gain", "controller", "timing"];
+covers = ["119.3", "120.3", "603.2", "603.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3, red: 1 };
+  card oracle "2f91818f-a6fe-4472-b52b-ab574f790905" as $source { owner = B; controller = A; zone = battlefield; };
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $fighter { owner = B; controller = B; zone = battlefield; };
+}
+
+actions {
+  A cast oracle "4ade4e30-4008-4931-b88e-605776a96b58" as $fight hold choosing { target_group 1 = [$source]; target_group 2 = [$fighter]; };
+  A pass priority; B pass priority;
+}

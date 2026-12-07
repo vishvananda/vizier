@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Needlethorn Drake",
+  "oracle_id": "6edacc06-9523-4ccf-a4c2-2ac4af386b8a",
+  "collector_numbers": [
+    "208"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.STX.needlethorn-drake",
+    "set.STX.needlethorn-drake.deathtouch",
+    "set.STX.needlethorn-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STX.needlethorn-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green]",
+        "power": 1,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.STX.needlethorn-drake.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.STX.needlethorn-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

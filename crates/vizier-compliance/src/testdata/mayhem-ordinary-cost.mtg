@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.casting.mayhem_ordinary_cost";
+case = "Costless Mayhem plays a discarded card for its ordinary mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mayhem", "discard", "casting"];
+covers = ["601.2", "701.9a", "702.187a", "702.187b", "702.187c"];
+
+definitions {
+  card @device { name = "Generic Mayhem Discard Device"; types = [creature]; power = 0; toughness = 4; oracle_text = "Discard a card: This creature gets +0/+4 until end of turn."; }
+  card @subject { name = "Generic Mayhem Subject"; types = [creature]; mana_cost = [generic 3, colored red 1]; power = 4; toughness = 3; oracle_text = "Mayhem"; }
+}
+
+state {
+  card @device as $device { owner = A; controller = A; zone = battlefield; }
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 3, red: 1 };
+}
+
+actions {
+  A activate $device ability printed 1 choosing { discard = $subject; };
+  A cast $subject;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.parsed_damage_any_target_domains";
+case = "Parsed any-target damage reaches players, creatures, and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "any-target", "parsed-oracle"];
+covers = ["115.4", "120.3a", "120.3c", "120.3e", "608.2c"];
+
+state {
+  mana A = { green: 3 };
+  card "Kraken Hatchling" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Hornet Sting" as $player_spell targeting B;
+  A cast "Hornet Sting" as $creature_spell targeting $creature;
+  A cast "Hornet Sting" as $walker_spell targeting $walker;
+}

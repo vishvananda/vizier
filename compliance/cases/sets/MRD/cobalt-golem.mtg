@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MRD.cobalt-golem";
+case = "Cobalt Golem pays to gain flying so a ground creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Cobalt Golem", "activated-ability", "flying", "combat"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "509.1b", "702.9a"];
+
+state {
+  card "Cobalt Golem" as $golem {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Elvish Warrior" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A activate $golem ability printed 1;
+  A attack [$golem] at B hold;
+  B block [$blocker -> $golem];
+}

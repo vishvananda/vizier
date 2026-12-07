@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Esper Cormorants",
+  "oracle_id": "aeb6cb00-e8bd-4610-aa39-29663d9c9160",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.CON.esper-cormorants",
+    "set.CON.esper-cormorants.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CON.esper-cormorants",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 3,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.CON.esper-cormorants.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

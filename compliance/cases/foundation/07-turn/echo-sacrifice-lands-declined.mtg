@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.turn.echo_sacrifice_lands_declined";
+case = "Declining a two-land echo payment sacrifices only the source and preserves both available lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "echo", "upkeep", "payment", "sacrifice"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.30a"];
+
+state {
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $advance { counters = {"-1/-1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "ded349de-0599-4744-ad3e-aec95caf9f99" as $source {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B cancel decision;
+}

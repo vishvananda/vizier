@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.SOK.rune-tail-kitsune-ascendant-rune-tails-essence";
+case = "Rune-Tail remains a creature below its life threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "flip", "state-trigger", "life"];
+covers = ["603.8", "710.1", "710.2"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 29; }
+  card oracle "710f1f8a-e5f7-4889-9f12-2611f42d5c73" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority;
+}

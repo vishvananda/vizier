@@ -1,0 +1,34 @@
+compliance = 4;
+id = "foundation.adamant.entry_uncast_return";
+case = "Adamant casting payment does not follow a card returned from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adamant", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "603.4", "614.12"];
+
+template {
+  subject @subject from "Ardenvale Paladin";
+  parameters { pool = { white: 4, blue: 1 }; base_power = 2; base_toughness = 5; }
+}
+
+state {
+  card "Swamp" as $black1 { owner = A; zone = battlefield; }
+  card "Swamp" as $black2 { owner = A; zone = battlefield; }
+  card "Sol Ring" as $ring1 { owner = A; zone = battlefield; }
+  card "Sol Ring" as $ring2 { owner = A; zone = battlefield; }
+  card "Plains" as $white { owner = A; zone = battlefield; }
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = %{pool};
+
+}
+actions {
+  A cast $subject;
+  A activate $black1 ability printed 1;
+  A activate $black2 ability printed 1;
+  A activate $ring1 ability printed 1;
+  A activate $ring2 ability printed 1;
+  A activate $white ability printed 1;
+  A cast "Murder" as $destroy targeting $subject;
+  A cast "Breath of Life" as $return targeting $subject;
+}

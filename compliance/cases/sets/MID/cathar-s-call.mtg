@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MID.cathar-s-call";
+case = "Cathar's Call grants vigilance and creates a Human token at the enchanted creature's controller's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Cathar's Call", "aura", "vigilance", "end-step", "create-token", "Human"];
+covers = ["303.4a", "603.2", "111.1", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, white: 1 };
+  card "Cabal Evangel" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cathar's Call" as $call { owner = A; zone = hand; }
+  card "Cabal Evangel" as $b_draw { owner = B; zone = library; }
+  card "Cabal Evangel" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $call as $aura targeting $host;
+  A attack [] at B;
+  B attack [$host] at A;
+  A attack [] at B hold;
+}

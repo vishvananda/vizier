@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.discard-token-cost.food-after-discard";
+case = "The Underworld Cookbook pays a chosen discard to create a usable Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "create-token", "discard-cost", "food", "boundary:recipient-root-order", "persistence:discard-cost-recipes-food"];
+covers = ["111.10b", "602.2b", "601.2h", "608.2c"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "37d5c720-d090-44bc-91df-0a7bab79a03e" as $cookbook { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $paid { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $cookbook ability printed 1 hold choosing { discard = $paid; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

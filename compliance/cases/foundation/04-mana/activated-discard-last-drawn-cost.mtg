@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.mana.activated_discard_last_drawn_cost";
+case = "An activation cost discards the last card its controller drew this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "additional-cost", "discard", "draw", "tap-cost"];
+covers = ["118.6", "118.11", "121.1", "602.2b"];
+
+
+state {
+  mana A = {};
+  card "Jandor's Ring" as $ring { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $replacement;
+    card "Urza's Bauble" as $last_drawn;
+  }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A activate $ring ability printed 1;
+}

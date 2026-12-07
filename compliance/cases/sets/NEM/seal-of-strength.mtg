@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.NEM.seal-of-strength";
+case = "Seal of Strength gives a target creature plus three plus three until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Seal of Strength", "activated-ability", "continuous-effect", "power-toughness", "sacrifice", "targeting", "until-end-of-turn"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Seal of Strength" as $seal { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $creature;
+  A pass priority;
+  B pass priority;
+}

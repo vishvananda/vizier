@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Wall of Vines",
+  "oracle_id": "51ce0158-c9a5-4fa5-9704-46ab02f01b86",
+  "collector_numbers": [
+    "199"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.JMP.wall-of-vines",
+    "set.JMP.wall-of-vines.defender",
+    "set.JMP.wall-of-vines.reach",
+    "set.M11.wall-of-vines",
+    "set.M11.wall-of-vines.defender",
+    "set.M11.wall-of-vines.reach",
+    "set.M19.wall-of-vines",
+    "set.M19.wall-of-vines.defender",
+    "set.M19.wall-of-vines.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.wall-of-vines",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 0,
+        "subtypes": "[\"Plant\", \"Wall\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M11.wall-of-vines.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M11.wall-of-vines.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

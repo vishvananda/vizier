@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Norwood Archers",
+  "oracle_id": "4e4e96aa-2f05-4f1d-96f8-6c42cd3be589",
+  "collector_numbers": [
+    "136"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.P02.norwood-archers",
+    "set.P02.norwood-archers.reach",
+    "set.S99.norwood-archers",
+    "set.S99.norwood-archers.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.norwood-archers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Archer\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.P02.norwood-archers.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

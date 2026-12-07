@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Krovikan Vampire",
+  "oracle_id": "8fa93c01-f9ea-4d48-a040-418d1ca6be19",
+  "collector_numbers": [
+    "141"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.damaged_creature_death_source_dies",
+    "foundation.effects.control_ends_when_source_control_changes",
+    "foundation.effects.delayed_destroy_ignores_zone_changed_target",
+    "foundation.effects.move_target_from_graveyard_to_battlefield"
+  ],
+  "set_cases": [
+    "set.ICE.krovikan-vampire",
+    "set.ICE.krovikan-vampire-return-control"
+  ]
+}

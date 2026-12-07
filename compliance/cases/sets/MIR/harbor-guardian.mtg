@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MIR.harbor-guardian";
+case = "Harbor Guardian lets the defender accept one attack draw and decline another, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Harbor Guardian", "reach", "attacks", "defending player", "optional draw"];
+covers = ["508.1", "603.2", "121.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Harbor Guardian" as $guardian { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Harbor Guardian" as $decliner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Harbor Guardian" as $reacher { owner = B; controller = B; zone = battlefield; }
+  card "Bog Imp" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Annul" as $drawn { owner = B; zone = library; }
+  card "Annul" as $kept { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$guardian, $decliner, $flyer] at B hold;
+  A choose for $guardian choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  B cancel decision;
+  A pass priority;
+  B pass priority;
+  B choose for $decliner choice 0 = $decliner;
+  B block [$reacher -> $flyer];
+}

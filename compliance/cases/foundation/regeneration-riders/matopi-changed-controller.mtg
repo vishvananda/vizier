@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.regeneration-riders.matopi-changed-controller";
+case = "Matopi Golem's rider leaves the stack with its shield creator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "regeneration", "changed-control", "boundary:recipient-root-order", "persistence:regeneration-controller"];
+covers = ["113.8", "603.3a", "603.7a", "614.8", "701.19a", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  priority { holder = A; started_with = B; passed = [B, C]; }
+  mana A = { colorless: 1 };
+  mana B = { colorless: 3, red: 1, black: 2 };
+  card oracle "0308b9f2-11da-41d0-8d18-18e8c0c600ab" as $golem { owner = B; controller = A; zone = battlefield; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $golem ability printed 1 hold;
+  A pass priority; B pass priority; C pass priority;
+  B cast $treason targeting $golem;
+  checkpoint;
+  B cast $murder targeting $golem hold;
+  B pass priority; C pass priority; A pass priority;
+  checkpoint;
+  A concede;
+}

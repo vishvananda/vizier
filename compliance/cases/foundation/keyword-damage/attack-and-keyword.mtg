@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.keyword_damage.attack_and_keyword";
+case = "Leonin Bladetrap hits creatures that are attacking and lack flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "keyword-filter"];
+covers = ["508.1k", "608.2c", "702.9a"];
+
+state {
+  mana B = { colorless: 2 };
+  card oracle "ca21d597-40a5-4724-9d53-1ab6e6c6e767" as $trap { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacking_ground { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $attacking_flyer { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $not_attacking { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacking_ground, $attacking_flyer] at B hold;
+  A pass priority;
+  B activate $trap ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+}

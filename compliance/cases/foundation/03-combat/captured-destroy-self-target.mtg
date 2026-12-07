@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.combat.captured_destroy_self_target";
+case = "One destruction is attempted when the captured source and target are the same permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "delayed-trigger", "destruction", "umbra-armor"];
+covers = ["603.7b", "614.1a", "701.8", "702.89"];
+
+state {
+  card "Goblin Sappers" as $source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; damage = 1; counters = {"+0/+2": 1};
+  }
+  card "Seagraf Skaab" as $attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana A = { red: 2, white: 1 };
+}
+
+actions {
+  A cast "Hyena Umbra" as $armor targeting $source;
+  A activate $source ability printed 1 targeting $source;
+  A attack [$attacker] at B;
+}

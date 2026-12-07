@@ -1,0 +1,15 @@
+legal;
+$power_mode.zone = A.graveyard;
+$toughness_mode.zone = A.graveyard;
+$own_creature.power = 1;
+$own_creature.toughness = 4;
+$opponent_creature.power = 3;
+$opponent_creature.toughness = 5;
+stack.objects = [];
+B.life = 17;
+turn.number = 3;
+turn.active_player = B;
+$fragile_ally.zone = A.graveyard;
+$fragile_enemy.zone = B.graveyard;
+$combat_ally.zone = A.graveyard;
+$combat_enemy.zone = B.graveyard;

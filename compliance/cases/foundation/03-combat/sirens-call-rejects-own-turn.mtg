@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.combat.sirens_call_rejects_own_turn";
+case = "Siren's Call cannot be cast during its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "casting-restriction", "illegal", "Siren's Call"];
+covers = ["601.2e"];
+
+state {
+  card "Siren's Call" as $call { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions { A cast $call; }

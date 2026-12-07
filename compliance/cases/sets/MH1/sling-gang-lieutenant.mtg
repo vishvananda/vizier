@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MH1.sling-gang-lieutenant";
+case = "Sling-Gang Lieutenant creates two red Goblins and repeatedly sacrifices a token, another Goblin, and itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Sling-Gang Lieutenant", "enters-the-battlefield", "token", "Goblin", "sacrifice", "life-loss", "life-gain"];
+covers = ["111.1", "603.2", "608.2c", "602.2b", "701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Sling-Gang Lieutenant" as $lieutenant { owner = A; controller = A; zone = A.hand; }
+  card "Goblin Assailant" as $goblin { owner = B; controller = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $lieutenant;
+  A activate $lieutenant ability printed 2 targeting B choosing { sacrifice = $created_token_1; };
+  A activate $lieutenant ability printed 2 targeting B choosing { sacrifice = $goblin; };
+  A activate $lieutenant ability printed 2 targeting A choosing { sacrifice = $lieutenant; };
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Scavenging Ghoul",
+  "oracle_id": "68c0c04e-b0d5-4721-83bf-bf18e8b7e680",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.counter_paid_regeneration_rejects_zero",
+    "foundation.effects.counter_paid_regeneration_replaces_destruction",
+    "foundation.effects.death_history_counters_and_pays_before_resolution",
+    "foundation.effects.death_history_counts_after_trigger",
+    "foundation.effects.death_history_source_departs"
+  ],
+  "set_cases": [
+    "set.2ED.scavenging_ghoul"
+  ]
+}

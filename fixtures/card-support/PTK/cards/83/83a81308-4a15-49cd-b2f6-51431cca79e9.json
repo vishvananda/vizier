@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Renegade Troops",
+  "oracle_id": "83a81308-4a15-49cd-b2f6-51431cca79e9",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.PTK.renegade-troops",
+    "set.PTK.renegade-troops.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.renegade-troops",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.renegade-troops.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

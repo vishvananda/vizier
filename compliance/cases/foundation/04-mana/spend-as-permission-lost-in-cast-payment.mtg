@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.mana.spend_as_permission_lost_in_cast_payment";
+case = "A permission source leaving during payment no longer lets white mana pay red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "mana", "payment", "as-though"];
+covers = ["601.2f", "601.2g", "601.2h", "605.3a", "609.4b", "611.3a"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "eea64b1f-d6a9-4f72-8612-efab4b124b63" as $permission { owner = A; controller = A; zone = battlefield; }
+  card oracle "68e1f7e0-a9b3-437f-8086-0c0cb85f2880" as $works { owner = A; controller = A; zone = battlefield; }
+  card oracle "aa7714b0-2bfb-458a-8ebf-37ec2c53383e" as $spell { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$target]; variable x = 2; };
+  A payment activate $works sacrificing $permission;
+  A payment activate $plains;
+  A payment commit;
+}

@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.converge_consumers.counters_zero";
+case = "Infuse with the Elements cascaded without mana still grants temporary trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Giant Spider" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Crab" as $retaliator { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  mana A = { green: 1, white: 1, colorless: 4 };
+  card "Enlisted Wurm" as $cascade { owner = A; zone = hand; }
+
+  card "Infuse with the Elements" as $subject { owner = A; zone = library; }
+}
+actions {
+  A cast $cascade hold;
+  A pass priority; B pass priority;
+  A choose for $cascade choice 0 = $subject;
+
+  A choose for $subject choice 0 = $attacker;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 1];
+  B attack [$retaliator] at A;
+  A attack [$attacker] at B hold;
+  B block [$second_blocker -> $attacker];
+}

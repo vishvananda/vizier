@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Snarling Wolf",
+  "oracle_id": "2c181479-6df0-44ef-a7ce-d1d592735bc6",
+  "collector_numbers": [
+    "219"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.MID.snarling-wolf",
+    "set.MID.snarling-wolf.activated-pump",
+    "set.MID.snarling-wolf.activated-pump-once-each-turn"
+  ]
+}

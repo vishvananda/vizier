@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ZEN.shieldmate-s-blessing";
+case = "Shieldmate's Blessing prevents the next three damage to its target this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Shieldmate's Blessing", "damage", "prevention", "targeting"];
+covers = ["115.1a", "608.2c", "615.1a", "615.7"];
+
+state {
+  mana A = { white: 2, red: 3 };
+  card "Bane Alley Blackguard" as $patient { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Shieldmate's Blessing" as $blessing targeting $patient;
+  A cast "Shock" as $first_damage targeting $patient;
+  A cast "Shock" as $second_damage targeting $patient;
+  A cast "Shieldmate's Blessing" as $player_blessing targeting B;
+  A cast "Shock" as $player_damage targeting B;
+}

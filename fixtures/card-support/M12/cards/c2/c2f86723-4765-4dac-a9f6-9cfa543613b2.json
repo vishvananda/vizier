@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Cudgel Troll",
+  "oracle_id": "c2f86723-4765-4dac-a9f6-9cfa543613b2",
+  "collector_numbers": [
+    "169"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.M10.cudgel-troll",
+    "set.M10.cudgel-troll.activated-regenerate"
+  ]
+}

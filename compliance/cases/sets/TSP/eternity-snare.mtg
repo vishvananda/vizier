@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.TSP.eternity-snare";
+case = "Eternity Snare draws on each entry and prevents only its enchanted creature from untapping while the Aura remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Eternity Snare", "aura", "attachment", "enters", "draw", "untap"];
+covers = ["303.4", "502.3", "603.2", "603.6a", "701.5a", "611.2a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Eternity Snare" as $snare { owner = A; zone = A.hand; }
+  card "Eternity Snare" as $departing_snare { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn; tapped = true;
+  }
+  card "Balduvian Bears" as $ordinary {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card "Balduvian Bears" as $released {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  zone A.library bottom_to_top {
+    card "Island" as $remaining;
+    card "Swamp" as $second_drawn;
+    card "Forest" as $drawn;
+  }
+  mana A = { blue: 2, colorless: 10, white: 1 };
+}
+
+actions {
+  A cast $snare targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $departing_snare targeting $released;
+  A cast "Demystify" as $remove targeting $departing_snare;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

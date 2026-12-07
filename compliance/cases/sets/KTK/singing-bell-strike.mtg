@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.KTK.singing-bell-strike";
+case = "Singing Bell Strike taps the enchanted creature and keeps the host tapped through its controller's untap step and grants a six-mana untap ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Singing Bell Strike", "Aura", "tap", "untap", "activated-ability"];
+covers = ["303.4", "602.2b", "603.2", "608.2c", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { colorless: 6 };
+  card "Singing Bell Strike" as $strike { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Singing Bell Strike" as $lock { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $locked { owner = B; controller = B; zone = battlefield; }
+  card "Alaborn Trooper" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+
+}
+
+actions {
+  A cast $strike targeting $creature;
+  A cast $lock targeting $locked;
+  A pass priority;
+  B activate $creature ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

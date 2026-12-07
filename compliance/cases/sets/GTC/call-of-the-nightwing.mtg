@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.GTC.call-of-the-nightwing";
+case = "Call of the Nightwing encodes on its Horror and makes another Horror from a free combat-damage copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Call of the Nightwing", "token", "flying", "cipher", "cast-copy", "boundary:recipient-root-order"];
+covers = ["111.1", "111.2", "702.99a", "702.99b", "702.99c", "603.3", "608.2"];
+
+
+state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mana0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mana1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mana2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mana3 { owner = A; controller = A; zone = battlefield; }
+
+  card oracle "3c8044b7-3999-4825-8448-0a1a325f1b48" as $probe { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_a { owner = A; zone = A.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b { owner = B; zone = B.library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "919d21ad-3d1e-4f80-8005-64e3f8bf64d1" as $spell { owner = A; zone = A.hand; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$created_token_1] at B;
+  A choose for $created_token_1 choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A activate $probe ability printed 1 targeting $created_token_1;
+  A activate $probe ability printed 1 targeting $created_token_2;
+}

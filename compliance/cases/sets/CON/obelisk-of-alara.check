@@ -1,0 +1,17 @@
+legal;
+$life_source.tapped = true;
+$draw_source.tapped = true;
+$minus_source.tapped = true;
+$player_damage_source.tapped = true;
+$walker_damage_source.tapped = true;
+$plus_source.tapped = true;
+A.life = 25;
+B.life = 11;
+$walker.counter["loyalty"] = 5;
+$drawn.zone = A.graveyard;
+$next.zone = A.library;
+$minus_target.power = 2;
+$minus_target.toughness = 3;
+$plus_target.power = 2;
+$plus_target.toughness = 3;
+stack.objects = [];

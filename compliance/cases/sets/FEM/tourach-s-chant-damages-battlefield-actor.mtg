@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.FEM.tourach-s-chant-damages-battlefield-actor";
+case = "Tourach's Chant damages the player who put the Forest onto the battlefield when they decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Tourach's Chant", "counter", "damage", "entry", "forest", "optional-payment", "trigger"];
+covers = ["110.2a", "603.1", "603.2", "603.3", "608.2c", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, white: 4 };
+  card "Tourach's Chant" as $chant { owner = B; controller = B; zone = battlefield; }
+  card "Dryad Arbor" as $arbor { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $payer_creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Flickerform" as $flickerform targeting $arbor;
+  A activate $flickerform ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $chant choice 0 = [];
+}

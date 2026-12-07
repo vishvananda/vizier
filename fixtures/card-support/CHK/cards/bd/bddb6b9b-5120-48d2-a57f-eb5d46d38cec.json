@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Lantern Kami",
+  "oracle_id": "bddb6b9b-5120-48d2-a57f-eb5d46d38cec",
+  "collector_numbers": [
+    "32"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.CHK.lantern-kami",
+    "set.CHK.lantern-kami.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.lantern-kami",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CHK.lantern-kami.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

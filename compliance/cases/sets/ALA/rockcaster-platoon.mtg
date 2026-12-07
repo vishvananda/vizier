@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ALA.rockcaster-platoon";
+case = "Rockcaster Platoon damages every creature with flying and each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Rockcaster Platoon", "activated-ability", "damage", "flying"];
+covers = ["120.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  card "Rockcaster Platoon" as $rockcaster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Azure Drake" as $flyer_a {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Azure Drake" as $flyer_b {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossodon Yearling" as $ground {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1, colorless: 4 };
+}
+
+actions {
+  A activate $rockcaster ability printed 1;
+}

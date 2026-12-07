@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.combat.provoke_untaps_target";
+case = "Accepted Provoke untaps the chosen defender's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "class-template", "combat", "provoke"];
+covers = ["603.3d", "608.2b", "702.39a", "702.39b"];
+
+template {
+  subject @source from "Goblin Grappler";
+}
+
+state {
+  card @source as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $target { owner = B; zone = battlefield; tapped = true; }
+  card "Fortress Crab" as $unselected { owner = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  A choose for $source choice 0 = $target;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = true;
+}

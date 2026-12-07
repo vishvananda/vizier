@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.IKO.farfinder";
+case = "Farfinder attacks without tapping and declines one entry search, then finds only a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Farfinder", "vigilance", "basic-land-search", "reveal", "shuffle"];
+covers = ["702.21", "603.2", "608.2d", "701.19a", "701.19b", "701.20a"];
+
+state {
+  card "Farfinder" as $declined { owner = A; controller = A; zone = A.hand; }
+  mana A = { colorless: 6 };
+  card "Farfinder" as $farfinder { owner = A; controller = A; zone = A.hand; }
+  card "Farfinder" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Forest" as $basic;
+    card "Forest" as $other;
+  }
+}
+
+actions {
+  A cast $declined;
+  A cancel decision;
+  A cast $farfinder;
+  A choose for $farfinder choice 0 = $farfinder;
+  A choose for $farfinder choice 0 = $basic;
+  A attack [$attacker] at B;
+  A pass priority; B pass priority;
+}

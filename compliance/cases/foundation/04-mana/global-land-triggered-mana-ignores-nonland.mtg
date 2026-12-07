@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.mana.global_land_triggered_mana_ignores_nonland";
+case = "A global land trigger does not add mana for a nonland mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "artifact", "illegal", "land", "mana", "trigger"];
+covers = ["106.12", "605.1b", "605.3b"];
+
+template {
+  subject @field from "Mana Flare";
+}
+
+
+state {
+  card @field as $field { owner = A; controller = A; zone = battlefield; }
+  card "Sky Diamond" as $artifact { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { blue: 0 };
+}
+
+actions {
+  A cast "Lord of Atlantis" as $spell;
+}

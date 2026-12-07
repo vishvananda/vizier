@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.THS.fabled-hero";
+case = "Fabled Hero triggers only for its controller and itself, stacks counters, and hits twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Fabled Hero", "heroic", "cast", "target", "counter", "double-strike"];
+covers = ["207.2c", "601.2c", "603.2", "603.3", "702.4a", "702.4b"];
+
+
+state {
+  mana A = { black: 3 };
+  mana B = { black: 1 };
+  card oracle "f9fd9b1c-4c00-4db7-bbfe-7fd5d8bb9258" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9fd9b1c-4c00-4db7-bbfe-7fd5d8bb9258" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $first { owner = A; zone = hand; }
+  card oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $second { owner = A; zone = hand; }
+  card oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $opponent { owner = B; zone = hand; }
+  card oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $other_spell { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+}
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$hero]; };
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [$hero]; };
+  A pass priority;
+  B cast $opponent choosing { mode_group 1 = [mode 1]; target_group 1 = [$hero]; };
+  A cast $other_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$other]; };
+  A attack [$hero] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

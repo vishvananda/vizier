@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.reflecting-mirror-other-target";
+case = "Reflecting Mirror can target a spell aimed elsewhere and checks its target during resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Reflecting Mirror", "targeting", "resolution"];
+covers = ["602.2b", "608.2b", "608.2c", "115.7b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Reflecting Mirror" as $mirror {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting B hold;
+  B pass priority;
+  A activate $mirror ability printed 1 hold choosing {
+    target_group 1 = [$bolt];
+    variable x = 2;
+  };
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

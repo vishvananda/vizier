@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.AER.countless-gears-renegade";
+case = "Only Countless Gears Renegade entering after a permanent left creates a Servo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Countless Gears Renegade", "revolt", "enters", "create-token"];
+covers = ["111.1", "603.2", "603.4", "608.2c", "701.17a"];
+
+# Shared owners: compiler_revolt.rs; game/revolt.rs; trigger conditions and token creation.
+# Native proof (positive and negative): foundation.revolt.entry_life; foundation.revolt.departure_after_entry; foundation.revolt.opponent_departure; foundation.revolt.previous_turn.
+# Recipient impact: composes existing cast, departure-history and token shapes; recipient support is unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2, blue: 2 };
+  card "Countless Gears Renegade" as $before { owner = A; controller = A; zone = hand; }
+  card "Countless Gears Renegade" as $after { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $before;
+  A cast "Boomerang" as $bounce targeting $victim;
+  A cast $after;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+}

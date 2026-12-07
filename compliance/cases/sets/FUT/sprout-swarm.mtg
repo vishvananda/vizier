@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.FUT.sprout-swarm";
+case = "Sprout Swarm convokes its spell and Buyback costs to make a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Sprout Swarm", "convoke", "buyback", "create-token", "saproling"];
+covers = ["111.1", "111.2", "601.2h", "608.2b", "608.2c", "702.27", "702.51"];
+
+state {
+  mana A = {};
+  card "Willow Elf" as $green_convoker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $white_convoker_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $white_convoker_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $white_convoker_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $white_convoker_4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Sprout Swarm" as $swarm choosing { choice 0 = true; };
+}

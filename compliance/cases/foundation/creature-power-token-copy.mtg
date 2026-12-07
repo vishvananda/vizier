@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.creature_power.token_copy";
+case = "A copied creature-count definition updates both attackers for a Myriad token and again when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "creature-count", "characteristic-defining-ability", "persistence:creature-power-token-copy"];
+covers = ["208.2a", "604.3a", "613.4a", "702.116a", "707.2", "603.7"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sumala Rumblers" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $ally { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B;
+  A choose for $subject choice 0 = C;
+  checkpoint;
+  B block [];
+}

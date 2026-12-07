@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Champion's Victory",
+  "oracle_id": "8df38d95-1707-4f83-9d64-41f0be2a3b3b",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.attacked_step_allows_attacked_defender",
+    "foundation.casting.attacked_step_rejects_attacking_player",
+    "foundation.casting.attacked_step_rejects_blockers_step",
+    "foundation.casting.attacked_step_rejects_main_phase",
+    "foundation.casting.attacked_step_rejects_no_attackers",
+    "foundation.casting.attacked_step_rejects_planeswalker_only"
+  ],
+  "set_cases": [
+    "set.PTK.champion-s-victory"
+  ]
+}

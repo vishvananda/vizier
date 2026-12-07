@@ -1,0 +1,12 @@
+legal;
+$entered.zone = battlefield;
+$entered.tapped = true;
+$first_source.tapped = true;
+$first_spell.zone = battlefield;
+$second_spell.zone = battlefield;
+$second_source.tapped = true;
+$entered.card_types = ["Land"];
+$entered.subtypes = ["Mountain", "Forest"];
+$snow_source.tapped = true;
+$snow_spell.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.LEG.whirling-dervish";
+case = "Whirling Dervish gets a counter at end of a turn in which it damaged an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Whirling Dervish", "combat", "damage", "end-step", "counter"];
+covers = ["120.3", "122.1a", "603.1", "603.2", "603.3", "510.1a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Whirling Dervish" as $dervish {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$dervish] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

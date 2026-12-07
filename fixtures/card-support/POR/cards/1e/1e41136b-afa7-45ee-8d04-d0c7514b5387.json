@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Moon Sprite",
+  "oracle_id": "1e41136b-afa7-45ee-8d04-d0c7514b5387",
+  "collector_numbers": [
+    "174"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.POR.moon-sprite",
+    "set.POR.moon-sprite.flying",
+    "set.S99.moon-sprite",
+    "set.S99.moon-sprite.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.moon-sprite",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Faerie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.POR.moon-sprite.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

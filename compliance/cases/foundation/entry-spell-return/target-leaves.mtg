@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.entry_spell_return.target_leaves";
+case = "Entry recovery rechecks its target and never retargets a replacement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "trigger", "graveyard", "targeting"];
+covers = ["115.1d", "400.7", "603.3d", "603.6a", "608.2b", "608.2c"];
+
+template {
+  subject @source from "Archaeomancer";
+  parameters { pool = { blue: 2, red: 1, colorless: 7 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = A.hand; }
+  card "Lightning Bolt" as $target { owner = A; zone = A.graveyard; }
+  card "Divination" as $other { owner = A; zone = A.graveyard; }
+  card "Codex Shredder" as $recall { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $target;
+  A activate $recall ability printed 2 targeting $target hold;
+  A pass priority; B pass priority;
+  A cast $target targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

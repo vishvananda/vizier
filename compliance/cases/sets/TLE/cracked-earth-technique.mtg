@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TLE.cracked-earth-technique";
+case = "Cracked Earth Technique earthbends a land using its canonical Oracle ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "earthbend"];
+covers = ["701.66a", "603.7", "122.1", "302.6"];
+
+state {
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Tree of Tales" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, colorless: 5, black: 2 };
+}
+actions {
+  A cast "Cracked Earth Technique" as $spell choosing { target_group 1 = [$land]; target_group 2 = [$other]; };
+  A attack [$land, $other] at B;
+  A cast "Murder" as $destroy targeting $land;
+}

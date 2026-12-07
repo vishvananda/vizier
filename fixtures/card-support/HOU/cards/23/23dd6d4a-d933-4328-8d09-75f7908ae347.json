@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Scrounger of Souls",
+  "oracle_id": "23dd6d4a-d933-4328-8d09-75f7908ae347",
+  "collector_numbers": [
+    "76"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.HOU.scrounger-of-souls",
+    "set.HOU.scrounger-of-souls.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.scrounger-of-souls",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Horror\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.HOU.scrounger-of-souls.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

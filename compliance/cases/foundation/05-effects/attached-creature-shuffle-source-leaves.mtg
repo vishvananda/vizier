@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_shuffle_source_leaves";
+case = "Dramatic Accusation taps its host and shuffles it into its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Dramatic Accusation", "aura", "attachment", "shuffle", "untap-step"];
+covers = ["303.4", "303.4a", "602.1", "602.2b", "603.1", "603.3", "701.3", "701.19"];
+
+state {
+  mana B = { white: 1 };
+  mana A = { blue: 3, colorless: 2 };
+  card "Balduvian Bears" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Dramatic Accusation" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A activate $aura ability printed 4 hold;
+  A pass priority;
+  B cast "Demystify" as $destroy targeting $aura hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

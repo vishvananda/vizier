@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ARB.messenger-falcons";
+case = "Messenger Falcons draws on entry and a compelled ground blocker cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Messenger Falcons", "flying", "enters-the-battlefield", "draw"];
+covers = ["509.1b", "603.6a", "702.9a"];
+
+state {
+  mana A = { green: 1, white: 1, colorless: 2 };
+  card "Messenger Falcons" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Messenger Falcons" as $subject { owner = A; controller = A; zone = hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+  card "Island" as $bottom { owner = A; zone = library; }
+  card "Balduvian Bears" as $ground_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Great-Horn Krushok" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+  player B { life = 20; }
+}
+
+actions {
+  A cast $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$ground_attacker, $flyer] at B hold;
+  A pass priority;
+  B cast $compulsion targeting $blocker hold;
+  B block [$blocker -> $ground_attacker];
+}

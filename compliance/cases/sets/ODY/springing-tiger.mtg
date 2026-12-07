@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ODY.springing-tiger";
+case = "Springing Tiger gains its threshold bonus only for the controller with seven graveyard cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Springing Tiger", "threshold", "continuous-effect"];
+covers = ["207.2c", "611.3a", "613.4c"];
+
+state {
+  card "Springing Tiger" as $active { owner = A; controller = A; zone = battlefield; }
+  card "Springing Tiger" as $inactive { owner = B; controller = B; zone = battlefield; }
+  card "Chaplain's Blessing" as $a1 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a2 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a3 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a4 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a5 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a6 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a7 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $b1 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b2 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b3 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b4 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b5 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b6 { owner = B; zone = graveyard; }
+}
+
+actions { A pass priority; }

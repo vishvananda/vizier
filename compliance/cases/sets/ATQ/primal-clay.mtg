@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ATQ.primal_clay";
+case = "Primal Clay enters with the selected Wall characteristic profile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Primal Clay", "artifact", "choice", "copiable-values", "enters-battlefield", "replacement-effect"];
+covers = ["205.3m", "207.2c", "707.2", "614.1c", "614.12"];
+
+state {
+  mana A = { colorless: 4 };
+  card "Primal Clay" as $clay { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $clay;
+  A choose for $clay choice 0 = 3;
+}

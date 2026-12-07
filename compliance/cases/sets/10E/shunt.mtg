@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.10E.shunt";
+case = "Shunt changes the sole target of a spell to another legal creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Shunt", "spell", "targeting", "stack"];
+covers = ["115.1a", "115.7b", "608.2b", "608.2c"];
+
+state {
+  card "Grizzly Bears" as $original { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $replacement { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { red: 2, colorless: 1 };
+}
+
+actions {
+  A cast "Murder" as $destroy targeting $original hold;
+  A pass priority;
+  B cast "Shunt" as $shunt targeting $destroy hold;
+  B pass priority;
+  A pass priority;
+  B choose for $shunt choice 0 = $replacement;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Violent Outburst",
+  "oracle_id": "c0f69063-9079-4e7a-98dc-c29da8171d33",
+  "collector_numbers": [
+    "63"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.cascade_casts_lesser_nonland",
+    "foundation.casting.cascade_declines_cast",
+    "foundation.overload.all_controlled",
+    "foundation.overload.both_stats",
+    "foundation.overload.expires",
+    "foundation.void.opponent_ordinary_cast_countered",
+    "foundation.void.opponent_warp_countered"
+  ],
+  "set_cases": [
+    "set.ARB.violent-outburst"
+  ]
+}

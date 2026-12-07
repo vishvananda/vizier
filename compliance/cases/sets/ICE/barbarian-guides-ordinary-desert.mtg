@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.barbarian-guides-ordinary-desert";
+case = "Barbarian Guides landwalk checks both Desert and snow against an ordinary Desert";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Barbarian Guides", "activated-ability", "choice", "delayed-trigger", "end-step", "landwalk", "snow", "targeting"];
+covers = ["115.1c", "513.1", "602.2b", "603.7b", "608.2c", "611.2a", "701.16a", "702.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 2 };
+  card "Barbarian Guides" as $guides { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Warrior" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Desert" as $desert { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $guides ability printed 1 targeting $target;
+  A choose for $guides choice 0 = desert;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

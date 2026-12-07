@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.consecrate_land";
+case = "Consecrate Land preserves its Forest through Armageddon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Armageddon", "Consecrate Land", "attachment", "aura", "destroy", "indestructible", "land"];
+covers = ["115.1a", "303.4", "303.4a", "608.3b", "611.3b", "701.8b", "702.12b"];
+
+state {
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 3 };
+}
+
+actions {
+  A cast "Consecrate Land" as $consecration targeting $land;
+  A cast "Armageddon" as $armageddon;
+}

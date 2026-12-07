@@ -1,0 +1,11 @@
+legal;
+$spell.zone = A.graveyard;
+$big.zone = B.graveyard;
+$enchant.zone = B.graveyard;
+$cost1.tapped = true;
+$cost2.tapped = true;
+$cost1.counter["+1/+1"] = absent;
+$cost2.counter["+1/+1"] = absent;
+$their1.counter["+1/+1"] = 1;
+$their2.counter["+1/+1"] = 1;
+stack.objects = [];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.survival.late_tap_near_miss";
+case = "Tapping after the phase begins cannot create a missed survival trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "survival", "trigger", "boundary:recipient-root-order", "persistence:survival-late-tap-near-miss"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "28eb696f-a42c-4444-8139-dfd62029e020" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $device { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  checkpoint;
+  A activate $device ability printed 1 targeting $subject hold;
+  A pass priority;
+  B pass priority;
+}

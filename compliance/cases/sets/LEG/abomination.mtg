@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.LEG.abomination";
+case = "Abomination destroys green and white creatures blocking or blocked by it at end of combat but ignores red creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Abomination", "combat", "delayed-trigger", "destruction", "color"];
+covers = ["509.1h", "603.2", "603.7", "701.8"];
+
+state {
+  card "Abomination" as $attacking_abomination {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Abomination" as $blocking_abomination {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Folk of the Pines" as $green_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Imperial Outrider" as $white_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bloodfire Mentor" as $red_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wall of Fire" as $red_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacking_abomination, $white_attacker, $red_attacker] at B hold;
+  B block [$green_blocker -> $attacking_abomination, $blocking_abomination -> $white_attacker, $red_blocker -> $red_attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

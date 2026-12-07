@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.stack.collect_evidence_ward_rejects_foreign_choice";
+case = "Ward refuses an invalid evidence selection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "collect-evidence", "ward", "graveyard", "exile"];
+covers = ["701.59a", "701.59b", "118.12", "702.21a"];
+
+
+state {
+  card oracle "cc2f945f-9048-4978-b61f-49eefb3d94d7" as $foreign { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "35b3ae1c-4116-49b0-89a9-7332fe9bbff0" as $ward { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+  card oracle "f27e5e11-0ad0-448b-8760-75ed1b97e7d8" as $first { owner = A; zone = graveyard; }
+  card oracle "f27e5e11-0ad0-448b-8760-75ed1b97e7d8" as $second { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $unused { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $bolt targeting $ward;
+  A choose for $ward choice 0 = [$first, $foreign];
+}

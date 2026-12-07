@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C19.full-flowering";
+case = "Full Flowering populates X times with a fresh choice each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "populate-exemplar", "populate", "token", "copy", "choice"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+
+state {
+  mana A = { colorless: 24, green: 8, white: 8, black: 1 };
+  mana B = { black: 1 };
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $maker { owner = A; controller = A; zone = battlefield; }
+  card oracle "8fbdca3a-7aa3-4b5a-98d7-9168856045ac" as $birds { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $maker ability printed 1 creating $frog;
+  A activate $birds ability printed 1 creating $bird;
+  A cast oracle "cb3328b5-a759-4c30-8b1f-202980bb6f6d" as $subject choosing { variable x = 3; };
+  A choose for $subject choice 0 = $frog;
+  A choose for $subject choice 0 = $bird;
+  A choose for $subject choice 0 = $created_token_1;
+}

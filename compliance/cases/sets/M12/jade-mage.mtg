@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.M12.jade-mage";
+case = "Jade Mage creates a green 1/1 Saproling creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Jade Mage", "activated-ability", "create-token", "saproling"];
+covers = ["111.1", "111.3", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  card "Jade Mage" as $mage { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, blue: 2 };
+}
+
+actions {
+  A activate $mage ability printed 1;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.TMP.emmessi-tome";
+case = "Emmessi Tome draws two cards, then can discard a card already in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Emmessi Tome", "activated-ability", "draw-two", "discard", "choice"];
+covers = ["121.1", "121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Emmessi Tome" as $tome {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $kept { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $next;
+    card "Forest" as $drawn_second;
+    card "Plains" as $drawn_first;
+  }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $tome ability printed 1;
+  A choose for $tome choice 0 = $kept;
+}

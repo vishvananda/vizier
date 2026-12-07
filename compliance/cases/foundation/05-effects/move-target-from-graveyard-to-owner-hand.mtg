@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.move_target_from_graveyard_to_owner_hand";
+case = "A card in the spell controller's graveyard moves to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "hand", "owner", "targeting", "zone-change"];
+covers = ["115.1a", "400.3", "400.7", "601.2c", "608.2c"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast oracle "e6e4a8bd-5c40-4654-8de1-0da9afed90fd" as $return_spell targeting $target;
+}

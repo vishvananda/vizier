@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.EOE.voidforged-titan";
+case = "Voidforged Titan applies its printed Void end-step effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "void", "turn-history"];
+covers = ["207.2c", "603.4"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Voidforged Titan" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast "Shattering Blow" as $remove targeting $victim;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

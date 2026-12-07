@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Alabaster Host Sanctifier",
+  "oracle_id": "ad172d4e-febf-4844-9544-861d03e27ab5",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.MOM.alabaster-host-sanctifier",
+    "set.MOM.alabaster-host-sanctifier.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOM.alabaster-host-sanctifier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cleric\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MOM.alabaster-host-sanctifier.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

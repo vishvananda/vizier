@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.BOK.genju-of-the-fields";
+case = "Genju of the Fields animates its enchanted Plains, gains life from its damage, and returns when that Plains dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Genju of the Fields", "aura", "land-animation", "damage-trigger", "life-gain", "optional-return"];
+covers = ["303.4", "611.3b", "608.2c", "510.1", "603.2", "119.1", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Plains" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, colorless: 5, red: 1 };
+}
+
+actions {
+  A cast "Genju of the Fields" as $genju targeting $plains;
+  A activate $genju ability printed 2;
+  A attack [$plains] at B;
+  A cast "Volcanic Upheaval" as $destroy targeting $plains;
+  A choose for $genju choice 0 = 1;
+}

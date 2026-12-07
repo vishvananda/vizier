@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ARN.city_in_a_bottle_retains_observed_group";
+case = "A state trigger sacrifices the original group before a new trigger handles later arrivals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "state-trigger", "sacrifice"];
+covers = ["603.8", "701.17a"];
+
+state {
+  card "Flying Men" as $original { owner = A; zone = battlefield; }
+  card "Flying Men" as $later { owner = B; zone = graveyard; }
+  card "City in a Bottle" as $city { owner = A; zone = hand; }
+  mana B = { black: 1, colorless: 6 };
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A cast $city hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Betrayal of Flesh" as $revive hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$later]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

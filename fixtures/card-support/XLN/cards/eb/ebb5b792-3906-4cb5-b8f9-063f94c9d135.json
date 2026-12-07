@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Unfriendly Fire",
+  "oracle_id": "ebb5b792-3906-4cb5-b8f9-063f94c9d135",
+  "collector_numbers": [
+    "172"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.unfriendly-fire",
+    "set.XLN.unfriendly-fire.spell-damage-any-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.unfriendly-fire",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.XLN.unfriendly-fire.spell-damage-any-target",
+      "template": "foundation.effects.spell_damage_any_target_damages_player",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ red: 1, colorless: 4 }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+legal;
+battlefield.objects = [$source, $bear, $created_token_1, $knight];
+$bear.subtypes = ["Bear"];
+$knight.subtypes = ["Human", "Knight"];
+$created_token_1.subtypes = ["Human"];
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+stack.objects = [];

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.casualty.chosen_x";
+case = "Cut of the Profits copies its chosen X after casualty and may decline on a later cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casualty", "variable-x", "casting", "spell-copy"];
+covers = ["601.2b", "601.2h", "702.153a", "707.10"];
+
+state {
+  mana A = { black: 4, colorless: 3 };
+  card "Cut of the Profits" as $paid { owner = A; zone = hand; }
+  card "Cut of the Profits" as $declined { owner = A; zone = hand; }
+  card "Hill Giant" as $retained { owner = A; controller = A; zone = battlefield; }
+  card "Centaur Courser" as $sacrificed { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $undrawn;
+    card "Plains" as $draw5;
+    card "Mountain" as $draw4;
+    card "Forest" as $draw3;
+    card "Island" as $draw2;
+    card "Swamp" as $draw1;
+  }
+}
+
+actions {
+  A cast $paid hold choosing { mode_group 1 = [mode 2]; variable x = 2; sacrifice = $sacrificed; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $declined hold choosing { mode_group 1 = [mode 1]; variable x = 1; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.combat.delayed_assignment_life_gain_prohibited";
+case = "An unblocked creature still deals combat damage when its controller cannot pay the optional life-gain cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "delayed-trigger", "life-gain", "optional", "boundary:recipient-root-order"];
+covers = ["118.12", "119.7", "509.1h", "510.1b", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Delif's Cone" as $cone { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Cindermaw" as $prohibition { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $cone ability printed 1 choosing {
+    target_group 1 = [$attacker];
+    sacrifice = $cone;
+  };
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

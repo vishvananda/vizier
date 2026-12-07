@@ -1,0 +1,14 @@
+legal;
+$giant.counter["flying"] = 1;
+$giant.counter["+1/+1"] = 1;
+$giant.counter["first strike"] = 1;
+$giant.counter["deathtouch"] = 1;
+$giant.counter["hexproof"] = 1;
+$giant.counter["lifelink"] = 1;
+$giant.counter["menace"] = 1;
+$giant.counter["reach"] = 1;
+$giant.counter["trample"] = 1;
+$giant.counter["vigilance"] = 1;
+$opposing.counter["flying"] = absent;
+turn.step = beginning_of_combat;
+stack.objects = [];

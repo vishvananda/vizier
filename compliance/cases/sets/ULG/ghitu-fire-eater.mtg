@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ULG.ghitu-fire-eater";
+case = "Ghitu Fire-Eater sacrifices its sources as costs and deals their modified last-known power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Ghitu Fire-Eater", "damage", "any-target", "sacrifice", "tap"];
+covers = ["115.1a", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ghitu Fire-Eater" as $eater_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card "Ghitu Fire-Eater" as $eater_player { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Ghitu Fire-Eater" as $eater_walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $eater_creature ability printed 1 targeting $victim hold;
+  A pass priority;
+  B pass priority;
+  A activate $eater_player ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+  A activate $eater_walker ability printed 1 targeting $walker;
+}

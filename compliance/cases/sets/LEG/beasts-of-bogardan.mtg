@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.LEG.beasts-of-bogardan";
+case = "Beasts of Bogardan gets +1/+1 while an opponent controls a nontoken white permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Beasts of Bogardan", "combat", "continuous-effect", "power-toughness", "protection"];
+covers = ["509.1b", "604.1", "611.3a", "611.3b", "613.1d", "613.4c", "702.16a"];
+
+state {
+  card "Beasts of Bogardan" as $beasts {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Seal of Cleansing" as $white_permanent {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Willow Elf" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$beasts] at B hold;
+  B block [$blocker -> $beasts];
+}

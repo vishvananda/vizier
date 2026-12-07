@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Ogre's Cleaver",
+  "oracle_id": "e32c2ed2-be8b-497c-8b94-9c104f203b49",
+  "collector_numbers": [
+    "220"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.ROE.ogre-s-cleaver",
+    "set.ROE.ogre-s-cleaver.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.ogre-s-cleaver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.ROE.ogre-s-cleaver.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 5 }",
+        "power_change": 5,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

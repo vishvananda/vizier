@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.ULG.phyrexian-plaguelord";
+case = "Phyrexian Plaguelord pays its creature cost with itself or another creature, and its tap cost with itself; both pumps expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Phyrexian Plaguelord", "activated-ability", "sacrifice", "power-toughness", "creature-cost", "duration"];
+covers = ["107.5", "113.7a", "115.1a", "400.7", "514.2", "602.2b", "608.2c", "611.2a", "613.4c", "701.17a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dwarven Trader" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Phyrexian Plaguelord" as $lord {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Phyrexian Plaguelord" as $self_paid_lord {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Phyrexian Plaguelord" as $second_tap_lord {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $target_four { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $target_one { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $target_two { owner = B; controller = B; zone = battlefield; }
+  card "Colossapede" as $target_five { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $lord ability printed 2 targeting $target_one hold choosing { sacrifice = $sacrifice; };
+  A pass priority;
+  B pass priority;
+  A activate $self_paid_lord ability printed 2 targeting $target_two hold choosing { sacrifice = $self_paid_lord; };
+  A pass priority;
+  B pass priority;
+  A activate $lord ability printed 1 targeting $target_four hold;
+  A pass priority;
+  B pass priority;
+  A activate $second_tap_lord ability printed 1 targeting $target_five;
+  A pass priority;
+  B pass priority;
+}

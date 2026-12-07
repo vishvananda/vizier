@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.CHK.vine-kami";
+case = "Vine Kami returns a Spirit with mana value six after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Vine Kami", "menace", "soulshift", "spirit", "graveyard"];
+covers = ["603.3d", "603.10a", "608.2b", "608.2d", "702.46a", "702.111a"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card "Vine Kami" as $kami { owner = A; controller = A; zone = battlefield; }
+  card "Moss Kami" as $spirit { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast "Murder" as $removal targeting $kami;
+  A choose for $kami choice 0 = $spirit;
+  A pass priority;
+  B pass priority;
+  A choose for $kami choice 0 = $kami;
+}

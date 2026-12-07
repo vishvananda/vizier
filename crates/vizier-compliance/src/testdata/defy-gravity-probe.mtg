@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.JUD.defy-gravity";
+case = "Defy Gravity gives a creature flying until end of turn after normal casting and flashback, then is exiled after the second cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Defy Gravity", "flashback", "flying", "until-end-of-turn", "exile"];
+covers = ["601.2a", "601.2b", "608.2c", "611.2a", "702.9a", "702.34a"];
+
+definitions {
+  card @creature {
+    name = "Generic Ground Creature";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+  card @blocker {
+    name = "Generic Ground Blocker";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+}
+
+state {
+  card "Defy Gravity" as $flashback { owner = A; controller = A; zone = hand; }
+  card @creature as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $flashback as $normal targeting $target;
+  A cast $flashback as $cast targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.CON.rakka-mar";
+case = "Rakka Mar pays red and taps to create a hasty 3/1 red Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Rakka Mar", "activated-ability", "tap", "token", "haste"];
+covers = ["111.1", "111.2", "302.6", "602.2", "608.2c", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card "Rakka Mar" as $rakka { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $rakka ability printed 2 creating $elemental;
+  A pass priority;
+  B pass priority;
+  A attack [$elemental] at B;
+}

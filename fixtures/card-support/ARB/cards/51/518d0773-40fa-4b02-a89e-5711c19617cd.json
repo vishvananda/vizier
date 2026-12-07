@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Talon Trooper",
+  "oracle_id": "518d0773-40fa-4b02-a89e-5711c19617cd",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ARB.talon-trooper",
+    "set.ARB.talon-trooper.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.talon-trooper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ARB.talon-trooper.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

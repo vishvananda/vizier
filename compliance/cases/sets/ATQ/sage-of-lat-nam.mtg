@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ATQ.sage_of_lat_nam";
+case = "Sage of Lat-Nam sacrifices an artifact to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Sage of Lat-Nam", "activated-ability", "draw", "sacrifice", "tap-cost"];
+covers = ["121.1", "121.2", "602.2b", "608.2c", "701.21a"];
+
+state {
+  card "Sage of Lat-Nam" as $sage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sol Ring" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $sage ability printed 1 choosing { sacrifice = $fodder; };
+}

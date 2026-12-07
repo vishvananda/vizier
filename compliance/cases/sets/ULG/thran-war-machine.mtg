@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ULG.thran-war-machine";
+case = "Thran War Machine pays Echo and attacks while able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Thran War Machine", "echo", "attack-requirement", "combat"];
+covers = ["118.12", "508.1a", "508.1d", "603.1", "603.2", "603.3", "611.3b", "702.30a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 4 };
+  card "Thran War Machine" as $machine {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$machine] at B hold;
+}

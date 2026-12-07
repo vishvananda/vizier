@@ -1,0 +1,11 @@
+legal;
+$land.zone = battlefield;
+$land.card_types = ["Creature", "Land"];
+$land.subtypes = ["Dryad", "Elemental", "Forest"];
+$land.counter["+1/+1"] = 7;
+$land.power = 7;
+$land.toughness = 7;
+$bounced.zone = B.hand;
+$draw1.zone = A.hand;
+$draw2.zone = A.hand;
+stack.objects = [];

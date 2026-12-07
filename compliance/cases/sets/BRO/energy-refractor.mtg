@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.BRO.energy-refractor";
+case = "Energy Refractor draws on entry and repeatedly spends its mana on spells of different colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Energy Refractor", "artifact", "draw", "mana", "any color"];
+covers = ["603.2", "608.2c", "602.2b", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Energy Refractor" as $refractor { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $reserve;
+    card "Urza's Bauble" as $drawn;
+  }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A cast $refractor;
+  A activate $refractor ability printed 2 producing blue;
+  A cast "Secret Door" as $blue_payment;
+  A activate $refractor ability printed 2 producing white;
+  A cast "Dispeller's Capsule" as $white_payment;
+}

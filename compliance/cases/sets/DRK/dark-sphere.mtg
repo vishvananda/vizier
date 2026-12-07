@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.dark-sphere";
+case = "Dark Sphere halves damage from its chosen source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Dark Sphere", "activated-ability", "artifact", "damage", "prevention", "choice", "sacrifice"];
+covers = ["106.1a", "115.1a", "602.2b", "608.2c", "614.1", "615.1a", "615.7"];
+
+state {
+  card "Dark Sphere" as $sphere { owner = A; controller = A; zone = battlefield; }
+  card "Valakut Invoker" as $source { owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+  mana A = { colorless: 16 };
+}
+
+actions {
+  A activate $sphere ability printed 1;
+  A choose for $sphere choice 0 = $source;
+  A activate $source ability printed 1 targeting A;
+  A activate $source ability printed 1 targeting A;
+}

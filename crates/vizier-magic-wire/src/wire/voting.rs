@@ -1,0 +1,128 @@
+//! Typed public ballot progress in authoritative checkpoints.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::{
+    WireError, WireErrorKind, decode_color, decode_object_id, decode_player, decode_reference,
+    encode_color, encode_object_id, encode_player, encode_reference, required,
+};
+use crate::state::VotingBallots as Voting;
+use crate::state::{ObjectReference, VoteChoice, VotingInstruction};
+use vizier_protocol::vizier::mtg::private::v2 as proto;
+use vizier_rules::VoteDomain;
+fn invalid() -> WireError {
+    WireError::new(WireErrorKind::InvalidEnum, "vote")
+}
+pub(super) fn encode_domain(domain: &VoteDomain) -> proto::VoteDomain {
+    use proto::vote_domain::Kind;
+    proto::VoteDomain {
+        kind: Some(match domain {
+            VoteDomain::Objects => Kind::Objects(true),
+            VoteDomain::Colors(mask) => Kind::Colors(u32::from(*mask)),
+            VoteDomain::Named(names) => Kind::Named(proto::VoteNames {
+                names: names.clone(),
+            }),
+        }),
+    }
+}
+pub(super) fn decode_domain(domain: proto::VoteDomain) -> Result<VoteDomain, WireError> {
+    use proto::vote_domain::Kind;
+    let domain = match required(domain.kind, "vote.domain")? {
+        Kind::Objects(true) => VoteDomain::Objects,
+        Kind::Objects(false) => return Err(invalid()),
+        Kind::Colors(mask) => VoteDomain::Colors(u8::try_from(mask).map_err(|_| invalid())?),
+        Kind::Named(names) => VoteDomain::Named(names.names),
+    };
+    if !domain.is_valid() {
+        return Err(invalid());
+    }
+    Ok(domain)
+}
+fn encode_choice(choice: &VoteChoice) -> proto::VoteChoice {
+    use proto::vote_choice::Kind;
+    proto::VoteChoice {
+        kind: Some(match choice {
+            VoteChoice::Object(ObjectReference::Live(object)) => {
+                Kind::Object(encode_object_id(*object))
+            }
+            VoteChoice::Object(ObjectReference::LastKnown(snapshot)) => {
+                Kind::HistoricalObject(vizier_protocol::vizier::mtg::v2::LastKnownId {
+                    value: snapshot.index(),
+                })
+            }
+            VoteChoice::Color(color) => Kind::Color(encode_color(*color)),
+            VoteChoice::Option(index) => Kind::Option(u32::from(*index)),
+        }),
+    }
+}
+fn decode_choice(choice: proto::VoteChoice) -> Result<VoteChoice, WireError> {
+    use proto::vote_choice::Kind;
+    Ok(match required(choice.kind, "vote.choice")? {
+        Kind::Object(object) => {
+            VoteChoice::Object(ObjectReference::Live(decode_object_id(object)?))
+        }
+        Kind::HistoricalObject(snapshot) => VoteChoice::Object(ObjectReference::LastKnown(
+            crate::state::LastKnownId::from_index(snapshot.value),
+        )),
+        Kind::Color(color) => VoteChoice::Color(decode_color(color)?),
+        Kind::Option(index) => VoteChoice::Option(
+            u16::try_from(index)
+                .ok()
+                .filter(|index| *index < 63)
+                .ok_or_else(invalid)?,
+        ),
+    })
+}
+pub(super) fn encode(request: &VotingInstruction) -> proto::EvaluationVote {
+    proto::EvaluationVote {
+        controller: Some(encode_player(request.controller)),
+        domain: Some(encode_domain(&request.domain)),
+        objects: Some(proto::EvaluationObjects {
+            values: request.objects.iter().map(encode_reference).collect(),
+        }),
+        historical_objects: request
+            .historical_objects
+            .iter()
+            .map(encode_reference)
+            .collect(),
+        ballots: request.ballots.as_ref().map(|ballots| proto::VoteBallots {
+            values: ballots
+                .ballots()
+                .map(|(voter, answer)| proto::VoteBallot {
+                    voter: Some(encode_player(*voter)),
+                    answer: answer.map(encode_choice),
+                })
+                .collect(),
+        }),
+    }
+}
+pub(super) fn decode(request: proto::EvaluationVote) -> Result<VotingInstruction, WireError> {
+    super::evaluation::bounded_items(request.historical_objects.len())?;
+    let mut result = VotingInstruction {
+        controller: decode_player(required(request.controller, "vote.controller")?),
+        domain: decode_domain(required(request.domain, "vote.domain")?)?,
+        objects: required(request.objects, "vote.objects")?
+            .values
+            .into_iter()
+            .map(decode_reference)
+            .collect::<Result<_, _>>()?,
+        historical_objects: request
+            .historical_objects
+            .into_iter()
+            .map(decode_reference)
+            .collect::<Result<_, _>>()?,
+        ballots: None,
+    };
+    if let Some(ballots) = request.ballots {
+        super::evaluation::bounded_items(ballots.values.len())?;
+        let mut voters = Vec::new();
+        let mut answers = Vec::new();
+        for ballot in ballots.values {
+            voters.push(decode_player(required(ballot.voter, "vote.voter")?));
+            answers.push(ballot.answer.map(decode_choice).transpose()?);
+        }
+        result.ballots = Some(
+            Voting::from_parts(voters, result.alternatives().ok_or_else(invalid)?, answers)
+                .map_err(|_| invalid())?,
+        );
+    }
+    Ok(result)
+}

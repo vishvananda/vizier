@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ECL.dawn-s-light-archer.reach";
+case = "Dawn's Light Archer in the place of the generic card of foundation.combat.reach_blocks_flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "class:generated"];
+covers = ["509.1b", "702.9b", "702.17a", "702.17b"];
+
+state {
+  card "Talonrend" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dawn's Light Archer" as $reacher {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

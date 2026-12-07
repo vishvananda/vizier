@@ -1,0 +1,17 @@
+legal;
+$forge.tapped = true;
+$forge.counter["charge"] = absent;
+$untapper_one.tapped = true;
+$untapper_two.tapped = true;
+$untapper_three.tapped = true;
+$golem.definition = "portable:token:Golem Token";
+$golem.owner = A;
+$golem.controller = A;
+$golem.zone = battlefield;
+$golem.name = "Golem Token";
+$golem.colors = [];
+$golem.card_types = ["Artifact", "Creature"];
+$golem.subtypes = ["Golem"];
+$golem.power = 9;
+$golem.toughness = 9;
+stack.objects = [];

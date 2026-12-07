@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MH2.funnel-web-recluse";
+case = "Funnel-Web Recluse investigates after a death, its Clue draws, and reach blocks flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "funnel-web-recluse", "morbid", "death-history"];
+covers = ["207.2c", "603.4", "614.12", "700.4"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Funnel-Web Recluse" as $early { owner = A; zone = graveyard; }
+  card "Funnel-Web Recluse" as $late { owner = A; zone = graveyard; }
+  card "Funnel-Web Recluse" as $second { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Ornithopter" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 18}; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 17, black: 3 };
+}
+
+actions {
+  A cast "Betrayal of Flesh" as $early_return choosing { mode_group 1 = [mode 2]; target_group 1 = [$early]; };
+  B cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  B pass priority;
+  A cast "Betrayal of Flesh" as $late_return choosing { mode_group 1 = [mode 2]; target_group 1 = [$late]; };
+  B pass priority;
+  A cast "Betrayal of Flesh" as $second_return choosing { mode_group 1 = [mode 2]; target_group 1 = [$second]; };
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+  B attack [$flyer] at A hold;
+  A block [$late -> $flyer];
+}

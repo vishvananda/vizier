@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Lightning Hounds",
+  "oracle_id": "b50c2f63-750c-4cfc-8a74-5a7a3d9b46c4",
+  "collector_numbers": [
+    "201"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.MMQ.lightning-hounds",
+    "set.MMQ.lightning-hounds.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.lightning-hounds",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MMQ.lightning-hounds.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.state_no_controlled_card_type_sacrifices_source";
+case = "A state trigger sacrifices its source when its controller has no matching permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "card-type", "state-trigger", "sacrifice", "zone-change"];
+covers = ["603.8", "704.3", "701.17a"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card oracle "683e7135-de54-49c8-a978-4f84628a6a91" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $destroy targeting $land;
+}

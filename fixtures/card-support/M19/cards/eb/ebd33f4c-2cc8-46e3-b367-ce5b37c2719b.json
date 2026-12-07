@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Daybreak Chaplain",
+  "oracle_id": "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b",
+  "collector_numbers": [
+    "10"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.M19.daybreak-chaplain",
+    "set.M19.daybreak-chaplain.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.daybreak-chaplain",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cleric\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M19.daybreak-chaplain.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

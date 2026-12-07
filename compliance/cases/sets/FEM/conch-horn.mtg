@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.FEM.conch-horn";
+case = "Conch Horn draws two cards and puts a chosen card from hand on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Conch Horn", "activated-ability", "draw", "library", "ordered-choice", "sacrifice"];
+covers = ["602.2b", "608.2c", "701.5a", "701.8"];
+
+state {
+  card "Conch Horn" as $horn {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Plains" as $first_draw;
+    card "Forest" as $second_draw;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $horn ability printed 1;
+  A choose for $horn choice 0 = ordered [$first_draw];
+}

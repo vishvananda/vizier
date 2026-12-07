@@ -1,0 +1,7 @@
+legal;
+$subject.zone = battlefield;
+$victim.zone = A.hand;
+$subject.counter["+1/+1"] = %{count};
+$subject.power = %{base_power + count};
+$subject.toughness = %{base_toughness + count};
+stack.objects = [];

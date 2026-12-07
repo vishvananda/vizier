@@ -1,0 +1,14 @@
+legal;
+$source.zone = battlefield;
+$source.tapped = true;
+$source.damage = 2;
+$source.power = 3;
+$source.toughness = 5;
+$target.zone = battlefield;
+$target.counter["-1/-1"] = 3;
+$target.damage = 0;
+$target.power = 2;
+$target.toughness = 3;
+B.life = 22;
+stack.objects = [];
+$urge.zone = A.hand;

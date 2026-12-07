@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M19.goblin-trashmaster";
+case = "Goblin Trashmaster excludes itself, pumps other Goblins, sacrifices a Goblin to destroy an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Goblin Trashmaster", "other", "Goblin", "power-toughness", "sacrifice", "destroy", "artifact"];
+covers = ["604.1", "611.3b", "613.4c", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Goblin Trashmaster" as $trashmaster { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mons's Goblin Raiders" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $opponent_goblin { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $outsider { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $trashmaster ability printed 2 hold creating $trash_activation choosing { sacrifice = $sacrifice; target_group 1 = [$artifact]; };
+  A pass priority;
+  B pass priority;
+}

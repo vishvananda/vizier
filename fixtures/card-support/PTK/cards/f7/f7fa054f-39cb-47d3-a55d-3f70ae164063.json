@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wei Scout",
+  "oracle_id": "f7fa054f-39cb-47d3-a55d-3f70ae164063",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.PTK.wei-scout",
+    "set.PTK.wei-scout.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wei-scout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Scout\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PTK.wei-scout.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

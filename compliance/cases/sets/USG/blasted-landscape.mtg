@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.USG.blasted-landscape";
+case = "Blasted Landscape taps for colorless mana and cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Blasted Landscape", "land", "colorless", "mana", "cycling"];
+covers = ["106.1a", "106.1b", "106.3", "605.1a", "605.3a", "605.3b", "702.29a", "702.29b"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Blasted Landscape" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Blasted Landscape" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn_cycle_card { owner = A; zone = library; }
+  mana A = { white: 1, green: 2 };
+}
+
+actions {
+  A activate $land ability printed 1;
+  A cast "Spatial Contortion" as $payment_spell targeting $witness;
+  A activate $cycler ability printed 2;
+}

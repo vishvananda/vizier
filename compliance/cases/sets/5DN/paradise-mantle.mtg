@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.5DN.paradise-mantle";
+case = "Paradise Mantle lets successive bearers produce every color and spend it on matching spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Paradise Mantle", "equipment", "equip", "mana ability"];
+covers = ["301.5c", "605.1a", "702.6a", "613.4c"];
+
+state {
+  card "Paradise Mantle" as $mantle { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $white_bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blue_bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $black_bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $red_bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $green_bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $mantle ability printed 2 targeting $white_bearer;
+  A activate $white_bearer ability printed 1 producing white;
+  A cast "Dispeller's Capsule" as $white_payment;
+  A activate $mantle ability printed 2 targeting $blue_bearer;
+  A activate $blue_bearer ability printed 1 producing blue;
+  A cast "Secret Door" as $blue_payment;
+  A activate $mantle ability printed 2 targeting $black_bearer;
+  A activate $black_bearer ability printed 1 producing black;
+  A cast "Executioner's Capsule" as $black_payment;
+  A activate $mantle ability printed 2 targeting $red_bearer;
+  A activate $red_bearer ability printed 1 producing red;
+  A cast "Boots of Speed" as $red_payment;
+  A activate $mantle ability printed 2 targeting $green_bearer;
+  A activate $green_bearer ability printed 1 producing green;
+  A cast "Incubation Sac" as $green_payment;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.combat.attacks_each_combat_allows_unable";
+case = "A tapped creature that must attack may be omitted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attack-requirement", "combat", "static-ability", "tapped"];
+covers = ["508.1a", "508.1d", "604.1", "611.3b"];
+
+state {
+  card "Juggernaut" as $attacker {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [] at B hold;
+}

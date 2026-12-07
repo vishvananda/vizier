@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.casting.discover_free_x_zero";
+case = "Discover skips lands and larger values, then casts an equal-value nonland without paying its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "discover"];
+covers = ["701.57", "601.2", "603.3", "608.2"];
+
+state {
+  card oracle "a0a1cd2b-ed7c-4cce-8497-4873e1e5e3df" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2, red: 2 };
+  zone A.library bottom_to_top {
+    card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $untouched; card oracle "7a51780a-fa28-4ee0-94c7-4330800ca9cb" as $hit; card oracle "028fa430-722d-45aa-b415-3f84076091a9" as $expensive; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+}

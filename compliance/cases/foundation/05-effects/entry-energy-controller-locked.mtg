@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.energy.controller_locked";
+case = "Entry locks its controller despite control changing before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified: shared ApplyPlayerCounters and counter::plan_change_after.
+tags = ["foundation:5", "energy", "counter", "trigger"];
+covers = ["122.1", "603.2", "603.3", "608.2c"];
+
+state {
+  mana A = { colorless: 3, white: 1 };
+  mana B = { colorless: 3, blue: 1 };
+  card "Breath of Life" as $return { owner = A; zone = hand; }
+  card "Amped Raptor" as $subject { owner = A; controller = A; zone = A.graveyard; }
+  card "Ray of Command" as $steal { owner = B; controller = B; zone = B.hand; }
+}
+actions {
+  A cast $return targeting $subject hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $steal targeting $subject;
+}

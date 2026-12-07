@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Battle-Mad Ronin",
+  "oracle_id": "39a7c52d-0b89-47c1-a376-5004c94c2e0f",
+  "collector_numbers": [
+    "156"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.bushido_becomes_blocked",
+    "foundation.combat.bushido_blocks",
+    "foundation.combat.bushido_expires_at_end_of_turn",
+    "foundation.combat.bushido_unblocked_near_miss"
+  ],
+  "set_cases": [
+    "set.CHK.battle-mad-ronin"
+  ]
+}

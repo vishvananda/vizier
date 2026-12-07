@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.HML.sengir-bats";
+case = "Only the Sengir Bats that damaged the dying creature gets a counter, and unrelated deaths do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Sengir Bats", "flying", "damage", "dies", "counter", "trigger"];
+covers = ["120.3", "122.1", "603.2", "603.6a", "704.5", "702.9a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sengir Bats" as $bats {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sengir Bats" as $idle { owner = A; controller = A; zone = battlefield; }
+  card "Sengir Bats" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Tree Monkey" as $unrelated { owner = B; controller = B; zone = battlefield; }
+  card "Tree Monkey" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $unrelated;
+  A attack [$bats] at B hold;
+  B block [$victim -> $bats];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

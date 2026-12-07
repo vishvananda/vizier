@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Jedit Ojanen",
+  "oracle_id": "523cca7d-7d21-45de-b82d-58e777bf7f72",
+  "collector_numbers": [
+    "234"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.jedit-ojanen"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.jedit-ojanen",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 5,
+        "subtypes": "[\"Cat\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 5
+      }
+    }
+  ]
+}

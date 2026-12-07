@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Rootwater Commando",
+  "oracle_id": "d62e9510-dc41-493f-8289-6e11303884fc",
+  "collector_numbers": [
+    "102",
+    "102★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.10E.rootwater-commando",
+    "set.10E.rootwater-commando.islandwalk",
+    "set.NEM.rootwater-commando",
+    "set.NEM.rootwater-commando.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.rootwater-commando",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Merfolk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.10E.rootwater-commando.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

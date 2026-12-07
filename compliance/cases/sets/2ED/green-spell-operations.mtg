@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.2ED.green_spell_operations";
+case = "Giant Growth pumps a creature and Llanowar Elves produces green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "green", "mana", "continuous-effect"];
+covers = ["106.1a", "106.3", "106.4", "115.1a", "608.2c", "611.2a", "613.4c", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Forest" as $forest {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Llanowar Elves" as $llanowar_elves {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { green: 0 };
+}
+
+actions {
+  A cast "Giant Growth" as $giant_growth targeting $bear;
+  A cast "Willow Elf" as $green_spell;
+}

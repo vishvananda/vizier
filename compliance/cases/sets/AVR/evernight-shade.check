@@ -1,0 +1,16 @@
+legal;
+$shade.zone = battlefield;
+$shade.power = 1;
+$shade.toughness = 1;
+$returned.zone = battlefield;
+$returned.owner = B;
+$returned.controller = B;
+$returned.counter["+1/+1"] = 1;
+$returned.power = 2;
+$returned.toughness = 2;
+$twice.zone = A.graveyard;
+A.life = 20;
+B.life = 20;
+turn.number = 3;
+turn.active_player = B;
+stack.objects = [];

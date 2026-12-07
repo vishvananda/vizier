@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.CSP.phyrexian-ironfoot";
+case = "Phyrexian Ironfoot pays snow mana to untap despite its untap-step restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Phyrexian Ironfoot", "snow-mana", "untap", "untap-step-restriction"];
+covers = ["602.2", "502.3", "107.4h"];
+
+definitions {
+  card @snow_land {
+    name = "Generic Snow Forest";
+    supertypes = [basic, snow];
+    types = [land];
+    subtypes = [Forest];
+  }
+}
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Phyrexian Ironfoot" as $ironfoot {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Phyrexian Ironfoot" as $activated_ironfoot {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card @snow_land as $snow_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card @snow_land as $snow_forest_2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A activate $activated_ironfoot ability printed 2 hold;
+  A pass priority; B pass priority;
+}

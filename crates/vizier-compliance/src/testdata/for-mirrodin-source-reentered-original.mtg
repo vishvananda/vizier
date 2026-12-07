@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.for_mirrodin.source_reentered";
+case = "An old For Mirrodin! trigger cannot attach a returned Equipment incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "For Mirrodin!", "equipment", "token"];
+covers = ["702.163a", "301.5c", "111.2", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Rebel Equipment"; types = [artifact]; subtypes = [equipment]; oracle_text = "Flash\nFor Mirrodin!\nEquipped creature gets +1/-1."; }
+  card @tap { name = "Generic Rebel Marker"; types = [instant]; oracle_text = "Tap target creature."; }
+  card @remove { name = "Generic Artifact Removal"; types = [instant]; oracle_text = "Return target nonland permanent to its owner's hand."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast @remove as $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @tap as $marker targeting $created_token_1 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

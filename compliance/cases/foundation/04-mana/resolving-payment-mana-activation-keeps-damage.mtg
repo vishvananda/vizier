@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.mana.resolving_payment_mana_activation_keeps_damage";
+case = "A damaging mana activation finishes before an optional resolving payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "mana", "optional-payment", "upkeep", "persistence:mana-damage-before-payment-decline"];
+covers = ["605.3a", "605.3b", "608.2d", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Energy Flux" as $flux { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Tomb" as $tomb { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $tomb ability printed 1;
+  checkpoint;
+  A payment cancel;
+}

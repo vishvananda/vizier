@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ONS.snarling-undorak";
+case = "Snarling Undorak repeatedly pumps an opposing Beast until end of turn while a second copy turns face up by Morph";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Snarling Undorak", "activated-ability", "beast", "power", "toughness", "until-end-of-turn", "morph"];
+covers = ["602.2b", "608.2c", "611.3b", "613.4a", "702.37", "708.2"];
+
+
+state {
+  card "Snarling Undorak" as $undorak {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snarling Undorak" as $morph { owner = A; zone = hand; }
+  card "Ferrovore" as $beast { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 8, green: 4 };
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A activate $undorak ability printed 1 targeting $beast;
+  A activate $undorak ability printed 1 targeting $beast;
+  A pass priority;
+  B pass priority;
+}

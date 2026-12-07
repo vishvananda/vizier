@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Scaled Behemoth",
+  "oracle_id": "abb39d0e-bf11-4982-b06a-ca7be16bce2c",
+  "collector_numbers": [
+    "184"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.AKH.scaled-behemoth",
+    "set.AKH.scaled-behemoth.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.scaled-behemoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Crocodile\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.AKH.scaled-behemoth.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

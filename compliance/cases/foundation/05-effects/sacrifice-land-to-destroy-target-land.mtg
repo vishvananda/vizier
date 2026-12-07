@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.effects.sacrifice_land_to_destroy_target_land";
+case = "An activation sacrifices a borrowed land and destroys the chosen nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "sacrifice", "land", "destroy"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+template {
+  subject @subject from "Dust Bowl";
+  parameters { position = 2; pool = { colorless: 3 }; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plains" as $payment { owner = B; controller = A; zone = battlefield; }
+  card "Taiga" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed %{position} choosing {
+    target_group 1 = [$target];
+    sacrifice = $payment;
+  };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.target_permanent_type_union_excludes_planeswalker";
+case = "Four named permanent types are a narrower target domain than any permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "targeting", "illegal", "planeswalker"];
+covers = ["115.1a", "601.2c"];
+
+definitions {
+  card @spell {
+    name = "Generic Four Type Destruction"; types = [instant];
+    oracle_text = "Destroy target artifact, creature, enchantment, or land.";
+  }
+  card @walker { name = "Generic Excluded Planeswalker"; types = [planeswalker]; loyalty = 5; }
+}
+
+state {
+  card @spell as $spell { owner = A; zone = hand; }
+  card @walker as $walker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $walker;
+}

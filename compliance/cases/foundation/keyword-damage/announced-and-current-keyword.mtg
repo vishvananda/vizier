@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.keyword_damage.announced_and_current_keyword";
+case = "Windstorm reads the announced X and the current flying ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "keyword-filter", "boundary:recipient-root-order", "persistence:keyword-damage-announced-and-current-keyword"];
+covers = ["107.3a", "608.2c", "702.9a"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "9969b822-2ead-4956-bac2-875ffd90e872" as $spell { owner = A; zone = hand; }
+  card oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $jump { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new_flyer { owner = B; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $reach { owner = B; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $phased { owner = B; zone = battlefield; phased_out = true; }
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 2; };
+  A pass priority;
+  B cast $jump targeting $new_flyer hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

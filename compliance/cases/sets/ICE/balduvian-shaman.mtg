@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.ICE.balduvian-shaman";
+case = "Balduvian Shaman changes a controlled white enchantment word and grants cumulative upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Balduvian Shaman", "activated-ability", "text-changing", "choice", "cumulative-upkeep", "targeting"];
+covers = ["115.1a", "120.3", "503.1", "602.2b", "603.1", "603.3", "608.2c", "611.3b", "612.1", "612.2", "615.1a", "702.24"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Balduvian Shaman" as $shaman {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Circle of Protection: Blue" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kamahl, Pit Fighter" as $red_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  B pass priority;
+  A activate $shaman ability printed 1 targeting $target;
+  A choose for $shaman choice 0 = color_words blue red;
+  B pass priority;
+  A activate $target ability printed 1;
+  A choose for $target choice 0 = $red_source;
+  B activate $red_source ability printed 2 targeting A;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

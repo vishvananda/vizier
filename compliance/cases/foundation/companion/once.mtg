@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.companion.once";
+case = "The companion hand action cannot be used twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "companion", "special-action"];
+covers = ["702.139", "116.2g"];
+
+state {
+  mana A = { colorless: 3 };
+  player A { outside_game = [oracle "f0587c55-06c1-4930-a62e-668f37464ce9"]; companion = oracle "f0587c55-06c1-4930-a62e-668f37464ce9"; }
+  zone A.library bottom_to_top {
+    card oracle "e876d1fc-3acd-41a3-a34b-2bfa83204393" as $deck_subject;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main14;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main18;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main19;
+  }
+}
+
+actions {
+  A take special_action;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A take special_action;
+}

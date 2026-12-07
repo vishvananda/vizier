@@ -1,0 +1,572 @@
+{
+  "schema_version": 1,
+  "reviewed_base": "278b151d39",
+  "comment": "Placement review of the 258 effects outside the six priority families and existing draw/damage family. These are dispositions, not authoring ports or runtime-ownership certification. Recheck each group against current source before scheduling its own packet. A game envelope may compose a planned primitive that has not moved yet. Names later folded into another effect are removed; an otherwise unreviewed successor inherits the group of the name it absorbed. Newly added effects stay unreviewed.",
+  "groups": [
+    {
+      "name": "readiness",
+      "category": "portable_verb",
+      "variants": [
+        "ChooseTappedState",
+        "SetTapped"
+      ],
+      "note": "Use a neutral readiness-state operand and game-owned recipient. Tapped vocabulary, untap restrictions and choice admission remain game leaves.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_random_branch.rs"
+      ]
+    },
+    {
+      "name": "scalar-choices",
+      "category": "portable_verb",
+      "variants": [
+        "ScalarValueChoice"
+      ],
+      "note": "A bounded scalar decision and destination slot survive vocabulary substitution. Preserve chooser, bounds, optionality and capture timing.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_value_choice.rs"
+      ]
+    },
+    {
+      "name": "branching",
+      "category": "portable_verb",
+      "variants": [
+        "BinaryBranch",
+        "Conditional"
+      ],
+      "note": "Branch composition is portable over typed predicates or random outcomes and ordered child effects. Game adapters retain admitted branch kinds and entropy semantics.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec/effect_support.rs",
+        "crates/vizier-content-magic-compiler/src/compiler_random_branch.rs"
+      ]
+    },
+    {
+      "name": "ordered-regions",
+      "category": "portable_verb",
+      "variants": [
+        "LookAtTargetHand",
+        "MoveTargetGroupToRegionInChosenOrder",
+        "OrderRegionCardsIntoRegion",
+        "ReorderRegionTop"
+      ],
+      "note": "Region ordering, shuffling, observation and ownership operands can use game region and identity leaves. Retain visibility, entropy, ownership permissions and incarnation checks in game adapters.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_ordered_zones_region.rs",
+        "crates/vizier-content-magic-compiler/src/compiler_resolution_object.rs"
+      ]
+    },
+    {
+      "name": "draw-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "DiscardOneThenDraw",
+        "DrawRevealDiscardUnlessCardTypes",
+        "DrawThenDiscardChosen",
+        "LibraryTopChoiceAfterDraw",
+        "OptionalDraw",
+        "PlayerMayDraw",
+        "ResetHands",
+        "RevealedDrawDeniableForLife",
+        "ThisTurnDrawnCardsLifeSettlement",
+        "TriggerPlayerDraw"
+      ],
+      "note": "These bind shared draw to a chooser, trigger player, discard condition, region exchange or life settlement. Keep sequencing and Magic hand/library rules in envelopes; reuse the draw primitive inside them.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_composed_draw.rs",
+        "crates/vizier-content-magic-compiler/src/compiler_draw_each_player.rs"
+      ]
+    },
+    {
+      "name": "damage-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "ControlledBasicLandDamage",
+        "DamageEachPlayerUnlessPaid",
+        "DealPowerDamageToTargetAndPreventCombatDamage",
+        "DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount",
+        "DividedDamage",
+        "EvenlyDividedDamage",
+        "MassDamage",
+        "OpponentDamage",
+        "OptionalUnblockedDamage",
+        "RepeatCoinFlipDamageUntilBothHeads",
+        "RevealTargetHandAndDealDamageForWhiteCards",
+        "SacrificedCreaturesPowerDamageAndExile",
+        "SourceCounterDamage",
+        "TapUntappedBasicLandsAndDealDamage",
+        "UpkeepAttachedControllerDamage",
+        "UpkeepAttachedControllerDamagePreventedByPayment"
+      ],
+      "note": "Reuse shared damage operands beneath Magic recipient sets, division, combat roles, cost/history predicates and ordered follow-ups. Division and payment decisions require suspension proof before a separate runtime extraction.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_random_branch.rs",
+        "crates/vizier-content-magic-compiler/src/ability_spec/damage.rs"
+      ]
+    },
+    {
+      "name": "numeric-and-history-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "AddSourceCountersEqualToCapturedDamage",
+        "AddSourceCountersForCreaturesDiedThisTurn",
+        "ArmCounterCleanup",
+        "ForEachObjectSetManaAndLife",
+        "GainLifeEqualToDamageByPermanentTypeThisTurn",
+        "GainLifeEqualToDamageDealt",
+        "GainLifeThenDamageControllerCreatureEqualToControllerDamageThisTurn",
+        "ObjectValueChange",
+        "PutSourceCountersUpToActivationX",
+        "SelectedPlayersLoseLifeFraction",
+        "SetChangeBySourceCounters",
+        "SourceOwnerLosesHalfLifeRoundedUp",
+        "TriggerPlayerChange"
+      ],
+      "note": "Retain event-history reads, trigger-player binding, rounding, cleanup windows and proposal kinds in Magic; compose reviewed resource/counter primitives without changing evaluation time.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_source_counter_set_change.rs",
+        "crates/vizier-content-magic-compiler/src/compiler_source_counter_death_history_program.rs"
+      ]
+    },
+    {
+      "name": "stat-and-type-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "AnimateObjectSet",
+        "BasicLandTypeScaled",
+        "ChangeCardTypes",
+        "CombatCountPowerToughness",
+        "DistinctLandTypePowerToughness",
+        "ModifySupertype",
+        "PumpPowerByTargetPower",
+        "SetColor",
+        "StaticAnimateBasicLand",
+        "StaticAnimateNoncreatureArtifactManaValue",
+        "StaticAttachedPowerToughnessHalfControllerBasicLands",
+        "TargetToughnessConditionalPump"
+      ],
+      "note": "Compose characteristic operands after the stat port, retaining Magic power/toughness, type/color domains, layer ordering, combat counts and object-set capture. Animation also changes type and cannot become a plain stat delta.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_continuous_scalar.rs",
+        "crates/vizier-content-magic-compiler/src/ability_spec/basic_land_type_scaled.rs"
+      ]
+    },
+    {
+      "name": "destruction-and-sacrifice",
+      "category": "game_envelope",
+      "variants": [
+        "AnyPlayerMaySacrificePermanentsOrTakeDamage",
+        "ChooseAndDestroyOneObject",
+        "ControllerSacrificesNontokenPermanentsOrLoses",
+        "DestroyAll",
+        "DestroyObject",
+        "DestroyObjectSet",
+        "DestroyRelatedObjects",
+        "ForceSourceToBeSacrificed",
+        "MoveSourceToOwnerGraveyardAsSacrifice",
+        "PaymentProtectedDestruction",
+        "ResolveLandDestructionPayment",
+        "SacrificeBoundObject",
+        "SacrificeObjectSet"
+      ],
+      "note": "Destruction and sacrifice are game procedures around zone transitions, with distinct replacement, regeneration, chooser and fallback semantics. Preserve their reasons rather than collapsing them into a move.",
+      "evidence": [
+        "crates/vizier-magic/src/game/resolution_sacrifice.rs",
+        "crates/vizier-magic/src/game/zone_move.rs"
+      ]
+    },
+    {
+      "name": "zone-and-link-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "ConditionalSourceGraveyardReturn",
+        "ExileTargetGainLifeEqualPower",
+        "LinkedObjectControlLossSacrifice",
+        "ManageLinkedExile",
+        "MayShuffleTargetLibrary",
+        "Mill",
+        "ObjectSetZoneChange",
+        "PositionAttachedObjectInLibrary",
+        "RelocateTokensCreatedBySource",
+        "ReturnTargetAndAttachedAurasToOwnersHands"
+      ],
+      "note": "Reuse region transitions under Magic destinations, linked incarnations, token provenance, attachments, control-loss triggers and life follow-ups. A link is not a raw object ID that survives a move.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_ordered_zones_attached_library.rs",
+        "crates/vizier-magic/src/game/zone_move.rs"
+      ]
+    },
+    {
+      "name": "scheduled-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "CreateDelayedDestroy"
+      ],
+      "note": "Keep Magic schedule boundaries, target recapture, payment and destruction/sacrifice policy in wrappers around a separately reviewed neutral scheduling seam.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_schedule_plan.rs",
+        "crates/vizier-magic/src/game/effect_creation_schedule.rs"
+      ]
+    },
+    {
+      "name": "readiness-and-entry-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "EntersChooseValues",
+        "EntersLoseControllerLifeTotal",
+        "EntersTapped",
+        "LifePaymentOnEntry",
+        "ModifyRelatedObjects",
+        "SetChosenObjectsTapped",
+        "SetControllerToUniqueGreatestLifePlayer",
+        "SetObjectTappedIfDamageDealtToTarget",
+        "TapLandsControlledByTargetPlayer"
+      ],
+      "note": "Selection, entry replacement, damage-history conditions, next-untap restrictions and counter/control riders remain game policy. Neutral state/scalar primitives do not absorb those windows.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_static_replacement_tapped.rs",
+        "crates/vizier-magic/src/game/resolution_evaluation_entry_integer.rs"
+      ]
+    },
+    {
+      "name": "generic-rule-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "ApplyCapturedRules",
+        "StaticSelectedPermanentEffects"
+      ],
+      "note": "These already package game-owned selection and lists of registered rule applications. Keep the envelope while shared registries and typed application procedures own the reusable machinery.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_rule_effect_procedure.rs",
+        "crates/vizier-content-magic-compiler/src/ability_spec/static_permanent_effect.rs"
+      ]
+    },
+    {
+      "name": "control-procedure",
+      "category": "runtime_seam",
+      "variants": [
+        "AcquireControlOfRelatedObjects",
+        "SetController",
+        "StaticControl"
+      ],
+      "note": "Review continuous controller changes, control-change events and source lifetimes as one separate seam. Moving an authoring operand alone would not share that procedure.",
+      "evidence": [
+        "crates/vizier-magic/src/game/effect_creation_continuous.rs",
+        "crates/vizier-magic/src/game/triggers_control_change.rs"
+      ]
+    },
+    {
+      "name": "creation-and-attachments",
+      "category": "runtime_seam",
+      "variants": [
+        "AttachSourceToTarget",
+        "AttachTargetToTarget",
+        "CreateToken",
+        "MayAttachObject",
+        "TokenCreationAttached"
+      ],
+      "note": "Creation and attachment need shared identity/relationship hooks, admission and ordered event completion, with choice suspension where applicable. Token definitions and attachment legality remain game-owned.",
+      "evidence": [
+        "crates/vizier-magic/src/game/token_creation.rs",
+        "crates/vizier-magic/src/game/optional_attachment.rs"
+      ]
+    },
+    {
+      "name": "copies-and-ability-mutation",
+      "category": "runtime_seam",
+      "variants": [
+        "BecomeCopyTargetCreature",
+        "ActivatedAbilitiesFromCards",
+        "CopyTargetSpell",
+        "EntersAsCopy",
+        "GiveAbility",
+        "RedirectTarget",
+        "StaticGrantAbility",
+        "StaticRemoveAllAbilities"
+      ],
+      "note": "Review copied definitions, target rebinding, grant identity, provenance and layer application together with recipient-root proof. Magic copy and targeting rules remain hooks; do not clone their runtime into base.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_copy.rs",
+        "crates/vizier-magic/src/game/effect_creation_ability.rs"
+      ]
+    },
+    {
+      "name": "scheduling-and-replacement",
+      "category": "runtime_seam",
+      "variants": [
+        "CreateDelayedZoneChangeTrigger",
+        "CreateRuleEffect",
+        "DelayedTrigger",
+        "ReplacementEffect",
+        "ScheduleEffect",
+        "ScheduledSpellAbility"
+      ],
+      "note": "The generic procedure needs a separate runtime packet over game event/boundary vocabularies, captured identities, replacement ordering and resumable choices. Existing shared kernels remain the starting point.",
+      "evidence": [
+        "crates/vizier-magic/src/game/effect_creation_schedule.rs",
+        "crates/vizier-magic/src/game/effect_creation_replacement.rs"
+      ]
+    },
+    {
+      "name": "hidden-region-and-resource-procedures",
+      "category": "runtime_seam",
+      "variants": [
+        "ChosenDiscard",
+        "LibraryTop",
+        "LookAtHandAndChooseDiscard",
+        "RandomDiscard",
+        "RandomHandProcedure",
+        "RepeatedRegionCardChoiceWithOptionalManaPayment",
+        "ResourceSequence",
+        "SearchRegion"
+      ],
+      "note": "Review bounded region selection, knowledge projection, random outcomes, payments and resumable ordered operations as separate procedures. Region names and discard semantics remain game policy.",
+      "evidence": [
+        "crates/vizier-magic/src/game/random_hand.rs",
+        "crates/vizier-content-magic-compiler/src/compiler_ordered_zones_region.rs"
+      ]
+    },
+    {
+      "name": "named-keyword-procedures",
+      "category": "game_rule",
+      "variants": [
+        "AdvanceClassLevel",
+        "Amass",
+        "Ascend",
+        "Backup",
+        "BecomeSaddled",
+        "Cascade",
+        "Clash",
+        "Connive",
+        "DiscardUnlessWaterbend",
+        "Discover",
+        "Earthbend",
+        "EarthbendReturn",
+        "ExertObject",
+        "Explore",
+        "Fight",
+        "Gift",
+        "Incubate",
+        "Monstrosity",
+        "PerformBlight",
+        "PlotSource",
+        "Populate",
+        "PrepareObject",
+        "Proliferate",
+        "Transform",
+        "WarpExileSource"
+      ],
+      "note": "These implement named Magic mechanics with defined rule sequences. Reuse primitives and existing shared hooks inside their implementations; the mechanic and its authoring verb stay Magic-owned.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs",
+        "crates/vizier-content-magic-compiler/src/effect_structure.rs"
+      ]
+    },
+    {
+      "name": "face-down-and-cast-rules",
+      "category": "game_rule",
+      "variants": [
+        "ControlOpponentToPlayChosenHandCard",
+        "Manifest",
+        "MayCastCreatureCardFaceDown",
+        "ReboundChoice",
+        "ResolveMadness",
+        "TurnSourceFaceUp",
+        "TurnSourceFaceUpWithPlusOneCounter"
+      ],
+      "note": "Magic face-down characteristics, alternate cast timing and control-of-player rules determine these procedures; a generic move or copy cannot replace them.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec/manifest_source.rs",
+        "crates/vizier-magic/src/game/controlled_play.rs"
+      ]
+    },
+    {
+      "name": "phasing-and-ante",
+      "category": "game_rule",
+      "variants": [
+        "AnteDiscardHandDrawSeven",
+        "AnteEachPlayerTopCard",
+        "AnteExchangeTargetWithLibraryTop",
+        "PhaseOutAttachedObjectUntilNextUntap",
+        "PhaseOutUntilSourceLeaves",
+        "PlaySubgame",
+        "SubsetPhaseOut"
+      ],
+      "note": "Phasing, ante and Magic subgame admission/aftermath are game rules. Shared temporal, ownership or host infrastructure does not make their rule vocabulary portable.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs",
+        "crates/vizier-magic/src/game/resolution_ante_payment.rs"
+      ]
+    },
+    {
+      "name": "mana-and-cost-rules",
+      "category": "game_rule",
+      "variants": [
+        "AdditionalSacrificeSwampPerBlackManaSymbol",
+        "Affinity",
+        "BasicLandManaReplacement",
+        "CreateLifePaidManaPermission",
+        "ForcedLandManaTransfer",
+        "ManaColorsSpent",
+        "MorphCostIncrease",
+        "SelfSpellCostReductionIfBargained",
+        "SpellCostReduction",
+        "StaticActivatedAbilityCostModification",
+        "StaticManaSpendAs",
+        "StaticSpellCostIncrease"
+      ],
+      "note": "Mana kinds, land production, spending permissions and Magic cost modification rules remain game rows over shared resource/payment machinery. Future generic resource authoring must retain those hooks and payment provenance.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec/mana_outputs.rs",
+        "crates/vizier-content-magic-compiler/src/ability_spec/mana_activation_trigger.rs"
+      ]
+    },
+    {
+      "name": "combat-permission-rules",
+      "category": "game_rule",
+      "variants": [
+        "AttackIfDefenderControlsUntappedCreaturePowerAtLeast",
+        "CanAttackAsThoughNoDefenderUntilEndOfTurn",
+        "CanBlockAnyNumber",
+        "CantBeBlockedUntilEndOfTurn",
+        "ChangeCombatMembership",
+        "CombatTargetPayment",
+        "ControlTargetForgoingCombatDamage",
+        "ForceBlockAllAttackers",
+        "PartitionDefendersAndRestrictBlocks",
+        "RampageGrant",
+        "ReassignCombatBlocks",
+        "ReplaceBlockDeclarationWithRandomPiles",
+        "StaticAdditionalBlockCapacity",
+        "StaticAttachedBlockableOnlyByWalls",
+        "StaticAttachedCanAttackAsThoughHaste",
+        "StaticAttachedMustBeBlockedByAllAble",
+        "StaticAttackUnlessDefenderControlsBasicLand",
+        "StaticAttacksEachCombatIfAble",
+        "StaticBlockPowerRestriction",
+        "StaticCantBeBlockedByPermanentTypes",
+        "StaticCantBeBlockedByWalls",
+        "WallEvasionUntilEndOfTurn"
+      ],
+      "note": "These specify Magic attack/block roles, restrictions, requirements and keyword exceptions. Shared combat algorithms call game legality hooks; these rule definitions belong in those hooks.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs",
+        "crates/vizier-content-magic-compiler/src/compiler_random_branch.rs"
+      ]
+    },
+    {
+      "name": "land-and-characteristic-rules",
+      "category": "game_rule",
+      "variants": [
+        "ChangeTextWords",
+        "LandwalkDoesNotApply",
+        "LandwalkLandQuality",
+        "PutCounterSetBasicLandType",
+        "SetBasicLandTypeUntilSourceLeaves",
+        "SnowLandwalkSubtype",
+        "StaticAttachedChosenBasicLandType",
+        "StaticAttachedProtectionFromColor",
+        "StaticBasicLandType",
+        "StaticLandwalkSubtype",
+        "StaticProtectionFromColor",
+        "Toxic"
+      ],
+      "note": "Basic-land identity, text-changing domains, landwalk, protection and toxic have Magic-specific meaning. The registry and counter arithmetic can be shared while these rules remain game vocabulary.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs",
+        "crates/vizier-content-magic-compiler/src/ability_spec/static_permanent_effect.rs"
+      ]
+    },
+    {
+      "name": "turn-entry-and-loss-rules",
+      "category": "game_rule",
+      "variants": [
+        "EqualizeLandsHandsCreatures",
+        "ForbidLandBattlefieldEntry",
+        "ForbidLandPlaying",
+        "OmitDrawStep",
+        "StaticCantLoseForLifeTotal",
+        "StaticEffectDiscardMayTopdeck",
+        "StaticMaximumHandSize",
+        "StaticOptionalSkipTurnWhileTapped",
+        "StaticOptionalSourceUntap",
+        "StaticOriginalExpansionActionRestriction",
+        "StaticPlayersSkipUntapSteps",
+        "StaticUnlimitedLandPlays",
+        "StaticUntapMaximum",
+        "StaticUntapRestriction"
+      ],
+      "note": "Keep Magic turn structure, land-play allowances, untap/draw replacement, hand limits and loss conditions in the game. Generic scheduling and fixpoint mechanisms remain separate shared procedures.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs",
+        "crates/vizier-content-magic-compiler/src/ability_spec/rule_effect.rs"
+      ]
+    },
+    {
+      "name": "replacement-and-attachment-rules",
+      "category": "game_rule",
+      "variants": [
+        "AuraAttachment",
+        "CantBeRegeneratedUntilEndOfTurn",
+        "CounterOrDestroyTarget",
+        "CounterTarget",
+        "CounterTargetUnlessControllerPays",
+        "CreateDyingCreatureExileReplacement",
+        "Regenerate",
+        "StaticCounterBackedSelfPrevention",
+        "StaticDamageInterception",
+        "StaticRedirectUnblockedCombatDamageToSelf",
+        "StaticReplaceLifeGainWithDraw"
+      ],
+      "note": "Magic regeneration, stack countering, dying-creature replacement, continuous damage rules and Aura legality remain game rules over shared interception, shield and relationship kernels.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs",
+        "crates/vizier-magic/src/game/effect_creation_prevention.rs"
+      ]
+    },
+    {
+      "name": "resource-production",
+      "category": "portable_verb",
+      "variants": [
+        "EmptyTargetPlayerManaPool",
+        "ProduceResources"
+      ],
+      "note": "Pool production and clearing admit neutral resource-kind/recipient operands. Keep choices, stored resource kinds, production eligibility and dynamic-count expressions typed by the game; payment remains separate.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec/mana_outputs.rs"
+      ]
+    },
+    {
+      "name": "resource-production-envelopes",
+      "category": "game_envelope",
+      "variants": [
+        "AddControllerManaFromObjectManaValue",
+        "ManaProduction"
+      ],
+      "note": "Land-type filtering, controller binding, mana-value counts and spending restrictions wrap generic pool production; these Magic predicates and restrictions remain game-owned.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec/mana_activation_trigger.rs"
+      ]
+    },
+    {
+      "name": "terminal-outcome",
+      "category": "portable_verb",
+      "variants": [
+        "PlayerLosesGame"
+      ],
+      "note": "A terminal player-outcome proposal survives substitution. Game rules decide loss prevention, replacement and whether a player loss ends the whole game.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/compiler_random_branch.rs"
+      ]
+    },
+    {
+      "name": "extra-turn-procedure",
+      "category": "runtime_seam",
+      "variants": [
+        "GrantExtraTurn"
+      ],
+      "note": "Review inserting an extra turn against the shared scheduler with game turn definitions, ownership, replacement and continuation hooks. Keep Magic turn structure out of the neutral scheduler.",
+      "evidence": [
+        "crates/vizier-content-magic-compiler/src/ability_spec.rs"
+      ]
+    }
+  ]
+}

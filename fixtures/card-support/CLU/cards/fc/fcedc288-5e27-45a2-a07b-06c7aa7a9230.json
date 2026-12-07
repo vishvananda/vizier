@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Vizkopa Vampire",
+  "oracle_id": "fcedc288-5e27-45a2-a07b-06c7aa7a9230",
+  "collector_numbers": [
+    "217"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.CLU.vizkopa-vampire",
+    "set.CLU.vizkopa-vampire.lifelink",
+    "set.RNA.vizkopa-vampire",
+    "set.RNA.vizkopa-vampire.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CLU.vizkopa-vampire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, white]",
+        "power": 3,
+        "subtypes": "[\"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CLU.vizkopa-vampire.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

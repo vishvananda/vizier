@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.DOM.history-of-benalia";
+case = "History of Benalia enters with a vigilant Knight, advances each chapter, pumps only existing friendly Knights, then sacrifices and expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "History of Benalia", "Saga", "chapter", "token", "Knight"];
+covers = ["714.2", "714.3", "714.4", "704.5s", "611.2a", "611.2c", "514.2", "702.20b"];
+
+state {
+  card "Mountain" as $red_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $red_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $red_three { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "History of Benalia" as $history_i { owner = A; controller = A; zone = battlefield; }
+  card "History of Benalia" as $history_ii { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card "History of Benalia" as $history_iii { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; }
+  card "History of Benalia" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Plains" as $mana_one { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $mana_two { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $mana_three { owner = A; controller = A; zone = battlefield; }
+  card "Headless Horseman" as $knight { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Headless Horseman" as $enemy { counters = {"-1/-1": 1, "+0/+1": 2}; owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $b_draw { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $history_i choice 0 = ordered [3, 2, 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $entrant hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Unnatural Speed" as $first_haste targeting $created_token_1;
+  A cast "Unnatural Speed" as $second_haste targeting $created_token_2;
+  A cast "Unnatural Speed" as $third_haste targeting $created_token_3;
+  A attack [$knight, $scout, $created_token_1, $created_token_2, $created_token_3] at B hold;
+  B block [$enemy -> $created_token_1];
+  B attack [$enemy] at A hold;
+  A block [$created_token_3 -> $enemy];
+}

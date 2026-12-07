@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Pacifism",
+  "oracle_id": "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330",
+  "collector_numbers": [
+    "23"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_ends_with_source",
+    "foundation.combat.attached_combat_prohibition_other_attacker",
+    "foundation.combat.attached_combat_prohibition_other_blocker",
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.combat.attached_combat_prohibition_rejects_attack",
+    "foundation.combat.attached_combat_prohibition_rejects_block",
+    "foundation.combat.attached_combat_prohibition_rejects_noncreature"
+  ],
+  "set_cases": [
+    "set.MIR.pacifism"
+  ]
+}

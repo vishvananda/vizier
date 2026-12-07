@@ -1,0 +1,53 @@
+compliance = 3;
+id = "foundation.combat-attacker-payment.spell-chooser-orders-full-payment";
+case = "The noncasting attacker controller orders the spell payments and pays in full for one attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "optional-payment", "snow", "destruction", "boundary:recipient-root-order", "persistence:combat-spell-payment-order"];
+covers = ["101.4", "118.12", "509.1", "510.1a", "511.1", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Winter's Chill" as $chill { owner = A; zone = hand; }
+  card "Snow-Covered Forest" as $snow_one { owner = A; zone = battlefield; }
+  card "Snow-Covered Forest" as $snow_two { owner = A; zone = battlefield; }
+  card "Forest" as $mana_one { owner = B; zone = battlefield; }
+  card "Forest" as $mana_two { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $unpaid {
+    owner = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $paid {
+    owner = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  B attack [$unpaid, $paid] at A hold;
+  B pass priority;
+  A cast $chill choosing {
+    target_group 1 = [$unpaid, $paid];
+    variable x = 2;
+  };
+  checkpoint;
+  B choose for $chill choice 0 = $paid;
+  B payment cancel;
+  checkpoint;
+  B payment auto;
+  checkpoint;
+  B payment cancel;
+  B payment cancel;
+  A block [$blocker -> $paid];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

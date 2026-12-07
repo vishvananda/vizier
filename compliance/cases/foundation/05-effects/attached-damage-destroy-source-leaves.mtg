@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.attached_damage_destroy_source_leaves";
+case = "Damage destruction remains bound when its Aura leaves before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "trigger", "damage"];
+covers = ["303.4a", "603.2", "603.10a", "608.2h"];
+
+state {
+  mana A = { colorless: 6, blue: 2, green: 2, black: 1, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "fcfbe3b8-a955-45d8-9329-3af565a3b53c" as $aura targeting $host;
+  A cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $damage targeting $host hold;
+  A pass priority; B pass priority;
+  A cast oracle "9d8fe3f8-5027-4f9e-999e-e277caa96478" as $bounce targeting $aura hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

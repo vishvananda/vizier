@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.RNA.faerie-duelist";
+case = "Faerie Duelist is cast at instant timing, reduces an opposing flyer's power and blocks it in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "flash", "flying", "enters", "power-reduction"];
+covers = ["601.2a", "702.8", "702.9", "603.2", "611.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Faerie Duelist" as $subject { owner = A; controller = A; zone = hand; }
+  card "Scion of Ugin" as $target { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw_0 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  B pass priority; A pass priority;
+  B attack [$target] at A hold;
+  A block [$subject -> $target];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

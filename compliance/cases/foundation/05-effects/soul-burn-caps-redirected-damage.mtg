@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.soul_burn_caps_redirected_damage";
+case = "Result-bearing damage retains its replacement order and caps life gain for each recipient";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "redirection", "life", "boundary:recipient-root-order", "persistence:damage-result-redirection-order"];
+covers = ["120.3a", "614.1a", "614.5", "616.1", "616.1f"];
+
+state {
+  player A { life = 2; }
+  card "Personal Incarnation" as $incarnation { owner = A; zone = battlefield; }
+  mana A = { black: 8 };
+}
+
+actions {
+  A activate $incarnation ability printed 1;
+  A activate $incarnation ability printed 1;
+  A activate $incarnation ability printed 1;
+  A cast "Soul Burn" as $burn choosing {
+    target_group 1 = [$incarnation];
+    variable x = 5;
+  };
+  checkpoint;
+  A choose for $incarnation choice 0 = 2;
+  checkpoint;
+  A choose for $incarnation choice 0 = 2;
+}

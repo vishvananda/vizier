@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TMP.blood-pet";
+case = "Blood Pet sacrifices itself to add black mana that pays a black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Blood Pet", "activated-ability", "creature", "sacrifice", "mana", "black"];
+covers = ["106.1a", "118.3", "601.2h", "602.2b", "605.1a", "605.3a", "605.3b", "701.21a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Blood Pet" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Nighthaze" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn_card { owner = A; zone = library; }
+  mana A = { black: 0 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast $payment_spell targeting $witness;
+  A pass priority;
+  B pass priority;
+}

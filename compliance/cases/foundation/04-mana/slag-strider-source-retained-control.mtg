@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.slag_strider_source_retained_control";
+case = "Affinity spell is payable from its announced cost while both artifacts remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "payment", "affinity", "control"];
+covers = ["601.2f", "601.2g", "601.2h", "605.3a", "702.41"];
+
+state {
+  mana A = { colorless: 3, red: 2 };
+  card oracle "eea64b1f-d6a9-4f72-8612-efab4b124b63" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "68e1f7e0-a9b3-437f-8086-0c0cb85f2880" as $works { owner = A; controller = A; zone = battlefield; }
+  card oracle "2b154d55-37dd-4e5f-aa99-d4bc547cdec0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BNG.mortal-s-resolve";
+case = "Mortal's Resolve boosts its target and indestructible stops lethal damage and destroy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Mortal's Resolve", "instant", "combat", "continuous-effect", "indestructible", "power-toughness", "until-end-of-turn"];
+covers = ["115.1a", "304.1", "701.7a", "702.12a", "601.2", "608.2c", "611.2a", "613.4c", "510.4"];
+
+state {
+  mana A = { green: 1, colorless: 2, black: 2 };
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossapede" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Mortal's Resolve" as $resolve targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A cast "Bilbo's Deadly Slice" as $destroying targeting $target;
+}

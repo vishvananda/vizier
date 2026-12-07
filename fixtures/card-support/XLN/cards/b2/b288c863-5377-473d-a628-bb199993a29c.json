@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Queen's Bay Soldier",
+  "oracle_id": "b288c863-5377-473d-a628-bb199993a29c",
+  "collector_numbers": [
+    "115"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.queen-s-bay-soldier"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.queen-s-bay-soldier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Soldier\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Voice of Grace",
+  "oracle_id": "7338f964-b7d8-4491-b933-7d8b7d1b56ed",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_black_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.USG.voice-of-grace"
+  ]
+}

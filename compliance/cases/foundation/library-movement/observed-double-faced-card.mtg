@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.library_movement.observed_double_faced_card";
+case = "Overgrown Pest finds modal, transforming, and meld cards in its library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "choice", "entry", "boundary:recipient-root-order", "persistence:observed-double-faced-card"];
+covers = ["603.6a", "608.2d", "709.4", "712.1", "712.4", "712.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 6 };
+  card oracle "ce84891f-07e1-4c72-a7b8-93b6afd1293e" as $first { owner = A; zone = A.hand; }
+  card oracle "ce84891f-07e1-4c72-a7b8-93b6afd1293e" as $second { owner = A; zone = A.hand; }
+  card oracle "ce84891f-07e1-4c72-a7b8-93b6afd1293e" as $third { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "9842734c-1eac-4509-a731-4c22017ae586" as $split;
+    card oracle "7cb29569-48e1-4782-9906-fad155ebfafe" as $meld;
+    card oracle "d2075f58-b0e9-4e85-b7e6-0523a27a1d5b" as $modal;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "d2aff0ea-5474-4329-ae6a-80ee4908ee8d" as $transforming;
+  }
+}
+
+actions {
+  A cast $first;
+  checkpoint;
+  A choose for $first choice 0 = [$modal];
+  A cast $second;
+  checkpoint;
+  A choose for $second choice 0 = [$transforming];
+  A cast $third;
+  checkpoint;
+  A choose for $third choice 0 = [$meld];
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.EOE.galvanizing-sawship";
+case = "Galvanizing Sawship stations cumulatively, becomes a flying hasty creature at three charge counters, attacks immediately and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Galvanizing Sawship", "station", "flying", "haste"];
+covers = ["702.184a", "721.2a", "721.2b", "702.9a", "702.10"];
+
+state {
+  card "Galvanizing Sawship" as $ship { owner = A; zone = hand; }
+  card "Elvish Warrior" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $pilot_one { owner = A; controller = A; zone = battlefield; }
+  card "Clockwork Avian" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 4}; }
+  card "Island" as $untap_mana { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+  mana A = { red: 1, colorless: 5 };
+}
+
+actions {
+  A cast $ship;
+  A activate $ship ability printed 1 choosing { sacrifice = $pilot; };
+  A activate $ship ability printed 1 choosing { sacrifice = $pilot_one; };
+  A attack [$ship] at B;
+  A cast "Twiddle" as $untapper targeting $ship;
+  A choose for $untapper choice 0 = untap;
+  B attack [$flyer] at A hold;
+  A block [$ship -> $flyer];
+}

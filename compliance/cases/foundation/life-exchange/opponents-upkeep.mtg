@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.life-exchange.opponents-upkeep";
+case = "Mirror Universe cannot activate during an opponent's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "activation-timing"];
+covers = ["602.1b", "701.12c"];
+
+state {
+  player A { life = 7; }
+  player B { life = 9; }
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  card oracle "8d231d2f-5274-4b55-8262-9eb95654d183" as $mirror { owner = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A activate $mirror ability printed 1 targeting B hold;
+}

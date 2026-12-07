@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TMP.nurturing-licid";
+case = "Nurturing Licid transforms, grants its attached ability, and pays to return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "licid", "aura", "continuous-effect", "special-action"];
+covers = ["116.2c", "303.4", "602.1", "608.2b", "611.2a", "613.1d", "613.1f", "704.5m"];
+
+state {
+  mana A = { green: 6, colorless: 1, black: 2 };
+  card "Nurturing Licid" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nurturing Licid" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $old_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $old_host;
+  A take special_action;
+  A activate $subject ability printed 1 targeting $host;
+  A activate $subject ability printed 2;
+  A cast "Murder" as $destroy targeting $host;
+}

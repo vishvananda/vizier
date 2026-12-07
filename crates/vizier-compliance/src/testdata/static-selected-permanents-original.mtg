@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.static_selected_permanents_rejects_new_aura";
+case = "An Aura resolves to the graveyard when a static effect forbids its attachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "attachment", "aura", "static-ability", "targeting", "boundary:recipient-root-order"];
+covers = ["115.1a", "303.4", "303.4a", "303.4i", "601.2c", "611.3b"];
+
+definitions {
+  card @guardian {
+    name = "Generic New-Aura Guardian";
+    types = [creature];
+    power = 2;
+    toughness = 4;
+    abilities {
+      static selected_permanents artifact excluding creature controlled_by_source while_source_untapped effects cant_be_enchanted preserve_existing;
+    }
+  }
+  card @relic { name = "Generic Protected Relic"; types = [artifact]; }
+  card @aura {
+    name = "Generic Rejected Artifact Aura";
+    mana_cost = [colored blue 1];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities { spell aura_enchant_artifact; }
+  }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @guardian as $guardian {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+  }
+  card @relic as $relic { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A cast @aura as $aura targeting $relic; }

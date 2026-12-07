@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.USG.polluted-mire";
+case = "Polluted Mire enters tapped, produces black mana, and cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Polluted Mire", "land", "enters-tapped", "mana", "black", "cycling", "discard", "draw"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "608.2c", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Polluted Mire" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Polluted Mire" as $producer { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Polluted Mire" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $entered;
+  A activate $producer ability printed 2;
+  A cast "Phyrexian Reclamation" as $paid_spell;
+  A activate $cycler ability printed 3;
+}

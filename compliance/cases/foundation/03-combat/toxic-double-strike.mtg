@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.combat.toxic_double_strike";
+case = "Toxic applies once in each combat damage step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "toxic", "poison"];
+covers = ["120.3g", "702.164a", "702.164b", "702.164c"];
+
+
+state {
+  mana A = { colorless: 3, black: 1 };
+  card oracle "a02e1ca7-23c5-41e3-a744-72fc9e9dd8ba" as $equipment { owner = A; zone = battlefield; }
+  card oracle "20602d11-c0ae-47ce-a7fd-998b12480e18" as $aura { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $subject;
+  A activate $equipment ability printed 2 targeting $subject;
+  A attack [$subject] at B;
+}

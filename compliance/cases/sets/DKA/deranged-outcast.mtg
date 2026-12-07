@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DKA.deranged-outcast";
+case = "Deranged Outcast sacrifices a chosen Human to put two counters on a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Deranged Outcast", "activated-ability", "human", "sacrifice", "target", "two-counters"];
+covers = ["115.1d", "122.1", "602.2b", "608.2c", "701.17a"];
+
+state {
+  card "Eager Cadet" as $sacrificed_human { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $remaining_human { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $nonhuman { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 3, colorless: 3 };
+}
+
+actions {
+  A cast "Deranged Outcast" as $outcast;
+  A activate $outcast ability printed 1 targeting $target choosing { sacrifice = $sacrificed_human; };
+  A activate $outcast ability printed 1 targeting $target choosing { sacrifice = $outcast; };
+  A pass priority;
+  B pass priority;
+}

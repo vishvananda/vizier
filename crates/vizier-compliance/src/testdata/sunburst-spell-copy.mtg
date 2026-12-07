@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.sunburst.spell_copy";
+case = "An unpaid permanent spell copy gets no counters while its paid original does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "foundation:4"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+definitions {
+  card @prior { name = "Generic Prior Sunburst Spell"; types = [instant]; oracle_text = "You gain 1 life."; }
+  card @subject { name = "Generic Copied Sunburst Spell"; types = [artifact, creature]; mana_cost = [generic 3]; power = 1; toughness = 1; oracle_text = "Sunburst\nStorm"; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { blue: 2, green: 1 };
+}
+
+actions {
+  A cast @prior as $prior;
+  A cast $subject;
+}

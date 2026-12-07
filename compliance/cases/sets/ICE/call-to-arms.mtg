@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.call-to-arms";
+case = "Call to Arms counts the chosen player's nontoken permanents and sacrifices itself on a tie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Call to Arms", "choice", "continuous-effect", "state-trigger", "sacrifice", "color", "boundary:recipient-root-order"];
+covers = ["111.1", "603.8", "611.3b", "613.1e", "613.4c", "614.12", "701.17a"];
+
+state {
+  mana A = { colorless: 1, white: 1, blue: 1 };
+  mana B = { colorless: 1, white: 1 };
+  card "Call to Arms" as $call { owner = A; controller = A; zone = hand; }
+  card "Silvercoat Lion" as $ours {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Porcelain Legionnaire" as $match { owner = B; controller = B; zone = battlefield; }
+  card "Porcelain Legionnaire" as $other_match { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast "Raise the Alarm" as $tokens;
+  A cast $call;
+  A choose for $call choice 0 = 1;
+  A choose for $call choice 0 = B;
+  A attack [$ours] at B;
+  A cast "Thoughtlace" as $recolor targeting $match;
+}

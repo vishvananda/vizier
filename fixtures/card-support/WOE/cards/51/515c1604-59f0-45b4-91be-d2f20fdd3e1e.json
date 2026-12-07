@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Frostbridge Guard",
+  "oracle_id": "515c1604-59f0-45b4-91be-d2f20fdd3e1e",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.WOE.frostbridge-guard",
+    "set.WOE.frostbridge-guard.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WOE.frostbridge-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Elemental\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.WOE.frostbridge-guard.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 2 }",
+        "position": 1
+      }
+    }
+  ]
+}

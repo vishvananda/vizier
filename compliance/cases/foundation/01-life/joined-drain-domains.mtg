@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.life.joined_drain_domains";
+case = "Joined damage and independent life gain cover players, creatures and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "damage", "life-gain", "targeting"];
+covers = ["115.1a", "119.3", "120.3", "608.2b", "608.2c"];
+
+state {
+  mana A = { red: 3, white: 3 };
+  card "Lightning Helix" as $first { owner = A; zone = A.hand; }
+  card "Lightning Helix" as $second { owner = A; zone = A.hand; }
+  card "Lightning Helix" as $third { owner = A; zone = A.hand; }
+  card "Wall of Stone" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first targeting B;
+  A cast $second targeting $creature;
+  A cast $third targeting $walker;
+}

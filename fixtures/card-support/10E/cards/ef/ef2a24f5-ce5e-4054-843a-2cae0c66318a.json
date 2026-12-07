@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Youthful Knight",
+  "oracle_id": "ef2a24f5-ce5e-4054-843a-2cae0c66318a",
+  "collector_numbers": [
+    "62",
+    "62★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.10E.youthful-knight",
+    "set.10E.youthful-knight.first-strike",
+    "set.ELD.youthful-knight",
+    "set.ELD.youthful-knight.first-strike",
+    "set.STH.youthful-knight",
+    "set.STH.youthful-knight.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.youthful-knight",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.10E.youthful-knight.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

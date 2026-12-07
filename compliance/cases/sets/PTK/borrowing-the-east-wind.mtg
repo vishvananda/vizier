@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.PTK.borrowing-the-east-wind";
+case = "Borrowing the East Wind damages horsemanship creatures and each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Borrowing the East Wind", "damage", "horsemanship", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "120.3a", "120.3e", "608.2c", "702.31", "704.5g"];
+
+state {
+  mana A = { green: 2, colorless: 3 };
+  card "Wu Elite Cavalry" as $own_horse { owner = A; controller = A; zone = battlefield; }
+  card "Elvish Warrior" as $own_ground { owner = A; controller = A; zone = battlefield; }
+  card "Chapel Geist" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Borrowing the East Wind" as $wind { owner = A; zone = hand; }
+  card "Wu Elite Cavalry" as $horse { owner = B; controller = B; zone = battlefield; }
+  card "Elvish Warrior" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wind choosing { variable x = 3; };
+}

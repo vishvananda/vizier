@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.USG.crater-hellion";
+case = "Crater Hellion deals 4 damage to each other creature on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "damage", "entry-trigger"];
+covers = ["120.1", "120.3e", "603.6a", "608.2c", "702.30a"];
+state {
+  card "Aegis Turtle" as $advance { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crater Hellion" as $echo { owner = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana B = { colorless: 4, red: 2 };
+  card "Crater Hellion" as $source { owner = A; zone = hand; }
+  card "Ageless Guardian" as $ally { owner = A; zone = battlefield; }
+  card "Ageless Guardian" as $enemy { owner = B; zone = battlefield; }
+  mana A = { colorless: 4, red: 2 };
+}
+actions {
+  A cast $source;
+  A attack [$advance] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B payment auto;
+}

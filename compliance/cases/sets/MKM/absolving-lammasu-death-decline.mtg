@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.absolving-lammasu-death-decline";
+case = "Absolving Lammasu gains three life when no Suspect target is chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "suspect", "target", "life-gain"];
+covers = ["603.3d", "608.2b", "701.60a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  mana A = { red: 2 };
+  card oracle "dbedd45e-f76c-4be7-ad89-ff57bed6626f" as $lammasu { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $kill { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $response { owner = A; zone = hand; }
+}
+actions {
+  A cast $kill targeting $lammasu;
+  A choose for $lammasu choice 0 = [];
+  A pass priority; B pass priority;
+}

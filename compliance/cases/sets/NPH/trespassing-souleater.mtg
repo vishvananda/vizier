@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.NPH.trespassing-souleater";
+case = "Trespassing Souleater uses blue mana and life to deal unblocked damage, affects only its source, and can be blocked again after cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Trespassing Souleater", "phyrexian-mana", "cannot-be-blocked", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "509.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1 };
+  card "Trespassing Souleater" as $souleater { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Trespassing Souleater" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $lethal_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+A activate $souleater ability printed 1;
+  A activate $souleater ability printed 1;
+  A attack [$souleater, $other] at B hold;
+  B block [$blocker -> $other];
+  B attack [] at A;
+  A attack [$souleater] at B hold;
+  B block [$lethal_blocker -> $souleater];
+}

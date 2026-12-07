@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "Killer Bees",
+  "oracle_id": "5da1f1af-d2e5-4e14-914b-d93f15626636",
+  "collector_numbers": [
+    "307"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.4ED.killer-bees",
+    "set.4ED.killer-bees.activated-pump",
+    "set.4ED.killer-bees.flying",
+    "set.5ED.killer-bees",
+    "set.5ED.killer-bees.activated-pump",
+    "set.5ED.killer-bees.flying",
+    "set.LEG.killer-bees",
+    "set.LEG.killer-bees.activated-pump",
+    "set.LEG.killer-bees.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5ED.killer-bees",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 0,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.5ED.killer-bees.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "position": 2,
+        "power": 0,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.5ED.killer-bees.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

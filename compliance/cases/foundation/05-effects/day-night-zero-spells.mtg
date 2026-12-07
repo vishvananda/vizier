@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.day_night_zero_spells";
+case = "No own-turn spells makes night before untap; unbound double-faced cards stay front up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "daybound", "nightbound", "transform"];
+covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "73a3b9a1-37a0-469a-9557-8c118a1ee78f" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d5b9c62d-fe98-4cbc-b4b6-012702bf6657" as $unbound { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+}

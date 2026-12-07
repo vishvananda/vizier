@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Crowd's Favor",
+  "oracle_id": "7a23915f-8bce-4aad-8395-0c736450a62d",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.effects.spell_pump_target_changes_stats",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.M15.crowd-s-favor"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Rotted Hystrix",
+  "oracle_id": "e600afe3-8d5b-46ab-b98c-f0bacb58ab2a",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.NPH.rotted-hystrix"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.rotted-hystrix",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Beast\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

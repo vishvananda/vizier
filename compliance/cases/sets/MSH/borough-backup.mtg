@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MSH.borough-backup";
+case = "Borough Backup creates two white 3/2 vigilant Heroes and basic landcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Borough Backup", "Hero", "vigilance", "token", "basic-landcycling", "search", "shuffle"];
+covers = ["111.1", "111.2", "111.10b", "608.2c", "702.20a", "702.20b", "702.20c", "702.29a", "702.29b", "702.29d", "701.23a", "701.24a"];
+
+state {
+  mana A = { white: 1, colorless: 8, red: 2 };
+  card "Borough Backup" as $spell { owner = A; controller = A; zone = hand; }
+  card "Borough Backup" as $declining_cycler { owner = A; zone = hand; }
+  card "Borough Backup" as $cycler { owner = A; zone = hand; }
+  card "Swamp" as $basic { owner = A; zone = library; }
+  card "Woodland Chasm" as $nonbasic { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A activate $declining_cycler ability printed 2;
+  A choose for $declining_cycler choice 0 = [];
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $basic;
+  A cast "Unnatural Speed" as $first_haste targeting $created_token_1;
+  A cast "Unnatural Speed" as $second_haste targeting $created_token_2;
+  A attack [$created_token_1, $created_token_2] at B hold;
+}

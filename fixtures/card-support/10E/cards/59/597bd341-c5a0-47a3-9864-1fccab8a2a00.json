@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Tangle Spider",
+  "oracle_id": "597bd341-c5a0-47a3-9864-1fccab8a2a00",
+  "collector_numbers": [
+    "303",
+    "303★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.10E.tangle-spider",
+    "set.10E.tangle-spider.flash",
+    "set.10E.tangle-spider.reach",
+    "set.DST.tangle-spider",
+    "set.DST.tangle-spider.flash",
+    "set.DST.tangle-spider.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.tangle-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.10E.tangle-spider.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.10E.tangle-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

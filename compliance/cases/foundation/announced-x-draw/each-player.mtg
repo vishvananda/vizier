@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.announced-x-draw.each-player";
+case = "Prosperity keeps the announced number for both players through ordered draw replacements";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "variable-cost", "draw", "dredge", "persistence:announced-x-group-draw"];
+covers = ["107.3a", "121.2", "121.2c", "702.52a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "c586312d-d04a-4bfb-bbb2-b41186ca178e" as $source { owner = A; zone = hand; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $a_dredger { owner = A; zone = graveyard; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $b_dredger { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_remaining;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_drawn;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_milled;
+  }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_remaining;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_drawn;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_milled;
+  }
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $a_dredger choice 0 = true;
+  checkpoint;
+  B choose for $b_dredger choice 0 = true;
+}

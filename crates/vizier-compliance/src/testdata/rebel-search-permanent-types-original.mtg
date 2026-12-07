@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.rebel-search.permanent-types";
+case = "Every permanent card type is eligible, including noncreatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "rebel", "mana-value", "shuffle"];
+covers = ["602.2", "701.19a", "701.19b", "701.20a"];
+
+definitions {
+  card @source { name = "Generic Recruiter"; types = [creature]; subtypes = [rebel]; power = 1; toughness = 1; oracle_text = "{4}, {T}: Search your library for a Rebel permanent card with mana value 3 or less, put it onto the battlefield, then shuffle."; }
+  card @creature { name = "Generic Creature"; types = [creature]; subtypes = [rebel]; mana_cost = [generic 3]; power = 1; toughness = 1; }
+  card @artifact { name = "Generic Artifact"; types = [kindred, artifact]; subtypes = [rebel]; mana_cost = [generic 3]; }
+  card @enchantment { name = "Generic Enchantment"; types = [kindred, enchantment]; subtypes = [rebel]; mana_cost = [generic 3]; }
+  card @land { name = "Generic Land"; types = [kindred, land]; subtypes = [rebel]; mana_cost = [generic 3]; }
+  card @planeswalker { name = "Generic Planeswalker"; types = [kindred, planeswalker]; subtypes = [rebel]; mana_cost = [generic 3]; loyalty = 3; }
+}
+state {
+  mana A = { colorless: 20 };
+  card @source as $s_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @creature as $creature { owner = A; zone = library; }
+  card @source as $s_artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @artifact as $artifact { owner = A; zone = library; }
+  card @source as $s_enchantment { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @enchantment as $enchantment { owner = A; zone = library; }
+  card @source as $s_land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @land as $land { owner = A; zone = library; }
+  card @source as $s_planeswalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @planeswalker as $planeswalker { owner = A; zone = library; }
+}
+actions {
+  A activate $s_creature ability printed 1;
+  A choose for $s_creature choice 0 = $creature;
+  A activate $s_artifact ability printed 1;
+  A choose for $s_artifact choice 0 = $artifact;
+  A activate $s_enchantment ability printed 1;
+  A choose for $s_enchantment choice 0 = $enchantment;
+  A activate $s_land ability printed 1;
+  A choose for $s_land choice 0 = $land;
+  A activate $s_planeswalker ability printed 1;
+  A choose for $s_planeswalker choice 0 = $planeswalker;
+}

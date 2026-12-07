@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DOM.zhalfirin-void";
+case = "Zhalfirin Void enters, scries one, and pays spells with each printed mana option";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Zhalfirin Void", "land", "enters", "scry", "mana"];
+covers = ["106.1", "305.1", "401.2", "603.2", "603.6a", "605.1a", "605.3b", "701.22a"];
+
+
+state {
+  card oracle "13aab4fc-4c89-45e6-8275-b074b00d0ee9" as $entered { owner = A; zone = A.hand; }
+  card oracle "13aab4fc-4c89-45e6-8275-b074b00d0ee9" as $source0 { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card oracle "c8d479b8-b96c-4382-97d3-68d85cf371ba" as $payment0 { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first;
+  }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = ordered [$first];
+  A activate $source0 ability printed 2;
+  A cast $payment0 hold;
+  A pass priority;
+  B pass priority;
+}

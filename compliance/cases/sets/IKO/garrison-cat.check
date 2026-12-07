@@ -1,0 +1,14 @@
+legal;
+$source.zone = B.graveyard;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Human Soldier Token";
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Human", "Soldier"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.owner = A;
+$bystander.zone = A.graveyard;
+battlefield.objects = [$created_token_1];
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.sacrificed_source_power";
+case = "An animated source adds its last known power to the sacrificed creatures' total";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage", "sacrifice", "last-known-information"];
+covers = ["113.7a", "208.5", "608.2h", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Sword of the Ages" as $sword {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Ensoul Artifact" as $aura targeting $sword;
+  A activate $sword ability printed 2 choosing { target_group 1 = [B]; sacrifice = $creature; };
+}

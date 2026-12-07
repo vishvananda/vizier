@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.earthbind_lethal_damage_cleans_up_aura";
+case = "Lethal Earthbind-style damage removes the creature and Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage", "flying", "state-based-action", "trigger"];
+covers = ["120.3", "303.4c", "603.4", "608.2h", "704.5g", "704.5m"];
+
+state {
+  card "Armored Pegasus" as $flyer { counters = {"+1/+0": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast "Earthbind" as $bind targeting $flyer;
+}

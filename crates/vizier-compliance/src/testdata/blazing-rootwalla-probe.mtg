@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MH2.blazing-rootwalla";
+case = "Blazing Rootwalla is cast for zero madness and its pump ability rejects a second activation this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "madness", "discard", "activated-ability", "pump", "once-each-turn"];
+covers = ["601.2", "602.1", "602.5d", "611.2a", "701.9a", "702.35a"];
+
+definitions {
+  card @source { name = "Generic Discard Device"; types = [artifact]; abilities { activated chosen_discard target player controller_turn { mana_cost = [generic 1]; } } }
+  card @spare { name = "Generic Spare Card"; types = [artifact]; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @spare as $spare { owner = A; zone = hand; }
+  card "Blazing Rootwalla" as $root { owner = A; zone = hand; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting A;
+  A choose for $source choice 0 = $root;
+  A pass priority;
+  B pass priority;
+  A choose for $root choice 0 = $root;
+  A pass priority;
+  B pass priority;
+  A activate $root ability printed 1;
+  A activate $root ability printed 1;
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Bedevil",
+  "oracle_id": "bceecc64-96f1-4e7b-8904-0aef90377764",
+  "collector_numbers": [
+    "179"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_artifact_creature_or_planeswalker_rejects_enchantment",
+    "foundation.effects.destroy_artifact_creature_or_planeswalker_rejects_land",
+    "foundation.effects.destroy_creature_or_planeswalker_spell",
+    "foundation.effects.destroy_target_artifact_or_enchantment_accepts_both"
+  ],
+  "set_cases": [
+    "set.RNA.bedevil"
+  ]
+}

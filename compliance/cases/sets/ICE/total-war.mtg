@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.ICE.total-war";
+case = "Total War destroys untapped non-Wall nonattackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Total War", "attack", "combat", "destroy", "untapped"];
+covers = ["508.1d", "603.1", "603.2", "603.3", "608.2c", "701.8a"];
+
+state {
+  mana B = { green: 1, colorless: 1 };
+
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Total War" as $war {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $tapped_survivor {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Tundra Wall" as $wall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $defender_creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B cast "Balduvian Bears" as $recent_nonattacker;
+  B attack [$attacker] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

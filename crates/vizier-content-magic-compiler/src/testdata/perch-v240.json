@@ -1,0 +1,347 @@
+[
+  {
+    "args": {
+      "ability": {
+        "args": {
+          "gift": [
+            {
+              "instructions": [
+                {
+                  "args": {
+                    "operation": {
+                      "args": {
+                        "action": {
+                          "TakeExtraTurn": {
+                            "times": null
+                          }
+                        },
+                        "actor": {
+                          "args": {
+                            "kind": "GiftedPlayer"
+                          },
+                          "kind": "One"
+                        }
+                      },
+                      "kind": "Keyword"
+                    },
+                    "result": 4294967295
+                  },
+                  "kind": "Effect"
+                }
+              ]
+            }
+          ],
+          "promised": {
+            "args": {
+              "announcement": {
+                "modes": null,
+                "targets": []
+              },
+              "body": {
+                "instructions": [
+                  {
+                    "args": {
+                      "operation": {
+                        "args": {
+                          "entry": {
+                            "controller": null,
+                            "counters": [],
+                            "states": [],
+                            "tapped": false
+                          },
+                          "players": {
+                            "args": {
+                              "kind": "AbilityController"
+                            },
+                            "kind": "One"
+                          },
+                          "tokens": [
+                            {
+                              "amount": {
+                                "args": 4,
+                                "kind": "Constant"
+                              },
+                              "recipe": {
+                                "Defined": {
+                                  "abilities": [
+                                    {
+                                      "args": {
+                                        "kind": "Flying"
+                                      },
+                                      "kind": "Keyword"
+                                    }
+                                  ],
+                                  "abilities_of": null,
+                                  "card_types": [
+                                    "Creature"
+                                  ],
+                                  "chosen_color": false,
+                                  "chosen_creature_type": false,
+                                  "colors": [
+                                    "Blue"
+                                  ],
+                                  "name": "FromSubtypes",
+                                  "power_toughness": [
+                                    {
+                                      "args": 2,
+                                      "kind": "Constant"
+                                    },
+                                    {
+                                      "args": 2,
+                                      "kind": "Constant"
+                                    }
+                                  ],
+                                  "subtypes": [
+                                    "Bird"
+                                  ],
+                                  "supertypes": []
+                                }
+                              },
+                              "words": "CreatingEffect"
+                            }
+                          ]
+                        },
+                        "kind": "CreateTokens"
+                      },
+                      "result": 4294967295
+                    },
+                    "kind": "Effect"
+                  },
+                  {
+                    "args": {
+                      "operation": {
+                        "args": {
+                          "action": {
+                            "PhaseOut": {
+                              "until": null
+                            }
+                          },
+                          "actor": {
+                            "args": {
+                              "kind": "AbilityController"
+                            },
+                            "kind": "One"
+                          },
+                          "objects": {
+                            "args": {
+                              "filter": {
+                                "args": {
+                                  "args": {
+                                    "kind": "AbilityController"
+                                  },
+                                  "kind": "One"
+                                },
+                                "kind": "ControlledBy"
+                              },
+                              "kind": "Permanent",
+                              "scope": {
+                                "Shared": "Battlefield"
+                              }
+                            },
+                            "kind": "Zone"
+                          }
+                        },
+                        "kind": "KeywordEach"
+                      },
+                      "result": 4294967294
+                    },
+                    "kind": "Effect"
+                  },
+                  {
+                    "args": {
+                      "operation": {
+                        "args": {
+                          "affected": {
+                            "Players": {
+                              "args": {
+                                "kind": "AbilityController"
+                              },
+                              "kind": "One"
+                            }
+                          },
+                          "changes": [
+                            {
+                              "args": "LifeTotalLocked",
+                              "kind": "PlayerRule"
+                            },
+                            {
+                              "args": {
+                                "GrantKeyword": {
+                                  "Protection": {
+                                    "Objects": {
+                                      "filter": {
+                                        "kind": "Any"
+                                      },
+                                      "kind": "Any"
+                                    }
+                                  }
+                                }
+                              },
+                              "kind": "PlayerRule"
+                            }
+                          ],
+                          "duration": {
+                            "UntilNextTurn": {
+                              "kind": "AbilityController"
+                            }
+                          },
+                          "evaluation": "LiveObjects",
+                          "source": {
+                            "kind": "Source"
+                          }
+                        },
+                        "kind": "CreateContinuousEffect"
+                      },
+                      "result": 4294967293
+                    },
+                    "kind": "Effect"
+                  },
+                  {
+                    "args": {
+                      "operation": {
+                        "args": {
+                          "destination": {
+                            "Exile": {
+                              "arrival": {
+                                "counters": [],
+                                "states": []
+                              },
+                              "visibility": "FaceUp"
+                            }
+                          },
+                          "objects": {
+                            "args": {
+                              "kind": "Source"
+                            },
+                            "kind": "One"
+                          },
+                          "qualifiers": []
+                        },
+                        "kind": "Move"
+                      },
+                      "result": 4294967292
+                    },
+                    "kind": "Effect"
+                  }
+                ]
+              }
+            },
+            "kind": "Spell"
+          },
+          "unpromised": {
+            "args": {
+              "announcement": {
+                "modes": null,
+                "targets": []
+              },
+              "body": {
+                "instructions": [
+                  {
+                    "args": {
+                      "operation": {
+                        "args": {
+                          "entry": {
+                            "controller": null,
+                            "counters": [],
+                            "states": [],
+                            "tapped": false
+                          },
+                          "players": {
+                            "args": {
+                              "kind": "AbilityController"
+                            },
+                            "kind": "One"
+                          },
+                          "tokens": [
+                            {
+                              "amount": {
+                                "args": 4,
+                                "kind": "Constant"
+                              },
+                              "recipe": {
+                                "Defined": {
+                                  "abilities": [
+                                    {
+                                      "args": {
+                                        "kind": "Flying"
+                                      },
+                                      "kind": "Keyword"
+                                    }
+                                  ],
+                                  "abilities_of": null,
+                                  "card_types": [
+                                    "Creature"
+                                  ],
+                                  "chosen_color": false,
+                                  "chosen_creature_type": false,
+                                  "colors": [
+                                    "Blue"
+                                  ],
+                                  "name": "FromSubtypes",
+                                  "power_toughness": [
+                                    {
+                                      "args": 2,
+                                      "kind": "Constant"
+                                    },
+                                    {
+                                      "args": 2,
+                                      "kind": "Constant"
+                                    }
+                                  ],
+                                  "subtypes": [
+                                    "Bird"
+                                  ],
+                                  "supertypes": []
+                                }
+                              },
+                              "words": "CreatingEffect"
+                            }
+                          ]
+                        },
+                        "kind": "CreateTokens"
+                      },
+                      "result": 4294967295
+                    },
+                    "kind": "Effect"
+                  },
+                  {
+                    "args": {
+                      "operation": {
+                        "args": {
+                          "destination": {
+                            "Exile": {
+                              "arrival": {
+                                "counters": [],
+                                "states": []
+                              },
+                              "visibility": "FaceUp"
+                            }
+                          },
+                          "objects": {
+                            "args": {
+                              "kind": "Source"
+                            },
+                            "kind": "One"
+                          },
+                          "qualifiers": []
+                        },
+                        "kind": "Move"
+                      },
+                      "result": 4294967294
+                    },
+                    "kind": "Effect"
+                  }
+                ]
+              }
+            },
+            "kind": "Spell"
+          }
+        },
+        "kind": "Gift"
+      },
+      "label": null,
+      "reminder": true
+    },
+    "kind": "WithPresentation"
+  }
+]

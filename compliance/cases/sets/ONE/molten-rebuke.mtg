@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ONE.molten-rebuke";
+case = "Molten Rebuke damages creatures and planeswalkers and destroys Equipment in either mode choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Molten Rebuke", "modal", "damage", "Equipment"];
+covers = ["115.1a", "601.2b", "601.2c", "608.2c", "120.3d", "120.3e", "701.8a"];
+
+state {
+  mana A = { red: 20 };
+  card "Fortress Crab" as $creature { counters = {"+1/+1": 1, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 10}; owner = B; controller = B; zone = battlefield; }
+  card "Bonesplitter" as $equipment { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $both_creature { counters = {"+1/+1": 1, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Bonesplitter" as $both_equipment { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Molten Rebuke" as $creature_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$creature]; };
+  A cast "Molten Rebuke" as $walker_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$walker]; };
+  A cast "Molten Rebuke" as $equipment_spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$equipment]; };
+  A cast "Molten Rebuke" as $both_spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$both_creature]; target_group 2 = [$both_equipment]; };
+}

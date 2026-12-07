@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.casting.recast_mana_source_receipt";
+case = "A paid spell keeps the recast mana source while an effect retains its prior incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "boundary:recipient-root-order", "mana", "loyalty", "payment", "incarnation"];
+covers = ["400.7", "601.2h", "606.3", "608.2c", "611.2a"];
+
+
+state {
+  mana A = { colorless: 3, blue: 2, red: 1, white: 1 };
+  card "Chandra, Novice Pyromancer" as $walker { owner = A; zone = battlefield; }
+  card "Bramblesnap" as $ally { owner = A; zone = battlefield; }
+  card "Scorching Shot" as $spell { owner = A; zone = hand; }
+  card "Fortress Crab" as $payoff_target { owner = B; controller = B; zone = battlefield; }
+  card "Soul Warden" as $life_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $walker ability printed 1;
+  A cast "Boomerang" as $bounce targeting $walker;
+  A cast $walker;
+  A activate $walker ability printed 2;
+  A cast $spell targeting $payoff_target;
+  A payment spend red from $walker;
+  A payment spend red from $walker;
+  A payment commit;
+  A cast "Eager Cadet" as $late;
+}

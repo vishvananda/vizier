@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.bestow.attaches";
+case = "Bestow resolves as an Aura enchanting an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "bestow", "casting", "aura"];
+covers = ["601.2b", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f"];
+
+template {
+  subject @gift from "Nyxborn Shieldmate";
+  parameters { pool = { white: 3 }; power = 1; toughness = 2; }
+}
+
+state {
+  card @gift as $gift { owner = A; zone = hand; }
+  card "Grizzly Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  mana A = %{pool};
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $gift choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+}

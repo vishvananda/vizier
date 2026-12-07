@@ -1,0 +1,11 @@
+legal;
+$snare.zone = battlefield;
+$drawn.zone = A.hand;
+$second_drawn.zone = A.hand;
+$departing_snare.zone = A.graveyard;
+$creature.tapped = true;
+$ordinary.tapped = false;
+$released.tapped = false;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

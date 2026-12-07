@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.earthbind_damage_can_be_prevented";
+case = "Prevention applies to damage from an Earthbind-style trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage", "flying", "prevention", "trigger"];
+covers = ["120.3", "303.4", "603.4", "608.2h", "615.1a", "615.7"];
+
+state {
+  card "Barrenton Medic" as $healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Armored Pegasus" as $flyer { counters = {"+1/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $healer ability printed 1 targeting $flyer;
+  A cast "Earthbind" as $bind targeting $flyer;
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Hold for Ransom",
+  "oracle_id": "0c9336c0-c0ec-4fb4-af7c-a7766265e927",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_ransom_departed",
+    "foundation.effects.aura_ransom_other_controller",
+    "foundation.effects.aura_ransom_prevents_attack",
+    "foundation.effects.aura_ransom_prevents_block",
+    "foundation.effects.aura_ransom_repeat",
+    "foundation.effects.aura_ransom_requires_payment",
+    "foundation.effects.aura_ransom_sorcery_only"
+  ],
+  "set_cases": [
+    "set.SNC.hold-for-ransom"
+  ]
+}

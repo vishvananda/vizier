@@ -1,0 +1,39 @@
+compliance = 4;
+id = "foundation.effects.self_pump_twice_each_turn_stacks_and_resets";
+case = "Two paid self pumps expire at cleanup and can be used again on the next player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "activated-ability", "activation-limit", "duration", "power-toughness"];
+covers = ["514.2", "602.1", "602.5d", "611.2a"];
+
+template {
+  subject @pumper from "Vampire Bats";
+  parameters { position = 2; power = 0; toughness = 1; }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2 };
+  card @pumper as $pumper { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = B.library; }
+}
+actions {
+  A activate $pumper ability printed %{position};
+  A payment spend black;
+  A payment commit;
+  A activate $pumper ability printed %{position};
+  A payment spend black;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $first ability printed 1;
+  A activate $second ability printed 1;
+  A activate $pumper ability printed %{position};
+  B pass priority;
+  A activate $pumper ability printed %{position};
+}

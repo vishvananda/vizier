@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.cantrip_illegal_target_skips_draw";
+case = "A returning cantrip draws only when its target remains legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cantrip", "targeting"];
+covers = ["400.7", "608.2b", "608.2c", "121.2"];
+
+state {
+  mana A = { colorless: 4, blue: 2 };
+  card "Balduvian Bears" as $target { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Island" as $remaining; card "Mountain" as $draw; }
+}
+actions {
+  A cast "Repulse" as $first targeting $target hold;
+  A cast "Repulse" as $second targeting $target;
+}

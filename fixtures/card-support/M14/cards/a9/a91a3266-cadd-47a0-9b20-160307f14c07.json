@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Archaeomancer",
+  "oracle_id": "a91a3266-cadd-47a0-9b20-160307f14c07",
+  "collector_numbers": [
+    "43"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_spell_return.instant",
+    "foundation.entry_spell_return.no_target",
+    "foundation.entry_spell_return.noncast_entry_source_leaves",
+    "foundation.entry_spell_return.rejects_creature",
+    "foundation.entry_spell_return.rejects_hand",
+    "foundation.entry_spell_return.rejects_opponent_graveyard",
+    "foundation.entry_spell_return.sorcery",
+    "foundation.entry_spell_return.target_leaves"
+  ],
+  "set_cases": [
+    "set.M13.archaeomancer"
+  ]
+}

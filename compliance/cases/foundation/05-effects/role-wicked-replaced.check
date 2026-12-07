@@ -1,0 +1,9 @@
+legal;
+$creature.power = 7;
+$creature.toughness = 8;
+B.life = 19;
+$aura.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Royal";
+battlefield.objects = [$creature, $aura, $created_token_1];
+stack.objects = [];

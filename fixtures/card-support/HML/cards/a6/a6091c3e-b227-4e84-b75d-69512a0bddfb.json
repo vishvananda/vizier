@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Clockwork Swarm",
+  "oracle_id": "a6091c3e-b227-4e84-b75d-69512a0bddfb",
+  "collector_numbers": [
+    "104"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.cant_be_blocked_by_wall_rejects_wall",
+    "foundation.combat.participation_removes_source_counter",
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.bounded_source_counter_choice_endpoints",
+    "foundation.effects.bounded_source_counter_rejects_wrong_step",
+    "foundation.effects.bounded_source_counter_source_departs",
+    "foundation.effects.entry_plus_one_plus_zero_counters",
+    "foundation.mana.bounded_x_counter_activation_payment",
+    "foundation.mana.bounded_x_counter_activation_rejects_unaffordable"
+  ],
+  "set_cases": [
+    "set.HML.clockwork-swarm"
+  ]
+}

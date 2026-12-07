@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.artifact_protection_detaches_aura";
+case = "Protection from white removes an attached white Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "white", "protection", "attachment"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16d", "702.16e", "702.16f"];
+
+state {
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $protected { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A cast oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $attachment targeting $protected;
+  A cast oracle "860468b3-625a-4663-a5ae-336ae10fc7d0" as $ward targeting $protected;
+}

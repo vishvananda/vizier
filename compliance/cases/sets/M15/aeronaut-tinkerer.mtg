@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.M15.aeronaut-tinkerer";
+case = "Only the Aeronaut Tinkerer whose controller has an artifact can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Aeronaut Tinkerer", "artifact", "conditional", "flying", "blocking"];
+covers = ["509.1b", "604.1", "611.3b", "702.9b"];
+
+state {
+  card "Aeronaut Tinkerer" as $ground_tinkerer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aeronaut Tinkerer" as $flying_tinkerer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Bog Imp" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$ground_tinkerer, $flyer] at B hold;
+  B block [$blocker -> $ground_tinkerer, $flying_tinkerer -> $flyer];
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.WTH.odylic-wraith";
+case = "Odylic Wraith's Swampwalk attacker deals player damage and makes that player discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Odylic Wraith", "swampwalk", "combat damage", "discard", "trigger"];
+covers = ["509.1b", "702.14a", "603.2", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Odylic Wraith" as $wraith {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $swamp { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $discard { owner = B; controller = B; zone = B.hand; }
+  card "Island" as $kept { owner = B; zone = B.hand; }
+  card "Plains" as $a_kept { owner = A; zone = A.hand; }
+}
+
+actions {
+  A attack [$wraith] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $wraith choice 0 = $discard;
+}

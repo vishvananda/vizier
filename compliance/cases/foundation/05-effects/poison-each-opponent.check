@@ -1,0 +1,10 @@
+legal;
+A.cards_drawn = 2;
+A.life = 18;
+B.counter["poison"] = 1;
+C.counter["poison"] = 1;
+B.life = 20;
+C.life = 20;
+$first.zone = A.hand;
+$second.zone = A.hand;
+stack.objects = [];

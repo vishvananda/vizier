@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ORI.ringwarden-owl";
+case = "Ringwarden Owl flies past a forced ground blocker stacks its own noncreature prowess, ignores creature and opposing spells, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Ringwarden Owl", "flying", "prowess", "noncreature spell", "until-end-of-turn"];
+covers = ["603.2", "509.1", "611.2a", "702.9b", "702.108a", "514.2"];
+
+state {
+  mana A = { green: 2, colorless: 1, red: 1 };
+  mana B = { red: 1 };
+  card "Ringwarden Owl" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Memnite" as $creature;
+  A cast "Lure" as $lure targeting $attacker;
+  A cast "Lightning Bolt" as $spell targeting A;
+  A pass priority;
+  B cast "Lightning Bolt" as $opponent_spell targeting A;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

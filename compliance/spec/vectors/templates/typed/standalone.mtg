@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.vectors.typed_face";
+case = "A typed subject pays its pool from a stated map and shows its printed face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "vector"];
+covers = ["202.2", "602.2b"];
+
+definitions {
+  card @typed {
+    name = "Generic Typed Subject";
+    colors = [green]; supertypes = [legendary];
+    types = [creature]; power = 2; toughness = 2;
+    abilities {
+      activated self_pump_until_end_of_turn 1 1 { mana_cost = [colored green 1]; }
+    }
+  }
+  card @consumer { name = "Generic Consumer"; mana_cost = [colored green 1]; types = [enchantment]; }
+}
+
+state {
+  mana A = { green: 1 };
+  card @typed as $typed { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $typed ability printed 1;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.GPT.izzet-boilerworks";
+case = "Izzet Boilerworks enters tapped, returns a land its controller controls, and produces blue and red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Izzet Boilerworks", "land", "enters-tapped", "triggered-ability", "return-to-hand", "mana", "blue", "red"];
+covers = ["106.4", "305.2", "305.4", "603.2", "605.1a"];
+
+
+state {
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Brute Force" as $proof { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Izzet Boilerworks" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Izzet Boilerworks" as $source { owner = B; controller = A; zone = battlefield; tapped = false; }
+  card "Reach Through Mists" as $proof_spell { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $proof_spell targeting A;
+  A cast $proof targeting $witness;
+  A play $entering;
+  A pass priority;
+  B pass priority;
+  A choose for $entering choice 0 = $source;
+}

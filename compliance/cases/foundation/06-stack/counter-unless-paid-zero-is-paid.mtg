@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.stack.counter_unless_paid_zero_is_paid";
+case = "The target spell's controller can acknowledge a zero chosen X payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "counter", "mana", "stack", "variable-cost", "zero"];
+covers = ["107.3", "107.3a", "118.5", "118.12", "608.2b", "608.2c", "701.5a"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting B hold;
+  A pass priority;
+  B cast "Clash of Wills" as $counter choosing {
+    target_group 1 = [$bolt];
+    variable x = 0;
+  };
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

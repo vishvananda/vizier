@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.mana.sacrifice_mana_combination";
+case = "Sacrificing a borrowed Forest supplies the chosen mix of two mana colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "activated-ability", "sacrifice", "mana-choice"];
+covers = ["106.1b", "118.3", "602.2b", "605.3b", "701.21a"];
+
+template {
+  subject @subject from "Orcish Lumberjack";
+  parameters { activation = 1; mode = 2; first = red; first_count = 2; second = green; second_count = 1;
+    payment_one = "Raging Goblin"; payment_two = "Raging Goblin"; payment_three = "Elvish Mystic"; }
+}
+
+state {
+  mana A = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $forest { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed %{activation} choosing {
+    mode_group 1 = [mode %{mode}];
+    sacrifice = $forest;
+  };
+  A cast %{payment_one} as $payment_one;
+  A cast %{payment_two} as $payment_two;
+  A cast %{payment_three} as $payment_three;
+}

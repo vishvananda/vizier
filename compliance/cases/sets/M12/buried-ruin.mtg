@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.M12.buried-ruin";
+case = "Buried Ruin produces colorless mana and returns a target artifact card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Buried Ruin", "activated-ability", "mana", "colorless", "tap", "sacrifice", "artifact", "graveyard", "return"];
+covers = ["106.1a", "602.2b", "605.1a", "605.3a", "605.3b", "701.20a", "701.17a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Buried Ruin" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Buried Ruin" as $return_source { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = A; zone = graveyard; }
+  card "Welding Jar" as $drawn_card { owner = A; zone = library; }
+  mana A = { green: 2, white: 1, blue: 1 };
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A cast $payment_spell targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $return_source ability printed 2 targeting $artifact;
+  A pass priority;
+  B pass priority;
+}

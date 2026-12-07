@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.MKM.trostani-three-whispers";
+case = "Trostani grants deathtouch, vigilance, and double strike to creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Trostani, Three Whispers", "activated-ability", "deathtouch", "vigilance", "double-strike"];
+covers = ["602.2b", "608.2c", "611.2a", "702.2a", "702.4a", "702.8a", "510.1a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 2, white: 4 };
+  card "Trostani, Three Whispers" as $trostani {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $assassin {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $vigilant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $blocker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $trostani ability printed 1 targeting $assassin hold;
+  A pass priority;
+  B pass priority;
+  A activate $trostani ability printed 2 targeting $vigilant hold;
+  A pass priority;
+  B pass priority;
+  A activate $trostani ability printed 3 targeting $striker hold;
+  A pass priority;
+  B pass priority;
+  A attack [$blocker, $vigilant, $striker] at B hold;
+  B block [$assassin -> $blocker];
+}

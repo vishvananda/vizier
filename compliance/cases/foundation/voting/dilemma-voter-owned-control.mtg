@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.voting.dilemma-voter-owned-control";
+case = "A money vote permits nontargeting permanent control and time grants an extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["council-s-dilemma", "voting", "persistence:dilemma-voter-owned-control"];
+covers = ["207.2c", "701.32", "608.2c", "701.21a", "701.8a"];
+state {
+  mana A = { blue: 2, colorless: 7 };
+  card oracle "a69265b2-0e37-4d86-866e-e4a923233b4d" as $subject { owner = A; zone = hand; }
+
+  card oracle "dbdd0963-b395-4cb8-ad9a-ed85a3e9f2e5" as $taken { owner = B; controller = B; zone = battlefield; }
+  card oracle "dbdd0963-b395-4cb8-ad9a-ed85a3e9f2e5" as $not_owned { owner = A; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = 1;
+  checkpoint;
+  B choose for $subject choice 0 = 2;
+  checkpoint;
+  A choose for $subject choice 0 = [$taken];
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DRK.inquisition";
+case = "Inquisition reveals a target player's hand and deals damage for its white cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Inquisition", "damage", "hand", "hidden-information", "targeting"];
+covers = ["120.3a", "400.2", "608.2c", "701.16", "609.3"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card "Inquisition" as $spell { owner = A; controller = A; zone = hand; }
+  card "Eager Cadet" as $white { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $nonwhite { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B;
+}

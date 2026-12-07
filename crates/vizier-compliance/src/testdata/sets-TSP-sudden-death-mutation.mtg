@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.TSP.sudden-death";
+case = "Sudden Death gives its target creature -4/-4 and the effect expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Sudden Death", "split-second", "power-toughness", "duration"];
+covers = ["608.2c", "611.2a", "613.4c", "702.61a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 1 };
+  card "Sudden Death" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Colossapede" as $subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell targeting $subject;
+  A pass priority;
+  B pass priority;
+}

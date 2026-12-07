@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.ravenous.without-keyword";
+case = "Ravenous without-keyword: entry counters follow X and only X at least five draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ravenous", "X", "counter", "draw"];
+covers = ["107.3m", "603.4", "702.156a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ivy Elemental" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 6 };
+}
+actions {
+  A cast $subject hold choosing { variable x = 5; };
+  A pass priority;
+  B pass priority;
+}

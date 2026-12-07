@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.OTJ.forlorn-flats";
+case = "Forlorn Flats enters tapped, damages its target opponent, and pays white and black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Forlorn Flats", "land", "enters-tapped", "trigger", "damage", "target-opponent", "mana", "white", "black"];
+covers = ["106.1a", "106.3", "106.4", "305.4", "601.2", "603.3", "605.1a", "605.3a", "605.3b", "608.2c", "614.1c", "614.12"];
+
+
+
+state {
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 14; }
+  card "Forlorn Flats" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Forlorn Flats" as $source_white { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Forlorn Flats" as $source_black { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { white: 0, black: 0 };
+}
+
+actions {
+  A play $entering;
+  A choose for $entering choice 0 = B;
+  A pass priority; B pass priority;
+  A activate $source_white ability printed 3 producing white;
+  A cast "Qilin's Blessing" as $dual_spell targeting $witness;
+  A activate $source_black ability printed 3 producing black;
+  A cast "Tainted Strike" as $proof targeting $witness;
+  A pass priority; B pass priority;
+}

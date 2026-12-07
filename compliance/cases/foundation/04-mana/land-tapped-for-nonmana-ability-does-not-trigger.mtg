@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.land_tapped_for_nonmana_ability_does_not_trigger";
+case = "A land tapped for a nonmana ability does not trigger mana damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "damage", "land", "trigger"];
+covers = ["106.12", "106.12a", "120.3a", "602.1", "602.2b", "603.1", "603.2", "605.1a"];
+
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card "Manabarbs" as $observer { owner = B; controller = B; zone = battlefield; }
+  card "Keldon Megaliths" as $land { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A activate $land ability printed 3 targeting B;
+}

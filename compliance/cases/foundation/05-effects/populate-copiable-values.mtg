@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.populate_copiable_values";
+case = "Populate copies base characteristics and abilities but not counters, tap state or temporary pumps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "populate", "token", "copy", "choice"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+state {
+  mana A = { green: 2, blue: 1, white: 1, colorless: 6 };
+  card "Captivating Cave" as $maker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Jungleborn Pioneer" as $pioneer;
+  A activate $maker ability printed 3 targeting $created_token_1;
+  A cast "Giant Growth" as $pump targeting $created_token_1;
+  A cast "Twiddle" as $tap targeting $created_token_1;
+  A choose for $tap choice 0 = tap;
+  A cast "Wake the Reflections" as $subject;
+  A choose for $subject choice 0 = $created_token_1;
+}

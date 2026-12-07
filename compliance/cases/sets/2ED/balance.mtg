@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.2ED.balance";
+case = "Balance equalizes lands, hands, and creatures in order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Balance", "APNAP", "choice", "discard", "sacrifice", "simultaneous"];
+covers = ["101.4", "101.4a", "101.4b", "608.2c", "701.8a", "701.21a"];
+
+state {
+  card "Balance" as $balance { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $a_hand_keep { owner = A; zone = hand; }
+  card "Plains" as $a_land_keep { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_land_first { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_land_second { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $a_creature_keep {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Gray Ogre" as $a_creature_sacrifice {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Swamp" as $b_land_keep { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_hand_keep { owner = B; zone = hand; }
+  card "Island" as $b_hand_first { owner = B; zone = hand; }
+  card "Forest" as $b_hand_second { owner = B; zone = hand; }
+  card "Grizzly Bears" as $b_creature_keep {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $balance hold;
+  A pass priority;
+  B pass priority;
+  A choose for $balance choice 0 = [$a_land_first, $a_land_second];
+  B choose for $balance choice 0 = [$b_hand_first, $b_hand_second];
+  A choose for $balance choice 0 = [$a_creature_sacrifice];
+}

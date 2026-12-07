@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.GPT.gruul-guildmage";
+case = "Gruul Guildmage pays hybrid mana, repeatedly sacrifices lands to damage players or planeswalkers, and stacks pumps that expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Gruul Guildmage", "hybrid-mana", "activated-ability", "sacrifice", "damage", "power-toughness", "duration"];
+covers = ["107.4e", "602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  card "Gruul Guildmage" as $guildmage { owner = A; zone = A.hand; }
+  card "Maze of Ith" as $land { owner = B; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $second_land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4, green: 4, colorless: 12 };
+}
+
+actions {
+  A cast $guildmage;
+  A activate $guildmage ability printed 1 choosing {
+    sacrifice = $land;
+    target_group 1 = [B];
+  };
+  A activate $guildmage ability printed 1 choosing {
+    sacrifice = $second_land;
+    target_group 1 = [$walker];
+  };
+  A activate $guildmage ability printed 2 targeting $target;
+  A activate $guildmage ability printed 2 targeting $target;
+  A attack [$target] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

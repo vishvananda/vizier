@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.reinforce.reject_wrong_color";
+case = "Reinforce reject wrong color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:reinforce", "hand", "discard", "counters", "oracle-parser"];
+covers = ["702.77a", "602.2b", "608.2b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "390320f7-11b8-4b61-8316-36c396470a09" as $source { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, white: 1 };
+}
+actions {
+  A activate $source ability printed 2 targeting $target;
+}

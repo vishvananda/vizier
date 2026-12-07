@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Noble Elephant",
+  "oracle_id": "99dd6f15-855f-431f-a3c8-31f1421af88f",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.banding_bands_with_nonbander",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.MIR.noble-elephant",
+    "set.MIR.noble-elephant.banding",
+    "set.MIR.noble-elephant.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.noble-elephant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Elephant\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MIR.noble-elephant.banding",
+      "template": "foundation.combat.banding_bands_with_nonbander",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MIR.noble-elephant.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

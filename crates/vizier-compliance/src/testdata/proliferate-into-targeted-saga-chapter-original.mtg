@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.proliferate_into_targeted_saga_chapter";
+case = "Proliferation retains the triggered chapter target choice and its temporary effects expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "proliferate", "saga", "choice", "target", "duration", "persistence:proliferate-targeted-chapter"];
+covers = ["701.34", "714.2", "714.3", "603.3d", "611.2a", "514.2"];
+
+definitions {
+  card @spell { name = "Generic Chapter Proliferation"; types = [instant]; oracle_text = "Proliferate."; }
+  card @saga { name = "Generic Targeted Chronicle"; types = [enchantment]; subtypes = [Saga]; oracle_text = "I, II — Target creature you control gets +1/+1 and gains flying until end of turn.\nIII — You gain 1 life."; }
+  card @target { name = "Generic Chapter Target"; types = [creature]; power = 2; toughness = 3; }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @saga as $saga { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card @target as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @spell as $spell;
+  checkpoint;
+  A choose for $spell choice 0 = [$saga];
+  checkpoint;
+  A choose for $saga choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.equip_attaches_and_buffs";
+case = "Equip attaches generic Equipment to a controlled creature and applies its static bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equip", "attachment", "activated-ability", "continuous-effect"];
+covers = ["702.6a", "702.6b", "613.4c"];
+
+state {
+  card "Bonesplitter" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+}

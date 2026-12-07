@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MRD.leonin-abunas";
+case = "Leonin Abunas gives hexproof to artifacts it controls, allows friendly targeting and loses protection when its source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Leonin Abunas", "artifact", "hexproof", "targeting"];
+covers = ["611.3b", "702.11b", "115.1a", "115.1c"];
+
+
+state {
+  mana A = { blue: 1 };
+  mana B = { colorless: 1, black: 2, red: 2 };
+  card "Leonin Abunas" as $guardian { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $protected { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $unprotected { owner = A; controller = B; zone = battlefield; }
+  card "Smelt" as $first_spell { owner = B; zone = B.hand; }
+  card "Smelt" as $second_spell { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast "Twiddle" as $tap targeting $protected;
+  A choose for $tap choice 0 = tap;
+  A pass priority;
+  B cast $first_spell targeting $unprotected;
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $remove targeting $guardian;
+  A pass priority;
+  B cast $second_spell targeting $protected;
+}

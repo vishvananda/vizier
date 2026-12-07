@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Nebula Dragon",
+  "oracle_id": "724b4a59-9c69-4f2b-a436-72183c62f1ff",
+  "collector_numbers": [
+    "147"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature"
+  ],
+  "set_cases": [
+    "set.EOE.nebula-dragon",
+    "set.EOE.nebula-dragon.enters-damage",
+    "set.EOE.nebula-dragon.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EOE.nebula-dragon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.EOE.nebula-dragon.enters-damage",
+      "template": "foundation.effects.enters_damage_any_target",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ red: 1, colorless: 6 }"
+      }
+    },
+    {
+      "case_id": "set.EOE.nebula-dragon.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

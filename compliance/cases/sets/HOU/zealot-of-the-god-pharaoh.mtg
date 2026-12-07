@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.HOU.zealot-of-the-god-pharaoh";
+case = "Zealot of the God-Pharaoh deals two damage to a targeted opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Zealot of the God-Pharaoh", "activated-ability", "damage", "planeswalker"];
+covers = ["115.1a", "120.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  card "Zealot of the God-Pharaoh" as $zealot {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A activate $zealot ability printed 1 targeting B;
+}

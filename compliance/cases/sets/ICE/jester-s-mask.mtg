@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.ICE.jester-s-mask";
+case = "Jester's Mask enters tapped and exchanges an opponent's hand for that many library cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "boundary:recipient-root-order", "Jester's Mask", "activated-ability", "hand", "library", "replacement-effect", "sacrifice", "search", "shuffle", "targeting"];
+covers = ["602.2b", "608.2c", "614.1c", "701.21a", "701.23", "701.23a", "701.23d", "701.24a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  card "Jester's Mask" as $mask {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jester's Mask" as $cast_mask { owner = A; zone = hand; }
+  card "Island" as $hand_one { owner = B; zone = hand; }
+  card "Mountain" as $hand_two { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card "Forest" as $library_one;
+    card "Swamp" as $library_two;
+    card "Plains" as $library_three;
+  }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A cast $cast_mask;
+  A activate $mask ability printed 2 choosing {
+    target_group 1 = [B];
+    sacrifice = $mask;
+  };
+  B choose for $mask choice 0 = $hand_one;
+  B choose for $mask choice 0 = $hand_two;
+  A choose for $mask choice 0 = [$library_one, $library_two];
+}

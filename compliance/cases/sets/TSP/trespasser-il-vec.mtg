@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TSP.trespasser-il-vec";
+case = "Trespasser il-Vec repeatedly discards for shadow, evades a required ground block, then loses shadow at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Trespasser il-Vec", "activated-ability", "discard", "shadow", "duration", "combat"];
+covers = ["602.2b", "611.2a", "701.9a", "702.28b", "510.1", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Trespasser il-Vec" as $trespasser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 1 };
+  card "Dwarven Trader" as $second_discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Welding Jar" as $discard { owner = A; zone = hand; }
+  card "Valiant Guard" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $trespasser;
+  A activate $trespasser ability printed 1 choosing { discard = $discard; };
+  A activate $trespasser ability printed 1 choosing { discard = $second_discard; };
+  A pass priority;
+  B pass priority;
+  A attack [$trespasser] at B hold;
+  B block [];
+  B attack [] at A hold;
+  A attack [$trespasser] at B hold;
+  B block [$blocker -> $trespasser];
+}

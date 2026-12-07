@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BFZ.scatter-to-the-winds";
+case = "Scatter to the Winds resolves its printed instruction normally and with Awaken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "awaken", "Scatter to the Winds"];
+covers = ["702.113a", "702.113b", "601.2b", "601.2c", "608.2b", "608.2c"];state {
+  card "Scatter to the Winds" as $normal { owner = A; zone = hand; }
+  card "Scatter to the Winds" as $awaken { owner = A; zone = hand; }
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 4, colorless: 7, white: 2, green: 1 };
+}
+actions {
+  A cast "Lush Growth" as $land_aura targeting $land;
+  A cast "Revitalize" as $burn hold;
+  A cast $normal choosing { mode_group 1 = [mode 1]; target_group 1 = [$burn]; };
+  A cast "Revitalize" as $second hold;
+  A cast $awaken choosing { mode_group 1 = [mode 2]; target_group 1 = [$second]; target_group 2 = [$land]; };
+  A attack [$land] at B;
+}

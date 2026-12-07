@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Rumbling Baloth",
+  "oracle_id": "3191c6ca-4d25-4ba3-bfe1-4aeab1295573",
+  "collector_numbers": [
+    "193"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.JMP.rumbling-baloth",
+    "set.M14.rumbling-baloth"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.rumbling-baloth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

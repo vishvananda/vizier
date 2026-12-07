@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Jerrard of the Closed Fist",
+  "oracle_id": "fd20576d-4abe-4af8-ac53-ab9356593fe7",
+  "collector_numbers": [
+    "235"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.jerrard-of-the-closed-fist"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.jerrard-of-the-closed-fist",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 6,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 5
+      }
+    }
+  ]
+}

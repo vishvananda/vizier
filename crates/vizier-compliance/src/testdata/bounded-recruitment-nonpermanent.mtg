@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.bounded-recruitment.nonpermanent";
+case = "Bounded recruitment nonpermanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "subtype", "mana-value", "activated-ability", "shuffle"];
+covers = ["602.2b", "602.5a", "701.23a", "701.24a", "608.2c"];
+
+definitions {
+  card @source { name = "Generic Bounded Recruiter"; types = [creature]; power = 1; toughness = 1;
+    oracle_text = "{2}, {T}: Search your library for a Mercenary permanent card with mana value 2 or less, put it onto the battlefield, then shuffle."; }
+  card @chosen { name = "Generic Recruitment Subject"; mana_cost = [generic 1]; types = [sorcery]; subtypes = [mercenary]; }
+  card @other { name = "Generic Eligible Alternative"; types = [creature]; subtypes = [mercenary]; mana_cost = [generic 1]; power = 1; toughness = 1; }
+}
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @chosen as $chosen { owner = A; zone = library; }
+  card @other as $other { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = $chosen;
+}

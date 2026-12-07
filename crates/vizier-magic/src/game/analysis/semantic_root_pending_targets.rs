@@ -1,0 +1,340 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+//! Reconstruct rule-typed target prompts and player-choice continuations.
+use super::{
+    AnalysisHandle, BTreeMap, InFlightAction, InFlightStage, InFlightSubject, LastKnownId,
+    MagicCommandMeta, MagicEngine, MagicOutcome, ObjectId, PendingTargetGroup, PlayerId,
+    SemanticObjectReference, SemanticPendingTargets, SemanticReferenceGraph,
+    SemanticReferenceTarget, SimulationError, StackChoices, Target, pending_meta,
+    reconstruct_pending_announcement, record_pending, restore_cast_form, restore_subject,
+};
+use crate::{SemanticTargetChoicePurpose as Purpose, game::in_flight::PlayerChoicePurpose};
+
+pub(super) fn restore(
+    engine: &mut MagicEngine,
+    graph: &SemanticReferenceGraph,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    snapshots: &BTreeMap<crate::SemanticSnapshotHandle, LastKnownId>,
+    players: &[PlayerId],
+    targets: &SemanticPendingTargets,
+    mill_seed: Option<crate::state::ProgramEvaluation>,
+) -> Result<(), SimulationError> {
+    use SimulationError as Error;
+    let subject = restore_subject(engine, graph, bindings, targets.subject)?;
+    let authority =
+        crate::game::controlled_play::cast_authority(engine, subject, targets.decision_player)
+            .or_else(|| engine.decision_authority(targets.decision_player));
+    if !players.contains(&targets.command_player)
+        || !players.contains(&targets.decision_player)
+        || authority != Some(graph.viewer)
+    {
+        return Err(Error::InvalidObservation);
+    }
+    let choices =
+        reconstruct_pending_announcement(engine, &targets.announcement, bindings, snapshots)?;
+    let bind_target = |target: &SemanticReferenceTarget| match target {
+        SemanticReferenceTarget::Player(player) if players.contains(player) => {
+            Ok(Target::Player(*player))
+        }
+        SemanticReferenceTarget::Object(SemanticObjectReference::Present(handle))
+            if graph.battlefield.iter().any(|row| row.handle == *handle)
+                || graph.stack.iter().any(|row| row.object == *handle)
+                || graph
+                    .zones
+                    .iter()
+                    .any(|zone| zone.cards.iter().any(|row| row.handle == *handle))
+                || graph
+                    .recipient_hand
+                    .iter()
+                    .any(|card| card.handle == *handle) =>
+        {
+            bindings
+                .get(handle)
+                .copied()
+                .map(Target::Object)
+                .ok_or(Error::InvalidObservation)
+        }
+        SemanticReferenceTarget::Player(_)
+        | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::Object(
+            SemanticObjectReference::Present(_) | SemanticObjectReference::Snapshot(_),
+        ) => Err(Error::InvalidObservation),
+    };
+    let groups = targets
+        .groups
+        .iter()
+        .map(|group| {
+            Ok(PendingTargetGroup {
+                id: group.id,
+                minimum: group.minimum,
+                maximum: group.maximum,
+                ordered: group.ordered,
+                allow_repeated: group.allow_repeated,
+                legal_targets: group
+                    .legal_targets
+                    .iter()
+                    .map(&bind_target)
+                    .collect::<Result<_, Error>>()?,
+                candidate_partitions: group
+                    .candidate_partitions
+                    .iter()
+                    .map(|partition| partition.iter().map(&bind_target).collect())
+                    .collect::<Result<_, Error>>()?,
+            })
+        })
+        .collect::<Result<Vec<_>, Error>>()?;
+    let mut meta = pending_meta(engine, targets.command_player);
+    if matches!(
+        targets.purpose,
+        Purpose::EntryDefender | Purpose::EntryAura { .. } | Purpose::CounterDistribution
+    ) && matches!(subject, InFlightSubject::ResolutionAbility(_))
+    {
+        meta.origin = crate::game::CommandOrigin::System;
+    }
+    if targets.purpose != Purpose::EntryDefender
+        && (!targets.entry_integers.is_empty()
+            || !targets.entry_defenders.is_empty()
+            || !targets.entry_values.is_empty())
+    {
+        return Err(Error::InvalidObservation);
+    }
+    let mut cursor = restore_cursor(
+        engine,
+        meta,
+        subject,
+        targets,
+        (groups, choices),
+        bindings,
+        (&graph.entry_copy_answers(bindings)?, mill_seed),
+    )?;
+    restore_cast_form(engine, &mut cursor, targets.subject)?;
+    crate::game::resolution_evaluation::retain_discover_cast(engine, &mut cursor);
+    if let Ok(evaluation) =
+        crate::game::resolution_evaluation::attacking_copy::rebuild(engine, subject.object())
+    {
+        cursor.evaluation = Some(evaluation);
+        cursor.refresh_hash();
+    }
+    engine.in_flight = Some(cursor);
+    engine
+        .validate_in_flight()
+        .map_err(|_| Error::InvalidObservation)?;
+    let cursor = engine.in_flight.as_ref().ok_or(Error::InvalidObservation)?;
+    let division = match &cursor.stage {
+        InFlightStage::Targets { choices, .. } => {
+            if targets.purpose == Purpose::CounterDistribution {
+                crate::game::resolution_evaluation::counter_distribution::total(cursor)
+            } else if matches!(
+                targets.purpose,
+                Purpose::EntryDefender | Purpose::EntryAura { .. }
+            ) {
+                None
+            } else {
+                engine.target_division_total(subject, choices)
+            }
+        }
+        InFlightStage::PlayerChoice { .. } => None,
+        InFlightStage::ValueChoice { .. }
+        | InFlightStage::CoinFlipDecision { .. }
+        | InFlightStage::EntryValues(_)
+        | InFlightStage::TriggerOrder { .. }
+        | InFlightStage::Modes { .. }
+        | InFlightStage::Variables { .. }
+        | InFlightStage::ObjectChoice { .. }
+        | InFlightStage::TapStateChoice { .. }
+        | InFlightStage::TextWordChoice { .. }
+        | InFlightStage::ManaAbilityChoice { .. }
+        | InFlightStage::DamageOrder { .. }
+        | InFlightStage::ReplacementChoice { .. }
+        | InFlightStage::ObjectGroupChoice { .. }
+        | InFlightStage::ProliferateChoice { .. }
+        | InFlightStage::ComponentChoice { .. }
+        | InFlightStage::DiscardPlacementChoice { .. }
+        | InFlightStage::VentureChoice { .. }
+        | InFlightStage::Payment(_) => return Err(Error::InvalidObservation),
+    };
+    if targets.groups.iter().any(|group| {
+        group.division_total
+            != division
+                .filter(|(id, _)| *id == group.id)
+                .map(|(_, total)| total)
+    }) {
+        return Err(Error::InvalidObservation);
+    }
+    let pending = engine
+        .pending_target_decision()
+        .ok_or(Error::InvalidObservation)?;
+    record_pending(engine, meta, MagicOutcome::Suspended(pending));
+    Ok(())
+}
+
+fn restore_cursor(
+    engine: &MagicEngine,
+    meta: MagicCommandMeta,
+    subject: InFlightSubject,
+    targets: &SemanticPendingTargets,
+    announcement: (Vec<PendingTargetGroup>, StackChoices),
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    entry: (&[Option<ObjectId>], Option<crate::state::ProgramEvaluation>),
+) -> Result<InFlightAction, SimulationError> {
+    use SimulationError as Error;
+    let (groups, choices) = announcement;
+    if matches!(
+        targets.purpose,
+        Purpose::Targets
+            | Purpose::EntryDefender
+            | Purpose::EntryAura { .. }
+            | Purpose::CounterDistribution
+    ) {
+        let cursor_subject = if matches!(targets.purpose, Purpose::EntryAura { .. }) {
+            match subject {
+                InFlightSubject::ResolutionAbility(object)
+                | InFlightSubject::ResolutionSpell(object) => {
+                    InFlightSubject::ResolutionAbility(object)
+                }
+                InFlightSubject::Cast(_)
+                | InFlightSubject::CastBack(_)
+                | InFlightSubject::ActivatedAbility(_)
+                | InFlightSubject::SpecialAction(_)
+                | InFlightSubject::PlayLand(_)
+                | InFlightSubject::TurnUntap(_)
+                | InFlightSubject::TriggerPlacement(_)
+                | InFlightSubject::TurnBoundary
+                | InFlightSubject::CombatDamage
+                | InFlightSubject::CombatDamageAssignment
+                | InFlightSubject::CombatDeclaration
+                | InFlightSubject::OpeningHand => return Err(Error::InvalidObservation),
+            }
+        } else {
+            subject
+        };
+        let mut cursor = InFlightAction::for_targets_for_player(
+            &engine.state,
+            meta,
+            cursor_subject,
+            targets.decision_player,
+            groups,
+            choices,
+        )
+        .map_err(|_| Error::InvalidObservation)?;
+        if targets.purpose == Purpose::CounterDistribution {
+            if !matches!(subject, InFlightSubject::ResolutionAbility(_)) {
+                return Err(Error::InvalidObservation);
+            }
+            cursor.evaluation = Some(
+                crate::game::resolution_evaluation::counter_distribution::rebuild(
+                    engine,
+                    subject.object(),
+                    targets.decision_player,
+                )
+                .map_err(|_| Error::InvalidObservation)?,
+            );
+            cursor.refresh_hash();
+        }
+        if targets.purpose == Purpose::EntryDefender {
+            let defenders = targets
+                .entry_defenders
+                .iter()
+                .map(|target| match target {
+                    SemanticReferenceTarget::Player(player) => {
+                        Ok(crate::state::TargetRef::Player(*player))
+                    }
+                    SemanticReferenceTarget::Object(SemanticObjectReference::Present(handle)) => {
+                        bindings
+                            .get(handle)
+                            .copied()
+                            .map(crate::state::TargetRef::Object)
+                            .ok_or(Error::InvalidObservation)
+                    }
+                    SemanticReferenceTarget::Team(_)
+                    | SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_)) => {
+                        Err(Error::InvalidObservation)
+                    }
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            cursor.evaluation = Some(
+                crate::game::resolution_evaluation::entry_integer::rebuild_public_values_from(
+                    engine,
+                    subject,
+                    &targets.entry_integers,
+                    &targets
+                        .entry_values
+                        .iter()
+                        .map(|value| value.map(crate::SemanticEntryValue::typed))
+                        .collect::<Vec<_>>(),
+                    &defenders,
+                    entry.0,
+                    entry.1,
+                )
+                .map_err(|_| Error::InvalidObservation)?,
+            );
+            cursor.refresh_hash();
+        }
+        if let Purpose::EntryAura {
+            aura,
+            mode_position,
+        } = targets.purpose
+        {
+            let aura = *bindings.get(&aura).ok_or(Error::InvalidObservation)?;
+            let mut evaluation =
+                crate::game::resolution_evaluation::rebuild_library_choice_at_mode(
+                    engine,
+                    subject.object(),
+                    targets.decision_player,
+                    &[],
+                    mode_position,
+                )
+                .map_err(|_| Error::InvalidObservation)?;
+            let Some(crate::state::EvaluationRequest::RegionCardMove(request)) =
+                evaluation.requests.front_mut()
+            else {
+                return Err(Error::InvalidObservation);
+            };
+            request.entering_aura = Some(aura);
+            cursor.evaluation = Some(evaluation);
+            cursor.refresh_hash();
+        }
+        return Ok(cursor);
+    }
+    let [group] = groups.as_slice() else {
+        return Err(Error::InvalidObservation);
+    };
+    let candidates = group
+        .legal_targets
+        .iter()
+        .map(|target| match target {
+            Target::Player(player) => Ok(*player),
+            Target::Object(_) => Err(Error::InvalidObservation),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut expected_group = crate::game::player_choice::pending_group(&candidates);
+    if targets.purpose == Purpose::Gift {
+        expected_group.minimum = 0;
+    }
+    if groups != [expected_group] || targets.groups[0].division_total.is_some() {
+        return Err(Error::InvalidObservation);
+    }
+    let purpose = match targets.purpose {
+        Purpose::Gift => PlayerChoicePurpose::Gift(choices),
+        Purpose::TargetChooser => PlayerChoicePurpose::TargetChooser(choices),
+        Purpose::ResolutionNumber => PlayerChoicePurpose::ResolutionNumber(choices),
+        Purpose::ResolutionOpponent if choices == StackChoices::default() => {
+            PlayerChoicePurpose::ResolutionOpponent
+        }
+        Purpose::Targets
+        | Purpose::EntryDefender
+        | Purpose::EntryAura { .. }
+        | Purpose::CounterDistribution
+        | Purpose::ResolutionOpponent => {
+            return Err(Error::InvalidObservation);
+        }
+    };
+    InFlightAction::for_player_choice(
+        &engine.state,
+        meta,
+        subject,
+        targets.decision_player,
+        candidates,
+        purpose,
+    )
+    .map_err(|_| Error::InvalidObservation)
+}

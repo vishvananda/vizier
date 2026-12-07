@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.shuffle_controller";
+case = "Myr Mindservant shuffles its current controller's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "shuffle", "boundary:recipient-root-order"];
+covers = ["113.8", "602.2", "608.2c", "701.24a"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "c0ea83ab-f62e-43ee-b7ad-ddbbc8916632" as $myr { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = A.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = A.library; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $unchanged_bottom;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $unchanged_top;
+  }
+}
+
+actions {
+  A activate $myr ability printed 1 hold;
+  A pass priority; B pass priority;
+}

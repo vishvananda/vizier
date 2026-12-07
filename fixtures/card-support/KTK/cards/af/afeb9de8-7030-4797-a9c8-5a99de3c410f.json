@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Witness of the Ages",
+  "oracle_id": "afeb9de8-7030-4797-a9c8-5a99de3c410f",
+  "collector_numbers": [
+    "228"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.morph_black_turn_up",
+    "foundation.casting.morph_blue_turn_up",
+    "foundation.casting.morph_face_down",
+    "foundation.casting.morph_generic_turn_up",
+    "foundation.casting.morph_green_turn_up",
+    "foundation.casting.morph_near_miss",
+    "foundation.casting.morph_template",
+    "foundation.casting.morph_template_face_down"
+  ],
+  "set_cases": [
+    "set.KTK.witness-of-the-ages",
+    "set.KTK.witness-of-the-ages.morph",
+    "set.KTK.witness-of-the-ages.morph-template-face-down"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.witness-of-the-ages",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 4,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.KTK.witness-of-the-ages.morph",
+      "template": "foundation.casting.morph_template",
+      "bindings": {
+        "pool": "{ colorless: 8 }",
+        "power": 4,
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.KTK.witness-of-the-ages.morph-template-face-down",
+      "template": "foundation.casting.morph_template_face_down",
+      "bindings": {
+        "pool": "{ colorless: 3 }"
+      }
+    }
+  ]
+}

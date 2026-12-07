@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Highspire Mantis",
+  "oracle_id": "6adff11d-5126-4a4b-b182-e2700d406995",
+  "collector_numbers": [
+    "177"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.KTK.highspire-mantis",
+    "set.KTK.highspire-mantis.flying",
+    "set.KTK.highspire-mantis.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.highspire-mantis",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red, white]",
+        "power": 3,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KTK.highspire-mantis.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.KTK.highspire-mantis.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

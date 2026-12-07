@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Bonebreaker Giant",
+  "oracle_id": "69166587-3db4-4eb0-b153-b75021be9a36",
+  "collector_numbers": [
+    "123"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M12.bonebreaker-giant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.bonebreaker-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Raise Dead",
+  "oracle_id": "cbc9c731-181a-4f00-a7b0-eb7e56eac2ea",
+  "collector_numbers": [
+    "156"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_fizzles",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand"
+  ],
+  "set_cases": [
+    "set.2ED.graveyard_returns"
+  ]
+}

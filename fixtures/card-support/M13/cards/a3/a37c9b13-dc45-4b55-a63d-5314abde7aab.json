@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Sentinel Spider",
+  "oracle_id": "a37c9b13-dc45-4b55-a63d-5314abde7aab",
+  "collector_numbers": [
+    "189"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.CMR.sentinel-spider",
+    "set.CMR.sentinel-spider.reach",
+    "set.CMR.sentinel-spider.vigilance",
+    "set.EMA.sentinel-spider",
+    "set.EMA.sentinel-spider.reach",
+    "set.EMA.sentinel-spider.vigilance",
+    "set.M13.sentinel-spider",
+    "set.M13.sentinel-spider.reach",
+    "set.M13.sentinel-spider.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.sentinel-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.M13.sentinel-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M13.sentinel-spider.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

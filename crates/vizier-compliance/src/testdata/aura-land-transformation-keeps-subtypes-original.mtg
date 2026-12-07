@@ -1,0 +1,44 @@
+compliance = 4;
+id = "foundation.effects.aura_land_transformation_keeps_subtypes";
+case = "A transformed land keeps its land subtypes and pays a colorless cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "type-change", "mana", "class-template"];
+covers = ["205.1a", "305.6", "613.1d", "613.1e", "613.1f"];
+
+template {
+  subject @aura;
+  parameters { pool = { blue: 1, colorless: 2 }; }
+}
+
+definitions {
+  card @aura {
+    name = "Generic Colorless Land Aura";
+    types = [enchantment];
+    subtypes = [aura];
+    mana_cost = [generic 2, colored blue 1];
+    oracle_text = "Enchant creature, land, or planeswalker\nEnchanted permanent is a colorless land with \"{T}: Add {C}\" and loses all other card types and abilities.";
+  }
+  card @target {
+    name = "Generic Forest Gate Equipment";
+    types = [artifact, land];
+    subtypes = [equipment, forest, gate];
+    colors = [red];
+    oracle_text = "{T}: Add {R}.";
+  }
+  card @payment { name = "Generic Colorless Payment Witness"; types = [artifact]; mana_cost = [colorless 1]; }
+}
+
+state {
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card @target as $target { owner = A; zone = battlefield; }
+  card @target as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A activate $target ability printed 1;
+  A cast @payment as $payment;
+}

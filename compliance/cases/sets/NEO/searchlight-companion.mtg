@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.NEO.searchlight-companion";
+case = "Searchlight Companion creates a colorless Spirit creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Searchlight Companion", "enters", "create-token", "Spirit"];
+covers = ["111.1", "111.3", "603.6a", "608.2c"];
+
+
+state {
+  card "Searchlight Companion" as $companion { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4, green: 1 };
+}
+
+actions {
+  A cast $companion;
+  A cast "Plummet" as $probe targeting $companion;
+}

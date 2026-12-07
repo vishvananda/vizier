@@ -1,0 +1,15 @@
+legal;
+$other.zone = battlefield;
+$animal.zone = battlefield;
+$creature.tapped = true;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Squirrel"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.counter["+1/+1"] = 2;
+stack.objects = [];
+$equipment.zone = battlefield;
+$created_token_1.tapped = false;

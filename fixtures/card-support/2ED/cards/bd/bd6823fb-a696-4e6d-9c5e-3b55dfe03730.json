@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "Forcefield",
+  "oracle_id": "bd6823fb-a696-4e6d-9c5e-3b55dfe03730",
+  "collector_numbers": [
+    244
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.chosen_unblocked_combat_prevention_consumes_zero",
+    "foundation.effects.chosen_unblocked_combat_prevention_filters",
+    "foundation.effects.chosen_unblocked_combat_prevention_ignores_noncombat",
+    "foundation.effects.chosen_unblocked_combat_prevention_rejects_blocked"
+  ],
+  "set_cases": [
+    "set.2ED.forcefield"
+  ]
+}

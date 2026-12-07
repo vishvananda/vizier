@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Khenra Charioteer",
+  "oracle_id": "e75bc5df-f4a4-45af-a6fd-2711b98dd521",
+  "collector_numbers": [
+    "201"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.other_controller_trample_ends_on_departure",
+    "foundation.effects.other_controller_trample_excludes_opponent",
+    "foundation.effects.other_controller_trample_excludes_source"
+  ],
+  "set_cases": [
+    "set.AKH.khenra-charioteer"
+  ]
+}

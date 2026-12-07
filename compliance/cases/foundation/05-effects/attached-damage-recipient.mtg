@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_recipient";
+case = "Damage destroys its original recipient after the Aura leaves and the targeted player sacrifices independently";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "enters", "sacrifice", "damage", "destroy"];
+covers = ["303.4", "603.2", "701.8", "701.17"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Sporogenic Infection" as $infection { owner = A; zone = hand; }
+  card "Catacomb Slug" as $bear { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Dutiful Servants" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 2, colorless: 3, blue: 2, green: 1 };
+}
+
+actions {
+  A cast $infection targeting $bear hold;
+  A pass priority; B pass priority;
+  A choose for $infection choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $infection choice 0 = $other;
+  A cast "Hornet Sting" as $damage targeting $bear hold;
+  A pass priority; B pass priority;
+  A cast "Boomerang" as $bounce targeting $infection;
+}

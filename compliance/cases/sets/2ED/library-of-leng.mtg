@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.library_of_leng";
+case = "Library of Leng orders an effect discard onto its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Library of Leng", "discard", "hand-size", "ordering", "replacement-effect"];
+covers = ["400.7", "401.2", "402.2", "514.1", "614.1", "701.9"];
+
+state {
+  card "Library of Leng" as $library { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $second { owner = B; controller = B; zone = hand; }
+  card "Mind Twist" as $discard { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $old_top { owner = B; zone = library; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $discard choosing { target_group 1 = [B]; variable x = 2; };
+  B choose for $library choice 0 = ordered [$second, $first];
+}

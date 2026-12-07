@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DOM.run-amok";
+case = "Run Amok pumps an attacking creature and tramples excess combat damage through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Run Amok", "instant", "attacking", "power-toughness", "trample", "combat", "until-end-of-turn"];
+covers = ["508.1c", "608.2c", "611.2a", "613.4c", "510.1c", "702.19b"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Run Amok" as $spell { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A cast $spell targeting $attacker;
+  A assign combat_damage from $attacker = [$blocker: 2, B: 3];
+}

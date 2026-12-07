@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.KTK.leaping-master";
+case = "Leaping Master pays to gain flying so a ground creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Leaping Master", "activated-ability", "flying", "combat"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "509.1b", "702.9a"];
+
+state {
+  card "Leaping Master" as $master {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 3 };
+}
+
+actions {
+  A activate $master ability printed 1;
+  A attack [$master] at B hold;
+  B block [$blocker -> $master];
+}

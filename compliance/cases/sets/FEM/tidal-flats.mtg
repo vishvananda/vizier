@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.FEM.tidal-flats";
+case = "Tidal Flats gives a blocker first strike when its attacker declines to pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Tidal Flats", "activated-ability", "combat", "optional-payment", "first-strike"];
+covers = ["509.1h", "509.3a", "510.1a", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  card "Tidal Flats" as $flats { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_two { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Elite Vanguard" as $blocker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+  B pass priority;
+  A activate $flats ability printed 1;
+  B payment cancel;
+  B pass priority;
+  A pass priority;
+}

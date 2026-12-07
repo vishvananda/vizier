@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.LGN.akroma-angel-of-wrath";
+case = "Akroma attacks immediately, stays untapped, and tramples after first-strike damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Akroma, Angel of Wrath", "flying", "first-strike", "vigilance", "trample", "haste", "protection", "combat"];
+covers = ["302.6", "508.1c", "510.1", "510.2", "702.7a", "702.9a", "702.10a", "702.16a", "702.19a", "702.20a"];
+
+state {
+  mana A = { green: 2, colorless: 4 };
+  card "Curse of the Werefox" as $first_duel { owner = A; zone = hand; }
+  card "Curse of the Werefox" as $second_duel { owner = A; zone = hand; }
+  card "Chaos Lord" as $fighter_0 { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Cosmic Horror" as $fighter_1 { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Akroma, Angel of Wrath" as $akroma {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Willow Faerie" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$akroma] at B hold;
+  B block [$blocker -> $akroma];
+  A assign combat_damage from $akroma = [$blocker: 2, B: 4];
+  A cast $first_duel targeting $akroma hold;
+  A pass priority; B pass priority;
+  A choose for $first_duel choice 0 = $fighter_0;
+  A pass priority; B pass priority;
+  A cast $second_duel targeting $akroma hold;
+  A pass priority; B pass priority;
+  A choose for $second_duel choice 0 = $fighter_1;
+  A pass priority; B pass priority;
+}

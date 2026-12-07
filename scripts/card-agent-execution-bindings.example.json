@@ -1,0 +1,47 @@
+{
+  "contract": "card-agent-execution-bindings-v1",
+  "bindings": {
+    "luna-edit": {
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "max",
+      "placement": "ralph"
+    },
+    "sol-foundation-edit": {
+      "backend": "codex",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "high",
+      "placement": "ralph"
+    },
+    "opus-packet-review": {
+      "backend": "claude",
+      "model": "claude-opus-5-5",
+      "reasoning_effort": "high",
+      "placement": "ralph"
+    },
+    "astra-review": {
+      "backend": "codex",
+      "model": "gpt-6-astra",
+      "reasoning_effort": "low",
+      "placement": "local"
+    },
+    "astra-supervise": {
+      "backend": "codex",
+      "model": "gpt-6-astra",
+      "reasoning_effort": "low",
+      "placement": "local"
+    },
+    "astra-implement": {
+      "backend": "codex",
+      "model": "gpt-6-astra",
+      "reasoning_effort": "low",
+      "placement": "local"
+    },
+    "astra-optimize": {
+      "backend": "codex",
+      "model": "gpt-6-astra",
+      "reasoning_effort": "low",
+      "placement": "local"
+    }
+  }
+}

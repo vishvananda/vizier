@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Woodland Mystic",
+  "oracle_id": "6996c354-d3fa-40c3-8534-27d2f5b74756",
+  "collector_numbers": [
+    "344"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.M20.woodland-mystic",
+    "set.M20.woodland-mystic.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.woodland-mystic",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Druid\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M20.woodland-mystic.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

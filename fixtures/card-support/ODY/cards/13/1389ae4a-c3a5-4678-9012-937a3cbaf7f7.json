@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Dusk Imp",
+  "oracle_id": "1389ae4a-c3a5-4678-9012-937a3cbaf7f7",
+  "collector_numbers": [
+    "131"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.dusk-imp",
+    "set.10E.dusk-imp.flying",
+    "set.8ED.dusk-imp",
+    "set.8ED.dusk-imp.flying",
+    "set.ODY.dusk-imp",
+    "set.ODY.dusk-imp.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ODY.dusk-imp",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Imp\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ODY.dusk-imp.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

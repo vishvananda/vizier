@@ -1,0 +1,1083 @@
+syntax = "proto3";
+
+package vizier.test.compliance.v1;
+
+message ComplianceHeader {
+  uint32 language_version = 1;
+  string case_id = 2;
+  string name = 3;
+  string rules_release = 4;
+  string oracle_release = 5;
+  string default_profile = 6;
+  optional string format = 7;
+  optional uint64 seed = 8;
+  repeated string tags = 9;
+  repeated string covered_rules = 10;
+}
+
+message ComplianceInput {
+  ComplianceHeader header = 1;
+  repeated LocalDefinition definitions = 2;
+  StateDescriptor state = 3;
+  repeated Action actions = 4;
+  repeated DefaultProvenance defaults = 5;
+  bytes overlay_hash = 6;
+}
+
+message ComplianceExpectation {
+  uint32 schema_version = 1;
+  ExpectedResult result = 2;
+  repeated StatePredicate final_assertions = 3;
+}
+
+message ComplianceObservation {
+  uint32 schema_version = 1;
+  StateDescriptor state = 2;
+  repeated ActionOutcome action_outcomes = 3;
+}
+
+enum ExpectedResult {
+  EXPECTED_RESULT_UNSPECIFIED = 0;
+  EXPECTED_RESULT_LEGAL = 1;
+  EXPECTED_RESULT_ILLEGAL = 2;
+}
+
+message LocalDefinition {
+  string alias = 1;
+  oneof kind {
+    CardDefinition card = 2;
+    TokenDefinition token = 3;
+    EmblemDefinition emblem = 4;
+    EffectDefinition effect = 5;
+    ExtensionDefinition extension = 6;
+  }
+}
+
+message CardDefinition {
+  string name = 1;
+  ManaCost mana_cost = 2;
+  repeated Color colors = 3;
+  repeated Color color_identity = 4;
+  repeated string supertypes = 5;
+  repeated string card_types = 6;
+  repeated string subtypes = 7;
+  optional sint64 power = 8;
+  optional sint64 toughness = 9;
+  optional sint64 loyalty = 10;
+  optional sint64 defense = 11;
+  repeated AbilityDefinition abilities = 12;
+  bool nonexistent_mana_cost = 13;
+}
+
+message TokenDefinition { CardDefinition characteristics = 1; }
+message EmblemDefinition { repeated AbilityDefinition abilities = 1; }
+
+message EffectDefinition {
+  string effect_key = 1;
+  repeated TypedOperation operations = 2;
+}
+
+message ExtensionDefinition {
+  string schema_key = 1;
+  repeated ExtensionField fields = 2;
+}
+
+message AbilityDefinition {
+  string label = 1;
+  AbilityReference reference = 2;
+  AbilityKind kind = 3;
+  repeated string keywords = 4;
+  repeated Cost costs = 5;
+  repeated ChoiceDescriptor choices = 6;
+  repeated TypedOperation operations = 7;
+  ManaCost activation_mana_cost = 8;
+  bool taps_source = 9;
+  bool sacrifices_source = 10;
+  repeated ActivationCondition activation_conditions = 11;
+  repeated ManaSpendRestriction mana_spend_restrictions = 12;
+  ActivationSourceDisposition source_disposition = 13;
+  ActivationTiming activation_timing = 14;
+  repeated ScheduledEffect scheduled_effects = 15;
+  // Restricts the ability to one activation each turn (CR 602.5d).
+  bool once_each_turn = 16;
+}
+
+message ActivationTiming {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_ANY = 1;
+    KIND_STEP = 2;
+    KIND_CONTROLLER_TURN = 3;
+    KIND_SORCERY = 4;
+    KIND_OPPONENT_TURN_BEFORE_ATTACKERS = 5;
+    KIND_COMBAT = 6;
+    KIND_CONTINUOUSLY_CONTROLLED_SINCE_TURN_START = 7;
+  }
+  Kind kind = 1;
+  Step step = 2;
+  bool on_activators_turn = 3;
+}
+
+message ScheduledEffect {
+  // Beginning of the next occurrence of this step. The adapter rejects
+  // boundaries the production scheduler cannot represent.
+  Step next_step = 1;
+  TypedOperation effect = 2;
+}
+
+enum ActivationSourceDisposition {
+  ACTIVATION_SOURCE_DISPOSITION_UNSPECIFIED = 0;
+  ACTIVATION_SOURCE_DISPOSITION_NONE = 1;
+  ACTIVATION_SOURCE_DISPOSITION_SACRIFICE = 2;
+  ACTIVATION_SOURCE_DISPOSITION_EXILE = 3;
+}
+
+message ActivationCondition {
+  string value_key = 1;
+  string comparison_key = 2;
+  sint64 operand = 3;
+}
+
+message ManaSpendRestriction {
+  string predicate_key = 1;
+  string card_type_key = 2;
+}
+
+enum AbilityKind {
+  ABILITY_KIND_UNSPECIFIED = 0;
+  ABILITY_KIND_SPELL = 1;
+  ABILITY_KIND_ACTIVATED = 2;
+  ABILITY_KIND_TRIGGERED = 3;
+  ABILITY_KIND_STATIC = 4;
+  ABILITY_KIND_MANA = 5;
+}
+
+message TypedOperation {
+  string operation_key = 1;
+  repeated Value operands = 2;
+}
+
+message StateDescriptor {
+  MatchTopology topology = 1;
+  repeated PlayerDescriptor players = 2;
+  repeated TeamDescriptor teams = 3;
+  repeated ZoneDescriptor zones = 4;
+  repeated ObjectDescriptor objects = 5;
+  repeated ManaPoolDescriptor mana_pools = 6;
+  TurnDescriptor turn = 7;
+  PriorityDescriptor priority = 8;
+  StackDescriptor stack = 9;
+  CombatDescriptor combat = 10;
+  repeated EffectDescriptor effects = 11;
+  repeated RelationDescriptor relations = 12;
+  KnowledgeDescriptor knowledge = 13;
+  repeated DecisionDescriptor decisions = 14;
+  MatchResultDescriptor result = 15;
+  repeated ExtensionRecordDescriptor extensions = 16;
+}
+
+message MatchTopology {
+  repeated string players = 1;
+  repeated string turn_order = 2;
+  repeated string teams = 3;
+}
+
+message PlayerDescriptor {
+  string player = 1;
+  sint64 life = 2;
+  Participation participation = 3;
+  repeated Counter counters = 4;
+  repeated Designation designations = 5;
+  string decision_authority = 6;
+  repeated string outside_game = 7;
+  optional string companion = 9;
+  uint32 companion_deck_minimum = 10;
+  TurnUsage turn_usage = 8;
+  // Concrete language 5: official identities, in outside-game slot order.
+  repeated DefinitionRef outside_game_definitions = 11;
+  DefinitionRef companion_definition = 12;
+}
+
+message TeamDescriptor {
+  string team = 1;
+  repeated string members = 2;
+  optional sint64 shared_life = 3;
+  repeated Counter counters = 4;
+  Participation participation = 5;
+}
+
+enum Participation {
+  PARTICIPATION_UNSPECIFIED = 0;
+  PARTICIPATION_PLAYING = 1;
+  PARTICIPATION_LOST = 2;
+  PARTICIPATION_CONCEDED = 3;
+  PARTICIPATION_LEFT = 4;
+}
+
+message TurnUsage {
+  sint64 lands_played = 1;
+  sint64 cards_drawn = 2;
+  sint64 spells_cast = 3;
+  sint64 attacks_declared = 4;
+}
+
+message Counter { string kind = 1; sint64 amount = 2; }
+message Designation { string kind = 1; uint64 occurrence = 2; Value value = 3; }
+
+message ZoneDescriptor {
+  ZoneRef zone = 1;
+  ZoneOrder order = 2;
+  Visibility visibility = 3;
+  repeated string objects = 4;
+  uint64 identity_epoch = 5;
+  repeated ZoneContainer containers = 6;
+}
+
+message ZoneRef {
+  ZoneKind kind = 1;
+  optional string player = 2;
+  optional string team = 3;
+  optional string extension_key = 4;
+}
+
+enum ZoneKind {
+  ZONE_KIND_UNSPECIFIED = 0;
+  ZONE_KIND_LIBRARY = 1;
+  ZONE_KIND_HAND = 2;
+  ZONE_KIND_BATTLEFIELD = 3;
+  ZONE_KIND_GRAVEYARD = 4;
+  ZONE_KIND_STACK = 5;
+  ZONE_KIND_EXILE = 6;
+  ZONE_KIND_COMMAND = 7;
+  ZONE_KIND_ANTE = 8;
+  ZONE_KIND_EXTENSION = 9;
+}
+
+enum ZoneOrder {
+  ZONE_ORDER_UNSPECIFIED = 0;
+  ZONE_ORDER_UNORDERED = 1;
+  ZONE_ORDER_BOTTOM_TO_TOP = 2;
+  ZONE_ORDER_TOP_TO_BOTTOM = 3;
+  ZONE_ORDER_CYCLIC = 4;
+}
+
+enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_OWNER_ONLY = 2;
+  VISIBILITY_HIDDEN = 3;
+  VISIBILITY_TOP_PUBLIC = 4;
+}
+
+message ZoneContainer {
+  string alias = 1;
+  string kind = 2;
+  ZoneOrder order = 3;
+  Visibility visibility = 4;
+  repeated string objects = 5;
+  uint64 identity_epoch = 6;
+}
+
+message ObjectDescriptor {
+  string alias = 1;
+  DefinitionRef definition = 2;
+  string owner = 3;
+  string controller = 4;
+  ZoneRef zone = 5;
+  ObjectRole role = 6;
+  FaceDescriptor face = 7;
+  bool tapped = 8;
+  bool phased_out = 9;
+  sint64 controlled_since = 10;
+  sint64 damage = 11;
+  repeated Counter counters = 12;
+  optional string copy_source = 13;
+  CharacteristicsOverride characteristics = 14;
+  StackChoices choices = 15;
+  LockedCost cost = 16;
+  PaymentRecord payment = 17;
+  string cast_method = 18;
+  repeated string components = 19;
+  string component_arrangement = 20;
+  // Observation only: printed-card Commander eligibility, not designation.
+  optional bool can_be_commander = 21;
+  // Format setup: player who designated this physical card as their commander.
+  optional string commander = 22;
+  // Observation only: printed copy-limit exception for this definition.
+  optional bool unlimited_copies = 23;
+}
+
+message DefinitionRef {
+  oneof kind {
+    string oracle_name = 1;
+    string local_alias = 2;
+    string portable_key = 3;
+    string oracle_id = 4;
+  }
+}
+
+enum ObjectRole {
+  OBJECT_ROLE_UNSPECIFIED = 0;
+  OBJECT_ROLE_ZONE_CARD = 1;
+  OBJECT_ROLE_PERMANENT = 2;
+  OBJECT_ROLE_SPELL = 3;
+  OBJECT_ROLE_STACK_ABILITY = 4;
+  OBJECT_ROLE_EMBLEM = 5;
+}
+
+message FaceDescriptor {
+  string face = 1;
+  bool face_down = 2;
+  string orientation = 3;
+}
+
+message CharacteristicsOverride {
+  optional string name = 1;
+  repeated Color colors = 2;
+  repeated string supertypes = 3;
+  repeated string card_types = 4;
+  repeated string subtypes = 5;
+  repeated AbilityReference abilities = 6;
+  optional sint64 power = 7;
+  optional sint64 toughness = 8;
+  optional sint64 loyalty = 9;
+  optional sint64 defense = 10;
+}
+
+message ManaPoolDescriptor {
+  string player = 1;
+  repeated ManaUnit units = 2;
+}
+
+message ManaUnit {
+  ManaKind kind = 1;
+  sint64 amount = 2;
+  optional string source = 3;
+  bool snow = 4;
+  repeated string restrictions = 5;
+  repeated string riders = 6;
+  ManaExpiry expires = 7;
+}
+
+message ManaCost { repeated ManaRequirement requirements = 1; }
+message ManaRequirement { ManaKind kind = 1; sint64 amount = 2; }
+
+enum ManaKind {
+  MANA_KIND_UNSPECIFIED = 0;
+  MANA_KIND_WHITE = 1;
+  MANA_KIND_BLUE = 2;
+  MANA_KIND_BLACK = 3;
+  MANA_KIND_RED = 4;
+  MANA_KIND_GREEN = 5;
+  MANA_KIND_COLORLESS = 6;
+  MANA_KIND_GENERIC = 7;
+  MANA_KIND_SNOW = 8;
+  MANA_KIND_VARIABLE = 9;
+}
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  COLOR_WHITE = 1;
+  COLOR_BLUE = 2;
+  COLOR_BLACK = 3;
+  COLOR_RED = 4;
+  COLOR_GREEN = 5;
+}
+
+enum BasicLandType {
+  BASIC_LAND_TYPE_UNSPECIFIED = 0;
+  BASIC_LAND_TYPE_PLAINS = 1;
+  BASIC_LAND_TYPE_ISLAND = 2;
+  BASIC_LAND_TYPE_SWAMP = 3;
+  BASIC_LAND_TYPE_MOUNTAIN = 4;
+  BASIC_LAND_TYPE_FOREST = 5;
+}
+
+enum ManaExpiry {
+  MANA_EXPIRY_UNSPECIFIED = 0;
+  MANA_EXPIRY_STEP = 1;
+  MANA_EXPIRY_PHASE = 2;
+  MANA_EXPIRY_TURN = 3;
+  MANA_EXPIRY_NEVER = 4;
+}
+
+message TurnDescriptor {
+  uint64 number = 1;
+  string active_player = 2;
+  Phase phase = 3;
+  Step step = 4;
+  uint32 cleanup_iteration = 5;
+  repeated string upcoming_players = 6;
+  repeated ScheduledPart skipped = 7;
+}
+
+enum Phase {
+  PHASE_UNSPECIFIED = 0;
+  PHASE_BEGINNING = 1;
+  PHASE_PRECOMBAT_MAIN = 2;
+  PHASE_COMBAT = 3;
+  PHASE_POSTCOMBAT_MAIN = 4;
+  PHASE_ENDING = 5;
+}
+
+enum Step {
+  STEP_UNSPECIFIED = 0;
+  STEP_NONE = 1;
+  STEP_UNTAP = 2;
+  STEP_UPKEEP = 3;
+  STEP_DRAW = 4;
+  STEP_BEGINNING_OF_COMBAT = 5;
+  STEP_DECLARE_ATTACKERS = 6;
+  STEP_DECLARE_BLOCKERS = 7;
+  STEP_FIRST_STRIKE_COMBAT_DAMAGE = 8;
+  STEP_COMBAT_DAMAGE = 9;
+  STEP_END_OF_COMBAT = 10;
+  STEP_END = 11;
+  STEP_CLEANUP = 12;
+}
+
+message ScheduledPart { Phase phase = 1; Step step = 2; }
+
+message PriorityDescriptor {
+  optional string holder = 1;
+  optional string started_with = 2;
+  repeated string passed = 3;
+  bool available = 4;
+}
+
+message StackDescriptor {
+  repeated string objects_bottom_to_top = 1;
+  optional string resolving = 2;
+  repeated string pending_triggers = 3;
+}
+
+message CombatDescriptor {
+  bool present = 1;
+  CombatStage stage = 2;
+  repeated string attacking_players = 3;
+  repeated string defending_players = 4;
+  repeated AttackerDescriptor attackers = 5;
+  repeated BlockerDescriptor blockers = 6;
+  DamageStepKind damage_step = 7;
+}
+
+enum CombatStage {
+  COMBAT_STAGE_UNSPECIFIED = 0;
+  COMBAT_STAGE_BEGINNING = 1;
+  COMBAT_STAGE_ATTACKERS_DECLARED = 2;
+  COMBAT_STAGE_BLOCKERS_DECLARED = 3;
+  COMBAT_STAGE_DAMAGE = 4;
+  COMBAT_STAGE_COMPLETE = 5;
+}
+
+enum DamageStepKind {
+  DAMAGE_STEP_KIND_UNSPECIFIED = 0;
+  DAMAGE_STEP_KIND_FIRST_STRIKE = 1;
+  DAMAGE_STEP_KIND_REGULAR = 2;
+}
+
+message AttackerDescriptor {
+  string attacker = 1;
+  TargetRef defender = 2;
+  bool blocked = 3;
+  repeated string blockers = 4;
+  reserved 5;
+  optional string band = 6;
+}
+
+message BlockerDescriptor { string blocker = 1; repeated string attackers = 2; }
+
+message EffectDescriptor {
+  string alias = 1;
+  string kind = 2;
+  string source = 3;
+  string controller = 4;
+  repeated string affected_objects = 5;
+  repeated string layer_parts = 6;
+  repeated string dependencies = 7;
+  sint64 timestamp = 8;
+  string duration = 9;
+}
+
+message RelationDescriptor {
+  string kind = 1;
+  string source = 2;
+  repeated string subjects = 3;
+}
+
+message KnowledgeDescriptor {
+  repeated KnowledgeGrant grants = 1;
+  repeated LastKnownDescriptor last_known = 2;
+}
+
+message KnowledgeGrant {
+  string viewer = 1;
+  string subject_kind = 2;
+  string subject = 3;
+  repeated string facts = 4;
+  string duration = 5;
+}
+
+message LastKnownDescriptor {
+  string alias = 1;
+  ObjectDescriptor object = 2;
+  uint64 observed_event = 3;
+}
+
+message DecisionDescriptor {
+  string alias = 1;
+  string subject_player = 2;
+  string authority = 3;
+  string source = 4;
+  ChoiceDescriptor choice = 5;
+  uint64 expected_revision = 6;
+  string visibility = 7;
+}
+
+message ChoiceDescriptor {
+  string label = 1;
+  uint32 occurrence = 2;
+  string domain = 3;
+  repeated Value eligible = 4;
+  uint32 minimum = 5;
+  uint32 maximum = 6;
+  bool ordered = 7;
+  bool allow_repeated = 8;
+}
+
+message MatchResultDescriptor {
+  bool ended = 1;
+  MatchEndReason reason = 2;
+  repeated PlayerResult players = 3;
+}
+
+message MatchEndReason {
+  MatchEndReasonKind kind = 1;
+  optional uint64 rule_tag = 2;
+}
+
+enum MatchEndReasonKind {
+  MATCH_END_REASON_KIND_UNSPECIFIED = 0;
+  MATCH_END_REASON_KIND_LIFE_TOTAL = 1;
+  MATCH_END_REASON_KIND_EMPTY_LIBRARY = 2;
+  MATCH_END_REASON_KIND_CONCESSION = 3;
+  MATCH_END_REASON_KIND_RULE = 4;
+}
+
+message PlayerResult { string player = 1; PlayerResultKind result = 2; }
+
+enum PlayerResultKind {
+  PLAYER_RESULT_KIND_UNSPECIFIED = 0;
+  PLAYER_RESULT_KIND_WIN = 1;
+  PLAYER_RESULT_KIND_LOSS = 2;
+  PLAYER_RESULT_KIND_DRAW = 3;
+}
+
+message ExtensionRecordDescriptor {
+  string schema_key = 1;
+  string owner_kind = 2;
+  string owner = 3;
+  repeated ExtensionField fields = 4;
+  string visibility = 5;
+}
+
+message ExtensionField { string name = 1; Value value = 2; }
+
+message Action {
+  optional string label = 1;
+  optional string actor = 2;
+  oneof kind {
+    PlayAction play = 3;
+    CastAction cast = 4;
+    ActivateAction activate = 5;
+    AttackAction attack = 6;
+    BlockAction block = 7;
+    KeepOpeningHandAction keep_opening_hand = 8;
+    BeginCastAction begin_cast = 9;
+    ChooseTargetsAction choose_targets = 10;
+    CancelDecisionAction cancel_decision = 11;
+    ChoosePaymentAction choose_payment = 12;
+    DeclareAttackersAction declare_attackers = 13;
+    DeclareBlockersAction declare_blockers = 14;
+    AssignCombatDamageAction assign_combat_damage = 16;
+    PassPriorityAction pass_priority = 17;
+    GeneralChoiceAction choose = 18;
+    RunnerDirective runner = 19;
+    ChooseVariablesAction choose_variables = 20;
+    TakeSpecialActionAction take_special_action = 21;
+    MulliganAction mulligan = 22;
+    ConcedeAction concede = 23;
+  }
+  reserved 15;
+}
+
+message PlayAction { string object = 1; }
+message CastAction { ObjectSourceRef source = 1; optional string alias = 2; ChoiceSet choices = 3; bool hold = 4; }
+message ActivateAction {
+  string source = 1;
+  AbilityReference ability = 2;
+  ChoiceSet choices = 3;
+  bool hold = 4;
+  optional string created_alias = 5;
+}
+message AttackAction {
+  repeated string attackers = 1;
+  TargetRef defender = 2;
+  repeated AttackerDefenderChoice attacker_defenders = 3;
+}
+message AttackerDefenderChoice { string attacker = 1; TargetRef defender = 2; }
+message BlockAction { string attacker = 1; repeated string blockers = 2; }
+message KeepOpeningHandAction {}
+message MulliganAction {}
+message ConcedeAction {}
+message BeginCastAction { string object = 1; }
+message CancelDecisionAction {}
+message PassPriorityAction {}
+message TakeSpecialActionAction {}
+
+message ChooseTargetsAction { repeated TargetGroupChoice groups = 1; }
+
+message ChooseVariablesAction { repeated VariableChoice variables = 1; }
+
+message ChoosePaymentAction {
+  oneof choice {
+    string activate_source = 1;
+    bool auto_pay = 2;
+    bool commit = 3;
+    bool cancel = 4;
+    bool activate_special = 5;
+    // One mana of the payer's floating mana, of this kind and, when named,
+    // from this source.
+    SpendFloatingPayment spend = 6;
+    SplicePayment splice = 7;
+    string assist = 8;
+    int64 contribute = 9;
+    SacrificingManaPayment activate_sacrificing = 10;
+  }
+}
+
+message SacrificingManaPayment {
+  string source = 1;
+  string permanent = 2;
+}
+
+message SplicePayment {
+  string source = 1;
+  uint32 ability_ordinal = 2;
+}
+
+message SpendFloatingPayment {
+  ManaKind kind = 1;
+  optional string source = 2;
+  optional uint32 requirement = 3;
+}
+
+message DeclareAttackersAction {
+  repeated string attackers = 1;
+  TargetRef defender = 2;
+  repeated AttackBandAction bands = 3;
+  bool hold = 4;
+  repeated AttackerDefenderChoice attacker_defenders = 5;
+}
+message AttackBandAction { repeated string attackers = 1; }
+message DeclareBlockersAction { repeated BlockAssignment blocks = 1; }
+message AssignCombatDamageAction { repeated DamageAssignment assignments = 1; }
+
+message BlockAssignment { string blocker = 1; string attacker = 2; }
+message DamageAssignment { string source = 1; TargetRef recipient = 2; sint64 amount = 3; }
+
+message GeneralChoiceAction {
+  string source = 1;
+  uint32 occurrence = 2;
+  Value value = 3;
+}
+
+message RunnerDirective {
+  reserved 2, 3;
+  reserved "disconnect", "resend";
+
+  oneof kind {
+    bool checkpoint = 1;
+    bool assert_replay = 4;
+  }
+}
+
+message AbilityReference {
+  oneof kind {
+    PrintedAbility printed = 1;
+    IntrinsicAbility intrinsic = 2;
+    GrantedAbility granted = 3;
+    string local_alias = 4;
+  }
+}
+
+message ObjectSourceRef {
+  oneof kind {
+    DefinitionRef definition = 1;
+    string object = 2;
+  }
+}
+
+message PrintedAbility { optional string face = 1; uint32 ordinal = 2; }
+message IntrinsicAbility { string key = 1; repeated Value parameters = 2; }
+message GrantedAbility { string effect = 1; uint32 slot = 2; }
+
+message ChoiceSet {
+  repeated ChoiceValue choices = 1;
+  repeated ModeGroupChoice mode_groups = 2;
+  repeated TargetGroupChoice target_groups = 3;
+  repeated VariableChoice variables = 4;
+  repeated DivisionChoice divisions = 5;
+  repeated OrderChoice orders = 6;
+  PaymentChoice payment = 7;
+}
+
+message ChoiceValue { uint32 occurrence = 1; optional string label = 2; Value value = 3; }
+message ModeGroupChoice { uint32 occurrence = 1; repeated ModeRef modes = 2; }
+message ModeRef { oneof kind { uint32 ordinal = 1; string local_alias = 2; } }
+message TargetGroupChoice { uint32 occurrence = 1; repeated TargetRef targets = 2; repeated sint64 divisions = 3; }
+message VariableChoice { string variable = 1; sint64 value = 2; }
+message DivisionChoice { uint32 occurrence = 1; repeated DividedValue values = 2; }
+message DividedValue { Value recipient = 1; sint64 amount = 2; }
+message OrderChoice { uint32 occurrence = 1; repeated Value values = 2; }
+
+message PaymentChoice {
+  repeated string mana_sources = 1;
+  bool auto_pay = 2;
+  repeated string sacrifices = 3;
+}
+
+message TargetRef {
+  oneof kind {
+    string player = 1;
+    string team = 2;
+    string object = 3;
+    string last_known = 4;
+  }
+}
+
+message Cost {
+  string kind = 1;
+  Value value = 2;
+}
+
+message LockedCost { repeated Cost costs = 1; }
+message PaymentRecord { repeated Payment payments = 1; }
+message Payment { string requirement = 1; string source = 2; sint64 amount = 3; repeated string riders = 4; }
+message StackChoices { ChoiceSet choices = 1; }
+
+message Value {
+  oneof kind {
+    bool boolean = 1;
+    sint64 integer = 2;
+    Color color = 3;
+    ManaKind mana_kind = 4;
+    string player = 5;
+    string team = 6;
+    string object = 7;
+    string last_known = 8;
+    string component = 9;
+    DefinitionRef definition = 10;
+    string face = 11;
+    string card_type = 12;
+    string subtype = 13;
+    string counter_kind = 14;
+    ZoneRef zone = 15;
+    ModeRef mode = 16;
+    string rule_key = 17;
+    string effect_key = 18;
+    ValueList list = 19;
+    DivisionValue division = 20;
+    Participation participation = 21;
+    ObjectRole object_role = 22;
+    ZoneOrder zone_order = 23;
+    Visibility visibility = 24;
+    ManaExpiry mana_expiry = 25;
+    Phase phase = 26;
+    Step step = 27;
+    CombatStage combat_stage = 28;
+    DamageStepKind damage_step = 29;
+    MatchEndReason match_end_reason = 30;
+    PlayerResultKind player_result = 31;
+    string keyword = 32;
+    TextWordSubstitutionValue text_word_substitution = 33;
+  }
+}
+
+message TextWordSubstitutionValue {
+  oneof kind {
+    BasicLandTypeWordSubstitution basic_land_type = 1;
+    ColorWordSubstitution color = 2;
+  }
+}
+
+message BasicLandTypeWordSubstitution { BasicLandType from = 1; BasicLandType to = 2; }
+message ColorWordSubstitution { Color from = 1; Color to = 2; }
+
+message ValueList { repeated Value values = 1; bool ordered = 2; }
+message DivisionValue { repeated DividedValue values = 1; }
+
+message DefaultProvenance {
+  string field = 1;
+  DefaultSource source = 2;
+  string rule = 3;
+}
+
+enum DefaultSource {
+  DEFAULT_SOURCE_UNSPECIFIED = 0;
+  DEFAULT_SOURCE_EXPLICIT = 1;
+  DEFAULT_SOURCE_PROFILE = 2;
+  DEFAULT_SOURCE_ACTION_COMPLETION = 3;
+}
+
+message ActionOutcome {
+  uint32 action_index = 1;
+  ActionResult result = 2;
+  optional string reason = 3;
+}
+
+enum ActionResult {
+  ACTION_RESULT_UNSPECIFIED = 0;
+  ACTION_RESULT_COMMITTED = 1;
+  ACTION_RESULT_SUSPENDED = 2;
+  ACTION_RESULT_CANCELLED = 3;
+  ACTION_RESULT_REJECTED = 4;
+  ACTION_RESULT_FAULTED = 5;
+}
+
+message StatePredicate {
+  oneof kind {
+    ComparePredicate compare = 1;
+    ContainsPredicate contains = 2;
+    CountPredicate count = 3;
+    PresencePredicate presence = 4;
+  }
+}
+
+message ComparePredicate { FactRef fact = 1; CompareOperator operator = 2; Value expected = 3; }
+message ContainsPredicate { FactRef collection = 1; Value expected = 2; }
+message CountPredicate { FactRef collection = 1; Value selector = 2; CompareOperator operator = 3; sint64 expected = 4; }
+message PresencePredicate { FactRef fact = 1; Presence expected = 2; }
+
+enum CompareOperator {
+  COMPARE_OPERATOR_UNSPECIFIED = 0;
+  COMPARE_OPERATOR_EQUAL = 1;
+  COMPARE_OPERATOR_NOT_EQUAL = 2;
+}
+
+enum Presence {
+  PRESENCE_UNSPECIFIED = 0;
+  PRESENCE_PRESENT = 1;
+  PRESENCE_ABSENT = 2;
+  PRESENCE_EMPTY = 3;
+}
+
+message FactRef {
+  oneof kind {
+    PlayerFact player = 1;
+    TeamFact team = 2;
+    ObjectFact object = 3;
+    ZoneFact zone = 4;
+    ManaFact mana = 5;
+    TurnFact turn = 6;
+    PriorityFact priority = 7;
+    StackFact stack = 8;
+    CombatFact combat = 9;
+    CharacteristicsFact characteristics = 10;
+    EffectFact effect = 11;
+    RelationFact relation = 12;
+    KnowledgeFact knowledge = 13;
+    DecisionFact decision = 14;
+    ChoicesFact choices = 15;
+    ResultFact result = 16;
+    ExtensionFact extension = 17;
+  }
+}
+
+message PlayerFact { string player = 1; PlayerFactKind kind = 2; optional string key = 3; }
+message TeamFact { string team = 1; TeamFactKind kind = 2; optional string key = 3; }
+message ObjectFact { string object = 1; ObjectFactKind kind = 2; optional string key = 3; }
+message ZoneFact { ZoneRef zone = 1; ZoneFactKind kind = 2; optional string container = 3; }
+message ManaFact { string player = 1; uint32 occurrence = 2; ManaFactKind kind = 3; }
+message TurnFact { TurnFactKind kind = 1; }
+message PriorityFact { PriorityFactKind kind = 1; }
+message StackFact { StackFactKind kind = 1; }
+message CombatFact { CombatFactKind kind = 1; optional string object = 2; }
+message CharacteristicsFact { string object = 1; CharacteristicsFactKind kind = 2; }
+message EffectFact { string effect = 1; EffectFactKind kind = 2; }
+message RelationFact { uint32 occurrence = 1; RelationFactKind kind = 2; }
+message KnowledgeFact { uint32 occurrence = 1; KnowledgeFactKind kind = 2; }
+message DecisionFact { string decision = 1; DecisionFactKind kind = 2; }
+message ChoicesFact { string object = 1; ChoicesFactKind kind = 2; uint32 occurrence = 3; }
+message ResultFact { ResultFactKind kind = 1; optional string player = 2; }
+message ExtensionFact { string schema_key = 1; string owner = 2; string field_key = 3; }
+
+enum PlayerFactKind {
+  PLAYER_FACT_KIND_UNSPECIFIED = 0;
+  PLAYER_FACT_KIND_LIFE = 1;
+  PLAYER_FACT_KIND_PARTICIPATION = 2;
+  PLAYER_FACT_KIND_COUNTER = 3;
+  PLAYER_FACT_KIND_DESIGNATION = 4;
+  PLAYER_FACT_KIND_DECISION_AUTHORITY = 5;
+  PLAYER_FACT_KIND_OUTSIDE_GAME = 6;
+  PLAYER_FACT_KIND_LANDS_PLAYED = 7;
+  PLAYER_FACT_KIND_CARDS_DRAWN = 8;
+  PLAYER_FACT_KIND_SPELLS_CAST = 9;
+  PLAYER_FACT_KIND_ATTACKS_DECLARED = 10;
+}
+
+enum TeamFactKind {
+  TEAM_FACT_KIND_UNSPECIFIED = 0;
+  TEAM_FACT_KIND_MEMBERS = 1;
+  TEAM_FACT_KIND_SHARED_LIFE = 2;
+  TEAM_FACT_KIND_COUNTER = 3;
+  TEAM_FACT_KIND_PARTICIPATION = 4;
+}
+
+enum ObjectFactKind {
+  OBJECT_FACT_KIND_UNSPECIFIED = 0;
+  OBJECT_FACT_KIND_DEFINITION = 1;
+  OBJECT_FACT_KIND_OWNER = 2;
+  OBJECT_FACT_KIND_CONTROLLER = 3;
+  OBJECT_FACT_KIND_ZONE = 4;
+  OBJECT_FACT_KIND_ROLE = 5;
+  OBJECT_FACT_KIND_FACE = 6;
+  OBJECT_FACT_KIND_TAPPED = 7;
+  OBJECT_FACT_KIND_PHASED_OUT = 8;
+  OBJECT_FACT_KIND_CONTROLLED_SINCE = 9;
+  OBJECT_FACT_KIND_DAMAGE = 10;
+  OBJECT_FACT_KIND_COUNTER = 11;
+  OBJECT_FACT_KIND_COPY_SOURCE = 12;
+  OBJECT_FACT_KIND_COST = 13;
+  OBJECT_FACT_KIND_PAYMENT = 14;
+  OBJECT_FACT_KIND_CAST_METHOD = 15;
+  OBJECT_FACT_KIND_COMPONENTS = 16;
+  OBJECT_FACT_KIND_COMPONENT_ARRANGEMENT = 17;
+}
+
+enum ZoneFactKind {
+  ZONE_FACT_KIND_UNSPECIFIED = 0;
+  ZONE_FACT_KIND_ORDER = 1;
+  ZONE_FACT_KIND_VISIBILITY = 2;
+  ZONE_FACT_KIND_OBJECTS = 3;
+  ZONE_FACT_KIND_IDENTITY_EPOCH = 4;
+  ZONE_FACT_KIND_CONTAINER_OBJECTS = 5;
+}
+
+enum ManaFactKind {
+  MANA_FACT_KIND_UNSPECIFIED = 0;
+  MANA_FACT_KIND_MANA_KIND = 1;
+  MANA_FACT_KIND_AMOUNT = 2;
+  MANA_FACT_KIND_SOURCE = 3;
+  MANA_FACT_KIND_SNOW = 4;
+  MANA_FACT_KIND_RESTRICTIONS = 5;
+  MANA_FACT_KIND_RIDERS = 6;
+  MANA_FACT_KIND_EXPIRES = 7;
+}
+
+enum TurnFactKind {
+  TURN_FACT_KIND_UNSPECIFIED = 0;
+  TURN_FACT_KIND_NUMBER = 1;
+  TURN_FACT_KIND_ACTIVE_PLAYER = 2;
+  TURN_FACT_KIND_PHASE = 3;
+  TURN_FACT_KIND_STEP = 4;
+  TURN_FACT_KIND_CLEANUP_ITERATION = 5;
+  TURN_FACT_KIND_UPCOMING_PLAYERS = 6;
+  TURN_FACT_KIND_SKIPPED = 7;
+}
+
+enum PriorityFactKind {
+  PRIORITY_FACT_KIND_UNSPECIFIED = 0;
+  PRIORITY_FACT_KIND_HOLDER = 1;
+  PRIORITY_FACT_KIND_STARTED_WITH = 2;
+  PRIORITY_FACT_KIND_PASSED = 3;
+  PRIORITY_FACT_KIND_AVAILABLE = 4;
+}
+
+enum StackFactKind {
+  STACK_FACT_KIND_UNSPECIFIED = 0;
+  STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP = 1;
+  STACK_FACT_KIND_RESOLVING = 2;
+  STACK_FACT_KIND_PENDING_TRIGGERS = 3;
+}
+
+enum CombatFactKind {
+  COMBAT_FACT_KIND_UNSPECIFIED = 0;
+  COMBAT_FACT_KIND_PRESENT = 1;
+  COMBAT_FACT_KIND_STAGE = 2;
+  COMBAT_FACT_KIND_ATTACKING_PLAYERS = 3;
+  COMBAT_FACT_KIND_DEFENDING_PLAYERS = 4;
+  COMBAT_FACT_KIND_DEFENDER = 5;
+  COMBAT_FACT_KIND_BLOCKED = 6;
+  COMBAT_FACT_KIND_BLOCKERS = 7;
+  reserved 8;
+  COMBAT_FACT_KIND_ATTACKERS = 9;
+  COMBAT_FACT_KIND_DAMAGE_STEP = 10;
+}
+
+enum CharacteristicsFactKind {
+  CHARACTERISTICS_FACT_KIND_UNSPECIFIED = 0;
+  CHARACTERISTICS_FACT_KIND_NAME = 1;
+  CHARACTERISTICS_FACT_KIND_COLORS = 2;
+  CHARACTERISTICS_FACT_KIND_SUPERTYPES = 3;
+  CHARACTERISTICS_FACT_KIND_CARD_TYPES = 4;
+  CHARACTERISTICS_FACT_KIND_SUBTYPES = 5;
+  CHARACTERISTICS_FACT_KIND_ABILITIES = 6;
+  CHARACTERISTICS_FACT_KIND_POWER = 7;
+  CHARACTERISTICS_FACT_KIND_TOUGHNESS = 8;
+  CHARACTERISTICS_FACT_KIND_LOYALTY = 9;
+  CHARACTERISTICS_FACT_KIND_DEFENSE = 10;
+}
+
+enum EffectFactKind {
+  EFFECT_FACT_KIND_UNSPECIFIED = 0;
+  EFFECT_FACT_KIND_KIND = 1;
+  EFFECT_FACT_KIND_SOURCE = 2;
+  EFFECT_FACT_KIND_CONTROLLER = 3;
+  EFFECT_FACT_KIND_AFFECTED_OBJECTS = 4;
+  EFFECT_FACT_KIND_LAYER_PARTS = 5;
+  EFFECT_FACT_KIND_DEPENDENCIES = 6;
+  EFFECT_FACT_KIND_TIMESTAMP = 7;
+  EFFECT_FACT_KIND_DURATION = 8;
+}
+
+enum RelationFactKind {
+  RELATION_FACT_KIND_UNSPECIFIED = 0;
+  RELATION_FACT_KIND_KIND = 1;
+  RELATION_FACT_KIND_SOURCE = 2;
+  RELATION_FACT_KIND_SUBJECTS = 3;
+}
+
+enum KnowledgeFactKind {
+  KNOWLEDGE_FACT_KIND_UNSPECIFIED = 0;
+  KNOWLEDGE_FACT_KIND_GRANT = 1;
+  KNOWLEDGE_FACT_KIND_LAST_KNOWN = 2;
+}
+
+enum DecisionFactKind {
+  DECISION_FACT_KIND_UNSPECIFIED = 0;
+  DECISION_FACT_KIND_SUBJECT_PLAYER = 1;
+  DECISION_FACT_KIND_AUTHORITY = 2;
+  DECISION_FACT_KIND_SOURCE = 3;
+  DECISION_FACT_KIND_CHOICE = 4;
+  DECISION_FACT_KIND_EXPECTED_REVISION = 5;
+  DECISION_FACT_KIND_VISIBILITY = 6;
+}
+
+enum ChoicesFactKind {
+  CHOICES_FACT_KIND_UNSPECIFIED = 0;
+  CHOICES_FACT_KIND_VALUE = 1;
+  CHOICES_FACT_KIND_MODES = 2;
+  CHOICES_FACT_KIND_TARGETS = 3;
+  CHOICES_FACT_KIND_VARIABLE = 4;
+  CHOICES_FACT_KIND_DIVISION = 5;
+  CHOICES_FACT_KIND_ORDER = 6;
+  CHOICES_FACT_KIND_PAYMENT = 7;
+}
+
+enum ResultFactKind {
+  RESULT_FACT_KIND_UNSPECIFIED = 0;
+  RESULT_FACT_KIND_ENDED = 1;
+  RESULT_FACT_KIND_REASON = 2;
+  RESULT_FACT_KIND_PLAYER_RESULT = 3;
+}

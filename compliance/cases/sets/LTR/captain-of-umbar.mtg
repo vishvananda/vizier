@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.LTR.captain-of-umbar";
+case = "Captain of Umbar draws before choosing a card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Captain of Umbar", "activated-ability", "draw", "discard", "choice"];
+covers = ["121.1", "121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Captain of Umbar" as $captain {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $kept { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $next;
+    card "Forest" as $drawn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $captain ability printed 1;
+  A choose for $captain choice 0 = $drawn;
+}

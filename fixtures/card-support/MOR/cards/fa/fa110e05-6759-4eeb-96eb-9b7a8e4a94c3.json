@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Prickly Boggart",
+  "oracle_id": "fa110e05-6759-4eeb-96eb-9b7a8e4a94c3",
+  "collector_numbers": [
+    "74"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_rejects_green_reach_blocker"
+  ],
+  "set_cases": [
+    "set.MOR.prickly-boggart",
+    "set.MOR.prickly-boggart.fear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOR.prickly-boggart",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Goblin\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MOR.prickly-boggart.fear",
+      "template": "foundation.combat.fear_rejects_green_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

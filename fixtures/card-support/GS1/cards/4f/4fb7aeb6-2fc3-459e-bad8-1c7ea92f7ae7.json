@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Dragon's Presence",
+  "oracle_id": "4fb7aeb6-2fc3-459e-bad8-1c7ea92f7ae7",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_damage_departed_target",
+    "foundation.effects.combat_damage_rejects_bystander",
+    "foundation.effects.combat_damage_rejects_idle",
+    "foundation.effects.combat_damage_rejects_player",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.GS1.dragon-s-presence"
+  ]
+}

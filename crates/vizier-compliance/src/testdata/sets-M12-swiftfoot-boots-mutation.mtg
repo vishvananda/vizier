@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.M12.swiftfoot-boots";
+case = "Swiftfoot Boots grants tap and attack haste, permits friendly targeting, and rejects opposing targeting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Swiftfoot Boots", "equipment", "haste", "hexproof", "equip"];
+covers = ["302.6", "702.6a", "702.10b", "702.11b"];
+
+definitions {
+  card @artifact_probe { name = "Generic Equipment Destroy Probe"; types = [instant]; abilities { spell destroy_target card_type artifact; } }
+  card @device { name = "Generic Targeted Ability Probe"; types = [artifact]; oracle_text = "{T}: Destroy target creature."; }
+  card @sink { name = "Generic Green Mana Sink"; types = [artifact]; mana_cost = [colored green 1]; }
+  card @ping { name = "Generic Friendly Target Probe"; types = [instant]; abilities { spell deal_damage target 1; } }
+  card @carrier {
+    name = "Swiftfoot Boots Newly Controlled Carrier";
+    types = [creature]; power = 2; toughness = 2;
+    abilities { mana add green; }
+  }
+  card @probe {
+    name = "Swiftfoot Boots Opponent Target Probe";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card @device as $device { owner = B; controller = B; zone = battlefield; }
+  card @carrier as $other { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2 };
+  mana B = { blue: 1 };
+  card "Swiftfoot Boots" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card @carrier as $carrier { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $carrier;
+  A cast $other;
+  A activate $equipment ability printed 2 targeting $carrier;
+  A activate $carrier ability printed 1;
+  A cast @sink as $sink;
+  A activate $equipment ability printed 2 targeting $other;
+  A cast @ping as $ping targeting $other;
+  A attack [$other] at B;
+  A pass priority;
+  B cast @probe as $probe targeting $other;
+}

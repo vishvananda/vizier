@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.KLD.foundry-screecher";
+case = "Foundry Screecher's artifact bonus does not stack and ends when its controller's artifacts leave";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Foundry Screecher", "flying", "artifact", "conditional-buff"];
+covers = ["604.3", "613.4c", "702.9a"];
+
+state {
+  mana A = { red: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Foundry Screecher" as $with_artifact {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Foundry Screecher" as $without_artifact {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second_artifact { owner = A; controller = A; zone = battlefield; }
+  card "Aven Envoy" as $blocker { counters = {"+0/+2": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$with_artifact] at B hold;
+  B block [$blocker -> $with_artifact];
+  A cast "Smelt" as $first_removal targeting $artifact;
+  A cast "Smelt" as $last_removal targeting $second_artifact;
+}

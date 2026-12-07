@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.addendum.instead";
+case = "Addendum replaces the base draw and scries before drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["addendum", "cast-timing", "typed-effects"];
+covers = ["207.2c", "608.2c", "601.2i"];
+state {
+  mana A = { blue: 2, colorless: 3 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $card1;
+    card "Urza's Bauble" as $card2;
+    card "Urza's Bauble" as $card3;
+    card "Ornithopter" as $card4;
+    card "Sol Ring" as $card5;
+  }
+}
+actions {
+  A cast "Precognitive Perception" as $spell;
+  A choose for $spell choice 0 = ordered [$card5];
+  A choose for $spell choice 0 = ordered [$card3, $card4];
+}

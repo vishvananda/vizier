@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MBS.bladed-sentinel";
+case = "Bladed Sentinel gains vigilance from its white activation and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Bladed Sentinel", "activated-ability", "combat", "continuous-effect", "until-end-of-turn", "vigilance"];
+covers = ["302.6", "508.1f", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "702.20b", "702.20c"];
+
+state {
+  card "Bladed Sentinel" as $sentinel {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $sentinel ability printed 1;
+  A attack [$sentinel] at B;
+}

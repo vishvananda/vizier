@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.mass_damage_with_keyword";
+case = "Mass damage includes only creatures with the named keyword and each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "keyword-filter", "mass-effect"];
+covers = ["120.3a", "120.3e", "608.2c", "702.9a"];
+
+definitions {
+  card @mass_damage {
+    name = "Generic Flying Mass Damage";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [sorcery];
+    abilities {
+      spell deal_damage_each 2 creature with_keyword flying and_players;
+    }
+  }
+  card @flying_creature {
+    name = "Generic Flying Survivor";
+    types = [creature];
+    power = 3;
+    toughness = 3;
+    abilities { keyword flying; }
+  }
+}
+
+state {
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ground { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+  }
+  card @flying_creature as $flyer {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast @mass_damage as $spell;
+}

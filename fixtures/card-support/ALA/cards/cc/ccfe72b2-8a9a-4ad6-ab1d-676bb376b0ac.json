@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Outrider of Jhess",
+  "oracle_id": "ccfe72b2-8a9a-4ad6-ab1d-676bb376b0ac",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker"
+  ],
+  "set_cases": [
+    "set.ALA.outrider-of-jhess",
+    "set.ALA.outrider-of-jhess.exalted"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.outrider-of-jhess",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ALA.outrider-of-jhess.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    }
+  ]
+}

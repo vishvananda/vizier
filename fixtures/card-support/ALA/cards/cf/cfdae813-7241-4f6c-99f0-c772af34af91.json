@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Spell Snip",
+  "oracle_id": "cfdae813-7241-4f6c-99f0-c772af34af91",
+  "collector_numbers": [
+    "57"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cycling_colored",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_near_miss",
+    "foundation.effects.cycling_rejects_battlefield",
+    "foundation.effects.cycling_rejects_graveyard",
+    "foundation.effects.cycling_rejects_insufficient_mana",
+    "foundation.effects.cycling_rejects_wrong_color",
+    "foundation.effects.cycling_spends_mana_cost",
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.stack.counter_unless_paid_decline_taps_mana_lands"
+  ],
+  "set_cases": [
+    "set.ALA.spell-snip"
+  ]
+}

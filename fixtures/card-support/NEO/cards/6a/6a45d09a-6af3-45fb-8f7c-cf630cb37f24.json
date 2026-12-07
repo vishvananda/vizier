@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "name": "Inkrise Infiltrator",
+  "oracle_id": "6a45d09a-6af3-45fb-8f7c-cf630cb37f24",
+  "collector_numbers": [
+    "100",
+    "341"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.NEO.inkrise-infiltrator",
+    "set.NEO.inkrise-infiltrator.activated-pump",
+    "set.NEO.inkrise-infiltrator.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NEO.inkrise-infiltrator",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Ninja\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.NEO.inkrise-infiltrator.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 3 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.NEO.inkrise-infiltrator.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

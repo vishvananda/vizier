@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.fixed_token_owners.landfall_controller";
+case = "Zendikar's Roil ignores its owner's land and makes an Elemental for its controller's land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "landfall", "persistence:landfall-fixed-token"];
+covers = ["111.2", "305.1", "603.2", "603.3a", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "a842cc2b-52eb-4dc5-86c6-6575c2ed913d" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other_land { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  B play $other_land;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $land;
+  checkpoint;
+  A pass priority; B pass priority;
+}

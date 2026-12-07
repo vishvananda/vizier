@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.KTK.chief-of-the-edge";
+case = "Chief of the Edge stacks across distinct sources and boosts newly entering Warrior creatures by control, excluding each source from its own bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Chief of the Edge", "continuous-effect", "warrior", "other"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+definitions {}
+
+state {
+  card "Chief of the Edge" as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+  card "Chief of the Edge" as $second { owner = B; controller = A; zone = battlefield; }
+  card "Lavastep Raider" as $ally { owner = B; controller = A; zone = battlefield; }
+  card "Knight of the Keep" as $non_warrior { owner = A; controller = A; zone = battlefield; }
+  card "Lavastep Raider" as $opponent_warrior { owner = A; controller = B; zone = battlefield; }
+  card "Lavastep Raider" as $late { owner = A; zone = hand; }
+}
+
+actions { A cast $late; }

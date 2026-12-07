@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "Chaos Orb",
+  "oracle_id": "edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41",
+  "collector_numbers": [
+    236
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.deterministic_destruction_declines",
+    "foundation.effects.deterministic_destruction_rejects_token",
+    "foundation.effects.deterministic_destruction_source_leaves",
+    "foundation.effects.deterministic_permanent_choice_and_source_destruction"
+  ],
+  "set_cases": [
+    "set.2ED.chaos_orb"
+  ]
+}

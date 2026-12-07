@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.creature_count.counters_after_definition";
+case = "Counters add after the characteristic-defining base value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["creature-count", "characteristic-defining-ability"];
+covers = ["208.2a", "604.3a", "613.4a"];
+
+
+state {
+  card oracle "ea384b0d-3091-4d50-b15f-1f6763647b7c" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "68df4c46-513a-4d75-9d4b-ac95d45be255" as $wall { owner = A; controller = A; zone = battlefield; }
+  card oracle "f27e5e11-0ad0-448b-8760-75ed1b97e7d8" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "f27e5e11-0ad0-448b-8760-75ed1b97e7d8" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card oracle "f27e5e11-0ad0-448b-8760-75ed1b97e7d8" as $hand { owner = A; zone = hand; }
+  card oracle "68df4c46-513a-4d75-9d4b-ac95d45be255" as $grave { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $decoy { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B;
+}

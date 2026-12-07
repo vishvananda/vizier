@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.casting.disturb_hand_back_denied";
+case = "Disturb does not grant casting the back from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "disturb", "casting", "graveyard"];
+covers = ["601.2b", "702.146a", "712.8"];
+
+state {
+  card "Baithook Angler // Hook-Haunt Drifter" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 1, blue: 1 };
+}
+
+actions {
+  A cast $subject face back;
+}

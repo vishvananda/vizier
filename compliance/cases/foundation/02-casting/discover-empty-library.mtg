@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.discover_empty_library";
+case = "Discover on an empty library resolves without a cast choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "discover"];
+covers = ["701.57", "601.2", "603.3", "608.2"];
+
+state {
+  card oracle "a0a1cd2b-ed7c-4cce-8497-4873e1e5e3df" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2, red: 2 };
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

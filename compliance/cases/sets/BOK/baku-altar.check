@@ -1,0 +1,15 @@
+legal;
+$altar.tapped = true;
+$spirit.zone = battlefield;
+$arcane.zone = A.graveyard;
+$spirit_token.zone = battlefield;
+$altar.counter["ki"] = 1;
+$declined.zone = battlefield;
+$drawn.zone = A.hand;
+$spirit_token.controller = A;
+$spirit_token.colors = [];
+$spirit_token.card_types = ["Creature"];
+$spirit_token.subtypes = ["Spirit"];
+$spirit_token.power = 1;
+$spirit_token.toughness = 1;
+stack.objects = [];

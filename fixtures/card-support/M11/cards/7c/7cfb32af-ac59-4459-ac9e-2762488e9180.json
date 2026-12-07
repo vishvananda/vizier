@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Stone Golem",
+  "oracle_id": "7cfb32af-ac59-4459-ac9e-2762488e9180",
+  "collector_numbers": [
+    "215"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BBD.stone-golem",
+    "set.M11.stone-golem",
+    "set.M20.stone-golem"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.stone-golem",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 4,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

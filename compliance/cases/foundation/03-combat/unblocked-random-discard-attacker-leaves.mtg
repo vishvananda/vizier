@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.combat.unblocked_random_discard_attacker_leaves";
+case = "An unblocked attack trigger uses its captured defender after its attacker leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "combat", "discard", "trigger", "boundary:recipient-root-order", "persistence:unblocked-random-discard-attacker-leaves"];
+covers = ["113.7a", "118.12", "509.1h", "608.2h", "701.8a", "701.9a"];
+
+state {
+  mana A = { colorless: 2, black: 3 };
+  card "Grizzly Bears" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $discarded { owner = B; zone = hand; }
+}
+
+actions {
+  A cast "Cloak of Confusion" as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast "Murder" as $remove targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = $aura;
+}

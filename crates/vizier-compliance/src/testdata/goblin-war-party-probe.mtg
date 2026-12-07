@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MH1.goblin-war-party";
+case = "Entwine creates three Goblins before pumping the current friendly army, grants haste, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "modal", "entwine", "tokens", "haste", "+1/+1"];
+covers = ["601.2c", "601.2f", "608.2c", "702.42a", "611.3b"];
+
+state {
+  player B { life = 20; }
+  mana A = { colorless: 6, red: 3 };
+  card "Goblin War Party" as $war_party { owner = A; zone = A.hand; }
+  card "Goblin Elite Infantry" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Elite Infantry" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $war_party choosing { mode_group 1 = [mode 1, mode 2]; };
+  A cast "Goblin Elite Infantry" as $late;
+  A attack [$created_token_1, $created_token_2, $created_token_3, $ally] at B;
+  B attack [] at A;
+}

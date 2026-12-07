@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.C19.scroll-of-fate";
+case = "Scroll of Fate manifests one chosen card from its controller's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Scroll of Fate", "manifest", "face-down", "hand"];
+covers = ["701.40", "708.2"];
+
+state {
+  card "Scroll of Fate" as $scroll { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scorn Effigy" as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $other { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $scroll ability printed 1;
+  A choose for $scroll choice 0 = $subject;
+  A activate $subject ability printed 1;
+}

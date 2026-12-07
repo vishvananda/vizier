@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.token_combat_damage_grouped";
+case = "Grouped token combat damage selects the spell with matching total damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat-damage", "token", "trigger"];
+covers = ["603.2", "120.4"];
+
+state {
+  card "Soundwave, Sonic Spy // Soundwave, Superior Captain" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Think Twice" as $target { owner = B; zone = graveyard; }
+  card "Opt" as $wrong { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card "Welding Jar" as $remaining;
+    card "Urza's Bauble" as $drawn;
+  }
+}
+actions {
+  A cast "Dragon Fodder" as $fodder;
+  A attack [$created_token_1, $created_token_2] at B;
+  A choose for $observer choice 0 = $target;
+  A pass priority; B pass priority;
+  A choose for $observer choice 0 = $created_copy_1;
+  A pass priority; B pass priority;
+}

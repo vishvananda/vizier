@@ -1,0 +1,16 @@
+legal;
+A.life = 17;
+B.life = 17;
+$patient.zone = battlefield;
+$healer.tapped = true;
+$creature_healer.tapped = true;
+$expiry_healer.tapped = true;
+$draw.zone = B.library;
+$player_ping.zone = A.graveyard;
+$player_blast.zone = A.graveyard;
+$player_depleted.zone = A.graveyard;
+$creature_ping.zone = A.graveyard;
+$creature_blast.zone = A.graveyard;
+$creature_depleted.zone = A.graveyard;
+$expired.zone = B.graveyard;
+stack.objects = [];

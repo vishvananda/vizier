@@ -1,0 +1,47 @@
+compliance = 4;
+id = "foundation.turn.upkeep_life_minus_hand_size";
+case = "Upkeep life gain subtracts four from hand size and floors a negative result at zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "hand", "life-gain", "persistence:hand-size-upkeep-trigger", "trigger", "upkeep"];
+covers = ["107.1b", "119.3", "503.1", "603.2", "608.2h"];
+
+template {
+  subject @subject from "Ivory Tower";
+  parameters { life = 20; }
+}
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = %{life}; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Ivory Tower" as $below { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; zone = A.hand; }
+  card "Island" as $second { owner = A; zone = A.hand; }
+  card "Skirge Familiar" as $outlet { owner = A; zone = battlefield; }
+  card "Mountain" as $extra_1 { owner = A; zone = A.hand; }
+  card "Mountain" as $extra_2 { owner = A; zone = A.hand; }
+  card "Mountain" as $extra_3 { owner = A; zone = A.hand; }
+  card "Mountain" as $extra_4 { owner = A; zone = A.hand; }
+  card "Mountain" as $extra_5 { owner = A; zone = A.hand; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A activate $outlet ability printed 2 hold choosing { discard = $extra_1; };
+  A activate $outlet ability printed 2 hold choosing { discard = $extra_2; };
+  A activate $outlet ability printed 2 hold choosing { discard = $extra_3; };
+  A activate $outlet ability printed 2 hold choosing { discard = $extra_4; };
+  A activate $outlet ability printed 2 hold choosing { discard = $extra_5; };
+  A pass priority;
+  B pass priority;
+}

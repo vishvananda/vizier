@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.mana.additional_tap_type_union_rejects_land";
+case = "An additional artifact-or-creature tap cost refuses a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "parsed-oracle", "type-union", "mana-ability", "tap", "artifact"];
+covers = ["605.1a", "605.3a", "701.17a"];
+
+# Review: compiler_activated_cost_exhaust.rs uses magic_selection_controlled_targets.rs.
+# Reuses Exhaust and SourceControllerPermanentTypes; no new recipient shape.
+# Paired refusal: foundation.mana.additional_tap_type_union_rejects_land.
+# Recipient support remains unverified on this base.
+
+state {
+  mana A = {};
+  card "Citanul Stalwart" as $artifact_tapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Citanul Stalwart" as $creature_tapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $artifact_support { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $creature_support { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $artifact_tapper ability printed 1 producing blue choosing { sacrifice = $artifact_support; };
+}

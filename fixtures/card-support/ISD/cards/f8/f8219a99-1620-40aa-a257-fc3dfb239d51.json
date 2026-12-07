@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Chapel Geist",
+  "oracle_id": "f8219a99-1620-40aa-a257-fc3dfb239d51",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ISD.chapel-geist",
+    "set.ISD.chapel-geist.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.chapel-geist",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ISD.chapel-geist.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

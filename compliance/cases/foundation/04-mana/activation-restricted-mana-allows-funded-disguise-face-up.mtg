@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.mana.activation_restricted_mana_allows_funded_disguise_face_up";
+case = "Unrestricted mana pays to turn a disguised permanent face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "spending-restriction", "disguise", "special-action"];
+covers = ["106.6", "116.2b", "602.1", "702.168d"];
+
+
+state {
+  mana A = { colorless: 4, white: 1 };
+  card "Omen Hawker" as $hawker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Museum Nightwatch" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A activate $hawker ability printed 1;
+  A activate $subject ability printed 2;
+}

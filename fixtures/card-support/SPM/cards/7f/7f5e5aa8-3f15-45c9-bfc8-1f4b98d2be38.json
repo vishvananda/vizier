@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Scorpion's Sting",
+  "oracle_id": "7f5e5aa8-3f15-45c9-bfc8-1f4b98d2be38",
+  "collector_numbers": [
+    "65"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.SPM.scorpion-s-sting",
+    "set.SPM.scorpion-s-sting.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SPM.scorpion-s-sting",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.SPM.scorpion-s-sting.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "power_change": -3,
+        "toughness_change": -3
+      }
+    }
+  ]
+}

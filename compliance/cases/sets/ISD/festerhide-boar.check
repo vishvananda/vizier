@@ -1,0 +1,14 @@
+legal;
+$destroy.zone = A.graveyard;
+$victim.zone = B.graveyard;
+$attacking_boar.zone = battlefield;
+$blocker.zone = B.graveyard;
+$new_boar.zone = battlefield;
+$new_boar.counter["+1/+1"] = 2;
+B.life = 18;
+$before_death.zone = battlefield;
+$before_death.power = 3;
+$before_death.toughness = 3;
+$new_boar.power = 5;
+$new_boar.toughness = 5;
+stack.objects = [];

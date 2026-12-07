@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Venerable Lammasu",
+  "oracle_id": "359c6272-fcb5-4d3f-a4b5-4209e354a044",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.KTK.venerable-lammasu",
+    "set.KTK.venerable-lammasu.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.venerable-lammasu",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 5,
+        "subtypes": "[\"Lammasu\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.KTK.venerable-lammasu.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

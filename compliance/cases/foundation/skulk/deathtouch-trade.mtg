@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.skulk.deathtouch_trade";
+case = "Skulk and deathtouch trade while retaining both combatants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "skulk", "combat", "boundary:recipient-root-order"];
+covers = ["509.1b", "702.118a", "702.118b", "702.2b"];
+
+state {
+  card oracle "e3552730-fe09-443f-b432-9640b69c7bbb" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

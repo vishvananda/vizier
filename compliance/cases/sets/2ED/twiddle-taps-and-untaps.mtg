@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.2ED.twiddle_taps_and_untaps";
+case = "Twiddle chooses to tap and untap as each copy resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Twiddle", "choice", "resolution", "tap", "untap"];
+covers = ["115.1a", "608.2d", "701.26a", "701.26b"];
+
+state {
+  mana A = { blue: 2 };
+  card "Tormod's Crypt" as $artifact {
+    owner = B; controller = B; zone = battlefield; tapped = false;
+  }
+  card "Dwarven Trader" as $creature {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  A cast "Twiddle" as $first targeting $artifact;
+  A choose for $first choice 0 = tap;
+  A cast "Twiddle" as $second targeting $creature;
+  A choose for $second choice 0 = untap;
+}

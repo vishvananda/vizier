@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.basic-land-aura-rejects-nonbasic";
+case = "Qualified Aura targeting refuses a missing conjunct";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified; reuses existing Aura predicates and continuous selectors.
+tags = ["foundation:5", "attachment", "oracle-parser", "continuous-effect"];
+covers = ["303.4", "611.3b"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card "Ossification" as $aura { owner = A; zone = A.hand; }
+  card "Maze of Ith" as $target { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $target;
+}

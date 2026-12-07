@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.VOW.oakshade-stalker-moonlit-ambusher";
+case = "Oakshade Stalker flashes in at night and nightbound restores its day face after two own-turn spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "paid-flash", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.8", "702.145b", "702.145f"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Oakshade Stalker // Moonlit Ambusher" as $subject { owner = A; zone = hand; }
+  card "Fearful Villager // Fearsome Werewolf" as $seed { owner = B; controller = B; zone = battlefield; face = back; }
+  card "Forest" as $draw { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = { red: 2 };
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  B cast "Shock" as $one targeting A hold;
+  B pass priority; A pass priority;
+  B cast "Shock" as $two targeting A hold;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

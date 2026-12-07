@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.casting.instant_sorcery_cost_floor";
+case = "An excessive generic discount stops at zero without requiring extra generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "spell-cost-reduction", "instant", "sorcery"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  card "Forest" as $draw { owner = A; zone = library; }
+  card "Goblin Electromancer" as $additional_reducer { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1 };
+  card "Goblin Electromancer" as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Think Twice" as $spell;
+}

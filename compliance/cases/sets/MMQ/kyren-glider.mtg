@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MMQ.kyren-glider";
+case = "Kyren Glider has flying and cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Kyren Glider", "flying", "cant-block", "restriction"];
+covers = ["509.1b", "604.1", "611.3b", "702.9a", "702.9b"];
+
+state {
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kyren Glider" as $glider {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$glider -> $attacker];
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.40K.zephyrim";
+case = "Zephyrim's Squad copies retain its flying and vigilance, and its first draw may use miracle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Zephyrim", "squad", "miracle", "flying", "vigilance", "copy"];
+covers = ["702.9b", "702.20", "702.94a", "702.94b", "702.157a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Zephyrim" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Zephyrim" as $squad { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Zephyrim" as $later; card "Zephyrim" as $miracle; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Book of Rass" as $draw { owner = A; controller = A; zone = battlefield; }
+  card "Cloud Sprite" as $blocker { counters = {"+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloud Sprite" as $token_blocker { counters = {"+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 12, white: 2 };
+}
+
+actions {
+  A cast $squad choosing { choice 0 = 2; };
+  A activate $draw ability printed 1;
+  A choose for $miracle choice 0 = [$miracle];
+  A pass priority; B pass priority;
+  A choose for $miracle choice 0 = $miracle;
+  A pass priority; B pass priority;
+  A activate $draw ability printed 1;
+  A attack [$attacker, $created_token_1, $created_token_2] at B hold;
+  B block [$blocker -> $attacker, $token_blocker -> $created_token_1];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.LEG.relic-bind";
+case = "Relic Bind chooses damage or life gain when an enchanted opponent artifact becomes tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Relic Bind", "aura", "artifact", "choose-one", "damage", "life", "tap", "trigger"];
+covers = ["303.4", "603.1", "603.2", "603.3", "608.2c", "119.3", "120.3a", "701.26a"];
+
+state {
+  player B { life = 20; }
+  card "Relic Bind" as $bind { owner = A; controller = A; zone = hand; }
+  card "Sol Ring" as $ring { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, blue: 1 };
+}
+
+actions {
+  A cast $bind targeting $ring;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $ring ability printed 1;
+  A choose for $bind choice 0 = 1;
+  A choose for $bind choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Zhalfirin Commander",
+  "oracle_id": "1053a778-da6a-4b8e-81fb-537a355d4bfe",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.effects.activated_knight_pump_rejects_nonknight",
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.MIR.zhalfirin-commander"
+  ]
+}

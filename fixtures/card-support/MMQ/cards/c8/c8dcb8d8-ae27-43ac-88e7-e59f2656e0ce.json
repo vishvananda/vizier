@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Molting Harpy",
+  "oracle_id": "c8dcb8d8-ae27-43ac-88e7-e59f2656e0ce",
+  "collector_numbers": [
+    "148"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flying_damage_rejects_ground",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.MMQ.molting-harpy"
+  ]
+}

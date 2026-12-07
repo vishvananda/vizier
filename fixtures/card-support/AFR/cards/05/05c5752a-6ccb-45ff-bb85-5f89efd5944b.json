@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Hill Giant Herdgorger",
+  "oracle_id": "05c5752a-6ccb-45ff-bb85-5f89efd5944b",
+  "collector_numbers": [
+    "187"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.AFR.hill-giant-herdgorger",
+    "set.AFR.hill-giant-herdgorger.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AFR.hill-giant-herdgorger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.AFR.hill-giant-herdgorger.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ green: 2, colorless: 4 }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.persist.replaced_death";
+case = "Unearth replaces departure with exile so persist does not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persist", "parsed-oracle", "zone-change", "counter"];
+covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
+
+definitions {
+  card @subject { name = "Generic Persist Subject"; types = [creature]; power = 3; toughness = 3; oracle_text = "Persist\nUnearth {R}"; }
+}
+state {
+  mana A = { red: 1, colorless: 1, black: 2 };
+  card @subject as $subject { owner = A; zone = graveyard; }
+}
+actions {
+  A activate $subject ability printed 2;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $subject;
+}

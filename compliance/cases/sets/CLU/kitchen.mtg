@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.CLU.kitchen";
+case = "Kitchen enters tapped, adds green or blue mana, and investigates for a Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Kitchen", "land", "enters-tapped", "mana", "green", "blue", "investigate", "clue", "artifact"];
+covers = ["106.1", "107.5", "111.1", "111.2", "305.1", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "701.16a"];
+
+state {
+  card "Kitchen" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Kitchen" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Kitchen" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Kitchen" as $investigator { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Kitchen" as $investigator_draw { owner = A; controller = A; zone = battlefield; tapped = false; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn_card;
+    card "Urza's Bauble" as $drawn_card;
+  }
+  mana A = { colorless: 10 };
+}
+
+actions {
+  A play $entered;
+  A activate $green_source ability printed 2 producing green;
+  A cast "Seal of Strength" as $green_spell;
+  A activate $blue_source ability printed 2 producing blue;
+  A cast "Seal of Removal" as $blue_spell;
+  A activate $investigator ability printed 3 creating $clue;
+  A activate $investigator_draw ability printed 3 creating $clue_draw;
+  A activate $clue_draw ability printed 1;
+}

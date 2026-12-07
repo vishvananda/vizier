@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "name": "Galewind Moose",
+  "oracle_id": "b0747a4f-d041-4750-aef5-a5d101696f65",
+  "collector_numbers": [
+    "173"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.BLB.galewind-moose",
+    "set.BLB.galewind-moose.flash",
+    "set.BLB.galewind-moose.reach",
+    "set.BLB.galewind-moose.trample",
+    "set.BLB.galewind-moose.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BLB.galewind-moose",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Elemental\", \"Elk\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.BLB.galewind-moose.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.galewind-moose.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.galewind-moose.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 6
+      }
+    },
+    {
+      "case_id": "set.BLB.galewind-moose.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

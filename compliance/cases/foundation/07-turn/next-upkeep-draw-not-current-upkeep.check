@@ -1,0 +1,7 @@
+legal;
+A.cards_drawn = 0;
+$draw_card.zone = A.library;
+$delayed.zone = A.graveyard;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Faultgrinder",
+  "oracle_id": "4aa34391-d532-48e5-a125-2619d04f27ff",
+  "collector_numbers": [
+    "122"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.evoke.colored_payment",
+    "foundation.evoke.direct_entry",
+    "foundation.evoke.entry_draw",
+    "foundation.evoke.mana_cost",
+    "foundation.evoke.no_keyword",
+    "foundation.evoke.normal_cost",
+    "foundation.evoke.pitch_green",
+    "foundation.evoke.pitch_self_rejected",
+    "foundation.evoke.pitch_wrong_color",
+    "foundation.evoke.respond_return",
+    "foundation.evoke.trigger_waits"
+  ],
+  "set_cases": [
+    "set.LRW.faultgrinder"
+  ]
+}

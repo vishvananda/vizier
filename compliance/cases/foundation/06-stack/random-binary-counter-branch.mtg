@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.stack.random_binary_counter_branch";
+case = "A binary random effect can counter its selected controlled artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation:6", "artifact", "counter", "draw", "random", "targeting"];
+covers = ["608.2c", "701.5a", "701.20a"];
+
+state {
+  card "Goblin Artisans" as $artisans {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $relic { owner = A; zone = hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $relic hold;
+  A activate $artisans ability printed 1 targeting $relic;
+}

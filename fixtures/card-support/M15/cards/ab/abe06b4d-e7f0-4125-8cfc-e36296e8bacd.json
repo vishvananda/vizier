@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Witch's Familiar",
+  "oracle_id": "abe06b4d-e7f0-4125-8cfc-e36296e8bacd",
+  "collector_numbers": [
+    "123"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M15.witch-s-familiar"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M15.witch-s-familiar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Frog\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

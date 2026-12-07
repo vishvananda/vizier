@@ -1,0 +1,48 @@
+compliance = 3;
+id = "set.EVE.restless-apparition";
+case = "Restless Apparition pumps, attacks, then returns with persist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Restless Apparition", "activated-ability", "persist", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "510.1a", "702.79a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { white: 3, black: 7, colorless: 2 };
+  card "Restless Apparition" as $apparition {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Restless Apparition" as $spent {
+    owner = A; controller = A; zone = battlefield;
+    counters = { "-1/-1": 1 };
+  }
+  card "Restless Apparition" as $expiring {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Bonebreaker Giant" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Murder" as $second_destroy targeting $spent;
+  A activate $expiring ability printed 1;
+  A activate $apparition ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$apparition] at B hold;
+  B block [$blocker -> $apparition];
+  A pass priority;
+  B pass priority;
+  A cast "Murder" as $destroy targeting $apparition;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

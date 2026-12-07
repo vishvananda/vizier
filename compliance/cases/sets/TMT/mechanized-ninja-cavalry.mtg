@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.TMT.mechanized-ninja-cavalry";
+case = "Mechanized Ninja Cavalry creates a colorless Robot artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Mechanized Ninja Cavalry", "enters", "create-token", "artifact-creature"];
+covers = ["111.1", "111.2", "603.2"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card "Mechanized Ninja Cavalry" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

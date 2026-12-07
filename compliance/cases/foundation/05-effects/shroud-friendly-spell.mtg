@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.effects.shroud_friendly_spell";
+case = "Shroud rejects its controller's targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "shroud", "targeting", "illegal", "class-template"];
+covers = ["115.1a", "702.18a"];
+
+template {
+  subject @shroud from "Pincher Beetles";
+}
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card @shroud as $shroud { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Murder" as $removal targeting $shroud;
+}

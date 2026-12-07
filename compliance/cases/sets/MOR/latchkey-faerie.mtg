@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.MOR.latchkey-faerie";
+case = "Latchkey Faerie distinguishes ordinary casting from paid prowl";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "prowl"];
+covers = ["702.76a", "601.2b", "601.2f", "603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; } player B { life = 20; }
+  card "Amphin Cutthroat" as $enabler { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Latchkey Faerie" as $normal { owner = A; zone = hand; }
+  card "Latchkey Faerie" as $paid { owner = A; zone = hand; }
+  mana A = { colorless: 4, blue: 2 };
+  card "Island" as $land0 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $land1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $land2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $land3 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $land4 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $land5 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw4 { owner = A; zone = library; }
+}
+actions {
+A cast $normal;
+  A attack [$enabler] at B;
+  A cast $paid choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+}

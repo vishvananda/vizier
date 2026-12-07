@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.stack.death_trigger_counters";
+case = "Sengir Connoisseur gets one counter across successive creature deaths in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["death-trigger", "trigger-limit", "boundary:recipient-root-order", "persistence:death-trigger-counters"];
+covers = ["603.2", "603.2c", "603.3", "603.10a"];
+
+state {
+  mana A = { red: 2 };
+  card oracle "8a4d505e-b884-4b8b-93d5-495992f3858e" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other_bolt { owner = A; zone = hand; }
+}
+actions {
+  A cast $bolt targeting $first;
+  checkpoint;
+  A cast $other_bolt targeting $second;
+}

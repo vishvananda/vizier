@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Golden Bear",
+  "oracle_id": "6ba7ab42-918e-472a-b364-06073cc354d2",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.golden-bear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.golden-bear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

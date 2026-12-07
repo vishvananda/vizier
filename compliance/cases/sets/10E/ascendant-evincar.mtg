@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.10E.ascendant-evincar";
+case = "Ascendant Evincar gives other black creatures +1/+1, nonblack creatures -1/-1, and flying allows flying and reach blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Ascendant Evincar", "flying", "color", "continuous-effect", "power-toughness", "other"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c", "702.9a", "702.9b"];
+
+state {
+  card "Ascendant Evincar" as $evincar {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scathe Zombies" as $other_black {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Balduvian Bears" as $nonblack {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Putrid Leech" as $black_green {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Metallic Sliver" as $colorless { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Balduvian Bears" as $friendly_nonblack {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Aven Envoy" as $flying_blocker { counters = {"+1/+1": 2, "+0/+1": 6};
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Sagu Pummeler" as $reach_blocker { counters = {"+1/+1": 6};
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Wind Drake" as $flying_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$evincar, $flying_attacker] at B hold;
+  B block [$flying_blocker -> $evincar, $reach_blocker -> $flying_attacker];
+}

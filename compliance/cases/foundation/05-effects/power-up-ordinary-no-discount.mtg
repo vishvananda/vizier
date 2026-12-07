@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.power_up.ordinary_no_discount";
+case = "Entry this turn does not discount an ordinary activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "power-up", "activated-ability"];
+covers = ["602.2b", "702.193a", "702.193b"];
+
+state {
+  card "Argothian Sprite" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { green: 1, colorless: 7 };
+}
+
+actions {
+  A cast $subject;
+  A activate $subject ability printed 2;
+}

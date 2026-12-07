@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.combat.renown_new_incarnation";
+case = "Leaving and returning creates a creature that can become renowned again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "renown", "counter", "trigger"];
+covers = ["702.112a", "702.112b", "603.4"];
+
+state {
+  mana A = { blue: 1, green: 1, white: 1, colorless: 1 };
+  card oracle "b9e93832-93b7-409d-91aa-13757225824d" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $adraw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bdraw { owner = B; zone = library; }
+}
+actions {
+  A attack [$subject] at B;
+  A cast $bounce targeting $subject;
+  A cast $subject;
+  B attack [] at A;
+  A attack [$subject] at B;
+}

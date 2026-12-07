@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.move_successors.meld_components";
+case = "Cloudshift finds and returns both cards from a melded permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "movement-result", "meld", "boundary:recipient-root-order"];
+covers = ["400.7j", "712.21c"];
+
+state {
+  mana A = { colorless: 3, red: 2, white: 1 };
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $spell { owner = A; zone = hand; }
+  card oracle "0e735ba6-7fd1-4d12-b20c-21525dc1e2b5" as $land { owner = A; zone = battlefield; }
+  card oracle "7cb29569-48e1-4782-9906-fad155ebfafe" as $creature { owner = A; zone = battlefield; }
+  card oracle "f4905c40-003e-4992-b8d7-3f07ba09c686" as $meld_definition { owner = A; zone = library; }
+}
+
+actions {
+  A activate $land ability printed 3;
+  A choose for $land choice 0 = $creature;
+  A cast $spell targeting $creature;
+}

@@ -1,0 +1,13 @@
+legal;
+$source.zone = exile;
+$token.zone = battlefield;
+$token.controller = A;
+$token.name = "Honored Hydra";
+$token.colors = [white];
+$token.card_types = ["Creature"];
+$token.subtypes = ["Zombie", "Snake", "Hydra"];
+$token.power = 6;
+$token.toughness = 6;
+stack.objects = [];
+$blocker.zone = B.graveyard;
+B.life = 15;

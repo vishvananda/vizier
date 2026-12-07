@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ARB.enlisted-wurm";
+case = "Enlisted Wurm cascades into a lesser nonland for free and returns skipped cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "casting", "cascade"];
+covers = ["702.85a", "702.85b", "702.85c", "601.2", "603.3", "608.2"];
+
+state {
+  card "Enlisted Wurm" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4, green: 1, white: 1 };
+  zone A.library bottom_to_top {
+    card "Fugitive Wizard" as $untouched; card "Grizzly Bears" as $hit; card "Craw Wurm" as $equal; card "Enormous Baloth" as $expensive; card "Island" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

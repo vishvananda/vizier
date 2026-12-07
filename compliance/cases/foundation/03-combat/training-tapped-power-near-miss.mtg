@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.combat.training_tapped_power_near_miss";
+case = "Training does not trigger when its green companion loses the anthem on declaration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "power", "combat", "persistence:training-tapped-power-near-miss"];
+covers = ["508.1f", "603.2", "702.149a"];
+state {
+  card oracle "e1ca5c24-bbd8-4eed-bb2b-17163f90e72b" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $companion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ded2fc21-1a69-48f8-865a-467e21b2758b" as $advocate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  checkpoint;
+  A attack [$subject, $companion, $advocate] at B hold;
+  A pass priority; B pass priority;
+}

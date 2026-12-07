@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.stack.ward_no_keyword_near_miss";
+case = "A similarly sized creature without ward allows an opponent's spell to resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "ward", "targeting", "near-miss"];
+covers = ["603.2", "702.21a"];
+
+state {
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "0f7c70c4-9795-4c76-8b27-043942a963c6" as $plain {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $plain;
+}

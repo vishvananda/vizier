@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.KLD.ovalchase-dragster";
+case = "Ovalchase Dragster crews with newly arrived creatures, attacks through haste, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Ovalchase Dragster", "trample", "haste", "crew", "tap", "type-change"];
+covers = ["302.6", "611.2a", "613.1d", "702.19a", "702.19b", "702.10a", "702.10b", "702.122a", "702.122b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ovalchase Dragster" as $vehicle {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $vehicle ability printed 2 choosing { sacrifice = $pilot; };
+  A pass priority;
+  B pass priority;
+  A attack [$vehicle] at B hold;
+  B block [$blocker -> $vehicle];
+  A assign combat_damage from $vehicle = [$blocker: 1, B: 5];
+}

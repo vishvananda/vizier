@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.library_top_land_reject_nonland";
+case = "A visible nonland cannot be played through the library-top land permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "library-top", "land", "static-permission"];
+covers = ["305.2", "401.3", "401.5"];
+
+state {
+  card "Courser of Kruphix" as $source { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Forest" as $next; card "Urza's Bauble" as $top; }
+}
+
+actions {
+  A play $top;
+}

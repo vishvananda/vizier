@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.effects.enters_damage_controller";
+case = "A creature entering deals its fixed damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "entry-trigger", "class-template"];
+covers = ["115.1a", "120.3a", "603.6a", "608.2c"];
+
+template {
+  subject @damager from "Lava Hounds";
+  parameters {
+    amount = 4;
+    pool = { red: 2, colorless: 2 };  # the subject's printed cost
+  }
+}
+
+state {
+  player A { life = 20; }
+  mana A = %{pool};
+  card @damager as $damager { owner = A; controller = A; zone = hand; }
+}
+actions { A cast $damager; }

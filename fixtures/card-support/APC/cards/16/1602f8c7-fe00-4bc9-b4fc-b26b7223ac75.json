@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Smash",
+  "oracle_id": "1602f8c7-fe00-4bc9-b4fc-b26b7223ac75",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact",
+    "foundation.effects.destroy_target_artifact_rejects_enchantment",
+    "foundation.effects.destroy_then_draw_surviving_target",
+    "foundation.effects.destroy_then_draw_target_leaves"
+  ],
+  "set_cases": [
+    "set.APC.smash"
+  ]
+}

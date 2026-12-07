@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.soulshift_controller_not_owner";
+case = "Soulshift controller not owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "soulshift", "parsed-oracle", "graveyard", "trigger", "targeting"];
+covers = ["702.46a", "603.3d", "603.10a", "608.2b", "608.2d"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "bff92baa-fc0e-4da4-8bd5-e57e4963d642" as $source { owner = A; controller = B; zone = battlefield; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $target { owner = B; zone = B.graveyard; }
+}
+actions {
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $removal targeting $source;
+  B choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  B choose for $source choice 0 = $source;
+}

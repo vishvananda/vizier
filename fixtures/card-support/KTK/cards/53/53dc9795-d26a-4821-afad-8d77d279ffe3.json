@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Awaken the Bear",
+  "oracle_id": "53dc9795-d26a-4821-afad-8d77d279ffe3",
+  "collector_numbers": [
+    "129"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.KTK.awaken-the-bear",
+    "set.KTK.awaken-the-bear.spell-pump-trample",
+    "set.KTK.awaken-the-bear.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.awaken-the-bear",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.KTK.awaken-the-bear.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "power_change": 3,
+        "toughness_change": 3
+      }
+    },
+    {
+      "case_id": "set.KTK.awaken-the-bear.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "power_change": 3,
+        "toughness_change": 3
+      }
+    }
+  ]
+}

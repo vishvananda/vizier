@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Illusionary Wall",
+  "oracle_id": "77a8945f-4d52-4445-8913-425007e7948c",
+  "collector_numbers": [
+    "78"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_staged_counter_payment"
+  ],
+  "set_cases": [
+    "set.ICE.illusionary-wall"
+  ]
+}

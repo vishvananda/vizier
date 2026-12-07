@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Fresh Volunteers",
+  "oracle_id": "bd0031c3-ff88-4bc5-82a0-2187c60a7d33",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MMQ.fresh-volunteers"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.fresh-volunteers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Rebel\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.madness.zero";
+case = "A zero madness cost casts without paying the printed cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["madness", "discard", "casting", "persistence:madness-foundation-zero"];
+covers = ["601.2", "701.9a", "702.35a"];
+
+state {
+  card oracle "cd30a128-4b23-476e-8066-2272fdc395d9" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $spare { owner = A; zone = hand; }
+  card oracle "b2ec080f-ad5d-4274-91e3-bc6ac89fc3e4" as $mad { owner = A; zone = hand; }
+  mana A = { colorless: 3 };
+}
+actions {
+  A activate $source ability printed 1 targeting A;
+  checkpoint;
+  A choose for $source choice 0 = $mad;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $mad choice 0 = $mad;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

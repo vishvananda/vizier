@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.life_gain_increase.spell_and_near_misses";
+case = "Increase each gain once but never increase zero, losses, or an opponent gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["life-gain", "replacement"];
+covers = ["119.3", "614.1a", "614.5", "615.1"];
+
+state {
+  mana B = { white: 1 };
+  mana A = { white: 3, green: 1, black: 2, colorless: 1 };
+  card "Wall of Blood" as $loss { owner = A; controller = A; zone = battlefield; }
+  card "Knight of Dawn's Light" as $rule { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+
+  A pass priority;
+  B cast "Reaping the Rewards" as $opponent;
+  A cast "Reaping the Rewards" as $first;
+  A cast "Reaping the Rewards" as $second;
+  A cast "Stream of Life" as $zero choosing { variable x = 0; target_group 1 = [A]; };
+  A activate $loss ability printed 2;
+  A activate $loss ability printed 2;
+  A activate $loss ability printed 2;
+  A activate $loss ability printed 2;
+  A cast "Bilbo's Deadly Slice" as $remove targeting $rule;
+  A cast "Reaping the Rewards" as $after;
+
+}

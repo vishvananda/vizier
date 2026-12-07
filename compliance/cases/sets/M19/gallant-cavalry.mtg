@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M19.gallant-cavalry";
+case = "Gallant Cavalry creates a vigilant Knight that joins its vigilant attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Gallant Cavalry", "vigilance", "enters-the-battlefield", "create-token"];
+covers = ["111.1", "111.2", "508.1f", "603.2", "608.2c", "702.20a"];
+
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $body_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $token_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b500c460-2814-47a4-b307-17ca519f3565" as $cavalry { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cavalry;
+  A activate $body_haste ability printed 1 targeting $cavalry;
+  A activate $token_haste ability printed 1 targeting $created_token_1;
+  A attack [$cavalry, $created_token_1] at B;
+}

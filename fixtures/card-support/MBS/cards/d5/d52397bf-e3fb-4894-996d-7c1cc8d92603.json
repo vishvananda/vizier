@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Tangle Mantis",
+  "oracle_id": "d52397bf-e3fb-4894-996d-7c1cc8d92603",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.MBS.tangle-mantis",
+    "set.MBS.tangle-mantis.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.tangle-mantis",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MBS.tangle-mantis.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

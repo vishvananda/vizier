@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.combat.mask_blocker_reveals_after_attackers_assign";
+case = "Trample uses the face-down blocker's toughness before that blocker assigns damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "boundary:recipient-root-order", "combat", "face-down", "trample", "persistence:mask-combat-assignment"];
+covers = ["510.1", "510.1a", "510.2", "614.1", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "05ac866d-0405-4d25-986a-c10fcfc097e6" as $mask { owner = A; zone = battlefield; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $blocker { owner = A; zone = hand; }
+  card oracle "aba4e290-b597-4c93-b3dd-745ca45ad72d" as $attacker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c92f375-ae6a-4be5-a499-ab87d6bdc49b" as $guard { owner = A; zone = battlefield; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $second { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $mask ability printed 1 choosing { variable x = 2; };
+  A choose for $mask choice 0 = $blocker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$attacker, $second] at A hold;
+  A block [$blocker -> $attacker, $guard -> $attacker, $guard -> $second];
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B assign combat_damage from $attacker = [$blocker: 2, $guard: 4, A: 1];
+  checkpoint;
+  A assign combat_damage from $guard = [$attacker: 1, $second: 0];
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DKA.briarpack-alpha";
+case = "Briarpack Alpha uses flash and gives its target +2/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Briarpack Alpha", "flash", "triggered-ability", "target", "power-toughness", "until-end-of-turn"];
+covers = ["601.2a", "702.8", "603.2", "611.3b"];
+
+definitions {
+  card @target { name = "Briarpack Alpha Pump Target"; types = [creature]; power = 2; toughness = 20; }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Briarpack Alpha" as $entry { owner = A; controller = A; zone = hand; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast $entry hold;
+  A pass priority;
+  B pass priority;
+  A choose for $entry choice 0 = $target;
+  B pass priority;
+  A pass priority;
+}

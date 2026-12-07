@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.mishras_factory";
+case = "Mishra's Factory retains Land while animated and can pump an Assembly-Worker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Mishra's Factory", "activated-ability", "continuous-effect", "layers", "land", "targeting", "type-change"];
+covers = ["205.1b", "205.3m", "602.1", "602.5", "608.2c", "611.2a", "613.1d", "613.4b", "613.4c"];
+
+definitions {}
+
+state {
+  card "Mishra's Factory" as $factory {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $factory ability printed 2;
+  A activate $factory ability printed 3 targeting $factory;
+}

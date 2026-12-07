@@ -1,0 +1,13 @@
+legal;
+$land.zone = battlefield;
+$land.controller = A;
+$land.card_types = ["Artifact", "Land"];
+$land.tapped = true;
+$land.counter["+1/+1"] = absent;
+$other.power = 3;
+$other.toughness = 3;
+$other.card_types = ["Artifact", "Creature", "Land"];
+$other.counter["+1/+1"] = 3;
+A.life = 23;
+B.life = 14;
+stack.objects = [];

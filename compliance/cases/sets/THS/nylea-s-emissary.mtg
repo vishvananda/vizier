@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.THS.nylea-s-emissary";
+case = "Nylea's Emissary and its +3/+3 bestowed host both trample over blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Nylea's Emissary", "bestow", "trample", "combat", "power-toughness"];
+covers = ["510.1c", "702.19b", "601.2b", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f", "613.4c"];
+
+state {
+  player B { life = 20; }
+  player A { life = 20; }
+  mana A = { colorless: 5, green: 1, white: 1 };
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nylea's Emissary" as $native { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nylea's Emissary" as $bestowed { owner = A; zone = hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $host_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mortal's Ardor" as $pause { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bestowed choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A attack [$native, $host] at B hold;
+  B block [$blocker -> $native, $host_blocker -> $host];
+  A cast $pause targeting $host;
+  A assign combat_damage from $native = [$blocker: 2, B: 1];
+  A assign combat_damage from $host = [$host_blocker: 2, B: 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DSK.unsettling-twins";
+case = "Unsettling Twins manifests a chosen creature and permits turning it face up for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "manifest-dread", "face-down", "library"];
+covers = ["701.62", "701.40", "708.2"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Maze of Ith" as $below;
+    card "Cloud Dragon" as $second;
+    card "Prophetic Prism" as $first;
+  }
+  mana A = { white: 1, blue: 1, colorless: 8 };
+}
+
+actions {
+  A cast "Unsettling Twins" as $source;
+  A choose for $source choice 0 = $second;
+  A activate $second ability printed 1;
+}

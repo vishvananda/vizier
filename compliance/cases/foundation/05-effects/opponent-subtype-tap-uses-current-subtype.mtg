@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.opponent_subtype_tap_uses_current_subtype";
+case = "A tap trigger sees a Forest subtype granted to an opponent's land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "life", "opponent", "subtype", "tap", "trigger"];
+covers = ["109.5", "119.3", "205.3i", "305.7", "603.1", "603.2", "603.3", "613.1d", "701.26a"];
+
+state {
+  card "Lifetap" as $lifetap { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Icy Manipulator" as $tapper { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Lush Growth" as $aura targeting $land;
+  A activate $tapper ability printed 1 targeting $land;
+}

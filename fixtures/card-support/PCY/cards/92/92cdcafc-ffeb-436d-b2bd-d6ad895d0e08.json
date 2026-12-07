@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Pit Raptor",
+  "oracle_id": "92cdcafc-ffeb-436d-b2bd-d6ad895d0e08",
+  "collector_numbers": [
+    "72"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.turn.impossible_upkeep_sacrifice_is_declined",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.PCY.pit-raptor"
+  ]
+}

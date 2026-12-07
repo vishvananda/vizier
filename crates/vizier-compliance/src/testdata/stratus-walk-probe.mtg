@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.BNG.stratus-walk";
+case = "Stratus Walk draws on entry and its flying enchanted creature cannot block a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Stratus Walk", "aura", "enters-draw", "flying", "block-restriction"];
+covers = ["303.4", "603.2", "608.2c", "702.9", "509.1"];
+
+definitions {
+  card @bear { name = "Stratus Walk Test Creature"; types = [creature]; power = 2; toughness = 4; }
+  card @attacker { name = "Stratus Walk Ground Attacker"; types = [creature]; power = 2; toughness = 4; }
+  card @drawn { name = "Stratus Walk Drawn Card"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Stratus Walk" as $walk { owner = A; controller = A; zone = A.hand; }
+  card @bear as $bear { owner = B; controller = B; zone = battlefield; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @drawn as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $walk as $aura targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$bear -> $attacker];
+}

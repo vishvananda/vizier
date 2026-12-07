@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.paradox.trigger_token";
+case = "Only the controller’s non-hand casts create the complete printed token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "paradox", "cast-origin"];
+covers = ["207.2c", "601.2", "603.2", "608.2c"];
+
+# Owner: turn usage retains completed cast origin; ordinary query/proposal IR consumes it.
+# Positive and negative origin proof is paired with the canonical WHO exemplars.
+state {
+  mana B = { colorless: 2, green: 1 };
+  mana A = { colorless: 3, green: 2 };
+  card "Iraxxa, Empress of Mars" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Moment's Peace" as $hand { owner = A; zone = hand; }
+  card "Moment's Peace" as $opponent { owner = B; zone = graveyard; }
+  card "Moment's Peace" as $grave { owner = A; zone = graveyard; }
+}
+actions {
+  A cast $hand;
+  A pass priority;
+  B cast $opponent;
+  A cast $grave;
+}

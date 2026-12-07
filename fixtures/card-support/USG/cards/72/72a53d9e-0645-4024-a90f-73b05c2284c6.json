@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Crazed Skirge",
+  "oracle_id": "72a53d9e-0645-4024-a90f-73b05c2284c6",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.USG.crazed-skirge",
+    "set.USG.crazed-skirge.flying",
+    "set.USG.crazed-skirge.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.crazed-skirge",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Imp\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.USG.crazed-skirge.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.USG.crazed-skirge.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

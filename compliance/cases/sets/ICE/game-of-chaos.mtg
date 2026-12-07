@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ICE.game-of-chaos";
+case = "Game of Chaos doubles the stake and gives each flip's winner or loser the next choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 4;
+tags = ["set:ICE", "Game of Chaos", "choice", "life", "random", "targeting"];
+covers = ["114.1", "118.3", "118.4", "608.2c", "701.19"];
+
+state {
+  card "Game of Chaos" as $chaos { owner = A; controller = A; zone = hand; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $chaos targeting B;
+  B choose for $chaos choice 0 = true;
+  B choose for $chaos choice 0 = false;
+}

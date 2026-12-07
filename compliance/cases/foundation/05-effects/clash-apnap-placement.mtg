@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.clash_apnap_placement";
+case = "Clash compares both reveals before bottom placements";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["clash", "library", "foundation:5"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana B = { colorless: 3, white: 3 };
+  card "Paperfin Rascal" as $subject { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Maze of Ith" as $a_bottom;
+    card "Serpent Generator" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card "Maze of Ith" as $b_bottom;
+    card "Mind Stone" as $b_top;
+  }
+}
+
+actions {
+  B cast "Flickerform" as $return targeting $subject;
+  B activate $return ability printed 2;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $subject choice 0 = [$b_top];
+  A choose for $subject choice 0 = [$a_top];
+}

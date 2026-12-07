@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.drain_life";
+case = "Drain Life spends black mana on X, deals X damage, and gains that life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Drain Life", "damage", "life-gain", "mana", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "119.3", "120.3", "601.2b", "608.2c"];
+
+state {
+  card "Swamp" as $swamp_one { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_two { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_three { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_four { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Drain Life" as $drain choosing {
+    target_group 1 = [B];
+    variable x = 2;
+  };
+}

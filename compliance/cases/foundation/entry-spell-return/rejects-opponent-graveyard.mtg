@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.entry_spell_return.rejects_opponent_graveyard";
+case = "Entry recovery rejects opponent graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "trigger", "graveyard", "targeting"];
+covers = ["115.1d", "400.7", "603.3d", "603.6a", "608.2b", "608.2c"];
+
+template {
+  subject @source from "Archaeomancer";
+  parameters { pool = { blue: 2, colorless: 2 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = A.hand; }
+  card "Annul" as $wrong { owner = B; zone = B.graveyard; }
+  card "Annul" as $legal { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $wrong;
+}

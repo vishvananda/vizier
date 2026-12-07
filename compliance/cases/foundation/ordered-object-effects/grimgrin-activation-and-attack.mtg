@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.ordered_object_effects.grimgrin_activation_and_attack";
+case = "Grimgrin untaps after sacrificing a creature and destroys a defending creature when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation-cost", "attack-trigger", "destruction", "counters", "persistence:grimgrin-defender-target"];
+covers = ["602.2b", "603.3d", "608.2c", "701.8a"];
+
+state {
+  card oracle "a2aa2c8f-7058-4020-9881-663b104ea051" as $grimgrin { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $payment { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
+}
+actions {
+  A activate $grimgrin ability printed 3 choosing { sacrifice = $payment; };
+  A attack [$grimgrin] at B hold;
+  A choose for $grimgrin choice 0 = $target;
+  checkpoint;
+  A pass priority; B pass priority;
+}

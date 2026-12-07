@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.OGW.make-a-stand";
+case = "Make a Stand affects the resolving controller's existing creatures and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Make a Stand", "power-toughness", "indestructible", "until-end-of-turn"];
+covers = ["611.2a", "611.2c", "514.2", "613.4c", "701.8a", "702.12", "704.5g"];
+
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 100; }
+  player B { life = 100; }
+  card "Make a Stand" as $spell { owner = A; controller = A; zone = hand; }
+  card "Armored Warhorse" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { white: 3, colorless: 9, black: 6, green: 1, red: 2 };
+}
+
+actions {
+  A cast $spell;
+  A cast "Raging Kavu" as $late;
+  A cast "Bilbo's Deadly Slice" as $first_destroy targeting $first;
+  A cast "Bilbo's Deadly Slice" as $second_destroy targeting $second;
+  A cast "Bilbo's Deadly Slice" as $borrowed_destroy targeting $borrowed;
+  A cast "Earthquake" as $damage choosing { variable x = 3; };
+  A attack [$first, $second, $borrowed] at B hold;
+  B block [];
+  B attack [] at A;
+  B cast "Bilbo's Deadly Slice" as $expiry_destroy targeting $first;
+}

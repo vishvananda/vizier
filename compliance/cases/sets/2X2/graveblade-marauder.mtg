@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.2X2.graveblade-marauder";
+case = "Graveblade Marauder kills with deathtouch and drains a player by creature cards in its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Graveblade Marauder", "combat", "deathtouch", "graveyard", "life-loss", "trigger"];
+covers = ["702.2", "510.1", "603.2"];
+
+state {
+  player B { life = 20; }
+  card "Graveblade Marauder" as $blocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Graveblade Marauder" as $unblocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $creature_one { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $creature_two { owner = A; zone = graveyard; }
+  card "Mountain" as $not_creature { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$blocked, $unblocked] at B hold;
+  B block [$victim -> $blocked];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

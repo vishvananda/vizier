@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Cloudkin Seer",
+  "oracle_id": "09bd4e1c-9861-481f-80dc-4de955c8d3af",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.M20.cloudkin-seer",
+    "set.M20.cloudkin-seer.enters-draw",
+    "set.M20.cloudkin-seer.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.cloudkin-seer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Elemental\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M20.cloudkin-seer.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ blue: 1, colorless: 2 }"
+      }
+    },
+    {
+      "case_id": "set.M20.cloudkin-seer.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

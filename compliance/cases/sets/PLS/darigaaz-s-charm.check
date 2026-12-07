@@ -1,0 +1,15 @@
+legal;
+B.life = 12;
+$grave_creature.zone = A.hand;
+$pump_target.zone = battlefield;
+$pump_target.power = 2;
+$pump_target.toughness = 2;
+$return_spell.zone = A.graveyard;
+$damage_spell.zone = A.graveyard;
+$pump_spell.zone = A.graveyard;
+stack.objects = [];
+$walker.counter["loyalty"] = 2;
+$damage_target.damage = 0;
+$creature_spell.zone = A.graveyard;
+$walker_spell.zone = A.graveyard;
+turn.active_player = B;

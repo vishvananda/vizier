@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Reaping the Graves",
+  "oracle_id": "80c663a5-2794-4748-b47a-34352fb2112f",
+  "collector_numbers": [
+    "72"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.own_graveyard_creature_return.rejects_foreign_graveyard",
+    "foundation.effects.own_graveyard_creature_return.rejects_noncreature",
+    "foundation.effects.own_graveyard_creature_return.returns_creature",
+    "foundation.storm.both_players_before_cast",
+    "foundation.storm.copies_not_casts",
+    "foundation.storm.keep_original_target",
+    "foundation.storm.new_copy_target",
+    "foundation.storm.zero_prior_casts"
+  ],
+  "set_cases": [
+    "set.SCG.reaping-the-graves"
+  ]
+}

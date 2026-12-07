@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.combat.erg_departed_source_returns";
+case = "The returned card's acquisition does not cover the old trigger source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "end-step", "control", "boundary:recipient-root-order", "persistence:erg-departed-source-returns"];
+covers = ["603.3a", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card "Erg Raiders" as $raiders { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kaya's Ghostform" as $aura { owner = A; zone = hand; }
+  card "Swamp" as $swamp { owner = A; zone = battlefield; }
+  card "Lightning Bolt" as $bolt { owner = C; zone = hand; }
+  card "Mountain" as $mountain { owner = C; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $raiders;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority;
+  C cast $bolt targeting $raiders hold;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.attached_characteristic_override_removes_keyword_grant";
+case = "Ability removal stops a creature static keyword grant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "ability-removal", "type-change", "layers"];
+covers = ["303.4", "611.3b", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c"];
+
+
+state {
+  mana A = { red: 2, colorless: 2, blue: 1 };
+  card oracle "24e96682-14ca-4a62-a920-2d686c8a5dbf" as $lord { owner = A; controller = A; zone = battlefield; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "a9be16d1-5e53-4b85-8921-c6fe9473f923" as $aura targeting $lord;
+  A cast oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $probe choosing { variable x = 1; };
+}

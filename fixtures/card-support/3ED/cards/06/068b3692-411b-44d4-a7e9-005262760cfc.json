@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Sacrifice",
+  "oracle_id": "068b3692-411b-44d4-a7e9-005262760cfc",
+  "collector_numbers": [
+    "126"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.additional_sacrifice_and_mana_source_sacrifice",
+    "foundation.mana.additional_sacrifice_cannot_sacrifice_source_twice",
+    "foundation.mana.additional_sacrifice_pays_mana_value",
+    "foundation.mana.additional_sacrifice_requires_creature"
+  ],
+  "set_cases": [
+    "set.2ED.sacrifice_adds_mana_value"
+  ]
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MOM.alabaster-host-intercessor";
+case = "Alabaster Host Intercessor returns an opponent's creature when it leaves and Plainscycles into a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Alabaster Host Intercessor", "linked-exile", "plainscycling", "search", "reveal", "shuffle"];
+covers = ["603.2", "610.3", "602.2b", "701.23a", "701.24a", "702.29d"];
+
+definitions {}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 8 };
+  mana B = { black: 1, colorless: 1 };
+  card "Alabaster Host Intercessor" as $host { owner = A; controller = A; zone = hand; }
+  card "Alabaster Host Intercessor" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Plains" as $plains { owner = A; zone = library; }
+  card "Mountain" as $mountain { owner = A; zone = library; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; tapped = true; }
+  card "Go for the Throat" as $destroy { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $plains;
+  A cast $host hold;
+  A pass priority; B pass priority;
+  A choose for $host choice 0 = $target;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $destroy targeting $host hold;
+  B pass priority; A pass priority;
+}

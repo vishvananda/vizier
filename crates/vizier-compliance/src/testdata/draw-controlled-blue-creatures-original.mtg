@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.draw.controlled_blue_creatures";
+case = "Controlled colored draws count the current battlefield set, including multicolor but excluding near misses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "draw", "loyalty"];
+covers = ["121.2", "606.4"];
+
+definitions {
+  card @subject { name = "Generic Colored Sage"; types = [planeswalker]; loyalty = 7; oracle_text = "−6: Draw a card for each blue creature you control."; }
+  card @multi { name = "Generic Mixed Creature"; types = [creature]; colors = [blue, white]; power = 1; toughness = 1; }
+  card @artifact { name = "Generic Blue Artifact"; types = [artifact]; colors = [blue]; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  card "Merfolk of the Pearl Trident" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $blue { owner = A; controller = A; zone = battlefield; }
+  card @artifact as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $in_hand { owner = A; zone = hand; }
+  card "Merfolk of the Pearl Trident" as $green { owner = A; controller = A; zone = battlefield; }
+  card @multi as $multi { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $remaining; card "Urza's Bauble" as $second; card "Urza's Bauble" as $first; }
+}
+actions {
+  A activate $subject ability printed 1;
+}

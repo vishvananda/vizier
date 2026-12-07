@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.WWK.guardian-zendikon";
+case = "Guardian Zendikon animates its enchanted land as a white 2/6 Wall creature that remains a land and returns the land to its owner's hand when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Guardian Zendikon", "aura", "land animation", "white", "Wall", "defender", "still a land", "death trigger", "owner's hand"];
+covers = ["303.4", "611.3b", "205.1b", "702.3", "603.2", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Forest" as $static_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $dying_land { owner = B; controller = B; zone = battlefield; }
+  card "Guardian Zendikon" as $static_aura { owner = A; controller = A; zone = A.hand; }
+  card "Guardian Zendikon" as $returning_aura { owner = A; controller = A; zone = A.hand; }
+  card "Volcanic Upheaval" as $destroy { owner = A; controller = A; zone = A.hand; }
+  mana A = { white: 2, colorless: 7, red: 1 };
+}
+
+actions {
+  A cast $static_aura targeting $static_land;
+  A cast $returning_aura targeting $dying_land;
+  A cast $destroy targeting $dying_land;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.BRO.survivor-of-korlis";
+case = "Survivor of Korlis strikes first and exiles itself from the graveyard to scry two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Survivor of Korlis", "first strike", "graveyard", "exile", "scry"];
+covers = ["602.2b", "701.22a", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 1 };
+  card "Survivor of Korlis" as $survivor { owner = A; controller = A; zone = graveyard; }
+  card "Survivor of Korlis" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A activate $survivor ability printed 2;
+  A choose for $survivor choice 0 = $first;
+  A choose for $survivor choice 0 = [];
+  A attack [$striker] at B hold;
+  B block [$attacker -> $striker];
+}

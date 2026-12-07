@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.SOM.spikeshot-elder";
+case = "Spikeshot Elder uses modified resolution-time power against creatures, players and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Spikeshot Elder", "damage", "any-target", "activated-ability"];
+covers = ["115.1a", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Spikeshot Elder" as $elder_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card "Spikeshot Elder" as $elder_player { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card "Spikeshot Elder" as $elder_walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Wall of Wood" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 9, colorless: 4 };
+}
+
+actions {
+  A activate $elder_creature ability printed 1 targeting $victim hold;
+  A pass priority;
+  B pass priority;
+  A activate $elder_player ability printed 1 targeting B hold;
+  A cast "Bull Rush" as $pump targeting $elder_player;
+  A activate $elder_player ability printed 1 targeting B;
+  A activate $elder_walker ability printed 1 targeting $walker;
+}

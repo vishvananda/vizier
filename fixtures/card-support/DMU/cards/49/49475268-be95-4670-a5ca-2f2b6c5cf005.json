@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Flowstone Kavu",
+  "oracle_id": "49475268-be95-4670-a5ca-2f2b6c5cf005",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.DMU.flowstone-kavu",
+    "set.DMU.flowstone-kavu.activated-pump",
+    "set.DMU.flowstone-kavu.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.flowstone-kavu",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Kavu\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DMU.flowstone-kavu.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 3,
+        "toughness_change": -1
+      }
+    },
+    {
+      "case_id": "set.DMU.flowstone-kavu.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

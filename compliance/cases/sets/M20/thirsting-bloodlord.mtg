@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.M20.thirsting-bloodlord";
+case = "Thirsting Bloodlord boosts other Vampires it controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "vampire", "other", "continuous-effect"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Thirsting Bloodlord" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Falkenrath Reaver" as $ally { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Capital Guard" as $non_vampire { owner = A; controller = A; zone = battlefield; }
+  card "Falkenrath Reaver" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$ally] at B hold;
+  B block [$blocker -> $ally];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cast_pump.instant_or_sorcery_controller_groups";
+case = "Balmor and Adeliz use different creature groups for the same cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "cast-trigger", "power-toughness"];
+covers = ["603.2", "603.3b", "608.2c", "611.2c"];
+
+state {
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "7da19fc5-cb85-4ec7-beea-95210378bbfe" as $balmor { owner = A; zone = battlefield; }
+  card oracle "850eb3c3-029b-49b0-91a9-6daeb1b3a9e8" as $adeliz { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $opposing_wizard { owner = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B;
+  A choose for $spell choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

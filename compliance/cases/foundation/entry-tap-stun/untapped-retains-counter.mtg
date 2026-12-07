@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entry-tap-stun.untapped-retains-counter";
+case = "Untapping an untapped permanent consumes no stun counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "stun", "counter", "targeting"];
+covers = ["122.1d", "603.2", "603.6a", "608.2b", "608.2c", "701.21a"];
+
+state {
+  card oracle "74224cce-c2ce-4456-8a97-3abbbb199385" as $source { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $target { owner = B; controller = B; zone = battlefield; counters = {"stun": 2}; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $other { owner = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $own { owner = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; zone = battlefield; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $device { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $device ability printed 1 targeting $target;
+}

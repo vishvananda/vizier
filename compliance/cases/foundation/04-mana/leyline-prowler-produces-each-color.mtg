@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.mana.leyline_prowler_produces_each_color";
+case = "Leyline Prowler can add each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "mana", "any-color"];
+covers = ["106.1a", "605.1a", "605.3b"];
+
+state {
+  card "Leyline Prowler" as $prowler_white { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leyline Prowler" as $prowler_blue { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leyline Prowler" as $prowler_black { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leyline Prowler" as $prowler_red { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leyline Prowler" as $prowler_green { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $prowler_white ability printed 2 producing white;
+  A activate $prowler_blue ability printed 2 producing blue;
+  A activate $prowler_black ability printed 2 producing black;
+  A activate $prowler_red ability printed 2 producing red;
+  A activate $prowler_green ability printed 2 producing green;
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Seagraf Skaab",
+  "oracle_id": "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73",
+  "collector_numbers": [
+    "84"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOI.seagraf-skaab"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.seagraf-skaab",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

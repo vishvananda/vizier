@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TMP.lotus-petal";
+case = "Two Lotus Petals supply chosen blue and red mana for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Lotus Petal", "activated-ability", "tap", "sacrifice", "mana", "any-color"];
+covers = ["106.1", "602.2b", "605.1a", "701.17a"];
+
+
+state {
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Brute Force" as $proof { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Lotus Petal" as $petal { owner = A; controller = A; zone = battlefield; }
+  card "Lotus Petal" as $other_petal { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 0 };
+}
+
+actions {
+  A activate $petal ability printed 1 producing blue;
+  A activate $other_petal ability printed 1 producing red;
+  A cast $spell targeting A;
+  A cast $proof targeting $witness;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.bloodrush_unlabelled";
+case = "Discard costs and attacking targets work without the Bloodrush label";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["bloodrush", "activated-ability", "discard", "attacking", "until-end-of-turn"];
+covers = ["207.2c", "113.6j", "602.2b", "601.2h", "608.2b", "611.2a"];
+
+definitions {
+  card @subject { name = "Generic Bloodrush Source"; types = [creature]; power = 2; toughness = 3; oracle_text = "{R}, Discard this card: Target attacking creature gets +2/+1 until end of turn."; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card "Ancient Crab" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $mana0 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$target] at B hold;
+  A activate $subject ability printed 1 targeting $target;
+}

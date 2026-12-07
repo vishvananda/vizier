@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.constellation_target_opponent_tap";
+case = "Enchantment entry taps the selected opponent creature only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "constellation", "enchantment", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c"];
+
+
+state {
+  mana A = { green: 1 };
+
+  card oracle "22005b01-84b1-4d4b-9193-3c561bd422ce" as $source { owner = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Bassara Tower Archer",
+  "oracle_id": "39daa265-8d02-4449-9c45-ae8ec2b13e5b",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.JOU.bassara-tower-archer",
+    "set.JOU.bassara-tower-archer.hexproof",
+    "set.JOU.bassara-tower-archer.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.bassara-tower-archer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Archer\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.JOU.bassara-tower-archer.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.JOU.bassara-tower-archer.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.metalcraft.source_counts_three_and_four";
+case = "An artifact source counts once even with two types and bonuses apply above three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "metalcraft", "continuous-effect"];
+covers = ["207.2c", "611.3a", "613.1f", "613.4c"];
+
+state {
+  card "Chrome Steed" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a2 { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Chrome Steed" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+}

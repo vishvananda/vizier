@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ONS.cover-of-darkness";
+case = "Cover of Darkness chooses Elf, allows black and artifact blockers, excludes Goblins, and grants fear to an opponent's Elf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "choice", "replacement", "creature-type", "fear"];
+covers = ["614.1c", "614.12", "611.3b", "613.1f", "702.36a"];
+
+state {
+  mana A = { colorless: 2, black: 1, green: 2 };
+  card "Cover of Darkness" as $cover { owner = A; controller = A; zone = hand; }
+  card "Elvish Warrior" as $elf1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Warrior" as $elf2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Assailant" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Warrior" as $enemy_elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wandering Tombshell" as $black { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Phyrexian Walker" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $green { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $enemy_blocker { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+actions {
+  A cast $cover;
+  A choose for $cover choice 0 = Elf;
+  A cast "Lure" as $lure targeting $enemy_elf;
+  A attack [$elf1, $elf2, $goblin] at B hold;
+  B block [$black -> $elf1, $artifact -> $elf2, $green -> $goblin];
+  B attack [$enemy_elf] at A hold;
+  A block [];
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.CHK.midnight-covenant";
+case = "Midnight Covenant's repeated pumps protect only its enchanted creature and expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Midnight Covenant", "aura", "attachment", "activated-ability", "pump", "until end of turn"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 3, red: 2, colorless: 4 };
+  card "Balduvian Bears" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Midnight Covenant" as $aura { owner = A; controller = A; zone = hand; }
+  card "Swamp" as $draw { owner = B; zone = library; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  A cast $aura targeting $enchanted;
+  A activate $enchanted ability printed 1;
+  A activate $enchanted ability printed 1;
+  A cast "Fault Line" as $damage choosing { variable x = 3; };
+  B attack [] at A;
+}

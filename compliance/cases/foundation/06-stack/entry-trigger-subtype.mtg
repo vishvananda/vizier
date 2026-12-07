@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.stack.entry_trigger_subtype";
+case = "Mary Jane Watson draws for a Spider and suppresses the second Spider that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["enters-triggered-ability", "trigger-limit", "boundary:recipient-root-order", "persistence:entry-trigger-subtype"];
+covers = ["603.2", "603.2c", "603.3"];
+
+state {
+  mana A = { colorless: 6, green: 2 };
+  card oracle "6d44c87b-8945-4c39-b034-7690cf483992" as $source { owner = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $first { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+actions {
+  A cast $first;
+  checkpoint;
+  A cast $second;
+}

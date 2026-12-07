@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Prison Sentence",
+  "oracle_id": "6d9f2fe0-5657-45b4-9431-36e0f6c8eba2",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_creature_lock_rejects_activation",
+    "foundation.effects.attached_creature_lock_rejects_attack",
+    "foundation.effects.attached_creature_lock_rejects_block",
+    "foundation.effects.attached_creature_lock_rejects_mana_activation",
+    "foundation.effects.entry_scry_controller"
+  ],
+  "set_cases": [
+    "set.BRO.prison-sentence"
+  ]
+}

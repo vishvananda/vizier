@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Drifting Shade",
+  "oracle_id": "fa3883c7-4fb4-48b9-847b-9a94d1988dd7",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.M12.drifting-shade",
+    "set.M12.drifting-shade.activated-pump",
+    "set.M12.drifting-shade.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.drifting-shade",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Shade\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M12.drifting-shade.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.M12.drifting-shade.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

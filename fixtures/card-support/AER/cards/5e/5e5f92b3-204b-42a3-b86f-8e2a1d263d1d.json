@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Take into Custody",
+  "oracle_id": "5e5f92b3-204b-42a3-b86f-8e2a1d263d1d",
+  "collector_numbers": [
+    "47"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.tap_next_untap_already_tapped",
+    "foundation.turn.tap_next_untap_artifact",
+    "foundation.turn.tap_next_untap_expires",
+    "foundation.turn.tap_next_untap_immediate",
+    "foundation.turn.tap_next_untap_skipped",
+    "foundation.turn.tap_next_untap_target_left"
+  ],
+  "set_cases": [
+    "set.AER.take-into-custody"
+  ]
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.creature_power.current_controller";
+case = "Source control changes which creatures count, independently of ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "creature-count", "characteristic-defining-ability"];
+covers = ["208.2a", "604.3a", "613.4a"];
+
+state {
+  mana B = { colorless: 2, blue: 2 };
+  card "Freedom Fighter Recruit" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Steel Wall" as $wall { owner = B; controller = A; zone = battlefield; }
+  card "Seagraf Skaab" as $second_opposing { owner = B; controller = B; zone = battlefield; }
+  card "Seagraf Skaab" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card "Seagraf Skaab" as $hand { owner = A; zone = hand; }
+  card "Seagraf Skaab" as $grave { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $decoy { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B cast "Control Magic" as $aura targeting $subject;
+}

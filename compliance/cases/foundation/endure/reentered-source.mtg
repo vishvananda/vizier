@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.endure.reentered-source";
+case = "A reentered Endure source gets its new counters while its old trigger makes a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "endure", "entry", "counters", "servo"];
+covers = ["701.63a", "701.63b", "603.2", "608.2c", "400.7"];
+
+state {
+  mana A = { black: 4, colorless: 9 };
+  card "Sandskitter Outrider" as $subject { owner = A; zone = hand; }
+  card "Murder" as $removal { owner = A; zone = hand; }
+  card "Betrayal of Flesh" as $revival { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A cast $removal targeting $subject hold;
+  A pass priority; B pass priority;
+  A cast $revival hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$subject]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  A pass priority; B pass priority;
+}

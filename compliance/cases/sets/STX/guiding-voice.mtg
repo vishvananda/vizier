@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.STX.guiding-voice";
+case = "Guiding Voice counters its target and learns, but does not learn if its target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "counter", "learn"];
+covers = ["122.1a", "701.48a", "608.2c"];
+state {
+  card "Guiding Voice" as $fizzle { owner = A; zone = hand; }
+  card "Balduvian Bears" as $lost { owner = B; controller = B; zone = battlefield; }
+  card "Guiding Voice" as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  player A { outside_game = ["Inkling Summoning"]; }
+  mana A = { white: 2, black: 2, colorless: 1 };
+}
+actions {
+  A cast $subject choosing { target_group 1 = [$target]; };
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = component "Inkling Summoning";
+  A cast $fizzle targeting $lost hold;
+  A cast "Murder" as $removal targeting $lost hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

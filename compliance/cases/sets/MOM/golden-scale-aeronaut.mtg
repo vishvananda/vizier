@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MOM.golden-scale-aeronaut";
+case = "Golden-Scale Aeronaut shares its keyword through backup and can back up itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "backup", "counter", "trigger"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "608.2b", "611.2a"];
+
+state {
+  mana A = { white: 10, black: 8, green: 6, red: 2 };
+  card "Golden-Scale Aeronaut" as $subject { owner = A; zone = hand; }
+  card "Golden-Scale Aeronaut" as $self { owner = A; zone = hand; }
+  card "Colossodon Yearling" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phyrexian Walker" as $blocker { counters = {"+0/+1": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A cast $self;
+  A choose for $self choice 0 = $self;
+  A pass priority;
+  B pass priority;
+  A cast "Unnatural Speed" as $source_haste targeting $subject;
+  A cast "Unnatural Speed" as $self_haste targeting $self;
+  A attack [$recipient, $subject, $self] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

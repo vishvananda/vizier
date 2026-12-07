@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TLA.honest-work";
+case = "Honest Work taps and clears counters from an opponent's creature, then makes it a Humble Merchant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Honest Work", "aura", "enters", "tap", "counters", "ability-loss", "characteristics"];
+covers = ["303.4", "603.2", "613.1", "613.2", "613.3", "701.21", "122.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, green: 2 };
+  mana B = { blue: 1 };
+  card "Honest Work" as $aura { owner = B; zone = B.hand; }
+  card "Spatial Contortion" as $payment { owner = A; zone = A.hand; }
+  card "Craw Wurm" as $payoff { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $payment_draw { owner = A; zone = library; }
+  card "Refocus" as $untap { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Webspinner Cuff" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 3, "stun": 1}; }
+}
+
+actions {
+  B cast $aura targeting $enchanted;
+  B pass priority;
+  A cast $untap targeting $enchanted;
+  B pass priority;
+  A activate $enchanted ability printed 1;
+  A cast $payment targeting $payoff;
+}

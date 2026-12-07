@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Dawn's Light Archer",
+  "oracle_id": "1f2d1de6-42e0-4f45-b43d-ce4980146469",
+  "collector_numbers": [
+    "174"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.ECL.dawn-s-light-archer",
+    "set.ECL.dawn-s-light-archer.flash",
+    "set.ECL.dawn-s-light-archer.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ECL.dawn-s-light-archer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Archer\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ECL.dawn-s-light-archer.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.buyback.sacrifice_unpaid";
+case = "Buyback sacrifice unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "buyback", "casting", "resolution"];
+covers = ["601.2b", "601.2f", "608.2b", "702.27"];
+
+state {
+  card oracle "b4177445-46d8-4427-a345-d786c820c3af" as $subject { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MIR.merfolk-raiders";
+case = "Merfolk Raiders has islandwalk and phases out or in before its controller untaps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Merfolk Raiders", "islandwalk", "phasing", "untap-step"];
+covers = ["502.1", "702.26a", "702.26b", "702.26f", "702.26i"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Merfolk Raiders" as $raiders { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Merfolk Raiders" as $returning { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Forest" as $draw_a2 { owner = A; zone = library; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

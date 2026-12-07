@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DRK.elves-of-deep-shadow";
+case = "Elves of Deep Shadow adds black mana and deals one damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Elves of Deep Shadow", "activated-ability", "damage", "mana"];
+covers = ["106.1a", "106.3", "120.3", "302.6", "605.1a", "605.3a", "605.3b"];
+
+state {
+  player A { life = 20; }
+  card "Elves of Deep Shadow" as $elves {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Muck Rats" as $consumer { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $elves ability printed 1;
+  A cast $consumer;
+}

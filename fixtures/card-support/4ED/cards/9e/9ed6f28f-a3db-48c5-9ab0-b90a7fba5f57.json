@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Royal Assassin",
+  "oracle_id": "9ed6f28f-a3db-48c5-9ab0-b90a7fba5f57",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_destroy_rejects_untapped_creature",
+    "foundation.effects.activated_destroy_tapped_creature_fizzles",
+    "foundation.effects.activated_destroys_tapped_creature",
+    "foundation.effects.activated_tap_source_tapped",
+    "foundation.effects.activated_tap_summoning_sick"
+  ],
+  "set_cases": [
+    "set.2ED.royal_assassin_destroys_tapped_creature"
+  ]
+}

@@ -1,0 +1,10 @@
+legal;
+$effect.zone = A.graveyard;
+$later.zone = battlefield;
+$basic.zone = A.library;
+A.library.identity_epoch = 0;
+$subject.zone = A.graveyard;
+$target.power = 4;
+$target.toughness = 4;
+battlefield.objects = [$forest, $island, $later, $target];
+stack.objects = [];

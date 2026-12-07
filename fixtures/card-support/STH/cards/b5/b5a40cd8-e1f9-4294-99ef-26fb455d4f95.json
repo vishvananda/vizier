@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Skyshroud Troopers",
+  "oracle_id": "b5a40cd8-e1f9-4294-99ef-26fb455d4f95",
+  "collector_numbers": [
+    "115"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.STH.skyshroud-troopers",
+    "set.STH.skyshroud-troopers.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STH.skyshroud-troopers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Druid\", \"Elf\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.STH.skyshroud-troopers.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

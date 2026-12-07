@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.INV.sapphire-leech-blue-tax-refused";
+case = "Sapphire Leech rejects a blue spell when its additional blue cost is unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Sapphire Leech", "flying", "color", "cost-increase", "mana"];
+covers = ["105.2", "118.8", "601.2f", "604.1", "611.3b", "702.9a"];
+
+state {
+  card "Sapphire Leech" as $leech {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Negate" as $blue { owner = A; zone = hand; }
+  card "Spark Spray" as $red { owner = A; zone = hand; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 2 };
+}
+
+actions {
+  A pass priority;
+  B cast "Crushing Canopy" as $probe hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$leech]; };
+  B pass priority;
+  A cast $blue targeting $probe;
+}

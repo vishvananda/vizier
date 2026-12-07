@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Cerodon Yearling",
+  "oracle_id": "6db09a0a-6c8e-4829-9b55-00745f0587b5",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.ARB.cerodon-yearling",
+    "set.ARB.cerodon-yearling.haste",
+    "set.ARB.cerodon-yearling.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.cerodon-yearling",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red, white]",
+        "power": 2,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ARB.cerodon-yearling.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ARB.cerodon-yearling.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

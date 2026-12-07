@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.sequential_permanent_entry_restriction";
+case = "A permanent entering during one visit can prohibit entry during the next visit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "each-player", "hand", "zone-change", "boundary:recipient-root-order"];
+covers = ["101.2", "608.2c"];
+
+state {
+  card "Worms of the Earth" as $barrier { owner = A; zone = hand; }
+  card "Forest" as $land { owner = B; zone = hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast "Eureka" as $effect;
+  A choose for $effect choice 0 = [$barrier];
+  B choose for $effect choice 0 = [$land];
+  B choose for $effect choice 0 = [$land];
+}

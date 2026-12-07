@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.chosen_source_prevention_follows_last_known_source";
+case = "A chosen-source shield follows that source through a zone change to last-known identity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "damage", "last-known-information", "prevention", "source"];
+covers = ["400.7", "608.2c", "609.7", "609.7a", "615.1a", "615.7"];
+
+
+state {
+  mana A = { red: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card "Circle of Protection: Red" as $ward { owner = A; controller = A; zone = battlefield; }
+  card "Scalding Devil" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $ward ability printed 1;
+  A choose for $ward choice 0 = $source;
+  A pass priority;
+  B activate $source ability printed 1 targeting A hold;
+  B pass priority;
+  A cast "Lightning Bolt" as $bolt targeting $source;
+}

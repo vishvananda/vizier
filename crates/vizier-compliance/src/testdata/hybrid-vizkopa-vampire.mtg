@@ -1,0 +1,25 @@
+compliance = 3;
+id = "regression.hybrid.vizkopa-vampire";
+case = "Vizkopa Vampire gains life equal to combat damage it deals to a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "combat", "lifelink", "damage"];
+covers = ["120.3e", "120.3f", "702.15a", "702.15b"];
+
+definitions {
+  card @blocker { name = "Generic Durable Blocker"; types = [creature]; power = 0; toughness = 4; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Vizkopa Vampire" as $vampire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$vampire] at B hold;
+  B block [$blocker -> $vampire];
+}

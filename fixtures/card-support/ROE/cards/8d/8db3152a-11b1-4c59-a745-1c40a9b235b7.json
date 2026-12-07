@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Hada Spy Patrol",
+  "oracle_id": "8db3152a-11b1-4c59-a745-1c40a9b235b7",
+  "collector_numbers": [
+    "71"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.effects.shroud_friendly_spell",
+    "foundation.effects.shroud_opponent_spell",
+    "foundation.leveler.bands",
+    "foundation.leveler.reject_end_step",
+    "foundation.leveler.reject_opponent_turn"
+  ],
+  "set_cases": [
+    "set.ROE.hada-spy-patrol"
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ROE.null-champion";
+case = "Null Champion changes power and toughness at level four and regenerates in its upper band";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Null Champion", "level up", "regeneration", "power", "toughness"];
+covers = ["711.2", "711.3", "702.87a", "701.15a", "701.15b"];
+
+definitions {
+  card @destroy {
+    name = "Null Champion Destruction Proof";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card "Null Champion" as $lower { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 1}; }
+  card "Null Champion" as $upper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 3}; damage = 1; }
+  card @destroy as $destroy { owner = A; zone = A.hand; }
+  mana A = { colorless: 3, black: 1 };
+}
+
+actions {
+  A activate $upper ability printed 1;
+  A activate $upper ability printed 6;
+  A cast $destroy targeting $upper;
+}

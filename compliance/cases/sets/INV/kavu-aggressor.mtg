@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.INV.kavu-aggressor";
+case = "Kavu Aggressor pays kicker, enters with a +1/+1 counter, declines kicker on another copy, and cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Kavu Aggressor", "kicker", "cannot-block", "plus-one-plus-one-counters"];
+covers = ["702.33a", "702.33b", "122.1", "509.1"];
+
+state {
+  card "Kavu Aggressor" as $plain { owner = B; controller = B; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Kavu Aggressor" as $kavu { owner = B; controller = B; zone = hand; }
+  card "Kavu Aggressor" as $blocker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 8, red: 2 };
+}
+
+actions {
+  B cast $plain hold choosing { choice 0 = false; };
+  B pass priority; A pass priority;
+  B cast $kavu choosing { choice 0 = true; };
+  B pass priority; A pass priority;
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+}

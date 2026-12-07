@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Plated Spider",
+  "oracle_id": "15163c99-9388-4225-b707-4e057b2adfbc",
+  "collector_numbers": [
+    "116"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.UDS.plated-spider",
+    "set.UDS.plated-spider.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.plated-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.UDS.plated-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

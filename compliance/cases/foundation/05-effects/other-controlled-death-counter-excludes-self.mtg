@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.other_controlled_death_counter_excludes_self";
+case = "An other-creature death observer does not trigger on its own death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "death-trigger", "creature", "dies", "+1/+1 counter", "another creature"];
+covers = ["122.1", "603.2", "700.4"];
+
+
+state {
+  card oracle "88c187fd-b3d3-4218-8e63-380a9ca9f1b4" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $altar ability printed 1 choosing { sacrifice = $source; };
+}

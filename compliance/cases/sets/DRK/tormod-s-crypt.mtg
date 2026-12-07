@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.tormod-s-crypt";
+case = "Tormod's Crypt exiles every card from a target player's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Tormod's Crypt", "activated-ability", "artifact", "exile", "graveyard", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.11a"];
+
+state {
+  card "Tormod's Crypt" as $crypt {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $first { owner = B; controller = B; zone = graveyard; }
+  card "Island" as $second { owner = B; controller = B; zone = graveyard; }
+}
+
+actions {
+  A activate $crypt ability printed 1 targeting B;
+}

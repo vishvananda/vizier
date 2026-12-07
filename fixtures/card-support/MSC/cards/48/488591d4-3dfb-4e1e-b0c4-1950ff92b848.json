@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Scarlet Witch, Wanda Maximoff",
+  "oracle_id": "488591d4-3dfb-4e1e-b0c4-1950ff92b848",
+  "collector_numbers": [
+    "855"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.MSC.scarlet-witch-wanda-maximoff",
+    "set.MSC.scarlet-witch-wanda-maximoff.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSC.scarlet-witch-wanda-maximoff",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Hero\", \"Mutant\", \"Warlock\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MSC.scarlet-witch-wanda-maximoff.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

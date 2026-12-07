@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.radiance.pump-expiry";
+case = "Radiance pump expiry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["radiance", "foundation"];
+covers = ["207.2c", "608.2b", "608.2c", "105.2", "611.2a"];
+
+# Recipient impact: a typed color-relative selection over public current characteristics.
+# Owner: evaluator_radiance.rs; native and paired recipient execution required.
+state {
+  mana A = { white: 1, blue: 1 };
+  card oracle "164b21ce-834b-4ec2-9094-33e51a46f9ef" as $spell { owner = A; zone = hand; }
+  card oracle "f667b4b6-c97f-47fa-9146-c5c1f3f47e92" as $target { counters = {"+1/+0": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb690399-0fb8-4bd8-a73d-5e0e594ff2ae" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2ceac1be-32ab-4a04-ade3-852926a5ca45" as $chain { counters = {"+1/+0": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $none { counters = {"+0/+2": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7ceec1fd-4af5-40d4-9d17-424e21889d64" as $wrong { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $advance { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+actions {
+  A cast oracle "093a20e5-ff14-41c7-b16c-1f745ddf6942" as $shroud targeting $red;
+  A cast $spell targeting $target;
+  A attack [$target] at B;
+  B attack [$advance] at A;
+}

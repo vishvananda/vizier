@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.for_mirrodin.multiple";
+case = "Each For Mirrodin! instance creates a Rebel and the last resolution moves the Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "For Mirrodin!", "equipment", "token"];
+covers = ["702.163a", "301.5c", "111.2", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Rebel Equipment"; types = [artifact]; subtypes = [equipment]; oracle_text = "For Mirrodin!\nFor Mirrodin!\nEquipped creature gets +1/-1."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

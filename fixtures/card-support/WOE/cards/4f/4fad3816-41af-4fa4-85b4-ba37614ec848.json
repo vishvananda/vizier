@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Hollow Scavenger // Bakery Raid",
+  "oracle_id": "4fad3816-41af-4fa4-85b4-ba37614ec848",
+  "collector_numbers": [
+    "174"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.adventure_sorcery_exiles_and_casts_main",
+    "foundation.effects.food_artifact_token",
+    "foundation.effects.food_sacrifice_pump_rejects_nonfood",
+    "foundation.effects.food_sacrifice_pump_rejects_opponents_food",
+    "foundation.effects.self_pump_once_each_turn_expires_and_resets",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.WOE.hollow-scavenger-bakery-raid"
+  ]
+}

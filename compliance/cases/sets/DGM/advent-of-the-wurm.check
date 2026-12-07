@@ -1,0 +1,17 @@
+legal;
+B.life = 17;
+$spell.zone = A.graveyard;
+$haste.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.owner = A;
+$created_token_1.name = "Wurm Token";
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Wurm"];
+$created_token_1.power = 5;
+$created_token_1.toughness = 5;
+$created_token_1.damage = 2;
+$created_token_2.zone = absent;
+stack.objects = [];

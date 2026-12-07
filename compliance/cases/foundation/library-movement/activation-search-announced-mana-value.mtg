@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.activation_search_announced_mana_value";
+case = "An activated search reads its own announced X as the inclusive ceiling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "mana-value", "shuffle", "boundary:recipient-root-order", "activated-ability", "persistence:activation-search-announced-mana-value"];
+covers = ["202.3", "608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "6b8183bb-20c4-4d45-b944-508a6a874bb3" as $source { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "6c5cbab6-ee27-46f5-97a7-df85698d1e9f" as $myr;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 choosing { variable x = 1; };
+  checkpoint;
+  A choose for $source choice 0 = [$lions];
+}

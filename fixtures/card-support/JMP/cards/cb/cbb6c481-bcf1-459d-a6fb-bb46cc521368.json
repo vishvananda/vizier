@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Minotaur Sureshot",
+  "oracle_id": "cbb6c481-bcf1-459d-a6fb-bb46cc521368",
+  "collector_numbers": [
+    "350"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.AKH.minotaur-sureshot",
+    "set.AKH.minotaur-sureshot.activated-pump",
+    "set.AKH.minotaur-sureshot.reach"
+  ]
+}

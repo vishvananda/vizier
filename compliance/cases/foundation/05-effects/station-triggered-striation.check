@@ -1,0 +1,14 @@
+legal;
+$pilot.tapped = true;
+$pilot.counter["+1/+1"] = 1;
+$ship.tapped = true;
+$ship.counter["charge"] = 9;
+$ship.card_types = ["Artifact", "Creature"];
+$ship.power = 4;
+$ship.toughness = 7;
+$mill_1.zone = B.graveyard;
+$mill_2.zone = B.graveyard;
+$mill_3.zone = B.graveyard;
+$mill_4.zone = B.graveyard;
+$bottom.zone = B.library;
+stack.objects = [];

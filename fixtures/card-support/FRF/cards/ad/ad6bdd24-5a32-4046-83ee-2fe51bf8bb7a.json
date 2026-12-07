@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Archers of Qarsi",
+  "oracle_id": "ad6bdd24-5a32-4046-83ee-2fe51bf8bb7a",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.FRF.archers-of-qarsi",
+    "set.FRF.archers-of-qarsi.defender",
+    "set.FRF.archers-of-qarsi.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FRF.archers-of-qarsi",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Archer\", \"Snake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.FRF.archers-of-qarsi.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.FRF.archers-of-qarsi.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

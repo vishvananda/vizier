@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Undergrowth Leopard",
+  "oracle_id": "511fa8a3-0a65-47fc-9f3b-57eaef2698cd",
+  "collector_numbers": [
+    "165"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact_or_enchantment_accepts_both",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_creature",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_land",
+    "foundation.effects.sacrifice_exiles_target_player_graveyard",
+    "foundation.exert.vigilance"
+  ],
+  "set_cases": [
+    "set.TDM.undergrowth-leopard"
+  ]
+}

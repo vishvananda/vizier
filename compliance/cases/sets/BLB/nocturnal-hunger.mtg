@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BLB.nocturnal-hunger";
+case = "Nocturnal Hunger delivers Food when promised and loses life only when declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "gift", "casting"];
+covers = ["601.2b", "608.2c", "702.174"];
+
+state {
+  mana A = { black: 2, colorless: 4 };
+  card "Nocturnal Hunger" as $declined { owner = A; zone = hand; }
+  card "Balduvian Bears" as $other_target { owner = B; controller = B; zone = battlefield; }
+  card "Nocturnal Hunger" as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject targeting $target choosing { target_group 1 = [$target]; choice 0 = B; };
+  A cast $declined targeting $other_target choosing { target_group 1 = [$other_target]; choice 0 = false; };
+}

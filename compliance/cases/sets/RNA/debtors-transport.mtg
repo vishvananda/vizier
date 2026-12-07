@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.RNA.debtors-transport";
+case = "Debtors' Transport creates its afterlife Spirits and proves its printed keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Debtors' Transport", "afterlife", "parsed-oracle"];
+covers = ["702.135a", "702.135b", "603.10a", "111.2"];
+
+state {
+  mana A = { red: 2, colorless: 2, black: 2 };
+  card "Debtors' Transport" as $subject { owner = A; zone = battlefield; }
+}
+actions {
+  A cast "Murder" as $removal targeting $subject;
+  A cast "Fault Line" as $witness choosing { variable x = 1; };
+}

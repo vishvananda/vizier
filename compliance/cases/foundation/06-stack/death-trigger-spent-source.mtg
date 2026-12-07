@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.stack.death_trigger_spent_source";
+case = "A Morbid Opportunist that already triggered does not draw again when it dies with another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["death-trigger", "trigger-limit", "boundary:recipient-root-order", "persistence:death-trigger-spent-source"];
+covers = ["603.2", "603.2c", "603.3", "603.10a"];
+
+state {
+  mana A = { colorless: 2, white: 2, red: 1 };
+  card oracle "322f44f0-e6da-4ee0-b474-e7d5e9a461c5" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+actions {
+  A cast $bolt targeting $first;
+  checkpoint;
+  A cast $wrath;
+}

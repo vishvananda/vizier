@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.stack.counter_payment_rider_keeps_legal_target";
+case = "A counter payment with an illegal spell target leaves its legal creature instruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "counterspell", "multiple-targets", "suspect"];
+covers = ["115.1a", "608.2b", "701.60a"];
+
+template {
+  subject @rider from "Reasonable Doubt";
+}
+
+state {
+  card "Repeat Offender" as $creature { owner = A; controller = A; zone = battlefield; }
+  card @rider as $rider { owner = A; zone = hand; }
+  card "Lightning Bolt" as $spell { owner = A; zone = hand; }
+  card "Counterspell" as $counter { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 3, black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A cast $rider hold choosing { target_group 1 = [$spell]; target_group 2 = [$creature]; };
+  A cast $counter targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $creature ability printed 1;
+}

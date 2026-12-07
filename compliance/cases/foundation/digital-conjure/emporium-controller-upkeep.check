@@ -1,0 +1,14 @@
+legal;
+turn.active_player = A;
+turn.step = upkeep;
+A.hand.objects = [$ordinary, $created_conjured_1];
+B.hand.objects = [];
+$created_conjured_1.name = "Ornithopter";
+$created_conjured_1.owner = A;
+$source.owner = B;
+$source.controller = A;
+$other.controller = B;
+$thopter.power = 2;
+$thopter.toughness = 2;
+$opposing_thopter.power = 2;
+stack.objects = [];

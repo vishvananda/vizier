@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.mana.fixed_or_chosen_unoffered";
+case = "Neither the fixed nor the recorded color permits green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  card "Burst of Energy" as $ready { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  card "Thriving Bluff" as $source { owner = A; zone = A.hand; }
+  card "Fog" as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A play $source;
+  A choose for $source choice 0 = 2;
+  A cast $ready targeting $source;
+  A cast $payment;
+}

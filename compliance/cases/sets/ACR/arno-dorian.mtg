@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ACR.arno-dorian";
+case = "Arno turns up for its disguise cost and buffs only other Assassins you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Arno Dorian", "disguise", "Assassin", "other", "you control", "+2/+0"];
+covers = ["702.168", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  card "Arno Dorian" as $arno { owner = A; zone = hand; }
+  card "Merfolk Assassin" as $assassin { counters = {"+0/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Skaab" as $non_assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Merfolk Assassin" as $enemy_assassin { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+}
+
+actions {
+  A activate $arno ability printed 3;
+  A activate $arno ability printed 3;
+  A attack [$assassin, $non_assassin] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$enemy_assassin] at A hold;
+  A block [$arno -> $enemy_assassin];
+  B pass priority;
+  A pass priority;
+
+}

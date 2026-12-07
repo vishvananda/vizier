@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.TDC.tempest-technique";
+case = "Tempest Technique storms into a new-target token copy and recounts only your enchantments after another enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Tempest Technique", "storm", "spell-copy-token", "aura", "enchantment-count"];
+covers = ["702.40", "303.4", "613.4"];
+
+state {
+  zone A.library bottom_to_top { card "Urza's Bauble" as $draw; }
+  mana A = { white: 2, black: 1, colorless: 5 };
+  card "Revitalize" as $prior { owner = A; controller = A; zone = A.hand; }
+  card "Bad Moon" as $other_enchantment { owner = B; controller = A; zone = battlefield; }
+  card "Bad Moon" as $opposing_enchantment { owner = A; controller = B; zone = battlefield; }
+  card "Bad Moon" as $later_enchantment { owner = A; controller = A; zone = A.hand; }
+  card "Grizzly Bears" as $unenchanted { owner = A; controller = A; zone = battlefield; }
+  card "Tempest Technique" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Grizzly Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $copy_creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $prior hold;
+  A pass priority; B pass priority;
+  A cast $aura targeting $creature hold;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $copy_creature;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $later_enchantment;
+}

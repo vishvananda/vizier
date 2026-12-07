@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.tap_sacrifice_destroys_any_permanent_type";
+case = "A tap and source sacrifice activation destroys each admissible permanent type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap", "sacrifice", "destroy", "permanent"];
+covers = ["115.1a", "602.2b", "701.8a", "701.17a"];
+
+state {
+  mana A = { colorless: 35 };
+  card "Universal Solvent" as $source_0 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Universal Solvent" as $source_1 { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Universal Solvent" as $source_2 { owner = A; controller = A; zone = battlefield; }
+  card "Bad Moon" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Universal Solvent" as $source_3 { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Universal Solvent" as $source_4 { owner = A; controller = A; zone = battlefield; }
+  card "Jace Beleren" as $planeswalker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source_0 ability printed 1 targeting $artifact;
+  A activate $source_1 ability printed 1 targeting $creature;
+  A activate $source_2 ability printed 1 targeting $enchantment;
+  A activate $source_3 ability printed 1 targeting $land;
+  A activate $source_4 ability printed 1 targeting $planeswalker;
+}

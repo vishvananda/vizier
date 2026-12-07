@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.inspected_library_lesson_eligibility";
+case = "Master Piandao can reveal a Lesson when he attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-zone", "attack-trigger", "card-subtype", "boundary:recipient-root-order", "persistence:inspected-library-lesson-eligibility"];
+covers = ["205.3k", "401.2", "508.1m", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e294d9d2-df91-4410-85d3-8ffb13fb2285" as $master { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+    card oracle "3d28886c-46bf-4d2e-a257-cb9016cc3573" as $lesson;
+  }
+}
+actions {
+  A attack [$master] at B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $master choice 0 = $lesson;
+}

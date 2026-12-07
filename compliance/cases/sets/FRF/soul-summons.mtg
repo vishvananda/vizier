@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.FRF.soul-summons";
+case = "Soul Summons manifests the top card of its controller's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Soul Summons", "manifest", "face-down", "library"];
+covers = ["701.40", "708.2"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Durkwood Boars" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Soul Summons" as $summons;
+}

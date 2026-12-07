@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.combat.bands_with_other_legendary_mixed_blockers";
+case = "A qualifying legendary pair grants damage authority with an additional nonlegendary blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "bands-with-other", "legendary", "combat", "damage-assignment"];
+covers = ["509.1a", "510.1c", "510.1d", "702.22k"];
+
+state {
+  card "Mountain Stronghold" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Adun Oakenshield" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ambassador Laquatus" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $third { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Axebane Beast" as $enemy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$enemy] at B hold;
+  B block [$first -> $enemy, $second -> $enemy, $third -> $enemy];
+  B assign combat_damage from $enemy = [$first: 0, $second: 0, $third: 3];
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Angel of Retribution",
+  "oracle_id": "248dcf69-b99e-4a71-b9b3-7fd865f873ab",
+  "collector_numbers": [
+    "86"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BBD.angel-of-retribution",
+    "set.BBD.angel-of-retribution.first-strike",
+    "set.BBD.angel-of-retribution.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.angel-of-retribution",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 5,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.BBD.angel-of-retribution.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BBD.angel-of-retribution.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

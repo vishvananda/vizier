@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.JOU.eidolon-of-blossoms";
+case = "Eidolon of Blossoms demonstrates its complete Oracle entry ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Eidolon of Blossoms", "constellation", "enchantment", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c"];
+
+state {
+  mana A = { green: 5 };
+  card "Eidolon of Blossoms" as $source { owner = A; zone = hand; }
+  card "Urza's Bauble" as $one { owner = A; zone = library; }
+  card "Urza's Bauble" as $two { owner = A; zone = library; }
+  card "Urza's Bauble" as $three { owner = A; zone = library; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Seal of Strength" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

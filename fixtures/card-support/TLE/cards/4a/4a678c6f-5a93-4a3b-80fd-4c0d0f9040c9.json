@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Dragon Moose",
+  "oracle_id": "4a678c6f-5a93-4a3b-80fd-4c0d0f9040c9",
+  "collector_numbers": [
+    "235",
+    "278"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.TLE.dragon-moose",
+    "set.TLE.dragon-moose.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.dragon-moose",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Dragon\", \"Elk\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TLE.dragon-moose.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

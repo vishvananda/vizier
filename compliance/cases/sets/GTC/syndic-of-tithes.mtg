@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.GTC.syndic-of-tithes";
+case = "Syndic of Tithes pays white and black extort and declines another trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "extort", "cast", "life", "optional-payment"];
+covers = ["119.3", "603.2", "603.3", "608.2c", "702.101a", "702.101b"];
+
+
+state {
+  card "Wall of Ice" as $witness { owner = B; controller = B; zone = battlefield; counters = {"+0/+2": 1}; }
+  card "Syndic of Tithes" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 1, red: 3 };
+}
+
+actions {
+  A cast "Shock" as $white targeting $witness;
+  A payment spend red;
+  A payment commit;
+  A payment spend white;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast "Shock" as $black targeting $witness;
+  A payment spend red;
+  A payment commit;
+  A payment spend black;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast "Shock" as $declined targeting $witness;
+  A payment spend red;
+  A payment commit;
+  A payment cancel;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.surge.opponent";
+case = "An opponent casting a spell does not enable surge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "surge", "casting", "alternative-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.117a"];
+
+state {
+  card oracle "2db8fc61-13af-4227-83f9-9f426ab978d3" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $drawn { owner = B; zone = library; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $prelude { owner = B; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast $prelude;
+  A cast $subject;
+}

@@ -1,0 +1,12 @@
+legal;
+$static_host.power = 6;
+$static_host.toughness = 6;
+$static_host.card_types = ["Creature"];
+$static_host.subtypes = ["Angel", "Human"];
+$blocker.zone = B.graveyard;
+$dying_host.zone = B.graveyard;
+$returning_aura.zone = A.hand;
+stack.objects = [];
+$static_aura.zone = battlefield;
+$static_host.zone = battlefield;
+$destroy.zone = A.graveyard;

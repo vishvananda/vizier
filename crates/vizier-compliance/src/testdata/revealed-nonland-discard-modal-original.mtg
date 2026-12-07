@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.revealed_nonland_discard_modal";
+case = "A selected discard mode uses its own target group and leaves the draw mode unexecuted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "discard", "reveal", "modal", "persistence:revealed-nonland-discard-modal"];
+covers = ["115.1a", "608.2c", "701.9a", "701.16a"];
+
+definitions {
+  card @subject { name = "Generic Revealed Discard Host"; types = [sorcery]; oracle_text = "Choose one —\n• Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.\n• Draw a card."; }
+  card @nonland { name = "Generic Nonland Hand Card"; types = [artifact]; }
+  card @land { name = "Generic Excluded Hand Land"; types = [land]; }
+}
+state {
+
+  card @nonland as $chosen { owner = B; zone = hand; }
+  card @land as $land { owner = B; zone = hand; }
+  card @nonland as $own { owner = A; zone = hand; }
+}
+actions {
+  A cast @subject as $subject choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  checkpoint;
+  A choose for $subject choice 0 = [$chosen];
+}

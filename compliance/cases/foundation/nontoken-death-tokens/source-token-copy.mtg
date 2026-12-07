@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.nontoken_death_tokens.source_token_copy";
+case = "A token copy of Headless Rider sees its own death while the original excludes that death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "death", "persistence:nontoken-death-source-union"];
+covers = ["111.6", "603.3b", "603.6c", "603.10a", "707.2"];
+
+state {
+  mana A = { colorless: 1, blue: 2, black: 2 };
+  card oracle "d4fdacd7-3101-44e2-a880-dde7326137a4" as $source { owner = A; zone = battlefield; }
+  card oracle "72e1a239-11a7-4dbe-b093-65d395e3ccc9" as $dance { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dance;
+  A choose for $dance choice 0 = $source;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast $removal targeting $created_token_1 hold;
+  A pass priority; B pass priority;
+  A choose for $dance choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

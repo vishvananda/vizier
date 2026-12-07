@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.controlled_creature_pump_locks_count";
+case = "Friendly Neighborhood's land pump locks its controller's creature count at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:SPM", "Friendly Neighborhood", "Aura", "Citizen", "creature count", "pump"];
+covers = ["602.2b", "611.2c", "611.3b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $source { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Friendly Neighborhood" as $aura { owner = A; zone = hand; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Murder" as $remove { owner = A; zone = hand; }
+  card "Ornithopter" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 2, colorless: 5 };
+}
+actions {
+  A cast $aura targeting $source;
+  A activate $source ability printed 2 targeting $target;
+  A cast $remove targeting $second;
+}

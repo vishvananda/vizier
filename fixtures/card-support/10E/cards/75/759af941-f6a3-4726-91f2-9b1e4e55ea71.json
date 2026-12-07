@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Hypnotic Specter",
+  "oracle_id": "759af941-f6a3-4726-91f2-9b1e4e55ea71",
+  "collector_numbers": [
+    "151",
+    "151★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.effects.damage_to_controller_does_not_random_discard",
+    "foundation.effects.damage_to_permanent_does_not_random_discard",
+    "foundation.effects.random_discard_limited_by_hand"
+  ],
+  "set_cases": [
+    "set.2ED.hypnotic_specter_random_discard"
+  ]
+}

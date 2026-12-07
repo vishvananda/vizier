@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.XLN.encampment-keeper";
+case = "Encampment Keeper sacrifices itself to pump your team, whose other Keeper strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Encampment Keeper", "first-strike", "tap", "sacrifice", "creatures-you-control", "pump"];
+covers = ["602.2b", "611.2a", "613.4c", "701.17a", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Encampment Keeper" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Encampment Keeper" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $observer { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 8 };
+}
+
+actions {
+  A activate $keeper ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$guard] at B hold;
+  B block [$blocker -> $guard];
+}

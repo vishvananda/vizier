@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TMP.mawcor";
+case = "Mawcor deals one damage to a player as an any-target activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Mawcor", "flying", "any-target", "damage"];
+covers = ["702.9", "602.2", "115.1", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mawcor" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $subject ability printed 2 targeting B;
+  A pass priority;
+  B pass priority;
+}

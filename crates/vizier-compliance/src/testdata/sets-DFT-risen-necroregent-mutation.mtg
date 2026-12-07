@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.DFT.risen-necroregent";
+case = "Risen Necroregent starts speed and creates exactly one black 2/2 Zombie only at max speed on its end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "start-your-engines", "max-speed"];
+covers = ["603.2", "608.2c", "611.2a", "702.178", "702.179"];
+
+definitions {
+  card @loss { name = "Generic Life Loss"; types = [instant]; oracle_text = "Target player loses 1 life."; }
+  card @filler { name = "Generic Library Filler"; types = [artifact]; }
+  card @warden { name = "Generic Creature Entry Warden"; types = [creature]; power = 1; toughness = 1; oracle_text = "Whenever another creature enters the battlefield under your control, you gain 1 life."; }
+}
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Risen Necroregent" as $regent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @warden as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @filler as $draw1 { owner = A; zone = library; }
+  card @filler as $draw2 { owner = A; zone = library; }
+  card @filler as $draw3 { owner = A; zone = library; }
+  card @filler as $draw4 { owner = A; zone = library; }
+  card @filler as $draw5 { owner = A; zone = library; }
+  card @filler as $draw6 { owner = A; zone = library; }
+}
+actions {
+  A cast @loss as $loss1 targeting B;
+  A cast @loss as $repeat targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast @loss as $loss2 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast @loss as $loss3 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

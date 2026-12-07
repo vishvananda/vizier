@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CLB.coronation-of-chaos";
+case = "Coronation of Chaos goads a chosen creature after forbidding its blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Coronation of Chaos", "goad", "blocking-restriction"];
+covers = ["508.1d", "509.1b", "701.15"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card "Coronation of Chaos" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $subject {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell targeting $subject;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A hold;
+}

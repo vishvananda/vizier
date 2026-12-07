@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_granted_characteristics_source_left";
+case = "A granted activation survives removal of its granting Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "attached-object"];
+covers = ["113.7a", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, red: 2, white: 1 };
+  card "Alaborn Trooper" as $host { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Draconic Destiny" as $aura targeting $host;
+  A activate $host ability printed 1;
+  A activate $host ability printed 1 hold;
+  A cast "Demystify" as $destroy targeting $aura;
+  A pass priority;
+  B pass priority;
+}

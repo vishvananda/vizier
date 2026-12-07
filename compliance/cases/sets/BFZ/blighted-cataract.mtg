@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BFZ.blighted-cataract";
+case = "Blighted Cataract sacrifices itself to draw two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Blighted Cataract", "land", "activated-ability", "mana", "tap", "sacrifice", "draw"];
+covers = ["106.1", "602.2b", "608.2c", "701.17a", "121.2a"];
+
+state {
+  card "Blighted Cataract" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Blighted Cataract" as $cataract { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first_drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $second_drawn { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 4 };
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A activate $cataract ability printed 2;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.people-of-the-woods";
+case = "People of the Woods counts Forests its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "People of the Woods", "characteristic-defining-ability", "forest", "toughness"];
+covers = ["208.2", "208.2a", "604.3", "604.3a", "613.4a"];
+
+state {
+  card "People of the Woods" as $people {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

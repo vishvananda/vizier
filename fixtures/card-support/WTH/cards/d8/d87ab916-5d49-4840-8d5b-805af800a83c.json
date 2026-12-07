@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Duskrider Falcon",
+  "oracle_id": "d87ab916-5d49-4840-8d5b-805af800a83c",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_black_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.WTH.duskrider-falcon"
+  ]
+}

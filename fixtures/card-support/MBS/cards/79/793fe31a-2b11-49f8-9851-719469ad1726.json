@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Priests of Norn",
+  "oracle_id": "793fe31a-2b11-49f8-9851-719469ad1726",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.MBS.priests-of-norn",
+    "set.MBS.priests-of-norn.infect",
+    "set.MBS.priests-of-norn.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.priests-of-norn",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cleric\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MBS.priests-of-norn.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MBS.priests-of-norn.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Leaf Arrow",
+  "oracle_id": "d3d67bf0-2e9e-463f-8df8-990ab906fdec",
+  "collector_numbers": [
+    "194"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flying_damage_lost_flying",
+    "foundation.effects.flying_damage_rejects_ground",
+    "foundation.effects.flying_damage_rejects_player",
+    "foundation.effects.flying_damage_rejects_reach",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.ROE.leaf-arrow"
+  ]
+}

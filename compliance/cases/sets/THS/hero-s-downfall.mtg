@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.THS.hero-s-downfall";
+case = "Hero's Downfall destroys a creature and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Hero's Downfall", "destroy"];
+covers = ["115.1a", "608.2b", "608.2c", "701.8a"];
+
+state {
+  card "Hero's Downfall" as $first { owner = A; zone = hand; }
+  card "Hero's Downfall" as $second { owner = A; zone = hand; }
+  card "Sir Shandlar of Eberyn" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, black: 4 };
+}
+actions {
+  A cast $first targeting $creature;
+  A cast $second targeting $walker;
+}

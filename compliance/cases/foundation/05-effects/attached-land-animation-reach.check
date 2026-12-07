@@ -1,0 +1,14 @@
+legal;
+A.life = 20;
+$flyer.zone = B.graveyard;
+$land.zone = battlefield;
+$land.card_types = ["Land", "Creature"];
+$land.subtypes = ["Island", "Elemental"];
+$land.colors = [blue];
+$land.power = 4;
+$land.toughness = 4;
+stack.objects = [];
+$removed.zone = B.graveyard;
+$restored.card_types = ["Land"];
+$restored.subtypes = ["Island"];
+$restored.colors = [blue];

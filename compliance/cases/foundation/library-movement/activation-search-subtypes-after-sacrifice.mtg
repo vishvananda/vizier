@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.library_movement.activation_search_subtypes_after_sacrifice";
+case = "The rules category survives a text change and the search follows a separate creature payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "additional-cost", "search", "basic-land-type", "text-changing", "boundary:recipient-root-order", "persistence:activation-search-subtypes-after-sacrifice"];
+covers = ["602.2b", "608.2c", "612.2", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "cba229fa-9035-405b-b091-3798898a37ee" as $change { owner = A; zone = hand; }
+  card oracle "d552f5cb-19b6-4def-90d5-6d2d9570f93d" as $source { owner = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $payment { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $wilds;
+  }
+}
+
+actions {
+  A cast $change targeting $source;
+  A choose for $change choice 0 = basic_land_words forest swamp;
+  A activate $source ability printed 1 choosing { sacrifice = $payment; };
+  checkpoint;
+  A choose for $source choice 0 = [$arbor];
+}

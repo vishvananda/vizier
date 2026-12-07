@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.M13.cathedral-of-war";
+case = "Cathedral of War enters tapped, pays a colorless spell, and only its controller's Exalted triggers strengthen the lone attacker until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Cathedral of War", "enters-tapped", "exalted", "mana", "colorless", "until-end-of-turn"];
+covers = ["106.1b", "106.3", "106.4", "305.4", "508.1", "601.2", "603.2", "605.1a", "605.3a", "605.3b", "608.2c", "611.2a", "702.83a", "702.83b", "614.1c", "614.12", "510.1a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cathedral of War" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Cathedral of War" as $mana_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1 };
+  card "Cathedral of War" as $opposing_source { owner = A; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $entering;
+  A cast "Spatial Contortion" as $colorless_spell targeting $target;
+  A attack [$attacker] at B hold;
+  A choose for $entering choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+}

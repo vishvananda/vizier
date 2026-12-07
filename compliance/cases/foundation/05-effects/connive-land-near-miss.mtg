@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.connive_land_near_miss";
+case = "Connive does not grant a counter when the creature's controller discards a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "connive", "draw", "discard", "land", "near-miss"];
+covers = ["701.50a"];
+
+state {
+  mana B = { colorless: 2, blue: 1 };
+  card "Change of Plans" as $spell { owner = B; controller = B; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card "Maze of Ith" as $drawn; }
+}
+
+actions {
+  B cast $spell choosing { target_group 1 = [$creature]; variable x = 1; };
+  B choose for $spell choice 0 = $drawn;
+  B choose for $spell choice 0 = [];
+}

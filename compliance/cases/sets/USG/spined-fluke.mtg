@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.USG.spined-fluke";
+case = "Spined Fluke sacrifices a creature on entry, regenerates, and a second copy may sacrifice itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Spined Fluke", "enters", "sacrifice", "regeneration", "replacement-effect"];
+covers = ["603.2", "701.17a", "701.15a", "701.15b"];
+
+state {
+  card "Spined Fluke" as $fluke { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $food { owner = A; controller = A; zone = battlefield; }
+  card "Spined Fluke" as $self_sacrifice { owner = A; zone = A.hand; }
+  mana A = { black: 5, colorless: 5 };
+}
+
+actions {
+  A cast $fluke;
+  A choose for $fluke choice 0 = $food;
+  A activate $fluke ability printed 2;
+  A cast "Murder" as $destroy targeting $fluke;
+  A cast $self_sacrifice;
+  A choose for $self_sacrifice choice 0 = $self_sacrifice;
+}

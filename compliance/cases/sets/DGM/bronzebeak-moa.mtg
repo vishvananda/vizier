@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.DGM.bronzebeak-moa";
+case = "Bronzebeak Moa excludes self, opposing creatures and artifacts, stacks repeated entry boosts, and resets at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Bronzebeak Moa", "creature", "entry-trigger", "+3/+3", "until end of turn", "another creature"];
+covers = ["603.2", "603.6a", "611.2a"];
+
+state {
+  mana B = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, white: 1, colorless: 2, red: 2 };
+  card "Bronzebeak Moa" as $observer { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bronzebeak Moa" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card "Zealous Guardian" as $flash { owner = B; zone = hand; }
+}
+
+actions {
+  A cast "Bronzebeak Moa" as $entrant;
+  A cast "Dwarven Trader" as $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $observer choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Urza's Bauble" as $artifact;
+  A pass priority;
+  B cast $flash;
+  A cast "Unnatural Speed" as $haste targeting $entrant;
+  A attack [$observer, $entrant] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

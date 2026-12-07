@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Alpine Grizzly",
+  "oracle_id": "86e3c86c-d50e-4aa9-b080-f68b6afee87c",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KTK.alpine-grizzly"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.alpine-grizzly",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Hanweir Watchkeep // Bane of Hanweir",
+  "oracle_id": "8bdf986e-a47e-47b6-8cdb-576c86c4041b",
+  "collector_numbers": [
+    "145"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.turn.upkeep_transform_back_one",
+    "foundation.turn.upkeep_transform_back_zero",
+    "foundation.turn.upkeep_transform_one",
+    "foundation.turn.upkeep_transform_opponent_two",
+    "foundation.turn.upkeep_transform_split_one_each",
+    "foundation.turn.upkeep_transform_three",
+    "foundation.turn.upkeep_transform_two",
+    "foundation.turn.upkeep_transform_zero"
+  ],
+  "set_cases": [
+    "set.ISD.hanweir-watchkeep-bane-of-hanweir"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Humble the Brute",
+  "oracle_id": "bea6606c-ea9a-4199-a8cd-b35d7c47fd7b",
+  "collector_numbers": [
+    "23"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_greater_beyond",
+    "foundation.effects.destroy_power_greater_equal",
+    "foundation.effects.destroy_power_greater_near_miss",
+    "foundation.effects.destroy_power_greater_noncreature",
+    "foundation.effects.destroy_power_greater_rechecks",
+    "foundation.effects.destroy_power_then_investigate_illegal_target",
+    "foundation.effects.investigate_spell_creates_clue"
+  ],
+  "set_cases": [
+    "set.SOI.humble-the-brute"
+  ]
+}

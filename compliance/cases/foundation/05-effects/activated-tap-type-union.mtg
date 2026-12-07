@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.effects.activated_tap_type_union";
+case = "A tap-state activation affects only the selected permanent of an allowed type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap", "targeting"];
+covers = ["115.1c", "602.2b", "608.2b", "701.26a", "701.26b"];
+
+template {
+  subject @subject from "Pacification Array";
+  parameters {
+    position = 1; pool = { colorless: 2 }; source_tap = true;
+    target_card = "Urza's Bauble"; before = false; after = true;
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card %{target_card} as $selected { owner = B; zone = battlefield; tapped = %{before}; }
+  card %{target_card} as $other { owner = B; zone = battlefield; tapped = %{before}; }
+}
+
+actions {
+  A activate $subject ability printed %{position} targeting $selected;
+}

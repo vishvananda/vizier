@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.activated_hand_shuffle_receipt_replacement";
+case = "A sacrificed source's ability moves both hands and keeps each draw count through a replacement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "activated-ability", "draw", "hand", "shuffle", "replacement"];
+covers = ["101.4", "121.2c", "602.2b", "608.2c", "614.1a", "701.20"];
+
+definitions {
+  card @source {
+    name = "Generic Hand Shuffle Creature";
+    types = [creature]; power = 2; toughness = 2;
+    oracle_text = "{R}, Sacrifice this creature: Each player shuffles the cards from their hand into their library, then draws that many cards.";
+  }
+}
+
+state {
+  card "Aladdin's Lamp" as $lamp { owner = A; controller = A; zone = battlefield; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $selected { owner = A; zone = hand; }
+  card "Mountain" as $unselected { owner = A; zone = hand; }
+  card "Plains" as $other_hand { owner = B; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A activate $lamp ability printed 1 choosing { variable x = 2; };
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = [$selected];
+}

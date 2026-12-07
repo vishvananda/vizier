@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FEM.icatian-javelineers";
+case = "Icatian Javelineers enters with a javelin counter and spends it to deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Icatian Javelineers", "activated-ability", "counter", "damage", "tap"];
+covers = ["122.1", "122.1a", "602.2b", "608.2c", "701.26a"];
+
+state {
+  mana A = { white: 1 };
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Icatian Javelineers" as $javelineers;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A activate $javelineers ability printed 2 targeting B;
+  A pass priority;
+  B pass priority;
+}

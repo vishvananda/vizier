@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.LRW.cenn-s-heir";
+case = "Cenn's Heir counts other attacking Kithkin and its first attack bonus expires before the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Cenn's Heir", "Kithkin", "other", "attacking", "power-toughness", "until-end-of-turn"];
+covers = ["508.1", "603.1", "603.2", "603.3", "608.2c", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Cenn's Heir" as $heir {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Goldmeadow Harrier" as $kin_one {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Goldmeadow Harrier" as $kin_two {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Eager Cadet" as $human {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Goldmeadow Harrier" as $bystander {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$heir, $kin_one, $kin_two, $human] at B;
+  B attack [] at A;
+  A attack [$heir, $kin_one] at B;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.touch-of-death";
+case = "Touch of Death damages its target, gains life, and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Touch of Death", "damage", "delayed-trigger", "draw", "life", "targeting"];
+covers = ["120.3", "120.4", "121.1", "603.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, black: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Touch of Death" as $touch targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

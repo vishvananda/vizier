@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.SOM.bellowing-tanglewurm";
+case = "Bellowing Tanglewurm grants intimidate to other green creatures and respects its color-or-artifact restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "intimidate", "green", "other creatures", "artifact"];
+covers = ["509.1b", "611.3b", "702.13b"];
+
+definitions {
+  card @green { name = "Generic Green Creature"; colors = [green]; types = [creature]; power = 2; toughness = 3; }
+  card @blue { name = "Generic Blue Creature"; colors = [blue]; types = [creature]; power = 2; toughness = 3; }
+  card @green_blocker { name = "Generic Green Blocker"; colors = [green]; types = [creature]; power = 0; toughness = 5; }
+  card @artifact_blocker { name = "Generic Blue Artifact Blocker"; colors = [blue]; types = [artifact, creature]; power = 0; toughness = 5; }
+  card @red_blocker { name = "Generic Red Blocker"; colors = [red]; types = [creature]; power = 0; toughness = 5; }
+}
+
+state {
+  card "Bellowing Tanglewurm" as $tanglewurm {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @green as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blue as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @green_blocker as $green_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @artifact_blocker as $artifact_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @red_blocker as $red_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$tanglewurm, $green, $blue] at B hold;
+  B block [$green_blocker -> $tanglewurm, $artifact_blocker -> $green, $red_blocker -> $blue];
+}

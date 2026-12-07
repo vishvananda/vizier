@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.crimson-mage-rejects-opponent";
+case = "Crimson Mage cannot target a creature controlled by the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activated-ability", "illegal", "target", "haste", "you-control"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  card "Crimson Mage" as $mage {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $opponent_creature {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { red: 1 };
+}
+
+actions { A activate $mage ability printed 1 targeting $opponent_creature; }

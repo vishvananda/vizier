@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.search_basic_land_to_battlefield_tapped";
+case = "A basic land search puts the selected card onto the battlefield tapped, permits finding nothing, and shuffles after each search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "basic-land", "search", "choice", "tapped", "shuffle"];
+covers = ["608.2c", "701.23a", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 2, green: 2 };
+  card "Forest" as $found { owner = A; zone = library; }
+  card "Island" as $remaining { owner = A; zone = library; }
+  card "Maze of Ith" as $nonbasic { owner = A; zone = library; }
+  card "Forest" as $opposing { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Rampant Growth" as $search;
+  A choose for $search choice 0 = [$found];
+  A cast "Rampant Growth" as $declined;
+  A choose for $declined choice 0 = [];
+}

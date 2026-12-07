@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MIR.sea-scryer";
+case = "Sea Scryer produces colorless mana and pays to produce blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Sea Scryer", "activated-ability", "mana", "colorless"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "107.5", "118.3", "302.6", "602.2b", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Yoked Ox" as $payment_witness { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sea Scryer" as $colorless_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sea Scryer" as $any_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, red: 1 };
+}
+
+actions {
+  A activate $colorless_source ability printed 1;
+  A cast "Spatial Contortion" as $colorless_spell targeting $payment_witness;
+  A activate $any_source ability printed 2;
+  A cast "Seal of Removal" as $blue_spell;
+}

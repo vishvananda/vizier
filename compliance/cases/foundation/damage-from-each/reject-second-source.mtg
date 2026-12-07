@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.damage.recipient_cannot_be_second_source";
+case = "Band Together excludes every announced damage source from the recipient group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "targeting", "target-group", "illegal"];
+covers = ["115.3", "601.2c"];
+
+state {
+  mana A = { colorless: 2, green: 1 };
+  card oracle "a8631e87-bfc3-463b-bdd1-974ea1d79ae4" as $spell { owner = A; zone = hand; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rat { owner = A; zone = battlefield; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $vampire { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $recipient { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$rat, $vampire]; target_group 2 = [$vampire]; };
+}

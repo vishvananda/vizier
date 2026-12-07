@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.HML.anaba-spirit-crafter";
+case = "Anaba Spirit Crafter boosts Minotaur creatures and leaves other creature types unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Anaba Spirit Crafter", "creature", "minotaur", "power-toughness", "continuous-effect"];
+covers = ["113.6", "302.1", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Anaba Spirit Crafter" as $crafter { owner = A; controller = A; zone = battlefield; }
+  card "Felhide Minotaur" as $other_minotaur { owner = B; controller = B; zone = battlefield; }
+  card "Elvish Warrior" as $elf { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+}

@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.NEM.phyrexian-prowler";
+case = "Phyrexian Prowler enters with three counters, stacks two pumps to survive four damage, loses both pumps at cleanup, and survives its last fading removal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Phyrexian Prowler", "Fading", "activated-ability", "counter-cost", "power-toughness", "end-of-turn"];
+covers = ["602.2b", "702.32a", "122.1", "611.3c", "613.4a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 3, red: 3 };
+  card "Phyrexian Prowler" as $prowler { owner = A; zone = hand; }
+  card "Phyrexian Prowler" as $empty { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+actions {
+  A cast $prowler;
+  A activate $prowler ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $prowler ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A cast "Flame Javelin" as $blast targeting $prowler;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+}

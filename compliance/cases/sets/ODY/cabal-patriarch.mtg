@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ODY.cabal-patriarch";
+case = "Cabal Patriarch's sacrifice and graveyard-exile abilities each give a surviving creature exactly -2/-2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Cabal Patriarch", "activated-ability", "sacrifice", "exile", "-2/-2"];
+covers = ["602.2b", "608.2c", "701.17a", "701.8a", "613.4b", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cabal Patriarch" as $patriarch { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Colossapede" as $sac_victim { owner = B; controller = B; zone = battlefield; }
+  card "Colossapede" as $exile_victim { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $yard_creature { owner = A; zone = graveyard; }
+  mana A = { black: 2, colorless: 4 };
+}
+
+actions {
+  A activate $patriarch ability printed 1 targeting $sac_victim choosing { sacrifice = $fodder; };
+  A activate $patriarch ability printed 2 targeting $exile_victim choosing { exile = $yard_creature; };
+  A pass priority;
+  B pass priority;
+}

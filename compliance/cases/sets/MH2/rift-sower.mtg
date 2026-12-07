@@ -1,0 +1,66 @@
+compliance = 3;
+id = "set.MH2.rift-sower";
+case = "Rift Sower waits two own upkeeps, casts free and taps immediately; five copies pay for spells of every color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Rift Sower", "suspend", "haste", "mana ability", "any color"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "605.1a", "702.62"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A, B, A]; }
+  zone A.library bottom_to_top {
+    card "Forest" as $a_draw_1;
+    card "Forest" as $a_draw_2;
+    card "Forest" as $a_draw_3;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_draw_1;
+    card "Forest" as $b_draw_2;
+    card "Forest" as $b_draw_3;
+  }
+  mana A = { green: 1 };
+  card "Soul Warden" as $warden { owner = A; controller = A; zone = battlefield; }
+  card "Rift Sower" as $suspended { owner = A; controller = A; zone = hand; }
+  card "Rift Sower" as $sower_white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rift Sower" as $sower_black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rift Sower" as $sower_red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rift Sower" as $sower_green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $suspended ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $suspended choice 0 = $suspended;
+  A pass priority;
+  B pass priority;
+  A activate $suspended ability printed 1 producing blue;
+  A cast "Reach Through Mists" as $proof_blue;
+  A activate $sower_white ability printed 1 producing white;
+  A cast "Healing Salve" as $proof_white choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A activate $sower_black ability printed 1 producing black;
+  A cast "Dark Ritual" as $proof_black;
+  A activate $sower_red ability printed 1 producing red;
+  A cast "Shock" as $proof_red targeting B;
+  A activate $sower_green ability printed 1 producing green;
+  A cast "Sprout" as $proof_green;
+}

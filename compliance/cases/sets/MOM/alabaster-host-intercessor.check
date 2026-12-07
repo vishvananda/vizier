@@ -1,0 +1,13 @@
+legal;
+$host.zone = A.graveyard;
+$cycler.zone = A.graveyard;
+$plains.zone = A.hand;
+$mountain.zone = A.library;
+$target.zone = battlefield;
+$target.controller = B;
+$target.tapped = false;
+$destroy.zone = B.graveyard;
+A.library.identity_epoch = 1;
+stack.objects = [];
+$target.power = 2;
+$target.toughness = 2;

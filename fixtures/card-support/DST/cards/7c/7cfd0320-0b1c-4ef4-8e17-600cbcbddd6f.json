@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Ritual of Restoration",
+  "oracle_id": "7cfd0320-0b1c-4ef4-8e17-600cbcbddd6f",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_from_graveyard_artifact_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand"
+  ],
+  "set_cases": [
+    "set.DST.ritual-of-restoration"
+  ]
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.casting.disguise_hybrid_green_turn_up";
+case = "Disguise shared rule: hybrid-green-turn-up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "disguise", "face-down", "ward"];
+covers = ["702.168", "708.2", "702.21"];
+
+
+state {
+  card oracle "e121f9cb-ed25-4be1-9822-b68cce2f2623" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { green: 9 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A activate $subject ability printed 2;
+}

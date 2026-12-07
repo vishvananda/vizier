@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MH3.snow-covered-wastes";
+case = "Snow-Covered Wastes taps for colorless mana and spends it on a colorless spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Snow-Covered Wastes", "snow", "basic-land", "mana", "colorless", "tap"];
+covers = ["106.1", "305.6", "605.1a"];
+
+state {
+  mana A = { white: 1, blue: 1 };
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Snow-Covered Wastes" as $wastes { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $wastes ability printed 1;
+  A cast $spell targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+}

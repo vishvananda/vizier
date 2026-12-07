@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Slash of Talons",
+  "oracle_id": "ef331f13-bdd0-4123-9e61-b2e4b6b6d8b8",
+  "collector_numbers": [
+    "38"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_damage_departed_target",
+    "foundation.effects.combat_damage_rejects_bystander",
+    "foundation.effects.combat_damage_rejects_idle",
+    "foundation.effects.combat_damage_rejects_player",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.slash-of-talons"
+  ]
+}

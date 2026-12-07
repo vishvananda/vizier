@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.effects.subtype_sacrifice_drain_rejects_other";
+case = "Sacrifice a Goblin for a drain rejects a creature with a different subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "subtype", "life-loss", "activation-cost", "illegal"];
+covers = ["602.2b", "701.17a"];
+
+state {
+  card "Sling-Gang Lieutenant" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $choice { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 2 targeting B choosing { sacrifice = $choice; };
+}

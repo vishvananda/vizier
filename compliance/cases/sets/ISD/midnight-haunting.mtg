@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.ISD.midnight-haunting";
+case = "Midnight Haunting creates two flying 1/1 white Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "create-token", "spirit", "flying"];
+covers = ["111.1", "111.2", "608.2c", "702.9a"];
+
+state {}
+
+actions {
+  A cast "Midnight Haunting" as $spell;
+}

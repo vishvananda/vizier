@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MOM.injector-crocodile";
+case = "Death incubates three and Swampcycling discards this card to find a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "incubate", "typecycling", "swampcycling", "death-trigger"];
+covers = ["111.10i", "602.2b", "701.9a", "701.23a", "701.24a", "701.53a", "702.29d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Injector Crocodile" as $dying { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Injector Crocodile" as $cycler { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $forest;
+    card "Woodland Chasm" as $swamp;
+  }
+  mana A = { colorless: 5, black: 2 };
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $swamp;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $dying hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

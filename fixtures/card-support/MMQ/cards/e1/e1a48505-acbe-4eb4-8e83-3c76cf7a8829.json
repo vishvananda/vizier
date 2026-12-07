@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Jhovall Queen",
+  "oracle_id": "e1a48505-acbe-4eb4-8e83-3c76cf7a8829",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.MMQ.jhovall-queen",
+    "set.MMQ.jhovall-queen.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.jhovall-queen",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 4,
+        "subtypes": "[\"Cat\", \"Rebel\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.MMQ.jhovall-queen.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

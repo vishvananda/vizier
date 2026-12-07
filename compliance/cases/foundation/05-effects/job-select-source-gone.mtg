@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.job_select.source_gone";
+case = "Job select still creates its Hero when the Equipment has left the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "job-select", "equipment", "token"];
+covers = ["702.182a", "301.5c", "111.2", "608.2c"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card "Monk's Fist" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast "Smelt" as $removal targeting $subject;
+  A pass priority;
+  B pass priority;
+}

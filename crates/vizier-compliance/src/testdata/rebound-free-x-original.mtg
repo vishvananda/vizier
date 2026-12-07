@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.casting.rebound_free_x";
+case = "A free rebound cast fixes its mana-cost X at zero even with mana sources available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "rebound", "delayed-trigger", "casting"];
+covers = ["702.88a", "603.7", "601.2", "608.2"];
+
+definitions {
+  card @subject {
+    name = "Generic Rebounding Renewal";
+    mana_cost = [variable 1, colored green 1]; types = [instant];
+    oracle_text = "Target player gains X life.\nRebound";
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $a_extra { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Forest" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $subject choosing { variable x = 2; target_group 1 = [A]; };
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $subject;
+  A variables x = 0;
+  A choose for $subject choice 0 = A;
+  A pass priority;
+  B pass priority;
+}

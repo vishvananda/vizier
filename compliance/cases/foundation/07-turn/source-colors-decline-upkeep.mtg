@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.turn.source_colors_decline_upkeep";
+case = "Declining an optional upkeep color choice leaves the source's colors unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "color-choice", "optional", "upkeep"];
+covers = ["503.1", "603.5", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Shyft" as $source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = [];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DOM.deep-freeze-flying-block-legal";
+case = "Deep Freeze flying block legal control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Deep Freeze", "attachment", "aura", "type-change", "color-change", "ability-removal", "defender"];
+covers = ["303.4", "611.3b", "613.1d", "613.1f", "613.4b", "702.3b"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card "Nyxborn Colossus" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Suntail Hawk" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Jump" as $jump targeting $target;
+  A attack [$flyer] at B hold;
+  B block [$target -> $flyer];
+}

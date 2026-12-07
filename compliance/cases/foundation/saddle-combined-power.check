@@ -1,0 +1,9 @@
+legal;
+$created_token_1.name = "Sheep Token";
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Sheep"];
+stack.objects = [];
+$one.tapped = true;
+$two.tapped = true;
+battlefield.objects = [$subject, $one, $two, $created_token_1];

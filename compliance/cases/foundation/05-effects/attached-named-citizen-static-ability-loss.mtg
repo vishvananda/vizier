@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.attached-named-citizen-static-ability-loss";
+case = "Witness Protection makes the enchanted creature a green and white 1/1 Citizen named Legitimate Businessperson without abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attached-named-citizen", "Aura", "Citizen", "color-change", "type-change", "name-change", "base-power-toughness", "ability-loss"];
+covers = ["303.4", "613.1d", "613.1e", "613.1f", "613.1g"];
+
+
+state {
+  player B { life = 5; }
+  mana A = { blue: 1 };
+  card oracle "a5f5e71e-83a7-468d-829a-6392b764c76e" as $aura { owner = A; zone = A.hand; }
+  card oracle "e05e70cd-7af3-428e-82e3-73418914d727" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+}

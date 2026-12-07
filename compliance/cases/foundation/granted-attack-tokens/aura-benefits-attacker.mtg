@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.granted-attack-tokens.aura-benefits-attacker";
+case = "An opponent's Creeping Crystal Coating grants Food to the attacking creature's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attack", "granted-ability", "food", "boundary:recipient-root-order", "persistence:attack-token-aura-controller"];
+covers = ["109.5", "508.3a", "603.3a", "111.2", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { green: 1, colorless: 2 };
+  card oracle "c23f2546-bf9e-4390-b6f7-c616920e04ca" as $aura { owner = B; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $aura targeting $host hold;
+  B pass priority; A pass priority;
+  A attack [$host] at B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.CHK.battle-mad-ronin";
+case = "Battle-Mad Ronin attacks when able and gets +2/+2 when blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Battle-Mad Ronin", "Bushido", "must-attack", "becomes-blocked"];
+covers = ["702.45", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Battle-Mad Ronin" as $ronin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$ronin] at B hold;
+  B block [$blocker -> $ronin];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

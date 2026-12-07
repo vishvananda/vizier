@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Ardent Militia",
+  "oracle_id": "23625877-b6db-480c-8885-a62b7d0457df",
+  "collector_numbers": [
+    "2",
+    "2★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.6ED.ardent-militia",
+    "set.6ED.ardent-militia.vigilance",
+    "set.7ED.ardent-militia",
+    "set.7ED.ardent-militia.vigilance",
+    "set.8ED.ardent-militia",
+    "set.8ED.ardent-militia.vigilance",
+    "set.POR.ardent-militia",
+    "set.POR.ardent-militia.vigilance",
+    "set.S99.ardent-militia",
+    "set.S99.ardent-militia.vigilance",
+    "set.WTH.ardent-militia",
+    "set.WTH.ardent-militia.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.ardent-militia",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.7ED.ardent-militia.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

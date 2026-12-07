@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.FUT.petrified-plating";
+case = "Petrified Plating suspends for two upkeeps, casts for free, and gives only its enchanted creature +2/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "aura", "enchantment", "suspend", "power", "toughness"];
+covers = ["303.4a", "613.4a", "702.62"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  zone A.library bottom_to_top {
+    card "Forest" as $a_draw_0;
+    card "Forest" as $a_draw_1;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_draw_0;
+    card "Forest" as $b_draw_1;
+  }
+  card "Dwarven Trader" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Petrified Plating" as $subject { owner = A; zone = hand; }
+  player A { life = 20; }
+  mana A = { green: 1 };
+}
+actions {
+  A activate $subject ability printed 3;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $subject;
+  A choose for $subject choice 0 = $host;
+  A pass priority;
+  B pass priority;
+}

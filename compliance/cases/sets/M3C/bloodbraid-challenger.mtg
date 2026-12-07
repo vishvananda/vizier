@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.M3C.bloodbraid-challenger";
+case = "Bloodbraid Challenger escapes, cascades into a lower mana value, and attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "casting", "escape"];
+covers = ["601.2", "702.138a", "702.138b"];
+
+state {
+  card "Bloodbraid Challenger" as $subject { owner = A; zone = graveyard; }
+  mana A = { colorless: 3, red: 1, green: 1 };
+  card "Urza's Bauble" as $f1 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $f2 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $f3 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card "Icy Manipulator" as $hit; card "Anodet Lurker" as $equal; }
+}
+actions {
+  A cast $subject hold choosing { exile = $f1; exile = $f2; exile = $f3; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B;
+}

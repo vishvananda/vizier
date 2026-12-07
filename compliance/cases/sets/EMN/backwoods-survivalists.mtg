@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.EMN.backwoods-survivalists";
+case = "Four graveyard card types boost Backwoods Survivalists and trample damage reaches the defending player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Backwoods Survivalists", "delirium", "trample", "graveyard"];
+covers = ["205.2a", "604.1", "611.3a", "613.4c", "702.19b", "510.1"];
+
+state {
+  card "Backwoods Survivalists" as $near_miss { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $b_artifact_creature { owner = B; zone = graveyard; }
+  card "Ornithopter" as $b_duplicate { owner = B; zone = graveyard; }
+  card "Annul" as $b_instant { owner = B; zone = graveyard; }
+  card "Annul" as $b_duplicate_instant { owner = B; zone = graveyard; }
+  player B { life = 20; }
+  card "Backwoods Survivalists" as $survivalists { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $artifact_creature { owner = A; zone = graveyard; }
+  card "Annul" as $instant { owner = A; zone = graveyard; }
+  card "Seal of Cleansing" as $enchantment { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$survivalists] at B hold;
+  B block [$blocker -> $survivalists];
+  A assign combat_damage from $survivalists = [$blocker: 2, B: 3];
+}

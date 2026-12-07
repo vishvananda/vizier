@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MBS.titan-forge";
+case = "Titan Forge stores three charge counters, then removes them to create a 9/9 Golem artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Titan Forge", "activated-ability", "charge-counter", "create-token"];
+covers = ["111.1", "111.2", "111.3", "122.1", "602.1", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Titan Forge" as $forge { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper_one { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper_two { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper_three { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 12 };
+}
+
+actions {
+  A activate $forge ability printed 1;
+  A activate $untapper_one ability printed 1 targeting $forge;
+  A activate $forge ability printed 1;
+  A activate $untapper_two ability printed 1 targeting $forge;
+  A activate $forge ability printed 1;
+  A activate $untapper_three ability printed 1 targeting $forge;
+  A activate $forge ability printed 2 creating $golem;
+}

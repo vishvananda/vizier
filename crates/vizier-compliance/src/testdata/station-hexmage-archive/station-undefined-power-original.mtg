@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.station.undefined_power";
+case = "A tapped creature that loses creature type before station resolves contributes zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "station", "charge counter"];
+covers = ["702.184a", "721.2a", "721.2b", "208.5"];
+
+definitions {
+  card @ship { name = "Generic Station Ship"; types = [artifact]; subtypes = [spacecraft]; power = 4; toughness = 5; oracle_text = "Station\n3+ | Flying, haste"; }
+  card @pilot { name = "Generic Threshold Station Pilot"; types = [artifact]; power = 3; toughness = 4; oracle_text = "Remove a charge counter from this artifact: Draw a card.\nStation\n3+ | Flying"; }
+}
+
+state {
+  card @ship as $ship { owner = A; controller = A; zone = battlefield; }
+  card @pilot as $pilot { owner = A; controller = A; zone = battlefield; counters = {"charge": 3}; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+
+actions {
+
+  A activate $ship ability printed 1 hold choosing { sacrifice = $pilot; };
+  A activate $pilot ability printed 1;
+  A pass priority;
+  B pass priority;
+}

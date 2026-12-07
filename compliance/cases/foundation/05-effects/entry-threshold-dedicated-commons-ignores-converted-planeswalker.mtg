@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.entry_threshold_dedicated_commons_ignores_converted_planeswalker";
+case = "Dedicated Commons checks current types and controllers when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Dedicated Commons", "entry-replacement", "land-threshold"];
+covers = ["305.2", "613.1d", "614.12"];
+
+state {
+  card oracle "d4e0749a-e179-4c19-8536-bf8f1a198549" as $land { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $opponent { owner = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "339a7418-9a29-4eae-a3c2-ea590d175936" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $walker;
+  A play $land;
+}

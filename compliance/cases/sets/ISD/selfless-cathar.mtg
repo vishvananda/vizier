@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ISD.selfless-cathar";
+case = "Selfless Cathar sacrifices itself to give the team +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Selfless Cathar", "activated-ability", "sacrifice", "team-pump", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "701.17a", "611.2a"];
+
+state {
+  card "Mountain" as $draw_a { owner = A; zone = A.library; }
+  card "Mountain" as $draw_b { owner = B; zone = B.library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Selfless Cathar" as $cathar { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Barbarian Horde" as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A activate $cathar ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$ally] at B hold;
+  B block [$enemy -> $ally];
+  B attack [] at A;
+}

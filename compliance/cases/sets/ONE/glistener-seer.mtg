@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ONE.glistener-seer";
+case = "Glistener Seer enters with three oil counters and its scry choices can bottom or keep the top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Glistener Seer", "oil", "scry", "activated-ability", "counter"];
+covers = ["603.3", "122.1", "602.2b", "701.22a"];
+
+state {
+  mana A = { blue: 1 };
+  card "Glistener Seer" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card "Glistener Seer" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card "Glistener Seer" as $entered { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A activate $ready ability printed 2;
+  A choose for $ready choice 0 = $top;
+  A activate $keeper ability printed 2;
+  A choose for $keeper choice 0 = ordered [];
+  A cast $entered;
+}

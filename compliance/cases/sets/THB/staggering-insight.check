@@ -1,0 +1,18 @@
+legal;
+A.life = 17;
+B.life = 20;
+$insight.zone = battlefield;
+$bear.power = 3;
+$bear.toughness = 3;
+$bear.damage = 0;
+A.cards_drawn = 0;
+B.cards_drawn = 2;
+$draw1.zone = A.hand;
+$draw2.zone = A.library;
+$opposing_insight.zone = battlefield;
+$opposing_insight.controller = A;
+$opposing_bear.power = 3;
+$opposing_bear.toughness = 3;
+$opponent_draw.zone = B.hand;
+$opponent_turn_draw.zone = B.hand;
+stack.objects = [];

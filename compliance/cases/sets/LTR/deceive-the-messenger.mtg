@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LTR.deceive-the-messenger";
+case = "Deceive the Messenger weakens its target and amasses an Orc instead of its opponent's Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Deceive the Messenger", "power-toughness", "duration", "amass", "orc", "you-control"];
+covers = ["608.2c", "611.2a", "613.4c", "701.47a", "701.47b"];
+
+state {
+  mana A = { blue: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card "Feral Krushok" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Feral Krushok" as $second_target { owner = B; controller = B; zone = battlefield; }
+  card "Feral Krushok" as $illegal_target { owner = B; controller = B; zone = battlefield; }
+  card "Universal Automaton" as $opponent_army { counters = {"+1/+1": 6}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Deceive the Messenger" as $deceive targeting $target;
+  A cast "Deceive the Messenger" as $second_deceive targeting $second_target;
+  A choose for $second_deceive choice 0 = $created_token_1;
+  A cast "Deceive the Messenger" as $fizzled targeting $illegal_target hold;
+  A pass priority;
+  B cast "Murder" as $removal targeting $illegal_target;
+  A attack [$target] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

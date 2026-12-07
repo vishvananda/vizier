@@ -1,0 +1,14 @@
+legal;
+$subject.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Bird Token";
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Bird"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$subject, $first, $second, $created_token_1];
+A.life = 17;
+B.life = 17;
+stack.objects = [];

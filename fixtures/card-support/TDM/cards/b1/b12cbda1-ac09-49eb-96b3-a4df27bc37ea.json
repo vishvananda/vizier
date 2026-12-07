@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Voice of Victory",
+  "oracle_id": "b12cbda1-ac09-49eb-96b3-a4df27bc37ea",
+  "collector_numbers": [
+    "33",
+    "331"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.opponents_turn_spell_prohibition_blocked",
+    "foundation.effects.opponents_turn_spell_prohibition_controller",
+    "foundation.effects.opponents_turn_spell_prohibition_opponents_turn",
+    "foundation.mobilize.next_end_step",
+    "foundation.mobilize.nonattacker",
+    "foundation.mobilize.one"
+  ],
+  "set_cases": [
+    "set.TDM.voice-of-victory"
+  ]
+}

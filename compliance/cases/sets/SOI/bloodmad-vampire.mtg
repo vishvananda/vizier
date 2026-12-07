@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.SOI.bloodmad-vampire";
+case = "Bloodmad Vampire gets a counter for each combat hit on a player, not a creature or another source, and madness casts or declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "madness", "combat damage", "+1/+1 counter"];
+covers = ["510.1", "603.2", "702.35a", "122.1"];
+
+state {
+  card "Bloodmad Vampire" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bloodmad Vampire" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bloodmad Vampire" as $mad_cast { owner = A; zone = hand; }
+  card "Bloodmad Vampire" as $mad_decline { owner = A; zone = hand; }
+  card "Raven's Crime" as $discard { owner = A; zone = hand; }
+  card "Raven's Crime" as $discard_discard_2 { owner = A; zone = hand; }
+  mana A = { colorless: 2, red: 2, black: 2 };
+}
+
+actions {
+  A cast $discard targeting A;
+  A choose for $discard choice 0 = $mad_cast;
+  A pass priority;
+  B pass priority;
+  A choose for $mad_cast choice 0 = $mad_cast;
+  A pass priority;
+  B pass priority;
+  A cast $discard_discard_2 targeting A;
+  A choose for $discard_discard_2 choice 0 = $mad_decline;
+  A pass priority;
+  B pass priority;
+  A choose for $mad_decline choice 0 = [];
+  A cast "Double Cleave" as $grant targeting $attacker;
+  A attack [$attacker, $blocked] at B hold;
+  B block [$blocker -> $blocked];
+}

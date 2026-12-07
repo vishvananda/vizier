@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_movement.activation_search_text_changed_subtype";
+case = "The library search uses the land words of the activated ability's source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "search", "basic-land-type", "text-changing", "boundary:recipient-root-order", "persistence:activation-search-text-changed-subtype"];
+covers = ["608.2c", "612.1", "612.2", "701.23b"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "0a1d817d-dce8-4e83-a380-909f7c9eee46" as $source { owner = A; zone = battlefield; }
+  card oracle "cba229fa-9035-405b-b091-3798898a37ee" as $change { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+  }
+}
+
+actions {
+  A cast $change targeting $source;
+  A choose for $change choice 0 = basic_land_words plains swamp;
+  A activate $source ability printed 2;
+  checkpoint;
+  A choose for $source choice 0 = [$swamp];
+}

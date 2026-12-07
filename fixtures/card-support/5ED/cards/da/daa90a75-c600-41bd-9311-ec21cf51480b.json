@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Detonate",
+  "oracle_id": "daa90a75-c600-41bd-9311-ec21cf51480b",
+  "collector_numbers": [
+    "218"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_without_regeneration",
+    "foundation.effects.object_numeric_target_rejects_mismatched_mana_value"
+  ],
+  "set_cases": [
+    "set.ATQ.detonate"
+  ]
+}

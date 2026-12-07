@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.mana.phyrexian_activation_mixed";
+case = "A generic activation preserves the Phyrexian mana or life boundary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "phyrexian-mana"];
+covers = ["107.4f", "602.2b"];
+
+definitions {
+  card @subject { name = "Generic Phyrexian Boundary Activation"; types = [creature]; power = 1; toughness = 3;
+    oracle_text = "{G/P}{G/P}: This creature gets +1/+0 until end of turn."; }
+}
+state {
+  player A { life = 3; }
+  mana A = { green: 1 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+
+}
+actions { A activate $subject ability printed 1; }

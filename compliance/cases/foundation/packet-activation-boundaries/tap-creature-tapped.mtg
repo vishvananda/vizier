@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.activation_boundaries.tap_creature_tapped";
+case = "A tapped creature cannot pay a tap creature cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activation", "restriction"];
+covers = ["602.2b", "307.5"];
+
+
+state {
+  card "Grizzly Bears" as $eligible { owner = A; controller = A; zone = battlefield; }
+  card "Llanowar Behemoth" as $source { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Dwarven Trader" as $helper { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $source ability printed 1 hold creating $activation choosing { sacrifice = $helper; };
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOM.vulshok-replica";
+case = "Vulshok Replica pays generic and red mana and sacrifices itself to deal 3 to a player or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Vulshok Replica", "activated-ability", "damage", "mana-cost", "sacrifice", "targeting"];
+covers = ["602.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Vulshok Replica" as $replica { owner = A; controller = A; zone = battlefield; }
+  card "Vulshok Replica" as $replica_walker { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A activate $replica ability printed 1 targeting B;
+  A activate $replica_walker ability printed 1 targeting $walker;
+}

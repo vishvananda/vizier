@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Malach of the Dawn",
+  "oracle_id": "c351a325-42cb-43ad-8648-c204e2317b50",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.PLC.malach-of-the-dawn",
+    "set.PLC.malach-of-the-dawn.activated-regenerate",
+    "set.PLC.malach-of-the-dawn.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLC.malach-of-the-dawn",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.PLC.malach-of-the-dawn.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ white: 3 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.PLC.malach-of-the-dawn.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

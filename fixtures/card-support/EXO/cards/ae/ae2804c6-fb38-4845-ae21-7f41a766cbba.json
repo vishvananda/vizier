@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Dominating Licid",
+  "oracle_id": "ae2804c6-fb38-4845-ae21-7f41a766cbba",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.licid_activation_removed",
+    "foundation.effects.licid_end_wrong_color_rejected",
+    "foundation.effects.licid_form_blue",
+    "foundation.effects.licid_host_leaves",
+    "foundation.effects.licid_lost_target",
+    "foundation.effects.licid_paid_ending_from_source"
+  ],
+  "set_cases": [
+    "set.EXO.dominating-licid"
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.attached_lonely_intimidate_disabled_by_other";
+case = "Another creature of the host controller disables intimidate without removing the stat bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "oracle-parser", "attachment"];
+covers = ["303.4", "611.3a", "613.4c", "702.13b"];
+
+state {
+  mana A = { black: 1 };
+  card "Falkenrath Reaver" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Crab" as $other_opponent { owner = B; controller = B; zone = battlefield; }
+  card "Falkenrath Reaver" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Predator's Gambit" as $aura targeting $host;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Rootbreaker Wurm",
+  "oracle_id": "d3edbb47-6892-4853-badc-cc01499d4e55",
+  "collector_numbers": [
+    "251"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.TMP.rootbreaker-wurm",
+    "set.TMP.rootbreaker-wurm.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.rootbreaker-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.TMP.rootbreaker-wurm.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 6
+      }
+    }
+  ]
+}

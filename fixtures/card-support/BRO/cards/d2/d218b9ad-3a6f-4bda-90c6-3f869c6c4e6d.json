@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Yotian Medic",
+  "oracle_id": "d218b9ad-3a6f-4bda-90c6-3f869c6c4e6d",
+  "collector_numbers": [
+    "33"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.BRO.yotian-medic",
+    "set.BRO.yotian-medic.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BRO.yotian-medic",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cleric\", \"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.BRO.yotian-medic.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

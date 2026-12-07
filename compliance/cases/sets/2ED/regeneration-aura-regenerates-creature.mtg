@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.regeneration_aura_regenerates_creature";
+case = "Regeneration creates a shield for the creature it enchants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Regeneration", "activated-ability", "attachment", "aura", "regeneration"];
+covers = ["303.4", "303.4a", "602.1", "602.2b", "608.2c", "608.3b", "701.8a", "701.15a", "701.15b"];
+
+state {
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  mana A = { green: 3, colorless: 1, black: 2 };
+}
+
+actions {
+  A cast "Regeneration" as $aura targeting $bear;
+  A activate $aura ability printed 2;
+  A cast "Murder" as $destroy targeting $bear;
+}

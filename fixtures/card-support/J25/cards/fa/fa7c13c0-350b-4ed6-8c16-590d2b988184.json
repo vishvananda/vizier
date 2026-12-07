@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Spore Crawler",
+  "oracle_id": "fa7c13c0-350b-4ed6-8c16-590d2b988184",
+  "collector_numbers": [
+    "716"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.J25.spore-crawler",
+    "set.J25.spore-crawler.dies-draw",
+    "set.VOW.spore-crawler",
+    "set.VOW.spore-crawler.dies-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J25.spore-crawler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Fungus\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.J25.spore-crawler.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    }
+  ]
+}

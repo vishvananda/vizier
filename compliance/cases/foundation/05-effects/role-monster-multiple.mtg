@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.role.monster_multiple";
+case = "Each of two newly cast creatures gains haste and its own attached Monster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  mana A = { colorless: 9, green: 2, red: 1 };
+
+}
+
+actions {
+  A cast oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $first;
+  A cast oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $second;
+  A cast oracle "789e034c-7f4a-4fd5-9dd8-48313742126e" as $brutes choosing { target_group 1 = [$first, $second]; };
+  A attack [$first, $second] at B;
+}

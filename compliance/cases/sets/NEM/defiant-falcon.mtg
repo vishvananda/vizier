@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.NEM.defiant-falcon";
+case = "Defiant Falcon recruits a Rebel permanent at its mana value three limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Defiant Falcon", "flying", "Rebel", "search", "mana-value", "shuffle"];
+covers = ["602.2b", "602.5a", "701.23a", "701.24a", "608.2c"];
+
+state {
+  card "Defiant Falcon" as $falcon {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ramosian Captain" as $rebel { owner = A; zone = library; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $falcon ability printed 2;
+  A choose for $falcon choice 0 = $rebel;
+}

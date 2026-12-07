@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.10E.persuasion";
+case = "Persuasion enters attached to an opponent's creature and gives you control of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Persuasion", "aura", "attachment", "control"];
+covers = ["303.4", "601.2c", "608.2c", "611.2a", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast "Persuasion" as $aura targeting $creature;
+  A pass priority;
+  B pass priority;
+}

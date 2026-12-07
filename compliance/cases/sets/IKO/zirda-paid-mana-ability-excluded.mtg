@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.zirda-paid-mana-ability-excluded";
+case = "Zirda does not discount Urn of Godfire’s paid mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "zirda", "activated-ability", "cost-reduction"];
+covers = ["602.2b", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7b515c56-7b1e-42a8-82b0-1b30201fb162" as $zirda { owner = A; controller = A; zone = battlefield; }
+  card oracle "420290d9-7bb9-4e5a-82ec-c777152ccc72" as $urn { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $urn ability printed 1 producing blue;
+}

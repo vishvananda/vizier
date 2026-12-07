@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DRK.goblin-wizard";
+case = "Goblin Wizard puts a Goblin from hand onto the battlefield and grants protection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Goblin Wizard", "activated-ability", "goblin", "protection", "zone-change"];
+covers = ["602.2b", "608.2c", "701.17a", "702.16a"];
+
+state {
+  card "Goblin Wizard" as $putter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Goblin Wizard" as $protector {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Raging Goblin" as $hand_goblin { owner = A; zone = hand; }
+  card "Raging Goblin" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+  mana B = { white: 1, red: 1 };
+}
+
+actions {
+  A activate $putter ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $putter choice 0 = $hand_goblin;
+  A pass priority;
+  B cast "Shock" as $spell targeting $target hold;
+  B cast "Purelace" as $lace targeting $spell hold;
+  B pass priority; A pass priority;
+  A activate $protector ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

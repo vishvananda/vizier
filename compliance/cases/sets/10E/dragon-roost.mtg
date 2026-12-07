@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.10E.dragon-roost";
+case = "Dragon Roost creates a 5/5 red Dragon that can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Dragon Roost", "activated-ability", "token", "Dragon", "flying", "mana-cost"];
+covers = ["111.1", "602.2b", "702.9a"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Dragon Roost" as $roost {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 2, colorless: 5 };
+}
+
+actions {
+  A activate $roost ability printed 1 creating $dragon;
+  B attack [$flyer] at A hold;
+  A block [$dragon -> $flyer];
+}

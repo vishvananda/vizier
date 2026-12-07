@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.provoke.multiple_instances";
+case = "Two provoking attackers independently untap their targets and each requires its own blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "provoke", "combat", "trigger", "targeting", "persistence:provoke-multiple_instances"];
+covers = ["702.39a", "702.39b", "508.1", "509.1c", "603.3d", "608.2b"];
+
+state {
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $second { owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "de06b33f-0793-419a-bf65-1961634af8e7" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de06b33f-0793-419a-bf65-1961634af8e7" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $blocker { owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $other] at B hold;
+  checkpoint;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A choose for $other choice 0 = $blocker;
+  A choose for $subject choice 0 = $second;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $other choice 0 = true;
+  checkpoint;
+  B block [$blocker -> $other, $second -> $subject];
+}

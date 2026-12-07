@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Talruum Minotaur",
+  "oracle_id": "c5661500-c48f-4f6d-bbe7-c8bd7118d862",
+  "collector_numbers": [
+    "196"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.6ED.talruum-minotaur",
+    "set.6ED.talruum-minotaur.haste",
+    "set.MIR.talruum-minotaur",
+    "set.MIR.talruum-minotaur.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.talruum-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Berserker\", \"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MIR.talruum-minotaur.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

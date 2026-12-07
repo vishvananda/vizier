@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.attached_counter_no_regeneration";
+case = "Counter threshold destruction ignores a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "upkeep", "counter", "damage", "destroy"];
+covers = ["303.4", "503.1", "122.1", "120.3a", "701.8", "701.15"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "8efbe68c-622c-4986-a375-7e0bf780eb2e" as $ferocity { owner = A; zone = hand; }
+  card oracle "31009c45-afba-45f4-a6ca-9dfdb9990e72" as $bear { owner = B; controller = B; zone = battlefield; counters = { "+1/+0": 2 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawA { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawB { owner = B; zone = library; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $ferocity targeting $bear;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A activate $plains ability printed 1;
+  A cast oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $shield targeting $bear;
+}

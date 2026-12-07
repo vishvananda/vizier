@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Serra Sphinx",
+  "oracle_id": "9b344428-ec35-45b9-9714-9ca58a338f5c",
+  "collector_numbers": [
+    "62"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.PLC.serra-sphinx",
+    "set.PLC.serra-sphinx.flying",
+    "set.PLC.serra-sphinx.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLC.serra-sphinx",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 4,
+        "subtypes": "[\"Sphinx\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.PLC.serra-sphinx.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.PLC.serra-sphinx.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

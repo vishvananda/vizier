@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ELD.fireborn-knight";
+case = "Fireborn Knight pays four hybrid symbols for a temporary boost and deals double-strike damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Fireborn Knight", "hybrid mana", "pump", "double strike"];
+covers = ["107.4e", "611.2a", "702.4"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Fireborn Knight" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 4, red: 4 };
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $knight ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $knight ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$knight] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.JOU.reviving-melody";
+case = "Reviving Melody returns creature and enchantment cards for both and single modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Reviving Melody", "modal", "creature", "enchantment", "graveyard", "return"];
+covers = ["601.2c", "608.2b", "608.2c", "400.3", "400.7"];
+
+state {
+  card "Reviving Melody" as $same_target { owner = A; zone = hand; }
+  card "Eidolon of Blossoms" as $dual { owner = A; zone = graveyard; }
+  card "Reviving Melody" as $both { owner = A; zone = hand; }
+  card "Reviving Melody" as $creature_only { owner = A; zone = hand; }
+  card "Reviving Melody" as $enchantment_only { owner = A; zone = hand; }
+  card "Balduvian Bears" as $both_creature { owner = A; zone = graveyard; }
+  card "Pacifism" as $both_enchantment { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $single_creature { owner = A; zone = graveyard; }
+  card "Pacifism" as $single_enchantment { owner = A; zone = graveyard; }
+  mana A = { green: 12 };
+}
+
+actions {
+  A cast $same_target choosing {
+    mode_group 1 = [mode 1, mode 2];
+    target_group 1 = [$dual];
+    target_group 2 = [$dual];
+  };
+  A cast $both choosing {
+    mode_group 1 = [mode 1, mode 2];
+    target_group 1 = [$both_creature];
+    target_group 2 = [$both_enchantment];
+  };
+  A cast $creature_only choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$single_creature];
+  };
+  A cast $enchantment_only choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$single_enchantment];
+  };
+}

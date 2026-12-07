@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Urborg Drake",
+  "oracle_id": "57d93683-8739-49ef-856a-5a70f92d8763",
+  "collector_numbers": [
+    "283"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BBD.urborg-drake",
+    "set.BBD.urborg-drake.attacks-each-combat",
+    "set.BBD.urborg-drake.flying",
+    "set.INV.urborg-drake",
+    "set.INV.urborg-drake.attacks-each-combat",
+    "set.INV.urborg-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.INV.urborg-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.INV.urborg-drake.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.INV.urborg-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

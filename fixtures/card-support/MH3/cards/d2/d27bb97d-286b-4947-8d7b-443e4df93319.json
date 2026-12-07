@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Nesting Grounds",
+  "oracle_id": "d27bb97d-286b-4947-8d7b-443e4df93319",
+  "collector_numbers": [
+    "302",
+    "437"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_counter_choice_checkpoint",
+    "foundation.effects.move_counter_donor_leaves",
+    "foundation.effects.move_counter_empty_source",
+    "foundation.effects.move_counter_recipient_leaves",
+    "foundation.effects.move_counter_rejects_opponents_source",
+    "foundation.effects.move_counter_rejects_same_permanent"
+  ],
+  "set_cases": [
+    "set.C20.nesting-grounds"
+  ]
+}

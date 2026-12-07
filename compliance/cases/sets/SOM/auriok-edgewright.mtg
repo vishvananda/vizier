@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.SOM.auriok-edgewright";
+case = "Auriok Edgewright has double strike at three controlled artifacts but not at two despite opponent artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Auriok Edgewright", "creature", "Metalcraft", "double strike", "combat-damage"];
+covers = ["702.4a", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Auriok Edgewright" as $edgewright { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact1 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact2 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact3 { owner = B; controller = A; zone = battlefield; }
+  card "Auriok Edgewright" as $below { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $hand { owner = B; zone = hand; }
+  card "Urza's Bauble" as $grave { owner = B; zone = graveyard; }
+  card "Valiant Guard" as $probe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$edgewright, $probe] at B hold;
+  B block [$below -> $probe];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

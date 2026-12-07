@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.effects.upkeep_graveyard_source_return_rejects_main_phase";
+case = "An upkeep-only graveyard return cannot be activated in its owner's main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "graveyard", "return", "upkeep", "illegal", "timing"];
+covers = ["503.1", "602.5"];
+
+state {
+  mana A = { white: 2, colorless: 3 };
+  card oracle "04d8615c-3883-4251-9790-1d8a4a40e142" as $source { owner = A; controller = A; zone = graveyard; }
+}
+
+actions { A activate $source ability printed 2; }

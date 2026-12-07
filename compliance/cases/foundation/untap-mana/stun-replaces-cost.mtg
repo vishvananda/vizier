@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.untap-mana.stun-replaces-cost";
+case = "Pili-Pala produces its chosen mana when a stun counter replaces the untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-ability", "untap-symbol", "stun", "replacement-effect"];
+covers = ["107.6", "118.11", "122.1d", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "ad97333e-733c-402f-8ca3-e836c96b843c" as $pili { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; counters = {"stun": 1}; }
+}
+
+actions {
+  A activate $pili ability printed 2 producing blue;
+}

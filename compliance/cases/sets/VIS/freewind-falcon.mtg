@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.VIS.freewind-falcon";
+case = "Freewind Falcon flies, prevents red combat damage, loses a red Aura and remains vulnerable to white damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Freewind Falcon", "flying", "protection", "red", "combat", "damage-prevention", "attachment", "targeting", "nonmatching-color"];
+covers = ["303.4c", "509.1b", "601.2c", "702.9a", "702.9b", "702.16a", "702.16c", "702.16e", "704.5m", "615.1a"];
+
+state {
+  card "Freewind Falcon" as $falcon {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Freewind Falcon" as $nonmatching_victim {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Bog Imp" as $unprotected { counters = {"+0/+1": 1, "-0/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Roc of Kher Ridges" as $attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Roc of Kher Ridges" as $control_attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 2, colorless: 4, red: 1 };
+}
+
+actions {
+  A cast "Holy Strength" as $aura targeting $falcon;
+  A cast "Chaoslace" as $setter targeting $aura;
+  A cast "Magnificent End" as $damage targeting $nonmatching_victim;
+  A attack [$attacker, $control_attacker] at B hold;
+  B block [$falcon -> $attacker, $unprotected -> $control_attacker];
+}

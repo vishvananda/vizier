@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TLA.boar-q-pine";
+case = "Boar-q-pine grows repeatedly only for its controller's noncreature casts, regardless of ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Boar-q-pine", "cast-trigger", "noncreature", "+1/+1-counter"];
+covers = ["601.2", "603.2", "122.1"];
+
+# Recipient impact: existing cast-filter and source-counter shapes compose through
+# vizier-engine::counter with Magic trigger vocabulary; linked controller and
+# creature-misses foundation cases prove positive and negative selection.
+# Recipient support remains unverified without a source-bound paired report;
+# native observations alone make no PlayerView admission claim.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1 };
+  mana B = { green: 1 };
+  card "Boar-q-pine" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Boar-q-pine" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Mending Touch" as $instant targeting $subject;
+  A cast "Memnite" as $creature;
+  A cast "Urza's Bauble" as $artifact;
+  A pass priority;
+  B cast "Mending Touch" as $opponent_spell targeting $opponent;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Raging Kavu",
+  "oracle_id": "d126bb08-be60-4046-91f1-65672ef42c63",
+  "collector_numbers": [
+    "262"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.INV.raging-kavu",
+    "set.INV.raging-kavu.flash",
+    "set.INV.raging-kavu.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.INV.raging-kavu",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 3,
+        "subtypes": "[\"Kavu\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.INV.raging-kavu.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.INV.raging-kavu.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

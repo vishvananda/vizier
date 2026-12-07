@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.squad.independent_instances";
+case = "Multiple squad instances retain only the payments elected for each instance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["squad", "casting", "copy", "additional-cost"];
+covers = ["601.2b", "601.2f", "702.157a", "702.157b", "707.2"];
+
+definitions {
+  card @subject { name = "Generic Squad Subject"; types = [creature]; subtypes = ["Robot"]; power = 3; toughness = 4; mana_cost = [generic 1]; oracle_text = "Squad {0}\nSquad {2}"; }
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 5 };
+}
+actions {
+  A cast $subject hold choosing { choice 0 = 1; choice 1 = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

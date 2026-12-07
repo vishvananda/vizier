@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.licid_form_colorless";
+case = "Reversible Aura form pays its own color and removes only the transformation ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "licid", "aura", "continuous-effect", "special-action"];
+covers = ["116.2c", "303.4", "602.1", "608.2b", "611.2a", "613.1d", "613.1f", "704.5m"];
+
+definitions {
+  card @subject { name = "Generic Reversible Aura"; types = [creature]; subtypes = [licid]; power = 1; toughness = 3;
+    oracle_text = "{C}, {T}: This creature loses this ability and becomes an Aura enchantment with enchant creature. Attach it to target creature. You may pay {C} to end this effect.\nEnchanted creature gets +1/+2.";
+  }
+  card @host { name = "Generic Aura Host"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  mana A = { colorless: 3 };
+  card @subject as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @host as $old_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @host as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $old_host;
+  A take special_action;
+  A activate $subject ability printed 1 targeting $host;
+}

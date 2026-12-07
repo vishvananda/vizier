@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attached-entry-counter-clear-survives-source";
+case = "Aura removal restores characteristics while its captured entry instruction still clears the host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "counter-removal", "attachment"];
+covers = ["303.4", "603.3", "608.2h", "613.1"];
+
+state {
+  mana A = { blue: 2, white: 1 };
+  card oracle "12956c07-e679-471b-8dcb-2a2d15b0be55" as $aura { owner = A; zone = A.hand; }
+  card oracle "73010421-374f-458e-aa88-248ef8ae4f8b" as $host { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 2, "charge": 3}; }
+}
+actions {
+  A cast oracle "d4a3c9a5-3c91-4135-a19d-98eb5bcf5e00" as $lace targeting $host;
+  A choose for $lace choice 0 = 5;
+  A choose for $lace choice 0 = false;
+  A cast $aura targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A cast oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $remove targeting $aura;
+}

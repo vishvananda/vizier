@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.activated_mills_target_player";
+case = "An activated ability mills exactly two cards from the targeted player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "mill", "library", "targeting", "zone-change"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+definitions {
+  card @miller {
+    name = "Generic Targeted Miller";
+    types = [creature];
+    power = 1;
+    toughness = 2;
+    abilities {
+      activated mill_target_player 2 {
+        mana_cost = [colored blue 1];
+        taps_source = true;
+      }
+    }
+  }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @miller as $miller {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $bottom;
+    card "Island" as $second;
+    card "Mountain" as $top;
+  }
+}
+
+actions {
+  A activate $miller ability printed 1 targeting B;
+}

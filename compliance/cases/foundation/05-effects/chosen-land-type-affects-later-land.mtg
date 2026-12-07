@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.chosen_land_type_affects_later_land";
+case = "A chosen basic-land-type effect applies to a matching land played later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "choice", "continuous-effect", "land", "mana"];
+covers = ["305.6", "305.7", "611.3b", "613.1d"];
+
+state {
+  card "Island" as $later_island { owner = A; zone = hand; }
+  card "Balduvian Bears" as $swampwalker { owner = A; controller = A; zone = battlefield; }
+  card "Nighthaze" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Illusionary Terrain" as $terrain;
+  A choose for $terrain choice 0 = island;
+  A choose for $terrain choice 1 = swamp;
+  A play $later_island;
+  A cast $proof targeting $swampwalker;
+}

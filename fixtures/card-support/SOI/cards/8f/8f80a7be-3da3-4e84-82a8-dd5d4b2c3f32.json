@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Devilthorn Fox",
+  "oracle_id": "8f80a7be-3da3-4e84-82a8-dd5d4b2c3f32",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOI.devilthorn-fox"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.devilthorn-fox",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Fox\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

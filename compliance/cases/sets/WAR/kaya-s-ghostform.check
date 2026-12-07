@@ -1,0 +1,13 @@
+legal;
+$walker.zone = battlefield;
+$walker.controller = A;
+$walker_ghost.zone = A.graveyard;
+$death_creature.zone = battlefield;
+$death_creature.controller = A;
+$exile_creature.zone = battlefield;
+$exile_creature.controller = A;
+$death_ghost.zone = A.graveyard;
+$exile_ghost.zone = A.graveyard;
+$destroy.zone = A.graveyard;
+$exile.zone = A.graveyard;
+stack.objects = [];

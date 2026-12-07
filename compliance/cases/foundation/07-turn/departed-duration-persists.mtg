@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.turn.departed_duration_persists";
+case = "A next-upkeep effect remains active when its controller leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "multiplayer", "concession", "persistence:departed-duration-persists"];
+covers = ["800.4m"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = ending; step = end; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card "Xenic Poltergeist" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Basalt Monolith" as $artifact { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  B activate $source ability printed 1 targeting $artifact;
+  B concede;
+  checkpoint;
+  A pass priority;
+}

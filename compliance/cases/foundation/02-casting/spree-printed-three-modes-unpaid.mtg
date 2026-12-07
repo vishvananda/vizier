@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.spree.printed_three_modes_unpaid";
+case = "Requisition Raid pays and resolves three distinct modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spree", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "608.2c", "702.172a"];
+state {
+  card oracle "09669283-eb14-46a2-b37a-51d7a52da891" as $subject { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 2}; }
+  mana A = { white: 1, colorless: 2 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [$artifact]; target_group 2 = [$enchantment]; target_group 3 = [A]; };
+}

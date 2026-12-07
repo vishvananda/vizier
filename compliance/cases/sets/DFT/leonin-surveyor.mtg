@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.DFT.leonin-surveyor";
+case = "Leonin Surveyor starts speed, gains first strike only on its controller's turn, and exiles from the graveyard to draw at max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Leonin Surveyor", "start-your-engines", "speed", "first-strike", "max-speed", "graveyard", "draw"];
+covers = ["702.179", "702.178", "611.3a", "510.4", "702.7a", "702.7b"];
+
+state {
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Leonin Surveyor" as $surveyor { owner = A; controller = A; zone = A.graveyard; }
+  card "Leonin Surveyor" as $combat_survivor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leonin Surveyor" as $defender { owner = B; controller = B; zone = battlefield; }
+  card "Thran Dynamo" as $ritual { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Urza's Bauble" as $ability_draw;
+    card "Urza's Bauble" as $turn_draw3;
+    card "Urza's Bauble" as $turn_draw2;
+    card "Urza's Bauble" as $turn_draw1;
+  }
+}
+
+actions {
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$combat_survivor, $attacker] at B hold;
+  B block [$blocker -> $combat_survivor, $defender -> $attacker];
+  A activate $ritual ability printed 1;
+  A activate $surveyor ability printed 3;
+}

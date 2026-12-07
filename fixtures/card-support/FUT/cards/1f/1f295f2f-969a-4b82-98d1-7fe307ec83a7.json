@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Deepcavern Imp",
+  "oracle_id": "1f295f2f-969a-4b82-98d1-7fe307ec83a7",
+  "collector_numbers": [
+    "83"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_discard_cost",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.FUT.deepcavern-imp"
+  ]
+}

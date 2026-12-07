@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_enchantment_replacement_ends";
+case = "Enchantment type replacement retains abilities and restores original types and subtypes when its source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "oracle", "packet-counterexample"];
+covers = ["303.4a", "611.3b", "613.1d", "302.6", "605.1a"];
+
+
+state {
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, white: 1, colorless: 5 };
+  card "Ornithopter of Paradise" as $creature { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $creature;
+  A cast "One with the Stars" as $aura targeting $creature;
+  A activate $creature ability printed 2 producing green;
+  A cast "Llanowar Elves" as $payoff;
+  A cast "Demystify" as $destroy targeting $aura;
+}

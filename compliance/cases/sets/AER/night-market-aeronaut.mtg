@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.AER.night-market-aeronaut";
+case = "Night Market Aeronaut gets its revolt counter only after a permanent leaves under your control this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Night Market Aeronaut", "flying", "revolt", "entry-counter", "turn-history"];
+covers = ["207.2c", "400.7", "603.4", "614.12", "702.9a"];
+# Review: composes supported shapes in the existing revolt entry replacement and departure-history owners.
+# Native boundary proof: this set case plus foundation.revolt.entry_counters, foundation.revolt.counters_no_departure, foundation.revolt.previous_turn, foundation.revolt.opponent_departure.
+# No representation or continuation change; recipient support is unverified on this pre-cutover base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 6 };
+  card "Night Market Aeronaut" as $revolt { owner = A; controller = A; zone = A.hand; }
+  card "Night Market Aeronaut" as $ordinary { owner = A; zone = A.hand; }
+  card "Lotus Petal" as $relic { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $ordinary;
+  A activate $relic ability printed 1 producing red;
+  A cast $revolt;
+  A pass priority; B pass priority;
+}

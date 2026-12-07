@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Planar Disruption",
+  "oracle_id": "6128679e-7e54-41e4-ab6e-25aeeffed49f",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.auras.permanent_lock_rejects_attack",
+    "foundation.auras.permanent_lock_rejects_block",
+    "foundation.auras.permanent_lock_rejects_land",
+    "foundation.auras.permanent_lock_rejects_loyalty",
+    "foundation.auras.permanent_lock_rejects_mana",
+    "foundation.auras.permanent_lock_union_targets"
+  ],
+  "set_cases": [
+    "set.ONE.planar-disruption"
+  ]
+}

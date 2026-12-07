@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.casting.source_graveyard_exile_cost";
+case = "Exiling instead of putting a sacrificed creature in a graveyard still pays its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "source-graveyard-exile", "graveyard", "boundary:recipient-root-order"];
+covers = ["614.1a", "614.8"];
+
+state {
+  card "Baithook Angler // Hook-Haunt Drifter" as $subject { owner = A; zone = A.graveyard; }
+  mana A = { black: 1, blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $subject face back;
+  A cast "Sacrifice" as $ritual choosing { sacrifice = $subject; };
+}

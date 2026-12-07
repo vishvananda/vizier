@@ -1,0 +1,76 @@
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CardTypeChangeMode {
+    Replace,
+    RetainExisting,
+    /// Set land subtypes with the ability replacement required by CR 305.7.
+    ReplaceLandSubtypes,
+    RetainCardTypesReplaceCreatureSubtypes,
+}
+
+impl CardTypeChangeMode {
+    #[must_use]
+    pub const fn runtime_tag(self) -> i64 {
+        match self {
+            Self::Replace => 0,
+            Self::RetainExisting => 1,
+            Self::ReplaceLandSubtypes => 3,
+            Self::RetainCardTypesReplaceCreatureSubtypes => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_runtime_tag(tag: i64) -> Option<Self> {
+        match tag {
+            0 => Some(Self::Replace),
+            1 => Some(Self::RetainExisting),
+            3 => Some(Self::ReplaceLandSubtypes),
+            2 => Some(Self::RetainCardTypesReplaceCreatureSubtypes),
+            _ => None,
+        }
+    }
+}
+
+type DecodedTypes = (
+    [Option<crate::PermanentType>; 4],
+    Option<&'static str>,
+    CardTypeChangeMode,
+);
+
+pub(super) fn decode_operands(
+    card_type_mask: i64,
+    subtype: i64,
+    type_change: i64,
+) -> Result<DecodedTypes, super::StaticProgramError> {
+    use super::StaticProgramError;
+    use crate::PermanentType;
+    let mask = u8::try_from(card_type_mask).map_err(|_| StaticProgramError)?;
+    let mut card_types = [None; 4];
+    let mut count = 0usize;
+    let mut known_mask = 0u8;
+    for card_type in PermanentType::ALL {
+        known_mask |= card_type.runtime_bit();
+        if mask & card_type.runtime_bit() != 0 {
+            *card_types.get_mut(count).ok_or(StaticProgramError)? = Some(card_type);
+            count += 1;
+        }
+    }
+    if (count == 0 && subtype == -1) || mask & !known_mask != 0 {
+        return Err(StaticProgramError);
+    }
+    let subtype = match subtype {
+        -1 => None,
+        value => Some(crate::characteristic_subtype_name(value).ok_or(StaticProgramError)?),
+    };
+    let mode = CardTypeChangeMode::from_runtime_tag(type_change).ok_or(StaticProgramError)?;
+    if mode == CardTypeChangeMode::ReplaceLandSubtypes
+        && (card_types != [Some(PermanentType::Land), None, None, None]
+            || !subtype.is_some_and(|name| {
+                crate::BasicLandType::ALL
+                    .iter()
+                    .any(|ty| ty.oracle_name() == name)
+            }))
+    {
+        return Err(StaticProgramError);
+    }
+    Ok((card_types, subtype, mode))
+}

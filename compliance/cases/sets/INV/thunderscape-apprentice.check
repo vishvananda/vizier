@@ -1,0 +1,13 @@
+legal;
+A.life = 20;
+B.life = 19;
+$life_apprentice.tapped = true;
+$pump_apprentice.tapped = true;
+$expiry_apprentice.tapped = true;
+$target.zone = battlefield;
+$target.damage = 0;
+$target.power = 2;
+$target.toughness = 2;
+$attacker.zone = A.graveyard;
+turn.phase = beginning;
+turn.step = upkeep;

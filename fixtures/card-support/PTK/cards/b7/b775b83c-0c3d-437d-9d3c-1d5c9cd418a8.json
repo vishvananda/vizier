@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Ravaging Horde",
+  "oracle_id": "b775b83c-0c3d-437d-9d3c-1d5c9cd418a8",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land",
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.destroy_target_land_rejects_creature",
+    "foundation.entry-destroy-artifact.opponent-artifact",
+    "foundation.entry-destroy-artifact.source-leaves"
+  ],
+  "set_cases": [
+    "set.PTK.ravaging-horde"
+  ]
+}

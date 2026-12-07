@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MSH.kree-sentinel";
+case = "Kree Sentinel reaches a flyer and Basic landcycles only for a basic land, with an optional search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Kree Sentinel", "reach", "basic landcycling", "search", "shuffle"];
+covers = ["509.1b", "702.9b", "702.17a", "702.17b", "702.17c", "602.2b", "702.29d", "701.23a", "701.24a"];
+
+state {
+  mana A = { colorless: 4 };
+  card "Kree Sentinel" as $reacher {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Archive Dragon" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kree Sentinel" as $declining_cycler { owner = A; controller = A; zone = hand; }
+  card "Kree Sentinel" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Plains" as $basic { owner = A; zone = library; }
+  card "Tropical Island" as $nonbasic { owner = A; zone = library; }
+}
+
+actions {
+  A activate $declining_cycler ability printed 2;
+  A choose for $declining_cycler choice 0 = [];
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $basic;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

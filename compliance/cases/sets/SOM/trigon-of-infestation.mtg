@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.SOM.trigon-of-infestation";
+case = "Trigon of Infestation enters with charge counters, adds one, and spends one to create an infect token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Trigon of Infestation", "artifact", "charge counter", "tap", "token", "infect"];
+covers = ["122.1a", "122.1b", "602.2b", "701.6a", "111.10", "702.90a"];
+
+state {
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Trigon of Infestation" as $adder { owner = A; controller = A; zone = hand; }
+  card "Trigon of Infestation" as $token_source { owner = A; controller = A; zone = hand; }
+  card "Aegis Turtle" as $attacker { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 12 };
+}
+
+actions {
+  A cast $adder;
+  A cast $token_source;
+  A activate $adder ability printed 2;
+  A activate $token_source ability printed 3 creating $insect;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$attacker] at A hold;
+  A block [$insect -> $attacker];
+}

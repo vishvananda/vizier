@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.warning";
+case = "Warning prevents the combat damage its target would deal without preventing damage dealt to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Warning", "combat", "damage", "prevention", "targeting"];
+covers = ["115.1a", "120.3", "506.4", "508.1", "509.1a", "608.2c", "615.1a", "615.7"];
+
+state {
+  mana A = { white: 1 };
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $other {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker, $other] at B hold;
+  B block [$blocker -> $attacker];
+  A cast "Warning" as $warning targeting $attacker;
+}

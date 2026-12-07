@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Colossal Might",
+  "oracle_id": "1d8e39c9-e04d-4328-af66-db6e1241ac06",
+  "collector_numbers": [
+    "190"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.ARB.colossal-might",
+    "set.ARB.colossal-might.spell-pump-trample",
+    "set.ARB.colossal-might.spell-pump-trample-expires",
+    "set.CMD.colossal-might",
+    "set.CMD.colossal-might.spell-pump-trample",
+    "set.CMD.colossal-might.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CMD.colossal-might",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green, red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.CMD.colossal-might.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ red: 1, green: 1 }",
+        "power_change": 4,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.CMD.colossal-might.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ red: 1, green: 1 }",
+        "power_change": 4,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

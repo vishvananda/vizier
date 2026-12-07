@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MH2.slag-strider";
+case = "Slag Strider discounts its cost and sacrifices an artifact to damage any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Slag Strider", "affinity", "activated-ability", "sacrifice", "damage"];
+covers = ["601.2f", "601.2h", "602.1", "602.2b", "608.2c", "702.41"];
+
+state {
+  player B { life = 20; }
+  card "Slag Strider" as $strider { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $sacrificed { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 5 };
+}
+
+actions {
+  A cast $strider;
+  A activate $strider ability printed 2 targeting B choosing { sacrifice = $sacrificed; };
+  A activate $strider ability printed 2 targeting $target choosing { sacrifice = $second; };
+  A activate $strider ability printed 2 targeting $strider choosing { sacrifice = $third; };
+}

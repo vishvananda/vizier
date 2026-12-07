@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FUT.llanowar-reborn";
+case = "llanowar-reborn exact printed graft behavior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "graft", "parsed-oracle"];
+covers = ["702.58a", "122.5", "603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Llanowar Reborn" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Llanowar Reborn" as $entered { owner = A; zone = A.hand; }
+  card "Memnite" as $receiver { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $receiver;
+  A choose for $source choice 0 = $source;
+  A activate $source ability printed 2;
+  A cast "Giant Growth" as $payment targeting $receiver;
+  A play $entered;
+}

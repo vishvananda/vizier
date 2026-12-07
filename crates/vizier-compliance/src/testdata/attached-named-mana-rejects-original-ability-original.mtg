@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.attached-named-mana-rejects-original-ability";
+case = "The original colored mana ability is removed by the named creature rewrite";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activation"];
+covers = ["303.4", "602.2"];
+
+definitions {
+  card @green_payment { name = "Generic Green Payment"; types = [instant]; mana_cost = [colored green 1]; abilities { spell draw_cards 1; } }
+  card @aura { name = "Generic Named Mana Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature loses all abilities and is a Citizen with base power and toughness 1/1 and \"{T}: Add {C}\" named Generic Merchant. (It loses all other creature types and names.)"; }
+  card @creature { name = "Generic Original Mana Host"; types = [creature]; power = 2; toughness = 2; oracle_text = "{T}: Add {G}."; }
+}
+state {
+  card @green_payment as $payment { owner = A; zone = A.hand; }
+  card @aura as $aura { owner = A; zone = A.hand; }
+  card @creature as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $aura targeting $host;
+  A activate $host ability printed 1;
+  A cast $payment targeting A;
+}

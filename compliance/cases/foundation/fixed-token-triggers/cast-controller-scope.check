@@ -1,0 +1,16 @@
+legal;
+A.life = 17;
+B.life = 14;
+battlefield.objects = [$pyromancer, $arasta, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.colors = [red];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Elemental"];
+$created_token_2.controller = A;
+$created_token_3.subtypes = ["Spider"];
+$created_token_3.power = 1;
+$created_token_3.toughness = 2;
+$created_token_3.controller = A;
+$created_token_3.owner = A;
+$opposing_instant.zone = B.graveyard;
+stack.objects = [];

@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Mana Vortex",
+  "oracle_id": "98b88734-09e2-4209-a787-9b5b345391f9",
+  "collector_numbers": [
+    "31"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.turn.optional_upkeep_sacrifice_accepts_choice"
+  ],
+  "set_cases": [
+    "set.DRK.mana-vortex"
+  ]
+}

@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.mana.phyrexian_black_life";
+case = "Vault Skirge's Phyrexian symbol is paid with two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "phyrexian-mana", "life"];
+covers = ["107.4f", "601.2h"];
+
+state {
+  player A { life = 20; }
+  mana A = { colorless: 1, black: 0 };
+}
+
+actions { A cast oracle "64cf5d59-7bcd-4b0b-a160-c8468d4c0f60" as $subject; }

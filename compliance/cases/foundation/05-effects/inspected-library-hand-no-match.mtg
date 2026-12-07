@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.inspected_library_hand_no_match";
+case = "Floriferous Vinewall looks at a short library without offering an ineligible card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "ordering", "hidden-zone", "entry-trigger"];
+covers = ["401.2", "603.6a", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "26685121-ab1f-4366-840b-c5a80508cde6" as $vinewall { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $nonland;
+  }
+}
+actions {
+  A cast $vinewall hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

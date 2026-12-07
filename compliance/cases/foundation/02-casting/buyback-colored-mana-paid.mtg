@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.buyback.colored_mana_paid";
+case = "Buyback colored mana paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "buyback", "casting", "resolution"];
+covers = ["601.2b", "601.2f", "608.2b", "702.27"];
+
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "ea43372f-b0a7-4d1b-be3e-a4a738b06d59" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast $subject choosing { choice 0 = true; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+}

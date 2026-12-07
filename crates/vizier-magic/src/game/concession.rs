@@ -1,0 +1,250 @@
+//! Voluntary loss belongs to the selected game, not the enclosing match.
+
+use super::command::{faulted, rejected};
+use super::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::state::{
+    EventTransaction, ExecutionState, GameInstanceStatus, MagicEventKind, MatchStatus,
+    PaymentRecord, PlayerParticipation, RuleTag, RulesSource, ZoneChangeContext, ZoneChangeRequest,
+    propose_zone_changes,
+};
+
+const RULE: RuleTag = RuleTag(104);
+
+#[path = "concession_resolution.rs"]
+mod resolution;
+pub(super) use resolution::ResolutionNext;
+pub(super) use resolution::multiplayer::Progress as MultiplayerProgress;
+
+pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicOutcome {
+    let player = engine.player(meta.player).expect("validated player");
+    if !matches!(player.participation, PlayerParticipation::Playing) {
+        return rejected(CommandRejection::GameEnded);
+    }
+    if engine.boundary_work.is_some()
+        || !matches!(engine.active_game().execution, ExecutionState::Ready)
+    {
+        return rejected(CommandRejection::DecisionPending);
+    }
+    let mut events = match departure_plan(engine, meta, None) {
+        Ok(events) => events,
+        Err(error) => return faulted(error),
+    };
+    let ends_game = events.iter().any(|event| {
+        matches!(
+            event,
+            MagicEventKind::MatchStatusChanged {
+                after: MatchStatus::Ended { .. },
+                ..
+            } | MagicEventKind::GameInstanceStatusChanged {
+                after: GameInstanceStatus::Complete { .. },
+                ..
+            }
+        )
+    });
+    if ends_game
+        && let Some(cursor) = engine.in_flight.as_ref()
+        && super::morph::valid_cast_cursor(engine, cursor)
+    {
+        let object = cursor.subject.object();
+        let announced = match super::morph::stack_entry(
+            &engine.state,
+            cursor.meta.player,
+            object,
+            super::morph::face_down_tag(engine, object),
+            PaymentRecord {
+                payments: Vec::new(),
+            },
+        ) {
+            Ok(entry) => entry,
+            Err(error) => return faulted(error),
+        };
+        // Rule 708.9 reveals this announced stack object even though payment
+        // never finished. Price and mana selections remain uncommitted.
+        events = match departure_plan(engine, meta, Some(announced)) {
+            Ok(events) => events,
+            Err(error) => return faulted(error),
+        };
+    }
+    let interrupted_meta = engine.in_flight.as_ref().map(|cursor| cursor.meta);
+    if !ends_game
+        && let Some(outcome) = super::resolution_evaluation::concede(engine, meta, &events)
+    {
+        if !matches!(
+            outcome,
+            MagicOutcome::Faulted(_) | MagicOutcome::Rejected(_)
+        ) {
+            retire_interrupted_choice(engine, interrupted_meta);
+        }
+        return outcome;
+    }
+    let resolution = if ends_game {
+        None
+    } else {
+        match resolution::prepare(engine, meta, &events) {
+            Ok(plan) => plan,
+            Err(error) => return faulted(error),
+        }
+    };
+    let opening = super::turn::in_opening_setup(&engine.state);
+    if engine.in_flight.is_some()
+        && !ends_game
+        && resolution.is_none()
+        && !rebuildable_committed_choice(engine, opening)
+        && !departing_uncommitted_action(engine, meta.player)
+    {
+        return rejected(CommandRejection::DecisionPending);
+    }
+    let interrupted = engine.in_flight.take();
+    let outcome = if let Some(resolution) = resolution {
+        resolution.commit(engine, meta)
+    } else if opening {
+        engine.commit_opening_hand(meta, RulesSource::Rule(RULE), events)
+    } else {
+        engine.commit(meta, RulesSource::Rule(RULE), events)
+    };
+    if matches!(outcome, MagicOutcome::Faulted(_)) {
+        engine.in_flight = interrupted;
+    } else {
+        retire_interrupted_choice(engine, interrupted_meta);
+    }
+    outcome
+}
+
+fn retire_interrupted_choice(engine: &mut MagicEngine, meta: Option<MagicCommandMeta>) {
+    if let Some(meta) = meta
+        && let Some(stored) = engine.idempotency.get_mut(&(meta.actor, meta.command_id))
+        && is_uncommitted_choice(&stored.outcome)
+    {
+        stored.outcome = MagicOutcome::DecisionAborted;
+    }
+}
+
+fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
+    use super::in_flight::InFlightSubject;
+    let Some(cursor) = engine.in_flight.as_ref() else {
+        return false;
+    };
+    let rebuildable = match cursor.subject {
+        InFlightSubject::OpeningHand => opening,
+        InFlightSubject::TriggerPlacement(_) => true,
+        // No legend action has happened yet. A changed battlefield invalidates
+        // that batch's fence; the next boundary derives the remaining choices.
+        InFlightSubject::TurnBoundary => matches!(
+            cursor.stage,
+            super::in_flight::InFlightStage::ObjectChoice { .. }
+        ),
+        InFlightSubject::ResolutionAbility(_) => {
+            engine.is_pending_trigger_target(cursor.subject)
+                && matches!(
+                    cursor.stage,
+                    super::in_flight::InFlightStage::Targets { .. }
+                )
+        }
+        _ => false,
+    };
+    // These choices derive from committed player/trigger state. Rebuild them
+    // after cleanup without discarding declarations or earlier players' orders.
+    rebuildable
+        && engine
+            .idempotency
+            .get(&(cursor.meta.actor, cursor.meta.command_id))
+            .is_some_and(|stored| {
+                matches!(stored.outcome, MagicOutcome::Committed(_))
+                    || (cursor.subject == InFlightSubject::TurnBoundary
+                        && matches!(stored.outcome, MagicOutcome::SuspendedObjectChoice(_)))
+            })
+}
+
+fn departing_uncommitted_action(engine: &MagicEngine, player: vizier_core::PlayerId) -> bool {
+    use super::in_flight::InFlightSubject;
+    let Some(cursor) = engine.in_flight.as_ref() else {
+        return false;
+    };
+    cursor.meta.player == player
+        && matches!(
+            cursor.subject,
+            InFlightSubject::Cast(_)
+                | InFlightSubject::ActivatedAbility(_)
+                | InFlightSubject::SpecialAction(_)
+        )
+        && engine
+            .idempotency
+            .get(&(cursor.meta.actor, cursor.meta.command_id))
+            .is_some_and(|stored| {
+                matches!(
+                    stored.command,
+                    super::MagicCommand::CastSpell { .. }
+                        | super::MagicCommand::ActivateAbility { .. }
+                        | super::MagicCommand::TakeSpecialAction { .. }
+                ) && is_uncommitted_choice(&stored.outcome)
+            })
+}
+
+fn departure_plan(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    announced: Option<(MagicEventKind, ZoneChangeRequest)>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut transaction = EventTransaction::new(
+        &mut engine.state,
+        super::command::MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+    );
+    let mut events = Vec::new();
+    if let Some((face, request)) = announced {
+        super::opening_hands::stage(&mut transaction, &mut events, face, RULE)?;
+        let context = ZoneChangeContext {
+            catalog: engine.pack.catalog(),
+            characteristic_rules: &engine.characteristic_rules,
+        };
+        let batch = propose_zone_changes(transaction.state(), &context, &[request])
+            .map_err(|_| EngineFault::ZoneChange)?;
+        super::opening_hands::stage(
+            &mut transaction,
+            &mut events,
+            MagicEventKind::ZoneChanged(batch),
+            RULE,
+        )?;
+    }
+    let event = MagicEventKind::ParticipationChanged {
+        game: transaction.state().active_game_id(),
+        player: meta.player,
+        before: PlayerParticipation::Playing,
+        after: PlayerParticipation::Conceded {
+            event: transaction.state().next_event,
+        },
+    };
+    super::opening_hands::stage(&mut transaction, &mut events, event, RULE)?;
+    events.extend(super::state_based::departure_mutations(
+        transaction.state(),
+        &engine.pack,
+        &engine.characteristic_rules,
+    )?);
+    Ok(events)
+}
+
+fn is_uncommitted_choice(outcome: &MagicOutcome) -> bool {
+    match outcome {
+        MagicOutcome::Rejected(_)
+        | MagicOutcome::DecisionAborted
+        | MagicOutcome::WorkYield(_)
+        | MagicOutcome::Committed(_)
+        | MagicOutcome::Faulted(_) => false,
+        MagicOutcome::SuspendedModes(_)
+        | MagicOutcome::SuspendedVariables(_)
+        | MagicOutcome::Suspended(_)
+        | MagicOutcome::SuspendedObjectChoice(_)
+        | MagicOutcome::SuspendedTapState(_)
+        | MagicOutcome::SuspendedBasicLandType(_)
+        | MagicOutcome::SuspendedTextWord(_)
+        | MagicOutcome::SuspendedManaAbility(_)
+        | MagicOutcome::SuspendedDamageOrder(_)
+        | MagicOutcome::SuspendedPayment(_)
+        | MagicOutcome::SuspendedReplacement(_)
+        | MagicOutcome::SuspendedObjectGroup(_)
+        | MagicOutcome::SuspendedProliferate(_)
+        | MagicOutcome::SuspendedVenture(_)
+        | MagicOutcome::SuspendedComponent(_)
+        | MagicOutcome::SuspendedValueChoice(_)
+        | MagicOutcome::SuspendedDiscardPlacement(_) => true,
+    }
+}

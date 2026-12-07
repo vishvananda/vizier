@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.grant_flying_until_end_of_turn";
+case = "A temporary flying grant lets a ground creature block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ability", "combat", "continuous-effect", "targeting"];
+covers = ["113.1a", "115.1a", "508.1m", "509.1b", "611.2a", "613.1f", "702.9b"];
+
+state {
+  card "Wind Drake" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Willow Elf" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast "Jump" as $flying_spell targeting $blocker hold;
+  B block [$blocker -> $attacker];
+}

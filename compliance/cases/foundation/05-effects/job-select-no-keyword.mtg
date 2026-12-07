@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.job_select.no_keyword";
+case = "Kor Halberd grants stats and a keyword without creating a Hero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "job-select", "boundary:recipient-root-order", "equipment", "token"];
+covers = ["702.182a", "301.5c", "111.2", "608.2c"];
+
+state {
+  mana A = { white: 2 };
+  card "Kor Halberd" as $subject { owner = A; zone = hand; }
+  card "Devoted Hero" as $witness { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A activate $subject ability printed 2 targeting $witness;
+}

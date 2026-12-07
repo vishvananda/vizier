@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.LGN.krosan-cloudscraper";
+case = "Krosan Cloudscraper offers separate upkeep payments, preserves the paid source and sacrifices the declined source; morph restores 13/13";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Krosan Cloudscraper", "creature", "upkeep", "triggered-ability", "sacrifice", "unless you pay", "Morph"];
+covers = ["603.1", "701.17a", "702.36a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { green: 14 };
+  card "Forest" as $draw { owner = A; zone = library; }
+  card "Krosan Cloudscraper" as $cloudscraper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Krosan Cloudscraper" as $paid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Krosan Cloudscraper" as $morph { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  A choose for $cloudscraper choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+}

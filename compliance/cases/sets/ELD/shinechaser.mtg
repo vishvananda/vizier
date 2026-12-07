@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ELD.shinechaser";
+case = "Shinechaser gets one +1/+1 bonus for an artifact and one for an enchantment, then loses each bonus when its support leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Shinechaser", "artifact", "enchantment", "power", "toughness", "continuous-effect"];
+covers = ["611.3a", "611.3b", "613.4c"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  card "Shinechaser" as $shinechaser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$shinechaser] at B;
+  A cast "Disenchant" as $artifact_removal targeting $artifact;
+  A cast "Disenchant" as $enchantment_removal targeting $enchantment;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.DOM.demonic-vigor";
+case = "Demonic Vigor gives an enchanted creature +1/+1 and returns a dead enchanted creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Demonic Vigor", "aura", "static-bonus", "death-trigger", "return"];
+covers = ["303.4", "603.6c", "608.2c", "700.4", "613.4"];
+
+state {
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $bonus_host { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 4, colorless: 1 };
+}
+
+actions {
+  A cast "Demonic Vigor" as $return_vigor targeting $host;
+  A cast "Demonic Vigor" as $static_vigor targeting $bonus_host;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $host;
+}

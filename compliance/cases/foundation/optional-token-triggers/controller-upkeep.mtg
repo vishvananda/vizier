@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.optional_token_triggers.controller_upkeep";
+case = "Awakening Zone offers a Spawn on its current controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "upkeep", "token", "optional", "persistence:optional-upkeep-token"];
+covers = ["111.2", "503.1", "603.3a", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "f955bc96-d602-4142-a9a2-87009cc7028c" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own_draw { owner = A; zone = A.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other_draw { owner = B; zone = B.library; }
+}
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = $source;
+}

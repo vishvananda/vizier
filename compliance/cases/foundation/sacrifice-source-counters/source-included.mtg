@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.sacrifice-source-counters.source-included";
+case = "Bloodflow Connoisseur can sacrifice itself and receives no counters after leaving";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation-cost", "sacrifice", "counters", "boundary:recipient-root-order", "persistence:self-sacrifice-source-counters"];
+covers = ["400.7", "601.2h", "602.2b", "609.3", "701.21a"];
+
+state {
+  card oracle "ddb2fb87-235a-4365-aa25-40c197425e43" as $subject { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1 hold choosing { sacrifice = $subject; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.USG.shimmering-barrier";
+case = "Shimmering Barrier's first strike kills an attacker and it cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Shimmering Barrier", "defender", "first strike", "combat", "cycling", "draw"];
+covers = ["509.1b", "510.1c", "510.2", "702.3b", "702.7a", "702.29a", "702.29b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 2 };
+  card "Shimmering Barrier" as $barrier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Shimmering Barrier" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Elvish Ranger" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A activate $cycler ability printed 3;
+  B attack [$attacker] at A hold;
+  A block [$barrier -> $attacker];
+}

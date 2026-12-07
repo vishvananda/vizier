@@ -1,0 +1,36 @@
+compliance = 4;
+id = "foundation.combat.unblocked_poison_without_damage";
+case = "Unblocked attackers poison the defender before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "poison", "combat", "trigger", "unblocked", "class-template"];
+covers = ["122.1", "509.1h", "603.1", "603.2", "603.3", "608.2c"];
+
+template {
+  subject @source from "Crypt Cobra";
+  parameters { defender_poison = 4; }
+}
+
+state {
+  player A { counters = {"poison": 1}; }
+  player B { counters = {"poison": 2}; }
+  player C { counters = {"poison": 6}; }
+  card @source as $first { owner = C; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crypt Cobra" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crypt Cobra" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crypt Cobra" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hover Barrier" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$first, $second, $blocked] at B hold;
+  B block [$blocker -> $blocked];
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.umbra_armor_artifact_creature";
+case = "Boar Umbra protects an artifact creature from artifact destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "umbra-armor", "replacement", "destroy", "oracle-id"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+state {
+  mana A = { red: 1, green: 1, colorless: 2 };
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "75e4448b-5bd7-4ed4-8db8-820cd6d04c12" as $armor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A cast oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $remove targeting $host;
+}

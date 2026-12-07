@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.mana.spend_as_color_permission";
+case = "A static permission lets actual mana pay as an allowed color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "static-ability", "as-though"];
+covers = ["106.1", "117.1d", "118.1", "118.2", "609.4", "609.4b"];
+
+state {
+  card "Sunglasses of Urza" as $permission {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Plains" as $plains {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { white: 0, red: 0 };
+}
+
+actions {
+  A cast "Dwarven Trader" as $creature;
+}

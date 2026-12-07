@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_entry_excludes_former_creature";
+case = "Creature sacrifice selection uses current types and excludes the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "sacrifice", "current-characteristics", "negative"];
+covers = ["205.1a", "303.4", "603.3", "701.17"];
+
+state {
+  mana A = { colorless: 4, blue: 1, black: 1 };
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $former { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "One with the Stars" as $kind_change targeting $former;
+  A cast "Sporogenic Infection" as $entry targeting $host hold;
+  A pass priority; B pass priority;
+  A choose for $entry choice 0 = B;
+  A pass priority; B pass priority;
+}

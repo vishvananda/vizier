@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.LEG.alabaster-potion";
+case = "Alabaster Potion chooses X life gain or next-X damage prevention";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Alabaster Potion", "damage", "life", "modal", "prevention", "variable-cost"];
+covers = ["107.3", "119.3", "601.2b", "601.2c", "608.2c", "615.1a", "615.7"];
+
+state {
+  player B { life = 12; }
+  mana A = { colorless: 9, white: 6, red: 4 };
+  card "Ageless Guardian" as $patient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Alabaster Potion" as $life_potion choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [B];
+    variable x = 3;
+  };
+  A cast "Alabaster Potion" as $shield_potion choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [B];
+    variable x = 3;
+  };
+  A cast "Alabaster Potion" as $creature_shield_potion choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$patient];
+    variable x = 3;
+  };
+  A cast "Spark Spray" as $ping targeting B;
+  A cast "Lightning Bolt" as $bolt targeting B;
+  A cast "Spark Spray" as $creature_ping targeting $patient;
+  A cast "Lightning Bolt" as $creature_bolt targeting $patient;
+}

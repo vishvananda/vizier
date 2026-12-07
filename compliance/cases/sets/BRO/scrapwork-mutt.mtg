@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.BRO.scrapwork-mutt";
+case = "Scrapwork Mutt unearths with haste and accepts its optional entry discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Scrapwork Mutt", "unearth", "haste", "optional", "discard", "draw"];
+covers = ["702.84a", "603.6a", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, red: 2, blue: 1 };
+  card "Scrapwork Mutt" as $mutt { owner = A; zone = hand; }
+  card "Scrapwork Mutt" as $departure { owner = A; zone = graveyard; }
+  card "Scrapwork Mutt" as $haste { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Welding Jar" as $draw2; card "Welding Jar" as $draw; }
+}
+
+actions {
+  A cast $mutt;
+  A choose for $mutt choice 0 = true;
+  A choose for $mutt choice 0 = $discard;
+  A activate $departure ability printed 2;
+  A choose for $departure choice 0 = false;
+  A cast "Unsummon" as $bounce targeting $departure;
+  A activate $haste ability printed 2;
+  A choose for $haste choice 0 = true;
+  A choose for $haste choice 0 = $draw;
+  A attack [$haste] at B;
+  A pass priority; B pass priority;
+  A choose for $haste choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

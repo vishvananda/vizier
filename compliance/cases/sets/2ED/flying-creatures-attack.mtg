@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.2ED.flying_creatures_attack";
+case = "Unlimited flying creatures attack using their printed power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "combat", "flying"];
+covers = ["208.1", "508.1", "510.1a", "702.9a"];
+
+state {
+  player B { life = 100; }
+  card "Air Elemental" as $air_elemental {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mahamoti Djinn" as $mahamoti_djinn {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Phantom Monster" as $phantom_monster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Roc of Kher Ridges" as $roc {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scryb Sprites" as $scryb_sprites {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [
+    $air_elemental,
+    $mahamoti_djinn,
+    $phantom_monster,
+    $roc,
+    $scryb_sprites
+  ] at B;
+}

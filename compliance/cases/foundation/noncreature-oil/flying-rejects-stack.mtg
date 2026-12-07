@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.noncreature-oil.flying-rejects-stack";
+case = "An oil-paid flying grant refuses a nonempty stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "noncreature-oil", "sorcery-speed"];
+covers = ["115.1c", "307.5", "602.2b", "602.5", "122.1"];
+
+# Existing typed counter costs, activation timing and temporary keyword grants compose.
+# Recipient support is unverified here; no representation or projection owner changes.
+
+state {
+  mana A = { green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Atmosphere Surgeon" as $source { owner = A; controller = A; zone = battlefield; counters = {"oil": 2, "charge": 3}; }
+  card "Seagraf Skaab" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Giant Growth" as $pending targeting $target hold;
+  A activate $source ability printed 2 targeting $target;
+}

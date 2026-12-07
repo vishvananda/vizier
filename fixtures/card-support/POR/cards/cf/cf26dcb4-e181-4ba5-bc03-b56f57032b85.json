@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Feral Shadow",
+  "oracle_id": "cf26dcb4-e181-4ba5-bc03-b56f57032b85",
+  "collector_numbers": [
+    "93",
+    "93d"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.6ED.feral-shadow",
+    "set.6ED.feral-shadow.flying",
+    "set.MIR.feral-shadow",
+    "set.MIR.feral-shadow.flying",
+    "set.POR.feral-shadow",
+    "set.POR.feral-shadow.flying",
+    "set.S99.feral-shadow",
+    "set.S99.feral-shadow.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.feral-shadow",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Nightstalker\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.POR.feral-shadow.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

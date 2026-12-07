@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.GTC.gateway-shade";
+case = "Gateway Shade uses both pumps and pays its second activation by tapping a Gate it controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Gateway Shade", "activated-ability", "continuous-effect", "power-toughness", "tap-cost", "until-end-of-turn"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  card "Gateway Shade" as $shade {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Azorius Guildgate" as $my_gate {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Orzhov Guildgate" as $opponents_gate {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $shade ability printed 1;
+  A attack [$shade] at B;
+  A activate $shade ability printed 2 choosing {
+    sacrifice = $my_gate;
+  };
+}

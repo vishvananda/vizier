@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.exhaust_independent_abilities_and_objects";
+case = "Each exhaust ability on each object has its own allowance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exhaust", "activated-ability", "counters"];
+covers = ["702.177a", "602.5", "122.1"];
+
+definitions {
+  card @subject {
+    name = "Generic Exhaust Subject"; types = [creature]; power = 2; toughness = 3;
+    oracle_text = "Exhaust — {0}: Put two +1/+1 counters on this creature.\nExhaust — {0}: Put a double strike counter on this creature.";
+  }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @subject as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 2;
+  A activate $other ability printed 1;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Riptide Crab",
+  "oracle_id": "8ae8a583-9843-474a-bd46-8090df883621",
+  "collector_numbers": [
+    "266"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.INV.riptide-crab",
+    "set.INV.riptide-crab.dies-draw",
+    "set.INV.riptide-crab.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.INV.riptide-crab",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 1,
+        "subtypes": "[\"Crab\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.INV.riptide-crab.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.INV.riptide-crab.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

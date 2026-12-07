@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.mana.convoke_pays_colored_cost";
+case = "A tapped creature pays one mana of its color while a convoke spell is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "convoke", "casting", "colored-cost"];
+covers = ["601.2h", "702.51"];
+
+
+state {
+  card oracle "e14532e9-ecc2-4028-b99e-3629533962bc" as $convoker { owner = A; controller = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $helper { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions { A cast $convoker; }

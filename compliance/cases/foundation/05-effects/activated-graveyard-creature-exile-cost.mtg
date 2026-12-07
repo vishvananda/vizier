@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.activated_graveyard_creature_exile_cost";
+case = "Repeatable graveyard creature exile costs select your creature cards and stack temporary reductions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser"];
+covers = ["602.2b", "608.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "70d1caee-1c35-4fa3-bbc3-a7dcc226be90" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $first { owner = A; zone = graveyard; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $second { owner = A; zone = graveyard; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $foreign { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; zone = graveyard; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $hand { owner = A; zone = hand; }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target choosing { exile = $first; };
+  A activate $source ability printed 2 targeting $target choosing { exile = $second; };
+  A pass priority;
+  B pass priority;
+}

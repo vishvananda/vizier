@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Highborn Vampire",
+  "oracle_id": "1adcf587-9035-4299-a2bd-62f805fdd897",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FDN.highborn-vampire",
+    "set.ZNR.highborn-vampire"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZNR.highborn-vampire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Vampire\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

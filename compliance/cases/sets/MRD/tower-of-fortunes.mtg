@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MRD.tower-of-fortunes";
+case = "Tower of Fortunes pays eight and draws four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Tower of Fortunes", "activated-ability", "draw-four", "tap-cost"];
+covers = ["121.1", "121.2", "602.2b", "608.2c"];
+
+state {
+  card "Tower of Fortunes" as $tower {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $next;
+    card "Forest" as $drawn_fourth;
+    card "Island" as $drawn_third;
+    card "Plains" as $drawn_second;
+    card "Swamp" as $drawn_first;
+  }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A activate $tower ability printed 1;
+}

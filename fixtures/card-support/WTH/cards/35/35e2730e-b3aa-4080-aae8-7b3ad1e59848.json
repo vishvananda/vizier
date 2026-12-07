@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Kithkin Armor",
+  "oracle_id": "35e2730e-b3aa-4080-aae8-7b3ad1e59848",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_power_blocker_and_source_shield",
+    "foundation.effects.attached_power_threshold_allows_below",
+    "foundation.effects.attached_power_threshold_rejects_blocker",
+    "foundation.effects.attached_source_shield_expires",
+    "foundation.effects.attached_source_shield_single_event"
+  ],
+  "set_cases": [
+    "set.WTH.kithkin-armor"
+  ]
+}

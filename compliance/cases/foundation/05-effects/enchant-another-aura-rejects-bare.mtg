@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.enchant-another-aura-rejects-bare";
+case = "Another Aura enchant restriction rejects a bare creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Aura", "attached-characteristics"];
+covers = ["303.4", "613.4"];
+
+state {
+  mana A = { white: 2 };
+  card "Fresh Volunteers" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Daybreak Coronet" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+}

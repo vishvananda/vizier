@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.TOR.krosan-constrictor";
+case = "Krosan Constrictor gives a black creature -2/-0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Krosan Constrictor", "swampwalk", "activated ability", "black", "power", "duration"];
+covers = ["702.14a", "602.2b", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Krosan Constrictor" as $constrictor {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Black Knight" as $black { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $constrictor ability printed 2 targeting $black;
+  A pass priority;
+  B pass priority;
+}

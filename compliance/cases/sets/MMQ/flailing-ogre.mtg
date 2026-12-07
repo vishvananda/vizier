@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MMQ.flailing-ogre";
+case = "Another player may activate both Flailing Ogre abilities, which give it +1/+1 and -1/-1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Flailing Ogre", "activated-ability", "any-player", "power", "toughness", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Flailing Ogre" as $ogre {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 3 };
+}
+
+actions {
+  A pass priority;
+  B activate $ogre ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $ogre ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $ogre ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+}

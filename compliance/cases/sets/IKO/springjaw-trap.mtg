@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.IKO.springjaw-trap";
+case = "Springjaw Trap flashes in and sacrifices itself to deal three damage to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Springjaw Trap", "flash", "artifact", "tap", "sacrifice", "damage", "any-target"];
+covers = ["601.3", "602.2b", "608.2c", "701.17a", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { colorless: 13 };
+  card "Springjaw Trap" as $trap { owner = A; controller = A; zone = hand; }
+  card "Springjaw Trap" as $creature_trap { owner = A; controller = A; zone = battlefield; }
+  card "Springjaw Trap" as $walker_trap { owner = A; controller = A; zone = battlefield; }
+  card "Dutiful Servants" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $trap;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $trap ability printed 2 targeting B;
+  B pass priority;
+  A activate $creature_trap ability printed 2 targeting $creature;
+  B pass priority;
+  A activate $walker_trap ability printed 2 targeting $walker;
+}

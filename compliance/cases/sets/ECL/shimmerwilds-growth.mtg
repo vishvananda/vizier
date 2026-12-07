@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ECL.shimmerwilds-growth";
+case = "Shimmerwilds Growth chooses blue on entry, makes its enchanted Forest blue, and adds blue when that land is tapped for green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Shimmerwilds Growth", "aura", "chosen-color", "land", "mana-trigger"];
+covers = ["303.4a", "605.1a", "614.12", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2 };
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Think Twice" as $payment { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast "Shimmerwilds Growth" as $growth targeting $land;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  A choose for $growth choice 0 = 2;
+  A activate $land ability printed 1;
+  A cast $payment;
+  A payment spend green from $land;
+  A payment spend blue from $growth;
+  A payment commit;
+}

@@ -1,0 +1,10 @@
+legal;
+$first.tapped = true;
+$second.tapped = true;
+$wastes.tapped = false;
+$opponent.tapped = false;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+A.mana[0].source = $second;
+A.mana[1].amount = absent;
+stack.objects = [];

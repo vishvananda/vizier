@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.copy_artifact_copies_artifact";
+case = "Copy Artifact keeps the copied artifact's ability and adds enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Copy Artifact", "copy", "enchantment", "enters-battlefield", "mana"];
+covers = ["614.12a", "707.2", "707.2a", "707.5", "707.9", "707.9b"];
+
+state {
+  card "Sol Ring" as $candidate {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Copy Artifact" as $copy;
+  A choose for $copy choice 0 = $candidate;
+  A cast "Manakin" as $colorless_spell;
+}

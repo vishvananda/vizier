@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.NPH.forced-worship";
+case = "Forced Worship returns to its owner to free an attacker and allows its enchanted blocker to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "parsed-oracle", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "509.1a", "611.3b", "602.2", "615.1a", "603.6c", "116.2c"];
+
+state {
+  card "Colossodon Yearling" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deathbellow Raider" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 5, colorless: 6 };
+}
+actions {
+  A cast "Forced Worship" as $returned targeting $attacker;
+  A cast "Forced Worship" as $active targeting $blocker;
+  A activate $returned ability printed 3;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

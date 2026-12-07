@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.TMP.canyon-drake";
+case = "Canyon Drake discards at random to pump for combat, then its temporary power expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Canyon Drake", "flying", "random-discard", "activated-ability", "power", "duration"];
+covers = ["602.2b", "608.2c", "514.2", "611.2a", "613.4c", "702.9a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, green: 2 };
+  card "Canyon Drake" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $discarded { owner = A; zone = hand; }
+  card "Urza's Bauble" as $second_discarded { owner = A; zone = hand; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Staunch Shieldmate" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $drake;
+  A activate $drake ability printed 2;
+  A activate $drake ability printed 2;
+  A attack [$drake] at B hold;
+  B block [];
+  B attack [] at A hold;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LEG.relic-barrier";
+case = "Relic Barrier taps a target artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Relic Barrier", "activated-ability", "artifact", "tap", "targeting"];
+covers = ["107.5", "115.1a", "205.2b", "602.2b", "608.2c", "701.26a"];
+
+state {
+  card "Relic Barrier" as $barrier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sol Ring" as $target {
+    owner = B; controller = B; zone = battlefield; tapped = false;
+  }
+}
+
+actions {
+  A activate $barrier ability printed 1 targeting $target;
+}

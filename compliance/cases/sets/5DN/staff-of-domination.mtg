@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.5DN.staff-of-domination";
+case = "Staff of Domination untaps itself and a creature, gains life, taps a creature, and draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Staff of Domination", "activated-ability", "draw", "life-gain", "tap", "untap"];
+covers = ["602.2b", "608.2c", "701.6a", "701.7a", "701.21a"];
+
+state {
+  mana A = { colorless: 17 };
+  card "Staff of Domination" as $staff {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $untap_target {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card "Grizzly Bears" as $tap_target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $staff ability printed 2;
+  A activate $staff ability printed 1;
+  A activate $staff ability printed 3 targeting $untap_target;
+  A activate $staff ability printed 1;
+  A activate $staff ability printed 4 targeting $tap_target;
+  A activate $staff ability printed 1;
+  A activate $staff ability printed 5;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DOM.frenzied-rage";
+case = "Frenzied Rage gives the enchanted creature +2/+1 and menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Frenzied Rage", "attachment", "combat", "menace", "power-toughness"];
+covers = ["303.4", "303.4a", "509.1b", "611.3b", "613.4c", "702.111a"];
+
+state {
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Frenzied Rage" as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.RTR.martial-law";
+case = "Martial Law detains its selected opponent creatures with the printed timing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "detain", "restriction", "duration"];
+covers = ["701.35a", "611.2a", "608.2b", "602.1", "508.1c", "509.1b"];
+# Typed owner: captured_rule::Detain, game::rule_query_effect, game::detain.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+
+state {
+  mana A = { white: 10, blue: 5, green: 2, colorless: 1 };
+  card "Martial Law" as $subject { owner = A; controller = A; zone = battlefield; }
+
+  card "Deathbellow Raider" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deathbellow Raider" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card "Ancient Crab" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $friendly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $a_draw2 { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Forest" as $b_draw2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [] at B;
+  B attack [$victim, $other] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $subject choice 0 = $victim;
+  A pass priority; B pass priority;
+  A attack [$attacker] at B hold;
+  B block [];
+  B attack [$other] at A;
+}

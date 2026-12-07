@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.ICE.earthlink";
+case = "Earthlink pays its upkeep and makes a dead creature's controller sacrifice a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Earthlink", "upkeep", "trigger", "sacrifice", "land", "destroy"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.8a", "701.21a"];
+
+state {
+  card "Aegis Turtle" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Earthlink" as $earthlink {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  mana B = { colorless: 3, black: 2 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B cast "Murder" as $destroy targeting $victim;
+  B choose for $earthlink choice 0 = $land;
+}

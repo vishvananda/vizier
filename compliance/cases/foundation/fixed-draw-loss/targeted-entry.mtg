@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.fixed_draw_loss.targeted-entry";
+case = "Vault Plunderer makes its chosen player draw and lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "draw", "life-loss", "targeting", "persistence:targeted-draw-then-loss"];
+covers = ["603.3d", "608.2b", "608.2c"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card oracle "80e5d768-cc1f-48f8-b0fe-ed974e4d1a56" as $source { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = B; zone = B.library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ONE.rustvine-cultivator";
+case = "Rustvine Cultivator taps to add oil, then spends that oil to untap an opponent land and repeats with another instance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Rustvine Cultivator", "tap", "oil-counter", "untap", "target-land"];
+covers = ["602.2", "605.1a", "701.17a", "122.1"];
+
+# Recipient impact: existing tap, source-counter cost, and land-target shapes.
+# Shared counter procedure: vizier-engine::counter; Magic binds oil and lands.
+# Linked cost-before-resolution and missing-oil cases cover the payment boundary.
+# Recipient support remains unverified without a source-bound paired report;
+# native observations alone make no PlayerView admission claim.
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rustvine Cultivator" as $oil_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card "Rustvine Cultivator" as $untap_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+  card "Maze of Ith" as $opponent_land { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $target_land { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $oil_source ability printed 1;
+  A cast "Twiddle" as $ready targeting $oil_source;
+  A choose for $ready choice 0 = untap;
+  A activate $oil_source ability printed 2 targeting $opponent_land;
+  A activate $untap_source ability printed 2 targeting $target_land;
+}

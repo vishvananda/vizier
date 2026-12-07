@@ -1,0 +1,49 @@
+syntax = "proto3";
+package vizier.analysis.v2;
+
+import "vizier/analysis/v1/observation.proto";
+
+// Independent current-board facts, never a checkpoint. Handles identify only
+// this snapshot. A pinned, whole-cardpack profile determines admission; the
+// apparently simple visible subset of a broader pack cannot establish it.
+message CombatObservation {
+  uint32 schema_version = 1;
+  bytes cardpack_hash = 2;
+  uint32 viewer = 3;
+  CombatProfile profile = 4;
+  repeated vizier.analysis.v1.Player players = 5;
+  repeated vizier.analysis.v1.Permanent battlefield = 6;
+  repeated vizier.analysis.v1.Zone zones = 7;
+}
+
+enum CombatProfile {
+  COMBAT_PROFILE_UNSPECIFIED = 0;
+  COMBAT_PROFILE_PRINTED_COMBAT_V1 = 1;
+  COMBAT_PROFILE_UNSUPPORTED = 2;
+}
+
+// Pairwise eligibility on this board, not declaration legality, timing or a
+// forecast. Epoch is issued by the independent analysis context, not the match.
+message CombatQueryRequest {
+  uint32 schema_version = 1;
+  uint64 epoch = 2;
+  uint64 blocker = 3;
+  uint64 attacker = 4;
+}
+
+message CombatQueryResponse {
+  uint32 schema_version = 1;
+  uint64 epoch = 2;
+  oneof result {
+    bool exact = 3;
+    CombatIndeterminate indeterminate = 4;
+  }
+}
+
+enum CombatIndeterminate {
+  COMBAT_INDETERMINATE_UNSPECIFIED = 0;
+  COMBAT_INDETERMINATE_UNKNOWN_IDENTITY = 1;
+  COMBAT_INDETERMINATE_INCOMPLETE_PUBLIC_FACTS = 2;
+  COMBAT_INDETERMINATE_INVALID_HANDLE = 3;
+  COMBAT_INDETERMINATE_UNSUPPORTED_PROFILE = 4;
+}

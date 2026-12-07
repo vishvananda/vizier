@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Territorial Roc",
+  "oracle_id": "adb5883d-44cc-455e-94dc-20e1c1f97d68",
+  "collector_numbers": [
+    "43"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DTK.territorial-roc",
+    "set.DTK.territorial-roc.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.territorial-roc",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DTK.territorial-roc.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

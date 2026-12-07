@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.USG.viashino-outrider";
+case = "Viashino Outrider pays or declines its printed echo cost at its controller's first upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Viashino Outrider", "echo", "upkeep", "payment", "sacrifice"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.30a"];
+
+state {
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Viashino Outrider" as $source {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana B = { red: 1, colorless: 2 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.WTH.serra-s-blessing";
+case = "Serra's Blessing lets a creature attack without tapping it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Serra's Blessing", "vigilance", "attacking", "tap"];
+covers = ["508.1", "702.20"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Serra's Blessing" as $blessing { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $controlled_creature {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker, $controlled_creature] at B hold;
+}

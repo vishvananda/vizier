@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MKM.auspicious-arrival";
+case = "Auspicious Arrival gives its target +2/+2 and investigates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Auspicious Arrival", "pump", "until-end-of-turn", "investigate"];
+covers = ["608.2c", "611.2a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, white: 1 };
+  card "Auspicious Arrival" as $arrival { owner = A; zone = hand; }
+  card "Dwarven Trader" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $arrival targeting $subject;
+  A pass priority;
+  B pass priority;
+}

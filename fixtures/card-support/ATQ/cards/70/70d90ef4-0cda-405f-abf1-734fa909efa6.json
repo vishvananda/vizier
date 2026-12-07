@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Armageddon Clock",
+  "oracle_id": "70d90ef4-0cda-405f-abf1-734fa909efa6",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_mass_damage_creatures_and_players",
+    "foundation.effects.bounded_source_counter_rejects_wrong_step",
+    "foundation.effects.upkeep_adds_source_counter"
+  ],
+  "set_cases": [
+    "set.ATQ.armageddon_clock"
+  ]
+}

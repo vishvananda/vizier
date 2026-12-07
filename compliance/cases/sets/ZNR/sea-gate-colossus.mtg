@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ZNR.sea-gate-colossus";
+case = "Sea Gate Colossus costs three with a full party and is a seven five Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "party", "parsed-oracle"];
+covers = ["700.8", "601.2f"];
+
+state {
+  card "Cabal Evangel" as $cleric { owner = A; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $rogue { owner = A; controller = A; zone = battlefield; }
+  card "Elvish Warrior" as $warrior { owner = A; controller = A; zone = battlefield; }
+  card "Fugitive Wizard" as $wizard { owner = A; controller = A; zone = battlefield; }
+  card "Sea Gate Colossus" as $source { owner = A; zone = A.hand; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $source;
+}

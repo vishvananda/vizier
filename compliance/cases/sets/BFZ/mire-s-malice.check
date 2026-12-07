@@ -1,0 +1,13 @@
+legal;
+$first.zone = B.graveyard;
+$second.zone = B.graveyard;
+$kept.zone = B.hand;
+$own_hand.zone = A.hand;
+$spell.zone = A.graveyard;
+$land.card_types = ["Creature", "Land"];
+$land.subtypes = ["Elemental", "Forest"];
+$land.counter["+1/+1"] = 3;
+$land.power = 3;
+$land.toughness = 3;
+B.life = 17;
+stack.objects = [];

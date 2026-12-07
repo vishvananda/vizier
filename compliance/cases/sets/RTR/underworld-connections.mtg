@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RTR.underworld-connections";
+case = "Underworld Connections grants its enchanted land a tap and life payment ability that draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Underworld Connections", "aura", "granted-ability", "life-payment", "draw"];
+covers = ["303.4", "611.3b", "602.2b", "701.8a", "119.4"];
+
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast oracle "39c10798-9dfc-47a2-9da3-b4038509aebe" as $connections targeting $land;
+  A activate $land ability printed 2;
+}

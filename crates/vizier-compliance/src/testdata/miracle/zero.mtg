@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.miracle.zero";
+case = "The first actual draw offers miracle: zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["miracle", "draw", "casting", "persistence:miracle-zero"];
+covers = ["121.1", "601.2", "603.2", "702.94a", "702.94b"];
+
+definitions {
+ card @source { name = "Generic Draw Device"; types = [artifact]; oracle_text = "{0}: Draw two cards."; }
+ card @subject { name = "Generic Miracle Creature"; mana_cost = [generic 5, colored blue 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "Miracle {0}"; }
+ card @spare { name = "Generic Later Draw"; types = [artifact]; }
+}
+state {
+ zone A.library bottom_to_top { card @spare as $spare; card @subject as $subject; }
+ card @source as $source { owner = A; controller = A; zone = battlefield; }
+ mana A = { blue: 2, colorless: 3 };
+
+}
+actions {
+ A activate $source ability printed 1;
+ checkpoint;
+ A choose for $subject choice 0 = [$subject];
+ checkpoint;
+ A pass priority; B pass priority;
+ A choose for $subject choice 0 = $subject;
+ A pass priority; B pass priority;
+}

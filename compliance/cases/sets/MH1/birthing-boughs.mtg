@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.MH1.birthing-boughs";
+case = "Birthing Boughs pays four and taps to create its colorless Changeling token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Birthing Boughs", "artifact", "activated-ability", "token", "changeling"];
+covers = ["111.1", "111.2", "111.3", "205.3m", "602.2b", "702.73a"];
+
+state {
+  mana A = { colorless: 4 };
+  card "Birthing Boughs" as $boughs {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $boughs ability printed 1 creating $shifter;
+}

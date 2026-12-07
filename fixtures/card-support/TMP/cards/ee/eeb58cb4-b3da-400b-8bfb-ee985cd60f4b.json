@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Bayou Dragonfly",
+  "oracle_id": "eeb58cb4-b3da-400b-8bfb-ee985cd60f4b",
+  "collector_numbers": [
+    "215"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.TMP.bayou-dragonfly",
+    "set.TMP.bayou-dragonfly.flying",
+    "set.TMP.bayou-dragonfly.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.bayou-dragonfly",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.TMP.bayou-dragonfly.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.TMP.bayou-dragonfly.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

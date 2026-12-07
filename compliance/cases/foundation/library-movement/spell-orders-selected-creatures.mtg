@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_movement.spell_orders_selected_creatures";
+case = "Choose the order of the searched creatures after shuffling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "reveal", "shuffle", "reorder", "boundary:recipient-root-order", "persistence:ordered-library-creatures"];
+covers = ["401.4", "608.2c", "701.23b", "701.24b"];
+
+state {
+  mana A = { green: 2, white: 1 };
+  zone A.library bottom_to_top {
+    card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $first;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $unchosen;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second;
+  }
+}
+
+actions {
+  A cast oracle "b63dad39-4dd5-4340-953e-b05df1a3c776" as $spell;
+  checkpoint;
+  A choose for $spell choice 0 = [$first, $second];
+  checkpoint;
+  A choose for $spell choice 0 = ordered [$second, $first];
+}

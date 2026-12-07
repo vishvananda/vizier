@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.rag-man";
+case = "Rag Man reveals an opponent's hand and discards its random creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Rag Man", "activated-ability", "discard", "hand", "random", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.9a", "701.9b"];
+
+state {
+  mana A = { black: 3 };
+  card "Rag Man" as $rag_man {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = hand; }
+  card "Island" as $noncreature { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A activate $rag_man ability printed 1 targeting B;
+}

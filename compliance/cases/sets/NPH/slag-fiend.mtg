@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.NPH.slag-fiend";
+case = "Slag Fiend counts artifact cards in every graveyard for its power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "characteristic-defining-ability", "graveyard", "artifact", "power", "toughness"];
+covers = ["208.2", "208.2a", "604.3a", "613.4a"];
+
+state {
+  mana A = { red: 1 };
+  card "Slag Fiend" as $fiend { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact_a { owner = A; zone = graveyard; }
+  card "Sliver Construct" as $artifact_creature_b { owner = B; zone = graveyard; }
+  card "Balduvian Bears" as $creature_b { owner = B; zone = graveyard; }
+  card "Pyrite Spellbomb" as $artifact_battlefield { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $artifact_battlefield ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+}

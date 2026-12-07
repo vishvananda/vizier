@@ -1,0 +1,9 @@
+legal;
+A.life = 16;
+$subject.zone = battlefield;
+$subject.tapped = false;
+$first.zone = A.graveyard;
+$second.zone = A.library;
+A.library.objects = [$second, $bottom];
+A.cards_drawn = 0;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.eternalize.zero";
+case = "Eternalize permits a zero cost and does not duplicate Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "eternalize", "copy", "graveyard"];
+covers = ["702.129a", "602.2b", "707.2", "707.9"];
+
+definitions {
+  card @subject { name = "Generic Eternal Subject"; types = [creature]; subtypes = ["Zombie"]; power = 6; toughness = 6; oracle_text = "Eternalize {0}"; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = graveyard; }
+  mana A = { colorless: 0 };
+}
+actions {
+  A activate $subject ability printed 1;
+}

@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.2X2.disfigure";
+case = "Disfigure gives its target -2/-2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "targeted", "power-toughness", "duration"];
+covers = ["601.2c", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Armored Wolf-Rider" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Disfigure" as $spell targeting $target;
+}

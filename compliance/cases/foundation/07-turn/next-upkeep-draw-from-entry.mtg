@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.turn.next_upkeep_draw_from_entry";
+case = "Carrier Pigeons' entry trigger schedules one next-upkeep draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "creature", "delayed-trigger", "draw", "enters", "upkeep"];
+covers = ["121.1", "503.1", "603.1", "603.7", "608.2c"];
+
+
+state { mana A = { white: 1, colorless: 3 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2d30a634-43c6-4e78-ba10-7ef7ee17ac40" as $creature { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $creature;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

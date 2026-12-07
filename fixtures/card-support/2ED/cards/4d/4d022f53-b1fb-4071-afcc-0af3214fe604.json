@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "Gloom",
+  "oracle_id": "4d022f53-b1fb-4071-afcc-0af3214fe604",
+  "collector_numbers": [
+    111
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.static_activated_ability_cost_increase",
+    "foundation.mana.static_activated_ability_cost_increase_filters_source",
+    "foundation.mana.static_activated_ability_cost_increase_follows_color",
+    "foundation.mana.static_activated_ability_cost_increase_mana_ability",
+    "foundation.mana.static_cost_increases_stack",
+    "foundation.mana.static_spell_cost_increase",
+    "foundation.mana.static_spell_cost_increase_filters_color",
+    "foundation.mana.static_spell_cost_increase_rejects_insufficient"
+  ],
+  "set_cases": [
+    "set.2ED.gloom"
+  ]
+}

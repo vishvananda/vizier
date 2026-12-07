@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Sigiled Paladin",
+  "oracle_id": "b68e99df-7899-493e-9453-59da14ff7de4",
+  "collector_numbers": [
+    "27"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker",
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.ALA.sigiled-paladin",
+    "set.ALA.sigiled-paladin.exalted",
+    "set.ALA.sigiled-paladin.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.sigiled-paladin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ALA.sigiled-paladin.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.sigiled-paladin.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

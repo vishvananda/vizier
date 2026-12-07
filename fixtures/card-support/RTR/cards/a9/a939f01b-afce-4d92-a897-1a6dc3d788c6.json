@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Trained Caracal",
+  "oracle_id": "a939f01b-afce-4d92-a897-1a6dc3d788c6",
+  "collector_numbers": [
+    "27"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.RTR.trained-caracal",
+    "set.RTR.trained-caracal.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.trained-caracal",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.RTR.trained-caracal.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Merchant Ship",
+  "oracle_id": "69556f6c-c05b-4902-bac7-012f0ed81b75",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_allows_matching_defender_land",
+    "foundation.combat.attacker_unblocked_trigger_ignores_blocked",
+    "foundation.effects.state_trigger_sacrifices_source_without_subtype"
+  ],
+  "set_cases": [
+    "set.ARN.merchant_ship"
+  ]
+}

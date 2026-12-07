@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Skeletal Crocodile",
+  "oracle_id": "90f9440a-0bf8-46eb-9cfa-16fb88a217d8",
+  "collector_numbers": [
+    "110"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.skeletal-crocodile"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.skeletal-crocodile",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Crocodile\", \"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

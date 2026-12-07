@@ -1,0 +1,61 @@
+compliance = 3;
+id = "set.EOE.drix-fatemaker";
+case = "Drix Fatemaker warps for its colored cost, counters a target, grants counter-qualified trample, is exiled at the next end step, and recasts normally on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Drix Fatemaker", "warp", "enters", "counter", "trample", "exile"];
+covers = ["122.1", "603.2", "608.2b", "611.3b", "613.1f", "702.19b", "702.185a", "601.2b", "603.7b", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, green: 1 };
+  player B { life = 20; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $blocker1 { owner = B; controller = B; zone = battlefield; }
+  card "Crimson Kobolds" as $blocker2 { owner = B; controller = B; zone = battlefield; }
+  card "Crimson Kobolds" as $blocker3 { owner = B; controller = B; zone = battlefield; }
+
+  card "Forest" as $land1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Forest" as $land2 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Forest" as $land3 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Forest" as $land4 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Forest" as $draw { owner = A; zone = A.library; }
+  card "Drix Fatemaker" as $warped { owner = A; controller = A; zone = A.hand; }
+  card "Devoted Hero" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $marked { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $wrong_counter { owner = A; controller = A; zone = battlefield; counters = {"+2/+2": 1}; }
+  card "Devoted Hero" as $enemy_marked { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Norwood Ranger" as $unmarked { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $warped choosing { mode_group 1 = [mode 2]; };
+  A choose for $warped choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $land1 ability printed 1;
+  A activate $land2 ability printed 1;
+  A activate $land3 ability printed 1;
+  A activate $land4 ability printed 1;
+  A cast $warped;
+  A choose for $warped choice 0 = $warped;
+  A pass priority;
+  B pass priority;
+  A attack [$recipient, $marked, $warped] at B hold;
+  B block [$blocker1 -> $recipient, $blocker2 -> $marked, $blocker3 -> $warped];
+  A assign combat_damage from $recipient = [$blocker1: 1, B: 1];
+  A assign combat_damage from $marked = [$blocker2: 1, B: 1];
+  A assign combat_damage from $warped = [$blocker3: 1, B: 3];
+}

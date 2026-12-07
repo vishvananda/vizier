@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.USG.destructive-urge";
+case = "Destructive Urge makes the player hit by its enchanted creature sacrifice a land of their choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Destructive Urge", "aura", "combat-damage", "trigger", "sacrifice", "choice"];
+covers = ["603.2", "701.17a", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Destructive Urge" as $urge { owner = A; controller = A; zone = A.hand; }
+  card "Amphin Cutthroat" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $other_land { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 1 };
+}
+
+actions {
+  A cast $urge targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $urge choice 0 = $land;
+}

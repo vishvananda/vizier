@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ARB.gorger-wurm";
+case = "Gorger Wurm applies its printed devour and companion keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "devour", "counter", "entry-replacement", "sacrifice"];
+covers = ["702.82a", "614.1c", "701.17a", "122.1a"];
+
+state {
+  card "Gorger Wurm" as $declined { owner = A; zone = hand; }
+  card "Gorger Wurm" as $subject { owner = A; zone = hand; }
+  card "Dwarven Trader" as $food1 { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $food2 { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $foreign { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, green: 2, colorless: 6 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$food1, $food2];
+  A cast $declined;
+  A choose for $declined choice 0 = [];
+}

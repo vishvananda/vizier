@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Ambush Viper",
+  "oracle_id": "8957f7c2-040c-4048-9f21-efa7c97682b7",
+  "collector_numbers": [
+    "213"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.CMR.ambush-viper",
+    "set.CMR.ambush-viper.deathtouch",
+    "set.CMR.ambush-viper.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CMR.ambush-viper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CMR.ambush-viper.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CMR.ambush-viper.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.forced_blocker_rejects_after_blockers";
+case = "A mass-block spell cannot be cast after blockers are declared";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "casting-restriction", "combat", "illegal"];
+covers = ["506.1", "601.2e"];
+
+state {
+  card "Alaborn Trooper" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B cast $compulsion targeting $blocker;
+}

@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.ROE.virulent-swipe";
+case = "Virulent Swipe grants a lethal temporary pump, expires, and rebounds onto a different creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Virulent Swipe", "pump", "deathtouch", "rebound", "until-end-of-turn"];
+covers = ["120.3e", "611.2c", "611.3b", "702.2a", "702.88a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Virulent Swipe" as $swipe { owner = A; zone = hand; }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $a_extra { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card "Grizzly Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $swipe targeting $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $swipe choice 0 = $swipe;
+  A choose for $swipe choice 0 = $other;
+  A pass priority;
+  B pass priority;
+}

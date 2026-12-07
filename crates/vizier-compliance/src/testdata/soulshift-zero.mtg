@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.soulshift_zero";
+case = "Soulshift zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "soulshift", "parsed-oracle", "graveyard", "trigger", "targeting"];
+covers = ["702.46a", "603.3d", "603.10a", "608.2b", "608.2d"];
+
+definitions {
+  card @source { name = "Generic Soulshift Host"; types = [creature]; subtypes = [human]; power = 1; toughness = 1; mana_cost = [generic 1]; oracle_text = "Soulshift 0"; }
+  card @target { name = "Generic Soulshift Target"; types = [creature]; subtypes = [spirit]; power = 1; toughness = 1; mana_cost = [generic 0]; }
+}
+state {
+  mana A = { colorless: 1, black: 2 };
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @target as $target { owner = A; zone = A.graveyard; }
+}
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $source;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $source;
+}

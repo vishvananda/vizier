@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.TMT.mutant-town-musicians";
+case = "Mutant Town Musicians ignores noncreature and opponent entries and triggers for each controlled creature; stacked power tramples over a blocker and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "alliance", "entry-trigger", "trample", "duration"];
+covers = ["603.2", "603.6a", "608.2c", "611.2a", "514.2", "613.4c", "702.19a", "702.19b"];
+
+state {
+  mana A = { red: 1 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Mutant Town Musicians" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Urza's Bauble" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Faerie Vandal" as $opponent hold;
+  B pass priority;
+  A pass priority;
+  A cast "Dwarven Trader" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Memnite" as $dual hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

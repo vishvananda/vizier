@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.required_subtype_target_revalidation";
+case = "Creature subtype targets revalidate current card types while unrestricted subtype targets remain legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "target", "subtype", "continuous-effect", "resolution"];
+covers = ["115.1c", "608.2b", "613.1d"];
+
+state {
+  mana A = { colorless: 8, red: 1, white: 4, blue: 1 };
+  card "Dwarven Lieutenant" as $dwarf { owner = A; controller = A; zone = battlefield; }
+  card "Icatian Lieutenant" as $soldier { owner = A; controller = A; zone = battlefield; }
+  card "Icatian Priest" as $priest { owner = A; controller = A; zone = battlefield; }
+  card "Firdoch Core" as $patient { owner = A; controller = A; zone = battlefield; }
+  card "Firdoch Core" as $wall { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Demolition Team" as $destroy {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+actions {
+  A cast "Ensoul Artifact" as $aura targeting $patient;
+  A activate $priest ability printed 1 targeting $patient;
+  A activate $dwarf ability printed 1 targeting $patient hold;
+  A activate $soldier ability printed 1 targeting $patient hold;
+  # The same object is still a Dwarf and Soldier after its Aura leaves.
+  A cast "Demystify" as $removal targeting $aura hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $destroy ability printed 1 targeting $wall;
+  # Restore creature status only after both subtype-targeted boosts fizzled.
+  A activate $patient ability printed 3;
+}

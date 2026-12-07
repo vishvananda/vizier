@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.combat.battalion_only_chosen_target_restricted";
+case = "Battalion restricts only the chosen target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "battalion", "trigger"];
+covers = ["207.2c", "508.1", "603.2", "608.2c"];
+
+
+state {
+  card oracle "a017ab43-7d73-441a-8931-2a038306083f" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $unaffected { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject, $first, $second] at B hold;
+  A choose for $subject choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  B block [$unaffected -> $subject];
+}

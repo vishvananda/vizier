@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Crash the Ramparts",
+  "oracle_id": "8832b76b-58b7-41b2-b2f6-842563b55b36",
+  "collector_numbers": [
+    "182"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.effects.grant_flying_until_end_of_turn",
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.XLN.crash-the-ramparts"
+  ]
+}

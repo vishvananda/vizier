@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.young_hero_role.resolution_recheck";
+case = "Young Hero rechecks current toughness when its attack trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-young-hero", "aura", "counter"];
+covers = ["111.10", "303.4", "603.4", "122.1", "704.5y"];
+
+state {
+  card oracle "2c232056-9dd6-4a78-be08-3bff19daa88d" as $maker { owner = A; controller = A; zone = battlefield; }
+  card oracle "1ab0a315-0d0d-4247-9bb9-107b35b353d6" as $pump { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $maker ability printed 1 targeting $host;
+  A attack [$host] at B hold;
+  A activate $pump ability printed 3 targeting $host;
+  A pass priority;
+  B pass priority;
+}

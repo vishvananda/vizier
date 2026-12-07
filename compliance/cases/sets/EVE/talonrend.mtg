@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.EVE.talonrend";
+case = "Talonrend pays its hybrid activation with red and gets +1/-1 for combat, then loses the modifier at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Talonrend", "flying", "hybrid", "power-toughness", "until-end-of-turn"];
+covers = ["107.4e", "602.2b", "611.2a"];
+
+state {
+  card "Talonrend" as $talonrend {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $talonrend ability printed 2;
+  A attack [$talonrend] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,57 @@
+compliance = 3;
+id = "set.FUT.soultether-golem";
+case = "Soultether Golem gains a counter only from another creature you control, repeats for each entrant and vanishes on exactly its third upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "vanishing", "time-counter", "another-creature"];
+covers = ["702.63", "603.1", "603.4", "122.1", "701.17"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3, red: 1 };
+  mana B = { blue: 1 };
+  card "Soultether Golem" as $subject { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $other { owner = A; controller = A; zone = hand; }
+  card "Forest" as $a_draw_0 { owner = A; zone = library; }
+  card "Forest" as $b_draw_0 { owner = B; zone = library; }
+  card "Forest" as $a_draw_1 { owner = A; zone = library; }
+  card "Forest" as $b_draw_1 { owner = B; zone = library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A cast "Urza's Bauble" as $noncreature hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast "Spectral Sailor" as $opponent hold;
+  B pass priority; A pass priority;
+  A cast $other hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Dwarven Trader" as $second hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$subject] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$subject] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

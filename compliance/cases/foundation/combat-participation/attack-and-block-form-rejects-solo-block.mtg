@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.combat-participation.attack-and-block-form-rejects-solo-block";
+case = "Mogg Flunkies cannot block alone when another creature could block but stays back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "blocking-restriction", "minimum-count"];
+covers = ["506.5", "509.1b"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b92fc9c1-7264-4894-90b8-a193039489c5" as $flunkies { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$flunkies -> $attacker];
+}

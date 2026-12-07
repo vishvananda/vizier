@@ -1,0 +1,15 @@
+legal;
+$subject.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_1.owner = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Insect Token";
+$created_token_1.colors = [black, green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Insect"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$flyer.damage = 1;
+A.life = 20;
+battlefield.objects = [$created_token_1, $flyer];
+stack.objects = [];

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DGM.battering-krasis";
+case = "Battering Krasis evolves and tramples excess combat damage over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Battering Krasis", "trample", "evolve", "counter", "combat"];
+covers = ["702.19a", "510.1c", "702.100a", "702.100b", "603.4", "122.1"];
+
+state {
+  card "Battering Krasis" as $krasis {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barony Vampire" as $entrant { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $entrant;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$krasis] at B hold;
+  B block [$blocker -> $krasis];
+  A assign combat_damage from $krasis = [$blocker: 1, B: 2];
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Woolly Loxodon",
+  "oracle_id": "b588df7a-64d8-449e-b573-13badc8cdf56",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.morph_black_turn_up",
+    "foundation.casting.morph_blue_turn_up",
+    "foundation.casting.morph_face_down",
+    "foundation.casting.morph_generic_turn_up",
+    "foundation.casting.morph_green_turn_up",
+    "foundation.casting.morph_near_miss",
+    "foundation.casting.morph_template",
+    "foundation.casting.morph_template_face_down"
+  ],
+  "set_cases": [
+    "set.KTK.woolly-loxodon",
+    "set.KTK.woolly-loxodon.morph",
+    "set.KTK.woolly-loxodon.morph-template-face-down"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.woolly-loxodon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Elephant\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.KTK.woolly-loxodon.morph",
+      "template": "foundation.casting.morph_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 8 }",
+        "power": 6,
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.KTK.woolly-loxodon.morph-template-face-down",
+      "template": "foundation.casting.morph_template_face_down",
+      "bindings": {
+        "pool": "{ colorless: 3 }"
+      }
+    }
+  ]
+}

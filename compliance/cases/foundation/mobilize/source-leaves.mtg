@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.mobilize.source_leaves";
+case = "Mobilize resolves after its attacking source leaves and still sacrifices its token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mobilize", "persistence:mobilize-source-leaves"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8676e917-17dd-4047-99c4-402f2e909e16" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A cast $bounce hold targeting $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+  checkpoint;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,17 @@
+legal;
+$alpha.zone = battlefield;
+$other_dinosaur.zone = battlefield;
+$other_dinosaur.power = 2;
+$other_dinosaur.toughness = 2;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Dinosaur"];
+$created_token_1.colors = [green];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$blocker.zone = B.graveyard;
+A.life = 20;
+B.life = 16;
+stack.objects = [];

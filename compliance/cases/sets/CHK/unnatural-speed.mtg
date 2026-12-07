@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.CHK.unnatural-speed";
+case = "Unnatural Speed lets a creature attack the turn it comes under your control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Unnatural Speed", "target", "haste", "combat", "until-end-of-turn"];
+covers = ["115.1a", "608.2c", "611.2a", "302.6", "508.1c", "702.10a", "702.10b"];
+
+state {
+  card "Unnatural Speed" as $spell { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A attack [$target] at B;
+}

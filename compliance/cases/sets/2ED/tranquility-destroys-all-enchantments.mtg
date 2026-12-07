@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.tranquility_destroys_all_enchantments";
+case = "Tranquility destroys every enchantment and leaves other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Tranquility", "destroy", "enchantment", "zone-change"];
+covers = ["400.3", "608.2c", "701.8a", "701.8b"];
+
+state {
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A cast "Tranquility" as $tranquility; }

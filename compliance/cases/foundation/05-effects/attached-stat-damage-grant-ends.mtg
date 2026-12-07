@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_stat_damage_grant_ends";
+case = "Arcane Teachings increases its enchanted creature's stats and grants a tap damage ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Arcane Teachings", "aura", "attachment", "power-toughness", "granted-ability", "damage"];
+covers = ["115.1a", "120.3a", "303.4", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 2, white: 1 };
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Arcane Teachings" as $teachings { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $teachings targeting $bear;
+  A activate $bear ability printed 1 targeting B;
+  A cast "Demystify" as $remove targeting $teachings;
+}

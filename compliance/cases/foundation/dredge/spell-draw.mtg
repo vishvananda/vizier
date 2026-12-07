@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.dredge.spell_draw";
+case = "Dredge replaces a draw from a resolving spell outside the draw step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "dredge", "draw", "graveyard", "mill"];
+covers = ["702.52a", "702.52b", "121.2", "614.9"];
+
+
+state {
+  mana A = { blue: 1, colorless: 0 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $subject { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card0 { owner = A; zone = library; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $draw hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = true;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DSK.sporogenic-infection";
+case = "Sporogenic Infection makes a targeted player sacrifice a creature other than its enchanted creature when it enters, then destroys the enchanted creature when damaged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Sporogenic Infection", "aura", "enters", "sacrifice", "damage", "destroy"];
+covers = ["303.4", "603.2", "701.8", "701.17"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Sporogenic Infection" as $infection { owner = A; zone = hand; }
+  card "Catacomb Slug" as $bear { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Carp" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $infection targeting $bear hold;
+  A pass priority; B pass priority;
+  A choose for $infection choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $infection choice 0 = $other;
+  A attack [$attacker] at B hold;
+  B block [$bear -> $attacker];
+}

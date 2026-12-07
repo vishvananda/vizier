@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.PLS.dromar-s-charm";
+case = "Dromar's Charm gains life, counters a spell, or shrinks a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "modal", "life-gain", "counter", "power", "toughness"];
+covers = ["601.2", "608.2", "701.5a", "119.3", "611.3a"];
+
+definitions {
+  card @seed { name = "Generic Dromar Stack Seed"; types = [instant]; }
+  card @spell { name = "Generic Dromar Counter Target"; types = [instant]; oracle_text = "You gain 1 life."; }
+  card @subject { name = "Generic Dromar Creature"; types = [creature]; power = 3; toughness = 3; }
+}
+
+state {
+  card "Dromar's Charm" as $counter_mode { owner = A; zone = hand; }
+  card "Dromar's Charm" as $life_mode { owner = A; zone = hand; }
+  card "Dromar's Charm" as $shrink_mode { owner = A; zone = hand; }
+  card @subject as $subject { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, blue: 3, black: 3 };
+}
+
+actions {
+  A cast @seed as $seed_spell hold;
+  A pass priority;
+  B cast @spell as $target_spell hold;
+  B pass priority;
+  A cast $counter_mode hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$target_spell]; };
+  A cast $life_mode hold choosing { mode_group 1 = [mode 1]; };
+  A cast $shrink_mode hold choosing { mode_group 1 = [mode 3]; target_group 1 = [$subject]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

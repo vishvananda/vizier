@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.BFZ.tajuru-warcaller";
+case = "Tajuru Warcaller grants its exact team boost for self and Ally entry and captures only controlled creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "rally", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c", "611.2a"];
+
+definitions {}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tajuru Warcaller" as $source { owner = A; zone = hand; }
+  card "Bane Alley Blackguard" as $friend { owner = B; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $enemy { owner = A; controller = B; zone = battlefield; }
+  mana A = { green: 5, white: 1, black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Expedition Envoy" as $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Bane Alley Blackguard" as $late hold;
+  A pass priority; B pass priority;
+}

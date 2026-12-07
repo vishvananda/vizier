@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.prepared_entry_trigger";
+case = "A generic creature prepares on entry and casts its instant copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prepared", "exile", "casting"];
+covers = ["722.3a", "722.3b", "722.3c", "722.4"];
+
+definitions {
+  card @scout {
+    name = "Generic Preparation Subject";
+    types = [creature]; power = 2; toughness = 2;
+    oracle_text = "When this creature enters, it becomes prepared.";
+    prepare_name = "Generic Prepare Spell";
+    prepare_mana_cost = "{G}";
+    prepare_type = "Instant — Prepare";
+    prepare_oracle_text = "You gain 3 life.";
+  }
+}
+
+state {
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast @scout as $scout;
+  A cast prepared $scout;
+}

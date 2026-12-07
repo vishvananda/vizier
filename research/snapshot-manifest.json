@@ -1,0 +1,83 @@
+{
+  "derived": {
+    "catalog_summary": {
+      "bytes": 1216,
+      "path": "research/catalog-summary.json",
+      "sha256": "bd5956597ce1cd1bfd1a7768b7a9b3ef38286c1398f13bef265f4efcfc911aec"
+    }
+  },
+  "entries": {
+    "comprehensive_rules": {
+      "bytes": 977822,
+      "effective_date": "2026-08-07",
+      "filename": "magic-comprehensive-rules-2026-08-07.txt",
+      "key": "comprehensive_rules",
+      "path": "research/snapshots/magic-comprehensive-rules-2026-08-07.txt",
+      "publisher": "Wizards of the Coast",
+      "sha256": "4381ad1b39ab2c05f7d03633a20f711ed37277074d3266dcba5f38cbb527423f",
+      "url": "https://media.wizards.com/2026/downloads/MagicCompRules%2020260819.txt"
+    },
+    "default_cards": {
+      "bytes": 78055140,
+      "description": "A JSON file containing every card object on Scryfall in English or the printed language if the card is only available in one language.",
+      "discovery_url": "https://api.scryfall.com/bulk-data",
+      "path": "research/snapshots/default-cards.jsonl.gz",
+      "publisher": "Scryfall",
+      "sha256": "7f2ad93d97095bb0fc54d6aa3de617e20613e295a11558b9115156299c27706b",
+      "type": "default_cards",
+      "updated_at": "2026-08-27T21:05:41.765+00:00",
+      "url": "https://data.scryfall.io/default-cards/default-cards-20260827210541.jsonl.gz"
+    },
+    "oracle_cards": {
+      "bytes": 24531037,
+      "description": "A JSON file containing one Scryfall card object for each Oracle ID on Scryfall. The chosen sets for the cards are an attempt to return the most up-to-date recognizable version of the card.",
+      "discovery_url": "https://api.scryfall.com/bulk-data",
+      "path": "research/snapshots/oracle-cards.jsonl.gz",
+      "publisher": "Scryfall",
+      "sha256": "efc6edf7af27e1443e3ede8b8e1e6f23ebd04e6fd7eeff3b670b85238b992c92",
+      "type": "oracle_cards",
+      "updated_at": "2026-08-22T21:02:00.428+00:00",
+      "url": "https://data.scryfall.io/oracle-cards/oracle-cards-20260822210200.jsonl.gz"
+    },
+    "oracle_grammar_faces": {
+      "bytes": 31115404,
+      "path": "research/snapshots/oracle-faces.jsonl.gz",
+      "publisher": "Oracle Grammar",
+      "release": "faces-oracle-20261126100203-s240-g0.20.1-r4",
+      "sha256": "508c25d793c90678ddf128cd542a8373fa633783fd10b610d0e4d4dc70912d20",
+      "url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s240-g0.20.1-r4/faces.jsonl.gz"
+    },
+    "oracle_grammar_source": {
+      "bytes": 25573900,
+      "path": "research/snapshots/oracle-grammar-source.jsonl.gz",
+      "publisher": "Oracle Grammar",
+      "release": "faces-oracle-20261126100203-s240-g0.20.1-r4",
+      "sha256": "30f26d420de629a9c701e1ed5a6b3ebb72f19c1e32227036adadb8bee5b13e8e",
+      "url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s240-g0.20.1-r4/oracle-source.jsonl.gz"
+    },
+    "rulings": {
+      "bytes": 5366171,
+      "description": "A JSON file containing all Rulings on Scryfall. Each ruling refers to cards via an `oracle_id`.",
+      "discovery_url": "https://api.scryfall.com/bulk-data",
+      "path": "research/snapshots/rulings.jsonl.gz",
+      "publisher": "Scryfall",
+      "sha256": "00a7f89daf9f928a740dd9329b8fcb2269352c3e947cdf8b8fc045c7e4ebec5d",
+      "type": "rulings",
+      "updated_at": "2026-08-22T21:00:35.673+00:00",
+      "url": "https://data.scryfall.io/rulings/rulings-20260822210035.jsonl.gz"
+    },
+    "tournament_rules": {
+      "bytes": 545753,
+      "effective_date": "2026-02-27",
+      "filename": "magic-tournament-rules-2026-02-27.pdf",
+      "key": "tournament_rules",
+      "path": "research/snapshots/magic-tournament-rules-2026-02-27.pdf",
+      "publisher": "Wizards of the Coast",
+      "sha256": "a627fb8c8568d8fbb0d4bd6ffeaee460501c07b80b6928cf8c038d708ad0602e",
+      "url": "https://media.wizards.com/ContentResources/WPN/MTG_MTR_2026_Feb27_EN.pdf"
+    }
+  },
+  "fetched_at": "2026-08-22T22:56:39+00:00",
+  "schema_version": 2,
+  "user_agent": "vizier-research/0.1 (local CCG engine research)"
+}

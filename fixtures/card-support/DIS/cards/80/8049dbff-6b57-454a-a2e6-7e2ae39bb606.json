@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Assault Zeppelid",
+  "oracle_id": "8049dbff-6b57-454a-a2e6-7e2ae39bb606",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.DIS.assault-zeppelid",
+    "set.DIS.assault-zeppelid.flying",
+    "set.DIS.assault-zeppelid.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DIS.assault-zeppelid",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DIS.assault-zeppelid.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

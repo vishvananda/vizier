@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_tap_pump_source_departure";
+case = "Tapping an attached Aura temporarily raises power and lowers toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "power-toughness", "tap", "activated"];
+covers = ["303.4a", "602.2", "611.2a"];
+
+state {
+  mana A = { red: 1, white: 1, colorless: 1 };
+  card "Alaborn Trooper" as $host { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Flowstone Embrace" as $aura targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A activate $aura ability printed 2 hold;
+  A cast "Demystify" as $remove targeting $aura;
+  A pass priority;
+  B pass priority;
+}

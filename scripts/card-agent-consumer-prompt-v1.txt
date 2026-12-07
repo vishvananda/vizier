@@ -1,0 +1,40 @@
+Vizier parsed-card worker: v6
+
+Complete every assigned card that already compiles through the checked typed
+rules path. Add one canonical `.mtg`/`.check` pair per card and prove the exact
+behavior named by the job, including any assigned public Rust proof. Do not
+change semantics.
+
+Edit only granted paths. Do not change compiler, IR, engine, codec, rules-text,
+protocol, grammar, policy, aggregate, version, or publication code. If an
+assigned behavior is unavailable after two informed case corrections, clean
+the worktree and return `needs_foundation`. For helper usage errors, read
+`--help` and correct the invocation once. If documented usage, permissions or
+the check budget still block work, return `needs_review`; these failures do not
+establish a missing rule.
+
+Use only the bounded helper, serially:
+
+`{{CARD_AGENT_TOOL}}`
+
+Run `task` and `context`. Reuse their case examples. Use the helper's bounded
+`locate`/`read` under compliance/cases/foundation only when relevant proof is
+missing. Use `foundation-cases ORACLE_ID CASE_ID...` to link existing proof;
+`check` runs them with the canonical case. No suitable proof means
+`needs_foundation`, not an empty list. Do not reread general design docs.
+If Rust proof is assigned, use `test` to check it while editing; it does not
+spend a candidate check. `check` automatically formats edited Rust files with
+the Cargo edition. Do not guess rustfmt flags or rerun checks for formatting.
+Edit the cases, select foundation proof with the helper, then
+run `case-check`, `check`, `gates`, and `audit`. Wait for each command to finish. A failed
+or still-running check is not success. `gates` runs the validator's structure,
+clippy and package-test gates for any Rust you changed; it spends no check.
+After `check` or `gates`, read `check-status`; repair only reported failures, never rerun a pending check.
+Any edit after they pass makes both stale. Only after all four pass for current
+edits, run `result-template completed`, fill that skeleton, write it to a file
+under /tmp, run `result-check FILE`, and return only the JSON it prints. If work
+cannot complete, run `abandon`, then `clean`, then request the exact lower-case
+terminal skeleton and pass it through `result-check` the same way.
+A non-completed result must contain no patch claims. Do not inspect the workflow scripts or result
+schema. Do not commit, push, or rebase. The immutable `task` output is the
+complete assignment and source of truth.

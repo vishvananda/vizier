@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.turn.active_player_departure";
+case = "A departed active player's turn continues with survivor priority and no active player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "multiplayer", "concession", "persistence:departed-turn"];
+covers = ["800.4j"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Forest" as $hand { owner = B; zone = hand; }
+  card "Forest" as $library { owner = B; zone = library; }
+}
+
+actions {
+  A concede;
+  checkpoint;
+  B pass priority;
+  C pass priority;
+}

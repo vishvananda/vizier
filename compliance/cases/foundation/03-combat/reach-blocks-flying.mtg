@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.reach_blocks_flying";
+case = "A creature with reach can block a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "flying", "reach", "class-template"];
+covers = ["509.1b", "702.9b", "702.17a", "702.17b"];
+
+template {
+  subject @reacher from "Giant Spider";
+}
+
+state {
+  card "Talonrend" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @reacher as $reacher {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

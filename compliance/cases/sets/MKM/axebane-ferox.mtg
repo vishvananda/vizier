@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MKM.axebane-ferox";
+case = "Axebane Ferox attacks the turn it enters, collects evidence for ward, and kills a larger blocker with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Axebane Ferox", "collect-evidence", "ward", "haste", "deathtouch"];
+covers = ["701.59a", "702.21a", "702.10a", "702.2a", "704.5h"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card "Axebane Ferox" as $ferox { owner = A; zone = graveyard; }
+  card "Wall of Tanglecord" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Millstone" as $first { owner = B; zone = graveyard; }
+  card "Crystal Ball" as $second { owner = B; zone = graveyard; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast "Breath of Life" as $reanimation targeting $ferox;
+  A attack [$ferox] at B hold;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $ferox;
+  B choose for $ferox choice 0 = [$first, $second];
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $ferox];
+}

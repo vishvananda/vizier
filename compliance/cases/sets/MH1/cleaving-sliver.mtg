@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MH1.cleaving-sliver";
+case = "Cleaving Sliver grants its power and toughness bonus to your Slivers, including itself, but not other creatures or an opponent's Slivers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Cleaving Sliver", "continuous-effect", "power-toughness", "Sliver"];
+covers = ["205.3", "604.1", "611.3", "613.4"];
+
+state {
+  mana A = { red: 1, colorless: 3 };
+  card "Sliver Construct" as $friendly_sliver {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Traveling Philosopher" as $friendly_other {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Sliver Construct" as $opposing_sliver {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Cleaving Sliver" as $anthem;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Nimble-Blade Khenra",
+  "oracle_id": "09c68fb5-2000-4bb8-b03b-94b093e50bca",
+  "collector_numbers": [
+    "145"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.AKH.nimble-blade-khenra",
+    "set.AKH.nimble-blade-khenra.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.nimble-blade-khenra",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Jackal\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.AKH.nimble-blade-khenra.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

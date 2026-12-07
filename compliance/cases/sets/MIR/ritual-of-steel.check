@@ -1,0 +1,15 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$draw_card.zone = A.hand;
+$reserve.zone = A.library;
+$opponent_draw.zone = B.library;
+$ritual.zone = battlefield;
+$enchanted.zone = battlefield;
+$enchanted.power = 2;
+$enchanted.toughness = 4;
+$other.power = 2;
+$other.toughness = 2;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

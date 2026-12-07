@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.LEG.concordant-crossroads";
+case = "Concordant Crossroads gives a newly cast creature haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Concordant Crossroads", "haste", "static-ability", "world"];
+covers = ["302.6", "611.3", "702.10b"];
+
+state {
+  card "Concordant Crossroads" as $crossroads {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $creature { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $creature;
+  A attack [$creature] at B;
+}

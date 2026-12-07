@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.M20.chandra-novice-pyromancer";
+case = "Chandra uses all three loyalty abilities across fresh incarnations and spends the two red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "boundary:recipient-root-order", "Chandra, Novice Pyromancer", "loyalty", "Elemental", "damage", "mana"];
+covers = ["306", "606", "608.2c", "611.2a"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  mana A = { colorless: 10, red: 3, blue: 4, green: 1 };
+  card "Chandra, Novice Pyromancer" as $chandra { owner = A; zone = A.hand; }
+  card "Bramblesnap" as $elemental { owner = B; controller = A; zone = battlefield; }
+  card "Bramblesnap" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Bramblesnap" as $late { owner = A; zone = A.hand; }
+  card "Grizzly Bears" as $outsider { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Scorching Shot" as $proof { owner = A; zone = A.hand; }
+  card "Fortress Crab" as $payoff_target { owner = B; controller = B; zone = battlefield; }
+  card "Soul Warden" as $life_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $chandra;
+  A activate $chandra ability printed 1;
+  A cast $late;
+  A cast "Boomerang" as $return1 targeting $chandra;
+  A cast $chandra;
+  A activate $chandra ability printed 2;
+  A cast $proof targeting $payoff_target;
+  A payment spend red from $chandra;
+  A payment spend red from $chandra;
+  A payment commit;
+  A cast "Boomerang" as $return2 targeting $chandra;
+  A cast $chandra;
+  A activate $chandra ability printed 3 targeting $victim;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.ki-counters.cast-source";
+case = "Waxmane Baku accumulates optional ki counters from both spell kinds and spends X to tap X creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ki-counters", "boundary:recipient-root-order"];
+covers = ["122.1", "603.2", "603.3", "608.2d", "601.2b", "602.2b"];
+# Shared counter changes: vizier-engine::counter; exact payments: counter_cost::plan_quantities.
+# Paired execution and recipient-root-order audit cover the issued action and payment boundaries.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 6, white: 3, blue: 3 };
+  card oracle "bb23221a-f1d0-421d-9769-132e2b26b804" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $third { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+  A cast oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spirit;
+  A choose for $subject choice 0 = $subject;
+  A pass priority; B pass priority;
+  A cast oracle "826b1c93-4e5d-4436-8d59-2d7d970f609f" as $arcane;
+  A choose for $subject choice 0 = $subject;
+  A pass priority; B pass priority;
+  A cast oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $third_counter;
+  A choose for $subject choice 0 = $subject;
+  A pass priority; B pass priority;
+  A cast oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $declined;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A cast oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $human;
+  A activate $subject ability printed 2 choosing { variable x = 0; target_group 1 = []; };
+  A activate $subject ability printed 2 choosing { variable x = 2; target_group 1 = [$first, $second]; };
+}

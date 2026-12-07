@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_combat_token_controller";
+case = "A granted combat trigger creates its token for the enchanted creature's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "first-strike", "combat-damage", "token"];
+covers = ["303.4", "603.2", "611.3b", "613.4c", "702.7a"];
+
+definitions {
+  card @aura { name = "Generic Combat Token Grant"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature gets +2/+2 and has first strike and \"Whenever this creature deals combat damage to a player, create a 1/1 white Human Soldier creature token.\""; }
+  card @creature { name = "Generic Combat Token Host"; types = [creature]; power = 2; toughness = 2; }
+  card @filler { name = "Generic Combat Token Draw"; types = [artifact]; }
+}
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card @creature as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card @filler as $drawn; }
+}
+actions {
+  A cast @aura as $aura targeting $host;
+  B attack [$host] at A;
+}

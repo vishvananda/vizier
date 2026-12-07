@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.effects.attached-subtype-keywords-change";
+case = "Mistform Mask changes whether Equestrian Skill grants trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "subtype", "trample", "printed-witness", "boundary:recipient-root-order"];
+covers = ["303.4", "611.2a", "613.1d", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, blue: 3, colorless: 15 };
+  card "High-Rise Sawjack" as $lost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "High-Rise Sawjack" as $gained { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "High-Rise Sawjack" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Equestrian Skill" as $lost_skill { owner = A; zone = hand; }
+  card "Equestrian Skill" as $gained_skill { owner = A; zone = hand; }
+  card "Equestrian Skill" as $restored_skill { owner = A; zone = hand; }
+  card "Mistform Mask" as $lost_mask { owner = A; zone = hand; }
+  card "Mistform Mask" as $gained_mask { owner = A; zone = hand; }
+  card "Mistform Mask" as $restored_mask { owner = A; zone = hand; }
+  card "Dwarven Trader" as $lost_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $gained_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $restored_blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $lost_skill targeting $lost;
+  A cast $gained_skill targeting $gained;
+  A cast $restored_skill targeting $restored;
+  A cast $lost_mask targeting $lost;
+  A cast $gained_mask targeting $gained;
+  A cast $restored_mask targeting $restored;
+  A activate $lost_mask ability printed 2;
+  A choose for $lost_mask choice 0 = Frog;
+  A activate $gained_mask ability printed 2;
+  A choose for $gained_mask choice 0 = Human;
+  A activate $restored_mask ability printed 2;
+  A choose for $restored_mask choice 0 = Human;
+  A attack [$lost, $gained, $restored] at B hold;
+  B block [$lost_blocker -> $lost, $gained_blocker -> $gained, $restored_blocker -> $restored];
+  A assign combat_damage from $gained = [$gained_blocker: 1, B: 4];
+  A assign combat_damage from $restored = [$restored_blocker: 1, B: 4];
+}

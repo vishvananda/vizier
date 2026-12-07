@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.FEM.heroism";
+case = "Heroism offers the red attacker's controller payment during resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Heroism", "activated-ability", "combat", "payment", "prevention", "sacrifice"];
+covers = ["508.1j", "509.1h", "510.1a", "510.2", "602.2b", "615.1a", "615.7", "701.17a"];
+
+state {
+  player B { life = 20; }
+  card "Heroism" as $heroism { owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $red {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$red] at B hold;
+  A pass priority;
+  B activate $heroism ability printed 1 hold choosing { sacrifice = $white; };
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  B block [];
+}

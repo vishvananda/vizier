@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Zhao, the Seething Flame",
+  "oracle_id": "92ce3e30-dde3-43bb-a3d6-ccd91ff18bc3",
+  "collector_numbers": [
+    "245",
+    "286"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.TLE.zhao-the-seething-flame",
+    "set.TLE.zhao-the-seething-flame.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.zhao-the-seething-flame",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.TLE.zhao-the-seething-flame.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

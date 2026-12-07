@@ -1,0 +1,12 @@
+legal;
+turn.number = 2;
+turn.active_player = A;
+turn.phase = postcombat_main;
+A.life = 23;
+B.life = 14;
+$subject.zone = A.graveyard;
+$rogue.controller = A;
+$rogue.owner = A;
+$wing.damage = 0;
+$draw.zone = A.hand;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.power_up.entry_discount";
+case = "Entry-turn power-up discounts generic and matching colored mana and supports two and three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "power-up", "activated-ability"];
+covers = ["602.2b", "702.193a", "702.193b"];
+
+state {
+  card "Volcanic Villain" as $subject { owner = A; controller = A; zone = hand; }
+  card "Aerial Doombot" as $three { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 1, colorless: 10 };
+}
+
+actions {
+  A cast $subject;
+  A activate $subject ability printed 2;
+  A cast $three;
+  A activate $three ability printed 2;
+}

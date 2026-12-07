@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Oxidize",
+  "oracle_id": "0ff78353-a26e-4b5a-948d-1c3b41d2dd1f",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact",
+    "foundation.effects.destroy_target_without_regeneration"
+  ],
+  "set_cases": [
+    "set.DST.oxidize"
+  ]
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.combat.unblocked_damage_redirects_to_untapped_source";
+case = "An untapped static source receives combat damage from an unblocked attacker instead of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage", "replacement", "unblocked"];
+covers = ["510.1b", "614.1a", "614.5", "614.6"];
+
+definitions {
+  card @attacker {
+    name = "Generic Attacker";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+  card @bodyguard {
+    name = "Generic Bodyguard";
+    types = [creature];
+    power = 2;
+    toughness = 5;
+    abilities { static redirect_unblocked_combat_damage_to_self; }
+  }
+}
+
+state {
+  card @attacker as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @bodyguard as $bodyguard {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+}

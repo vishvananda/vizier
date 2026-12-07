@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.announced-x-draw.modal";
+case = "Invoke the Firemind applies the announced X in either mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "draw"];
+covers = ["107.3a", "107.3i", "601.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 4, red: 2, colorless: 5 };
+  card oracle "2037659f-2efe-4321-afaf-961bbec35e9e" as $draw { owner = A; zone = hand; }
+  card oracle "2037659f-2efe-4321-afaf-961bbec35e9e" as $damage { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $remaining;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first;
+  }
+}
+
+actions {
+  A cast $draw choosing { variable x = 2; mode_group 1 = [mode 1]; };
+  A cast $damage choosing { variable x = 3; mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

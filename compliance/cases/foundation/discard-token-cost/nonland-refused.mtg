@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.discard-token-cost.nonland-refused";
+case = "Ayula's Influence cannot discard a creature in place of a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "create-token", "discard-cost", "boundary:recipient-root-order", "persistence:typed-discard-rejects-other-card"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  card oracle "25d955e3-2b98-4a75-bb51-6072000111be" as $influence { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $ordinary { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A activate $influence ability printed 1 choosing { discard = $ordinary; };
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ORI.undercity-troll";
+case = "Undercity Troll earns renown and its regeneration shield replaces destruction and heals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Undercity Troll", "renown", "regeneration", "destroy", "replacement-effect"];
+covers = ["702.112a", "701.15a", "701.15b", "701.8a"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 3, colorless: 1, black: 2 };
+  card "Undercity Troll" as $renowner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Undercity Troll" as $regenerator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; damage = 1; }
+  card "Murder" as $destroy_spell { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$renowner] at B hold;
+  B block [];
+  A activate $regenerator ability printed 2;
+  A cast $destroy_spell targeting $regenerator;
+}

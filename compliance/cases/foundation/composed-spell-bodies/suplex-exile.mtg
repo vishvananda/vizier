@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.composed_spell_bodies.suplex-exile";
+case = "Suplex damage exiles the damaged creature instead of letting it die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:composed-spell-bodies", "spell", "modal", "replacement"];
+covers = ["120.3e", "608.2c", "614.1a", "704.5g"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card oracle "2d1bbeda-2e81-4aaa-9494-094ec3dd6c3b" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
+  card oracle "b166b670-febc-4821-855e-f8d465644c03" as $artifact { owner = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $another { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$target]; };
+}

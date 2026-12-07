@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.effects.prepared_spell_and_cast";
+case = "A generic targeted prepare action creates a linked spell copy that its creature's controller can cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prepared", "casting", "exile", "target"];
+covers = ["722.1", "722.2", "722.3", "722.4"];
+
+definitions {
+  card @scout {
+    name = "Generic Prepared Scout";
+    types = [creature]; power = 2; toughness = 2;
+    prepare_name = "Scout's Plan";
+    prepare_mana_cost = "{G}";
+    prepare_type = "Sorcery — Prepare";
+    prepare_oracle_text = "You gain 3 life.";
+  }
+  card @waypoint {
+    name = "Generic Preparation Waypoint";
+    types = [instant];
+    oracle_text = "Target creature becomes prepared.";
+  }
+}
+
+state {
+  card @scout as $scout { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, green: 1 };
+}
+
+actions {
+  A cast @waypoint as $waypoint targeting $scout;
+  A cast prepared $scout;
+}

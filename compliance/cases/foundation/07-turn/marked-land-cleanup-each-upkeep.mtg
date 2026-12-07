@@ -1,0 +1,59 @@
+compliance = 3;
+id = "foundation.turn.marked_land_cleanup_each_upkeep";
+case = "A departed marker removes mire counters from one tracked land each upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "counter", "delayed-trigger", "leaves-battlefield", "upkeep"];
+covers = ["122.1", "305.7", "503.1", "603.6c", "603.7"];
+
+state {
+  turn {
+    number = 2;
+    active = A;
+    phase = beginning;
+    step = upkeep;
+    upcoming = [B, A];
+  }
+  card "Cyclopean Tomb" as $marker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $first_land {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $second_land {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Disenchant" as $destroy { owner = A; zone = hand; }
+  card "Ornithopter" as $a_advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter" as $b_advance {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana A = { colorless: 6, white: 1 };
+  card "Voltaic Key" as $untapper { owner = A; zone = battlefield; };
+}
+
+actions {
+  A activate $marker ability printed 1 targeting $first_land;
+  A activate $untapper ability printed 1 targeting $marker;
+  A activate $marker ability printed 1 targeting $second_land;
+  A cast $destroy targeting $marker;
+  A attack [$a_advance] at B;
+  B attack [$b_advance] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $marker choice 0 = $first_land;
+}

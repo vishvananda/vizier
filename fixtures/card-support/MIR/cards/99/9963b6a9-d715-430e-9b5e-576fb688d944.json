@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Locust Swarm",
+  "oracle_id": "9963b6a9-d715-430e-9b5e-576fb688d944",
+  "collector_numbers": [
+    "226"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_untaps_source",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_pump_once_each_turn_expires_and_resets",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.MIR.locust-swarm"
+  ]
+}

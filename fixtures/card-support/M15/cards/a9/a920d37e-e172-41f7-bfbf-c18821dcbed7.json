@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Goblin Roughrider",
+  "oracle_id": "a920d37e-e172-41f7-bfbf-c18821dcbed7",
+  "collector_numbers": [
+    "146"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M15.goblin-roughrider",
+    "set.WWK.goblin-roughrider"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M15.goblin-roughrider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Goblin\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

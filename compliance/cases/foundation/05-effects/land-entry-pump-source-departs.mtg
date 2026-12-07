@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.land_entry_pump_source_departs";
+case = "A pending land-entry pump never affects another permanent with the same name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "landfall", "source-departure", "resolution", "persistence:land-entry-source-pump"];
+covers = ["113.7a", "400.7", "603.3", "608.2h", "611.2c"];
+
+state {
+  card oracle "b16cef02-dcf8-4866-ac42-6ee929ddbea2" as $source { owner = A; zone = battlefield; }
+  card oracle "b16cef02-dcf8-4866-ac42-6ee929ddbea2" as $other { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A play $land;
+  A cast $bolt targeting $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

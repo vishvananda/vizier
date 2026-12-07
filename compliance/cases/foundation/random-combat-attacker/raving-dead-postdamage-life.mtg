@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.random-combat-attacker.raving-dead-postdamage-life";
+case = "Raving Dead hits its sampled opponent and rounds half their remaining life down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 3;
+defaults = isolated_action_v3;
+tags = ["foundation", "combat", "random", "life-loss", "boundary:recipient-root-order"];
+covers = ["508.1d", "510.2", "603.2", "608.2h"];
+
+state {
+  player B { life = 17; }
+  player C { life = 17; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "30e5d70e-6547-483a-a4ab-4c2eed296543" as $raving { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A attack [$raving] at C;
+}

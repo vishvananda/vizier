@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.reflexive-mana-payment.departed-damage-source";
+case = "Sparktongue Dragon's paid follow-up deals damage after the Dragon leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "reflexive-trigger", "mana-payment", "targeting", "boundary:recipient-root-order", "persistence:reflexive-departed-source"];
+covers = ["113.7a", "603.3d", "603.12", "608.2h"];
+
+state {
+  player B { life = 20; }
+  mana A = { colorless: 5, red: 3 };
+  mana B = { blue: 1 };
+  card oracle "1817acd5-5ed0-47b8-8e56-4715a488867e" as $dragon { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $dragon hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bounce targeting $dragon hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A choose for $dragon choice 0 = B;
+  checkpoint;
+  A pass priority; B pass priority;
+}

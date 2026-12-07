@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Summoned Dromedary",
+  "oracle_id": "697b14c6-fe6a-4880-9cf2-b6602a52ca0b",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.sorcery_graveyard_return",
+    "foundation.effects.sorcery_graveyard_return_rejects_battlefield",
+    "foundation.effects.sorcery_graveyard_return_rejects_end_step",
+    "foundation.effects.sorcery_graveyard_return_rejects_nonempty_stack",
+    "foundation.effects.sorcery_graveyard_return_rejects_opponent_turn",
+    "foundation.effects.sorcery_graveyard_return_rejects_unpaid_mana",
+    "foundation.exert.vigilance"
+  ],
+  "set_cases": [
+    "set.SOS.summoned-dromedary"
+  ]
+}

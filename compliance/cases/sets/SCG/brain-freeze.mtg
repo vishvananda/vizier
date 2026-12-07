@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.SCG.brain-freeze";
+case = "Brain Freeze mills three cards and its storm copy can mill a different player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "storm", "spell-copy", "stack"];
+covers = ["702.40a", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Blessed Wine" as $first { owner = A; zone = hand; }
+  card "Brain Freeze" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2, white: 1 };
+  card "Tormod's Crypt" as $a0 { owner = A; zone = library; }
+  card "Tormod's Crypt" as $a1 { owner = A; zone = library; }
+  card "Tormod's Crypt" as $a2 { owner = A; zone = library; }
+  card "Tormod's Crypt" as $a3 { owner = A; zone = library; }
+  card "Tormod's Crypt" as $b0 { owner = B; zone = library; }
+  card "Tormod's Crypt" as $b1 { owner = B; zone = library; }
+  card "Tormod's Crypt" as $b2 { owner = B; zone = library; }
+  card "Tormod's Crypt" as $b3 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $first hold;
+  A payment spend white;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A cast $subject targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

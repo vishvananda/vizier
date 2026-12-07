@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Satyr Rambler",
+  "oracle_id": "6ea0d274-564b-4785-801d-b3272a7b6bfa",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.THS.satyr-rambler",
+    "set.THS.satyr-rambler.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.satyr-rambler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Satyr\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.THS.satyr-rambler.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

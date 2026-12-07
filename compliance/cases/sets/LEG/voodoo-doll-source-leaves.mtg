@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LEG.voodoo-doll-source-leaves";
+case = "Voodoo Doll uses its last-known tap state and pin counters after it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Voodoo Doll", "end-step", "counter", "last-known-information"];
+covers = ["603.4", "608.2a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { red: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Voodoo Doll" as $doll {
+    owner = A; controller = A; zone = battlefield; counters = {"pin": 3};
+  }
+  card "Smelt" as $remove { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $remove targeting $doll hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

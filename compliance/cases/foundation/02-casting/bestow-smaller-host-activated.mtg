@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.bestow.smaller_host_activated";
+case = "Ordinary Trickster's Elk leaves the other creature's printed ability intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "bestow", "activation", "control"];
+covers = ["602.2", "702.103a"];
+
+state {
+  card oracle "5bca05c1-1c0a-45f4-aa20-69f68b99cd7e" as $gift { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $gift choosing { mode_group 1 = [mode 1]; };
+  A activate $host ability printed 1 targeting B;
+}

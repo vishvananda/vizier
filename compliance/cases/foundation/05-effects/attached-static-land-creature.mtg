@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.effects.attached_static_land_creature";
+case = "Corrupted Zendikon animates an enchanted land and returns it to its owner's hand when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "land", "animation", "trigger", "return"];
+covers = ["303.4", "305.7", "611.2a", "613.1", "603.6c", "701.6a"];
+
+
+state {
+  card oracle "3902048e-b7bf-4676-be92-e590bc76c729" as $doomed_aura { owner = A; zone = hand; }
+  card oracle "3902048e-b7bf-4676-be92-e590bc76c729" as $witness_aura { owner = A; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $destroy { owner = A; zone = hand; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $doomed { owner = B; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $witness { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 10, black: 10, red: 10 };
+}
+
+actions {
+  A cast $doomed_aura targeting $doomed hold;
+  A pass priority;
+  B pass priority;
+  A cast $witness_aura targeting $witness hold;
+  A pass priority;
+  B pass priority;
+  A cast $destroy targeting $doomed hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

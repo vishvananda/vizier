@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.GRN.dazzling-lights";
+case = "Dazzling Lights reduces combat damage, surveils two, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Dazzling Lights", "instant", "power", "until-end-of-turn", "surveil", "target"];
+covers = ["601.2a", "608.2c", "611.2a", "701.25a"];
+
+state {
+  card "Dazzling Lights" as $spell { owner = A; controller = A; zone = hand; }
+  card "Bonebreaker Giant" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Mountain" as $kept;
+    card "Forest" as $first;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$first];
+  A attack [$target] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

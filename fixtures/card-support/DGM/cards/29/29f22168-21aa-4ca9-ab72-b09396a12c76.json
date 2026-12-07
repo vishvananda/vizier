@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Spike Jester",
+  "oracle_id": "29f22168-21aa-4ca9-ab72-b09396a12c76",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.DGM.spike-jester",
+    "set.DGM.spike-jester.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.spike-jester",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, red]",
+        "power": 3,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.DGM.spike-jester.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

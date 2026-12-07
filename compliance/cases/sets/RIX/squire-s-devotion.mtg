@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.RIX.squire-s-devotion";
+case = "Squire's Devotion buffs its host and creates a lifelink Vampire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Squire's Devotion", "aura", "enchant creature", "lifelink", "token", "enters"];
+covers = ["303.4a", "603.2", "611.2a", "701.6a", "702.15a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 2, red: 1 };
+  card "Eager Cadet" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Squire's Devotion" as $aura { owner = A; zone = hand; }
+  card "Unnatural Speed" as $haste { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $bearer;
+  A cast $haste targeting $created_token_1;
+  A attack [$bearer, $created_token_1] at B hold;
+  B block [];
+}

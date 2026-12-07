@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.charisma";
+case = "Charisma gains control of a creature damaged by its enchanted creature while the Aura remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Charisma", "aura", "damage", "trigger", "control", "continuous-effect"];
+covers = ["303.4", "510.1", "603.2", "603.3", "611.2a", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Amphin Cutthroat" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast "Charisma" as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.mana.controlled_cast_refuses_restricted_land";
+case = "Artifact-only mana cannot help pay the generic cost of a controlled instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "casting", "mana-ability", "player-control", "boundary:recipient-root-order"];
+covers = ["106.6", "601.2g", "605.1a", "608.2c", "723.7"];
+
+state {
+  card oracle "e8ad3a77-b293-4d69-b080-27ca9f95d443" as $word { owner = A; zone = hand; }
+  card oracle "86ef6474-613f-41fb-931c-d4279b03ed99" as $spell { owner = B; zone = hand; }
+  card oracle "ba284fe6-bb29-455c-8321-9714a0cdc05e" as $workshop { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain1 { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain2 { owner = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $word targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $word choice 0 = $spell;
+  A payment activate $workshop;
+  A payment activate $mountain1;
+  A payment activate $mountain2;
+  A payment commit;
+}

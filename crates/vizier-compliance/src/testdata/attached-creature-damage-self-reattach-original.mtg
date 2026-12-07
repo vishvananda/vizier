@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_damage_reattached";
+case = "Damage to an enchanted creature triggers its destruction and cleans up the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage", "creature", "destroy", "trigger"];
+covers = ["303.4", "603.2", "603.3", "608.2h", "701.5a", "704.5m"];
+
+definitions {
+  card @aura {
+    name = "Generic Damage Bind";
+    mana_cost = [colored blue 1];
+    types = [enchantment];
+    subtypes = [aura];
+    oracle_text = "Enchant creature\nWhen enchanted creature is dealt damage, destroy it.\n{0}: Attach this Aura to target creature.";
+  }
+  card @shock {
+    name = "Generic Creature Shock";
+    mana_cost = [colored red 1];
+    types = [instant];
+    oracle_text = "Generic Creature Shock deals 2 damage to target creature.";
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @aura as $aura { owner = A; zone = A.hand; }
+  card "Devoted Hero" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $other { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card @shock as $shock { owner = A; zone = A.hand; }
+  mana A = { blue: 1, red: 1 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A cast $shock targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A activate $aura ability printed 3 targeting $other;
+}

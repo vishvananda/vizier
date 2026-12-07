@@ -1,0 +1,10 @@
+legal;
+$crier.tapped = true;
+$paid.zone = A.graveyard;
+$kept.zone = A.hand;
+battlefield.objects = [$crier, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Citizen"];
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Citizen"];
+stack.objects = [];

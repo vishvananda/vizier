@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.M15.scrapyard-mongrel";
+case = "Scrapyard Mongrel gains its bonus from controlled support and loses it on departure despite opposing and off-battlefield support";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Scrapyard Mongrel", "artifact", "trample", "conditional static ability"];
+covers = ["109.5", "611.3b", "611.3a", "613.4c", "702.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  zone A.library bottom_to_top { card "Mountain" as $a_draw_b; }
+  zone B.library bottom_to_top { card "Mountain" as $b_draw; }
+  card "Scrapyard Mongrel" as $reserve { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $opponent_support { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $hand_support { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = A; zone = battlefield; }
+  card "Scrapyard Mongrel" as $mongrel {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Giant Octopus" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $ground_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $b_advance {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$mongrel] at B hold;
+  B block [$blocker -> $mongrel];
+  A assign combat_damage from $mongrel = [$blocker: 3, B: 2];
+  A pass priority; B pass priority;
+  A cast "Smelt" as $removal targeting $artifact;
+  A pass priority; B pass priority;
+  B attack [$b_advance] at A;
+  A attack [$reserve] at B hold;
+  B block [$ground_blocker -> $reserve];
+}

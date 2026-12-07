@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Great Furnace",
+  "oracle_id": "f4819061-b0b5-48ab-af7b-6525c3d2eab7",
+  "collector_numbers": [
+    "187"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.BRC.great-furnace",
+    "set.BRC.great-furnace.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BRC.great-furnace",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Land\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.BRC.great-furnace.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "red",
+        "consumer": "\"Raging Goblin\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

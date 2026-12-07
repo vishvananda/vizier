@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Rock Badger",
+  "oracle_id": "1f5ac983-a7a5-4b9d-a25c-727a7de6c465",
+  "collector_numbers": [
+    "226",
+    "226★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.mountainwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.10E.rock-badger",
+    "set.10E.rock-badger.mountainwalk",
+    "set.MMQ.rock-badger",
+    "set.MMQ.rock-badger.mountainwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.rock-badger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Badger\", \"Beast\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.10E.rock-badger.mountainwalk",
+      "template": "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

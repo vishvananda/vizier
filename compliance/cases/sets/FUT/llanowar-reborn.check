@@ -1,0 +1,10 @@
+legal;
+$source.tapped = true;
+$entered.tapped = true;
+$entered.counter["+1/+1"] = 1;
+$source.counter["+1/+1"] = absent;
+$receiver.counter["+1/+1"] = 1;
+$payment.zone = A.graveyard;
+A.life = 20;
+$receiver.power = 5;
+stack.objects = [];

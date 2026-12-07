@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.WAR.leyline-prowler";
+case = "Leyline Prowler pays for a blue spell with its tap ability and another instance gains life while killing a larger blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Leyline Prowler", "deathtouch", "lifelink", "mana", "any color", "tap"];
+covers = ["106.1", "605.1a", "605.1b", "602.2b", "702.2", "702.15"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Leyline Prowler" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Reach Through Mists" as $spell { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  card "Leyline Prowler" as $fighter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 producing blue;
+  A cast $spell targeting A;
+  A attack [$fighter] at B hold;
+  B block [$blocker -> $fighter];
+}

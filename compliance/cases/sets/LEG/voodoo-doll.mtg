@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.LEG.voodoo-doll";
+case = "Voodoo Doll adds a pin counter and damages a target for its pin counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Voodoo Doll", "artifact", "counter", "damage", "targeting", "upkeep"];
+covers = ["120.3", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  card "Voodoo Doll" as $doll {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $mana_one {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $mana_two {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $doll ability printed 3 choosing {
+    target_group 1 = [A];
+    variable x = 1;
+  };
+  B pass priority;
+  A pass priority;
+}

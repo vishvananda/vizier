@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DSK.entity-tracker-flash-control";
+case = "Entity Tracker and a real flash enchantment resolve on the opponent's main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "flash", "eerie", "draw"];
+covers = ["603.2", "608.2c", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, blue: 1, green: 1 };
+  card "Entity Tracker" as $source { owner = A; zone = hand; }
+  card "Turtle Power!" as $entry { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $entry hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

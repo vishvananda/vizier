@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.dredge.opponent_draw";
+case = "A graveyard dredger does not replace another player draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "dredge", "draw", "graveyard", "mill"];
+covers = ["702.52a", "702.52b", "121.2", "614.9"];
+
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $subject { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+}

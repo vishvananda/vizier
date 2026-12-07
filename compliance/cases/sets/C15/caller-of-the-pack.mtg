@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.C15.caller-of-the-pack";
+case = "Caller of the Pack tramples through a blocker while Myriad attacks another opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Caller of the Pack", "trample", "myriad", "combat-exile"];
+covers = ["508.4", "702.19a", "702.116a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Caller of the Pack" as $caller { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$caller] at B;
+  A choose for $caller choice 0 = C;
+  B block [$blocker -> $caller];
+  A assign combat_damage from $caller = [$blocker: 3, B: 5];
+}

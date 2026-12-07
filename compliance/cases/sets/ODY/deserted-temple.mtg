@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ODY.deserted-temple";
+case = "Deserted Temple untaps a target land using mana from another copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Deserted Temple", "land", "activated-ability", "mana", "tap", "untap", "targeting"];
+covers = ["106.1", "602.2b", "605.1a", "605.3a", "608.2c", "701.21a"];
+
+state {
+  card "Deserted Temple" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Deserted Temple" as $temple { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $target_land { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A activate $temple ability printed 2 targeting $target_land;
+}

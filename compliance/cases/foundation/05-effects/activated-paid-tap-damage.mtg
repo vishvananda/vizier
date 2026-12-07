@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.activated_paid_tap_damage";
+case = "Mana and tap costs are paid before an activated ability resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "damage", "mana", "tap-cost"];
+covers = ["107.5", "115.1a", "120.3e", "602.1", "602.2b", "608.2c"];
+
+state {
+  card "Rod of Ruin" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $device ability printed 1 targeting $creature;
+}

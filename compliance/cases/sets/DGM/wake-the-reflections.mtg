@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DGM.wake-the-reflections";
+case = "Wake the Reflections copies a controlled creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "populate-exemplar", "populate", "token", "copy", "choice"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+
+state {
+  mana A = { colorless: 24, green: 8, white: 8, black: 1 };
+  mana B = { black: 1 };
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $maker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $maker ability printed 1 creating $original;
+  A cast oracle "211868ca-662b-4054-bf50-c9e16bb58c49" as $subject;
+  A choose for $subject choice 0 = $original;
+}

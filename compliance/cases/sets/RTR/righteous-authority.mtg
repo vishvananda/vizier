@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.RTR.righteous-authority";
+case = "Righteous Authority counts the host controller hand and gives that player an extra draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "aura"];
+covers = ["303.4a", "504.1", "603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, blue: 1, colorless: 3 };
+  card "Armored Warhorse" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $a_hand { owner = A; zone = hand; }
+  card "Urza's Bauble" as $b_hand { owner = B; zone = hand; }
+  card "Righteous Authority" as $aura { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+  card "Urza's Bauble" as $undrawn;
+  card "Urza's Bauble" as $extra;
+  card "Urza's Bauble" as $normal;
+  }
+}
+actions {
+  A cast $aura targeting $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

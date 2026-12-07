@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Catacomb Slug",
+  "oracle_id": "1b0b5264-2810-4ac5-8b2e-8abbf4016287",
+  "collector_numbers": [
+    "86"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.aura_shared_type_expires"
+  ],
+  "set_cases": [
+    "set.ORI.catacomb-slug",
+    "set.RTR.catacomb-slug"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.catacomb-slug",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Slug\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

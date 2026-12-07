@@ -1,0 +1,123 @@
+syntax = "proto3";
+package vizier.analysis.v8;
+
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/mtg/v2/boundary.proto";
+
+// Recipient-semantic commands, not engine state or a private checkpoint.
+// Split from simulation.proto without changing message names or field tags.
+message SimulationTarget {
+  oneof kind { uint64 card = 1; uint32 player = 2; }
+}
+message SimulationBlocker { uint64 blocker = 1; uint64 attacker = 2; }
+message CardHandles { repeated uint64 cards = 1; }
+message AttackAction {
+  repeated uint64 attackers = 1;
+  uint32 defender = 2;
+  repeated AttackerDefender attacker_defenders = 3;
+}
+message AttackerDefender { uint64 attacker = 1; SimulationTarget defender = 2; }
+message BlockAction { repeated SimulationBlocker assignments = 1; }
+message DamageAssignment {
+  uint64 source = 1;
+  oneof target { uint64 card = 2; uint32 player = 3; }
+  sint64 amount = 4;
+}
+message DamageAction { repeated DamageAssignment assignments = 1; }
+message ManaAction {
+  uint64 source = 1;
+  uint32 ordinal = 2;
+  optional vizier.mtg.v2.ManaKind mana = 3;
+  optional vizier.mtg.v2.ManaTriggeredSelections triggered_mana = 4;
+  optional uint32 counters_removed = 5;
+  optional uint64 sacrifice = 6;
+}
+message AbilityAction { uint64 source = 1; uint32 ordinal = 2; }
+message ProliferateAction { repeated uint64 objects = 1; repeated uint32 players = 2; }
+message EmptyAction {}
+message VariableAssignment { uint32 variable = 1; sint64 value = 2; }
+message VariablesAction { repeated VariableAssignment variables = 1; }
+message ModesAction { repeated uint32 modes = 1; }
+message TappedStateAction { uint64 target = 1; bool tapped = 2; }
+message TextWordAction {
+  uint64 target = 1;
+  vizier.mtg.v2.TextWordSubstitution substitution = 2;
+}
+// Option identities belong to the current request in every world alike.
+message TriggerOrderAction { repeated uint32 order = 1; }
+message TargetGroupSelection { uint32 group = 1; repeated SimulationTarget targets = 2; repeated sint64 divisions = 3; }
+message TargetGroupsAction { repeated TargetGroupSelection groups = 1; }
+// A whole payment: source activations in order, floating pool-unit indices,
+// sacrifices and graph-local effect handles. Repeated effect mana is legal.
+message PaymentAction {
+  optional uint32 assist_player = 7;
+  optional int64 assist_amount = 8;
+  uint32 phyrexian_life = 5;
+  repeated ManaAction sources = 1;
+  repeated uint32 floating = 2;
+  repeated uint64 sacrifices = 3;
+  repeated uint64 special_sources = 4;
+  repeated FloatingManaAssignment floating_assignments = 9;
+}
+message FloatingManaAssignment {
+  // Index into this payment's chosen floating picks.
+  uint32 pick = 1;
+  uint32 requirement = 2;
+}
+message SimulationAction {
+  // Engine-local AutoPay cannot promise the same concrete sources after import.
+  reserved 8;
+  reserved "auto_pay";
+  uint32 player = 1;
+  oneof kind {
+    uint64 play_land = 2;
+    uint64 cast = 3;
+    AttackAction attack = 4;
+    BlockAction block = 5;
+    DamageAction damage = 6;
+    CardHandles select_cards = 7;
+    ManaAction pay_source = 9;
+    EmptyAction commit_payment = 10;
+    EmptyAction cancel_payment = 11;
+    ManaAction activate_mana = 12;
+    EmptyAction pass = 13;
+    EmptyAction keep = 14;
+    EmptyAction mulligan = 15;
+    AbilityAction activate_ability = 16;
+    SimulationTarget choose_target = 17;
+    EmptyAction cancel_target = 18;
+    VariablesAction choose_variables = 19;
+    ModesAction choose_modes = 20;
+    uint64 choose_object = 21;
+    ManaAction choose_mana_ability = 22;
+    uint64 sacrifice_for_payment = 23;
+    TappedStateAction choose_tapped_state = 24;
+    vizier.mtg.v2.BasicLandType choose_basic_land_type = 25;
+    TextWordAction choose_text_word = 26;
+    uint32 choose_damage_interception = 27;
+    uint32 choose_replacement = 28;
+    TriggerOrderAction order_triggers = 29;
+    EmptyAction cancel_choice = 30;
+    TargetGroupsAction choose_targets = 31;
+    bool choose_boolean = 32;
+    uint32 spend_floating = 33;
+    PaymentAction pay = 34;
+    // Search-only stages; the public command commits one complete Pay.
+    uint64 pay_special = 35;
+    vizier.mtg.v2.DecisionValue choose_scalar = 36;
+    CardHandles choose_discard_placement = 37;
+    uint32 choose_component_definition = 38;
+    uint64 activate_special_mana = 39;
+    EmptyAction kick = 40;
+    EmptyAction bargain = 50;
+    uint32 replicate = 51;
+    EmptyAction teamwork = 52;
+    EmptyAction pay_alternative_life = 53;
+    bool choose_starting_player = 54;
+    uint64 play_back_face = 41;
+    ProliferateAction choose_proliferate = 42;
+    EmptyAction buyback = 43;
+    AbilityAction splice = 49;
+    vizier.mtg.v2.VentureOption choose_venture = 44;
+  }
+}

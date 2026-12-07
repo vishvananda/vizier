@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Rune of Protection: Red",
+  "oracle_id": "9b3f6b29-675a-4153-9582-03318851b20e",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.chosen_source_prevention_follows_last_known_source",
+    "foundation.effects.chosen_source_prevention_follows_permanent_spell",
+    "foundation.effects.chosen_source_prevention_locks_source",
+    "foundation.effects.chosen_source_prevention_rejects_wrong_color",
+    "foundation.effects.cycling_generic_two"
+  ],
+  "set_cases": [
+    "set.USG.rune-of-protection-red",
+    "set.USG.rune-of-protection-red-nonred-refused",
+    "set.USG.rune-of-protection-red-recheck-control"
+  ]
+}

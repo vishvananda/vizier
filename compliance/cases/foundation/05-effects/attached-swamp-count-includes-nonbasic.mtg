@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.attached_swamp_count_includes_nonbasic";
+case = "Swamp subtype counts even on a nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "oracle-parser", "attachment"];
+covers = ["303.4", "601.2c", "611.3a"];
+
+state {
+  mana A = { colorless: 2, black: 1 };
+  card "Bonebreaker Giant" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Bayou" as $dual { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Quag Sickness" as $aura targeting $host;
+}

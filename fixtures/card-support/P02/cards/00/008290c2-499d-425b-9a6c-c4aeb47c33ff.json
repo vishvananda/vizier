@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Dakmor Scorpion",
+  "oracle_id": "008290c2-499d-425b-9a6c-c4aeb47c33ff",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.dakmor-scorpion",
+    "set.S99.dakmor-scorpion"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.dakmor-scorpion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Scorpion\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.graveyard_cost.cast_from_graveyard";
+case = "Casting from a graveyard excludes the casting card from its own discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "cost-reduction", "escape", "boundary:recipient-root-order"];
+covers = ["601.2a", "601.2f", "118.7a", "702.138a"];
+
+definitions {
+  card @subject { name = "Generic Graveyard Escape Discount"; mana_cost = [generic 9, colored green 1]; types = [creature]; power = 4; toughness = 4; oracle_text = "This spell costs {1} less to cast for each creature card in your graveyard.\nEscape—{4}{G}, Exile one other card from your graveyard."; }
+  card @body { name = "Generic Graveyard Creature"; types = [creature]; power = 1; toughness = 3; }
+  card @filler { name = "Generic Escape Payment"; types = [artifact]; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = A.graveyard; }
+  card @body as $body { owner = A; zone = A.graveyard; }
+  card @filler as $filler { owner = A; zone = A.graveyard; }
+  mana A = { colorless: 3, green: 1 };
+}
+
+actions {
+  A cast $subject choosing { exile = $filler; };
+}

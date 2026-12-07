@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.OTJ.sterling-keykeeper-nonmount-control";
+case = "Sterling Keykeeper can target and tap a non-Mount creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Sterling Keykeeper", "activated-ability", "target restriction", "Mount"];
+covers = ["115.1c", "602.2b", "608.2c"];
+
+state {
+  card "Sterling Keykeeper" as $keykeeper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $mount {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 2 };
+}
+
+actions {
+  A activate $keykeeper ability printed 1 targeting $mount;
+}

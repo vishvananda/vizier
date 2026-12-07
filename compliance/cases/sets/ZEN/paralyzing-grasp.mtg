@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ZEN.paralyzing-grasp";
+case = "Paralyzing Grasp keeps the enchanted creature tapped through its untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Paralyzing Grasp", "Aura", "restriction", "untap"];
+covers = ["303.4", "502.2", "701.21a"];
+
+state {
+  card "Paralyzing Grasp" as $grasp {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $ordinary {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $grasp targeting $bear;
+  A attack [$advance] at B;
+  B attack [$ordinary] at A;
+}

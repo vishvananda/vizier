@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Muck Rats",
+  "oracle_id": "bca13a12-6723-4a5e-8f1b-21646a8b3e7e",
+  "collector_numbers": [
+    "84"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.muck-rats",
+    "set.POR.muck-rats",
+    "set.S99.muck-rats"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.muck-rats",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Rat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

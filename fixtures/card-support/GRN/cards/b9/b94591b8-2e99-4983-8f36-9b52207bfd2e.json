@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Nightveil Predator",
+  "oracle_id": "b94591b8-2e99-4983-8f36-9b52207bfd2e",
+  "collector_numbers": [
+    "191"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.GRN.nightveil-predator",
+    "set.GRN.nightveil-predator.deathtouch",
+    "set.GRN.nightveil-predator.flying",
+    "set.GRN.nightveil-predator.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.nightveil-predator",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, blue]",
+        "power": 3,
+        "subtypes": "[\"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.GRN.nightveil-predator.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.GRN.nightveil-predator.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.GRN.nightveil-predator.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

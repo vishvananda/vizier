@@ -1,0 +1,13 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$draw_card.zone = A.hand;
+$reserve.zone = A.library;
+$aura.zone = A.graveyard;
+$remove.zone = A.graveyard;
+$host.zone = battlefield;
+$host.power = 2;
+$host.toughness = 2;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

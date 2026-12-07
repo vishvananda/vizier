@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.PLC.fa-adiyah-seer";
+case = "Fa'adiyah Seer keeps a revealed land and discards a revealed nonland";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Fa'adiyah Seer", "activated-ability", "draw", "discard", "land", "reveal", "tap"];
+covers = ["121.1", "302.6", "602.2b", "608.2c", "701.8a", "701.9a"];
+
+state {
+  card "Fa'adiyah Seer" as $nonland_seer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fa'adiyah Seer" as $land_seer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Forest" as $land_drawn;
+    card "Grizzly Bears" as $nonland_drawn;
+  }
+}
+
+actions {
+  A activate $nonland_seer ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $land_seer ability printed 1;
+  A pass priority;
+  B pass priority;
+}

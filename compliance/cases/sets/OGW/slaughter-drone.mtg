@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.OGW.slaughter-drone";
+case = "Slaughter Drone is colorless and spends colorless mana to gain deathtouch for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Slaughter Drone", "devoid", "colorless", "deathtouch", "duration"];
+covers = ["702.114a", "702.2a", "602.2b", "611.2a", "514.2"];
+
+
+state {
+  card "Slaughter Drone" as $drone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Ice" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $drone ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$drone] at B hold;
+  B block [$blocker -> $drone];
+}

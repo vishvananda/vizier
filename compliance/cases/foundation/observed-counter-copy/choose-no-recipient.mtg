@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.observed-counter-copy.choose-no-recipient";
+case = "Host of the Hereafter lets its controller announce zero recipients even when it is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "event-subject", "optional-target"];
+covers = ["115.1d", "122.8", "603.3d", "603.4"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "3431338b-928a-47f2-bc2f-f3c5d8eda8d0" as $host { owner = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $donor { owner = A; zone = battlefield; counters = {"charge": 2}; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $donor hold;
+  A pass priority; B pass priority;
+  A choose for $host choice 0 = [];
+  A pass priority; B pass priority;
+}

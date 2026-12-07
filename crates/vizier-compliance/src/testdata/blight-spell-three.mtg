@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.blight.spell_three";
+case = "A mandatory blight puts all three counters on one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "blight"];
+covers = ["701.68", "602.2b", "608.2c", "122.1"];
+
+definitions {
+  card @subject { name = "Generic Blight Spell"; types = [instant]; oracle_text = "Blight 3."; }
+}
+state {
+  card "Great-Horn Krushok" as $body { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Great-Horn Krushok" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $prop { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast @subject as $subject;
+  A choose for $subject choice 0 = $body;
+}

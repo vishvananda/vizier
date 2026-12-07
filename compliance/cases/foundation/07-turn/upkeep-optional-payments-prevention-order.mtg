@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.turn.upkeep_optional_payments_prevention_order";
+case = "After every payment answer, a nonpayer chooses between two damage prevention effects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "optional-payment", "multiplayer", "persistence:all-player-payment-damage-order"];
+covers = ["101.4", "118.3", "608.2c", "615.1a", "616.1"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { black: 1 };
+  mana C = { colorless: 3 };
+  card "Island" as $library_a { owner = A; zone = library; }
+  card "Island" as $library_b { owner = B; zone = library; }
+  card "Island" as $library_c { owner = C; zone = library; }
+  card "Lim-Dûl's Hex" as $hex { owner = A; controller = A; zone = battlefield; }
+  card "Circle of Protection: Black" as $shield_one { owner = A; controller = A; zone = battlefield; }
+  card "Circle of Protection: Black" as $shield_two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $shield_one ability printed 1;
+  A choose for $shield_one choice 0 = $hex;
+  A activate $shield_two ability printed 1;
+  A choose for $shield_two choice 0 = $hex;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A payment cancel;
+  B payment cancel;
+  C payment auto;
+  checkpoint;
+  A choose for $shield_one choice 0 = 1;
+}

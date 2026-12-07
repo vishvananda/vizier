@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.aerie_mystics_shroud_ally_refuses";
+case = "Aerie Mystics grants shroud to its ally before cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["shroud", "targeting", "activated-ability"];
+covers = ["115.1a", "602.2b", "702.18a"];
+state {
+  mana A = { green: 1, blue: 1, red: 1, colorless: 1 };
+  card "Aerie Mystics" as $mystics { owner = A; zone = battlefield; }
+  card "Armored Warhorse" as $ally { owner = A; zone = battlefield; }
+}
+actions {
+  A activate $mystics ability printed 2;
+
+  A cast "Shock" as $probe targeting $ally;
+}

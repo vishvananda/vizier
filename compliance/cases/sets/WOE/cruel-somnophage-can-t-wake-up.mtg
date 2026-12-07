@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.WOE.cruel-somnophage-can-t-wake-up";
+case = "Can't Wake Up mills the target player's four cards, exiles into Adventure permission, and Somnophage counts only graveyard creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Cruel Somnophage", "Adventure", "mill", "exile", "graveyard", "power", "toughness"];
+covers = ["604.1", "613.4c", "701.13", "715.3", "715.4", "715.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cruel Somnophage // Can't Wake Up" as $witness { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cruel Somnophage // Can't Wake Up" as $adventure { owner = A; controller = A; zone = hand; }
+  card "Cruel Somnophage // Can't Wake Up" as $dormant { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $grave_a { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $grave_b { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $grave_artifact { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top {
+    card "Tormod's Crypt" as $b_bottom;
+    card "Balduvian Bears" as $mill_creature_a;
+    card "Welding Jar" as $mill_artifact_a;
+    card "Balduvian Bears" as $mill_creature_b;
+    card "Welding Jar" as $mill_artifact_b;
+  }
+  zone A.library bottom_to_top {
+    card "Tormod's Crypt" as $a_library;
+    card "Tormod's Crypt" as $self_first;
+    card "Tormod's Crypt" as $self_second;
+    card "Tormod's Crypt" as $self_third;
+    card "Tormod's Crypt" as $self_fourth;
+  }
+  mana A = { blue: 2, black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $adventure choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [B];
+  };
+  A cast $adventure;
+  A cast $dormant choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [A];
+  };
+}

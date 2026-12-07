@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.STX.twinscroll-shaman";
+case = "Twinscroll Shaman deals combat damage in both steps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Twinscroll Shaman", "combat", "double-strike"];
+covers = ["510.4", "702.4a", "702.4b"];
+
+state {
+  player B { life = 20; }
+  card "Twinscroll Shaman" as $shaman {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$shaman] at B;
+}

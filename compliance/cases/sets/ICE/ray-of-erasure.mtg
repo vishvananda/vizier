@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.ray-of-erasure";
+case = "Ray of Erasure mills a target player and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Ray of Erasure", "delayed-trigger", "draw", "library", "mill", "targeting"];
+covers = ["401.2", "603.7", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1 };
+  card "Ray of Erasure" as $ray { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+  zone B.library bottom_to_top {
+    card "Forest" as $bottom;
+    card "Island" as $top;
+  }
+}
+
+actions {
+  A cast $ray targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

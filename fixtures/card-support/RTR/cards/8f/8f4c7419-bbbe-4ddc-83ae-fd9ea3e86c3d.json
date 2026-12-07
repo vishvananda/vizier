@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Rakdos Ragemutt",
+  "oracle_id": "8f4c7419-bbbe-4ddc-83ae-fd9ea3e86c3d",
+  "collector_numbers": [
+    "185"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.RTR.rakdos-ragemutt",
+    "set.RTR.rakdos-ragemutt.haste",
+    "set.RTR.rakdos-ragemutt.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.rakdos-ragemutt",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, red]",
+        "power": 3,
+        "subtypes": "[\"Dog\", \"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.RTR.rakdos-ragemutt.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.rakdos-ragemutt.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ICE.altar-of-bone";
+case = "Altar of Bone sacrifices a creature to search for a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Altar of Bone", "library", "search", "sacrifice", "sorcery"];
+covers = ["118.8", "601.2f", "601.2g", "601.2h", "608.2c", "701.21a", "701.23"];
+
+state {
+  card "Altar of Bone" as $altar {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Altar of Bone" as $declined_altar {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Grizzly Bears" as $fodder {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $declined_fodder {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $chosen { owner = A; zone = library; }
+  card "Grizzly Bears" as $unchosen { owner = A; zone = library; }
+  card "Sol Ring" as $other { owner = A; zone = library; }
+  mana A = { green: 2, white: 2 };
+}
+
+actions {
+  A cast $altar choosing { sacrifice = $fodder; };
+  A choose for $altar choice 0 = $chosen;
+  A cast $declined_altar choosing { sacrifice = $declined_fodder; };
+  A cancel decision;
+}

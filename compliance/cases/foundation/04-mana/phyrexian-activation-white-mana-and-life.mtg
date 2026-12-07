@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mana.phyrexian_activation_white_mana_and_life";
+case = "Blinding Souleater can activate its ability with colored mana or two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "phyrexian-mana"];
+covers = ["107.4f", "602.2b"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 1 };
+  card oracle "f5f330a5-14a0-4bfe-ba46-4616692b7bd3" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f5f330a5-14a0-4bfe-ba46-4616692b7bd3" as $second { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first_target { owner = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second_target { owner = B; zone = battlefield; }
+}
+actions {
+  A activate $subject ability printed 1 targeting $first_target;
+  A activate $second ability printed 1 targeting $second_target;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ECL.unforgiving-aim";
+case = "Unforgiving Aim destroys a flyer or enchantment, or creates its two-color Elf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Unforgiving Aim", "modal", "flying", "enchantment", "Elf", "token"];
+covers = ["111.1", "111.2", "111.10b", "601.2b", "608.2c", "700.2", "701.8a"];
+
+state {
+  mana A = { green: 9 };
+  card "Unforgiving Aim" as $fly_spell { owner = A; controller = A; zone = hand; }
+  card "Unforgiving Aim" as $enchantment_spell { owner = A; controller = A; zone = hand; }
+  card "Unforgiving Aim" as $token_spell { owner = A; controller = A; zone = hand; }
+  card "Chapel Geist" as $flying_creature { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $ground_creature { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $fly_spell as $fly_stack choosing { mode_group 1 = [mode 1]; target_group 1 = [$flying_creature]; };
+  A cast $enchantment_spell as $enchantment_stack choosing { mode_group 1 = [mode 2]; target_group 1 = [$enchantment]; };
+  A cast $token_spell as $token_stack choosing { mode_group 1 = [mode 3]; };
+}

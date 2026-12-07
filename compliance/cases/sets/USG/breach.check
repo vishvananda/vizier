@@ -1,0 +1,9 @@
+legal;
+$spell.zone = A.graveyard;
+$target.zone = battlefield;
+$target.power = 2;
+$target.toughness = 2;
+$target.damage = 0;
+$blocker.zone = B.graveyard;
+turn.step = upkeep;
+stack.objects = [];

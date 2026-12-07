@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.LEG.pradesh-gypsies";
+case = "Pradesh Gypsies gives a target creature -2/-0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Pradesh Gypsies", "activated-ability", "power-toughness", "tap", "targeting", "until-end-of-turn"];
+covers = ["107.5", "115.1a", "602.2b", "608.2c", "611.2a", "613.4c", "701.26a"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card "Pradesh Gypsies" as $gypsies {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Axebane Beast" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $gypsies ability printed 1 targeting $target;
+}

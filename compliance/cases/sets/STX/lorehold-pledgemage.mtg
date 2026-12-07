@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.STX.lorehold-pledgemage";
+case = "Lorehold Pledgemage grows for its own casts and copies, ignores an opposing cast, and expires after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Lorehold Pledgemage", "first-strike", "magecraft", "cast", "copy", "until-end-of-turn"];
+covers = ["207.2c", "603.2", "603.3", "611.2a", "613.4c", "702.7a", "707.10"];
+
+state {
+  mana A = { red: 3 };
+  mana B = { green: 1 };
+  card "Plains" as $draw_b { owner = B; zone = library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Lorehold Pledgemage" as $pledgemage {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Scorching Spear" as $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast "Fork" as $copy targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Hornet Sting" as $opposing targeting A;
+  A attack [$pledgemage] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

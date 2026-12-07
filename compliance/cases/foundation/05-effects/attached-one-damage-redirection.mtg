@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.attached_one_damage_redirection";
+case = "An attached redirection consumes one point and leaves subsequent damage alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "activated-ability", "damage", "redirection", "any target"];
+covers = ["303.4", "602.2b", "608.2c", "115.1a", "120.3", "614.1a", "614.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 5, blue: 6, colorless: 5 };
+  mana B = { red: 2 };
+  card "Indomitable Ancients" as $destination { owner = A; controller = A; zone = battlefield; }
+  card "Indomitable Ancients" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ward of Piety" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $bearer;
+  A activate $aura ability printed 2 targeting $destination hold;
+  A cast "Boomerang" targeting $aura;
+  A pass priority;
+  B cast "Lightning Bolt" targeting $bearer hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast "Lightning Bolt" targeting $bearer hold;
+  B pass priority;
+  A pass priority;
+}

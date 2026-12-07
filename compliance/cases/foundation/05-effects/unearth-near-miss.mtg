@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.unearth_near_miss";
+case = "An ordinary activated ability cannot be used from a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "unearth", "near-miss", "illegal"];
+covers = ["113.6", "602.2b", "702.84a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Combat Courier" as $ordinary { owner = A; controller = A; zone = graveyard; }
+}
+
+actions { A activate $ordinary ability printed 1; }

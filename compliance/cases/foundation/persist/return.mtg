@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.persist.return";
+case = "Persist returns the deceased creature with exactly one minus counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persist", "parsed-oracle", "zone-change", "counter"];
+covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "2141b48d-5a04-40dd-a76b-457ac06b56c2" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $removal targeting $subject;
+}

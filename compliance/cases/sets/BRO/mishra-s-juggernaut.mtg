@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.BRO.mishra-s-juggernaut";
+case = "Mishra's Juggernaut unearths, attacks with haste, and tramples excess damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Mishra's Juggernaut", "unearth", "haste", "trample", "attack-each-combat"];
+covers = ["508.1a", "508.1d", "510.1c", "702.19a", "702.84a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5, red: 1 };
+  card "Mishra's Juggernaut" as $juggernaut { owner = A; controller = A; zone = graveyard; }
+  card "Utopia Tree" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $juggernaut ability printed 3;
+  A pass priority;
+  B pass priority;
+  A attack [$juggernaut] at B hold;
+  B block [$blocker -> $juggernaut];
+  A assign combat_damage from $juggernaut = [$blocker: 2, B: 3];
+}

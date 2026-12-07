@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.combat.ordinary_blocker_rejects_two_attackers";
+case = "An ordinary blocker cannot block two attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking", "illegal"];
+covers = ["509.1a"];
+
+state {
+  card "Balduvian Bears" as $first_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $second_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$first_attacker, $second_attacker] at B hold;
+  B block [
+    $blocker -> $first_attacker,
+    $blocker -> $second_attacker
+  ];
+}

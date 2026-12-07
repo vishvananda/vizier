@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Hedge Whisperer",
+  "oracle_id": "923b2a1b-d7b6-439d-9681-c7ba88165c31",
+  "collector_numbers": [
+    "165"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.collect_evidence_activated_before_resolution",
+    "foundation.effects.collect_evidence_activated_duplicate",
+    "foundation.effects.collect_evidence_activated_exact",
+    "foundation.effects.collect_evidence_activated_foreign_graveyard",
+    "foundation.effects.collect_evidence_activated_insufficient",
+    "foundation.effects.collect_evidence_activated_land_animation",
+    "foundation.effects.collect_evidence_activated_observed_once",
+    "foundation.effects.collect_evidence_activated_ordinary_exile_near_miss",
+    "foundation.effects.collect_evidence_activated_overshoot",
+    "foundation.effects.collect_evidence_activated_wrong_zone"
+  ],
+  "set_cases": [
+    "set.MKM.hedge-whisperer"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Akroan Mastiff",
+  "oracle_id": "6039b9b7-e49a-4ea3-887c-a17dd502d63f",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.JOU.akroan-mastiff",
+    "set.JOU.akroan-mastiff.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.akroan-mastiff",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.JOU.akroan-mastiff.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

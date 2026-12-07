@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.optional_private_discard_land_only";
+case = "A land-only hand is inspected and cannot supply a discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "trigger", "discard"];
+covers = ["303.4a", "603.2", "603.10a", "608.2h"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Giant Octopus" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  A cast "Cracked Skull" as $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = [];
+}

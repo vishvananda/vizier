@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.cleansing_beam_hexproof_control";
+case = "Radiance damage multicolor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "radiance"];
+covers = ["207.2c", "608.2b", "608.2c", "105.2", "611.2a"];
+
+# Recipient impact: a typed color-relative selection over public current characteristics.
+# Owner: evaluator_radiance.rs; native and paired recipient execution required.
+
+state {
+  card oracle "5c208258-f987-4d41-8eee-62e188d47ffb" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "645005dd-3438-4b88-bb19-561f9679a022" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "5cb495a2-c683-4066-b6ee-d0b7d8843cb9" as $red { owner = B; controller = B; zone = battlefield; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $blue { owner = A; controller = A; zone = battlefield; }
+  card oracle "8d877ee9-1751-48a1-9f2f-02897dae153b" as $chain { owner = B; controller = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $green { owner = A; controller = A; zone = battlefield; }
+  card oracle "00f579f4-2d18-4c7c-91b2-34726b384535" as $none { owner = A; controller = A; zone = battlefield; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $wrong { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $spell targeting $chain;
+}

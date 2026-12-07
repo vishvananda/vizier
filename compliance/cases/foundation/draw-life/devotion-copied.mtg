@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.draw_life.devotion_copied";
+case = "Sanguimancy counts the copied black mana symbols after the original creature is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "life-loss", "bound-count"];
+covers = ["601.2", "608.2h", "121.2", "700.5"];
+
+state {
+  mana A = { black: 10, blue: 1, colorless: 10 };
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $copy { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+  card oracle "f0a85525-b174-41d9-8871-870af29d3480" as $subject { owner = A; zone = hand; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $blackbody { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $undrawn;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1;
+  }
+}
+actions {
+  A cast $copy;
+  A choose for $copy choice 0 = $blackbody;
+  A cast $removal targeting $blackbody;
+  A cast $subject;
+}

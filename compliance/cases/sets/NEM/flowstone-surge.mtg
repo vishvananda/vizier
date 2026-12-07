@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.NEM.flowstone-surge";
+case = "Flowstone Surge gives controlled creatures +1/-1, including a toughness reduction that causes a creature to die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Flowstone Surge", "enchantment", "power", "toughness", "state-based-action"];
+covers = ["613.4", "704.5f"];
+
+state {
+  card "Crimson Kobolds" as $opponent_frail { owner = A; controller = B; zone = battlefield; }
+  card "Ageless Guardian" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, red: 1 };
+  card "Flowstone Surge" as $surge { owner = A; controller = A; zone = A.hand; }
+  card "Crimson Kobolds" as $frail { owner = A; controller = A; zone = battlefield; }
+  card "Ageless Guardian" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $surge;
+  A attack [$attacker] at B hold;
+  B block [];
+}

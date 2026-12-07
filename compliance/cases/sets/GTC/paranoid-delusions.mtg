@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.GTC.paranoid-delusions";
+case = "Paranoid Delusions resolves then encodes and casts a free copy after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "cipher", "casting"];
+covers = ["702.99a", "702.99b", "702.99c", "601.2", "603.3", "608.2"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "385c1208-bfea-44e2-b236-4f38bc90db9f" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "129cec2c-fc1b-4ce6-98f2-2123e4dbd1ae" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, black: 1 };
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill5; }
+}
+
+actions {
+  A cast $subject targeting B;
+  A choose for $subject choice 0 = $bearer;
+  A attack [$bearer] at B;
+  A choose for $bearer choice 0 = 1;
+  A choose for $subject choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

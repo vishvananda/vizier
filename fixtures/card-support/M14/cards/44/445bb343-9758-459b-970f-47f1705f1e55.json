@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Armored Cancrix",
+  "oracle_id": "445bb343-9758-459b-970f-47f1705f1e55",
+  "collector_numbers": [
+    "44"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M11.armored-cancrix",
+    "set.M14.armored-cancrix"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.armored-cancrix",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Crab\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

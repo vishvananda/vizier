@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Goblin Champion",
+  "oracle_id": "414446e7-44fa-455c-8cf4-8afa170b6586",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.MH1.goblin-champion",
+    "set.MH1.goblin-champion.exalted",
+    "set.MH1.goblin-champion.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MH1.goblin-champion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 0,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MH1.goblin-champion.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MH1.goblin-champion.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

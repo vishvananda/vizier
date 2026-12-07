@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Haze of Rage",
+  "oracle_id": "f17d0fb8-c157-43b8-be26-f5ba4c6aed14",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election",
+    "foundation.overload.all_controlled",
+    "foundation.overload.both_stats",
+    "foundation.overload.expires",
+    "foundation.storm.both_players_before_cast",
+    "foundation.storm.copies_not_casts",
+    "foundation.storm.zero_prior_casts"
+  ],
+  "set_cases": [
+    "set.FUT.haze-of-rage"
+  ]
+}

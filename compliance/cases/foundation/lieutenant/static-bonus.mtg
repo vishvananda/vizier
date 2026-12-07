@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.lieutenant.static_bonus";
+case = "Lieutenant static-bonus obeys the current physical commander condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "lieutenant", "commander", "draw"];
+covers = ["207.2c", "603.4", "903.3"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "502575f4-7c56-44bc-a77f-ae28d66c8e1f" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; controller = A; zone = battlefield; commander = A; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $remaining; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+actions {
+  A attack [$subject, $ally] at B hold;
+}

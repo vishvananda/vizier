@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.spell_cast_wrong_color_does_not_trigger";
+case = "A spell of another color does not create a payment trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast", "color", "life", "optional-payment", "trigger"];
+covers = ["105.2", "601.2", "603.1", "603.2", "603.3"];
+
+template {
+  subject @source from "Crystal Rod";
+  parameters { pool = { colorless: 1 }; casting_pool = { red: 1 }; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+  mana B = %{casting_pool};
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast "Unnatural Speed" as $spell targeting $target hold;
+  B pass priority;
+  A pass priority;
+}

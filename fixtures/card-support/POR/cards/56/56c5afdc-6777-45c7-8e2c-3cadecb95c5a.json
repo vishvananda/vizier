@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Goblin Bully",
+  "oracle_id": "56c5afdc-6777-45c7-8e2c-3cadecb95c5a",
+  "collector_numbers": [
+    "131"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.goblin-bully"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.goblin-bully",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

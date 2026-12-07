@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.ordered_object_effects.light_the_way_vehicle";
+case = "Light the Way's counter and untap mode can target an uncrewed Vehicle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["modal-spell", "ordered-effects", "vehicle"];
+covers = ["208.3", "601.2b", "608.2c"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "83917116-d2d8-4701-a79f-af17486706ae" as $spell { owner = A; zone = hand; }
+  card oracle "f2c43b85-8c42-4b23-84c2-bec8d6230039" as $skiff { owner = A; zone = battlefield; tapped = true; }
+}
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$skiff]; };
+}

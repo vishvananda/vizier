@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Rover Blades",
+  "oracle_id": "0394846e-bc27-4d67-988e-b08a389690de",
+  "collector_numbers": [
+    "241",
+    "331"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.effects.crew_combined_power",
+    "foundation.effects.crew_equipment_detaches_and_expires",
+    "foundation.effects.crew_rejects_insufficient_power",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.DFT.rover-blades"
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.STH.spike-soldier";
+case = "Spike Soldier moves one counter to another creature and spends another for +2/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Spike Soldier", "counter", "target", "power-toughness", "duration"];
+covers = ["122.1", "302.4", "613.4c", "602.2b", "608.2c", "701.5"];
+
+state {
+  mana A = { colorless: 6, green: 2 };
+  card "Spike Soldier" as $soldier { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $patient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $soldier;
+  A activate $soldier ability printed 2 targeting $patient;
+  A activate $soldier ability printed 3;
+}

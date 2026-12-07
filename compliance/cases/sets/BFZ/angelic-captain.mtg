@@ -1,0 +1,53 @@
+compliance = 3;
+id = "set.BFZ.angelic-captain";
+case = "Each Angelic Captain counts only other attacking Allies and its bonus expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Angelic Captain", "flying", "ally", "attacks", "other", "power-toughness"];
+covers = ["508.1", "603.2", "611.2a", "613.4c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Angelic Captain" as $captain {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Angelic Captain" as $second {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Invasion Reinforcements" as $ally {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Invasion Reinforcements" as $second_ally {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Invasion Reinforcements" as $idle_ally { owner = A; controller = A; zone = battlefield; }
+  card "Invasion Reinforcements" as $opposing_ally { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $nonally {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Aven Envoy" as $blocker { counters = {"+0/+1": 5};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$captain, $second, $ally, $second_ally, $nonally] at B hold;
+  A choose for $captain choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $captain];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

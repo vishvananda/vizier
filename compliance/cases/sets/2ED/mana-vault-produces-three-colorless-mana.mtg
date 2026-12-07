@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.mana_vault_produces_three_colorless_mana";
+case = "Mana Vault produces three colorless mana with one activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Mana Vault", "artifact", "colorless", "mana"];
+covers = ["106.1b", "106.3", "106.4", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Mana Vault" as $vault {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A cast "Sliver Construct" as $consumer;
+}

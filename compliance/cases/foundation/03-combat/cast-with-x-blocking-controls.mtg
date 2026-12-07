@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.combat.cast_with_x_blocking_controls";
+case = "Matterbending Mage can be blocked after its controller casts Ornithopter and an opponent casts Stroke of Genius";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "variable-cost", "combat", "boundary:recipient-root-order", "persistence:cast-with-x-near-misses"];
+covers = ["107.3a", "601.2i", "603.2", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "94688e25-28cb-45aa-95ea-0d6f547cae57" as $mage { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "0cc6d683-366f-4ae4-be60-20ad9621fdaf" as $stroke { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; zone = battlefield; }
+  mana B = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $thopter hold;
+  A pass priority;
+  B cast $stroke hold choosing { target_group 1 = [B]; variable x = 0; };
+  checkpoint;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A attack [$mage] at B hold;
+  B block [$blocker -> $mage];
+  A pass priority; B pass priority;
+}

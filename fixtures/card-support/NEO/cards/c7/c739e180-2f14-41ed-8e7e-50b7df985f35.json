@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Rabbit Battery",
+  "oracle_id": "c739e180-2f14-41ed-8e7e-50b7df985f35",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.reconfigure_attach",
+    "foundation.effects.reconfigure_cost_near_miss",
+    "foundation.effects.reconfigure_detach",
+    "foundation.effects.reconfigure_detach_timing_near_miss",
+    "foundation.effects.reconfigure_detach_unattached",
+    "foundation.effects.reconfigure_host_leaves",
+    "foundation.effects.reconfigure_noncreature_near_miss",
+    "foundation.effects.reconfigure_opponent_near_miss",
+    "foundation.effects.reconfigure_ordinary_creature_near_miss",
+    "foundation.effects.reconfigure_reattach",
+    "foundation.effects.reconfigure_self_near_miss",
+    "foundation.effects.reconfigure_stack_timing_near_miss"
+  ],
+  "set_cases": [
+    "set.NEO.rabbit-battery"
+  ]
+}

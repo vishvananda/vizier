@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Fortify",
+  "oracle_id": "52ea24d4-d33d-40fc-8ffc-09ae625b908f",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_more.choose_one_near_miss",
+    "foundation.effects.choose_one_or_more.first",
+    "foundation.effects.controller_mass_pump_snapshot_and_expiration"
+  ],
+  "set_cases": [
+    "set.TSP.fortify"
+  ]
+}

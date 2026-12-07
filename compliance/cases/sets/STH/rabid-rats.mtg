@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.STH.rabid-rats";
+case = "Rabid Rats gives a blocking creature -1/-1 for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Rabid Rats", "activated-ability", "blocking", "minus-one-minus-one", "until-end-of-turn"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Rabid Rats" as $rats {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $rats ability printed 1 targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+}

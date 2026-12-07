@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.vivid.mana_zero";
+case = "Bloom Tender produces no additional colors from an opponent or other zones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["vivid", "foundation"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+state {
+  mana A = { colorless: 0 };
+  card "Transguild Courier" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Transguild Courier" as $hand { owner = A; zone = hand; }
+  card "Transguild Courier" as $graveyard { owner = A; zone = graveyard; }
+  card "Transguild Courier" as $phased { owner = A; controller = A; zone = battlefield; phased_out = true; }
+  card "Bloom Tender" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Chromanticore" as $payment { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A cast $payment choosing { mode_group 1 = [mode 1]; };
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MH2.storm-god-s-oracle";
+case = "Storm God's Oracle repeats its temporary +1/-1 pump for combat and triggers when its own pump reduces toughness to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Storm God's Oracle", "enchantment creature", "dies", "damage", "any target", "+1/-1", "until end of turn"];
+covers = ["120.1", "302.4", "611.2a", "613.4", "603.2", "700.4", "704.5f"];
+
+state {
+  mana A = { green: 5 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Storm God's Oracle" as $oracle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Storm God's Oracle" as $dying { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $oracle ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $oracle ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $dying ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $dying ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $dying ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dying choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A attack [$oracle] at B;
+  B attack [] at A;
+}

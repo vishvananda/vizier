@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.life.concession_during_discard_placement";
+case = "A surviving player keeps the choice of where to put their discarded card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "multiplayer", "discard", "concession", "boundary:recipient-root-order", "persistence:departure-during-discard-placement"];
+covers = ["101.4", "104.3a", "608.2c", "800.4a"];
+
+state {
+  player C { life = 20; }
+  card "Mind Bomb" as $spell { owner = A; zone = hand; }
+  card "Island" as $first { owner = A; zone = hand; }
+  card "Mountain" as $second { owner = B; zone = hand; }
+  card "Library of Leng" as $library { owner = B; zone = battlefield; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$first];
+  B choose for $spell choice 0 = [$second];
+  C concede;
+  checkpoint;
+  B choose for $library choice 0 = ordered [$second];
+}

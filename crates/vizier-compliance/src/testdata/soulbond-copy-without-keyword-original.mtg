@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.soulbond_copy_unpaired";
+case = "Generic paired copies and both creatures create hasty copies without soulbond, exiled at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "soulbond", "copy", "haste", "delayed-exile"];
+covers = ["702.95a", "702.95b", "702.95d", "702.95e", "707.2", "707.9", "603.7", "702.10"];
+
+definitions {
+  card @source { name = "Generic Paired Copy Host"; types = [creature]; power = 4; toughness = 4; oracle_text = "As long as Generic Paired Copy Host is paired with another creature, each of those creatures has \"At the beginning of combat on your turn, create a token that's a copy of this creature, except it has haste and loses soulbond. Exile it at end of combat.\""; }
+
+  card @partner { name = "Generic Mirage Partner"; types = [creature]; power = 1; toughness = 3; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card @source as $phalanx { owner = A; controller = A; zone = A.hand; }
+  card @partner as $partner { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2, colorless: 4 };
+}
+actions {
+ A cast $phalanx;
+ A attack [] at B;
+}

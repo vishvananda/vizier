@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.static_attached_aura_exclusion_cleans_existing";
+case = "An Aura-exclusion contribution preserves its source and cleans up an existing Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "land", "state-based-action", "static-ability"];
+covers = ["303.4", "303.4a", "303.4c", "611.3b", "704.5m"];
+
+
+state {
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, blue: 1 };
+}
+
+actions {
+  A cast "Sea's Claim" as $other targeting $land;
+  A cast "Consecrate Land" as $consecration targeting $land;
+}

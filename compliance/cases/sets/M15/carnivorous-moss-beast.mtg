@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.M15.carnivorous-moss-beast";
+case = "Carnivorous Moss-Beast pays its activated cost and gets one +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Carnivorous Moss-Beast", "activated-ability", "counter", "+1/+1", "power-toughness"];
+covers = ["122.1", "122.2", "602.2b", "608.2c"];
+
+state {
+  card "Carnivorous Moss-Beast" as $beast { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 5, green: 2 };
+}
+
+actions {
+  A activate $beast ability printed 1;
+}

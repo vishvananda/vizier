@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.hand_shuffle_receipt_replacement";
+case = "Both hands move before the first draw replacement and later players keep their draw quantities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "draw", "hand", "shuffle", "replacement"];
+covers = ["101.4", "121.2c", "608.2c", "614.1a", "701.20"];
+
+state {
+  card "Aladdin's Lamp" as $lamp { owner = A; controller = A; zone = battlefield; }
+  card "Winds of Change" as $winds { owner = A; zone = hand; }
+  card "Island" as $selected { owner = A; zone = hand; }
+  card "Mountain" as $unselected { owner = A; zone = hand; }
+  card "Plains" as $other_hand { owner = B; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A activate $lamp ability printed 1 choosing { variable x = 2; };
+  A cast $winds;
+  A choose for $winds choice 0 = [$selected];
+}

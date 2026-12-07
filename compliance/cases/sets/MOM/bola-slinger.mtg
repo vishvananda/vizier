@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.bola-slinger";
+case = "Bola Slinger taps an opposing artifact when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Bola Slinger", "attack-trigger", "tap"];
+covers = ["508.1m", "603.2", "608.2b"];
+
+state {
+  card oracle "6ff995f9-080d-4316-8fbe-39bf195db91b" as $slinger {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $opposing { owner = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $friendly { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$slinger] at B hold;
+  A choose for $slinger choice 0 = $opposing;
+  A pass priority; B pass priority;
+}

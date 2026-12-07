@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Humble Budoka",
+  "oracle_id": "9508efe6-0528-4a13-9961-c2a1b05085a6",
+  "collector_numbers": [
+    "214"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.CHK.humble-budoka",
+    "set.CHK.humble-budoka.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.humble-budoka",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CHK.humble-budoka.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Safe Haven",
+  "oracle_id": "8f7f4061-8998-40e9-b980-c63f27e7a5cd",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.retained_linked_exile_does_not_return_on_source_departure",
+    "foundation.turn.optional_upkeep_sacrifice_accepts_choice",
+    "foundation.turn.upkeep_sacrifice_can_be_declined_with_creature"
+  ],
+  "set_cases": [
+    "set.DRK.safe-haven"
+  ]
+}

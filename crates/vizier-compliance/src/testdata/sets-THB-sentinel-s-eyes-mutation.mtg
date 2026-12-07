@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.THB.sentinel-s-eyes";
+case = "Sentinel's Eyes escapes by exiling two other cards, and its enchanted attacker receives vigilance and +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Sentinel's Eyes", "aura", "escape", "vigilance", "targeting"];
+covers = ["302.6", "303.4a", "508.1", "611.3b", "702.19b", "702.138a", "702.138b"];
+
+definitions {
+  card @filler { name = "Sentinel's Eyes Exile Filler"; types = [artifact]; }
+  card @host { name = "Sentinel's Eyes Attacker"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  card "Sentinel's Eyes" as $aura { owner = A; controller = A; zone = graveyard; }
+  card @filler as $f1 { owner = A; zone = graveyard; }
+  card @filler as $f2 { owner = A; zone = graveyard; }
+  card @host as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $aura choosing { target_group 1 = [$host]; exile = $f1; exile = $f2; };
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B;
+}

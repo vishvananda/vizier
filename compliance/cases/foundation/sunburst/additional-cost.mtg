@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sunburst.additional_cost";
+case = "Sunburst counts colors spent on a casting cost increase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "foundation:4"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card oracle "75d4f61a-8276-43ad-99e6-0d756a597e4b" as $subject { owner = A; zone = hand; }
+  card oracle "baf93873-35e6-4bf2-bdcc-78a5206422fb" as $painter { owner = A; zone = hand; }
+  card oracle "70a93d0f-9a02-4e60-a2b8-827fd2410604" as $chill { owner = B; zone = battlefield; }
+  mana A = { blue: 2, red: 1, green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $painter;
+  A choose for $painter choice 0 = 4;
+  A cast $subject;
+}

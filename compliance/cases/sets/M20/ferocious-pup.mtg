@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.M20.ferocious-pup";
+case = "Ferocious Pup creates a green 2/2 Wolf token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Ferocious Pup", "create-token", "Wolf", "two-power"];
+covers = ["111.1", "111.2", "603.6a", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card "Ferocious Pup" as $entry { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $entry;
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 2,
+  "name": "Volcanic Dragon",
+  "oracle_id": "994db177-03f5-43dd-bf7b-2994e8d430d3",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.6ED.volcanic-dragon",
+    "set.6ED.volcanic-dragon.flying",
+    "set.6ED.volcanic-dragon.haste",
+    "set.CMR.volcanic-dragon",
+    "set.CMR.volcanic-dragon.flying",
+    "set.CMR.volcanic-dragon.haste",
+    "set.M12.volcanic-dragon",
+    "set.M12.volcanic-dragon.flying",
+    "set.M12.volcanic-dragon.haste",
+    "set.M19.volcanic-dragon",
+    "set.M19.volcanic-dragon.flying",
+    "set.M19.volcanic-dragon.haste",
+    "set.M20.volcanic-dragon",
+    "set.M20.volcanic-dragon.flying",
+    "set.M20.volcanic-dragon.haste",
+    "set.MIR.volcanic-dragon",
+    "set.MIR.volcanic-dragon.flying",
+    "set.MIR.volcanic-dragon.haste",
+    "set.POR.volcanic-dragon",
+    "set.POR.volcanic-dragon.flying",
+    "set.POR.volcanic-dragon.haste",
+    "set.S99.volcanic-dragon",
+    "set.S99.volcanic-dragon.flying",
+    "set.S99.volcanic-dragon.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.volcanic-dragon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.M12.volcanic-dragon.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M12.volcanic-dragon.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

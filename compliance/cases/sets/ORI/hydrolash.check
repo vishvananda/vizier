@@ -1,0 +1,16 @@
+legal;
+$attacker.power = 2;
+$attacker.toughness = 2;
+$second_attacker.power = 2;
+$second_attacker.toughness = 2;
+$bystander.power = 2;
+$bystander.toughness = 2;
+A.cards_drawn = 1;
+$drawn.zone = A.hand;
+$spell.zone = A.graveyard;
+stack.objects = [];
+$opponent.power = 0;
+$opponent.toughness = 2;
+$second_draw.zone = A.hand;
+$second_spell.zone = A.graveyard;
+B.life = 20;

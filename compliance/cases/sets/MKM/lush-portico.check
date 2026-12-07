@@ -1,0 +1,11 @@
+legal;
+$entered.zone = battlefield;
+$entered.tapped = true;
+$source_one.tapped = true;
+$source_two.tapped = true;
+$first_spell.zone = battlefield;
+$second_spell.zone = battlefield;
+$top.zone = A.graveyard;
+A.library.objects = [$bottom];
+A.cards_drawn = 0;
+stack.objects = [];

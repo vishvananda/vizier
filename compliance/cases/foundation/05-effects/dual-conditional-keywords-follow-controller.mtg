@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.dual_conditional_keywords_follow_controller";
+case = "Parsed artifact deathtouch and enchantment menace disappear when their controlled support leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "deathtouch", "menace", "continuous-effect"];
+covers = ["611.3a", "611.3b", "702.2a", "702.111a"];
+
+state {
+  mana A = { red: 1, white: 1 };
+  card "Urza's Bauble" as $opponent_artifact { owner = A; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $opponent_enchantment { owner = A; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Nezumi Bladeblesser" as $rat {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_one { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Smelt" as $destroy_artifact targeting $artifact;
+  A cast "Demystify" as $destroy_enchantment targeting $enchantment;
+  A attack [$rat] at B hold;
+  B block [$blocker_one -> $rat];
+}

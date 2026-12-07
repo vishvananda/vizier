@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ODY.mystic-penitent";
+case = "Mystic Penitent reaches its threshold bonus while keeping vigilance and flying against a blocker that can block only flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Mystic Penitent", "threshold", "graveyard", "vigilance", "flying"];
+covers = ["702.61", "613.4", "702.9a", "702.20a"];
+
+# Shared owners: compiler_threshold.rs; permanent-condition evaluation; static_render_modifier.rs; combat keywords.
+# Native proof (positive and negative): foundation.threshold.seven_cards; foundation.threshold.loss; foundation.combat.flying_rejects_ground_blocker; foundation.combat.vigilance_attacks_untapped.
+# Recipient impact: composes existing threshold, flying and vigilance shapes; recipient support is unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mystic Penitent" as $seven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mystic Penitent" as $six { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Annul" as $a1 { owner = A; zone = A.graveyard; }
+  card "Annul" as $a2 { owner = A; zone = A.graveyard; }
+  card "Annul" as $a3 { owner = A; zone = A.graveyard; }
+  card "Annul" as $a4 { owner = A; zone = A.graveyard; }
+  card "Annul" as $a5 { owner = A; zone = A.graveyard; }
+  card "Annul" as $a6 { owner = A; zone = A.graveyard; }
+  card "Annul" as $a7 { owner = A; zone = A.graveyard; }
+  card "Annul" as $b1 { owner = B; zone = B.graveyard; }
+  card "Annul" as $b2 { owner = B; zone = B.graveyard; }
+  card "Annul" as $b3 { owner = B; zone = B.graveyard; }
+  card "Annul" as $b4 { owner = B; zone = B.graveyard; }
+  card "Annul" as $b5 { owner = B; zone = B.graveyard; }
+  card "Annul" as $b6 { owner = B; zone = B.graveyard; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 10}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$seven] at B hold;
+  B block [$blocker -> $seven];
+}

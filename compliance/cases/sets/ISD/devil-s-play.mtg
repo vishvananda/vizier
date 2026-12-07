@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ISD.devil-s-play";
+case = "Devil's Play deals X damage and its flashback cost exiles it on resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Devil's Play", "variable-cost", "damage", "flashback", "exile"];
+covers = ["107.3", "107.3a", "120.1a", "120.3a", "608.2c", "702.34a"];
+
+state {
+  player B { life = 20; }
+  card "Ancient Crab" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Devil's Play" as $creature_spell { owner = A; zone = hand; }
+  card "Devil's Play" as $zero_flashback { owner = A; zone = graveyard; }
+  mana A = { red: 15 };
+  card "Devil's Play" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; variable x = 2; };
+  A cast $spell choosing { target_group 1 = [B]; variable x = 2; };
+  A cast $creature_spell choosing { target_group 1 = [$creature]; variable x = 3; };
+  A cast $zero_flashback choosing { target_group 1 = [$walker]; variable x = 0; };
+}

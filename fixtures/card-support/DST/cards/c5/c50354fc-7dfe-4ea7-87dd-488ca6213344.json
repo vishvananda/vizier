@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Psychic Overload",
+  "oracle_id": "c50354fc-7dfe-4ea7-87dd-488ca6213344",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_permanent_skips_untap_step",
+    "foundation.effects.attached_typed_discard_untap",
+    "foundation.effects.permanent_entry_taps_land",
+    "foundation.effects.typed_discard_rejects_duplicate_card",
+    "foundation.effects.typed_discard_rejects_wrong_type",
+    "foundation.effects.typed_discard_repeated_activation"
+  ],
+  "set_cases": [
+    "set.DST.psychic-overload"
+  ]
+}

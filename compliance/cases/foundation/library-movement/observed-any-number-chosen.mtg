@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_movement.observed_any_number_chosen";
+case = "Lead the Stampede can take several creatures and leave an eligible creature behind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "choice", "reveal", "boundary:recipient-root-order", "persistence:observed-any-number-chosen"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $outside;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+  }
+}
+
+actions {
+  A cast oracle "ea91be73-40f5-461a-bb39-d60216829a53" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$lions, $bears];
+  checkpoint;
+  A choose for $source choice 0 = ordered [$ring, $forest, $giant];
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Sunspire Griffin",
+  "oracle_id": "0f51ab3d-aae9-4d8d-a881-e8835dcd7866",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.RTR.sunspire-griffin",
+    "set.RTR.sunspire-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.sunspire-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.RTR.sunspire-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

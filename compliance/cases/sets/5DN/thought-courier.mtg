@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.5DN.thought-courier";
+case = "Thought Courier draws first, then discards the card chosen from its controller's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Thought Courier", "activated-ability", "draw", "discard", "tap"];
+covers = ["121.1", "302.6", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Thought Courier" as $courier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $kept { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $courier ability printed 1;
+  A choose for $courier choice 0 = $drawn;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Warrior's Honor",
+  "oracle_id": "c3c9da49-ef4f-48c7-99c8-0f226b485285",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_controlled_expires",
+    "foundation.effects.spell_pump_controlled_snapshot"
+  ],
+  "set_cases": [
+    "set.10E.warrior-s-honor",
+    "set.10E.warrior-s-honor.spell-pump-controlled",
+    "set.10E.warrior-s-honor.spell-pump-controlled-expires",
+    "set.6ED.warrior-s-honor",
+    "set.6ED.warrior-s-honor.spell-pump-controlled",
+    "set.6ED.warrior-s-honor.spell-pump-controlled-expires",
+    "set.VIS.warrior-s-honor",
+    "set.VIS.warrior-s-honor.spell-pump-controlled",
+    "set.VIS.warrior-s-honor.spell-pump-controlled-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.warrior-s-honor",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[white]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.10E.warrior-s-honor.spell-pump-controlled",
+      "template": "foundation.effects.spell_pump_controlled_snapshot",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 2 }",
+        "power_change": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.10E.warrior-s-honor.spell-pump-controlled-expires",
+      "template": "foundation.effects.spell_pump_controlled_expires",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 2 }",
+        "power_change": 1,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

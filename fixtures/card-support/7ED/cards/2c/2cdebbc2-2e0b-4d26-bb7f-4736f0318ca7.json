@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "Redwood Treefolk",
+  "oracle_id": "2cdebbc2-2e0b-4d26-bb7f-4736f0318ca7",
+  "collector_numbers": [
+    "264",
+    "264★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.redwood-treefolk",
+    "set.7ED.redwood-treefolk",
+    "set.POR.redwood-treefolk",
+    "set.WTH.redwood-treefolk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.redwood-treefolk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Treefolk\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

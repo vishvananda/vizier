@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.M15.carrion-crow";
+case = "Carrion Crow enters tapped and cannot be blocked by a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Carrion Crow", "flying", "enters-tapped", "blocking-restriction"];
+covers = ["509.1b", "614.1c", "614.12", "702.9a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 3 };
+  card "Carrion Crow" as $crow { owner = A; controller = A; zone = hand; }
+  card "Carrion Crow" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $ground_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $crow;
+  A attack [$attacker] at B hold;
+  B block [$ground_blocker -> $attacker];
+}

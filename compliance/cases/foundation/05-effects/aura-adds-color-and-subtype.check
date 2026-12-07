@@ -1,0 +1,11 @@
+legal;
+$aura.zone = battlefield;
+$target.card_types = ["Artifact", "Creature"];
+$target.colors = [%{base_color}, %{added_color}];
+$target.subtypes = [%{base_subtype}, %{added_subtype}];
+$target.power = %{3 + power_change};
+$target.toughness = %{3 + toughness_change};
+$other.colors = [%{base_color}];
+$other.subtypes = [%{base_subtype}];
+$other.power = 3;
+$other.toughness = 3;

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.CSP.rimebound-dead";
+case = "Rimebound Dead spends snow mana to regenerate and survives destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Rimebound Dead", "snow-mana", "regeneration", "replacement-effect"];
+covers = ["602.2", "608.2c", "701.8a", "701.15a", "701.15b", "107.4h"];
+
+definitions {
+  card @snow_land {
+    name = "Generic Snow Forest";
+    supertypes = [basic, snow];
+    types = [land];
+    subtypes = [Forest];
+  }
+  card @destroy_creature {
+    name = "Generic Creature Destruction";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card "Rimebound Dead" as $skeleton {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card @snow_land as $snow_forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $skeleton ability printed 1;
+  A cast @destroy_creature as $destroy targeting $skeleton;
+}

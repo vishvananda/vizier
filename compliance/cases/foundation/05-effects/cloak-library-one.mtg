@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.cloak_library_one";
+case = "Ransom Note surveils and cloaks exactly the top library card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "surveil", "cloak", "modal", "boundary:recipient-root-order", "persistence:ransom-note-cloak"];
+covers = ["117.3", "601.2b", "602.2b", "603.6a", "608.2c", "701.25a", "701.58", "700.2"];
+state {
+  mana A = { colorless: 3 };
+  card oracle "49c0aac5-d650-4ada-a194-3bf77f104bc1" as $note { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  A cast $note hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $note choice 0 = ordered [];
+  checkpoint;
+  A activate $note ability printed 2 choosing { mode_group 1 = [mode 1]; };
+}

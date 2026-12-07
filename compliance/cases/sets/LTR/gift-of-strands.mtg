@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LTR.gift-of-strands";
+case = "Gift of Strands flashes in, scries two, and gives its enchanted creature plus three plus three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Gift of Strands", "flash", "aura", "enchant creature", "enters", "scry", "plus three plus three"];
+covers = ["303.4", "601.2", "611.2a", "613.4c", "701.22a", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { green: 1, colorless: 3 };
+  card "Balduvian Bears" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Gift of Strands" as $gift { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Drag Under" as $library2;
+    card "Drag Under" as $library1;
+  }
+}
+
+actions {
+  A cast $gift targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $gift choice 0 = ordered [];
+  A choose for $gift choice 0 = ordered [$library2, $library1];
+}

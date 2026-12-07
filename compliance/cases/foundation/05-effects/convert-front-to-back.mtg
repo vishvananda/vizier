@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.convert_front_to_back";
+case = "Jetfire converts without changing its permanent incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "convert", "transform", "activated-ability"];
+covers = ["701.28a", "701.28b", "712.8a"];
+
+state {
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $material { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $subject ability printed 3 choosing { variable x = 1; sacrifice = $material; target_group 1 = [A]; };
+}

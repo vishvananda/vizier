@@ -1,0 +1,48 @@
+compliance = 3;
+id = "set.EXO.paroxysm";
+case = "Paroxysm destroys a creature when its controller reveals a land and pumps another creature on a nonland";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Paroxysm", "aura", "reveal", "upkeep", "land", "power-toughness", "duration"];
+covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "611.2a", "701.16"];
+
+# Proof: foundation.effects.attached_reveal_empty_library
+# Proof: foundation.effects.attached_reveal_modifier_expires
+# Proof: foundation.effects.attached_reveal_rejects_artifact
+# Proof: foundation.effects.attached_upkeep_reveal_land
+# Shared owners: attached_trigger_programs, compiler_triggers/attached_payment_upkeep,
+# compiler_effects_attached_triggers, trigger_parameter_role, and turn's upkeep continuation.
+# Composes existing IR actions, attachment operands, modal and payment continuations;
+# no new serialized representation. Paired generic foundation cases assert both
+# recipients, view wire round trips, independent recipient roots, issued choices,
+# payments, source departure and resolution. Unified integration admission remains
+# unverified on this pre-cutover base; local recipient proof is not admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, red: 2 };
+  card "Balduvian Bears" as $creature_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $creature_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Paroxysm" as $aura_a { owner = A; zone = A.hand; }
+  card "Paroxysm" as $aura_b { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top { card "Maze of Ith" as $a_below; card "Urza's Bauble" as $a_top; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $b_below; card "Maze of Ith" as $b_top; }
+}
+
+actions {
+  A cast $aura_b targeting $creature_b hold;
+  A pass priority; B pass priority;
+  A cast $aura_a targeting $creature_a hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

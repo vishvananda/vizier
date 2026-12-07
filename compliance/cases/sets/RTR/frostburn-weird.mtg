@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RTR.frostburn-weird";
+case = "Frostburn Weird stacks two hybrid activations on itself only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Frostburn Weird", "activated-ability", "hybrid-mana", "power", "toughness", "until-end-of-turn"];
+covers = ["107.4e", "602.2b", "611.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Frostburn Weird" as $weird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frostburn Weird" as $untouched { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, blue: 1 };
+}
+
+actions {
+  A activate $weird ability printed 1;
+  A activate $weird ability printed 1;
+  A pass priority;
+  B pass priority;
+}

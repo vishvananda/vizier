@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.2ED.camouflage";
+case = "Camouflage randomly assigns one chosen blocker pile to each attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Camouflage", "blocking", "choice", "combat", "random"];
+covers = ["508.1", "509.1", "509.1a", "509.1b", "609.3", "608.2c"];
+
+state {
+  card "Camouflage" as $camouflage { owner = A; controller = A; zone = hand; }
+  card "Ancient Carp" as $first_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ancient Carp" as $second_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gloom Pangolin" as $first_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gloom Pangolin" as $second_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A attack [$first_attacker, $second_attacker] at B hold;
+  A cast $camouflage hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $camouflage choice 0 = $first_blocker;
+  B cancel decision;
+  B choose for $camouflage choice 0 = $second_blocker;
+  B cancel decision;
+}

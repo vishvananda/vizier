@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.NEM.battlefield-percher";
+case = "Battlefield Percher can block only a flyer and gets +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Battlefield Percher", "flying", "blocking-restriction", "activated-ability", "power", "toughness"];
+covers = ["302.6", "509.1b", "602.2b", "604.1", "611.3b", "702.9b"];
+
+definitions {
+  card @flyer { name = "Battlefield Percher Flying Attacker"; types = [creature]; power = 1; toughness = 1; abilities { keyword flying; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = { black: 1, colorless: 1 };
+  card "Battlefield Percher" as $percher { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @flyer as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $percher ability printed 3;
+  A pass priority;
+  B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$percher -> $flyer];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "name": "Phantom Warrior",
+  "oracle_id": "23745133-e5e2-4ce3-b94a-73d0d3d8a013",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss"
+  ],
+  "set_cases": [
+    "set.10E.phantom-warrior",
+    "set.10E.phantom-warrior.cant-be-blocked",
+    "set.6ED.phantom-warrior",
+    "set.6ED.phantom-warrior.cant-be-blocked",
+    "set.7ED.phantom-warrior",
+    "set.7ED.phantom-warrior.cant-be-blocked",
+    "set.8ED.phantom-warrior",
+    "set.8ED.phantom-warrior.cant-be-blocked",
+    "set.BBD.phantom-warrior",
+    "set.BBD.phantom-warrior.cant-be-blocked",
+    "set.M10.phantom-warrior",
+    "set.M10.phantom-warrior.cant-be-blocked",
+    "set.M14.phantom-warrior",
+    "set.M14.phantom-warrior.cant-be-blocked",
+    "set.M20.phantom-warrior",
+    "set.M20.phantom-warrior.cant-be-blocked",
+    "set.POR.phantom-warrior",
+    "set.POR.phantom-warrior.cant-be-blocked",
+    "set.S99.phantom-warrior",
+    "set.S99.phantom-warrior.cant-be-blocked",
+    "set.WTH.phantom-warrior",
+    "set.WTH.phantom-warrior.cant-be-blocked"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WTH.phantom-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Illusion\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.WTH.phantom-warrior.cant-be-blocked",
+      "template": "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

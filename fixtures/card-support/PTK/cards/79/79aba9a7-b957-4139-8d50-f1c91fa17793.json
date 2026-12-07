@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Tiger",
+  "oracle_id": "79aba9a7-b957-4139-8d50-f1c91fa17793",
+  "collector_numbers": [
+    "164"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-tiger",
+    "set.PTK.zodiac-tiger.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-tiger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-tiger.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

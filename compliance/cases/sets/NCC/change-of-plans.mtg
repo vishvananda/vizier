@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.NCC.change-of-plans";
+case = "Change of Plans connives each of two controlled targets, then phases out a chosen subset";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "connive", "phasing", "multi-target", "variable-cost"];
+covers = ["107.3", "115.1a", "608.2c", "701.50a", "702.26b"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card "Change of Plans" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Maze of Ith" as $land;
+    card "Urza's Bauble" as $nonland;
+  }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$first, $second];
+    variable x = 2;
+  };
+  A choose for $spell choice 0 = $nonland;
+  A choose for $spell choice 0 = $land;
+  A choose for $spell choice 0 = [$first];
+}

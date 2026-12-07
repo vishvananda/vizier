@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SOI.incorrigible-youths";
+case = "Incorrigible Youths is cast for its madness cost after discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "madness", "discard", "casting", "haste"];
+covers = ["601.2", "701.9a", "702.35a"];
+
+state {
+  card "Raven's Crime" as $source { owner = A; zone = hand; }
+  card "Incorrigible Youths" as $card { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $spare { owner = A; controller = A; zone = hand; }
+  mana A = { red: 3, black: 1 };
+}
+actions {
+  A cast $source targeting A;
+  A choose for $source choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+}

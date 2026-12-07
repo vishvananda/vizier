@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ICE.wrath-of-marit-lage";
+case = "Wrath of Marit Lage taps red creatures and keeps them tapped through untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Wrath of Marit Lage", "red", "tap", "untap-step"];
+covers = ["502.3", "502.4", "604.2", "611.3b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Utopia Tree" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Falkenrath Reaver" as $red_a { owner = A; controller = A; zone = battlefield; }
+  card "Falkenrath Reaver" as $red_b { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $green {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  mana A = { colorless: 3, blue: 2 };
+}
+
+actions {
+  A cast "Wrath of Marit Lage" as $wrath;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  A attack [] at B;
+}

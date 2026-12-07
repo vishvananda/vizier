@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Thundering Giant",
+  "oracle_id": "d23329e2-4134-4e49-b9b6-5febef2bce31",
+  "collector_numbers": [
+    "221"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.10E.thundering-giant",
+    "set.10E.thundering-giant.haste",
+    "set.M15.thundering-giant",
+    "set.M15.thundering-giant.haste",
+    "set.USG.thundering-giant",
+    "set.USG.thundering-giant.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.thundering-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.USG.thundering-giant.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

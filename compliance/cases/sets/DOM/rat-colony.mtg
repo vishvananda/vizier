@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DOM.rat-colony";
+case = "Rat Colony counts other controlled Rats and carries its printed deck exception";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "deck-copies", "subtype-count"];
+covers = ["100.2a", "113.6n", "604.1", "613.4c"];
+
+state {
+  card "Rat Colony" as $first { owner = A; zone = hand; }
+  card "Rat Colony" as $second { owner = A; zone = hand; }
+  card "Muck Rats" as $ally { owner = A; zone = battlefield; }
+  card "Muck Rats" as $enemy { owner = B; zone = battlefield; }
+  card "Muck Rats" as $dead { owner = A; zone = graveyard; }
+  card "Willow Elf" as $nonrat { owner = A; zone = battlefield; }
+  mana A = { colorless: 2, black: 2 };
+}
+actions {
+  A cast $first;
+  A cast $second;
+}

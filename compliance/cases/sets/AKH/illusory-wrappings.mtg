@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.AKH.illusory-wrappings";
+case = "Illusory Wrappings sets the enchanted creature's base power and toughness to 0/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Aura", "base-power-toughness"];
+covers = ["303.4", "613.1f"];
+
+# Compiler owner: compiler_aura_continuous; existing typed owner: StaticSelectedPermanentEffects.
+# Positive and expiration proof: set.AKH.illusory-wrappings (including the removed Aura).
+# Foundation: foundation.effects.attached-base-defender-characteristics.
+# Rules-text owner: static_selected_render; new Oracle composition over existing typed shapes.
+# Recipient impact: no new runtime representation or continuation.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+state {
+  mana A = { blue: 3, colorless: 6, white: 2 };
+  card "Leatherback Baloth" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Leatherback Baloth" as $buffed { owner = B; controller = B; zone = battlefield; }
+  card "Leatherback Baloth" as $restored { owner = B; controller = B; zone = battlefield; }
+  card "Illusory Wrappings" as $aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $victim;
+  A cast "Capashen Standard" as $bonus targeting $buffed;
+  A cast "Illusory Wrappings" as $second targeting $buffed;
+  A cast "Illusory Wrappings" as $removed targeting $restored;
+  A cast "Demystify" as $remove targeting $removed;
+}

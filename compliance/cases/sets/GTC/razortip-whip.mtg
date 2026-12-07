@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GTC.razortip-whip";
+case = "Two Razortip Whips each pay {1} to damage a planeswalker and an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Razortip Whip", "activated-ability", "damage", "opponent", "planeswalker"];
+covers = ["602.2b", "608.2c", "120.3a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Razortip Whip" as $whip {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Razortip Whip" as $other_whip {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $whip ability printed 1 targeting $walker;
+  A activate $other_whip ability printed 1 targeting B;
+}

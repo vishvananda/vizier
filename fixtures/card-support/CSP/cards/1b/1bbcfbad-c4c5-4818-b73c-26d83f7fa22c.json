@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Chilling Shade",
+  "oracle_id": "1bbcfbad-c4c5-4818-b73c-26d83f7fa22c",
+  "collector_numbers": [
+    "53"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.mana.ordinary_source_rejects_snow_cost",
+    "foundation.mana.snow_source_pays_snow_cost",
+    "foundation.source-pump.concurrent-reentry",
+    "foundation.source-pump.expires",
+    "foundation.source-pump.ordinary-mana-near-miss",
+    "foundation.source-pump.snow-boost"
+  ],
+  "set_cases": [
+    "set.CSP.chilling-shade"
+  ]
+}

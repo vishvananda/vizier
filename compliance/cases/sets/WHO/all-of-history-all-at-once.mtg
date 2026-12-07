@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.WHO.all-of-history-all-at-once";
+case = "Canonical All of History, All at Once time travel and its other clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "time-travel", "counter"];
+covers = ["701.56a", "702.40a"];
+state {
+  mana A = { blue: 2, colorless: 3, white: 1 };
+  card "All of History, All at Once" as $travel { owner = A; zone = hand; }
+  card "Urza's Bauble" as $prop { owner = A; controller = A; zone = battlefield; counters = {"time": 2}; }
+  card "Blessed Wine" as $earlier { owner = A; zone = hand; }
+}
+actions {
+  A cast $earlier hold;
+  A payment spend white; A payment spend colorless; A payment commit;
+  A pass priority; B pass priority;
+  A cast $travel hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $travel choice 0 = true;
+  A choose for $travel choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $travel choice 0 = true;
+  A choose for $travel choice 0 = false;
+}

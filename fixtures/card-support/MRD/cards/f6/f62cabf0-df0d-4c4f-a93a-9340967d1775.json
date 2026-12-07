@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Leaden Myr",
+  "oracle_id": "f62cabf0-df0d-4c4f-a93a-9340967d1775",
+  "collector_numbers": [
+    "191"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.MRD.leaden-myr",
+    "set.MRD.leaden-myr.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.leaden-myr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MRD.leaden-myr.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "black",
+        "consumer": "\"Typhoid Rats\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

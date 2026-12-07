@@ -1,0 +1,110 @@
+use super::TriggerStep;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ActivationTiming {
+    Any,
+    Step {
+        step: TriggerStep,
+        /// Restricts the window to the activating player's turn, even when
+        /// another player controls the ability's source.
+        on_activators_turn: bool,
+    },
+    ControllerTurn,
+    Sorcery,
+    BeforeAttackers,
+    OpponentTurnBeforeAttackers,
+    Combat,
+    ContinuouslyControlledSinceTurnStart,
+}
+
+impl ActivationTiming {
+    #[must_use]
+    pub const fn during_step(step: TriggerStep, on_activators_turn: bool) -> Self {
+        Self::Step {
+            step,
+            on_activators_turn,
+        }
+    }
+
+    /// Stable encoding tag. Upkeep windows retain their original tags;
+    /// other step windows carry typed operands after tag 9.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Any => 1,
+            Self::Step {
+                step: TriggerStep::Upkeep,
+                on_activators_turn: true,
+            } => 2,
+            Self::Step {
+                step: TriggerStep::Upkeep,
+                on_activators_turn: false,
+            } => 7,
+            Self::Step { .. } => 9,
+            Self::ControllerTurn => 3,
+            Self::OpponentTurnBeforeAttackers => 4,
+            Self::Combat => 5,
+            Self::Sorcery => 6,
+            Self::ContinuouslyControlledSinceTurnStart => 8,
+            Self::BeforeAttackers => 10,
+        }
+    }
+
+    /// Appends the canonical timing encoding to a semantic hasher.
+    pub fn hash_into(self, hash: &mut vizier_core::CanonicalHasher) {
+        hash.tag(self.tag());
+        if let Self::Step {
+            step,
+            on_activators_turn,
+        } = self
+            && step != TriggerStep::Upkeep
+        {
+            hash.tag(step.tag());
+            hash.bool(on_activators_turn);
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ActivationAuthority {
+    Controller,
+    SourceOwner,
+    AnyPlayer,
+    AttachedController,
+    OpponentsOfSourceController,
+}
+
+impl ActivationAuthority {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Controller => 1,
+            Self::SourceOwner => 2,
+            Self::AnyPlayer => 3,
+            Self::AttachedController => 4,
+            Self::OpponentsOfSourceController => 5,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Controller),
+            2 => Some(Self::SourceOwner),
+            3 => Some(Self::AnyPlayer),
+            4 => Some(Self::AttachedController),
+            5 => Some(Self::OpponentsOfSourceController),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ActivationManaCost {
+    AttachedObjectManaCost,
+    /// Pay the registered mana cost, with CR 701.67 tapping assistance.
+    Waterbend,
+    /// Pay the mana cost of the activating source card itself.
+    /// The catalog encoding is provisional until the next versioned wave.
+    SourceObjectManaCost,
+}

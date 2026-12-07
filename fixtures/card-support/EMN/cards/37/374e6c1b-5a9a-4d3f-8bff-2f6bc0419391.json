@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Bold Impaler",
+  "oracle_id": "374e6c1b-5a9a-4d3f-8bff-2f6bc0419391",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.EMN.bold-impaler",
+    "set.EMN.bold-impaler.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EMN.bold-impaler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Knight\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

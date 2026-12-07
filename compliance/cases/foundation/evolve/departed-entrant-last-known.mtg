@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.evolve.departed_entrant_last_known";
+case = "Evolve uses the departed entering creatures last known characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "evolve", "counter", "persistence:evolve"];
+covers = ["702.100a", "702.100b", "603.4", "122.1"];
+
+state {
+  mana A = { colorless: 12, white: 4, green: 5, blue: 4, black: 6, red: 4 };
+  mana B = { colorless: 2, green: 1 };
+  card oracle "0e235b96-9507-4f4b-9578-4fb8ed854cc2" as $subject { counters = {"+0/+2": 1}; owner = A; controller = A; zone = battlefield; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $entrant { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $entrant hold;
+  A pass priority;
+  B pass priority;
+  A cast $destroy targeting $entrant hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

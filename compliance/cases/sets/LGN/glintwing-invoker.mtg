@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.LGN.glintwing-invoker";
+case = "Glintwing Invoker pumps and grants flying before combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Glintwing Invoker", "activated-ability", "combat", "flying", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "508.1", "509.1b", "602.2b", "608.2c", "611.2a", "613.4c", "702.9b"];
+
+state {
+  card "Glintwing Invoker" as $invoker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scion of Ugin" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { blue: 1, colorless: 7 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $invoker ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  B block [$invoker -> $attacker];
+}

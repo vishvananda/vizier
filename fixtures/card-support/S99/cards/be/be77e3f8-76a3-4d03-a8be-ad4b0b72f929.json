@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Goblin Cavaliers",
+  "oracle_id": "be77e3f8-76a3-4d03-a8be-ad4b0b72f929",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.goblin-cavaliers",
+    "set.S99.goblin-cavaliers"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.goblin-cavaliers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

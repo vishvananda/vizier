@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Sun-Dappled Celebrant",
+  "oracle_id": "27c87371-697e-4ca6-a7f4-d99215d908bc",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.ECL.sun-dappled-celebrant",
+    "set.ECL.sun-dappled-celebrant.convoke",
+    "set.ECL.sun-dappled-celebrant.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ECL.sun-dappled-celebrant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 5,
+        "subtypes": "[\"Cleric\", \"Treefolk\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.ECL.sun-dappled-celebrant.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ white: 2, green: 3 }"
+      }
+    },
+    {
+      "case_id": "set.ECL.sun-dappled-celebrant.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

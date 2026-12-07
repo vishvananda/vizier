@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.MRD.seething-song";
+case = "Seething Song's five red mana pays for a later spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Seething Song", "instant", "mana", "spell"];
+covers = ["106.1a", "106.3", "106.4", "608.2c"];
+
+state {
+  card "Seething Song" as $song { owner = A; zone = hand; }
+  card "Dwarven Trader" as $proof { owner = A; zone = hand; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $song;
+  A cast $proof;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.static_attached_half_land_count_rounding";
+case = "An attached modifier rounds its controller's odd Forest count independently";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "basic-land-type", "continuous-effect", "power", "rounding", "toughness"];
+covers = ["107.1", "109.5", "303.4", "604.1", "611.3b", "613.4c"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  card "Armored Warhorse" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $converted_forest { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $opposing_forest_one { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $opposing_forest_two { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $opposing_forest_three { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $opposing_forest_four { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Lush Growth" as $conversion targeting $converted_forest;
+  A cast "Aspect of Wolf" as $aspect targeting $target;
+}

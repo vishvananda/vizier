@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2X2.martial-glory";
+case = "Martial Glory gives distinct temporary bonuses to two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "targeted", "power-toughness", "duration"];
+covers = ["601.2c", "608.2c", "611.2a", "613.4c"];
+
+state {
+  mana A = { red: 1, white: 1 };
+  card "Martial Glory" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $power_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $toughness_target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$power_target];
+    target_group 2 = [$toughness_target];
+  };
+}

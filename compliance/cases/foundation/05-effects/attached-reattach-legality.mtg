@@ -1,0 +1,52 @@
+compliance = 5;
+id = "foundation.effects.attached_reattach_legality";
+case = "An Aura destroys a tapped enchanted land, damages its controller, and moves to a chosen land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "land", "tap", "destroy", "damage", "attach"];
+covers = ["303.4", "603.2", "603.6a", "701.5a", "701.7a"];
+
+state {
+ turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+ priority { holder = B; started_with = B; passed = []; }
+
+ mana A = { colorless: 0 };
+ mana B = { colorless: 1 };
+ card oracle "97b477d8-2e05-475e-8ed6-7d680cb21cd9" as $red1 { owner=A; controller=A; zone=battlefield; }
+ card oracle "97b477d8-2e05-475e-8ed6-7d680cb21cd9" as $red2 { owner=A; controller=A; zone=battlefield; }
+ card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner=A; controller=A; zone=battlefield; }
+ card oracle "910488bf-66ab-415e-973b-1262b2ab7454" as $white1 { owner=B; controller=B; zone=battlefield; }
+ card oracle "910488bf-66ab-415e-973b-1262b2ab7454" as $white2 { owner=B; controller=B; zone=battlefield; }
+ card oracle "fe9f2a67-b8af-48fd-83cd-d15168d2e64f" as $blessing { owner=B; zone=B.hand; }
+ card oracle "c8b143ad-43ec-4e0d-a440-e348daa31391" as $boots { owner = B; controller = B; zone = battlefield; }
+ card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $next_land { owner = B; controller = B; zone = battlefield; }
+ card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $final_land { owner = B; controller = B; zone = battlefield; }
+ card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; }
+ card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+}
+actions {
+ B activate $boots ability printed 2 targeting $next_land;
+ B attack [] at A;
+ B pass priority; A pass priority;
+ B pass priority; A pass priority;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+ A activate $red1 ability printed 2;
+ A activate $red2 ability printed 2;
+ A activate $sol ability printed 1;
+ A cast oracle "1e687c04-b573-425d-b2d1-0e0cbe02bb52" as $aura targeting $land;
+ A pass priority;
+ B activate $white1 ability printed 2;
+ B activate $white2 ability printed 2;
+ B cast $blessing targeting $final_land hold;
+ B pass priority; A pass priority;
+ B choose for $blessing choice 0 = 4;
+ A pass priority;
+ B activate $land ability printed 1;
+ B pass priority; A pass priority;
+ B choose for $aura choice 0 = [$next_land];
+ A pass priority;
+ B activate $next_land ability printed 1;
+ B pass priority; A pass priority;
+}

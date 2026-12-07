@@ -1,0 +1,108 @@
+//! Casting provenance shared by alternative costs and casting permissions.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::{MagicEngine, ObjectId, PlayerId};
+use crate::state::{CastMethod, RuleTag};
+
+/// Resolution retains the command that began it, whose player can differ
+/// from the caster named by the current rules instruction.
+pub(super) fn controller(
+    engine: &MagicEngine,
+    object: ObjectId,
+    transaction_player: PlayerId,
+) -> PlayerId {
+    if let Some(player) = super::cascade::cast_controller(engine, object) {
+        return player;
+    }
+    if let Some(context) = super::controlled_play::instruction_context(engine, object) {
+        return context.player;
+    }
+    if let Some(player) = super::resolution_evaluation::draw_cast::request_player(engine)
+        && super::resolution_evaluation::draw_cast::cast_context(engine, object, player).is_some()
+    {
+        return player;
+    }
+    if let Some(owner) = engine.owner(object)
+        && (super::madness::cast_source(engine, object, owner).is_some()
+            || super::miracle::cast_source(engine, object, owner).is_some()
+            || super::delayed_free_cast::cast_context(engine, object, owner).is_some())
+    {
+        return owner;
+    }
+    transaction_player
+}
+
+pub(super) fn select(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    suspend_stack: Option<ObjectId>,
+) -> CastMethod {
+    if let Some(resolving) = super::cascade::cast_context(engine, object, player) {
+        let energy = engine
+            .rules_query()
+            .resolution_ability(resolving)
+            .is_some_and(|ability| super::energy_cast::is_procedure(engine, ability.program));
+        CastMethod::Alternative(if energy {
+            super::energy_cast::ENERGY_CAST
+        } else {
+            super::cascade::CASCADE_CAST
+        })
+    } else if super::bestow::selected(engine, object) {
+        CastMethod::Alternative(super::bestow::BESTOW_CAST)
+    } else if super::miracle::cast_source(engine, object, player).is_some() {
+        CastMethod::Alternative(super::miracle::MIRACLE_CAST)
+    } else if super::madness::cast_source(engine, object, player).is_some() {
+        CastMethod::Alternative(super::madness::MADNESS_CAST)
+    } else if super::plot::can_cast(engine, player, object) {
+        CastMethod::Alternative(super::plot::PLOT_CAST)
+    } else if suspend_stack.is_some() {
+        CastMethod::Alternative(
+            if suspend_stack
+                .is_some_and(|stack| super::cipher::casting::source(engine, stack).is_some())
+            {
+                super::cipher::CIPHER_CAST
+            } else if super::rebound::cast_context(engine, object, player).is_some() {
+                super::rebound::REBOUND_CAST
+            } else {
+                super::suspend::SUSPEND_CAST
+            },
+        )
+    } else if super::jump_start::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::jump_start::JUMP_START_CAST)
+    } else if super::graveyard_discard::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::graveyard_discard::GRAVEYARD_DISCARD_CAST)
+    } else if super::retrace::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::retrace::RETRACE_CAST)
+    } else if super::escape::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::escape::ESCAPE_CAST)
+    } else if super::mayhem::can_play(engine, object, player) {
+        CastMethod::Alternative(super::mayhem::MAYHEM_CAST)
+    } else if super::graveyard_power_cast::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::graveyard_power_cast::HARMONIZE_CAST)
+    } else if super::flashback::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::flashback::FLASHBACK_CAST)
+    } else if super::airbend::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::airbend::AIRBEND_CAST)
+    } else if super::foretell::can_cast(engine, object, player) {
+        CastMethod::Alternative(super::foretell::FORETELL_CAST)
+    } else {
+        CastMethod::Normal
+    }
+}
+
+pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {
+    match method {
+        CastMethod::Alternative(rule)
+            if rule.0 == super::madness::MADNESS_CAST.0
+                || rule.0 == super::jump_start::JUMP_START_CAST.0
+                || rule.0 == super::graveyard_discard::GRAVEYARD_DISCARD_CAST.0
+                || rule.0 == super::retrace::RETRACE_CAST.0
+                || rule.0 == super::escape::ESCAPE_CAST.0
+                || rule.0 == super::bestow::BESTOW_CAST.0
+                || rule.0 == super::suspend::SUSPEND_CAST.0 =>
+        {
+            Some(rule)
+        }
+        CastMethod::Normal | CastMethod::Copy | CastMethod::Alternative(_) => None,
+    }
+}

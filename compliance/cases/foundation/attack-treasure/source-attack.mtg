@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.attack-treasure.source-attack";
+case = "Careening Mine Cart creates one Treasure for its controller when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attack", "create-token", "crew", "boundary:recipient-root-order", "persistence:source-attack-creates-treasure"];
+covers = ["111.2", "111.10a", "508.3a", "603.2", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c3775748-ff62-469f-916b-8e551ccce23c" as $cart { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $crew { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $cart ability printed 2 choosing { sacrifice = $crew; };
+  A attack [$cart] at B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

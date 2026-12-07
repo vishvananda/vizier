@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entry_discard_draw.legacy_two";
+case = "Optional entry discard and draw: two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "persistence:entry-discard-draw-two", "discard", "draw", "enters"];
+covers = ["603.6a", "608.2c", "701.8a", "121.1"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card oracle "173e86f4-17f3-44f5-8073-78e7e2e12c4a" as $subject { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $kept { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $opponent { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $left; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = $discard;
+}

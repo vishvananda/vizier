@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.GTC.mental-vapors";
+case = "Mental Vapors resolves then encodes and casts a free copy after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "cipher", "casting"];
+covers = ["702.99a", "702.99b", "702.99c", "601.2", "603.3", "608.2"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "385c1208-bfea-44e2-b236-4f38bc90db9f" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0151f37-790b-47f4-9928-cd8f32f68e4c" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 3, black: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $subject targeting B;
+  B choose for $subject choice 0 = $first;
+  A choose for $subject choice 0 = $bearer;
+  A attack [$bearer] at B;
+  A choose for $bearer choice 0 = 1;
+  A choose for $subject choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $subject choice 0 = $second;
+}

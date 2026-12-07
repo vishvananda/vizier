@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.top_exile_grant.source_departs";
+case = "Furious Rise lets its controller cast the exiled card after the enchantment leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "exile", "intervening-if", "play-permission", "persistence:linked-top-exile"];
+covers = ["400.7", "603.4", "611.2a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "52b3a979-3b93-4441-9237-0c8a754e5523" as $rise { owner = A; zone = battlefield; }
+  card oracle "3191c6ca-4d25-4ba3-bfe1-4aeab1295573" as $baloth { owner = A; zone = battlefield; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other_land { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $remaining;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $naturalize targeting $rise hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A cast $bolt targeting B;
+}

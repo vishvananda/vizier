@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.MH3.amphibian-downpour";
+case = "Amphibian Downpour flashes in, storms into an Aura token and turns a flyer into a Frog";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Amphibian Downpour", "flash", "storm", "aura", "copy-token", "lose-abilities", "Frog"];
+covers = ["702.7a", "702.40a", "707.10", "303.4", "613.1", "613.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 3, green: 1 };
+  card "Mending Touch" as $filler { owner = A; zone = hand; }
+  card "Amphibian Downpour" as $downpour { owner = A; zone = hand; }
+  card "Ornithopter" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Serra Angel" as $host2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $filler targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $downpour targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A choose for $downpour choice 0 = $host2;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$host, $host2] at A hold;
+  A block [$blocker -> $host];
+}

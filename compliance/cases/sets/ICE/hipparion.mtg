@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.hipparion";
+case = "Hipparion pays {1} to block a creature with power 3 or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Hipparion", "combat", "blocking-restriction", "payment"];
+covers = ["509.1b", "509.1h", "604.1", "608.2c", "118.3"];
+
+state {
+  mana B = { colorless: 1 };
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hipparion" as $hipparion {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$hipparion -> $attacker];
+}

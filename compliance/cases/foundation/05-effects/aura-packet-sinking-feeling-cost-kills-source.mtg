@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.aura_packet_sinking_feeling_cost_kills_source";
+case = "Sinking grants repeated counter-paid untaps to the creature controller and locks the untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aura", "activated-ability", "typed-rules"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "514.2"];
+
+state {
+  card oracle "8a5e925f-320d-4bb7-9374-0384e7ac41e7" as $aura { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { colorless: 2 };
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $subject { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_a { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_b { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_b_two { owner = B; zone = library; }
+}
+actions {
+  A cast $aura targeting $subject;
+  A pass priority;
+  B activate $subject ability printed 1;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.JUD.ironshell-beetle";
+case = "Ironshell Beetle puts a +1/+1 counter on a target creature when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Ironshell Beetle", "counter", "enters-battlefield", "trigger"];
+covers = ["115.1d", "122.1", "603.2", "608.2b"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card "Ironshell Beetle" as $beetle { owner = A; zone = hand; }
+  card "Balduvian Bears" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $beetle;
+  A choose for $beetle choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

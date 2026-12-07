@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.controller_mass_pump_snapshot_and_expiration";
+case = "Resolved controller mass pumps fix their recipients and expire with vigilance at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "power-toughness", "vigilance", "duration", "controller", "snapshot"];
+covers = ["608.2c", "611.2a", "611.2c", "514.2", "702.20a"];
+
+state {
+  mana A = { white: 6, red: 3, green: 1, colorless: 10 };
+  card "Balduvian Bears" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Rip-Clan Crasher" as $late { owner = A; zone = A.hand; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  card "Island" as $draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast "Inspired Charge" as $one;
+  A cast "Marshaling Cry" as $two;
+  A cast "Righteous Charge" as $three;
+  A cast "Burn Bright" as $four;
+  A cast "Command the Storm" as $damage targeting $host;
+  A cast $late;
+  A attack [$host, $late] at B;
+  B attack [$enemy] at A hold;
+  A block [$host -> $enemy];
+  A attack [$host, $late] at B;
+}

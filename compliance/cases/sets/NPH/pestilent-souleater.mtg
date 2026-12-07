@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.NPH.pestilent-souleater";
+case = "Pestilent Souleater pays black mana or life, repeated infect grants do not multiply counters, and damage becomes normal again after cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Pestilent Souleater", "phyrexian-mana", "infect", "poison", "minus-one-minus-one-counter"];
+covers = ["602.2b", "702.90a", "120.3a", "120.3e"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1 };
+  card "Pestilent Souleater" as $to_player { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Pestilent Souleater" as $to_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Pestilent Souleater" as $normal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Ice" as $witness { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+A activate $to_player ability printed 1;
+  A activate $to_creature ability printed 1;
+  A activate $to_creature ability printed 1;
+  A attack [$to_player, $to_creature, $normal] at B hold;
+  B block [$witness -> $to_creature];
+  B attack [] at A;
+  A attack [$to_player, $to_creature, $normal] at B hold;
+  B block [$witness -> $to_creature];
+}

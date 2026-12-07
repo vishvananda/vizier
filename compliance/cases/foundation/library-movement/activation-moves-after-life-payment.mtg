@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_movement.activation_moves_after_life_payment";
+case = "The search choice follows life payment and sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "zone-move", "shuffle", "activated-ability", "boundary:recipient-root-order", "persistence:activation-moves-after-life-payment"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  card oracle "c5acf2a5-40f4-433d-a74d-1cb56c521464" as $source { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $plains;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A choose for $source choice 0 = [$plains];
+}

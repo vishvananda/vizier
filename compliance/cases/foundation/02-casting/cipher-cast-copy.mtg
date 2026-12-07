@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.casting.cipher_cast_copy";
+case = "Cipher cast copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cipher", "casting"];
+covers = ["702.99a", "702.99b", "702.99c", "601.2", "603.3", "608.2"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw0; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "649d983a-e861-4893-8ae8-fb0a22cfad0a" as $subject { owner = A; zone = hand; }
+  card oracle "395922cc-d524-4241-a7d8-9c7959f0b9db" as $bearer { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "395922cc-d524-4241-a7d8-9c7959f0b9db" as $opponent { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $bearer;
+  A attack [$bearer] at B;
+  A choose for $bearer choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

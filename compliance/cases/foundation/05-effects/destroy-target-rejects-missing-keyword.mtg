@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.destroy_target_rejects_missing_keyword";
+case = "A keyword-restricted activated destruction ability rejects a creature without the keyword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "destroy", "illegal", "islandwalk", "targeting"];
+covers = ["115.1a", "602.2b", "702.14a"];
+
+state {
+  card "Merfolk Assassin" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+}

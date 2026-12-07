@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TSP.aspect-of-mongoose";
+case = "Aspect of Mongoose returns when destroyed and grants shroud only while attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Aspect of Mongoose", "Aura", "shroud", "targeting", "graveyard-return"];
+covers = ["303.4", "702.18a", "603.6c", "603.10a"];
+
+state {
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 4, white: 3 };
+}
+
+actions {
+  A cast "Aspect of Mongoose" as $aspect targeting $creature;
+  A cast "Demystify" as $removal targeting $aspect;
+  A cast "Pacifism" as $unprotected targeting $creature;
+  A cast "Aspect of Mongoose" as $active_aspect targeting $other;
+}

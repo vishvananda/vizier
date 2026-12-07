@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ARN.camel";
+case = "Camel protects a creature in its attacking band from Desert damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Camel", "banding", "combat", "damage", "prevention", "static-ability"];
+covers = ["508.1e", "604.1", "611.3b", "615.1a", "702.22c"];
+
+state {
+  card "Camel" as $camel {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $bandmate { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Desert" as $desert {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$camel, $bandmate] at B band [$camel, $bandmate] hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $desert ability printed 2 targeting $bandmate;
+}

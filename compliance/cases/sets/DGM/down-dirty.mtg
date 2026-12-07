@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.DGM.down-dirty";
+case = "Both independent halves and fused self-discard return only the preselected graveyard card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "split card", "fuse", "discard", "graveyard return"];
+covers = ["601.2", "608.2", "702.102a", "702.102b", "702.102c", "702.102d"];
+
+state {
+  card "Down // Dirty" as $subject { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $discard1 { owner = B; zone = B.hand; }
+  card "Urza's Bauble" as $discard2 { owner = B; zone = B.hand; }
+  card "Welding Jar" as $returned { owner = A; zone = A.graveyard; }
+  card "Down // Dirty" as $left { owner = A; zone = A.hand; }
+  card "Down // Dirty" as $right { owner = A; zone = A.hand; }
+  card "Welding Jar" as $right_returned { owner = A; zone = A.graveyard; }
+  card "Urza's Bauble" as $self_discard1 { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $self_discard2 { owner = A; zone = A.hand; }
+  mana A = { black: 2, green: 2, colorless: 10 };
+}
+
+actions {
+  A cast $left hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority; B pass priority;
+  B choose for $left choice 0 = [$discard1, $discard2];
+  A cast $right choosing { mode_group 1 = [mode 2]; target_group 1 = [$right_returned]; };
+  A cast $subject as $fused hold choosing {
+    mode_group 1 = [mode 3];
+    target_group 1 = [A];
+    target_group 2 = [$returned];
+  };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $self_discard1;
+  A choose for $subject choice 0 = $self_discard2;
+}

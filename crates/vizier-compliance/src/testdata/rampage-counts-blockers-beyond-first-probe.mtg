@@ -1,0 +1,63 @@
+compliance = 4;
+id = "foundation.combat.rampage_counts_blockers_beyond_first";
+case = "Rampage counts each attacker's blockers beyond the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "rampage", "trigger", "Frost Giant", "class-template"];
+covers = ["509.1", "603.3b", "608.2", "611.2a", "702.23"];
+
+template {
+  subject @subject;
+  parameters { power = 3; toughness = 3; rampage = 1; }
+}
+
+definitions {
+  card @subject {
+    name = "Generic Rampaging Attacker";
+    types = [creature];
+    power = %{power}; toughness = %{toughness};
+    abilities { static rampage %{rampage}; }
+  }
+  card @unblocked {
+    name = "Generic Unblocked Rampager";
+    types = [creature];
+    power = 0; toughness = 3;
+    abilities { static rampage 1; }
+  }
+  card @blocker {
+    name = "Generic Harmless Blocker";
+    types = [creature];
+    power = 0; toughness = 20;
+    abilities { keyword horsemanship; }
+  }
+}
+
+state {
+  card @subject as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Frost Giant" as $witness {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @unblocked as $unblocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @blocker as $first { owner = B; controller = B; zone = battlefield; }
+  card @blocker as $second { owner = B; controller = B; zone = battlefield; }
+  card @blocker as $third { owner = B; controller = B; zone = battlefield; }
+  card @blocker as $fourth { owner = B; controller = B; zone = battlefield; }
+  card @blocker as $fifth { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject, $witness, $unblocked] at B hold;
+  B block [$first -> $subject, $second -> $subject, $third -> $subject,
+           $fourth -> $witness, $fifth -> $witness];
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

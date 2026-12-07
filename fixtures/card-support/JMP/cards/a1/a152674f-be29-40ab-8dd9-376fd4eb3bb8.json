@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "Fusion Elemental",
+  "oracle_id": "a152674f-be29-40ab-8dd9-376fd4eb3bb8",
+  "collector_numbers": [
+    "451"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CON.fusion-elemental",
+    "set.DMC.fusion-elemental",
+    "set.J25.fusion-elemental",
+    "set.JMP.fusion-elemental",
+    "set.PC2.fusion-elemental"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JMP.fusion-elemental",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, blue, green, red, white]",
+        "power": 8,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 8
+      }
+    }
+  ]
+}

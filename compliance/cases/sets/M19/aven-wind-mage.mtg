@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.M19.aven-wind-mage";
+case = "Aven Wind Mage stacks instant and sorcery pumps, deals four damage, blocks a flyer, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Aven Wind Mage", "flying", "instant", "sorcery", "cast-trigger", "pump", "until-end-of-turn"];
+covers = ["603.2", "603.6a", "611.2a", "613.4b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Aven Wind Mage" as $mage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Wind Mage" as $flyer_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $attacker { counters = {"+0/+2": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dive Down" as $instant { owner = A; zone = hand; }
+  card "Hard Evidence" as $sorcery { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $instant targeting $attacker;
+  A cast $sorcery;
+  A attack [$mage, $attacker] at B hold;
+  B block [$flyer_blocker -> $attacker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.library_movement.private_inspection_delayed_draw";
+case = "Mishra's Bauble keeps its next-upkeep draw after inspecting a different player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-information", "delayed-trigger", "boundary:recipient-root-order", "persistence:private-inspection-delayed-draw"];
+covers = ["400.2", "503.1", "602.2b", "603.7a", "608.2c"];
+
+state {
+  turn { number = 1; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "63afc3d1-7653-476e-838f-fc18d4a62a21" as $source { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $backup_a;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $drawn;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $backup_b;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $inspected;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

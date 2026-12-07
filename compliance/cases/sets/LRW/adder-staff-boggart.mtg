@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LRW.adder-staff-boggart";
+case = "Adder-Staff Boggart receives its entry clash win counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "clash", "library"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, green: 1 };
+  card oracle "c95e75fb-2bf2-431c-b7ca-d84236bffe5c" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b87a2d20-4e9f-4256-9d24-80c38515119e" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "3a940dfa-a026-4969-8981-ef90cdfbe9ef" as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [];
+  B choose for $subject choice 0 = [];
+}

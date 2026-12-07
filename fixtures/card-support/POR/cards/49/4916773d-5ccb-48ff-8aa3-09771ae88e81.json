@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Spotted Griffin",
+  "oracle_id": "4916773d-5ccb-48ff-8aa3-09771ae88e81",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.POR.spotted-griffin",
+    "set.POR.spotted-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.spotted-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.POR.spotted-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

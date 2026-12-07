@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GRN.pilfering-imp";
+case = "Pilfering Imp sacrifices itself and chooses a nonland discard and flies past a flyer-only blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Pilfering Imp", "flying", "activated-ability", "sacrifice", "reveal", "discard", "sorcery-timing", "boundary:recipient-root-order"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pilfering Imp" as $imp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $land { owner = B; controller = B; zone = B.hand; }
+  card "Opt" as $nonland { owner = B; controller = B; zone = B.hand; }
+  card "Pilfering Imp" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; };
+  card "Cloud Sprite" as $blocker { counters = {"-1/-1": 1, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; };
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A activate $imp ability printed 2 targeting B;
+  A choose for $imp choice 0 = [$nonland];
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

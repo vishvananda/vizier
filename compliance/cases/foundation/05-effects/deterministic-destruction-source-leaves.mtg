@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.deterministic_destruction_source_leaves";
+case = "A deterministic physical-action replacement does nothing after its source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "destroy", "object-identity", "physical-action-replacement", "source-leaves"];
+covers = ["400.7", "608.2c"];
+
+state {
+  card "Chaos Orb" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Boomerang" as $return { owner = A; zone = hand; }
+  mana A = { colorless: 1, blue: 2 };
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A cast $return targeting $source;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ATQ.gate_to_phyrexia";
+case = "Gate to Phyrexia sacrifices a creature during upkeep to destroy an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Gate to Phyrexia", "activated-ability", "destroy", "sacrifice", "upkeep"];
+covers = ["503.1", "602.2b", "602.5", "701.8", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  card "Gate to Phyrexia" as $gate { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $gate ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $fodder;
+  };
+}

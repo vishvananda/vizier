@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DRK.brothers-of-fire";
+case = "Brothers of Fire deals damage to any target and to you";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Brothers of Fire", "activated-ability", "damage"];
+covers = ["107.5", "120.3a", "602.1", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2, colorless: 1 };
+  card "Brothers of Fire" as $brothers { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $brothers ability printed 1 targeting B;
+}

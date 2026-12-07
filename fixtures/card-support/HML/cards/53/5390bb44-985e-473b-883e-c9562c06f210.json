@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Willow Faerie",
+  "oracle_id": "5390bb44-985e-473b-883e-c9562c06f210",
+  "collector_numbers": [
+    "99a",
+    "99b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.HML.willow-faerie",
+    "set.HML.willow-faerie.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HML.willow-faerie",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Faerie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.HML.willow-faerie.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

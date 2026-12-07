@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.DSK.grasping-longneck";
+case = "Grasping Longneck blocks a flyer and its controller gains two life when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Grasping Longneck", "reach", "dies", "life gain"];
+covers = ["702.17a", "603.2", "700.4", "119.3"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Grasping Longneck" as $longneck { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scion of Ugin" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$longneck -> $attacker];
+}

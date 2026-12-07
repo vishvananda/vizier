@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.conditional_source_artifact_power_bonus";
+case = "Scrapyard Mongrel gets one bonus for artifacts its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "conditional", "continuous-effect", "oracle-parser"];
+covers = ["109.5", "604.1", "611.3a", "611.3b", "613.4c"];
+
+
+state {
+  mana A = { red: 2 };
+  card "Scrapyard Mongrel" as $subject {
+    owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Scrapyard Mongrel" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $last { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $irrelevant { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A cast "Smelt" as $first_removal targeting $first;
+  A cast "Smelt" as $last_removal targeting $last;
+}

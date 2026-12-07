@@ -1,0 +1,14 @@
+legal;
+$dead.zone = exile;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie", "Druid"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$target.counter["+1/+1"] = 1;
+$created_token_1.controller = A;
+$target.power = 3;
+$target.toughness = 3;
+battlefield.objects = [$target, $created_token_1];
+stack.objects = [];

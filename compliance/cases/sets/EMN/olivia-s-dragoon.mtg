@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.EMN.olivia-s-dragoon";
+case = "Olivia's Dragoon repeatedly discards for flying, evades a required ground block, then loses flying at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Olivia's Dragoon", "activated-ability", "discard", "flying", "duration", "combat"];
+covers = ["602.2b", "611.2a", "701.9a", "702.9b", "510.1", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Olivia's Dragoon" as $dragoon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 1 };
+  card "Wandering Ones" as $second_discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Welding Jar" as $discard { owner = A; zone = hand; }
+  card "Valiant Guard" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $dragoon;
+  A activate $dragoon ability printed 1 choosing { discard = $discard; };
+  A activate $dragoon ability printed 1 choosing { discard = $second_discard; };
+  A pass priority;
+  B pass priority;
+  A attack [$dragoon] at B hold;
+  B block [];
+  B attack [] at A hold;
+  A attack [$dragoon] at B hold;
+  B block [$blocker -> $dragoon];
+}

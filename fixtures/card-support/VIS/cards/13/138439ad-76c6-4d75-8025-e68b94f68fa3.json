@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Breezekeeper",
+  "oracle_id": "138439ad-76c6-4d75-8025-e68b94f68fa3",
+  "collector_numbers": [
+    "27"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flying_damage_rejects_ground",
+    "foundation.turn.enchanted_permanent_phasing_in",
+    "foundation.turn.enchanted_permanent_phasing_out",
+    "foundation.turn.phased_out_permanent_rejects_targets",
+    "foundation.turn.phasing_invalidates_target_at_resolution"
+  ],
+  "set_cases": [
+    "set.VIS.breezekeeper"
+  ]
+}

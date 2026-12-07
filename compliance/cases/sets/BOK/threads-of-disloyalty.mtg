@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.BOK.threads-of-disloyalty";
+case = "Threads of Disloyalty controls two mana-value-two creatures independently and releases one when its Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Threads of Disloyalty", "aura", "attachment", "control", "mana-value"];
+covers = ["303.4", "303.4a", "613.1b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 4, colorless: 2, white: 1 };
+  card "Demystify" as $remove { owner = A; zone = A.hand; }
+  card "Threads of Disloyalty" as $released_aura { owner = A; zone = A.hand; }
+  card "Grizzly Bears" as $released { owner = B; controller = B; zone = battlefield; }
+  card "Threads of Disloyalty" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast $released_aura targeting $released;
+  A cast $remove targeting $released_aura;
+}

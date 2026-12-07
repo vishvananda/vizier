@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Anaba Bodyguard",
+  "oracle_id": "8c64db66-879e-46ad-9d11-8a95b6cf5d19",
+  "collector_numbers": [
+    "164"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.10E.anaba-bodyguard",
+    "set.10E.anaba-bodyguard.first-strike",
+    "set.6ED.anaba-bodyguard",
+    "set.6ED.anaba-bodyguard.first-strike",
+    "set.HML.anaba-bodyguard",
+    "set.HML.anaba-bodyguard.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.anaba-bodyguard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.6ED.anaba-bodyguard.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

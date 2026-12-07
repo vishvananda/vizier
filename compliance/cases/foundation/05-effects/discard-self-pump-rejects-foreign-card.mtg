@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.discard_self_pump_rejects_foreign_card";
+case = "A discard-pump cost rejects another player’s hand card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "activated-ability", "discard", "power-toughness", "repeated-activation", "multiple-instances"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card oracle "5460c76f-39dc-4db0-acf7-146d533d822b" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "5460c76f-39dc-4db0-acf7-146d533d822b" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = B; controller = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = A; controller = A; zone = hand; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 choosing { discard = $first; };
+}

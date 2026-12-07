@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.ally_counter_declined";
+case = "Both self-entry and another Ally entry may decline without adding counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ally", "entry-trigger", "optional-counter", "persistence:ally-counter-declined"];
+covers = ["122.1", "603.2", "603.6a", "608.2c", "608.2d"];
+# Reuses SourceOrMatching, shared ChangeObjectCounters and vizier-engine::counter.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+state {
+  mana A = { white: 2 };
+  card "Hada Freeblade" as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cancel decision;
+  A cast "Expedition Envoy" as $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cancel decision;
+}

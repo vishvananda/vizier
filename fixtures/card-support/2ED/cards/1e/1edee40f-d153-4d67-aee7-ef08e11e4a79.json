@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "Cyclopean Tomb",
+  "oracle_id": "1edee40f-d153-4d67-aee7-ef08e11e4a79",
+  "collector_numbers": [
+    241
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_land_type_counter",
+    "foundation.effects.activated_land_type_counter_rejects_wrong_time",
+    "foundation.turn.marked_land_cleanup_each_upkeep"
+  ],
+  "set_cases": [
+    "set.2ED.cyclopean_tomb_cleans_marked_land",
+    "set.2ED.cyclopean_tomb_marks_land",
+    "set.2ED.cyclopean_tomb_rejects_swamp"
+  ]
+}

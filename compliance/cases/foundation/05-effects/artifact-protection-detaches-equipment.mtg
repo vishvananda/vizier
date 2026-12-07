@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.artifact_protection_detaches_equipment";
+case = "Protection from red removes an attached red Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "red", "protection", "attachment"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16d", "702.16e", "702.16f"];
+
+state {
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $protected { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 1 };
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $attachment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $attachment ability printed 2 targeting $protected;
+  A cast oracle "73f84440-425f-4cf5-b01a-3ae89f1f6e37" as $ward targeting $protected;
+}

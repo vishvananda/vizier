@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cohort.discard_rejects_non_ally";
+case = "Conditional discard then draw refuses a non-Ally payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cohort", "discard", "draw", "parsed-oracle"];
+covers = ["207.2c", "302.6", "602.2b", "701.8a", "701.21"];
+
+# Recipient impact: composes existing Exhaust payments and DiscardOneThenDraw.
+# Owners: compiler_discard_followup.rs and compiler_activated_cost.rs.
+# Positive/negative proof: foundation.cohort.discard_paid_before_resolution,
+# foundation.cohort.discard_rejects_non_ally; set.OGW.akoum-flameseeker
+# exercises populated and empty hands at resolution. Recipient support remains
+# unverified; these native cases do not establish PlayerView admission.
+state {
+  card oracle "efae637f-3232-46f2-9839-f3386e2f447d" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "acff2573-cf8a-4aee-96a3-28721a4128f6" as $assistant { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard { owner = A; zone = A.hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A activate $source ability printed 1  choosing { sacrifice = $assistant; };
+}

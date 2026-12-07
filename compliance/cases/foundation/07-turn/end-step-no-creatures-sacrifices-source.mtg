@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.turn.end_step_no_creatures_sacrifices_source";
+case = "On the opponent's end step an empty creature set triggers the sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "end-step", "intervening-if", "sacrifice", "parsed-oracle"];
+covers = ["513.1", "603.4", "701.21a"];
+
+template {
+  subject @subject from "Pestilence";
+  parameters { }
+}
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

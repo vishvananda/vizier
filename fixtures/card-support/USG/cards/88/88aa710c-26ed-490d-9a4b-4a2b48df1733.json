@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Zephid",
+  "oracle_id": "88aa710c-26ed-490d-9a4b-4a2b48df1733",
+  "collector_numbers": [
+    "113"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.USG.zephid",
+    "set.USG.zephid.flying",
+    "set.USG.zephid.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.zephid",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Illusion\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.USG.zephid.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.USG.zephid.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

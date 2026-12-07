@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.effects.source_attack_power_toughness_pump_expires";
+case = "Self attack pumps affect simultaneous sources and expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Generic Self Pump Source", "attack-trigger", "temporary-pump"];
+covers = ["603.2", "611.2a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Benalish Veteran" as $griffin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Benalish Veteran" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Mantis" as $reacher { owner = B; controller = B; zone = battlefield; }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$griffin, $blocked] at B hold;
+  A choose for $griffin choice 0 = ordered [1, 2];
+  B block [$reacher -> $blocked];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

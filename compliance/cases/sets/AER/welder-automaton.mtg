@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.AER.welder-automaton";
+case = "Welder Automaton pays four mana to damage each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Welder Automaton", "activated-ability", "damage", "opponent"];
+covers = ["120.3a", "602.2b", "608.2c"];
+
+state {
+  mana A = { red: 4 };
+  card "Welder Automaton" as $automaton {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $automaton ability printed 1;
+}

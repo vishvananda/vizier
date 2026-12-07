@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Crash and Burn",
+  "oracle_id": "38405a37-921a-49ab-a95b-28eb8c26474a",
+  "collector_numbers": [
+    "119"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_rejects_player",
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_spell",
+    "foundation.effects.modal_destroy_damage_mode",
+    "foundation.effects.modal_destroy_rejects_two_modes",
+    "foundation.effects.oracle_modal_vehicle_rejects_nonvehicle"
+  ],
+  "set_cases": [
+    "set.DFT.crash-and-burn"
+  ]
+}

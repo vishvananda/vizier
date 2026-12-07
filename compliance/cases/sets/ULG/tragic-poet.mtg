@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ULG.tragic-poet";
+case = "Tragic Poet sacrifices itself to return an enchantment card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Tragic Poet", "activated-ability", "sacrifice", "enchantment", "graveyard", "return-to-hand"];
+covers = ["400.7", "602.2b", "608.2c", "701.17a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tragic Poet" as $poet {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Pacifism" as $enchantment { owner = A; controller = A; zone = graveyard; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $poet ability printed 1 targeting $enchantment;
+}

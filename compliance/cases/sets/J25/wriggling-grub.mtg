@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.J25.wriggling-grub";
+case = "Wriggling Grub creates exactly 2 Worm token(s) for its last controller only on its own death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Wriggling Grub", "dies", "tokens", "last-controller", "exile-near-miss"];
+covers = ["111.1", "111.2", "603.2", "603.6c", "608.2c", "700.4"];
+# Review: composes existing source-death capture and token_creation shapes; no new representation.
+# Positive: set.J25.wriggling-grub, foundation.dies_treasure.last_controller.
+# Negative: foundation.dies_treasure.exiled, foundation.dies_treasure.other_creature.
+# Token owner: vizier-magic::game::token_creation. PlayerView recipient support unverified on this lane.
+
+state {
+  mana B = { colorless: 5, black: 5 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Wriggling Grub" as $grub { owner = A; controller = B; zone = battlefield; }
+  card "Wriggling Grub" as $exiled { owner = A; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B cast "Murder" as $remove_other targeting $other;
+  B cast "Wander Off" as $exile targeting $exiled;
+  B cast "Murder" as $remove_source targeting $grub;
+}

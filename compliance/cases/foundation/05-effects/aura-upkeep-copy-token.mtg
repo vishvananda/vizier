@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.aura_upkeep_copy_token";
+case = "An Aura creates an upkeep token copy of its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "upkeep", "copy", "create-token"];
+covers = ["303.4a", "603.2", "111.3", "707.2"];
+
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "732b1314-68bb-4d3d-9f3f-7e66e763caf5" as $aura { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $b_draw { owner = B; zone = library; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  B attack [] at A;
+  A attack [] at B hold;
+}

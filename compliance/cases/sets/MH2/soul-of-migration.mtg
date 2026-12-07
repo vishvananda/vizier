@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.MH2.soul-of-migration";
+case = "Soul of Migration creates two flying Birds per entry, sacrifices both evoke casts in either trigger order, and keeps the normal cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Soul of Migration", "evoke", "flying", "Bird", "token"];
+covers = ["111.1", "111.2", "603.6a", "608.2c", "702.9b", "702.74a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 11, white: 4 };
+  card "Soul of Migration" as $spell { owner = A; controller = A; zone = hand; }
+  card "Talonrend" as $attacker { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Soul of Migration" as $normal_spell { owner = A; controller = A; zone = hand; }
+  card "Soul of Migration" as $second_evoke { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second_evoke hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  A choose for $second_evoke choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $normal_spell choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$attacker] at A hold;
+  A block [$normal_spell -> $attacker, $created_token_1 -> $attacker, $created_token_2 -> $attacker, $created_token_3 -> $attacker, $created_token_4 -> $attacker, $created_token_5 -> $attacker, $created_token_6 -> $attacker];
+}

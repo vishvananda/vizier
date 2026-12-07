@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.STX.enthusiastic-study";
+case = "Enthusiastic Study grants +3/+1 and trample for this turn, then both expire, and learns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "pump", "trample", "duration", "learn"];
+covers = ["611.2a", "702.19b", "701.48a", "608.2c"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Enthusiastic Study" as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Crimson Kobolds" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  player A { outside_game = ["Inkling Summoning"]; }
+  mana A = { red: 1, colorless: 2 };
+}
+actions {
+  A cast $subject choosing { target_group 1 = [$target]; };
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = component "Inkling Summoning";
+  A attack [$target] at B hold;
+  B block [$first -> $target];
+  A assign combat_damage from $target = [$first: 1, B: 4];
+  B attack [] at A;
+  A attack [$target] at B hold;
+  B block [$second -> $target];
+}

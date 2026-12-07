@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ICE.battle-frenzy";
+case = "Battle Frenzy pumps only the matching controlled colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Battle Frenzy", "combat", "color", "continuous-effect", "pump", "until-end-of-turn"];
+covers = ["109.2", "611.2a", "613.4c"];
+
+state {
+  card "Scarwood Goblins" as $green {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Capital Guard" as $nongreen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sliver Construct" as $colorless {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Capital Guard" as $opponent {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Battle Frenzy" as $spell { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+}

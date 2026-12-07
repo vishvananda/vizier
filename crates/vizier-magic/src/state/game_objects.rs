@@ -1,0 +1,12 @@
+game_entity_access!(
+    GameObjects,
+    GameObjectsMut,
+    vizier_core::ObjectKey,
+    vizier_core::ObjectId,
+    super::ObjectState,
+    objects,
+    objects_mut,
+    object_directory,
+    load_objects,
+    InvalidObjectReference
+);

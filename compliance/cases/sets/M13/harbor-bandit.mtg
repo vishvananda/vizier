@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.M13.harbor-bandit";
+case = "Harbor Bandit gets its Island bonus follows control and ends on departure; it cannot be blocked during the activation turn but can be blocked on its next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Harbor Bandit", "creature", "Island", "unblockable", "combat"];
+covers = ["508.1m", "509.1b", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Harbor Bandit" as $bandit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $island { owner = B; controller = A; zone = battlefield; }
+  card "Fortress Crab" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Strip Mine" as $remove_land { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  mana A = { blue: 1, colorless: 2, green: 2 };
+}
+
+actions {
+  A activate $bandit ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A cast "Lure" as $lure targeting $bandit;
+  A pass priority;
+  B pass priority;
+  A attack [$bandit] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $remove_land ability printed 2 targeting $island;
+  B attack [] at A;
+  A attack [$bandit] at B hold;
+  B block [$blocker -> $bandit];
+}

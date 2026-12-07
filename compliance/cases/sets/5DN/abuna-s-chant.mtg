@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.5DN.abuna-s-chant";
+case = "Abuna's Chant gains life, prevents five damage, or does both when entwined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "entwine", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.42a"];
+
+state {
+  card "Wall of Air" as $patient { owner = B; controller = B; zone = battlefield; }
+  card "Wall of Air" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Abuna's Chant" as $first { owner = A; zone = hand; }
+  card "Abuna's Chant" as $second { owner = A; zone = hand; }
+  card "Abuna's Chant" as $both { owner = A; zone = hand; }
+  mana A = { white: 3, colorless: 19, red: 2 };
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$patient]; };
+  A cast $both choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$other]; };
+  A cast "Marvelous Melee" as $blast targeting $patient;
+  A cast "Marvelous Melee" as $other_blast targeting $other;
+}

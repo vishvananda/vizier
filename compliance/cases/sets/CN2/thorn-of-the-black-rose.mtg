@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CN2.thorn-of-the-black-rose";
+case = "Thorn of the Black Rose enters as monarch and applies its printed abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "monarch", "trigger"];
+covers = ["603.2", "603.6a", "725.1", "725.2", "725.3"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, black: 1, colorless: 3 };
+  card oracle "a7894a81-8c0a-4015-8bc1-2698cf5306d1" as $subject { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A cast oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $haste targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

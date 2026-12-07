@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Ticking Gnomes",
+  "oracle_id": "963de959-848d-48df-90fa-88a6d988b9fe",
+  "collector_numbers": [
+    "233"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.any_target_permanent_domain",
+    "foundation.effects.oracle_creature_sacrifice_activation_rejects_opponents_permanent",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.ULG.ticking-gnomes"
+  ]
+}

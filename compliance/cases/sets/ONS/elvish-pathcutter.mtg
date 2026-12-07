@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ONS.elvish-pathcutter";
+case = "Elvish Pathcutter grants forestwalk to a target Elf while its opponent controls a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Elvish Pathcutter", "activated-ability", "forestwalk", "combat"];
+covers = ["509.1b", "602.2b", "611.2a", "702.14a", "702.14b", "702.14c"];
+
+state {
+  card "Elvish Pathcutter" as $pathcutter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Cylian Elf" as $elf {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arachnoid" as $blocker { counters = {"-0/-1": 4};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A activate $pathcutter ability printed 1 targeting $elf;
+  A attack [$elf] at B hold;
+  B block [$blocker -> $elf];
+}

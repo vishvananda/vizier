@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.GRN.bounty-of-might";
+case = "Bounty of Might pumps separate creatures and can apply all three clauses to one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Bounty of Might", "temporary-pump", "three-targets"];
+covers = ["608.2c", "611.2a"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 4, colorless: 8 };
+  card "Bounty of Might" as $spell { owner = A; zone = hand; }
+  card "Bounty of Might" as $repeat { owner = A; zone = hand; }
+  card "Alaborn Trooper" as $first {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$first];
+    target_group 2 = [$second];
+    target_group 3 = [$third];
+  }
+  A cast $repeat choosing {
+    target_group 1 = [$first];
+    target_group 2 = [$first];
+    target_group 3 = [$first];
+  }
+}

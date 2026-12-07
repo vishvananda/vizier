@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Copper Host Crusher",
+  "oracle_id": "6971eac1-afd0-46c3-a37f-4a26d50ef656",
+  "collector_numbers": [
+    "181"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.MOM.copper-host-crusher",
+    "set.MOM.copper-host-crusher.hexproof",
+    "set.MOM.copper-host-crusher.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOM.copper-host-crusher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 8,
+        "subtypes": "[\"Bear\", \"Phyrexian\", \"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 8
+      }
+    },
+    {
+      "case_id": "set.MOM.copper-host-crusher.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MOM.copper-host-crusher.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 8
+      }
+    }
+  ]
+}

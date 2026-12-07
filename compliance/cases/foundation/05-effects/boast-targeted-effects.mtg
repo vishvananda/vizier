@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.boast_targeted_effects";
+case = "Borrowed boast can tap a creature and deal damage to a creature or player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boast", "activation-limit", "attack-history"];
+covers = ["702.142a", "508.1", "602.5"];
+
+state {
+  card oracle "2fdeb920-2e48-4308-9517-743eec219c04" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fdeb920-2e48-4308-9517-743eec219c04" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9cbc8765-1735-48ca-bbc2-411aa7da2ed3" as $goldmaw { owner = A; zone = graveyard; }
+  card oracle "c19aaf86-b098-4e7d-af50-9e02ae3cda55" as $hagi { owner = B; zone = graveyard; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, red: 2, colorless: 3 };
+}
+
+actions {
+  A attack [$subject, $other] at B hold;
+  A activate $subject ability printed 2 targeting $target hold;
+  A pass priority; B pass priority;
+  A activate $subject ability printed 3 targeting B hold;
+  A pass priority; B pass priority;
+  A activate $other ability printed 3 targeting $target hold;
+  A pass priority; B pass priority;
+}

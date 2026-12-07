@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.repartee.pump";
+case = "Rehearsed Debater gets its printed power and toughness bonus for a qualifying cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "repartee", "cast", "target", "trigger"];
+covers = ["207.2c", "601.2c", "603.2", "603.3"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Moss Monster" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $draw { owner = B; zone = library; }
+  card "Rehearsed Debater" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast "Take into Custody" as $spell targeting $target;
+}

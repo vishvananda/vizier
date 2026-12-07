@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.2ED.nether_shadow";
+case = "Nether Shadow may return with three creature cards above it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Nether Shadow", "choice", "graveyard", "ordering", "upkeep"];
+covers = ["101.4", "400.7", "503.1", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Crimson Kobolds" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  zone B.graveyard bottom_to_top {
+    card "Nether Shadow" as $shadow;
+    card "Dwarven Trader" as $first;
+    card "Dwarven Trader" as $second;
+    card "Dwarven Trader" as $third;
+  }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $shadow choice 0 = $shadow;
+}

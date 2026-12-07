@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.VOW.rural-recruit";
+case = "Rural Recruit creates a green Boar on entry and trains with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Rural Recruit", "training", "combat", "trigger"];
+covers = ["603.6a", "701.6", "702.149a"];
+
+state {
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fda06d9e-d17f-4bb6-916b-06116e47c8e8" as $subject { owner = A; controller = A; zone = A.hand; }
+  mana A = { green: 1, colorless: 3 };
+}
+actions {
+  A cast $subject;
+  A attack [$subject, $created_token_1] at B hold;
+  A pass priority; B pass priority;
+}

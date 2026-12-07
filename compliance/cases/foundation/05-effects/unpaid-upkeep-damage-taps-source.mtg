@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.unpaid_upkeep_damage_taps_source";
+case = "An unpaid upkeep taps the source only if it damages its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "optional-payment", "upkeep", "damage", "prevention"];
+covers = ["118.12a", "120.8", "503.1", "608.2c", "615.1"];
+
+template {
+  subject @subject from "Mishra's War Machine";
+  parameters { protected = A; lost_life = 0; tapped = false; }
+}
+
+state {
+  mana A = { white: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @subject as $source { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A cast "Mending Hands" targeting %{protected} hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MH3.molten-gatekeeper";
+case = "Molten Gatekeeper excludes self and nonallied entries, grants Unearth haste, and exiles on departure and next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3"];
+covers = ["603.2", "603.6a", "302.6", "702.84a", "603.7b", "614.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = { blue: 1 };
+  mana A = { red: 3, colorless: 2, blue: 1 };
+  card "Molten Gatekeeper" as $gatekeeper { owner = A; zone = A.hand; }
+  card "Molten Gatekeeper" as $hasty { owner = A; zone = A.graveyard; }
+  card "Molten Gatekeeper" as $departing { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $gatekeeper;
+  A activate $hasty ability printed 2;
+  A activate $departing ability printed 2;
+  A choose for $gatekeeper choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Unsummon" as $bounce targeting $departing;
+  A cast "Urza's Bauble" as $artifact;
+  A pass priority;
+  B cast "Spectral Sailor" as $opponent;
+  A attack [$hasty] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $hasty choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

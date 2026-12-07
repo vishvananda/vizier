@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.menace_class_rejects_single_reach_blocker";
+case = "Menace rejects one colorless artifact blocker with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "menace", "illegal", "class-template"];
+covers = ["509.1b", "702.111a"];
+
+template {
+  subject @menacer from "Wayward Giant";
+}
+
+state {
+  card @menacer as $menacer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arachnoid" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$menacer] at B hold;
+  B block [$blocker -> $menacer];
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DTK.profaner-of-the-dead";
+case = "Profaner of the Dead exploits a creature and returns only smaller opposing creatures to their owners";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "exploit", "trigger", "last-known"];
+covers = ["702.110", "603.2", "608.2h"];
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card "Profaner of the Dead" as $subject { owner = A; zone = hand; }
+  card "Ageless Guardian" as $fodder { owner = A; zone = battlefield; }
+  card "Devoted Hero" as $small { owner = B; zone = battlefield; }
+  card "Devoted Hero" as $foreign_owned { owner = A; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $ally { owner = B; controller = A; zone = battlefield; }
+  card "Ageless Guardian" as $equal { owner = B; zone = battlefield; }
+  card "Gloom Pangolin" as $large { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $fodder;
+  A pass priority;
+  B pass priority;
+}

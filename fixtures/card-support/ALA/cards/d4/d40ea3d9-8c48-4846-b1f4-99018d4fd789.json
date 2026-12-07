@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Esper Charm",
+  "oracle_id": "d40ea3d9-8c48-4846-b1f4-99018d4fd789",
+  "collector_numbers": [
+    "167"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_chosen_discard",
+    "foundation.effects.choose_one_or_more.choose_one_near_miss",
+    "foundation.effects.choose_one_or_more.first",
+    "foundation.effects.destroy_target_artifact_or_enchantment_accepts_both",
+    "foundation.effects.draw_two_topdeck_existing_hand"
+  ],
+  "set_cases": [
+    "set.ALA.esper-charm"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.combat.regeneration_removes_attacker_from_combat";
+case = "Regenerating a lethally damaged attacker removes it from combat and heals it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage", "regeneration", "replacement-effect"];
+covers = ["510.1", "701.15a", "701.15b"];
+
+
+state {
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_card { owner = A; zone = hand; }
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, red: 1 };
+}
+
+actions {
+  A activate $creature ability printed 1;
+  A attack [$creature] at B hold;
+  B block [];
+  A cast $bolt_card as $bolt targeting $creature;
+}

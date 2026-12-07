@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.permanents_enter_tapped_source_absent";
+case = "A global entry rule does not apply when its source is absent from the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "replacement-effect", "tapped"];
+covers = ["614.1c", "611.3b"];
+
+state {
+  card "Orb of Dreams" as $orb { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = hand; }
+}
+
+actions { A cast "Urza's Bauble" as $artifact_spell; }

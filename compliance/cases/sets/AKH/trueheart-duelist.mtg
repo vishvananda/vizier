@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.AKH.trueheart-duelist";
+case = "Trueheart Duelist and its embalm copy each block two attackers in one combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Trueheart Duelist", "additional blocker", "embalm"];
+covers = ["509.1a", "702.128"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Trueheart Duelist" as $duelist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Trueheart Duelist" as $embalm { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $attacker_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker_three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker_four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 2, white: 1 };
+}
+
+actions {
+  A activate $embalm ability printed 2;
+  B attack [$attacker_one, $attacker_two, $attacker_three, $attacker_four] at A hold;
+  A block [$duelist -> $attacker_one, $duelist -> $attacker_two, $created_token_1 -> $attacker_three, $created_token_1 -> $attacker_four];
+}

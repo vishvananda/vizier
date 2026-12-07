@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MKM.undercover-crocodelf";
+case = "Undercover Crocodelf investigates after combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "disguise", "combat", "investigate"];
+covers = ["510.2", "603.2", "701.38"];
+
+state {
+  card oracle "3ba223b7-743f-4f99-836e-869778fb2e99" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

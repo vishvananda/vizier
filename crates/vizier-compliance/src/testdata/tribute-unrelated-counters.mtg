@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.tribute.unrelated-counters";
+case = "Tribute 3 declined preserves the opponent decision independently of counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "tribute", "as-enters", "persistence:tribute-unrelated-counters"];
+covers = ["702.104a", "702.104b", "603.4", "614.12"];
+
+definitions {
+  card @subject { name = "Generic Tribute Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "This creature enters with two +1/+1 counters on it.\nTribute 3\nWhen this creature enters, if tribute wasn't paid, you gain 4 life."; }
+}
+state { card @subject as $subject { owner = A; zone = hand; } }
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority; checkpoint;
+  A choose for $subject choice 0 = B; checkpoint;
+  B choose for $subject choice 0 = 0;
+  A pass priority; B pass priority;
+}

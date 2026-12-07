@@ -1,0 +1,16 @@
+legal;
+$mana_source.tapped = true;
+$token_source.zone = A.graveyard;
+$zombie.definition = "portable:token:Zombie Token";
+$zombie.name = "Zombie Token";
+$zombie.colors = [black];
+$zombie.card_types = ["Creature"];
+$zombie.subtypes = ["Zombie"];
+$zombie.power = 2;
+$zombie.toughness = 2;
+$zombie.owner = A;
+$zombie.controller = A;
+$zombie.zone = battlefield;
+$payment_spell.zone = A.graveyard;
+$drawn_card.zone = A.hand;
+stack.objects = [];

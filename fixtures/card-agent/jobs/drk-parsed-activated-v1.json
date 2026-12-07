@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "job_id": "drk-parsed-activated-v1",
+  "base_ref": "HEAD",
+  "set_code": "DRK",
+  "job_kind": "parsed-consumer",
+  "route": "A",
+  "delivery_scope": "card-local",
+  "cards": [
+    {
+      "name": "Apprentice Wizard",
+      "oracle_id": "d16d2451-1c21-4a6b-8a4a-40ac8cd9fe08",
+      "case_id": "set.DRK.apprentice_wizard",
+      "case_path": "compliance/cases/sets/DRK/apprentice-wizard.mtg",
+      "proof": "Explicitly pay one blue mana and tap Apprentice Wizard, then spend its three colorless mana on a generic-three spell."
+    },
+    {
+      "name": "Brothers of Fire",
+      "oracle_id": "ee9208e7-2075-45b9-9ed7-b18e1a280d79",
+      "case_id": "set.DRK.brothers_of_fire",
+      "case_path": "compliance/cases/sets/DRK/brothers-of-fire.mtg",
+      "proof": "Pay one generic and two red mana to deal 1 damage to the chosen target and 1 damage to Brothers of Fire's controller."
+    },
+    {
+      "name": "Coal Golem",
+      "oracle_id": "64b63847-27dd-469b-aad3-58e061f92817",
+      "case_id": "set.DRK.coal_golem",
+      "case_path": "compliance/cases/sets/DRK/coal-golem.mtg",
+      "proof": "Explicitly pay three generic mana and sacrifice Coal Golem, then spend its three red mana on a triple-red spell."
+    },
+    {
+      "name": "Sisters of the Flame",
+      "oracle_id": "389a9d46-d3fb-47f0-91cd-f6d487636916",
+      "case_id": "set.DRK.sisters_of_the_flame",
+      "case_path": "compliance/cases/sets/DRK/sisters-of-the-flame.mtg",
+      "proof": "Explicitly tap Sisters of the Flame, then spend its red mana on a one-red spell."
+    }
+  ],
+  "examples": [
+    "compliance/cases/foundation/04-mana/paid-mana-ability.mtg",
+    "compliance/cases/foundation/04-mana/paid-mana-ability.check",
+    "compliance/cases/foundation/04-mana/creature-mana-ability-pays-for-spell.mtg",
+    "compliance/cases/foundation/04-mana/creature-mana-ability-pays-for-spell.check",
+    "compliance/cases/sets/ATQ/ashnods-altar.mtg",
+    "compliance/cases/sets/ATQ/ashnods-altar.check",
+    "compliance/cases/sets/2ED/activated-damage-sources.mtg",
+    "compliance/cases/sets/2ED/activated-damage-sources.check"
+  ]
+}

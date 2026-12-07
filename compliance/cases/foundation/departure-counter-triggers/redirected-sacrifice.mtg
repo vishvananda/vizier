@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.departure-counter-triggers.redirected-sacrifice";
+case = "Magma Spray changes the destination of a sacrifice while Gixian Infiltrator still observes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sacrifice", "replacement", "counter-placement", "boundary:recipient-root-order", "persistence:redirected-sacrifice-trigger"];
+covers = ["603.10a", "614.6", "700.4", "701.21a"];
+
+state {
+  mana A = { red: 1, green: 1 };
+  card oracle "2497926c-b253-4400-b540-776ee2cd807c" as $infiltrator { owner = A; zone = battlefield; }
+  card oracle "340de754-9d64-4824-936f-643be4a939db" as $populace { owner = A; zone = battlefield; }
+  card oracle "765a12fc-9b66-4bb7-88f6-6e7bd2d2f8c7" as $ooze { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "fe16f1ab-58b4-4452-abe4-cbd9addd348f" as $spray { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spray targeting $borrowed hold;
+  A pass priority;
+  B pass priority;
+  A activate $ooze ability printed 1 hold choosing { sacrifice = $borrowed; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

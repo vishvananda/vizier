@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.turn.upkeep_attachment_keeps_observed_permanent";
+case = "A reattached upkeep Aura damages the observed player and taps the original creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "aura", "reattach", "trigger", "upkeep"];
+covers = ["303.4", "503.1", "603.2", "603.3", "608.2c", "608.2h"];
+
+state {
+  mana A = { black: 2, blue: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Mind Whip" as $aura { owner = A; zone = hand; }
+  card "Grizzly Bears" as $observed { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $replacement { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $observed;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast "Enchantment Alteration" as $move targeting $aura hold;
+  A pass priority;
+  B pass priority;
+  A choose for $move choice 0 = $replacement;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

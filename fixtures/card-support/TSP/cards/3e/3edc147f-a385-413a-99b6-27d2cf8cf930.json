@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Drudge Reavers",
+  "oracle_id": "3edc147f-a385-413a-99b6-27d2cf8cf930",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.TSP.drudge-reavers",
+    "set.TSP.drudge-reavers.activated-regenerate",
+    "set.TSP.drudge-reavers.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TSP.drudge-reavers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.TSP.drudge-reavers.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.TSP.drudge-reavers.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

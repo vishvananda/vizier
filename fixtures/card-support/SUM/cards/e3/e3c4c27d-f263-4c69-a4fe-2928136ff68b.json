@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Force of Nature",
+  "oracle_id": "e3c4c27d-f263-4c69-a4fe-2928136ff68b",
+  "collector_numbers": [
+    "196"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.turn.upkeep_declined_payment_damages_controller",
+    "foundation.turn.upkeep_payment_prevents_controller_damage"
+  ],
+  "set_cases": [
+    "set.2ED.force_of_nature"
+  ]
+}

@@ -1,0 +1,43 @@
+compliance = 5;
+id = "foundation.effects.temporary_combat_cantrip_composition";
+case = "Temporary combat cantrips stack on their locked targets, draw for the caster, fizzle as a whole, and expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "composed-effect", "targeting", "draw", "lifelink", "duration", "incarnation", "persistence:temporary-combat-cantrip"];
+covers = ["121.1", "400.7", "608.2b", "608.2c", "611.2a", "613.4c", "702.15"];
+
+
+state {
+  mana A = { black: 4, blue: 1, colorless: 10 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "50ffa9f0-fb3b-4de4-b463-6d7ee8b5e93a" as $reentry { owner = A; zone = A.hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $invalid { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $undrawn;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw3;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $next_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $reentry targeting $invalid;
+  A cast oracle "257f81fb-b3c9-4ebe-9889-dd0ef960bba3" as $first targeting $target;
+  A cast oracle "257f81fb-b3c9-4ebe-9889-dd0ef960bba3" as $opposing targeting $opponent;
+  A cast oracle "257f81fb-b3c9-4ebe-9889-dd0ef960bba3" as $repeat targeting $target;
+  A cast oracle "257f81fb-b3c9-4ebe-9889-dd0ef960bba3" as $fizzled targeting $invalid hold;
+  A pass priority;
+  B cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal targeting $invalid;
+  checkpoint;
+  A attack [$target] at B hold;
+  B block [$opponent -> $target];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.monsoon";
+case = "Monsoon taps each player's untapped Islands and damages that player by the number tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Monsoon", "damage", "end-step", "island", "land", "tap", "trigger"];
+covers = ["503.1", "503.1a", "603.1", "603.2", "603.3", "608.2h", "701.21a"];
+
+state {
+  card "Monsoon" as $monsoon {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $a_untapped { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_tapped { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Island" as $b_untapped { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $b_draw_two { owner = B; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

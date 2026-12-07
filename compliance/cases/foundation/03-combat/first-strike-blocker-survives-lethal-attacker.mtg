@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.first_strike_blocker_survives_lethal_attacker";
+case = "A first-strike blocker kills a lethal attacker before it deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "first-strike", "class-template"];
+covers = ["510.4", "702.7a", "702.7b"];
+
+template {
+  subject @striker from "Tundra Wolves";
+}
+
+state {
+  card "Insatiable Souleater" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @striker as $striker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$striker -> $attacker];
+}

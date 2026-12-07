@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.attached_source_return_foreign_graveyard";
+case = "Attached-object source return distinguishes controller from owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "attached-object"];
+covers = ["603.6c", "400.7", "400.3", "704.5m"];
+
+state {
+  card oracle "ada3c285-3449-4037-8b44-42e128456a65" as $aura { owner = A; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $kill { owner = A; zone = hand; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $steal { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+  mana A = { green: 1, white: 2, red: 1, black: 2, colorless: 5 };
+  mana B = { blue: 2, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $host { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority; A pass priority; B pass priority; B pass priority; A pass priority; B pass priority; A pass priority;
+  B cast $steal targeting $aura;
+  B pass priority;
+  A cast $kill targeting $host;
+}

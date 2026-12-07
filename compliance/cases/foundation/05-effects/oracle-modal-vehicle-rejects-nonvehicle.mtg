@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.oracle_modal_vehicle_rejects_nonvehicle";
+case = "A parsed modal Vehicle destruction clause rejects a non-Vehicle artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "modal", "vehicle", "targeting"];
+covers = ["115.1a", "601.2b", "601.2c"];
+
+
+state {
+  card "Sky Skiff" as $eligible { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 3 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Crash and Burn" as $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+}

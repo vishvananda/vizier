@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.second_draw_late_source";
+case = "The second draw counts the first draw before this source entered and survives a third draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "second-draw", "counter", "turn-history"];
+covers = ["121.1", "603.2", "608.2c", "122.1"];
+
+state {
+  mana A = { colorless: 5, blue: 2, black: 1 };
+  card "Erudite Wizard" as $source { owner = A; controller = A; zone = graveyard; }
+  card "Urza's Bauble" as $a0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a2 { owner = A; zone = library; }
+}
+actions {
+  A cast "Reach Through Mists" as $first;
+  A cast "Zombify" as $return targeting $source;
+  A cast "Quick Study" as $second_and_third;
+}

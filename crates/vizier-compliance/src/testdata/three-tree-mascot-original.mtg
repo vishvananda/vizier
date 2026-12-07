@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.BLB.three-tree-mascot";
+case = "Three Tree Mascot pays for one green spell and cannot be used again that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Three Tree Mascot", "changeling", "mana", "any-color", "activation-limit"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "205.3m", "602.2b", "602.5d", "605.1a", "605.3a", "605.3b", "702.73a"];
+
+definitions {
+  card @green_spell {
+    name = "Generic Green Mana Test";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [creature];
+    power = 1;
+    toughness = 1;
+  }
+}
+
+state {
+  mana A = { colorless: 2 };
+  card "Three Tree Mascot" as $mascot {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card @green_spell as $first_spell { owner = A; controller = A; zone = hand; }
+  card @green_spell as $second_spell { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $first_spell;
+  A cast $second_spell;
+}

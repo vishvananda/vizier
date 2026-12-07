@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.plot_damage_player";
+case = "Plot pays its printed cost and exiles the card without using the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "plot"];
+covers = ["116.2", "702.170"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card oracle "6a0a7b02-10e6-4dbf-8356-659095519480" as $subject { owner = A; zone = hand; }
+
+}
+
+actions {
+  A activate $subject ability printed 3;
+  A choose for $subject choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

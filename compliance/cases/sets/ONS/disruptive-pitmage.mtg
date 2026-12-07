@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ONS.disruptive-pitmage";
+case = "Disruptive Pitmage counters a spell when its controller declines {1}, accepts {1}, and turns face up for {U}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Disruptive Pitmage", "counter", "optional-payment", "morph", "face-down", "face-up"];
+covers = ["118.12", "602.2b", "608.2b", "608.2c", "701.5a", "702.37", "708.2"];
+
+state {
+  card "Disruptive Pitmage" as $face_down { owner = A; zone = hand; }
+  card "Disruptive Pitmage" as $paid_pitmage {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Disruptive Pitmage" as $declined_pitmage {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Disruptive Pitmage" as $morph {
+    owner = A; zone = hand;
+  }
+  mana A = { colorless: 6, blue: 1, red: 3 };
+}
+
+actions {
+  A activate $face_down ability printed 2;
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A cast "Lightning Bolt" as $paid_bolt targeting B hold;
+  A pass priority;
+  B activate $paid_pitmage ability printed 1 targeting $paid_bolt;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $declined_bolt targeting B hold;
+  A pass priority;
+  B activate $declined_pitmage ability printed 1 targeting $declined_bolt;
+  A payment cancel;
+}

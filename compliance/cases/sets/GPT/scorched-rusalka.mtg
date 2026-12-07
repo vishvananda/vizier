@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.GPT.scorched-rusalka";
+case = "Scorched Rusalka pays red and sacrifices another creature or itself to damage a player or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Scorched Rusalka", "activated-ability", "damage", "mana-cost", "sacrifice", "targeting"];
+covers = ["602.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Scorched Rusalka" as $rusalka { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $fodder { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $rusalka ability printed 1 choosing {
+    sacrifice = $fodder;
+    target_group 1 = [B];
+  };
+  A activate $rusalka ability printed 1 choosing {
+    sacrifice = $rusalka;
+    target_group 1 = [$walker];
+  };
+}

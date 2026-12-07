@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.aura_land_multiple";
+case = "Exactly one replacement is chosen and same-turn indestructibility preserves the other Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "attachment"];
+covers = ["303.4", "603.2", "608.2c"];
+
+state {
+  mana A = { colorless: 12, red: 2, green: 2 };
+  card "Harmonious Emergence" as $first_aura { owner = A; zone = hand; }
+  card "Harmonious Emergence" as $second_aura { owner = A; zone = hand; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $first_aura targeting $land;
+  A cast $second_aura targeting $land;
+  A cast "Volcanic Upheaval" as $first targeting $land;
+  A choose for $first choice 0 = $second_aura;
+  A cast "Volcanic Upheaval" as $second targeting $land;
+}

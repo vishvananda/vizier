@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "name": "Galadhrim Guide",
+  "oracle_id": "9204de14-cbb6-40e5-9dcc-44cce3723e8e",
+  "collector_numbers": [
+    "207"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_scry_template",
+    "foundation.effects.entry_scry_controller",
+    "foundation.effects.entry_scry_empty_library",
+    "foundation.effects.entry_scry_one_bottom",
+    "foundation.effects.entry_scry_short_library",
+    "foundation.effects.entry_scry_three_bottom_order",
+    "foundation.effects.entry_scry_two_order",
+    "foundation.effects.entry_scry_two_split",
+    "foundation.effects.entry_scry_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.HOC.galadhrim-guide",
+    "set.HOC.galadhrim-guide.when-this-creature-enters-scry-n",
+    "set.LTR.galadhrim-guide",
+    "set.LTR.galadhrim-guide.when-this-creature-enters-scry-n"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOC.galadhrim-guide",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Elf\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.HOC.galadhrim-guide.when-this-creature-enters-scry-n",
+      "template": "foundation.effects.enters_scry_template",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ green: 1, colorless: 3 }",
+        "scry_bottom": "second",
+        "scry_remaining_bottom": "third",
+        "scry_remaining_top": "first",
+        "scry_top_choice": "none"
+      }
+    }
+  ]
+}

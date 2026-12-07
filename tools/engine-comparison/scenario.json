@@ -1,0 +1,41 @@
+{
+  "name": "bolt-bears-nine-turn-game",
+  "deck_size": 60,
+  "decks": [
+    {"top": ["Mountain", "Lightning Bolt", "Lightning Bolt", "Mountain", "Lightning Bolt", "Mountain", "Lightning Bolt", "Lightning Bolt", "Lightning Bolt", "Lightning Bolt", "Lightning Bolt"], "fill": "Mountain"},
+    {"top": ["Forest", "Forest", "Grizzly Bears", "Forest", "Grizzly Bears", "Forest", "Forest"], "fill": "Forest"}
+  ],
+  "actions": [
+    {"kind":"main", "turn":1, "player":1},
+    {"kind":"land", "player":1},
+    {"kind":"bolt_player", "player":1},
+    {"kind":"main", "turn":2, "player":2},
+    {"kind":"land", "player":2},
+    {"kind":"main", "turn":3, "player":1},
+    {"kind":"land", "player":1},
+    {"kind":"bolt_player", "player":1},
+    {"kind":"main", "turn":4, "player":2},
+    {"kind":"land", "player":2},
+    {"kind":"bear", "player":2},
+    {"kind":"main", "turn":5, "player":1},
+    {"kind":"check", "life":[20,14], "battlefield":[2,3]},
+    {"kind":"land", "player":1},
+    {"kind":"bolt_bear", "player":1},
+    {"kind":"bolt_player", "player":1},
+    {"kind":"main", "turn":6, "player":2},
+    {"kind":"land", "player":2},
+    {"kind":"bear", "player":2},
+    {"kind":"main", "turn":7, "player":1},
+    {"kind":"check", "life":[20,11], "battlefield":[3,4]},
+    {"kind":"bolt_player", "player":1},
+    {"kind":"bolt_player", "player":1},
+    {"kind":"bolt_player", "player":1},
+    {"kind":"main", "turn":8, "player":2},
+    {"kind":"land", "player":2},
+    {"kind":"attack", "player":2},
+    {"kind":"main", "turn":9, "player":1},
+    {"kind":"check", "life":[18,2], "battlefield":[3,5]},
+    {"kind":"bolt_player", "player":1}
+  ],
+  "expected_life": [18, -1]
+}

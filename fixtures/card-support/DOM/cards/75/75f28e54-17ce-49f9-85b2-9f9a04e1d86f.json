@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Knight of New Benalia",
+  "oracle_id": "75f28e54-17ce-49f9-85b2-9f9a04e1d86f",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DOM.knight-of-new-benalia"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.knight-of-new-benalia",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Orzhova, the Church of Deals",
+  "oracle_id": "8551a9cf-c54b-42d4-92d6-550f4890a3d7",
+  "collector_numbers": [
+    "162"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_loses_and_controller_gains_four",
+    "foundation.effects.target_player_loses_mana_tap",
+    "foundation.mana.counted_colorless_mana_pays_for_spell",
+    "foundation.mana.parsed_two_color_land_sacrifice_draw"
+  ],
+  "set_cases": [
+    "set.GPT.orzhova-the-church-of-deals"
+  ]
+}

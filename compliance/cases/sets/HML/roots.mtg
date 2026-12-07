@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.HML.roots";
+case = "Roots enchants a creature without flying, taps it on entry, and keeps it tapped through its controller's untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Roots", "aura", "flying", "tap", "untap"];
+covers = ["303.4", "502.3", "603.2", "603.6a", "611.2a", "611.3a", "701.5a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Roots" as $roots { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; tapped = false; }
+  card "Balduvian Bears" as $ordinary {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $roots targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.counter-placement.adjust-target-leaves";
+case = "Dramatist's Puppet offers no counter choice when the announced target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "choice", "boundary:recipient-root-order"];
+covers = ["115.1d", "608.2b"];
+
+state {
+  mana A = { colorless: 4 };
+  mana B = { blue: 1 };
+  card oracle "e3473ed5-f2b2-4a41-aed9-ee37caa9d7be" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; counters = {"charge": 1}; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B cast $bounce targeting $target hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

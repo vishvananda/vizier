@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Murasa Brute",
+  "oracle_id": "5f84a140-577f-4a1e-a900-793664332fd6",
+  "collector_numbers": [
+    "195"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ZNR.murasa-brute"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZNR.murasa-brute",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Troll\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

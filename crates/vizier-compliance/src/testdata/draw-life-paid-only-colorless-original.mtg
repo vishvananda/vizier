@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.draw_life.converge_colorless";
+case = "Bound draw and life loss: converge-colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "life-loss", "bound-count"];
+covers = ["601.2", "608.2h", "121.2", "700.5"];
+definitions {
+  card @subject { name = "Generic Bound Flow"; types = [sorcery]; mana_cost = [generic 3]; oracle_text = "Converge \u2014 You draw X cards and you lose X life, where X is the number of colors of mana spent to cast this spell."; }
+  card @vampire { name = "Generic Vampire"; types = [creature]; subtypes = [vampire]; power = 1; toughness = 4; }
+}
+state {
+  mana A = { colorless: 3 };
+  mana B = { blue: 2 };
+  card @subject as $subject { owner = A; zone = hand; };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw1;
+  }
+}
+actions {
+  A cast $subject;
+}

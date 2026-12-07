@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.kicked-entry.reentry";
+case = "A kicked permanent returned without being cast loses its counters and fear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "kicker", "entry-counters", "persistence:kicked-entry-reentry"];
+covers = ["601.2b", "614.1c", "702.33"];
+
+
+state {
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy { owner = A; zone = hand; }
+  card oracle "30d9e200-b944-43ff-89b8-a550a788ae03" as $return { owner = A; zone = hand; }
+  mana A = { colorless: 7, black: 4, white: 1 };
+  card oracle "689f8696-dd13-4e1e-bdbc-3794c524f423" as $subject { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $grant { owner = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+  A cast $destroy hold targeting $subject;
+  A pass priority; B pass priority;
+  A cast $return hold targeting $subject;
+  A pass priority; B pass priority;
+  checkpoint;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

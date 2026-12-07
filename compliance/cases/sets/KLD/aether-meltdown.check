@@ -1,0 +1,15 @@
+legal;
+$first.zone = battlefield;
+$second.zone = battlefield;
+$creature.power = 2;
+$creature.toughness = 6;
+$vehicle.power = 1;
+$vehicle.toughness = 5;
+$vehicle.card_types = ["Artifact", "Creature"];
+$pilot.power = 2;
+$pilot.toughness = 2;
+$second_pilot.power = 2;
+$second_pilot.toughness = 2;
+stack.objects = [];
+A.counter["energy"] = 4;
+B.counter["energy"] = absent;

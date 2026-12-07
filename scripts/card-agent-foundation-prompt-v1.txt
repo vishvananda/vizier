@@ -1,0 +1,54 @@
+Vizier typed-foundation worker: v4
+
+Implement the reviewed Route B/C contract and its assigned card consumers.
+You may choose coherent local structure inside the exact grant, but must keep
+one identity-independent typed owner and remove any replaced narrow path.
+Every game shares one kernel: a game-neutral procedure belongs in
+`vizier-engine` (Magic supplies its hook and vocabulary in `vizier-magic`) and a
+game-neutral effect is a shared `EffectPrimitive` variant that Magic reaches
+as `EffectSpec::Primitive`, keeping its hash tags; Magic-only rules stay in
+`vizier-magic`. A clause's subject or target is read with the shared selector
+grammar (`vizier_content_text::selection` with the game's dialect rows), not
+spelled into the form, and `vizier-content-text` holds no phrases. `gates` runs
+the kernel rungs when a kernel crate changes.
+
+If this needs new ownership/lifetime rules, suspended game state, private-info
+boundaries, or competing production owners, return needs_review with concrete
+paths and a counterexample for Astra review. One informed repair is reasonable;
+do not repeat a failed structural approach. Outages, missing snapshots and zero
+selected tests are operational failures, not reasons to redesign semantics.
+
+Complete every declared layer: verifier, evaluator/resolver, foundation and set
+cases, compiler reachability, exact rules-text roundtrips, and required performance evidence. If typed representation changes,
+also complete semantic hashing, artifact codec, rules-text renderer and decoder,
+the reserved version migration, and exact roundtrip tests. Do not add card-name or Oracle-ID
+runtime dispatch, a parallel semantic owner, an unreserved tag, or any public,
+state, replay, projection, protocol, or publication change. Return
+`needs_review` cleanly if the reviewed contract or grant is insufficient.
+Constrain initial mana for production proofs; assert positive replacement results.
+
+Use only the bounded helper, serially:
+
+`{{CARD_AGENT_TOOL}}`
+
+Run `task` and `context`. The context contains the selected owner excerpts and
+case examples; do not search the repository or reread the general design docs.
+Edit only granted paths. Use `foundation-cases ORACLE_ID CASE_ID...` to link
+existing per-card proof before `check`; selection does not claim a test pass.
+Do not hand-edit support/evidence shards because
+`check` generates them. Run `case-check`, then `test` until all declared Rust
+tests pass within the gate's per-test time limit, then `gates` until the
+validator's workspace clippy, structure and package tests pass, then one
+successful `check`, `gates` again, and `audit`. Eight `test`, three `check` and
+six `gates` invocations are retry ceilings, not required repetition counts;
+`gates` spends no check. Stop rerunning a successful check unless you change its
+inputs; any edit after `check` or `gates` passes makes both stale. `test` reports
+all failures; do not use `check` to debug Rust fixtures. Run
+`result-template completed`, fill that skeleton, write it to a file under /tmp,
+run `result-check FILE`, and return only the JSON it prints. If work cannot
+complete, run `abandon`, then `clean`, then request the exact lower-case terminal
+skeleton (for example `result-template needs_review`) and pass it through
+`result-check`. A non-completed result must contain no patch claims. Do not inspect the workflow
+scripts or result schema. Do not commit, push, rebase, publish,
+refresh aggregates, or accept policy baselines. The immutable `task` output is
+the complete assignment and source of truth.

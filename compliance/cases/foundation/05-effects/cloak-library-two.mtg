@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.cloak_library_two";
+case = "Cloak puts both top library cards onto the battlefield face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cloak", "face-down", "library"];
+covers = ["701.58", "708.2"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Borderland Minotaur" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast "Hide in Plain Sight" as $spell;
+  A choose for $spell choice 0 = $top;
+  A choose for $spell choice 0 = $bottom;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.MH1.ninja-of-the-new-moon";
+case = "Ninja of the New Moon enters via ninjutsu and deals its printed combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "ninjutsu", "combat", "activated-ability", "return-to-hand"];
+covers = ["702.49a", "702.49b", "702.49c", "508.4", "509.1h"];
+
+state {
+  card "Ninja of the New Moon" as $ninja { owner = A; controller = A; zone = hand; }
+  card "Staunch Shieldmate" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, black: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A activate $ninja ability printed 1 choosing { sacrifice = $attacker; };
+}

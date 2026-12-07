@@ -1,0 +1,37 @@
+compliance = 4;
+id = "foundation.effects.spell_pump_trample_expires";
+case = "A target trample pump deals excess combat damage and loses both its boost and trample at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "class-template", "power-toughness", "trample", "until-end-of-turn"];
+covers = ["115.1a", "608.2c", "611.2a", "613.4c", "510.1c", "514.2", "702.19", "702.19b"];
+
+template {
+  subject @pump_spell from "Unnatural Predation";
+  parameters { power_change = 1; toughness_change = 1; pool = { green: 1 }; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  mana A = %{pool};
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card @pump_spell as $pump_spell { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Memnite" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $draw_b { owner = B; zone = library; }
+  card "Ornithopter" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A cast $pump_spell targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A assign combat_damage from $target = [$blocker: 2, B: %{power_change}];
+  B attack [] at A;
+  A attack [$target] at B hold;
+  B block [$second -> $target];
+  A cast "Unsummon" as $bounce targeting $second;
+}

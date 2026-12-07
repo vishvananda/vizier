@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.squad.source_left";
+case = "A squad trigger copies its source using last known values after the source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["squad", "casting", "copy", "additional-cost"];
+covers = ["601.2b", "601.2f", "702.157a", "707.2"];
+
+state {
+  card oracle "d29551ab-e314-4872-9fc5-fe9a442dc8a9" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 8, white: 1, black: 2 };
+}
+actions {
+  A cast $subject hold choosing { choice 0 = 2; };
+  A pass priority;
+  B pass priority;
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal targeting $subject;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MBS.hero-of-bladehold";
+case = "Hero of Bladehold gives each other attacker +1/+0 and creates two tapped and attacking Soldier tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "battle-cry", "attack-trigger", "other-attacker", "token", "tapped", "attacking"];
+covers = ["702.88", "603.2", "508.4", "510.1", "611.2a"];
+
+state {
+  card "Hero of Bladehold" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$subject, $other] at B hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  B block [];
+  B attack [$opponent] at A hold;
+}

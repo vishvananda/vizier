@@ -1,0 +1,63 @@
+compliance = 3;
+id = "set.VOW.weaver-of-blossoms-blossom-clad-werewolf";
+case = "Weaver of Blossoms changes mana abilities with day and night";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Weaver of Blossoms", "Blossom-Clad Werewolf", "daybound", "nightbound", "mana", "transform"];
+covers = ["106.1a", "106.3", "605.1a", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g", "611.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { red: 1 };
+  card "Wall of Ice" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $extra_a { owner = A; zone = library; }
+  card "Mountain" as $extra_b1 { owner = B; zone = library; }
+  card "Mountain" as $extra_b2 { owner = B; zone = library; }
+  card "Island" as $island_one { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island_two { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Weaver of Blossoms // Blossom-Clad Werewolf" as $front_weaver {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Weaver of Blossoms // Blossom-Clad Werewolf" as $back_weaver {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wall of Brambles" as $sink { owner = A; controller = A; zone = battlefield; }
+  card "Shock" as $b_spell_one { owner = B; zone = B.hand; }
+  card "Fork" as $red_spell { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $blue_spell { owner = A; zone = A.hand; }
+  card "Healing Leaves" as $green_spell { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $b_spell_two { owner = B; zone = B.hand; }
+}
+
+actions {
+  A activate $front_weaver ability printed 1 producing green;
+  A activate $sink ability printed 2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $b_spell_one targeting $witness hold;
+  B pass priority;
+  A activate $back_weaver ability printed 1 producing red;
+  A cast $red_spell targeting $b_spell_one hold;
+  A pass priority; B pass priority;
+  A choose for $red_spell choice 0 = $witness;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $b_spell_two;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A activate $front_weaver ability printed 1 producing blue;
+  A cast $blue_spell;
+  A activate $back_weaver ability printed 1 producing green;
+  A cast $green_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

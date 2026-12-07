@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.M13.knight-of-infamy";
+case = "Knight of Infamy prevents matching damage, sheds a matching Aura, and gets exalted when attacking alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Knight of Infamy", "protection", "exalted", "damage", "aura", "combat", "until-end-of-turn"];
+covers = ["508.1", "603.2", "702.16c", "702.16e", "702.83a", "702.83b"];
+
+state {
+  mana A = { white: 2, blue: 1, red: 1, colorless: 1 };
+  card "Knight of Infamy" as $knight {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $ally {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Ageless Guardian" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Earthquake" as $mass hold choosing { variable x = 1; };
+  A cast "Purelace" as $mass_color targeting $mass;
+  A cast "Curious Obsession" as $aura targeting $knight;
+  A cast "Purelace" as $setter targeting $aura;
+  A attack [$knight] at B;
+}

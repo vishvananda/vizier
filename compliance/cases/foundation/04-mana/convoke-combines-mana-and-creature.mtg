@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.mana.convoke_combines_mana_and_creature";
+case = "A five-color creature pays the remaining generic cost after mana is spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "convoke", "casting", "mana"];
+covers = ["601.2h", "702.51"];
+
+
+state {
+  card oracle "25fb0396-7355-4ff1-8ad3-d5a82adf6cc1" as $convoker { owner = A; controller = A; zone = hand; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 5 };
+}
+
+actions { A cast $convoker; }

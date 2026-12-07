@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.attached_library";
+case = "an attached-object effect weakens an enchanted creature and puts it third from the top of its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "library"];
+covers = ["303.4a", "401.2", "608.2c"];
+
+definitions {
+  card @aura { name = "Generic attached-library Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature gets -3/-0.\n{3}{U}{U}: Put enchanted creature into its owner's library third from the top."; mana_cost = [colored blue 1]; }
+  card @creature { name = "Generic an attached-object effect Creature"; types = [creature]; power = 5; toughness = 4; }
+}
+
+state {
+  mana A = { blue: 4, colorless: 3 };
+  card @aura as $weaken { owner = A; controller = A; zone = hand; }
+  card @aura as $move { owner = A; controller = A; zone = hand; }
+  card @creature as $kept { owner = B; controller = B; zone = battlefield; }
+  card @creature as $moved { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Forest" as $middle;
+    card "Mountain" as $top;
+  }
+}
+
+actions {
+  A cast $weaken targeting $kept;
+  A cast $move targeting $moved;
+  A activate $move ability printed 3;
+}

@@ -1,0 +1,34 @@
+compliance = 4;
+id = "foundation.effects.suspect_pending_activation_source_returns";
+case = "A pending suspect activation reads its departed source and leaves the returned creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "last-known-information", "suspect"];
+covers = ["113.7a", "400.7", "608.2h", "701.60a"];
+
+template {
+  subject @subject from "Repeat Offender";
+}
+
+
+state {
+  mana A = { colorless: 10, black: 7 };
+  card "Murder" as $removal { owner = A; zone = hand; }
+  card "Live or Die" as $rescue { owner = A; zone = hand; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1 hold;
+  A cast $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast $rescue hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $subject ability printed 1;
+}

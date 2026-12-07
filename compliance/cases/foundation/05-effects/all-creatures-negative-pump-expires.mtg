@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.all_creatures_negative_pump_expires";
+case = "A negative pump affects both players' existing creatures, kills zero-toughness creatures, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "all creatures", "-2/-2", "until end of turn"];
+covers = ["601.2", "608.2c", "611.2c", "613.4", "702.35a"];
+
+state {
+  mana A = { colorless: 1, black: 2, green: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $next_draw { owner = B; zone = library; }
+  card "Infest" as $rain { owner = A; zone = hand; }
+  card "Kalonian Tusker" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $small_ally { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $small_enemy { owner = B; controller = B; zone = battlefield; }
+  card "Kalonian Tusker" as $late { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rain;
+  A cast $late;
+  A attack [$ally] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

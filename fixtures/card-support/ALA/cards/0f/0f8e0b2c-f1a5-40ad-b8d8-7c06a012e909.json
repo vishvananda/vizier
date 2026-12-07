@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Kederekt Creeper",
+  "oracle_id": "0f8e0b2c-f1a5-40ad-b8d8-7c06a012e909",
+  "collector_numbers": [
+    "176"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.ALA.kederekt-creeper",
+    "set.ALA.kederekt-creeper.deathtouch",
+    "set.ALA.kederekt-creeper.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.kederekt-creeper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, blue, red]",
+        "power": 2,
+        "subtypes": "[\"Horror\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ALA.kederekt-creeper.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.kederekt-creeper.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

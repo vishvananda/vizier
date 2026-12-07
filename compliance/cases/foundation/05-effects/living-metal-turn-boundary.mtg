@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.living_metal.turn_boundary";
+case = "Living metal follows the new active player without a crew activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living-metal", "type-change", "controller-turn"];
+covers = ["702.161a", "613.1d"];
+
+state {
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $first { owner = A; controller = A; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $second { owner = B; controller = B; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+actions {
+  A attack [$first] at B;
+  B attack [$second] at A;
+}

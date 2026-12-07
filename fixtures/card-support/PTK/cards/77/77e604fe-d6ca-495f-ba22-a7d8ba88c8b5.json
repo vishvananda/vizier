@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Corrupt Eunuchs",
+  "oracle_id": "77e604fe-d6ca-495f-ba22-a7d8ba88c8b5",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature"
+  ],
+  "set_cases": [
+    "set.PTK.corrupt-eunuchs",
+    "set.PTK.corrupt-eunuchs.enters-damage"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.corrupt-eunuchs",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Advisor\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.corrupt-eunuchs.enters-damage",
+      "template": "foundation.effects.enters_damage_target_creature",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ red: 1, colorless: 3 }"
+      }
+    }
+  ]
+}

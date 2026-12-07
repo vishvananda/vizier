@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.turn.cumulative_upkeep_life_per_age_counter";
+case = "Cumulative upkeep adds an age counter before charging life for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "cumulative-upkeep", "age-counter", "life-payment", "upkeep"];
+covers = ["118.3", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "702.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "73e7a2ad-d11c-4867-b97d-f971809da778" as $chasm {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Thunderhead Squadron",
+  "oracle_id": "d74d6f6a-aff0-4a36-9a99-8b2281f5e29d",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.MOM.thunderhead-squadron",
+    "set.MOM.thunderhead-squadron.convoke",
+    "set.MOM.thunderhead-squadron.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOM.thunderhead-squadron",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MOM.thunderhead-squadron.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ blue: 1, green: 4 }"
+      }
+    },
+    {
+      "case_id": "set.MOM.thunderhead-squadron.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

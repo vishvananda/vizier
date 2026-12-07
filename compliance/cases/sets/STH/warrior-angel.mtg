@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.STH.warrior-angel";
+case = "Warrior Angel gains life equal to combat damage it deals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Warrior Angel", "flying", "damage-trigger", "life-gain"];
+covers = ["603.2", "119.3", "120.3", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Warrior Angel" as $angel {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hedge Whisperer" as $victim { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Rivals' Duel" as $duel { owner = A; controller = A; zone = hand; }
+  card "Devoted Hero" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+  mana A = { red: 1, colorless: 3 };
+  player A { life = 10; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $duel choosing { target_group 1 = [$angel]; target_group 2 = [$victim]; };
+  A pass priority;
+  B pass priority;
+  A attack [$angel] at B hold;
+  A pass priority;
+  B cast $compulsion targeting $blocker hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

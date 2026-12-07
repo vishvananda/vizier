@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.target_permanent_type_union_valid_and_broad_control";
+case = "Creeping Mold destroys each printed type and Vindicate can destroy the planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "targeting", "Creeping Mold", "planeswalker"];
+covers = ["115.1a", "601.2c", "701.8a"];
+
+state {
+  card "Creeping Mold" as $first { owner = A; zone = hand; }
+  card "Creeping Mold" as $second { owner = A; zone = hand; }
+  card "Creeping Mold" as $third { owner = A; zone = hand; }
+  card "Vindicate" as $broad { owner = A; zone = hand; }
+  card "Tormod's Crypt" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 6, white: 1, black: 1, colorless: 7 };
+}
+
+actions {
+  A cast $first targeting $artifact;
+  A cast $second targeting $enchantment;
+  A cast $third targeting $land;
+  A cast $broad targeting $walker;
+}

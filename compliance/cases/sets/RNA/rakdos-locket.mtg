@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.RNA.rakdos-locket";
+case = "Rakdos Locket spends black and red mana, then pays its four hybrid symbols to sacrifice and draw two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Rakdos Locket", "mana", "black", "red", "hybrid-mana", "activated-ability", "tap", "sacrifice", "draw"];
+covers = ["106.1", "107.4e", "602.2b", "605.1a", "608.2c", "701.17a", "121.1"];
+
+state {
+  card "Rakdos Locket" as $black_source { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Locket" as $red_source { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Locket" as $hybrid_source1 { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Locket" as $hybrid_source2 { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Locket" as $hybrid_source3 { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Locket" as $hybrid_source4 { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Locket" as $draw_source { owner = A; controller = A; zone = battlefield; }
+  card "Muck Rats" as $black_spell { owner = A; zone = hand; }
+  card "Dwarven Trader" as $red_spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $draw2;
+  }
+}
+
+actions {
+  A activate $black_source ability printed 1 producing black;
+  A activate $red_source ability printed 1 producing red;
+  A cast $black_spell;
+  A cast $red_spell;
+  A activate $hybrid_source1 ability printed 1 producing black;
+  A activate $hybrid_source2 ability printed 1 producing red;
+  A activate $hybrid_source3 ability printed 1 producing black;
+  A activate $hybrid_source4 ability printed 1 producing red;
+  A activate $draw_source ability printed 2 choosing { sacrifice = $draw_source; };
+}

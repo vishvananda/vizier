@@ -1,0 +1,9 @@
+legal;
+$first.power = 1;
+$first.toughness = 4;
+$second.power = 3;
+$second.toughness = 6;
+$subject.zone = A.graveyard;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

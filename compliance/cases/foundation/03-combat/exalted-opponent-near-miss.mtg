@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.combat.exalted_opponent_near_miss";
+case = "Exalted does not strengthen an opponent's lone attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "exalted", "trigger", "until-end-of-turn"];
+covers = ["508.1", "603.2", "611.2a", "702.83a", "702.83b"];
+
+state {
+  card oracle "2b8ef83b-1a1d-4299-ab69-e9e296bb224d" as $exalted_subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+}

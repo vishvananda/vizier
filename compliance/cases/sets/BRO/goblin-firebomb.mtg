@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.BRO.goblin-firebomb";
+case = "Goblin Firebomb flashes in and sacrifices itself to destroy a target land or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Goblin Firebomb", "flash", "artifact", "tap", "sacrifice", "destroy", "permanent"];
+covers = ["601.3", "602.2b", "608.2c", "701.8a", "701.17a", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { colorless: 15 };
+  card "Goblin Firebomb" as $firebomb { owner = A; controller = A; zone = hand; }
+  card "Goblin Firebomb" as $walker_bomb { owner = A; controller = A; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $firebomb;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $firebomb ability printed 2 targeting $land;
+  B pass priority;
+  A activate $walker_bomb ability printed 2 targeting $walker;
+}

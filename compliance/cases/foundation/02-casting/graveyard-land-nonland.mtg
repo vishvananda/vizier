@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.casting.graveyard_land_nonland";
+case = "Graveyard land permission grants no permission to cast a nonland";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "land-play", "graveyard", "static-ability"];
+covers = ["305.1", "305.2", "305.3", "611.3b"];
+
+
+state {
+  card oracle "33c722cf-b4bf-431f-aefd-ee96241a7fbf" as $permission { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $land { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $land;
+}

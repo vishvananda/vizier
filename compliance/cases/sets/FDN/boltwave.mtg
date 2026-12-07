@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.FDN.boltwave";
+case = "Boltwave deals three damage to each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Boltwave", "damage", "opponent"];
+covers = ["120.3a", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast "Boltwave" as $boltwave;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FIN.capital-city";
+case = "Capital City produces colorless and chosen red mana, and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Capital City", "land", "colorless", "any color", "mana", "cycling"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "605.1a", "605.3a", "605.3b", "702.29a", "702.29b"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Capital City" as $colorless_source { owner = A; controller = A; zone = battlefield; }
+  card "Capital City" as $any_color_source { owner = A; controller = A; zone = battlefield; }
+  card "Capital City" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn_cycle { owner = A; zone = library; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A activate $colorless_source ability printed 1;
+  A cast "Spatial Contortion" as $colorless_spell targeting $witness hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast "Seal of Fire" as $red_spell;
+  A activate $cycler ability printed 3;
+}

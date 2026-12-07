@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FUT.keldon-megaliths";
+case = "Keldon Megaliths enters tapped, adds red mana, and deals damage only with hellbent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Keldon Megaliths", "land", "enters-tapped", "mana", "red", "hellbent", "damage"];
+covers = ["305.4", "305.6", "605.1a", "602.2b", "608.2c", "118.1"];
+
+
+state {
+  card "Keldon Megaliths" as $played { owner = A; controller = A; zone = A.hand; }
+  card "Keldon Megaliths" as $mana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = false; }
+  card "Keldon Megaliths" as $damage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = false; }
+  card "Brute Force" as $payment { owner = A; zone = A.hand; }
+  card "Keldon Megaliths" as $damage_mana { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Ornithopter" as $witness { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A play $played;
+  A activate $mana ability printed 2;
+  A cast $payment targeting $witness;
+  A activate $damage_mana ability printed 2;
+  A activate $damage ability printed 3 targeting B;
+}

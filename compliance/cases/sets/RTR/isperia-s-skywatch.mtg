@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.RTR.isperia-s-skywatch";
+case = "Isperia's Skywatch detains a creature through combat until its controller's next turn and flies over a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Isperia's Skywatch", "flying", "detain", "restriction"];
+covers = ["603.6a", "701.35a", "611.2a", "508.1c", "509.1b", "702.9a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { colorless: 1 };
+  card "Snow-Covered Swamp" as $snow { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $frog_draw { owner = A; zone = library; }
+  mana A = { blue: 10, green: 3, colorless: 2, black: 1 };
+  card "Phyrexian Snowcrusher" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 4}; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Isperia's Skywatch" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Frog Tongue" as $reach targeting $victim;
+  A cast "Isperia's Skywatch" as $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast "Fell" as $remove_subject targeting $subject;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  B attack [] at A;
+  A attack [] at B hold;
+  A pass priority;
+  B activate $victim ability printed 2;
+}

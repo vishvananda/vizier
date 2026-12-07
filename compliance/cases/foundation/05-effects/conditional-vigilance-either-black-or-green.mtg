@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.conditional_vigilance_either_black_or_green";
+case = "A controlled black permanent grants vigilance from a black-or-green condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "conditional-keyword", "color", "controller", "vigilance"];
+covers = ["302.6", "508.1c", "508.1f", "611.3b", "702.20b"];
+
+# Typed owner: permanent_set::PermanentSetColor and characteristics::permanent_condition.
+# Recipient impact: a catalog color-alternative predicate; no new runtime continuation.
+# Positive paired proof: conditional_vigilance_uses_aura_controller and set.FRF.abzan-runemark.
+# Negative paired proof: conditional_vigilance_loses_last_color.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+state {
+  mana A = { white: 1, colorless: 2 };
+  card oracle "0a9276fc-387c-4bde-a6d6-b0dd7abee94b" as $aura { owner = A; zone = hand; }
+  card oracle "c9cd266c-7ecf-4beb-b9da-69b88f33abd3" as $black { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $subject { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions { A cast $aura targeting $subject; A attack [$subject] at B; }

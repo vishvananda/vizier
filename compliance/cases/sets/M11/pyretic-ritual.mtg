@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.M11.pyretic-ritual";
+case = "Pyretic Ritual's three red mana pays for a later spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Pyretic Ritual", "instant", "mana", "spell"];
+covers = ["106.1a", "106.3", "106.4", "608.2c"];
+
+state {
+  card "Pyretic Ritual" as $ritual { owner = A; zone = hand; }
+  card "Dwarven Trader" as $proof { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $ritual;
+  A cast $proof;
+}

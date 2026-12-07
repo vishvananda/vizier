@@ -1,0 +1,13 @@
+legal;
+$room.zone = battlefield;
+$first.counter["+1/+1"] = 1;
+$second.counter["+1/+1"] = 1;
+$created_token_1.name = "Glimmer Token";
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature", "Enchantment"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

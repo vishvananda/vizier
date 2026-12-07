@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Gallantry",
+  "oracle_id": "e8cd7d7c-71b7-4924-bf9c-5e6fd91447f0",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.effects.cantrip_continuous_effects_expire",
+    "foundation.effects.cantrip_target_departs",
+    "foundation.effects.pump_blocking_creature",
+    "foundation.effects.pump_blocking_creature_fizzles",
+    "foundation.effects.pump_blocking_creature_rejects_nonblocker",
+    "foundation.effects.tap_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TMP.gallantry"
+  ]
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.DGM.savageborn-hydra";
+case = "Savageborn Hydra enters with chosen X, zero dies, repeated sorcery-speed counters grow only their source, and double strike hits twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Savageborn Hydra", "X", "+1/+1 counter", "sorcery speed", "double strike"];
+covers = ["107.3a", "122.1", "307.5", "611.2a", "702.4"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Savageborn Hydra" as $pumper {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+    counters = { "+1/+1": 1 };
+  }
+  card "Savageborn Hydra" as $cast { owner = A; zone = hand; }
+  card "Savageborn Hydra" as $zero { owner = A; zone = hand; }
+  mana A = { red: 5, green: 3, colorless: 3 };
+}
+
+actions {
+  A cast $cast hold choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  A cast $zero hold choosing { variable x = 0; };
+  A pass priority;
+  B pass priority;
+  A activate $pumper ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A activate $pumper ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$pumper] at B;
+}

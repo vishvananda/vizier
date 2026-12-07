@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ATQ.rakalite";
+case = "Rakalite prevents damage and returns at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Rakalite", "activated-ability", "delayed-trigger", "prevention", "return"];
+covers = ["115.1c", "120.3", "602.2b", "603.7b", "603.7d", "608.2c", "615.1a", "615.7"];
+
+state {
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card "Rakalite" as $rakalite { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $rakalite ability printed 1 targeting A;
+  A activate $source ability printed 1 targeting A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

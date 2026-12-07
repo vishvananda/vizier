@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.endure.choices-3";
+case = "Endure 3 chooses all counters or one 3/3 white Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "endure", "persistence:endure-choices-3"];
+covers = ["701.63a", "701.63b", "603.2", "608.2c", "400.7"];
+
+state {
+  mana A = { green: 2, colorless: 10 };
+  card "Dusyut Earthcarver" as $counters { owner = A; zone = hand; }
+  card "Dusyut Earthcarver" as $spirit { owner = A; zone = hand; }
+}
+actions {
+  A cast $counters;
+  checkpoint;
+  A choose for $counters choice 0 = true;
+  A cast $spirit;
+  checkpoint;
+  A choose for $spirit choice 0 = false;
+}

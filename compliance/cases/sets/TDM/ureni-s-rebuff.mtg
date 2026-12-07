@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.TDM.ureni-s-rebuff";
+case = "Ureni's Rebuff resolves its normal cast and its harmonized cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "harmonize"];
+covers = ["601.2", "608.2c", "702.180a", "702.180b"];
+state {
+  card "Ureni's Rebuff" as $normal { owner = A; zone = hand; }
+  card "Ureni's Rebuff" as $reprise { owner = A; zone = graveyard; }
+  card "Colossapede" as $helper { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 2, colorless: 1 };
+  card "Balduvian Bears" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $normal targeting $first;
+  A cast $reprise choosing { target_group 1 = [$second]; sacrifice = $helper; };
+}

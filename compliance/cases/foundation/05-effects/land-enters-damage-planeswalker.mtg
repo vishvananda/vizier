@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.land_enters_damage_planeswalker";
+case = "Land entry damages a planeswalker instead of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["land", "entry-trigger", "damage"];
+covers = ["603.6a", "603.3d", "120.3a", "608.2c"];
+
+state {
+  card oracle "256b8c23-589e-429d-9e6e-433d55079eb4" as $source { owner = A; controller = A; zone = A.hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A play $source;
+  A choose for $source choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+}

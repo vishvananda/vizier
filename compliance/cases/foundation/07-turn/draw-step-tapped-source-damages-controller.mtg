@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.turn.draw_step_tapped_source_damages_controller";
+case = "A tapped source damages its controller at the beginning of their draw step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "damage", "draw", "intervening-if", "tapped", "trigger"];
+covers = ["120.3a", "504.1", "603.2", "603.4", "608.2a"];
+
+state {
+  turn {
+    number = 2;
+    active = A;
+    phase = beginning;
+    step = upkeep;
+    upcoming = [B, A];
+  }
+  card "Mana Vault" as $source {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $normal_draw { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

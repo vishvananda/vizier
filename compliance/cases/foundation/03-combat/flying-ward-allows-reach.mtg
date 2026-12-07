@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.combat.flying_ward_allows_reach";
+case = "Flying remains effective alongside ward and allows only flying or reach blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "flying", "ward", "waterbend"];
+covers = ["702.9a", "702.21a", "701.67a", "118.12"];
+
+state {
+  mana B = { green: 1 };
+  card oracle "cddbd819-4895-4712-b44b-d6b51f3d8646" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A pass priority;
+  B activate $blocker ability printed 2;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

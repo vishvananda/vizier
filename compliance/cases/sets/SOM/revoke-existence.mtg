@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOM.revoke-existence";
+case = "Revoke Existence exiles a target artifact or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Revoke Existence", "exile", "artifact", "enchantment"];
+covers = ["601.2b", "601.2c", "608.2c"];
+
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Revoke Existence" as $artifact_card { owner = A; controller = A; zone = A.hand; }
+  card "Revoke Existence" as $enchantment_card { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast "Revoke Existence" as $artifact_spell targeting $artifact;
+  A cast "Revoke Existence" as $enchantment_spell targeting $enchantment;
+}

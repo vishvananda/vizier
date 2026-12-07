@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Faerie Vandal",
+  "oracle_id": "b872f147-00eb-4cf8-af8c-4144356b2089",
+  "collector_numbers": [
+    "44"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_ward_allows_reach",
+    "foundation.combat.flying_ward_rejects_ground",
+    "foundation.effects.second_draw_batch_and_controller",
+    "foundation.effects.second_draw_counter_variant",
+    "foundation.effects.second_draw_first_draw_near_miss",
+    "foundation.effects.second_draw_late_source",
+    "foundation.effects.second_draw_turn_reset"
+  ],
+  "set_cases": [
+    "set.ELD.faerie-vandal"
+  ]
+}

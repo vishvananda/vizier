@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOI.humble-the-brute";
+case = "Humble the Brute destroys a four-power creature and Investigate creates an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Humble the Brute", "instant", "destroy", "power", "investigate", "clue", "targeting"];
+covers = ["107.3a", "115.1a", "601.2c", "608.2b", "608.2c", "701.8a", "701.16a"];
+
+state {
+  card "Humble the Brute" as $spell { owner = A; zone = hand; }
+  card "Sir Shandlar of Eberyn" as $edge { owner = B; controller = B; zone = battlefield; }
+  card "Catacomb Crocodile" as $small { owner = B; controller = B; zone = battlefield; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 4 };
+}
+
+actions {
+  A cast $spell targeting $edge;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DRK.mind-bomb";
+case = "Mind Bomb counts each player's voluntary discards in its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Mind Bomb", "sorcery", "discard", "damage", "choice"];
+covers = ["120.3a", "608.2c", "701.9a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Mind Bomb" as $bomb { owner = A; controller = A; zone = hand; }
+  card "Island" as $a_discard { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $a_keep { owner = A; controller = A; zone = hand; }
+  card "Swamp" as $a_unused { owner = A; controller = A; zone = hand; }
+  card "Plains" as $b_first { owner = B; controller = B; zone = hand; }
+  card "Forest" as $b_second { owner = B; controller = B; zone = hand; }
+  card "Mountain" as $b_keep { owner = B; controller = B; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $bomb;
+  A choose for $bomb choice 0 = [$a_discard];
+  B choose for $bomb choice 0 = [$b_first, $b_second];
+}

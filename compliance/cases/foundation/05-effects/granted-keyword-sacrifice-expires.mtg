@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.effects.granted_keyword_sacrifice_expires";
+case = "Flying granted by sacrificing Lunarch Mantle survives its departure but not cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "sacrifice", "duration"];
+covers = ["303.4", "602.2b", "608.2h", "611.2a", "611.2c", "701.17a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Lunarch Mantle" as $aura { owner = A; zone = hand; }
+  card "Elvish Warrior" as $host { owner = A; zone = battlefield; }
+  card "Grizzly Bears" as $ground { owner = B; zone = battlefield; }
+  card "Scryb Sprites" as $printed_flying { owner = B; zone = battlefield; }
+  card "Earthquake" as $before { owner = A; zone = hand; }
+  card "Fault Line" as $after { owner = B; zone = hand; }
+  card "Giant Growth" as $survival { owner = A; zone = hand; }
+  card "Mountain" as $b1 { owner = B; zone = battlefield; }
+  card "Mountain" as $b2 { owner = B; zone = battlefield; }
+  card "Mountain" as $b3 { owner = B; zone = battlefield; }
+  card "Mountain" as $b4 { owner = B; zone = battlefield; }
+  card "Forest" as $b_draw { owner = B; zone = B.library; }
+  mana A = { colorless: 6, white: 1, red: 1, green: 1 };
+}
+actions {
+  A cast $aura targeting $host;
+  A activate $host ability printed 1 choosing { sacrifice = $aura; };
+  A cast $before choosing { variable x = 3; };
+  A cast $survival targeting $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast $after choosing { variable x = 3; };
+}

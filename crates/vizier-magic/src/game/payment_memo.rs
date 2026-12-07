@@ -1,0 +1,338 @@
+//! Payment questions remembered for as long as a state's content lasts, by
+//! the state's memo epoch: which mana abilities can pay for a subject, and
+//! the pool after a set of activations. Both are asked by every projection
+//! of a payment and again by every source paid.
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::hash::{Hash, Hasher};
+
+use vizier_core::{ObjectId, PlayerId};
+
+use super::in_flight::{InFlightStage, InFlightSubject};
+use super::mana::ManaSpendPermissions;
+use super::payment::ManaProductionQuery;
+use super::turn::LiveStaticRestriction;
+use super::{EngineFault, MagicEngine, ManaAbilityActivation};
+use crate::state::fast_hash::FastMap;
+use crate::state::{FlowAddress, MagicState, ManaUnit};
+
+#[derive(Default)]
+struct Memo {
+    payable: FastMap<(PlayerId, u64), Vec<ManaAbilityActivation>>,
+    static_cost_sources: Option<Vec<ObjectId>>,
+    land_mana_kinds: FastMap<
+        (
+            crate::state::FlowAddress,
+            PlayerId,
+            vizier_rules::LandManaScope,
+        ),
+        super::payment::qualification::ManaKinds,
+    >,
+    /// The static restrictions live on the battlefield, once asked.
+    live_static_restrictions: Option<Vec<LiveStaticRestriction>>,
+    activation_trigger_sources: Option<(FlowAddress, bool)>,
+    spend_permissions: FastMap<PlayerId, ManaSpendPermissions>,
+    structural_abilities: FastMap<(PlayerId, bool, bool), Vec<ManaAbilityActivation>>,
+}
+
+#[derive(Default)]
+struct CursorMemo {
+    pools: FastMap<(PlayerId, u64), Option<Vec<ManaUnit>>>,
+    units: FastMap<ManaAbilityActivation, Result<ManaProductionQuery, EngineFault>>,
+}
+
+#[derive(Default)]
+struct Memos<T> {
+    by_epoch: FastMap<u64, T>,
+    order: VecDeque<u64>,
+}
+
+const KEPT_EPOCHS: usize = 256;
+
+thread_local! {
+    static MEMOS: RefCell<Memos<Memo>> = RefCell::new(Memos::default());
+    // Units and pools contain event provenance, so cursor changes expire them.
+    static CURSOR_MEMOS: RefCell<Memos<CursorMemo>> = RefCell::new(Memos::default());
+}
+
+fn with_memo<R>(state: &MagicState, read: impl FnOnce(&mut Memo) -> R) -> R {
+    let epoch = state.memo_epoch.derived();
+    MEMOS.with_borrow_mut(|memos| read(memos.ensure(epoch)))
+}
+
+fn with_cursor_memo<R>(state: &MagicState, read: impl FnOnce(&mut CursorMemo) -> R) -> R {
+    let epoch = state.memo_epoch_value();
+    CURSOR_MEMOS.with_borrow_mut(|memos| read(memos.ensure(epoch)))
+}
+
+/// Board answers share their epoch across cursor-only events. No ancestor
+/// walk or copy is needed; every other mutation changes that epoch.
+fn find<T>(state: &MagicState, get: impl FnOnce(&Memo) -> Option<T>) -> Option<T> {
+    MEMOS.with_borrow(|memos| {
+        memos
+            .by_epoch
+            .get(&state.memo_epoch.derived())
+            .and_then(get)
+    })
+}
+
+impl<T: Default> Memos<T> {
+    fn ensure(&mut self, epoch: u64) -> &mut T {
+        if !self.by_epoch.contains_key(&epoch) {
+            while self.order.len() >= KEPT_EPOCHS {
+                if let Some(oldest) = self.order.pop_front() {
+                    self.by_epoch.remove(&oldest);
+                }
+            }
+            self.order.push_back(epoch);
+            self.by_epoch.insert(epoch, T::default());
+        }
+        self.by_epoch.get_mut(&epoch).expect("memo just inserted")
+    }
+}
+
+/// Payment also reads choices and search assumptions outside `MagicState`.
+/// They can change while the state's memo epoch stays the same.
+pub(super) fn key_for(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    sources: &[ManaAbilityActivation],
+) -> u64 {
+    let additional_objects = match engine.in_flight.as_ref().map(|action| &action.stage) {
+        Some(InFlightStage::Payment(choices)) => choices.ordered_objects.as_slice(),
+        _ => &[],
+    };
+    let assumed_mana = engine
+        .assumed_unbounded_mana
+        .get(&player)
+        .map(|assumption| assumption.kinds);
+    // A declaration's payment keeps its attackers from paying for it, and
+    // which those are is in the declaration, not the subject.
+    let reserved = if subject == InFlightSubject::CombatDeclaration {
+        super::combat_declaration_payment::reserved_sources(engine)
+    } else {
+        Vec::new()
+    };
+    let mut hasher = std::hash::DefaultHasher::new();
+    (subject, sources, additional_objects, assumed_mana, reserved).hash(&mut hasher);
+    if let Some(cursor) = engine.in_flight.as_ref()
+        && cursor.subject == subject
+        && cursor.decision_player == player
+    {
+        cursor.source_mana_rewards.hash(&mut hasher);
+    }
+    hasher.finish()
+}
+
+pub(super) fn payable(
+    state: &MagicState,
+    player: PlayerId,
+    key: u64,
+) -> Option<Vec<ManaAbilityActivation>> {
+    find(state, |memo| memo.payable.get(&(player, key)).cloned())
+}
+
+pub(super) fn remember_payable(
+    state: &MagicState,
+    player: PlayerId,
+    key: u64,
+    value: &[ManaAbilityActivation],
+) {
+    with_memo(state, |memo| {
+        memo.payable.insert((player, key), value.to_vec());
+    });
+}
+
+pub(in crate::game) fn qualified_land_mana_kinds(
+    state: &MagicState,
+    key: (
+        crate::state::FlowAddress,
+        PlayerId,
+        vizier_rules::LandManaScope,
+    ),
+    compute: impl FnOnce() -> Result<
+        std::collections::BTreeMap<
+            super::payment::qualification::ScopeKey,
+            super::payment::qualification::ManaKinds,
+        >,
+        EngineFault,
+    >,
+) -> Result<super::payment::qualification::ManaKinds, EngineFault> {
+    let (address, controller, scope) = key;
+    if let Some(kinds) = find(state, |memo| memo.land_mana_kinds.get(&key).copied()) {
+        if crate::state::verifying_memos() {
+            let fresh = compute()?;
+            crate::state::check_memo("qualified land mana", &kinds, &fresh[&(controller, scope)]);
+        }
+        return Ok(kinds);
+    }
+    let all_kinds = compute()?;
+    let result = all_kinds[&(controller, scope)];
+    with_memo(state, |memo| {
+        memo.land_mana_kinds.extend(
+            all_kinds
+                .into_iter()
+                .map(|((player, selector), kinds)| ((address, player, selector), kinds)),
+        );
+    });
+    Ok(result)
+}
+
+/// What one activation produces, once asked.
+pub(super) fn unit(
+    state: &MagicState,
+    activation: ManaAbilityActivation,
+) -> Remembered<Result<ManaProductionQuery, EngineFault>> {
+    // A unit records the event that produced it, a cursor: it holds for
+    // this epoch alone.
+    with_cursor_memo(state, |memo| {
+        memo.units
+            .get(&activation)
+            .map_or(Remembered::Unknown, |unit| Remembered::Known(unit.clone()))
+    })
+}
+
+pub(super) fn remember_unit(
+    state: &MagicState,
+    activation: ManaAbilityActivation,
+    unit: &Result<ManaProductionQuery, EngineFault>,
+) {
+    with_cursor_memo(state, |memo| {
+        memo.units.insert(activation, unit.clone());
+    });
+}
+
+/// The static restrictions live on the battlefield, once asked.
+pub(super) fn live_static_restrictions(state: &MagicState) -> Option<Vec<LiveStaticRestriction>> {
+    find(state, |memo| memo.live_static_restrictions.clone())
+}
+
+pub(super) fn has_live_static_restriction(
+    state: &MagicState,
+    restriction: &vizier_content_magic::StaticRestriction,
+) -> Option<bool> {
+    find(state, |memo| {
+        memo.live_static_restrictions
+            .as_ref()
+            .map(|live| live.iter().any(|row| row.restriction == *restriction))
+    })
+}
+
+pub(super) fn remember_live_static_restrictions(
+    state: &MagicState,
+    restrictions: &[LiveStaticRestriction],
+) {
+    with_memo(state, |memo| {
+        memo.live_static_restrictions = Some(restrictions.to_vec());
+    });
+}
+
+pub(in crate::game) fn activation_trigger_sources(
+    state: &MagicState,
+    address: FlowAddress,
+    scan: impl FnOnce() -> bool,
+) -> bool {
+    if let Some((_, present)) =
+        find(state, |memo| memo.activation_trigger_sources).filter(|(cached, _)| *cached == address)
+    {
+        if crate::state::verifying_memos() {
+            crate::state::check_memo("activation trigger sources", &present, &scan());
+        }
+        return present;
+    }
+    let present = scan();
+    with_memo(state, |memo| {
+        memo.activation_trigger_sources = Some((address, present));
+    });
+    present
+}
+
+/// The permanents whose static abilities change costs, once asked.
+pub(super) fn static_cost_sources(state: &MagicState) -> Option<Vec<ObjectId>> {
+    find(state, |memo| memo.static_cost_sources.clone())
+}
+
+pub(super) fn remember_static_cost_sources(state: &MagicState, sources: &[ObjectId]) {
+    with_memo(state, |memo| {
+        memo.static_cost_sources = Some(sources.to_vec());
+    });
+}
+
+/// The mana abilities a player's permanents offer, once asked.
+pub(super) fn structural_abilities(
+    state: &MagicState,
+    player: PlayerId,
+    sacrifice_costs: bool,
+    check_count: bool,
+) -> Option<Vec<ManaAbilityActivation>> {
+    find(state, |memo| {
+        memo.structural_abilities
+            .get(&(player, sacrifice_costs, check_count))
+            .cloned()
+    })
+}
+
+pub(super) fn remember_structural_abilities(
+    state: &MagicState,
+    player: PlayerId,
+    sacrifice_costs: bool,
+    check_count: bool,
+    abilities: &[ManaAbilityActivation],
+) {
+    with_memo(state, |memo| {
+        memo.structural_abilities
+            .insert((player, sacrifice_costs, check_count), abilities.to_vec());
+    });
+}
+
+/// What a player may spend mana on, once asked.
+pub(super) fn spend_permissions(
+    state: &MagicState,
+    player: PlayerId,
+) -> Option<ManaSpendPermissions> {
+    find(state, |memo| memo.spend_permissions.get(&player).cloned())
+}
+
+pub(super) fn remember_spend_permissions(
+    state: &MagicState,
+    player: PlayerId,
+    permissions: &ManaSpendPermissions,
+) {
+    with_memo(state, |memo| {
+        memo.spend_permissions.insert(player, permissions.clone());
+    });
+}
+
+/// Whether a question was asked before, and its answer if so.
+pub(super) enum Remembered<T> {
+    Unknown,
+    Known(T),
+}
+
+pub(super) fn pool(
+    state: &MagicState,
+    player: PlayerId,
+    key: u64,
+) -> Remembered<Option<Vec<ManaUnit>>> {
+    // A pool's units record the events that produced them, cursors: it
+    // holds for this epoch alone.
+    with_cursor_memo(state, |memo| {
+        memo.pools
+            .get(&(player, key))
+            .map_or(Remembered::Unknown, |pool| Remembered::Known(pool.clone()))
+    })
+}
+
+pub(super) fn remember_pool(
+    state: &MagicState,
+    player: PlayerId,
+    key: u64,
+    value: Option<&[ManaUnit]>,
+) {
+    with_cursor_memo(state, |memo| {
+        memo.pools
+            .insert((player, key), value.map(<[ManaUnit]>::to_vec));
+    });
+}

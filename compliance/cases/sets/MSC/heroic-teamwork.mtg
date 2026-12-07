@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MSC.heroic-teamwork";
+case = "Heroic Teamwork: teamwork payment and decline preserve every printed clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Heroic Teamwork", "teamwork", "additional-cost", "cast-history"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.194"];
+
+state {
+  mana A = { colorless: 4, white: 2 };
+  card "Heroic Teamwork" as $paid { owner = A; zone = hand; }
+  card "Heroic Teamwork" as $plain { owner = A; zone = hand; }
+  card "Axebane Beast" as $payer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Bane Alley Blackguard" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Bonebreaker Giant" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $unused { owner = A; zone = library; }
+}
+actions {
+  A cast $paid choosing { choice 0 = true; sacrifice = $payer; target_group 1 = [$first, $second]; };
+  A cast $plain choosing { target_group 1 = [$third]; };
+}

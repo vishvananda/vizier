@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Monkey",
+  "oracle_id": "47dd7ef4-7645-4878-ab91-261aa8fcf834",
+  "collector_numbers": [
+    "160"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-monkey",
+    "set.PTK.zodiac-monkey.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-monkey",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Monkey\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-monkey.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

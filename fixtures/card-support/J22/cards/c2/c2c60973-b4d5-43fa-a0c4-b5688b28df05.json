@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Neutralize",
+  "oracle_id": "c2c60973-b4d5-43fa-a0c4-b5688b28df05",
+  "collector_numbers": [
+    "327"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cycling_colored",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_near_miss",
+    "foundation.effects.cycling_rejects_battlefield",
+    "foundation.effects.cycling_rejects_graveyard",
+    "foundation.effects.cycling_rejects_insufficient_mana",
+    "foundation.effects.cycling_rejects_wrong_color",
+    "foundation.effects.cycling_spends_mana_cost",
+    "foundation.stack.counter_target_spell"
+  ],
+  "set_cases": [
+    "set.IKO.neutralize"
+  ]
+}

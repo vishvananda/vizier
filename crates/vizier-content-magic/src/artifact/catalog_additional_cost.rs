@@ -1,0 +1,380 @@
+#[path = "catalog_additional_cost_payment.rs"]
+pub(super) mod payment;
+#[path = "catalog_additional_cost_threshold.rs"]
+mod threshold;
+use crate::artifact::codec::{Decoder, Encoder};
+
+use super::values::{decode_target_predicate, encode_target_predicate};
+use super::{AdditionalCostDefinition, ArtifactError, evidence_cost};
+
+pub(super) fn encode(
+    encoder: &mut Encoder,
+    cost: &AdditionalCostDefinition,
+) -> Result<(), ArtifactError> {
+    match cost {
+        AdditionalCostDefinition::CollectEvidence(value) => evidence_cost::encode(encoder, *value),
+        AdditionalCostDefinition::PutSourceCounters { counter, count } => {
+            encode_placement(encoder, *counter, *count);
+            Ok(())
+        }
+        AdditionalCostDefinition::Flash(mana) => super::paid_flash::encode(encoder, mana),
+        AdditionalCostDefinition::Waterbend(amount) => {
+            threshold::encode(encoder, cost, *amount);
+            Ok(())
+        }
+        AdditionalCostDefinition::ForecastReveal { creature_word } => {
+            encoder.u8(34);
+            encoder.bool(*creature_word);
+            Ok(())
+        }
+        AdditionalCostDefinition::RemoveSourceCounters { counter, count } => {
+            encode_source_counters(encoder, *counter, count)
+        }
+        AdditionalCostDefinition::RemoveCounters {
+            predicate,
+            counter,
+            minimum,
+        } => super::additional_cost_counters::encode_remove_counters(
+            encoder, predicate, *counter, *minimum,
+        ),
+        AdditionalCostDefinition::ExileXCardsFromYourGraveyard => {
+            encoder.u8(31);
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(power) => {
+            encoder.u8(32);
+            encoder.u16(*power);
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificeAttachedCreature => {
+            encoder.u8(40);
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificePermanentOrPayMana { predicate, mana } => {
+            encoder.u8(46);
+            encode_target_predicate(encoder, predicate)?;
+            super::encode_cost(encoder, mana)
+        }
+        AdditionalCostDefinition::SacrificePermanentOrPay { predicate, amount } => {
+            encoder.u8(36);
+            encode_target_predicate(encoder, predicate)?;
+            encoder.u16(*amount);
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken => {
+            encoder.u8(28);
+            Ok(())
+        }
+        AdditionalCostDefinition::Behold {
+            subtype,
+            or_pay,
+            grants_flash,
+        } => {
+            encoder.u8(29);
+            super::values::encode_id(encoder, *subtype);
+            encoder.option(or_pay.as_ref(), |encoder, amount| {
+                encoder.u16(*amount);
+                Ok(())
+            })?;
+            encoder.bool(*grants_flash);
+            Ok(())
+        }
+        AdditionalCostDefinition::CraftMaterials(recipe) => {
+            encoder.u8(30);
+            super::craft::encode(encoder, recipe)
+        }
+        AdditionalCostDefinition::Blight(amount) => {
+            encoder.u8(27);
+            encoder.u16(*amount);
+            Ok(())
+        }
+        AdditionalCostDefinition::ExertSource => {
+            encoder.u8(21);
+            Ok(())
+        }
+        AdditionalCostDefinition::ReturnUnblockedAttacker => {
+            encoder.u8(26);
+            Ok(())
+        }
+        AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker => {
+            encoder.u8(22);
+            Ok(())
+        }
+        AdditionalCostDefinition::TapAttachedPermanent => {
+            encoder.u8(7);
+            Ok(())
+        }
+        AdditionalCostDefinition::DiscardChosenCard => {
+            encoder.u8(4);
+            Ok(())
+        }
+        AdditionalCostDefinition::DiscardPermanentsOfType {
+            count,
+            permanent_type,
+        } => {
+            encoder.u8(25);
+            encoder.u16(*count);
+            encoder.u8(permanent_type.runtime_bit());
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificeTokenSubtype(subtype) => {
+            encoder.u8(6);
+            super::values::encode_id(encoder, *subtype);
+            Ok(())
+        }
+        AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+            count,
+            exclude_source,
+        } => {
+            payment::exile(encoder, *count, *exclude_source);
+            Ok(())
+        }
+        AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, card_types } => {
+            encoder.u8(14);
+            encoder.u16(*count);
+            super::values::encode_ids(encoder, card_types)
+        }
+        AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
+            encoder.u8(42);
+            Ok(())
+        }
+        // A fixed life cost keeps its published bytes; any other expression,
+        // such as a chosen X, carries the whole typed number under its own tag.
+        AdditionalCostDefinition::GainLife { recipient, amount } => {
+            payment::gain(encoder, recipient, amount)
+        }
+        AdditionalCostDefinition::PayLife(count) => payment::pay_life(encoder, count),
+        AdditionalCostDefinition::DiscardCard { color, nonmatching } => {
+            encoder.u8(9);
+            encoder.u8(super::values::mana_color_tag(*color));
+            encoder.bool(*nonmatching);
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificePermanent(predicate) => {
+            encoder.u8(1);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::SacrificePermanentWithManaValue {
+            predicate,
+            mana_value,
+        } => {
+            encoder.u8(18);
+            encode_target_predicate(encoder, predicate)?;
+            super::values::encode_number(encoder, mana_value, 0)
+        }
+        AdditionalCostDefinition::ExileCardFromHand { color } => {
+            encoder.u8(20);
+            encoder.u8(super::values::mana_color_tag(*color));
+            Ok(())
+        }
+        AdditionalCostDefinition::ExilePermanent(predicate) => {
+            encoder.u8(11);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::SacrificeAnotherPermanent(predicate) => {
+            encoder.u8(12);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::SacrificePermanents { predicate, count } => {
+            encoder.u8(13);
+            encode_target_predicate(encoder, predicate)?;
+            encoder.u16(*count);
+            Ok(())
+        }
+        AdditionalCostDefinition::SacrificeAnyNumber(predicate) => {
+            encoder.u8(16);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::ReturnPermanentsToHand { predicate, count } => {
+            encoder.u8(17);
+            encode_target_predicate(encoder, predicate)?;
+            super::values::encode_number(encoder, count, 0)
+        }
+
+        AdditionalCostDefinition::TapPermanent(predicate) => {
+            encoder.u8(8);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::TapPermanentCount { count, predicate } => {
+            encoder.u8(15);
+            encoder.u16(*count);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::UntapPermanentCount { count, predicate } => {
+            encoder.u8(45);
+            encoder.u16(*count);
+            encode_target_predicate(encoder, predicate)
+        }
+        AdditionalCostDefinition::TapCreaturesTotalPower {
+            minimum_power,
+            exclude_source,
+        } => {
+            encoder.u8(if *exclude_source { 24 } else { 19 });
+            encoder.u16(*minimum_power);
+            Ok(())
+        }
+        AdditionalCostDefinition::DiscardLastCardDrawnThisTurn => {
+            encoder.u8(2);
+            Ok(())
+        }
+        AdditionalCostDefinition::DiscardRandomCards(count) => {
+            encoder.u8(3);
+            encoder.u16(*count);
+            Ok(())
+        }
+    }
+}
+
+// Keep fixed life-cost bytes stable; expressions have their own existing tag.
+pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefinition, ArtifactError> {
+    Ok(match decoder.u8()? {
+        39 => AdditionalCostDefinition::CollectEvidence(decoder.option(Decoder::u16)?.map_or(
+            crate::EvidenceRequirement::TargetManaValue,
+            crate::EvidenceRequirement::Fixed,
+        )),
+        33 => AdditionalCostDefinition::Waterbend(decoder.u16()?),
+        44 => AdditionalCostDefinition::PutSourceCounters {
+            counter: super::decode_counter_kind(decoder.u8()?)?,
+            count: decoder.u16()?,
+        },
+        38 => AdditionalCostDefinition::Flash(super::decode_cost(decoder)?),
+        40 => AdditionalCostDefinition::SacrificeAttachedCreature,
+        31 => AdditionalCostDefinition::ExileXCardsFromYourGraveyard,
+        29 => AdditionalCostDefinition::Behold {
+            subtype: super::values::decode_id(decoder)?,
+            or_pay: decoder.option(Decoder::u16)?,
+            grants_flash: decoder.bool()?,
+        },
+        27 => AdditionalCostDefinition::Blight(decoder.u16()?),
+        37 => AdditionalCostDefinition::RemoveSourceCounters {
+            counter: super::decode_counter_kind(decoder.u8()?)?,
+            count: super::values::decode_number(decoder, 0)?,
+        },
+        35 => AdditionalCostDefinition::RemoveCounters {
+            predicate: decode_target_predicate(decoder)?,
+            counter: super::decode_counter_kind(decoder.u8()?)?,
+            minimum: decoder.u16()?,
+        },
+        43 => AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+            count: decoder.u16()?,
+            exclude_source: false,
+        },
+        41 => AdditionalCostDefinition::GainLife {
+            recipient: decode_target_predicate(decoder)?,
+            amount: super::values::decode_number(decoder, 0)?,
+        },
+        23 => AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+            exclude_source: true,
+            count: decoder.u16()?,
+        },
+        21 => AdditionalCostDefinition::ExertSource,
+        34 => AdditionalCostDefinition::ForecastReveal {
+            creature_word: decoder.bool()?,
+        },
+        46 => AdditionalCostDefinition::SacrificePermanentOrPayMana {
+            predicate: decode_target_predicate(decoder)?,
+            mana: super::decode_cost(decoder)?,
+        },
+        36 => AdditionalCostDefinition::SacrificePermanentOrPay {
+            predicate: decode_target_predicate(decoder)?,
+            amount: decoder.u16()?,
+        },
+        22 => AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker,
+        26 => AdditionalCostDefinition::ReturnUnblockedAttacker,
+        7 => AdditionalCostDefinition::TapAttachedPermanent,
+        4 => AdditionalCostDefinition::DiscardChosenCard,
+        25 => {
+            let count = decoder.u16()?;
+            let type_tag = decoder.u8()?;
+            let permanent_type = crate::PermanentType::ALL
+                .into_iter()
+                .find(|permanent_type| permanent_type.runtime_bit() == type_tag)
+                .ok_or(ArtifactError::InvalidReference)?;
+            AdditionalCostDefinition::DiscardPermanentsOfType {
+                count,
+                permanent_type,
+            }
+        }
+        6 => AdditionalCostDefinition::SacrificeTokenSubtype(super::values::decode_id(decoder)?),
+        14 => AdditionalCostDefinition::ExileCardsFromSingleGraveyard {
+            count: decoder.u16()?,
+            card_types: super::values::decode_ids(decoder)?,
+        },
+        42 => AdditionalCostDefinition::ExileTopCardOfYourGraveyard,
+        5 => AdditionalCostDefinition::PayLife(crate::NumberExpr::Constant(i64::from(
+            decoder.u32()?,
+        ))),
+        10 => {
+            let count = super::values::decode_number(decoder, 0)?;
+            // Tag 5 is the only encoding of a fixed life cost.
+            if matches!(count, crate::NumberExpr::Constant(value) if u32::try_from(value).is_ok()) {
+                return Err(ArtifactError::InvalidReference);
+            }
+            AdditionalCostDefinition::PayLife(count)
+        }
+        9 => AdditionalCostDefinition::DiscardCard {
+            color: super::values::decode_mana_color(decoder.u8()?)?,
+            nonmatching: decoder.bool()?,
+        },
+        32 => AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(decoder.u16()?),
+        28 => AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken,
+        1 => AdditionalCostDefinition::SacrificePermanent(decode_target_predicate(decoder)?),
+        18 => AdditionalCostDefinition::SacrificePermanentWithManaValue {
+            predicate: decode_target_predicate(decoder)?,
+            mana_value: super::values::decode_number(decoder, 0)?,
+        },
+        20 => AdditionalCostDefinition::ExileCardFromHand {
+            color: super::values::decode_mana_color(decoder.u8()?)?,
+        },
+        30 => AdditionalCostDefinition::CraftMaterials(super::craft::decode(decoder)?),
+        11 => AdditionalCostDefinition::ExilePermanent(decode_target_predicate(decoder)?),
+        12 => {
+            AdditionalCostDefinition::SacrificeAnotherPermanent(decode_target_predicate(decoder)?)
+        }
+        13 => AdditionalCostDefinition::SacrificePermanents {
+            predicate: decode_target_predicate(decoder)?,
+            count: decoder.u16()?,
+        },
+        16 => AdditionalCostDefinition::SacrificeAnyNumber(decode_target_predicate(decoder)?),
+        17 => AdditionalCostDefinition::ReturnPermanentsToHand {
+            predicate: decode_target_predicate(decoder)?,
+            count: super::values::decode_number(decoder, 0)?,
+        },
+        8 => AdditionalCostDefinition::TapPermanent(decode_target_predicate(decoder)?),
+        15 => AdditionalCostDefinition::TapPermanentCount {
+            count: decoder.u16()?,
+            predicate: decode_target_predicate(decoder)?,
+        },
+        45 => AdditionalCostDefinition::UntapPermanentCount {
+            count: decoder.u16()?,
+            predicate: decode_target_predicate(decoder)?,
+        },
+        19 => AdditionalCostDefinition::TapCreaturesTotalPower {
+            minimum_power: decoder.u16()?,
+            exclude_source: false,
+        },
+        24 => AdditionalCostDefinition::TapCreaturesTotalPower {
+            minimum_power: decoder.u16()?,
+            exclude_source: true,
+        },
+        2 => AdditionalCostDefinition::DiscardLastCardDrawnThisTurn,
+        3 => AdditionalCostDefinition::DiscardRandomCards(decoder.u16()?),
+        tag => return Err(super::unknown("additional cost", tag)),
+    })
+}
+
+fn encode_placement(encoder: &mut Encoder, counter: crate::CounterKind, count: u16) {
+    encoder.u8(44);
+    encoder.u8(super::counter_kind_tag(counter));
+    encoder.u16(count);
+}
+
+fn encode_source_counters(
+    encoder: &mut Encoder,
+    counter: crate::CounterKind,
+    count: &crate::NumberExpr,
+) -> Result<(), ArtifactError> {
+    encoder.u8(37);
+    encoder.u8(super::counter_kind_tag(counter));
+    super::values::encode_number(encoder, count, 0)
+}

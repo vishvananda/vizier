@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Time Ebb",
+  "oracle_id": "30cc8f7b-3c28-40f5-8f8f-157e8212280b",
+  "collector_numbers": [
+    "75"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.target_owner_library.departed_target",
+    "foundation.target_owner_library.empty_owner_library",
+    "foundation.target_owner_library.noncreature_near_miss",
+    "foundation.target_owner_library.opponent_owner",
+    "foundation.target_owner_library.stolen_owner",
+    "foundation.target_owner_library.token"
+  ],
+  "set_cases": [
+    "set.POR.time-ebb"
+  ]
+}

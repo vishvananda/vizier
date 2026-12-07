@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MIR.moss-diamond";
+case = "Moss Diamond enters tapped and produces green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Moss Diamond", "artifact", "enters-tapped", "mana", "green", "tap"];
+covers = ["106.1b", "106.3", "106.4", "602.2b", "605.1a", "605.3a", "605.3b", "614.1c", "614.12"];
+
+state {
+  card "Moss Diamond" as $entered {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card "Moss Diamond" as $source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A cast $entered;
+  A activate $source ability printed 2;
+  A cast "Seal of Strength" as $green_spell;
+}

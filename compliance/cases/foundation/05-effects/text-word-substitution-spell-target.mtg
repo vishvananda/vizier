@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.text_word_substitution_spell_target";
+case = "A text-changing effect follows a spell into its permanent successor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "stack", "targeting", "text-changing"];
+covers = ["400.7a", "608.2c", "612.1", "612.2", "702.16b"];
+
+state {
+  mana A = { white: 2, red: 2, colorless: 2 };
+  card "Grizzly Bears" as $control { owner = B; controller = B; zone = battlefield; }
+  card "Sleight of Mind" as $change { owner = B; controller = B; zone = hand; }
+  card "Deathlace" as $deathlace { owner = B; controller = B; zone = hand; }
+  mana B = { blue: 1, black: 1 };
+}
+
+actions {
+  A cast "White Knight" as $creature hold;
+  A pass priority;
+  B cast $change targeting $creature;
+  B choose for $change choice 0 = color_words black red;
+  A pass priority;
+  B cast $deathlace targeting $creature;
+  A cast "Fault Line" as $damage choosing { variable x = 2; };
+}

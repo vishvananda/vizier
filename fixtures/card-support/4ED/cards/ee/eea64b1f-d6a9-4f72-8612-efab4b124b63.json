@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Sunglasses of Urza",
+  "oracle_id": "eea64b1f-d6a9-4f72-8612-efab4b124b63",
+  "collector_numbers": [
+    "347"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.drain_life_x_rejects_white_as_red",
+    "foundation.mana.drain_life_x_requires_actual_black",
+    "foundation.mana.restricted_x_spend_as_keeps_original_color",
+    "foundation.mana.spend_as_color_permission",
+    "foundation.mana.spend_as_color_permission_payment_plan",
+    "foundation.mana.spend_as_color_permission_wrong_color"
+  ],
+  "set_cases": [
+    "set.2ED.sunglasses_spends_white_as_red"
+  ]
+}

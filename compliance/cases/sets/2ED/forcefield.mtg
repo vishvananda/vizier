@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.2ED.forcefield";
+case = "Forcefield limits a chosen unblocked creature's next combat damage to one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Forcefield", "activated-ability", "choice", "combat", "prevention"];
+covers = ["508.1j", "509.1h", "609.7", "615.1a", "615.7"];
+
+state {
+  card "Forcefield" as $forcefield { owner = B; controller = B; zone = battlefield; }
+  card "Colossapede" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B activate $forcefield ability printed 1;
+  B choose for $forcefield choice 0 = $attacker;
+  A pass priority;
+  B pass priority;
+}

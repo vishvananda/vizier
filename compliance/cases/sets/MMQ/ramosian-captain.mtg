@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.ramosian-captain";
+case = "Ramosian Captain recruits a qualifying Rebel while its first strike kills a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Ramosian Captain", "first strike", "Rebel", "library search"];
+covers = ["701.19", "702.7"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Ramosian Captain" as $searcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ramosian Commander" as $rebel { owner = A; zone = library; }
+  card "Ramosian Captain" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Muck Rats" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ramosian Sky Marshal" as $expensive { owner = A; zone = library; }
+  card "Fugitive Wizard" as $wrong { owner = A; zone = library; }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $searcher ability printed 2;
+  A choose for $searcher choice 0 = $rebel;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

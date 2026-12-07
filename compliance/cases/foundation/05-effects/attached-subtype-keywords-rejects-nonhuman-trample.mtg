@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached-subtype-keywords-rejects-nonhuman-trample";
+case = "Equestrian Skill grants trample only while its enchanted creature is Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified; reuses existing Aura predicates and continuous selectors.
+tags = ["foundation:5", "attachment", "oracle-parser", "continuous-effect"];
+covers = ["303.4", "611.3b", "613.1d", "702.19b"];
+
+state {
+  mana A = { blue: 1, green: 1, colorless: 4 };
+  card "Sunastian Falconer" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frogify" as $frog { owner = A; zone = hand; }
+  card "Equestrian Skill" as $skill { owner = A; zone = hand; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $frog targeting $human;
+  A cast $skill targeting $human;
+  A attack [$human] at B hold;
+  B block [$blocker -> $human, $second_blocker -> $human];
+  A assign combat_damage from $human = [$blocker: 1, $second_blocker: 1, B: 2];
+}

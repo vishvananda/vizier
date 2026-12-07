@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "comment": "One table per serialized boundary (design/serialized-boundary-admission.md): the paths it owns, the compatibility-ledger ids (policy/compatibility-versions.json) whose constants must move by one when its paths change (versions), further ids it may move (may_move), whether each move needs a policy/version-migrations.json record and whether older payloads stay readable. card_agent_contract.BOUNDARY_PATHS reads the paths; the editor's task view prints the claimed rows and check, audit, the review seed, the handoff and publication enforce them.",
+  "boundaries": {
+    "state-schema": {
+      "paths": ["crates/vizier-magic-wire/", "crates/vizier-client-protocol/src/public_mtg.rs", "proto/"],
+      "versions": ["mtg-wire-schema", "public-mtg-schema"],
+      "may_move": ["mtg-projection-hash", "recipient-knowledge-checkpoint", "recipient-reference-graph", "recipient-reference-graph-semantics",
+                   "recipient-checkpoint-envelope", "recipient-hidden-rights", "recipient-search-request", "bot-simulation-observation"],
+      "migration": "required",
+      "backward_readable": false,
+      "obligation": "The MTG snapshot, replay and projection wire and its Protobuf schemas. A change moves MTG_WIRE_SCHEMA_VERSION and MTG_SCHEMA_VERSION together (the wire stamps the public snapshot's schema_version), each by one, with a migration record for each; older readers reject the new version. Protobuf changes are additive: keep every existing field and enum value with its number."
+    },
+    "snapshot-codec": {
+      "paths": ["crates/vizier-magic-wire/", "crates/vizier-magic/src/state/topology.rs",
+                "crates/vizier-magic/src/state/snapshot_characteristics.rs",
+                "proto/vizier/mtg/v2/state.proto", "proto/vizier/mtg/v2/boundary.proto",
+                "proto/vizier/mtg/v2/private.proto", "proto/vizier/recipient/v1/checkpoint.proto"],
+      "versions": ["mtg-state-codec"],
+      "may_move": ["mtg-state-hash", "mtg-event-codec", "mtg-projection-hash", "recipient-knowledge-checkpoint",
+                   "recipient-reference-graph", "recipient-reference-graph-semantics", "recipient-checkpoint-envelope", "recipient-hidden-rights",
+                   "recipient-search-request"],
+      "migration": "required",
+      "backward_readable": false,
+      "obligation": "The checkpoint encoding of authoritative state. A change moves MTG_STATE_CODEC_VERSION by one with a migration record; a new state fact that the hash commits also moves MTG_STATE_HASH_PROFILE. Older checkpoints stay on their pinned engines: there is no upcaster for typed engine state."
+    },
+    "event-codec": {
+      "paths": ["crates/vizier-magic/src/state/topology.rs", "crates/vizier-magic-wire/src/wire/event.rs",
+                "crates/vizier-magic-wire/src/wire/event_encode.rs",
+                "crates/vizier-magic-wire/src/wire/event_decode.rs", "proto/vizier/mtg/v2/event.proto"],
+      "versions": ["mtg-event-codec"],
+      "may_move": [],
+      "migration": "required",
+      "backward_readable": false,
+      "obligation": "The committed-event encoding. A change moves MTG_EVENT_CODEC_VERSION by one with a migration record; replays of older games stay on their pinned engines."
+    },
+    "semantic-hash": {
+      "paths": ["crates/vizier-magic/src/state/topology.rs", "crates/vizier-magic/src/state/merkle_hash.rs",
+                "crates/vizier-magic-wire/src/wire/mod.rs"],
+      "versions": ["mtg-state-hash"],
+      "may_move": ["mtg-projection-hash"],
+      "migration": "required",
+      "backward_readable": false,
+      "obligation": "The canonical state hash. A change moves MTG_STATE_HASH_PROFILE by one with a migration record and retains the frozen vectors of the previous profile."
+    },
+    "artifact-codec": {
+      "paths": ["crates/vizier-content-magic/src/artifact.rs"],
+      "versions": ["cardpack-envelope"],
+      "may_move": ["cardpack-catalog-section", "cardpack-coverage-section", "cardpack-manifest-section",
+                   "cardpack-ruleset-section"],
+      "migration": "required",
+      "backward_readable": false,
+      "obligation": "The cardpack artifact envelope. A change moves CARDPACK_ARTIFACT_VERSION by one, and each changed section's version with it, each with a migration record; packs are recompiled rather than upcast."
+    },
+    "version-migration": {
+      "paths": ["policy/compatibility-versions.json", "policy/version-migrations.json"],
+      "versions": [],
+      "may_move": [],
+      "migration": "required",
+      "backward_readable": false,
+      "obligation": "The two compatibility ledgers. Records are appended, never edited: each moved constant gets one record from its base value to its new value whose compatibility_test names tests in the tree, and existing boundary entries keep their baselines."
+    },
+    "typed-ir": {"paths": [], "versions": [], "may_move": [], "migration": "required", "backward_readable": false,
+                 "obligation": "Typed IR changes are judged by the result contract and the foundation authority, not by owned paths."},
+    "rules-text-renderer": {"paths": [], "versions": [], "may_move": [], "migration": "required", "backward_readable": false,
+                            "obligation": "Rules-text rendering changes are judged by the result contract, not by owned paths."},
+    "rules-text-decoder": {"paths": [], "versions": [], "may_move": [], "migration": "required", "backward_readable": false,
+                           "obligation": "Rules-text decoding changes are judged by the result contract, not by owned paths."}
+  }
+}

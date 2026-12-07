@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.C21.stinging-study";
+case = "Commander mana value bound before drawing: stolen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "commander", "draw", "life-loss", "mana-value"];
+covers = ["608.2d", "608.2h", "903.3"];
+state {
+  mana A = { black: 1, colorless: 4 };
+  card "Stinging Study" as $subject { owner = A; zone = hand; }
+  card "Selvala, Explorer Returned" as $leader { owner = A; controller = B; zone = battlefield; commander = A; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $undrawn; card "Urza's Bauble" as $draw3; card "Urza's Bauble" as $draw2; card "Urza's Bauble" as $draw1; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$leader];
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DOM.academy-drake";
+case = "Academy Drake kicked and unkicked entry with its printed evasion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "kicker", "entry-counters"];
+covers = ["601.2b", "614.1c", "702.33"];
+
+state {
+  card "Academy Drake" as $kicked { owner = A; zone = hand; }
+  card "Academy Drake" as $plain { owner = A; zone = hand; }
+  mana A = { colorless: 10, blue: 2, black: 4, white: 2, green: 2 };
+  card "Fervor" as $grant { owner = A; zone = battlefield; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 8}; owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $kicked hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+  A cast $plain hold;
+  A pass priority; B pass priority;
+  A attack [$kicked] at B hold;
+  B block [$blocker -> $kicked];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

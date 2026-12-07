@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.haunt.spell";
+case = "A resolved haunt spell discards, exiles, and triggers when its haunted creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "haunt", "parsed-oracle", "linked-exile", "trigger", "persistence:haunt-linked-discard"];
+covers = ["702.55a", "702.55b", "702.55c", "400.7", "603.3d"];
+
+state {
+  mana A = { black: 3, colorless: 1 };
+  card oracle "2b455d6a-dfee-4828-8873-094caf85c584" as $source { owner = A; zone = hand; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $haunted { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second { owner = B; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+}
+actions {
+  A cast $source hold targeting B;
+  A pass priority; B pass priority;
+  B choose for $source choice 0 = $first;
+  A choose for $source choice 0 = $haunted;
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $kill hold targeting $haunted;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = B;
+  checkpoint;
+  A pass priority; B pass priority;
+  B choose for $source choice 0 = $second;
+}

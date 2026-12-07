@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ECL.feisty-spikeling";
+case = "Feisty Spikeling gains first strike only on its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "first-strike", "controller-turn"];
+covers = ["611.3a", "510.4", "702.7a", "702.7b", "702.73a", "205.3m"];
+
+state {
+  card "Feisty Spikeling" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

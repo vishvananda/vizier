@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FEM.balm-of-restoration";
+case = "Balm of Restoration chooses life gain or a next-two-damage shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Balm of Restoration", "activated-ability", "modal", "prevention", "life-gain", "sacrifice"];
+covers = ["119.3", "503.1", "602.2b", "608.2c", "615.1a", "615.7", "701.17a"];
+
+state {
+  player B { life = 20; }
+  mana A = { colorless: 2, red: 1 };
+  card "Balm of Restoration" as $life_balm { owner = A; controller = A; zone = battlefield; }
+  card "Balm of Restoration" as $shield_balm { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $life_balm ability printed 1 choosing {
+    mode_group 1 = [mode 1];
+    sacrifice = $life_balm;
+  };
+  A activate $shield_balm ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [B];
+    sacrifice = $shield_balm;
+  };
+  A cast "Shock" as $ping targeting B;
+}

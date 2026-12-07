@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Deathgaze Cockatrice",
+  "oracle_id": "0fabb6e4-35cf-4e56-a27c-ff627d8e9b7a",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M14.deathgaze-cockatrice",
+    "set.M14.deathgaze-cockatrice.deathtouch",
+    "set.M14.deathgaze-cockatrice.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.deathgaze-cockatrice",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Cockatrice\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M14.deathgaze-cockatrice.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M14.deathgaze-cockatrice.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

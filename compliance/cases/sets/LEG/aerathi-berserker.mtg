@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.LEG.aerathi-berserker";
+case = "Aerathi Berserker gains rampage 3 once for each of three blockers beyond the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Aerathi Berserker", "rampage", "combat", "trigger", "continuous-effect"];
+covers = ["509.1b", "603.2", "603.3", "611.2a", "702.23", "510.1c"];
+
+state {
+  card "Aerathi Berserker" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $first_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $third_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [
+    $first_blocker -> $attacker,
+    $second_blocker -> $attacker,
+    $third_blocker -> $attacker
+  ];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $attacker = [$first_blocker: 2, $second_blocker: 2, $third_blocker: 4];
+}

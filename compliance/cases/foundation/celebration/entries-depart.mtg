@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.celebration.entries-depart";
+case = "A returning artifact counts again and its sacrifice does not erase entry history";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "celebration", "entry-history"];
+covers = ["207.2c", "603.4", "613.1f", "613.4c"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Armory Mice" as $mice { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card "Lotus Petal" as $sacrificial { owner = A;  zone = hand; }
+  card "Disperse" as $return { owner = A;  zone = hand; }
+}
+actions {
+  A cast $sacrificial;
+  A cast $return targeting $sacrificial;
+  A cast $sacrificial;
+  A activate $sacrificial ability printed 1 producing green;
+}

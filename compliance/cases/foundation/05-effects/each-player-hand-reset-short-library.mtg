@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.each_player_hand_reset_short_library";
+case = "A symmetric hand reset records a failed draw from the active player's short library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "discard", "draw", "empty-library", "hand-reset", "ordering", "state-based-action"];
+covers = ["121.1", "121.2", "121.2c", "121.4", "608.2c", "701.9a", "704.5b"];
+
+state {
+  card "Wheel of Fortune" as $reset { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $a_old { owner = A; zone = hand; }
+  card "Urza's Bauble" as $b_old { owner = B; zone = hand; }
+  card "Urza's Bauble" as $a_six { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_five { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_four { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_three { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_two { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_one { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_seven { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_six { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_five { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_four { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_three { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_two { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_one { owner = B; zone = library; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $reset;
+}

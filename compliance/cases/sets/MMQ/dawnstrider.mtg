@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MMQ.dawnstrider";
+case = "Dawnstrider prevents combat damage from an attack this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Dawnstrider", "activated-ability", "spellshaper", "discard", "combat", "damage-prevention"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Dawnstrider" as $dawnstrider {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $blocked_attacker { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  B pass priority;
+  A activate $dawnstrider ability printed 1 choosing { discard = $discard; };
+  B attack [$attacker, $blocked_attacker] at A hold;
+  A block [$blocker -> $blocked_attacker];
+}

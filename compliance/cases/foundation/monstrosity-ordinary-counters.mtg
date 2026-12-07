@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.monstrosity.ordinary_counters";
+case = "Existing ordinary counters are not monstrosity and ordinary counter additions can repeat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["monstrosity", "activated-ability", "foundation"];
+covers = ["122.1", "602.2b", "608.2c", "701.37a", "701.37b"];
+
+state {
+  card oracle "07f62413-92cc-4f44-a827-a7c3a7318602" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 10, red: 2, green: 2 };
+}
+actions {
+  A cast oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $growth1 targeting $subject;
+  A cast oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $growth2 targeting $subject;
+  A activate $subject ability printed 2;
+  A activate $subject ability printed 2;
+}

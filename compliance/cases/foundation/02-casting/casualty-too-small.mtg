@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.casualty.too_small";
+case = "Casualty rejects a creature below the printed power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casualty", "casting", "sacrifice", "spell-copy"];
+covers = ["702.153a", "601.2b", "601.2h", "603.2", "707.10"];
+state {
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $eligible { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "849a7ae8-2b4e-4fa5-9607-2bfc961fee40" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+}

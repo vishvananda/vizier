@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.UDS.field-surgeon";
+case = "Field Surgeon taps a creature to prevent the next 1 damage to a target creature this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Field Surgeon", "prevention", "activation"];
+
+# Recipient impact: existing Exhaust payments and targeted prevention shields.
+# Native evidence is not PlayerView admission; recipient support is unverified.
+state {
+  mana B = {};
+  card "Lotus Petal" as $spell_red { owner = B; controller = B; zone = battlefield; }
+  card "Lotus Petal" as $spell_generic { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Field Surgeon" as $surgeon { owner = A; controller = A; zone = battlefield; }
+  card "Seagraf Skaab" as $cost { owner = B; controller = A; zone = battlefield; }
+  card "Seagraf Skaab" as $second_cost { owner = A; controller = A; zone = battlefield; }
+  card "Seagraf Skaab" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Sanctuary Cat" as $unprotected { owner = A; controller = A; zone = battlefield; }
+  card "Sanctuary Cat" as $other_target { owner = A; controller = A; zone = battlefield; }
+  card "Kraken Hatchling" as $expiry { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $surgeon ability printed 1 targeting $target choosing { sacrifice = $surgeon; };
+  A activate $surgeon ability printed 1 targeting $other_target choosing { sacrifice = $cost; };
+  A activate $surgeon ability printed 1 targeting $expiry choosing { sacrifice = $second_cost; };
+  # The three-toughness patient dies only if its one-point shield is consumed.
+  A cast "Breath of Fire" as $first targeting $target;
+  A cast "Breath of Fire" as $second targeting $target;
+  # The two-toughness patient survives only if prevention actually works.
+  A cast "Breath of Fire" as $fourth targeting $other_target;
+  A cast "Breath of Fire" as $third targeting $unprotected;
+  A attack [] at B hold;
+  A pass priority;
+  B pass priority;
+  B attack [$expiry] at A hold;
+  A block [];
+  B pass priority;
+  A pass priority;
+  # The unused shield must have expired at cleanup.
+  B activate $spell_red ability printed 1 producing red;
+  B activate $spell_generic ability printed 1 producing green;
+  B cast "Breath of Fire" as $last targeting $expiry;
+}

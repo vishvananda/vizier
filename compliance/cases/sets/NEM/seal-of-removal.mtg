@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.NEM.seal-of-removal";
+case = "Seal of Removal returns a creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Seal of Removal", "activated-ability", "creature", "hand", "owner", "sacrifice", "targeting", "zone-change"];
+covers = ["115.1a", "400.3", "400.7", "602.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Seal of Removal" as $seal { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $creature;
+  A pass priority;
+  B pass priority;
+}

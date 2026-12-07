@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Ice Cauldron",
+  "oracle_id": "2b7e4e70-53b1-4d4f-bdcc-56c2e15f367a",
+  "collector_numbers": [
+    "321"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_exile_source_moves_owned_region_and_shuffles",
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.bounded_source_counter_choice_endpoints",
+    "foundation.effects.linked_exile_group_returns_with_source_departure",
+    "foundation.mana.bounded_x_counter_activation_payment"
+  ],
+  "set_cases": [
+    "set.ICE.ice-cauldron"
+  ]
+}

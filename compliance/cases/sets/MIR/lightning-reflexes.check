@@ -1,0 +1,15 @@
+legal;
+$attacker.zone = battlefield;
+$attacker.damage = 0;
+$blocker.zone = B.graveyard;
+$aura.zone = battlefield;
+$attacker.power = 2;
+$attacker.toughness = 2;
+$flash_attacker.zone = battlefield;
+$flash_attacker.damage = 0;
+$flash_attacker.power = 1;
+$flash_attacker.toughness = 2;
+$flash_blocker.zone = B.graveyard;
+$flash_aura.zone = A.graveyard;
+turn.step = cleanup;
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ONS.crowd-favorites";
+case = "Crowd Favorites taps a target creature and gets +0/+5 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Crowd Favorites", "activated-ability", "tap", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Crowd Favorites" as $favorites {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { white: 8 };
+}
+
+actions {
+  A activate $favorites ability printed 1 targeting $target;
+  A activate $favorites ability printed 2;
+}

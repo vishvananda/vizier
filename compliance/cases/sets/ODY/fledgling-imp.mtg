@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ODY.fledgling-imp";
+case = "Flying permits a block and expires before a ground creature blocks it next turn: Fledgling Imp discards a card and gains flying until end of turn to block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Fledgling Imp", "black mana", "discard", "flying", "until end of turn"];
+covers = ["602.2b", "701.8a", "611.3", "702.9a"];
+
+# Recipient review: composes existing compiler/content IR and MTG runtime shapes.
+# No representation or visibility changes. Native evidence is not PlayerView admission;
+# recipient support is unverified on this pre-handoff base. Foundation case IDs are
+# linked in the card support shard; the set case exercises this composition.
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Aegis Turtle" as $clock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { black: 1 };
+  card "Fledgling Imp" as $imp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Drag Under" as $discard { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $imp ability printed 1 choosing { discard = $discard; };
+  B pass priority; A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$imp -> $flyer];
+  A attack [$imp] at B hold;
+  B block [$clock -> $imp];
+}

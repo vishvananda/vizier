@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.M19.sai-master-thopterist";
+case = "Sai makes a Thopter from an artifact spell and draws after sacrificing two artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Sai, Master Thopterist", "artifact", "cast-trigger", "sacrifice", "draw"];
+covers = ["603.2", "608.2c", "111.10", "701.21a", "121.2"];
+
+state {
+  card "Crimson Kobolds" as $ground { owner = A; controller = A; zone = battlefield; }
+  card "Sai, Master Thopterist" as $sai { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Opt" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 2, red: 2 };
+}
+
+actions {
+  A cast "Urza's Bauble" as $artifact;
+  A activate $sai ability printed 2 choosing { sacrifice = $first_fodder; sacrifice = $second_fodder; };
+  A cast "Fault Line" as $sweep choosing { variable x = 1; };
+}

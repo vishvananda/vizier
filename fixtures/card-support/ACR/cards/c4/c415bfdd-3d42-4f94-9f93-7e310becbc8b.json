@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Restart Sequence",
+  "oracle_id": "c415bfdd-3d42-4f94-9f93-7e310becbc8b",
+  "collector_numbers": [
+    "30",
+    "211"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.freerunning_assassin",
+    "foundation.casting.freerunning_blocked",
+    "foundation.casting.freerunning_commander",
+    "foundation.casting.freerunning_noncombat",
+    "foundation.casting.freerunning_normal_cost",
+    "foundation.casting.freerunning_prevented",
+    "foundation.casting.freerunning_source_left",
+    "foundation.casting.freerunning_wrong_type"
+  ],
+  "set_cases": [
+    "set.ACR.restart-sequence"
+  ]
+}

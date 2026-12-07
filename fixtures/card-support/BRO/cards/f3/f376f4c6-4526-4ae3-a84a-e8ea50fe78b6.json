@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Depth Charge Colossus",
+  "oracle_id": "f376f4c6-4526-4ae3-a84a-e8ea50fe78b6",
+  "collector_numbers": [
+    "78"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_untaps_source",
+    "foundation.prototype.colored",
+    "foundation.prototype.normal",
+    "foundation.prototype.retains_ability",
+    "foundation.prototype.return_resets",
+    "foundation.prototype.stack",
+    "foundation.prototype.wrong_color",
+    "foundation.turn.static_untap_restriction"
+  ],
+  "set_cases": [
+    "set.BRO.depth-charge-colossus"
+  ]
+}

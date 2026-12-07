@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ISD.silent-departure";
+case = "Silent Departure returns a controlled creature to its owner's hand after normal casting and flashback, then is exiled after the second cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Silent Departure", "flashback", "owner", "return-to-hand", "exile"];
+covers = ["601.2a", "601.2b", "608.2c", "702.34a"];
+
+definitions {
+  card @creature {
+    name = "Generic Stolen Creature";
+    types = [creature];
+  }
+}
+
+state {
+  card "Silent Departure" as $flashback { owner = A; controller = A; zone = hand; }
+  card @creature as $target { owner = B; controller = A; zone = battlefield; }
+  card @creature as $first { owner = A; controller = B; zone = battlefield; }
+  mana A = { colorless: 4, blue: 2 };
+}
+
+actions {
+  A cast $flashback as $normal targeting $first;
+  A cast $flashback as $cast targeting $target;
+}

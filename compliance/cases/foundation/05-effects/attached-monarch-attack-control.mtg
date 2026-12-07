@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_monarch_attack_control";
+case = "The monarch can attack with the required enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "monarch", "control", "attack", "restriction"];
+covers = ["303.4", "611.2a", "613.1", "508.1d", "508.1c"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pyromantic Pilgrim" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $adraw { owner = A; zone = library; }
+  card "Urza's Bauble" as $bdraw { owner = B; zone = library; }
+  mana A = { colorless: 10, blue: 10 };
+}
+
+actions {
+  A cast "Fealty to the Realm" as $aura targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A attack [$creature] at B hold;
+}

@@ -1,0 +1,55 @@
+compliance = 3;
+id = "set.RTR.security-blockade";
+case = "Security Blockade creates a vigilant Knight and the enchanted land prevents only the next 1 damage this turn; an unused shield expires at cleanup, and an opposing enchanted land shields its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Security Blockade", "aura", "vigilance", "prevention", "next-damage", "duration"];
+covers = ["111.1", "303.4", "603.2", "608.2c", "615.1", "514.2", "702.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 10, blue: 10, black: 10, red: 10, green: 10, colorless: 10 };
+  mana B = { red: 4 };
+  card "Mountain" as $foreign_land { owner = B; controller = B; zone = battlefield; }
+  card "Security Blockade" as $foreign_blockade { owner = A; zone = hand; }
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Bloodlust Inciter" as $body_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw_two { owner = B; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Security Blockade" as $blockade { owner = A; zone = hand; }
+  card "Shock" as $shock_one { owner = B; zone = hand; }
+  card "Shock" as $shock_two { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $blockade targeting $land;
+  A cast $foreign_blockade targeting $foreign_land;
+  A activate $body_haste ability printed 1 targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  B block [];
+  A activate $land ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock_one targeting A hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $shock_two targeting A hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $foreign_land ability printed 2;
+  A pass priority;
+  B cast "Spark Spray" as $foreign_ping targeting B hold;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  A attack [] at B;
+  A activate $land ability printed 2;
+  B attack [] at A;
+  B cast "Spark Spray" as $ping targeting A;
+}

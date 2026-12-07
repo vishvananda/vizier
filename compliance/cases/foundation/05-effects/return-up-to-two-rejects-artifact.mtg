@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.return_up_to_two_rejects_artifact";
+case = "Optional graveyard creature return rejects-artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "targeting", "bounded-return"];
+covers = ["115.1a", "400.3", "400.7", "601.2c", "608.2b", "608.2c"];
+
+state {
+  mana A = { black: 3 };
+  card oracle "1bb7009b-aeb0-4545-be4c-c8c5d723bcf5" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $third { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opposing { owner = B; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $living { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [$artifact]; };
+}

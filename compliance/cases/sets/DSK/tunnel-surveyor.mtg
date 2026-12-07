@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.DSK.tunnel-surveyor";
+case = "Tunnel Surveyor creates a white Glimmer enchantment creature when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Tunnel Surveyor", "creature", "enters-the-battlefield", "create-token", "glimmer", "enchantment"];
+covers = ["111.1", "111.2", "603.2", "608.2c"];
+
+state {
+  card "Tunnel Surveyor" as $subject { owner = A; zone = A.hand; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast $subject;
+}

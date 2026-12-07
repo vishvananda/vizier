@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ONS.skirk-prospector";
+case = "Skirk Prospector sacrifices another Goblin and itself to cast two red spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Skirk Prospector", "activated-ability", "sacrifice", "mana"];
+covers = ["602.2b", "605.1a", "605.3a", "605.3b", "106.3", "701.21a"];
+
+state {
+  player B { life = 20; }
+  card "Capital Guard" as $non_goblin { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Hero" as $goblin { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Skirk Prospector" as $prospector { owner = A; controller = A; zone = battlefield; }
+  card "Spark Spray" as $consumer { owner = A; zone = hand; }
+  card "Spark Spray" as $second_consumer { owner = A; zone = hand; }
+  mana A = { red: 0 };
+}
+
+actions {
+  A activate $prospector ability printed 1 choosing { sacrifice = $goblin; };
+  A cast $consumer targeting B;
+  A activate $prospector ability printed 1 choosing { sacrifice = $prospector; };
+  A cast $second_consumer targeting B;
+}

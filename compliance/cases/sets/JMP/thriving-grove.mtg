@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.JMP.thriving-grove";
+case = "Thriving Grove enters tapped, excludes green from its choice, and produces green or the chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Thriving Grove", "land", "enters-tapped", "chosen-color", "green", "mana", "other-than-green"];
+covers = ["106.1a", "106.3", "107.5", "305.4", "305.6", "305.7", "602.2b", "605.1a", "605.3a", "605.3b", "608.2c", "614.12"];
+
+state {
+  mana A = { blue: 2, colorless: 0 };
+  card "Exploration" as $extra_lands { owner = A; controller = A; zone = battlefield; }
+  card "Thriving Grove" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Thriving Grove" as $source { owner = A; controller = A; zone = A.hand; }
+  card "Willow Elf" as $fixed_payment { owner = A; zone = A.hand; }
+  card "Devoted Hero" as $chosen_payment { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $entered;
+  A choose for $entered choice 0 = 1;
+  A play $source;
+  A choose for $source choice 0 = 1;
+  A cast "Twiddle" as $untap_fixed targeting $source;
+  A choose for $untap_fixed choice 0 = untap;
+  A activate $source ability printed 3 producing green;
+  A cast $fixed_payment;
+  A cast "Twiddle" as $untap_chosen targeting $source;
+  A choose for $untap_chosen choice 0 = untap;
+  A activate $source ability printed 3 producing white;
+  A cast $chosen_payment;
+}

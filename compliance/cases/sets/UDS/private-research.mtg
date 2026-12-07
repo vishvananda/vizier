@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.UDS.private-research";
+case = "Private Research stores page counters and draws for them when its creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "aura", "upkeep", "page-counter", "death", "draw"];
+covers = ["503.1", "603.2", "603.3", "122.1", "121.1"];
+
+state {
+  card "Private Research" as $aura { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $turn_draw { owner = B; zone = library; }
+  mana A = { blue: 1, colorless: 1, black: 2 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $aura;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $creature;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.land_subtype_triggered_mana_ignores_other_subtype";
+case = "A land-subtype mana trigger ignores a land without the current subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "basic-land-type", "illegal", "land", "mana", "trigger"];
+covers = ["106.12", "605.1b", "605.3b"];
+
+
+state {
+  card "Gauntlet of Might" as $gauntlet { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A cast "Alpha Myr" as $spell;
+}

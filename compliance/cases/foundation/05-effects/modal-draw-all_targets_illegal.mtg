@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.draw_a_card.all_targets_illegal";
+case = "A draw mode of a choose-two spell does not run when all chosen targets become illegal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "draw", "typed-foundation"];
+covers = ["121.1", "601.2b", "601.2c", "603.6a", "608.2b", "608.2c"];
+
+
+state {
+  mana A = { blue: 5, colorless: 1 };
+  card "Cryptic Command" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $victim { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Welding Jar" as $remaining;
+    card "Welding Jar" as $draw;
+  }
+  card "Welding Jar" as $opponent { owner = B; zone = library; }
+}
+
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2, mode 4]; target_group 1 = [$victim]; };
+  A cast "Boomerang" as $remove targeting $victim;
+  A pass priority;
+  B pass priority;
+}

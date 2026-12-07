@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.NEM.blastoderm";
+case = "Blastoderm enters with fade counters and follows its complete printed behavior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "fading"];
+covers = ["702.32a", "122.1", "603.2", "608.2c"];
+
+state {
+  mana A = { green: 3, blue: 1, colorless: 6, black: 1 };
+  player A { life = 20; }
+  card "Blastoderm" as $subject { owner = A; controller = A; zone = A.hand; }
+  card "Mountain" as $a_draw0 { owner = A; zone = library; }
+  card "Mountain" as $a_draw1 { owner = A; zone = library; }
+  card "Mountain" as $a_draw2 { owner = A; zone = library; }
+  card "Mountain" as $a_draw3 { owner = A; zone = library; }
+  card "Mountain" as $a_draw4 { owner = A; zone = library; }
+  card "Mountain" as $b_draw0 { owner = B; zone = library; }
+  card "Mountain" as $b_draw1 { owner = B; zone = library; }
+  card "Mountain" as $b_draw2 { owner = B; zone = library; }
+  card "Mountain" as $b_draw3 { owner = B; zone = library; }
+  card "Mountain" as $b_draw4 { owner = B; zone = library; }
+  card "Doom Blade" as $destroy { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $subject;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A cast $destroy targeting $subject;
+}

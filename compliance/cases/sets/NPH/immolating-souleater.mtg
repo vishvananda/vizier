@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.NPH.immolating-souleater";
+case = "Immolating Souleater uses red mana and two-life payments for three cumulative +1/+0 activations on only itself, expires at cleanup, and a fresh activation proves the exact +1/+0 change";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Immolating Souleater", "phyrexian-mana", "power", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1 };
+  card "Immolating Souleater" as $souleater { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Immolating Souleater" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A activate $souleater ability printed 1;
+  A activate $souleater ability printed 1;
+  A activate $souleater ability printed 1;
+  A attack [$souleater, $other] at B;
+  B attack [] at A;
+  A attack [$souleater, $other] at B;
+  A activate $other ability printed 1;
+}

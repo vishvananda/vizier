@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.combat.tower_defense_expired_reach_refusal";
+case = "Tower Defense affects the resolving controller's existing creatures and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Tower Defense", "toughness", "reach", "until-end-of-turn"];
+covers = ["509.1b", "611.2a", "611.2c", "514.2", "613.4c", "702.17b"];
+
+
+
+state {
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+  card oracle "f097a059-5505-4c3c-b879-7853ab6972ed" as $flyer2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 100; }
+  player B { life = 100; }
+  card oracle "58853200-efbe-41cc-87f1-720841308f4d" as $spell { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+  mana A = { green: 2, red: 2, colorless: 8 };
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $weak { owner = A; controller = A; zone = battlefield; }
+  card oracle "f097a059-5505-4c3c-b879-7853ab6972ed" as $flyer { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell;
+  B pass priority;
+  A cast oracle "e6d13c0d-23ed-41f5-a726-f18d4bb44c9a" as $late;
+  B pass priority;
+  A cast oracle "846a4f9c-d955-403f-8a08-5c7c3d32e180" as $active_probe choosing { variable x = 6; target_group 1 = [$first]; };
+  B attack [$flyer] at A hold;
+  A block [$first -> $flyer];
+  A attack [] at B;
+  B attack [$flyer2] at A hold;
+  A block [$first -> $flyer2];
+}

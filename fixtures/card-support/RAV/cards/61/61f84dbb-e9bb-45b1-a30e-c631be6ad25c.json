@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Goblin Fire Fiend",
+  "oracle_id": "61f84dbb-e9bb-45b1-a30e-c631be6ad25c",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.spell_cast_source_pump_cleanup",
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.required_block_one_is_enough",
+    "foundation.combat.required_block_rejects_omission",
+    "foundation.combat.required_block_unable_near_miss"
+  ],
+  "set_cases": [
+    "set.RAV.goblin-fire-fiend"
+  ]
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.MH3.nightshade-dryad";
+case = "Nightshade Dryad pays distinct colorless and all five colored costs and destroys a durable blocker with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Nightshade Dryad", "deathtouch", "mana ability", "colorless", "any color"];
+covers = ["605.1a", "605.3a", "605.3b", "702.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Nightshade Dryad" as $colorless_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightshade Dryad" as $white_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightshade Dryad" as $blue_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightshade Dryad" as $black_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightshade Dryad" as $red_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightshade Dryad" as $green_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightshade Dryad" as $toucher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $colorless_source ability printed 2;
+  A cast "Spatial Contortion" as $colorless_payment targeting $target;
+  A activate $white_source ability printed 3 producing white;
+  A activate $blue_source ability printed 3 producing blue;
+  A activate $black_source ability printed 3 producing black;
+  A activate $red_source ability printed 3 producing red;
+  A activate $green_source ability printed 3 producing green;
+  A cast "Fusion Elemental" as $colored_payment;
+  A attack [$toucher] at B hold;
+  B block [$blocker -> $toucher];
+}

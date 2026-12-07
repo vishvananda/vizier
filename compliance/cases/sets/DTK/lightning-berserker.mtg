@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DTK.lightning-berserker";
+case = "Lightning Berserker pays red for repeated independent pumps, attacks with dash, then both pumps expire and only the dashed copy returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "dash", "activated-ability", "until-end-of-turn", "haste"];
+covers = ["602.2b", "611.2a", "702.109a", "302.6", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Lightning Berserker" as $berserker { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card "Lightning Berserker" as $dashed { owner = A; zone = hand; }
+  mana A = { red: 5 };
+}
+
+actions {
+  A cast $dashed choosing { mode_group 1 = [mode 2]; };
+  A activate $berserker ability printed 1;
+  A activate $berserker ability printed 1;
+  A activate $dashed ability printed 1;
+  A activate $dashed ability printed 1;
+  A attack [$berserker, $dashed] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

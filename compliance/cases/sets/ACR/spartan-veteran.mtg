@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ACR.spartan-veteran";
+case = "Spartan Veteran has first strike only during its controller's turn and repeated pumps affect only itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Spartan Veteran", "first-strike", "during-your-turn", "activated-ability", "pump"];
+covers = ["302.6", "602.2b", "611.2a", "613.4c", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Spartan Veteran" as $veteran { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spartan Veteran" as $enemy_veteran { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spartan Veteran" as $bystander { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $veteran ability printed 2;
+  A activate $veteran ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$veteran, $attacker] at B hold;
+  B block [$blocker -> $veteran, $enemy_veteran -> $attacker];
+}

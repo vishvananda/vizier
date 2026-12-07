@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.KLD.experimental-aviator";
+case = "Experimental Aviator creates two colorless flying Thopter artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Experimental Aviator", "flying", "enters", "create-token", "Thopter", "artifact"];
+covers = ["111.1", "111.3", "603.6a", "608.2c", "702.9"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Experimental Aviator" as $aviator { owner = B; controller = B; zone = hand; }
+  card "Ornithopter" as $flyer1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $flyer2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = A; zone = library; }
+  mana B = { blue: 2, colorless: 4, green: 1 };
+}
+
+actions {
+  B cast $aviator;
+  B cast "Plummet" as $source_probe targeting $aviator;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A attack [$flyer1, $flyer2] at B hold;
+  B block [$created_token_1 -> $flyer1, $created_token_2 -> $flyer2];
+}

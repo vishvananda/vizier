@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.sunburst.colorless";
+case = "Colorless casting payment produces no sunburst counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "foundation:4"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card oracle "4e81ead0-df8b-4d9d-b1cb-d1d9dc503d4c" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 9 };
+}
+
+actions {
+  A cast $subject;
+}

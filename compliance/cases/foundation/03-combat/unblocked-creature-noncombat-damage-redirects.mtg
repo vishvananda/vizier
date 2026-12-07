@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.combat.unblocked_creature_noncombat_damage_redirects";
+case = "An unblocked creature's activated damage redirects to Veteran Bodyguard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "boundary:recipient-root-order", "combat", "damage", "replacement", "unblocked"];
+covers = ["120.3a", "509.1h", "614.1a"];
+
+state {
+  card "Serra's Blessing" as $vigilance { owner = A; zone = battlefield; }
+  card "Vithian Stinger" as $attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Vithian Stinger" as $nonattacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Veteran Bodyguard" as $bodyguard { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A activate $attacker ability printed 1 targeting B;
+  A activate $nonattacker ability printed 1 targeting B;
+}

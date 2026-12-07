@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Arcum's Astrolabe",
+  "oracle_id": "ec463bde-dadf-4044-8e41-71338fd4d62f",
+  "collector_numbers": [
+    "220"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.ordinary_source_rejects_snow_cost",
+    "foundation.mana.paid_mana_ability",
+    "foundation.mana.paid_mana_ability_cannot_pay",
+    "foundation.mana.snow_source_pays_snow_cost"
+  ],
+  "set_cases": [
+    "set.MH1.arcum-s-astrolabe"
+  ]
+}

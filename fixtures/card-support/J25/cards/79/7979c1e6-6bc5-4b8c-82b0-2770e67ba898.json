@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Gnawing Zombie",
+  "oracle_id": "7979c1e6-6bc5-4b8c-82b0-2770e67ba898",
+  "collector_numbers": [
+    "446"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.oracle_drain_sacrifice_costs_before_resolution",
+    "foundation.effects.oracle_drain_sacrifice_rejects_opponents_creature",
+    "foundation.effects.oracle_drain_sacrifice_rejects_wrong_type",
+    "foundation.effects.oracle_drain_sacrifice_source_resolves",
+    "foundation.effects.target_player_loses_and_controller_gains_four"
+  ],
+  "set_cases": [
+    "set.M14.gnawing-zombie"
+  ]
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.INV.andradite-leech";
+case = "Andradite Leech survives combat after pumping and still taxes your black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Andradite Leech", "activated-ability", "cost-increase", "power-toughness"];
+covers = ["118.8", "601.2f", "602.1", "602.2b", "608.2c", "611.3b", "613.4c"];
+
+state {
+  card "Andradite Leech" as $leech {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dark Ritual" as $black_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $black_draw { owner = A; zone = library; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $leech ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$leech] at B hold;
+  B block [$blocker -> $leech];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $black_spell;
+}

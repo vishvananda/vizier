@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.FIN.eject";
+case = "Eject resists a counterspell, bounces to the owner, draws only with a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Eject", "nonland-permanent", "return", "draw"];
+covers = ["608.2b", "701.17a", "121.2"];
+
+state {
+  mana B = { blue: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Eject" as $cantrip { owner = A; zone = hand; }
+  card "Eject" as $fizzle { owner = A; zone = hand; }
+  card "Eject" as $rejected { owner = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $departing { owner = B; controller = B; zone = battlefield; }
+  card "Darksteel Citadel" as $land { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Welding Jar" as $undrawn; card "Welding Jar" as $drawn; }
+  card "Boomerang" as $remove { owner = B; zone = hand; }
+  card "Counterspell" as $counter { owner = B; zone = hand; }
+  mana A = { blue: 8 };
+}
+
+actions {
+  A cast $cantrip as $spell targeting $target hold;
+  A pass priority;
+  B cast $counter targeting $cantrip hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $fizzle as $fizzle_spell targeting $departing hold;
+  A pass priority;
+  B cast $remove targeting $departing hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

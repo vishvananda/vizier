@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.storm.permanent_copy_is_token";
+case = "A resolved permanent spell copy is a token while the original remains eligible for a nontoken-only trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "storm", "spell-copy", "token", "nontoken"];
+covers = ["111.12", "702.40a", "707.10"];
+
+state {
+  mana A = { red: 2, colorless: 4, blue: 3 };
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Stormscale Scion" as $original { owner = A; zone = hand; }
+}
+actions {
+  A cast "Reach Through Mists" as $prior;
+  A cast $original;
+  A cast "Dance of Many" as $probe;
+  A choose for $probe choice 0 = $original;
+  A pass priority;
+  B pass priority;
+}

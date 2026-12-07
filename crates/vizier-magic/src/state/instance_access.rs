@@ -1,0 +1,242 @@
+use vizier_core::{ObjectId, PlayerId};
+
+use super::{
+    EffectId, EffectState, FlowAddress, GameFlowState, GameInstanceId, GameInstanceState,
+    MagicState, ObjectLocation, ObjectState, RegionScope, RelationId, RelationState, ZoneKind,
+};
+
+/// Borrowed rules-state access for one explicit game and flow.
+///
+/// Instance-local region and flow IDs are interpreted within this context.
+/// This view grants no command or viewer authority and may read a suspended
+/// parent. Callers must validate execution and visibility separately.
+#[derive(Debug, Clone, Copy)]
+pub struct FlowContext<'state> {
+    state: &'state MagicState,
+    runtime: &'state super::game_instances::GameRuntime,
+    flow: &'state GameFlowState,
+    address: FlowAddress,
+}
+
+impl MagicState {
+    #[must_use]
+    pub const fn active_flow_address(&self) -> FlowAddress {
+        self.scheduler.active
+    }
+
+    #[must_use]
+    pub const fn active_game_id(&self) -> GameInstanceId {
+        self.scheduler.active.game
+    }
+
+    #[must_use]
+    pub fn active_object(&self, object: ObjectId) -> Option<&ObjectState> {
+        self.instances
+            .runtime(self.active_game_id())?
+            .objects
+            .get(&self.object_directory, object)
+    }
+
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn active_objects(&self) -> impl Iterator<Item = (ObjectId, &ObjectState)> {
+        self.objects_in_game(self.active_game_id())
+    }
+
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn objects_in_game(
+        &self,
+        game: GameInstanceId,
+    ) -> impl Iterator<Item = (ObjectId, &ObjectState)> {
+        self.objects().in_game(game)
+    }
+
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn active_effects(&self) -> impl Iterator<Item = (EffectId, &EffectState)> {
+        self.effects().in_game(self.active_game_id())
+    }
+
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn active_relations(&self) -> impl Iterator<Item = (RelationId, &RelationState)> {
+        self.relations().in_game(self.active_game_id())
+    }
+
+    /// Returns the selected game from a validated state, without changing root identity.
+    ///
+    /// # Panics
+    ///
+    /// Panics if an unchecked serialization record omitted the selected instance.
+    #[must_use]
+    pub fn active_instance(&self) -> &GameInstanceState {
+        self.instances
+            .get(self.active_game_id())
+            .expect("validated state has an active game instance")
+    }
+
+    /// Borrows the selected rules context, including while it waits for input.
+    ///
+    /// # Errors
+    ///
+    /// Rejects an invalid instance or flow in an unchecked serialization record.
+    pub fn active_flow_context(&self) -> Result<FlowContext<'_>, FlowAccessError> {
+        self.flow_context(self.scheduler.active)
+    }
+
+    /// Selects an observation's game within the current execution ancestry.
+    /// Unrelated games cannot receive observations from this command.
+    pub(crate) fn active_or_enclosing_flow(&self, game: GameInstanceId) -> Option<FlowContext<'_>> {
+        let mut address = self.active_flow_address();
+        for _ in 0..self.instances.len() {
+            let context = self.flow_context(address).ok()?;
+            if address.game == game {
+                return Some(context);
+            }
+            let parent = context.instance().parent.as_ref()?;
+            address = FlowAddress {
+                game: parent.game,
+                flow: parent.flow,
+            };
+        }
+        None
+    }
+
+    /// Borrows an explicit flow without guessing from scheduler order.
+    ///
+    /// # Errors
+    ///
+    /// Rejects an unknown game or a missing/stale flow in that game.
+    pub fn flow_context(&self, address: FlowAddress) -> Result<FlowContext<'_>, FlowAccessError> {
+        let runtime = self
+            .instances
+            .runtime(address.game)
+            .ok_or(FlowAccessError::MissingGame(address.game))?;
+        let instance = &runtime.state;
+        let flow = instance
+            .flows
+            .get(address.flow)
+            .ok_or(FlowAccessError::MissingFlow(address))?;
+        Ok(FlowContext {
+            state: self,
+            runtime,
+            flow,
+            address,
+        })
+    }
+}
+
+impl<'state> FlowContext<'state> {
+    /// Visits only this game's owned objects, in canonical ID order.
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn objects(&self) -> impl Iterator<Item = (ObjectId, &'state ObjectState)> + use<'state> {
+        self.runtime.objects.iter()
+    }
+
+    /// Visits live records in this game; tombstones require historical access.
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn records(&self) -> impl Iterator<Item = &'state super::ExtensionRecord> + use<'state> {
+        self.state.records().in_game(self.address.game)
+    }
+
+    #[must_use]
+    pub fn record(&self, id: super::RecordId) -> Option<&'state super::ExtensionRecord> {
+        self.state.records().live_in_game(self.address.game, id)
+    }
+
+    /// Visits only this game's owned effects, in canonical ID order.
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn effects(&self) -> impl Iterator<Item = (EffectId, &'state EffectState)> + use<'state> {
+        self.runtime.effects.iter()
+    }
+
+    #[must_use]
+    pub fn effect(&self, id: EffectId) -> Option<&'state EffectState> {
+        self.runtime.effects.get(&self.state.effect_directory, id)
+    }
+
+    /// Visits only this game's owned relation payloads, in canonical ID order.
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub fn relations(&self) -> impl Iterator<Item = (RelationId, &'state RelationState)> + 'state {
+        self.runtime.relations.iter()
+    }
+
+    #[must_use]
+    pub fn relation(&self, id: RelationId) -> Option<&'state RelationState> {
+        self.runtime
+            .relations
+            .get(&self.state.relation_directory, id)
+    }
+
+    #[must_use]
+    pub const fn address(&self) -> FlowAddress {
+        self.address
+    }
+
+    #[must_use]
+    pub const fn instance(&self) -> &'state GameInstanceState {
+        &self.runtime.state
+    }
+
+    #[must_use]
+    pub const fn flow(&self) -> &'state GameFlowState {
+        self.flow
+    }
+
+    /// Finds a player or shared region, or this flow's stack.
+    #[must_use]
+    pub fn location(&self, kind: ZoneKind, player: Option<PlayerId>) -> Option<ObjectLocation> {
+        let region = self.runtime.state.regions.iter().find_map(|(id, region)| {
+            let scope_matches = match (region.scope, player) {
+                (RegionScope::Player(actual), Some(expected)) => actual == expected,
+                (RegionScope::Shared, None) => true,
+                (RegionScope::Flow(actual), None) => actual == self.address.flow,
+                _ => false,
+            };
+            (region.kind == kind && scope_matches).then_some(id)
+        })?;
+        Some(ObjectLocation {
+            region,
+            container: None,
+        })
+    }
+
+    /// Reads stored membership, including phased-out permanents, in this game.
+    #[must_use]
+    pub fn objects_in(&self, location: ObjectLocation) -> Option<&'state [ObjectId]> {
+        let region = self.runtime.state.regions.get(location.region)?;
+        if matches!(region.scope, RegionScope::Flow(flow) if flow != self.address.flow) {
+            return None;
+        }
+        match location.container {
+            Some(container) => Some(&region.containers.get(container)?.objects),
+            None => Some(&region.loose_objects),
+        }
+    }
+
+    /// Reads only this game's owned objects; foreign and stale IDs are rejected.
+    #[must_use]
+    pub fn object(&self, object: ObjectId) -> Option<&'state ObjectState> {
+        self.runtime
+            .objects
+            .get(&self.state.object_directory, object)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FlowAccessError {
+    MissingGame(GameInstanceId),
+    MissingFlow(FlowAddress),
+}
+
+impl std::fmt::Display for FlowAccessError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MissingGame(game) => write!(formatter, "missing game instance {game:?}"),
+            Self::MissingFlow(address) => write!(formatter, "missing game flow {address:?}"),
+        }
+    }
+}
+
+impl std::error::Error for FlowAccessError {}
+
+#[cfg(test)]
+#[path = "instance_access_tests.rs"]
+mod tests;

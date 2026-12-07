@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Yargle and Multani",
+  "oracle_id": "980e1721-3717-4425-95a4-938dbf2ac661",
+  "collector_numbers": [
+    "256",
+    "317"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.MOM.yargle-and-multani",
+    "set.SLD.yargle-and-multani"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOM.yargle-and-multani",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, green]",
+        "power": 18,
+        "subtypes": "[\"Elemental\", \"Frog\", \"Spirit\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.turn.next_upkeep_draw_not_current_upkeep";
+case = "A spell cast during upkeep does not draw at that same upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "delayed-trigger", "draw", "negative-boundary", "upkeep"];
+covers = ["503.1", "603.7", "608.2c"];
+
+
+state { mana A = { white: 1 };
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "013c42a4-d555-46c9-9d57-b50d6b59ae9e" as $delayed { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $delayed targeting A;
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Nightshade Stinger",
+  "oracle_id": "c57edca9-b71e-4ec1-84d5-4b178969ccb7",
+  "collector_numbers": [
+    "132"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.JMP.nightshade-stinger",
+    "set.JMP.nightshade-stinger.cant-block",
+    "set.JMP.nightshade-stinger.flying",
+    "set.LRW.nightshade-stinger",
+    "set.LRW.nightshade-stinger.cant-block",
+    "set.LRW.nightshade-stinger.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.nightshade-stinger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Faerie\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LRW.nightshade-stinger.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.LRW.nightshade-stinger.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

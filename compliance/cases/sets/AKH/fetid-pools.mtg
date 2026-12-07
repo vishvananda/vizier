@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.AKH.fetid-pools";
+case = "Fetid Pools enters tapped, makes blue or black mana, and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Fetid Pools", "land", "enters-tapped", "mana", "cycling", "discard", "draw"];
+covers = ["106.1", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { blue: 0, black: 0, colorless: 2 };
+  card "Fetid Pools" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Fetid Pools" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Fetid Pools" as $black_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Fetid Pools" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $entered;
+  A cast "Fugitive Wizard" as $blue_spell;
+  A cast "Muck Rats" as $black_spell;
+  A activate $cycler ability printed 2;
+}

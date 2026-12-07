@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Plated Crusher",
+  "oracle_id": "411f3ea6-36ad-4bbc-8cde-e79662a08ee9",
+  "collector_numbers": [
+    "183"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.BFZ.plated-crusher",
+    "set.BFZ.plated-crusher.hexproof",
+    "set.BFZ.plated-crusher.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.plated-crusher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.BFZ.plated-crusher.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BFZ.plated-crusher.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 7
+      }
+    }
+  ]
+}

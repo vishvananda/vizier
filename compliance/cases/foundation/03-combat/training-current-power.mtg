@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.combat.training_current_power";
+case = "Training compares current layered power rather than printed power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "combat", "trigger"];
+covers = ["508.1", "603.2", "608.2c", "702.149a", "702.149b"];
+
+state {
+  card oracle "4f3d7102-f8ce-42d4-94eb-f69b695773d1" as $pump { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+  mana A = { white: 1, black: 2, colorless: 2 };
+  card oracle "2cb96408-9195-4e41-ad9a-f8c74fbad083" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $pump targeting $first;
+  A attack [$subject, $first] at B hold;
+
+  A pass priority; B pass priority;
+}

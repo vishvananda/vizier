@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.BRO.mishra-lost-to-phyrexia";
+case = "Mishra chooses three modes on entry and the other three on attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "parsed-oracle", "modal", "other-creatures", "end-of-turn", "powerstone"];
+covers = ["603.2", "608.2c", "611.2a", "701.9", "701.13"];
+
+definitions {
+  card @return { name = "Generic Mishra Return"; types = [sorcery]; oracle_text = "Put target creature card from a graveyard onto the battlefield under your control."; }
+  card @ally { name = "Generic Mishra Ally"; types = [creature]; power = 4; toughness = 4; }
+  card @enemy { name = "Generic Mishra Opponent"; types = [creature]; power = 2; toughness = 2; }
+  card @relic { name = "Generic Mishra Relic"; types = [artifact]; }
+  card @haste { name = "Generic Mishra Haste"; types = [instant]; oracle_text = "Target creature gains haste until end of turn."; }
+}
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mishra, Lost to Phyrexia" as $mishra { owner = A; zone = graveyard; }
+  card @ally as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @relic as $artifact { owner = B; controller = B; zone = battlefield; }
+  card @relic as $discard1 { owner = B; zone = hand; }
+  card @relic as $discard2 { owner = B; zone = hand; }
+  card @relic as $retained { owner = B; zone = hand; }
+  card @enemy as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @return as $return targeting $mishra;
+  A choose for $mishra choice 0 = [1, 2, 3];
+  A choose for $mishra choice 0 = [B, B, $artifact];
+  A pass priority; B pass priority;
+  B choose for $mishra choice 0 = $discard1;
+  B choose for $mishra choice 0 = $discard2;
+  A cast @haste as $haste targeting $mishra;
+  A attack [$mishra] at B hold;
+  A choose for $mishra choice 0 = [4, 5, 6];
+  A pass priority; B pass priority;
+  B block [];
+}

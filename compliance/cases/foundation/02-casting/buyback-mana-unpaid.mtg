@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.buyback.mana_unpaid";
+case = "Buyback mana unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "buyback", "casting", "resolution"];
+covers = ["601.2b", "601.2f", "608.2b", "702.27"];
+
+
+state {
+  card oracle "1cd9a3ba-a115-4e59-983d-605e4435f3a8" as $subject { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $subject targeting B;
+  A pass priority;
+  B pass priority;
+}

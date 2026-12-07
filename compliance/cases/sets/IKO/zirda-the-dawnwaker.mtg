@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.zirda-the-dawnwaker";
+case = "Zirda reduces a four-mana nonmana activation to two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "zirda", "activated-ability", "cost-reduction"];
+covers = ["602.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7b515c56-7b1e-42a8-82b0-1b30201fb162" as $zirda { owner = A; controller = A; zone = battlefield; }
+  card oracle "4b515bb0-f275-4400-8032-3173b799ab40" as $ballista { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $ballista ability printed 2;
+}

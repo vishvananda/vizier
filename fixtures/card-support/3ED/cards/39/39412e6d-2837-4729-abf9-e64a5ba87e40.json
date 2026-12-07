@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Power Sink",
+  "oracle_id": "39412e6d-2837-4729-abf9-e64a5ba87e40",
+  "collector_numbers": [
+    "74"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.stack.counter_unless_paid_decline_empties_mana",
+    "foundation.stack.counter_unless_paid_decline_taps_mana_lands",
+    "foundation.stack.counter_unless_paid_zero_is_paid"
+  ],
+  "set_cases": [
+    "set.2ED.power_sink"
+  ]
+}

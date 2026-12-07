@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.descend.near_miss";
+case = "Nonpermanents, repeated types on one card, other zones and foreign graveyards do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "descend", "graveyard", "continuous-effect"];
+covers = ["110.4a", "207.2c", "604.1", "611.3a", "613.4c"];
+
+
+state {
+  card oracle "0ce678fa-6495-4857-b178-231c283b4514" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ag1 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ag2 { owner = A; zone = graveyard; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $ag3 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bg1 { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bg2 { owner = B; zone = graveyard; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $bg3 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bg4 { owner = B; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $bg5 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bg6 { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bg7 { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bg8 { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = graveyard; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "b1461f2a-2f12-49ae-8821-d934dddcb567" as $kindred { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $handland { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $battleland { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

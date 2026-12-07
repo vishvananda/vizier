@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Krovikan Scoundrel",
+  "oracle_id": "44c437ca-5d36-4bb3-9450-baf0c93ff4ce",
+  "collector_numbers": [
+    "64"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CSP.krovikan-scoundrel"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CSP.krovikan-scoundrel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

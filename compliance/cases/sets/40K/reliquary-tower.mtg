@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.40K.reliquary-tower";
+case = "Reliquary Tower spends its colorless mana and prevents its controller's cleanup discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Reliquary Tower", "maximum-hand-size", "activated-ability", "mana", "colorless", "tap"];
+covers = ["106.1", "305.6", "514.1", "602.2b", "608.2c"];
+
+state {
+  mana A = { white: 1, blue: 1 };
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Reliquary Tower" as $tower { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_one { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_two { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_three { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_four { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_five { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_six { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_seven { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_eight { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $tower ability printed 2;
+  A cast $payment_spell targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

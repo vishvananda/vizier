@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ZNR.beyeen-veil-beyeen-coast";
+case = "Beyeen Veil weakens opposing creatures and Beyeen Coast enters tapped and makes blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Beyeen Veil", "Beyeen Coast", "modal-double-faced", "power", "until-end-of-turn", "enters-tapped", "mana"];
+covers = ["601.2", "608.2c", "611.2c", "613.1", "613.4", "305.4", "605.1a", "712"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Beyeen Veil // Beyeen Coast" as $spell { owner = A; zone = A.hand; }
+  card "Beyeen Veil // Beyeen Coast" as $entered { owner = A; zone = A.hand; }
+  card "Twiddle" as $untapper { owner = A; zone = A.hand; }
+  card "Barony Vampire" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Barony Vampire" as $friendly { owner = B; controller = A; zone = battlefield; }
+  mana A = { green: 1, blue: 1 };
+}
+
+actions {
+  A play $entered face back;
+  A cast $untapper targeting $entered;
+  A choose for $untapper choice 0 = untap;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $entered ability printed 2;
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+}

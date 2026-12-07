@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.AKH.gift-of-paradise";
+case = "Gift of Paradise gains life when it enters and lets its enchanted land make two mana of one chosen color, chosen anew for each activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Gift of Paradise", "aura", "enchant-land", "enters", "life-gain", "mana", "any-color"];
+covers = ["303.4", "603.2", "608.2c", "119.3", "605.1a", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5, blue: 1 };
+  card "Gift of Paradise" as $gift { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Keldon Raider" as $payment { owner = A; controller = A; zone = A.hand; }
+  card "Braingeyser" as $blue_payment { owner = A; controller = A; zone = A.hand; }
+  card "Twiddle" as $untap { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $blue_drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $gift as $aura targeting $land;
+  A activate $land ability printed 2 producing red;
+  A cast $payment;
+  A choose for $payment choice 0 = true;
+  A choose for $payment choice 0 = $discard;
+  A cast $untap targeting $land;
+  A choose for $untap choice 0 = untap;
+  A activate $land ability printed 2 producing blue;
+  A cast $blue_payment choosing {
+    target_group 1 = [A];
+    variable x = 1;
+  };
+}

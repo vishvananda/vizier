@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.combat.training_multiple_instances";
+case = "Each training instance triggers independently even if the first counter equalizes power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "combat", "trigger"];
+covers = ["508.1", "603.2", "608.2c", "702.149a", "702.149b"];
+
+definitions {
+  card @subject { name = "Generic Training Subject"; types = [creature]; power = 2; toughness = 8; oracle_text = "Training\nTraining"; }
+  card @first { name = "Generic Training First"; types = [creature]; power = 3; toughness = 8; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @first as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $first] at B hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

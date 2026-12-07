@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.sacrificed_attacker_destroys_blocker_rejects_idle";
+case = "A sacrifice activation cannot target a creature that is not blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Dauthi Jackal", "activated-ability", "black-mana", "sacrifice", "destroy", "blocking-creature"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a", "702.28a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dauthi Jackal" as $jackal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thalakos Sentry" as $blocker { counters = {"+0/+2": 1, "-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A attack [$jackal] at B hold;
+  B block [];
+  A activate $jackal ability printed 2 targeting $blocker;
+}

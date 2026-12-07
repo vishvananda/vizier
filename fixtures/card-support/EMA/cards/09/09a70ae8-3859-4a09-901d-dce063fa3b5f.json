@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Wasteland",
+  "oracle_id": "09a70ae8-3859-4a09-901d-dce063fa3b5f",
+  "collector_numbers": [
+    "248"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.effects.oracle_nonbasic_activation_rejects_basic"
+  ],
+  "set_cases": [
+    "set.TMP.wasteland"
+  ]
+}

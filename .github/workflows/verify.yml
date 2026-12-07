@@ -1,0 +1,53 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          components: clippy,rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Cache Cargo dependencies and tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/wasm-bindgen
+            ~/.cargo/bin/wasm-bindgen-test-runner
+            ~/.cargo/bin/wasm2es6js
+            ~/.cargo/registry
+          key: public-verify-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Install pinned wasm-bindgen CLI
+        run: |
+          if [[ "$(wasm-bindgen --version 2>/dev/null)" != 'wasm-bindgen 0.2.127' ]]; then
+            cargo install wasm-bindgen-cli --version 0.2.127 --locked
+          fi
+      - name: Verify repository
+        run: scripts/verify.sh --hosted-ci
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: |
+            target/verify/report.json
+            target/verify/analysis-report.json
+          if-no-files-found: warn

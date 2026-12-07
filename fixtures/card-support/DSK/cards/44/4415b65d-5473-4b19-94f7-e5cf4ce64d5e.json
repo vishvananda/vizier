@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Cracked Skull",
+  "oracle_id": "4415b65d-5473-4b19-94f7-e5cf4ce64d5e",
+  "collector_numbers": [
+    "88"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_damage_destroy_source_leaves",
+    "foundation.effects.attached_damage_destroy_source_reattaches",
+    "foundation.effects.attached_damage_destroy_subject_returns",
+    "foundation.effects.optional_private_discard_declines",
+    "foundation.effects.optional_private_discard_land_only",
+    "foundation.effects.optional_private_discard_rejects_land",
+    "foundation.effects.optional_private_discard_targets_self"
+  ],
+  "set_cases": [
+    "set.DSK.cracked-skull"
+  ]
+}

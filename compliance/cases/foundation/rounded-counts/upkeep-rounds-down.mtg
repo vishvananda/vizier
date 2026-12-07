@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rounded_counts.upkeep_rounds_down";
+case = "Endless Ranks of the Dead rounds down half its controller's Zombies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "count-objects", "integer-division", "boundary:recipient-root-order"];
+covers = ["107.1a", "111.2", "503.1", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "69d4ecac-4735-4667-bfc1-c8800b436d08" as $ranks { owner = A; zone = battlefield; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $first { owner = A; zone = battlefield; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $second { owner = A; zone = battlefield; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $third { owner = A; zone = battlefield; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $foreign { owner = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

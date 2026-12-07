@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.CNS.rousing-of-souls";
+case = "Canonical Rousing of Souls counts nonlands then draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "parley", "reveal", "draw"];
+covers = ["207.2c", "701.16", "121.2a"];
+
+state {
+  mana A = { white: 1, green: 1, colorless: 4 };
+  card "Rousing of Souls" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $a_below; card "Urza's Bauble" as $a_top; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $b_below; card "Urza's Bauble" as $b_top; }
+}
+
+actions {
+  A cast $subject;
+}

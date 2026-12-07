@@ -1,0 +1,27 @@
+fn static_selector_definition(
+    registries: &SemanticRegistries,
+    selector: &StaticPermanentSelector,
+) -> Result<StaticSelectorDefinition, CatalogError> {
+    Ok(StaticSelectorDefinition {
+        permanent_types: card_type_ids(registries, &selector.permanent_types)?,
+        excluded_permanent_types: card_type_ids(registries, &selector.excluded_permanent_types)?,
+        subtypes: selector
+            .subtypes
+            .iter()
+            .map(|subtype| registry_id(&registries.subtypes, subtype))
+            .collect::<Result<Vec<_>, _>>()?,
+        supertype: selector
+            .supertype
+            .map(|supertype| registry_id(&registries.supertypes, supertype.oracle_name()))
+            .transpose()?,
+        color: selector.color,
+        color_negated: selector.color_negated,
+        controller: selector.controller,
+        tapped: selector.tapped,
+        source_tapped: selector.source_tapped,
+        with_counter: selector.with_counter,
+        attacking: selector.attacking,
+        blocking: selector.blocking,
+        object_relation: selector.object_relation,
+    })
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ICE.zuran-spellcaster";
+case = "Zuran Spellcaster deals 1 damage to a targeted player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Zuran Spellcaster", "activated-ability", "damage", "tap-cost", "targeting", "any-target"];
+covers = ["107.5", "115.1a", "120.3a", "602.1", "602.2b", "608.2c"];
+
+state {
+  card "Zuran Spellcaster" as $spellcaster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $spellcaster ability printed 1 targeting B;
+}

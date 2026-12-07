@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MIR.wall-of-roots";
+case = "Wall of Roots adds green by paying a -0/-1 counter and permits one activation each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Wall of Roots", "defender", "counter", "mana", "once-per-turn"];
+covers = ["702.3", "605.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 0 };
+  card "Wall of Roots" as $wall { owner = A; controller = A; zone = battlefield; }
+  card "Charge Through" as $payment { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $wall ability printed 2;
+  A cast $payment targeting $wall;
+  A activate $wall ability printed 2;
+}

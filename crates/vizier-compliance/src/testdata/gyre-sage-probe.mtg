@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.GTC.gyre-sage";
+case = "Gyre Sage evolves twice and spends exactly two green mana produced by its earned counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Gyre Sage", "evolve", "counter", "mana-ability", "mana"];
+covers = ["702.100a", "702.100b", "603.4", "122.1", "106.1", "106.4", "605.1a"];
+
+definitions {}
+
+state {
+  mana A = { white: 1, blue: 1, green: 2 };
+  card "Gyre Sage" as $sage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target_one { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target_two { owner = A; controller = A; zone = battlefield; }
+  card "Giant Growth" as $growth_one { owner = A; zone = A.hand; }
+  card "Giant Growth" as $growth_two { owner = A; zone = A.hand; }
+  card "Elite Vanguard" as $power_entry { owner = A; zone = A.hand; }
+  card "Aegis Turtle" as $toughness_entry { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $power_entry;
+  A cast $toughness_entry;
+  A activate $sage ability printed 2;
+  A cast $growth_one targeting $target_one;
+  A cast $growth_two targeting $target_two;
+}

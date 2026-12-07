@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Pheres-Band Centaurs",
+  "oracle_id": "4aebea34-a05b-4626-97bc-f15fa177ef05",
+  "collector_numbers": [
+    "171"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.THS.pheres-band-centaurs"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.pheres-band-centaurs",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Centaur\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    }
+  ]
+}

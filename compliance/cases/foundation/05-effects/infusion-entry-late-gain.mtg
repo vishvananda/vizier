@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.infusion.entry_late_gain";
+case = "A gain after entry but before trigger resolution satisfies the trailing if";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "infusion", "life-gain-history"];
+covers = ["207.2c", "119.3", "603.3", "608.2c", "611.3"];
+
+state {
+  mana A = { white: 1, colorless: 3, black: 1, green: 1 };
+  card "Old-Growth Educator" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A cast "Blessed Wine" as $gain;
+}

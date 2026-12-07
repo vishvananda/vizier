@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.KTK.taigam-s-scheming";
+case = "Taigam's Scheming surveils five cards into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Taigam's Scheming", "surveil", "library", "graveyard", "choice"];
+covers = ["608.2c", "701.25a"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $fifth;
+    card "Plains" as $fourth;
+    card "Island" as $third;
+    card "Forest" as $second;
+    card "Mountain" as $first;
+  }
+  mana A = { colorless: 1, blue: 1 };
+}
+
+actions {
+  A cast "Taigam's Scheming" as $scheming;
+  A choose for $scheming choice 0 = $first;
+  A choose for $scheming choice 0 = $second;
+  A choose for $scheming choice 0 = $third;
+  A choose for $scheming choice 0 = $fourth;
+  A choose for $scheming choice 0 = $fifth;
+}

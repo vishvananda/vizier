@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.barl-s-cage";
+case = "Barl's Cage locks a target creature's next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Barl's Cage", "activated-ability", "replacement-effect", "targeting", "untap-step"];
+covers = ["502.3", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Barl's Cage" as $cage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+    tapped = true;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $cage ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

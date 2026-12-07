@@ -1,0 +1,20 @@
+compliance = 4;
+id = "foundation.afterlife.quantity-1";
+case = "Afterlife 1 creates exactly its number of flying white black Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:afterlife-quantity-1", "afterlife", "parsed-oracle"];
+covers = ["702.135a", "702.135b", "603.10a", "111.2"];
+
+template {
+  subject @subject from "Imperious Oligarch";
+  parameters { restore = checkpoint; }
+}
+
+state { mana A = { black: 2, red: 1, colorless: 2 }; card @subject as $subject { owner = A; zone = battlefield; } }
+actions {
+  A cast "Murder" as $removal targeting $subject;
+  %{restore?};
+  A cast "Earthquake" as $witness choosing { variable x = 1; };
+}

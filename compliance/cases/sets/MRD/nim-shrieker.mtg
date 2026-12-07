@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MRD.nim-shrieker";
+case = "Nim Shrieker counts controlled artifacts dynamically and cannot be blocked by a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Nim Shrieker", "artifact-count"];
+covers = ["611.3a", "613.4c", "702.9b"];
+
+state {
+  mana A = { colorless: 1, green: 2 };
+  card "Nim Shrieker" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $foreign { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $graveyard { owner = A; controller = A; zone = graveyard; }
+  card "Urza's Bauble" as $entering { owner = A; controller = A; zone = hand; }
+  card "Crimson Kobolds" as $ground { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $entering;
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [];
+}

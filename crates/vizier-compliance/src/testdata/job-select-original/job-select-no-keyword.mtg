@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.job_select.no_keyword";
+case = "An Equipment with only a stat and class bonus does not create a Hero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "job-select", "equipment", "token"];
+covers = ["702.182a", "301.5c", "111.2", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Hero Equipment"; types = [artifact]; subtypes = [equipment]; oracle_text = "Equipped creature gets +2/+3 and is an Insect in addition to its other types."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

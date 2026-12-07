@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Violent Eruption",
+  "oracle_id": "842578ca-0a86-4e96-bfd5-45931488f7c1",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.chosen_divided_any_target_damage",
+    "foundation.effects.chosen_divided_damage_rejects_wrong_total",
+    "foundation.effects.chosen_divided_damage_rejects_zero_share",
+    "foundation.effects.chosen_divided_damage_target_departure",
+    "foundation.madness.decline",
+    "foundation.madness.targets",
+    "foundation.madness.waits_for_trigger"
+  ],
+  "set_cases": [
+    "set.TOR.violent-eruption"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.M15.ensoul-artifact";
+case = "Ensoul Artifact makes the enchanted artifact a 5/5 creature while retaining its artifact type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified; composes existing typed shapes without new wire vocabulary.
+# Owners: compiler_static::attached_base_characteristics and existing layered contributions.
+# Positive/source-departure proof: set.M15.ensoul-artifact;
+# foundation.effects.attached_characteristics_sources_leave.
+tags = ["set:M15", "Ensoul Artifact", "aura", "artifact", "base-characteristics"];
+covers = ["303.4", "611.3b", "613.1d", "613.1f", "613.1g"];
+
+state {
+  mana A = { blue: 2, colorless: 2, white: 1 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $restored { owner = B; controller = B; zone = battlefield; }
+  card "Ensoul Artifact" as $removed_aura { owner = A; controller = A; zone = A.hand; }
+  card "Ensoul Artifact" as $aura { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $artifact;
+  A cast $removed_aura targeting $restored;
+  A cast "Demystify" as $removal targeting $removed_aura;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ODY.phantatog";
+case = "Phantatog can sacrifice an enchantment or discard a card for a one-one pump through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Phantatog", "activated-ability", "sacrifice", "discard", "power-toughness", "duration"];
+covers = ["602.2b", "701.21a", "701.8a", "611.2a", "613.4c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $early_enchantment { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $early_card { owner = A; controller = A; zone = hand; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $current_enchantment { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $current_card { owner = A; controller = A; zone = hand; }
+  card oracle "edaff13c-1a07-4fcf-8b31-ed5acba207c5" as $early { owner = A; controller = A; zone = battlefield; }
+  card oracle "edaff13c-1a07-4fcf-8b31-ed5acba207c5" as $current { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $early ability printed 1 choosing { sacrifice = $early_enchantment; };
+  A activate $early ability printed 2 choosing { discard = $early_card; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $current ability printed 1 choosing { sacrifice = $current_enchantment; };
+  B pass priority;
+  A activate $current ability printed 2 choosing { discard = $current_card; };
+}

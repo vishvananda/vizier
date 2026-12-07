@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.kicked-entry.unkicked-no-fear";
+case = "Conditional fear rejects a white blocker only when kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "kicker", "entry-counters", "persistence:kicked-entry-unkicked-no-fear"];
+covers = ["601.2b", "614.1c", "702.33"];
+
+
+state {
+  mana A = { colorless: 3, black: 2 };
+  card oracle "689f8696-dd13-4e1e-bdbc-3794c524f423" as $subject { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $grant { owner = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

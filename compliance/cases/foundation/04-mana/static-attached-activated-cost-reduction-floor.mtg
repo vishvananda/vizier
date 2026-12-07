@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.mana.static_attached_activated_cost_reduction_floor";
+case = "An attached cost reduction cannot reduce the mana in an activated cost below its floor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "attachment", "cost-reduction", "illegal", "mana", "minimum", "static-ability"];
+covers = ["118.7", "601.2f", "602.2b", "604.1", "611.3b"];
+
+
+state {
+  card "Eager Cadet" as $target { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Icy Manipulator" as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Power Artifact" as $aura targeting $source;
+  A activate $source ability printed 1 targeting $target;
+}

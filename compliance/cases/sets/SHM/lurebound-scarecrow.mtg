@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SHM.lurebound-scarecrow";
+case = "Lurebound Scarecrow remembers its chosen color and sacrifices only without that color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Lurebound Scarecrow", "as-enters-choice", "color", "state-trigger", "sacrifice"];
+covers = ["603.2", "603.8", "608.2c", "611.2c", "701.17a"];
+
+state {
+  card "Crimson Kobolds" as $red_witness { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Triton Shorethief" as $blue_witness { owner = A; controller = A; zone = battlefield; }
+  card "Lurebound Scarecrow" as $red_chosen { owner = A; controller = A; zone = hand; }
+  card "Lurebound Scarecrow" as $blue_chosen { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 7, black: 1 };
+}
+
+actions {
+  A cast $red_chosen;
+  A choose for $red_chosen choice 0 = 4;
+  A cast $blue_chosen;
+  A choose for $blue_chosen choice 0 = 2;
+  A cast "Fell" as $destroy targeting $blue_witness;
+  A pass priority;
+  B pass priority;
+}

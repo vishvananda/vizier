@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.THS.portent-of-betrayal";
+case = "Portent of Betrayal borrows and untaps creatures, grants haste and scries with bottom and keep choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Portent of Betrayal", "control", "untap", "haste", "scry", "cleanup"];
+covers = ["115.1a", "302.6", "608.2b", "608.2c", "611.2a", "613.1b", "701.21a", "702.10a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Steadfast Sentinel" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Steadfast Sentinel" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  mana A = { colorless: 6, red: 2 };
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $top; }
+}
+
+actions {
+  A cast "Portent of Betrayal" as $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$top];
+  A cast "Portent of Betrayal" as $second_spell targeting $other;
+  A choose for $second_spell choice 0 = ordered [];
+  A attack [$target, $other] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

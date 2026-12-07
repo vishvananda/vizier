@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.AER.embraal-gear-smasher";
+case = "Embraal Gear-Smasher taps and sacrifices an artifact to deal 2 damage to every opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Embraal Gear-Smasher", "activated-ability", "artifact", "damage", "mass-effect", "sacrifice", "tap"];
+covers = ["602.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card "Embraal Gear-Smasher" as $smash {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Time Bomb" as $artifact { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $smash ability printed 1 choosing { sacrifice = $artifact; };
+}

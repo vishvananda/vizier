@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Capashen Knight",
+  "oracle_id": "e295d207-128f-419a-866a-c9ac6248c199",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.UDS.capashen-knight",
+    "set.UDS.capashen-knight.activated-pump",
+    "set.UDS.capashen-knight.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.capashen-knight",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.UDS.capashen-knight.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.UDS.capashen-knight.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.EXO.furnace-brood";
+case = "Furnace Brood prevents a regeneration ability from saving its target this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Furnace Brood", "activated-ability", "regeneration", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "701.15a", "701.15b"];
+
+state {
+  card "Furnace Brood" as $brood {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Hellkite Overlord" as $regenerator {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { red: 3, black: 5, green: 2, colorless: 1 };
+}
+
+actions {
+  A activate $brood ability printed 1 targeting $regenerator;
+  A activate $regenerator ability printed 2;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $regenerator;
+}

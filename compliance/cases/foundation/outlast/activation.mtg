@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.outlast.activation";
+case = "Outlast pays mana and tap, accumulates a counter on its source and can repeat after untapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "outlast", "activated-ability"];
+covers = ["702.107a", "602.2b", "302.6", "307.5"];
+
+state {
+  card oracle "0101f891-e54c-43e5-86f3-263d95060fcd" as $untap { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b101943b-23f1-450f-a722-13761dc33419" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "f9726123-f87b-41bb-9b6f-6d2fbcf0eae2" as $generic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, blue: 1, colorless: 5 };
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A cast $untap targeting $subject;
+  A activate $subject ability printed 1;
+  A activate $generic ability printed 1;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.CHK.burr-grafter";
+case = "Burr Grafter sacrifices itself to pump a creature and soulshifts a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Burr Grafter", "sacrifice", "pump", "until-end-of-turn", "soulshift", "spirit"];
+covers = ["602.2b", "608.2c", "611.2a", "702.46a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Burr Grafter" as $grafter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Body of Jukai" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Trained Orgg" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card "Wandering Ones" as $return_target { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $grafter ability printed 1 targeting $target;
+  A choose for $grafter choice 0 = $return_target;
+  A pass priority;
+  B pass priority;
+  A choose for $grafter choice 0 = $grafter;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A assign combat_damage from $target = [$blocker: 6, B: 4];
+  B attack [] at A;
+}

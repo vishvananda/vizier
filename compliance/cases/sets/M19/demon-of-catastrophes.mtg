@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M19.demon-of-catastrophes";
+case = "Demon of Catastrophes enters after its caster sacrifices a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Demon of Catastrophes", "casting", "additional-cost", "sacrifice"];
+covers = ["601.2f", "601.2h", "701.21a"];
+
+state {
+  card oracle "2e0b838d-c858-4aa5-999e-c4ef9d29571b" as $demon { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $payment { owner = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $other { owner = A; zone = battlefield; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast $demon choosing { sacrifice = $payment; };
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DST.darksteel-pendant";
+case = "Darksteel Pendant survives an artifact destruction effect and taps to scry one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Darksteel Pendant", "indestructible", "scry", "tap", "artifact"];
+covers = ["602.2b", "701.22a", "702.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Darksteel Pendant" as $pendant { owner = A; controller = A; zone = battlefield; }
+  card "Shatter" as $shatter { owner = B; controller = B; zone = hand; }
+  card "Darksteel Pendant" as $keep { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2 };
+  mana B = { red: 1, green: 1 };
+  zone A.library bottom_to_top {
+    card "Island" as $bottom { owner = A; controller = A; }
+    card "Forest" as $top { owner = A; controller = A; }
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $shatter targeting $pendant;
+  A pass priority;
+  B pass priority;
+  A activate $pendant ability printed 2;
+  A choose for $pendant choice 0 = $top;
+  A activate $keep ability printed 2;
+  A choose for $keep choice 0 = [];
+}

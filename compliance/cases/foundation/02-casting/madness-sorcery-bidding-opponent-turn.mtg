@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.casting.madness_sorcery_bidding_opponent_turn";
+case = "Gisa's Bidding can resolve for its madness cost on an opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "madness", "sorcery"];
+covers = ["601.2", "117.1a", "702.35a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Funeral Charm" as $discard { owner = B; zone = hand; }
+  card "Gisa's Bidding" as $bidding { owner = A; zone = hand; }
+  mana A = { black: 3 };
+  mana B = { black: 1 };
+}
+
+actions {
+  B cast $discard choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A choose for $discard choice 0 = $bidding;
+  B pass priority;
+  A pass priority;
+  A choose for $bidding choice 0 = $bidding;
+  A pass priority;
+  B pass priority;
+}

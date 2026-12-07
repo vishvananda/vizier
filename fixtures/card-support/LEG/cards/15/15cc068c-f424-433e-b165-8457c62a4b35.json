@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Azure Drake",
+  "oracle_id": "15cc068c-f424-433e-b165-8457c62a4b35",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.5ED.azure-drake",
+    "set.5ED.azure-drake.flying",
+    "set.J25.azure-drake",
+    "set.J25.azure-drake.flying",
+    "set.LEG.azure-drake",
+    "set.LEG.azure-drake.flying",
+    "set.M11.azure-drake",
+    "set.M11.azure-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.azure-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.LEG.azure-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

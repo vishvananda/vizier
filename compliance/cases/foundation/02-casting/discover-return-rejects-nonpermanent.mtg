@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.discover_return_rejects_nonpermanent";
+case = "Optional permanent return precedes discover four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "discover"];
+covers = ["701.57", "601.2", "603.3", "608.2"];
+
+state {
+  card oracle "ce657a2e-461b-45fd-ab98-35b5c8512777" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "27e9db49-7af7-4bef-ad4c-bf5dfb92030d" as $returned { owner = A; controller = A; zone = graveyard; }
+  mana A = { colorless: 4, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $untouched; card oracle "03ce2235-50d9-4f67-b588-166b9b37c664" as $hit; card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $expensive; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land;
+  }
+}
+
+actions {
+  A cast $subject targeting $returned hold;
+}

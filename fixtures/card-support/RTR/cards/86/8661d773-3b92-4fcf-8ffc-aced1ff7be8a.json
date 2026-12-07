@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Trestle Troll",
+  "oracle_id": "8661d773-3b92-4fcf-8ffc-aced1ff7be8a",
+  "collector_numbers": [
+    "205"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.reach_blocks_flying",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.RTR.trestle-troll",
+    "set.RTR.trestle-troll.activated-regenerate",
+    "set.RTR.trestle-troll.defender",
+    "set.RTR.trestle-troll.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.trestle-troll",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, green]",
+        "power": 1,
+        "subtypes": "[\"Troll\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.trestle-troll.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, green: 1, colorless: 1 }",
+        "position": 3
+      }
+    },
+    {
+      "case_id": "set.RTR.trestle-troll.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.trestle-troll.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

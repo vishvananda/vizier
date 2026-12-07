@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MKM.museum-nightwatch";
+case = "Museum Nightwatch turns up for its disguise cost and creates a Detective when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Museum Nightwatch", "dies", "Detective", "disguise", "ward"];
+covers = ["603.2", "111.1", "702.168", "702.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = { red: 1 };
+  card "Museum Nightwatch" as $watch { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A activate $watch ability printed 2;
+  A activate $watch ability printed 2;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $watch;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

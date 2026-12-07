@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.effects.activated_land_type_counter";
+case = "A marked land becomes a Swamp and produces black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "basic-land-type", "counter", "mana", "upkeep"];
+covers = ["122.1", "305.6", "305.7", "503.1", "602.5"];
+
+state {
+  turn {
+    number = 2;
+    active = A;
+    phase = beginning;
+    step = upkeep;
+    upcoming = [B, A];
+  }
+  card oracle "1edee40f-d153-4d67-aee7-ef08e11e4a79" as $marker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "f9dce026-2653-4793-b949-357b08a936ea" as $proof { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $marker ability printed 1 targeting $land;
+  A activate $proof ability printed 2;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ZEN.terra-stomper";
+case = "Terra Stomper survives a counter spell and tramples excess combat damage over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "uncounterable", "trample", "combat-damage"];
+covers = ["701.6b", "702.19a", "702.19b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Terra Stomper" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Terra Stomper" as $tramper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Essence Scatter" as $counter { owner = B; controller = B; zone = B.hand; }
+  card "Armored Warhorse" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 9 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $counter targeting $spell hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 3, B: 5];
+}

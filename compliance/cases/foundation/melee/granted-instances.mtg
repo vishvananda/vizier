@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.melee.granted_instances";
+case = "Granted melee stacks with printed melee and excludes its own source and opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "melee", "combat"];
+covers = ["702.121a", "702.121b", "508.1", "603.2", "611.2a"];
+
+state {
+  card "Deputized Protester" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Adriana, Captain of the Guard" as $grant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deputized Protester" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $grant] at B hold;
+  A choose for $grant choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

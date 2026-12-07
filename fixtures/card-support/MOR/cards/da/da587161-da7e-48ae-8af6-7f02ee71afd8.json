@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Elvish Warrior",
+  "oracle_id": "da587161-da7e-48ae-8af6-7f02ee71afd8",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MOR.elvish-warrior",
+    "set.ONS.elvish-warrior"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOR.elvish-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

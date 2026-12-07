@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.WHO.wibbly-wobbly-timey-wimey";
+case = "Canonical Wibbly-wobbly, Timey-wimey time travel and its other clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "time-travel", "counter"];
+covers = ["701.56a", "121.1"];
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Wibbly-wobbly, Timey-wimey" as $travel { owner = A; zone = hand; }
+  card "Urza's Bauble" as $prop { owner = A; controller = A; zone = battlefield; counters = {"time": 2}; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast $travel;
+  A choose for $travel choice 0 = true;
+  A choose for $travel choice 0 = true;
+}

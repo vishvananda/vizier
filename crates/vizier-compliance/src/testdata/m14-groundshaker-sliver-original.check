@@ -1,0 +1,9 @@
+legal;
+B.life = 16;
+$attacker.zone = battlefield;
+$blocker.zone = B.graveyard;
+$groundshaker.damage = 0;
+$outsider.damage = 1;
+$enemy.damage = 1;
+$witness.zone = A.graveyard;
+battlefield.objects = [$groundshaker, $attacker, $outsider, $enemy];

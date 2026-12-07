@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.AER.ice-over";
+case = "Ice Over enchants an artifact and keeps it tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "aura", "enchant-artifact", "doesn't-untap", "untap-step"];
+covers = ["303.4a", "502.2", "611.2a"];
+
+definitions {
+  card @artifact { name = "Generic Artifact Target"; types = [artifact]; oracle_text = "{T}: Add {C}."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2 };
+  card "Ice Over" as $ice { owner = A; zone = hand; }
+  card @artifact as $target {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $ice targeting $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

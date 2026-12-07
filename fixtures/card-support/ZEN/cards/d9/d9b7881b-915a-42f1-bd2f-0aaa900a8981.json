@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Sky Ruin Drake",
+  "oracle_id": "d9b7881b-915a-42f1-bd2f-0aaa900a8981",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ZEN.sky-ruin-drake",
+    "set.ZEN.sky-ruin-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZEN.sky-ruin-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ZEN.sky-ruin-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

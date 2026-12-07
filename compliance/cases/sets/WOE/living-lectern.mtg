@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.WOE.living-lectern";
+case = "Living Lectern sacrifices as a cost then draws and grants another creature a Sorcerer Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-sorcerer", "scry"];
+covers = ["111.10", "303.4", "603.2", "603.3", "608.2c", "701.22a", "704.5y"];
+
+state {
+  card "Living Lectern" as $lectern { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1 };
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $top; card "Urza's Bauble" as $drawn; }
+}
+actions {
+  A activate $lectern ability printed 1 targeting $host;
+  A attack [$host] at B;
+  A choose for $host choice 0 = $top;
+}

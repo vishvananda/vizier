@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.graveyard_token_activation_flying";
+case = "A graveyard activation pays exile and creates a flying Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "sorcery-speed", "token", "flying"];
+covers = ["602.2b", "602.5", "111.2", "702.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2, white: 1, red: 2 };
+  card oracle "c14bd133-ff17-48b3-a1c8-56c93d8c6e43" as $cathar { owner = A; controller = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $cathar ability printed 1 creating $spirit;
+  A cast oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $flying_witness choosing { variable x = 1; };
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ICE.heal";
+case = "Heal prevents the next damage to a player and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Heal", "damage", "delayed-trigger", "draw", "prevention", "targeting"];
+covers = ["120.3", "121.1", "603.7", "608.2c", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+  player B { life = 20; }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Heal" as $heal targeting B;
+  A pass priority;
+  B cast "Shock" as $blast targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

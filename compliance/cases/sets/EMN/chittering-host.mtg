@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.EMN.chittering-host";
+case = "Chittering Host attacks immediately and gives other friendly creatures power and menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "parsed-oracle", "haste", "menace", "other-creatures", "end-of-turn"];
+covers = ["508.4", "603.6a", "611.2a", "702.19", "702.110"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Graf Rats" as $front { owner = A; controller = A; zone = battlefield; }
+  card "Midnight Scavengers" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Chittering Host" as $catalog_host { owner = A; zone = library; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $host;
+  A pass priority; B pass priority;
+  A attack [$host, $ally] at B;
+}

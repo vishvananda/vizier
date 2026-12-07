@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MID.tavern-ruffian-tavern-smasher";
+case = "Tavern Ruffian becomes Tavern Smasher after an empty turn and returns after two own-turn spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Tavern Ruffian // Tavern Smasher", "daybound", "nightbound", "transform"];
+covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+state {
+  mana B = { white: 2 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tavern Ruffian // Tavern Smasher" as $subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Healing Salve" as $spell_one { owner = B; zone = hand; }
+  card "Healing Salve" as $spell_two { owner = B; zone = hand; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $spell_one hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; }; B pass priority; A pass priority;
+  B cast $spell_two hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; }; B pass priority; A pass priority;
+  B attack [$subject] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

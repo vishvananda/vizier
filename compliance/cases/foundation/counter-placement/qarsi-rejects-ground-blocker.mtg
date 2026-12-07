@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.counter_placement.qarsi_rejects_ground_blocker";
+case = "Qarsi Revenant's flying counter rejects a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["renew", "activated-ability", "counters", "combat"];
+covers = ["122.1b", "702.9b"];
+
+state {
+  card oracle "bbea79bc-71d4-4100-92f4-783c2c4b46da" as $subject { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, black: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+  A attack [$target] at B hold;
+  B block [$ground -> $target];
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.KHM.undersea-invader";
+case = "Undersea Invader is cast with flash during an opponent's turn and enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Undersea Invader", "flash", "enters-tapped"];
+covers = ["601.3", "614.1c", "614.12", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 6 };
+  card "Undersea Invader" as $invader { owner = A; controller = A; zone = hand; }
+}
+
+actions { A cast $invader; }

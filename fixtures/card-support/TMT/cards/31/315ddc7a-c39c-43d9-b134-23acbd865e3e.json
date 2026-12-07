@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Squirrelanoids",
+  "oracle_id": "315ddc7a-c39c-43d9-b134-23acbd865e3e",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.TMT.squirrelanoids",
+    "set.TMT.squirrelanoids.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMT.squirrelanoids",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Mutant\", \"Squirrel\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.TMT.squirrelanoids.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

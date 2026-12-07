@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Vulshok Berserker",
+  "oracle_id": "694f7e51-7b8b-4f00-bd77-a52eded4aaa1",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.M11.vulshok-berserker",
+    "set.M11.vulshok-berserker.haste",
+    "set.MRD.vulshok-berserker",
+    "set.MRD.vulshok-berserker.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.vulshok-berserker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Berserker\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MRD.vulshok-berserker.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

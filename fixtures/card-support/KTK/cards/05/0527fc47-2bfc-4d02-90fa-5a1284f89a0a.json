@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Dazzling Ramparts",
+  "oracle_id": "0527fc47-2bfc-4d02-90fa-5a1284f89a0a",
+  "collector_numbers": [
+    "6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.KTK.dazzling-ramparts",
+    "set.KTK.dazzling-ramparts.activated-tap-target",
+    "set.KTK.dazzling-ramparts.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.dazzling-ramparts",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.KTK.dazzling-ramparts.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.KTK.dazzling-ramparts.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.OTJ.mirage-mesa";
+case = "Mirage Mesa enters tapped, retains independent blue and red choices, and adds one mana of each recorded color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Mirage Mesa", "land", "enters-tapped", "chosen-color", "mana"];
+covers = ["105.1", "106.1a", "106.3", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "614.1c"];
+
+state {
+  mana A = { blue: 2 };
+  card "Azusa, Lost but Seeking" as $permission { owner = A; controller = A; zone = battlefield; }
+  card "Mirage Mesa" as $red_source { owner = A; zone = A.hand; }
+  card "Mirage Mesa" as $entered { owner = A; zone = A.hand; }
+  card "Shock" as $red_payment { owner = A; zone = A.hand; }
+  card "Mirage Mesa" as $source { owner = A; zone = A.hand; }
+  card "Twiddle" as $payment { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $source;
+  A choose for $source choice 0 = 2;
+  A play $red_source;
+  A choose for $red_source choice 0 = 4;
+  A play $entered;
+  A choose for $entered choice 0 = 1;
+  A cast "Twiddle" as $red_untap targeting $red_source;
+  A payment spend blue;
+  A payment commit;
+  A choose for $red_untap choice 0 = untap;
+  A cast "Twiddle" as $untap targeting $source;
+  A payment spend blue;
+  A payment commit;
+  A choose for $untap choice 0 = untap;
+  A activate $source ability printed 3;
+  A cast $payment targeting $permission;
+  A payment spend blue;
+  A payment commit;
+  A choose for $payment choice 0 = tap;
+  A activate $red_source ability printed 3;
+  A cast $red_payment targeting B;
+  A payment spend red;
+  A payment commit;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Skyswirl Harrier",
+  "oracle_id": "0feeeb19-7c90-4009-9a71-226a443b5c3f",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.KLD.skyswirl-harrier",
+    "set.KLD.skyswirl-harrier.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.skyswirl-harrier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.KLD.skyswirl-harrier.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

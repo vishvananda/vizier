@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.STX.blade-historian";
+case = "Blade Historian's hybrid cost casts and its double strike boosts attacking creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "hybrid mana", "double strike", "attacking creatures"];
+covers = ["510.1", "611.3b", "702.4b", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 2 };
+  card "Blade Historian" as $historian { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blade Historian" as $subject { owner = A; zone = hand; }
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $nonattacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$historian, $attacker] at B;
+  A cast $subject hold;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.FEM.basal-thrull";
+case = "Basal Thrull taps and sacrifices itself to add two black mana, then pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Basal Thrull", "mana", "sacrifice"];
+covers = ["106.1", "602.2b", "605.1a", "701.17a", "701.21a"];
+
+state {
+  card "Basal Thrull" as $thrull {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 0 };
+}
+
+actions {
+  A activate $thrull ability printed 1 choosing { sacrifice = $thrull; };
+  A cast "Muck Rats" as $consumer;
+}

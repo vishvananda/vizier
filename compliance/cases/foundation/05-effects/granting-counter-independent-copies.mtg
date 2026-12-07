@@ -1,0 +1,163 @@
+compliance = 3;
+id = "foundation.effects.granting_counter_independent_copies";
+case = "Two Archery Training Auras keep independent upkeep counters and grant separate damage activations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Archery Training", "Aura", "upkeep", "optional trigger", "Arrow counter", "granted ability", "attacking creature", "damage", "independent counters"];
+covers = ["115.1a", "503.1", "603.1", "603.2", "603.3", "602.2b", "608.2c", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A, B, A, B, A, B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Archery Training" as $archery { owner = A; controller = A; zone = hand; }
+  card "Archery Training" as $second { owner = B; controller = B; zone = hand; }
+  card "Twiddle" as $untap { owner = B; controller = B; zone = hand; }
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Caelorna, Coral Tyrant" as $carrier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rotting Mastodon" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a_draw_1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_3 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_4 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_4 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_5 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_5 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_6 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_6 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_7 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_7 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_8 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_8 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_9 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_9 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_10 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_10 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_11 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_11 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_12 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_12 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_13 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_13 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_14 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_14 { owner = B; zone = library; }
+  card "Urza's Bauble" as $a_draw_15 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw_15 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $archery targeting $carrier;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $second targeting $carrier;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = $archery;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $second choice 0 = $second;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = $archery;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $second choice 0 = $second;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = [];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $second choice 0 = $second;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = [];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $second choice 0 = $second;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = [];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $second choice 0 = $second;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = [];
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $island ability printed 1;
+  B activate $carrier ability printed 1 targeting $attacker hold;
+  B cast $untap targeting $carrier hold;
+  B pass priority;
+  A pass priority;
+  B choose for $untap choice 0 = untap;
+  A pass priority;
+  B activate $carrier ability printed 2 targeting $attacker;
+}

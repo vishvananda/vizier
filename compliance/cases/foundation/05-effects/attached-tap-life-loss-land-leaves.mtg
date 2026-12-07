@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_tap_life_loss_land_leaves";
+case = "An enchanted-land tap trigger still makes the land's controller lose life after the land leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "land", "tap", "life-loss", "trigger"];
+covers = ["113.7a", "303.4a", "603.2", "603.3", "608.2h"];
+
+state {
+  mana A = { colorless: 4, red: 1, black: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Forest" as $land { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Pooling Venom" as $venom targeting $land;
+  A pass priority;
+  B activate $land ability printed 1;
+  B pass priority;
+  A cast "Volcanic Upheaval" targeting $land;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.AFR.minion-of-the-mighty";
+case = "Minion of the Mighty exercises its complete Oracle ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "pack-tactics", "trigger"];
+covers = ["207.2c", "508.1", "603.4", "608.2c"];
+
+state {
+ card "Ornithopter" as $blocker { owner = B; controller = B; zone = battlefield; }
+ card "Ornithopter" as $second { owner = B; controller = B; zone = battlefield; }
+ card "Minion of the Mighty" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card "Craw Wurm" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card "Chardalyn Dragon" as $dragon { owner = A; zone = hand; }
+}
+actions {
+ A attack [$subject, $ally] at B hold;
+ A pass priority;
+ B pass priority;
+ A choose for $subject choice 0 = $dragon;
+ B block [$blocker -> $subject, $second -> $subject];
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.chaos-moon-no-replacement-control";
+case = "Without Chaos Moon a Mountain cannot fund Spatial Contortion colorless cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Chaos Moon", "continuous-effect", "land", "mana", "power-toughness", "upkeep"];
+covers = ["503.1", "603.1", "603.2", "603.3", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Capital Guard" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $fourth { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $sixth { owner = B; controller = B; zone = battlefield; }
+  card "Yoked Ox" as $witness { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast "Spatial Contortion" as $spell targeting $witness;
+}

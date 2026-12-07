@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Press into Service",
+  "oracle_id": "a729a684-9171-4ca9-83ad-1d199afad7bb",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_reentry",
+    "foundation.support.control_all_departed",
+    "foundation.support.control_control_departed",
+    "foundation.support.control_reject_duplicate",
+    "foundation.support.control_reject_excess_support",
+    "foundation.support.control_reject_missing_control",
+    "foundation.support.control_support_departed",
+    "foundation.support.spell_two"
+  ],
+  "set_cases": [
+    "set.OGW.press-into-service"
+  ]
+}

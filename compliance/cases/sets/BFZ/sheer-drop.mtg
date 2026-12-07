@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BFZ.sheer-drop";
+case = "Sheer Drop destroys a target tapped creature and preserves an untapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Sheer Drop", "sorcery", "destroy", "target-tapped-creature", "awaken"];
+covers = ["608.2c", "701.8a", "702.113a", "702.113b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 5 };
+  card "Sheer Drop" as $spell { owner = A; controller = A; zone = hand; }
+  card "Ferocious Zheng" as $tapped { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Ferocious Zheng" as $untapped { owner = B; controller = B; zone = battlefield; tapped = false; }
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$tapped];
+    target_group 2 = [$land];
+  };
+  A attack [$land] at B;
+}

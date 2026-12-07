@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MH1.face-of-divinity";
+case = "Face of Divinity grants first strike and lifelink when another Aura enchants the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Face of Divinity", "Aura", "first strike", "lifelink"];
+covers = ["303.4a", "613.4", "702.7a", "702.15a"];
+
+state {
+  mana A = { white: 1, green: 1, colorless: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Balduvian Bears" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Face of Divinity" as $face targeting $subject;
+  A cast "Instill Energy" as $other targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

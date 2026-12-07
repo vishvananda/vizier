@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "name": "Invisibility",
+  "oracle_id": "de26b0c6-dfb7-45a8-9d7f-f8d45522d675",
+  "collector_numbers": [
+    60
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_blockable_only_by_wall_allows_wall",
+    "foundation.combat.attached_blockable_only_by_wall_rejects_nonwall"
+  ],
+  "set_cases": [
+    "set.2ED.invisibility_allows_only_wall_blockers"
+  ]
+}

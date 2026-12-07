@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.count_scaled_life.activation_elves";
+case = "Wellwisher counts Elves controlled by either player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "battlefield", "activation"];
+covers = ["602.2", "608.2h"];
+
+state {
+  player A { life = 20; }
+  card oracle "c3b1b7bd-cff8-4275-b6d3-868f4e4b2cc0" as $wellwisher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $own_elf { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $opponent_elf { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A activate $wellwisher ability printed 1; }

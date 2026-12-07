@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Jungle Barrier",
+  "oracle_id": "dcf65293-14a0-46a5-a0b0-ca2b7fda8bef",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.APC.jungle-barrier",
+    "set.APC.jungle-barrier.defender",
+    "set.APC.jungle-barrier.enters-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.APC.jungle-barrier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green]",
+        "power": 2,
+        "subtypes": "[\"Plant\", \"Wall\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.APC.jungle-barrier.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.APC.jungle-barrier.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ blue: 1, green: 1, colorless: 2 }"
+      }
+    }
+  ]
+}

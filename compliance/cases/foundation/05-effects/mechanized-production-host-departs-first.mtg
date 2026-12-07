@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.effects.mechanized_production_host_departs_first";
+case = "Mechanized Production checks its win condition after its host departs first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "copy", "aura", "boundary:recipient-root-order", "persistence:mechanized-production-unattached"];
+covers = ["303.4", "603.2", "608.2h", "707.2", "104.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, blue: 2 };
+  mana B = {};
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Mechanized Production" as $production { owner = A; zone = hand; }
+  card "Urza's Bauble" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $plains { owner = B; controller = B; zone = battlefield; }
+  card "Sol Ring" as $relic_1 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_2 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_3 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_4 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_5 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_6 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_7 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $relic_8 { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $production targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast "Shatter" as $removal targeting $host hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

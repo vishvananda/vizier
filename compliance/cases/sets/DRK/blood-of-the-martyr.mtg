@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DRK.blood-of-the-martyr";
+case = "Blood of the Martyr redirects damage from a creature to its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Blood of the Martyr", "instant", "damage", "replacement", "optional"];
+covers = ["120.3a", "608.2c", "614.1a", "614.9"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Blood of the Martyr" as $blood { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 3, red: 1 };
+}
+
+actions {
+  A cast $blood;
+  A cast "Lightning Bolt" as $bolt targeting $creature;
+  A choose for $blood choice 0 = true;
+}

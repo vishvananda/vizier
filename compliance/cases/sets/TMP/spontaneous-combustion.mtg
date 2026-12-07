@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TMP.spontaneous-combustion";
+case = "Spontaneous Combustion sacrifices a creature as an additional cost and deals three damage to every creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Spontaneous Combustion", "additional-cost", "sacrifice", "damage", "mass-effect"];
+covers = ["120.3a", "120.3e", "601.2b", "601.2f", "601.2h", "608.2c", "701.21a"];
+
+state {
+  mana A = { black: 1, red: 1, colorless: 1 };
+  card "Spontaneous Combustion" as $combustion { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Carp" as $a_survivor { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Carp" as $b_survivor { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $fragile { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $combustion choosing { sacrifice = $fodder; };
+}

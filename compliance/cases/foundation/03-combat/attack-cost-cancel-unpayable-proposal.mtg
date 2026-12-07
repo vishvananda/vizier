@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.attack_cost_cancel_unpayable_proposal";
+case = "An unpaid attack proposal can be canceled before declaring a different attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attack-restriction", "mana", "payment", "boundary:recipient-root-order"];
+covers = ["508.1", "508.1h", "508.1i", "508.1j"];
+
+state {
+  card "Brainwash" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $taxed {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Runeclaw Bear" as $free {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $aura targeting $taxed;
+  A attack [$taxed] at B hold;
+  A payment cancel;
+  A attack [$free] at B;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.controlled-entry-counters.overlapping-subtype-entry";
+case = "A permanent matching every listed creature type gives Valley Mightcaller one trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["source-enters", "counter-placement", "typal", "boundary:recipient-root-order"];
+covers = ["122.1a", "603.2", "603.2c", "702.73a"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "16e9c452-6288-4da8-813d-2eb6b7a538c3" as $caller { owner = A; zone = hand; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $all_types { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $caller hold;
+  A pass priority;
+  B pass priority;
+  A cast $all_types hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

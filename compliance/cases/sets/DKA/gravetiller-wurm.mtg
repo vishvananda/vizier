@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DKA.gravetiller-wurm";
+case = "Gravetiller Wurm tramples through a blocker and enters without counters before a death and with four counters after a creature died this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Gravetiller Wurm", "creature", "trample", "Morbid", "+1/+1 counter", "enters with", "creature died this turn"];
+covers = ["702.19a", "122.1a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 12, colorless: 1, black: 2 };
+  player B { life = 20; }
+  card "Crimson Kobolds" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Gravetiller Wurm" as $attacking_wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gravetiller Wurm" as $before_death { owner = A; controller = A; zone = hand; }
+  card "Gravetiller Wurm" as $new_wurm { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $before_death;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A cast $new_wurm;
+  A attack [$attacking_wurm] at B hold;
+  B block [$blocker -> $attacking_wurm];
+  A assign combat_damage from $attacking_wurm = [$blocker: 1, B: 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

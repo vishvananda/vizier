@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.HOU.puncturing-blow";
+case = "Puncturing Blow deals exactly 5, exiles immediate and later deaths, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Puncturing Blow", "damage", "exile", "replacement-effect"];
+covers = ["115.1a", "120.3e", "614.1a", "700.4", "704.5g"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card "Puncturing Blow" as $spell { owner = A; zone = hand; }
+  card "Ancient Carp" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Puncturing Blow" as $later_spell { owner = A; zone = hand; }
+  card "Puncturing Blow" as $expiry_spell { owner = A; zone = hand; }
+  card "Fortress Crab" as $later { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $expired { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 8, red: 6, black: 4 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A cast $later_spell targeting $later;
+  A cast $expiry_spell targeting $expired;
+  A cast "Bilbo's Deadly Slice" as $kill_later targeting $later;
+  A cast "Bilbo's Deadly Slice" as $kill_other targeting $other;
+  A attack [] at B;
+  B attack [] at A;
+  B cast "Bilbo's Deadly Slice" as $kill_expired targeting $expired;
+}

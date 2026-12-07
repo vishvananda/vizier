@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Mana Short",
+  "oracle_id": "48207d1c-448a-4e1b-974a-642dfea75933",
+  "collector_numbers": [
+    "80"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.mana_short_tap_triggers",
+    "foundation.mana.mana_short_empties_target_mana",
+    "foundation.mana.mana_short_taps_target_lands_only"
+  ],
+  "set_cases": [
+    "set.2ED.mana_short"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Barkhide Troll",
+  "oracle_id": "b7d231eb-255d-4505-89a9-0c6824622209",
+  "collector_numbers": [
+    "165"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_keyword_expires_at_cleanup",
+    "foundation.effects.counter_paid_regeneration_rejects_zero",
+    "foundation.effects.entry_fixed_plus_and_minus_counters",
+    "foundation.effects.hexproof_friendly_spell",
+    "foundation.effects.hexproof_opponent_ability",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.M20.barkhide-troll"
+  ]
+}

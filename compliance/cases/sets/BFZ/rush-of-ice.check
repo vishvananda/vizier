@@ -1,0 +1,13 @@
+legal;
+$rush.zone = A.graveyard;
+$target.tapped = true;
+$land.card_types = ["Creature", "Land"];
+$land.subtypes = ["Elemental", "Forest"];
+$land.counter["+1/+1"] = 3;
+$land.power = 3;
+$land.toughness = 3;
+stack.objects = [];
+$ordinary.tapped = false;
+B.life = 17;
+turn.number = 3;
+turn.active_player = B;

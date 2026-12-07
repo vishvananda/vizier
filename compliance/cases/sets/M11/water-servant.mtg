@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.M11.water-servant";
+case = "Water Servant attacks with its first blue boost before its second reverses the stat change";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Water Servant", "activated-ability", "combat", "continuous-effect", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "508.1f", "602.1", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Water Servant" as $servant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $servant ability printed 1;
+  A attack [$servant] at B;
+  A activate $servant ability printed 2;
+}

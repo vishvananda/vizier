@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.10E.demystify";
+case = "Demystify destroys a target enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Demystify", "destroy", "target", "enchantment"];
+covers = ["115.1a", "601.2c", "608.2c", "701.7a", "701.8a"];
+
+state {
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Demystify" as $demystify { owner = A; controller = A; zone = hand; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $demystify targeting $enchantment;
+}

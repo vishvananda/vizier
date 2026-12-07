@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.RTR.supreme-verdict";
+case = "Supreme Verdict cannot be countered and destroys all creatures while leaving other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Supreme Verdict", "can't be countered", "destroy", "all creatures", "artifact", "land"];
+covers = ["701.8a", "701.5a", "704.5g", "101.2"];
+
+state {
+  card "Supreme Verdict" as $verdict { owner = A; controller = A; zone = A.hand; }
+  card "Counterspell" as $counter { owner = B; controller = B; zone = B.hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, blue: 1, green: 1 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $verdict hold;
+  A pass priority;
+  B cast $counter targeting $verdict hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.WTH.striped-bears";
+case = "Striped Bears draws one card from its own entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Striped Bears", "enters", "draw", "trigger"];
+covers = ["121.1", "603.1", "603.2", "603.6a", "608.2h"];
+
+state {
+  card "Striped Bears" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.attached-additive-color-subtype";
+case = "Attached additive characteristics stack, preserve existing types, expire on departure and do not follow reentry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["303.4", "400.7", "611.3b", "613.1d", "613.1e", "613.4c", "704.5f"];
+
+state {
+  mana A = { blue: 2, white: 2, black: 5 };
+  card "Ethercaste Knight" as $stacked { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Ethercaste Knight" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Ethercaste Knight" as $reentered { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Ethercaste Knight" as $untouched { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Dwarven Trader" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast "Ghoulflesh" as $first targeting $stacked;
+  A cast "Ghoulflesh" as $second targeting $stacked;
+  A cast "Ghoulflesh" as $removed targeting $restored;
+  A cast "Demystify" as $removal targeting $removed;
+  A cast "Ghoulflesh" as $old_aura targeting $reentered;
+  A cast "Unsummon" as $return_creature targeting $reentered;
+  A cast $reentered;
+  A cast "Ghoulflesh" as $lethal targeting $small;
+}

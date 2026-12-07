@@ -1,0 +1,37 @@
+compliance = 4;
+id = "foundation.effects.fog_prevents_combat_damage";
+case = "A turn-scoped shield prevents both combat damage steps without preventing ability damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "damage", "prevention"];
+covers = ["120.3", "510.1a", "608.2c", "615.1a", "615.7"];
+
+template {
+  subject @fog from "Fog";
+  parameters { pool = { green: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @fog as $fog { owner = A; zone = hand; }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Orcish Artillery" as $pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Benalish Knight" as $first_striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker, $first_striker] at B hold;
+  B block [];
+  A cast $fog;
+  A activate $pinger ability printed 1 targeting B;
+}

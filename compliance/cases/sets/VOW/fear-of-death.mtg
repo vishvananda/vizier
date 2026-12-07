@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.VOW.fear-of-death";
+case = "Fear of Death mills two cards and gives its enchanted creature minus X power based on the Aura controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Fear of Death", "aura", "mill", "graveyard", "power-toughness"];
+covers = ["303.4", "603.2", "608.2c", "701.13a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Colossapede" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fear of Death" as $aura { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $old1 { owner = A; zone = A.graveyard; }
+  card "Urza's Bauble" as $old2 { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $third;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $first;
+  }
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

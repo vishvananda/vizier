@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.GTC.truefire-paladin";
+case = "Truefire Paladin stacks its pumps, wins with first strike, and both effects expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Truefire Paladin", "vigilance", "activated-ability", "temporary-pump", "first-strike", "duration", "repeated-activation"];
+covers = ["509.1h", "510.4", "602.2b", "608.2c", "611.2a", "514.2", "702.7a", "702.20a"];
+
+definitions {
+  card @probe { name = "Generic Expired First Strike Probe"; types = [instant]; abilities { spell deal_damage_each 1 creature with_keyword first_strike and_players; } }
+}
+
+state {
+  mana A = { red: 3, white: 3 };
+  card "Truefire Paladin" as $paladin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossapede" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Truefire Paladin" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deer-Dog" as $intrinsic { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $paladin ability printed 2;
+  A activate $paladin ability printed 2;
+  A activate $paladin ability printed 3;
+  A attack [$paladin] at B hold;
+  B block [$blocker -> $paladin];
+  B attack [] at A;
+  B cast @probe as $probe;
+}

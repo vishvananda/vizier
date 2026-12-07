@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.JMP.lightning-core-excavator";
+case = "Lightning-Core Excavator sacrifices itself to damage a player or creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Lightning-Core Excavator", "activated-ability", "any-target", "damage", "sacrifice", "tap", "targeting"];
+covers = ["115.1a", "120.3a", "602.1", "602.2b", "608.2c", "701.17a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Lightning-Core Excavator" as $excavator {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lightning-Core Excavator" as $creature_excavator {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossapede" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 10 };
+}
+
+actions {
+  A activate $excavator ability printed 1 targeting B hold;
+  A activate $creature_excavator ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

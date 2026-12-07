@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "White Knight",
+  "oracle_id": "ddb021df-ae4a-4ac1-8353-d0b375761714",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.2ED.knights_protection_prevents_damage_and_removes_auras",
+    "set.2ED.white_knight_rejects_black_blocker",
+    "set.2ED.white_knight_rejects_black_target"
+  ]
+}

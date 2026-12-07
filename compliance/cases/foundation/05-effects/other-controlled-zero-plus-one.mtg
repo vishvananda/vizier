@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.other_controlled_zero_plus_one";
+case = "A zero-power static bonus increases only the toughness of other controlled creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "static-ability", "controller", "other", "power-toughness"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+
+state {
+  card "Blessed Orator" as $leader {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $ally {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $opponent {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

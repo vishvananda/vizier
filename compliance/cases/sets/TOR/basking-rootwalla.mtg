@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.TOR.basking-rootwalla";
+case = "Basking Rootwalla casts for zero madness and its pump expires and resets each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "madness", "once-per-turn", "until-end-of-turn"];
+covers = ["514.2", "602.5d", "611.2a", "702.35a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Funeral Charm" as $source { owner = A; zone = hand; }
+  card "Urza's Bauble" as $spare { owner = A; zone = hand; }
+  card "Basking Rootwalla" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Basking Rootwalla" as $spell { owner = A; zone = hand; }
+  card "Forest" as $forest1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $forest2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { green: 2, black: 1 };
+}
+actions {
+  A cast $source choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A payment spend black;
+  A payment commit;
+  A choose for $source choice 0 = $spell;
+  A pass priority; B pass priority;
+  A choose for $spell choice 0 = $spell;
+  A pass priority; B pass priority;
+  A activate $subject ability printed 1;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $forest1 ability printed 1;
+  A activate $forest2 ability printed 1;
+  A activate $subject ability printed 1;
+}

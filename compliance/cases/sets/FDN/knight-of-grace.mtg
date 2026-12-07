@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.FDN.knight-of-grace";
+case = "The knight gains +1/+0 while B controls a black permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "hexproof-from", "power", "opponent-control"];
+covers = ["604.1", "611.3c", "613.1g"];
+
+state {
+  card oracle "7b51a979-47e0-4b98-8ec5-8064c83422e1" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $colored { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

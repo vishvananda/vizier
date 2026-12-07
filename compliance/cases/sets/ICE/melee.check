@@ -1,0 +1,13 @@
+legal;
+A.life = 20;
+B.life = 20;
+$melee.zone = A.graveyard;
+$blocked_attacker.zone = battlefield;
+$blocked_attacker.tapped = true;
+$unblocked_attacker.zone = battlefield;
+$unblocked_attacker.tapped = false;
+$blocker.zone = battlefield;
+$blocker.damage = 2;
+$second_blocker.zone = battlefield;
+$second_blocker.damage = 0;
+stack.objects = [];

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Vengeance",
+  "oracle_id": "1d001145-5d14-43a9-bf3b-3ce5c20b2a46",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_tapped_indestructible",
+    "foundation.effects.destroy_tapped_opponent",
+    "foundation.effects.destroy_tapped_own",
+    "foundation.effects.destroy_tapped_rechecks",
+    "foundation.effects.destroy_tapped_regeneration",
+    "foundation.effects.destroy_tapped_reject_noncreature",
+    "foundation.effects.destroy_tapped_reject_untapped",
+    "foundation.effects.destroy_tapped_without_regeneration"
+  ],
+  "set_cases": [
+    "set.POR.vengeance"
+  ]
+}

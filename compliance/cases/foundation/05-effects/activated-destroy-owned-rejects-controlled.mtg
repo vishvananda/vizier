@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.effects.activated_destroy_owned_rejects_controlled";
+case = "An owned-permanent destruction ability rejects an opponent-owned permanent even when its controller is the activator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "ownership", "life", "illegal", "targeting"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  card "Staff of Compleation" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $foreign { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 1 targeting $foreign;
+}

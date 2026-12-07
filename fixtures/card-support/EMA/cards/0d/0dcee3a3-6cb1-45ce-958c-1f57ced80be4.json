@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Roots",
+  "oracle_id": "0dcee3a3-6cb1-45ce-958c-1f57ced80be4",
+  "collector_numbers": [
+    "183"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_creature_tap_and_untap_restriction",
+    "foundation.effects.attached_entry_tap_survives_aura_departure",
+    "foundation.effects.enchant_without_flying_falls_off_after_flight",
+    "foundation.effects.enchant_without_flying_rechecks_resolution",
+    "foundation.effects.enchant_without_flying_rejects_flyer"
+  ],
+  "set_cases": [
+    "set.HML.roots"
+  ]
+}

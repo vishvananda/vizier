@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Stone Calendar",
+  "oracle_id": "301a59c1-e372-4c31-a2a8-88c5ba7d822a",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.graveyard_cost.cast_from_graveyard",
+    "foundation.graveyard_cost.cast_from_graveyard_underpaid",
+    "foundation.mana.static_attached_activated_cost_reduction",
+    "foundation.mana.static_spell_cost_increase"
+  ],
+  "set_cases": [
+    "set.DRK.stone-calendar"
+  ]
+}

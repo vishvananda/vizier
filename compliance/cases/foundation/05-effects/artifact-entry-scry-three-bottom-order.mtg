@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.artifact_entry_scry_three_bottom_order";
+case = "Augury Owl may bottom all three inspected cards in a chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "trigger", "choice", "library", "scry"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.22a"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card "Augury Owl" as $subject { owner = A; zone = hand; };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $third;
+    card "Forest" as $second;
+    card "Swamp" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$third, $first, $second];
+}

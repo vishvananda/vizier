@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.HML.serra-inquisitors";
+case = "Serra Inquisitors gets one +2/+0 bonus when it blocks or is blocked by black creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Serra Inquisitors", "combat", "black", "trigger", "power", "duration"];
+covers = ["509.1", "603.1", "603.2", "603.3", "613.4c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Serra Inquisitors" as $becomes_blocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Serra Inquisitors" as $blocks {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Serra Inquisitors" as $blocked_by_white {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wandering Tombshell" as $black_one { owner = B; controller = B; zone = battlefield; }
+  card "Wandering Tombshell" as $black_two { owner = B; controller = B; zone = battlefield; }
+  card "Dune Beetle" as $black_attacker { owner = A; controller = A; zone = battlefield; }
+  card "Ageless Guardian" as $white { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$becomes_blocked, $blocked_by_white, $black_attacker] at B hold;
+  B block [$black_one -> $becomes_blocked, $black_two -> $becomes_blocked, $white -> $blocked_by_white, $blocks -> $black_attacker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

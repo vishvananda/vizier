@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Nightwind Glider",
+  "oracle_id": "9a642db9-c337-481c-b260-11e01f64e68e",
+  "collector_numbers": [
+    "31"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_black_blocker",
+    "foundation.effects.protection_detaches_matching_color_equipment",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.MMQ.nightwind-glider"
+  ]
+}

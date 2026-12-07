@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.upkeep_graveyard_source_return_rejects_opponent_upkeep";
+case = "An upkeep-only graveyard return cannot be activated during an opponent's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "graveyard", "return", "upkeep", "illegal", "timing"];
+covers = ["503.1", "602.5"];
+
+state {
+  turn { number = 1; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 2, colorless: 3 };
+  card oracle "04d8615c-3883-4251-9790-1d8a4a40e142" as $source { owner = A; controller = A; zone = graveyard; }
+}
+
+actions { A activate $source ability printed 2; }

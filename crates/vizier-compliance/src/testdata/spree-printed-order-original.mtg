@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.spree.printed_order";
+case = "Spree resolves selected modes in printed order rather than selection order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spree", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.172a"];
+
+definitions {
+  card @subject { name = "Generic Spree Subject"; mana_cost = [colored red 1]; types = [instant]; oracle_text = "Spree (Choose one or more additional costs.)\n+ {2} — Target creature gets +0/+4 until end of turn.\n+ {1}{G} — Generic Spree Subject deals 4 damage to target creature."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Staunch Shieldmate" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2, mode 1]; target_group 1 = [$creature]; target_group 2 = [$creature]; };
+}

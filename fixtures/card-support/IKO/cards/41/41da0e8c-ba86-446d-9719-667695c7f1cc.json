@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Honey Mammoth",
+  "oracle_id": "41da0e8c-ba86-446d-9719-667695c7f1cc",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.IKO.honey-mammoth",
+    "set.IKO.honey-mammoth.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.honey-mammoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Elephant\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.IKO.honey-mammoth.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ green: 2, colorless: 4 }"
+      }
+    }
+  ]
+}

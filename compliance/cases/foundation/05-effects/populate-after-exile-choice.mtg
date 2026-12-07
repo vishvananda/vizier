@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.populate_after_exile_choice";
+case = "Populate chooses a surviving token after the preceding exile commits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "populate", "token", "copy", "choice"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+
+state {
+  mana A = { colorless: 24, green: 8, white: 8, black: 1 };
+  mana B = { black: 1 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $maker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $maker ability printed 1 creating $original;
+  A cast oracle "97cf544e-ffbf-4730-8cd2-4f1d5be933f2" as $subject targeting $victim;
+  A choose for $subject choice 0 = $original;
+}

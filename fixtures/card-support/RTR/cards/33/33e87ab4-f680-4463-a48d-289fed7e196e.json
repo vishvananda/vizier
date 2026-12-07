@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Rubbleback Rhino",
+  "oracle_id": "33e87ab4-f680-4463-a48d-289fed7e196e",
+  "collector_numbers": [
+    "132"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.RTR.rubbleback-rhino",
+    "set.RTR.rubbleback-rhino.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.rubbleback-rhino",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.rubbleback-rhino.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+compliance = 5;
+id = "foundation.effects.entry_target_pump_characteristics";
+case = "Haazda Officer pumps a creature you control and Nivix Barrier weakens an attacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "targeting", "power-toughness", "boundary:recipient-root-order", "persistence:qualified-entry-pump-targets"];
+covers = ["115.1d", "603.3d", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, white: 1 };
+  card oracle "35023c04-ae62-47bf-80a0-faa2d7a67788" as $officer { owner = A; controller = A; zone = hand; }
+  card oracle "aa4cb5fb-e81c-410f-8986-645671b0a1d3" as $barrier { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $defender { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island4 { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $officer hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $officer choice 0 = $attacker;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  A activate $island1 ability printed 1;
+  A activate $island2 ability printed 1;
+  A activate $island3 ability printed 1;
+  A activate $island4 ability printed 1;
+  A cast $barrier hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $barrier choice 0 = $attacker;
+  A pass priority;
+  B pass priority;
+}

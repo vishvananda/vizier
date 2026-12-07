@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.INV.glimmering-angel";
+case = "Glimmering Angel's shroud lasts through its turn and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Glimmering Angel", "flying", "activated-ability", "shroud", "duration", "cleanup"];
+covers = ["115.1a", "115.1c", "602.2b", "611.2a", "702.18a"];
+
+definitions {
+  card @removal {
+    name = "Glimmering Angel Post-Cleanup Removal";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Glimmering Angel" as $angel {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast @removal as $early_removal targeting $angel hold;
+  B pass priority;
+  A activate $angel ability printed 2;
+  A pass priority;
+  B pass priority;
+  B cast @removal as $removal targeting $angel;
+}

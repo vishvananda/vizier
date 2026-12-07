@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.casting.fuse_mass";
+case = "Fuse composes mass effects in one spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "fuse", "casting", "parsed-oracle"];
+covers = ["702.102a", "702.102b", "702.102c", "702.102d", "601.2", "608.2c"];
+
+state {
+  card "Profit // Loss" as $subject { owner = A; zone = hand; }
+  card "Enormous Baloth" as $own { owner = A; zone = battlefield; }
+  card "Enormous Baloth" as $opposing { owner = B; zone = battlefield; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 3]; };
+}

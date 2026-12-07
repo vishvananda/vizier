@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attached_death_token_ignores_bounce";
+case = "An attached death trigger ignores unrelated death and a nondeath departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "trigger", "zone-change"];
+covers = ["303.4a", "603.2", "603.10a", "608.2h"];
+
+state {
+  mana A = { colorless: 6, white: 3, blue: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "c5323a43-82de-4340-8578-b3ffcc66f8fa" as $aura targeting $host;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $other;
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $host;
+  A pass priority; B pass priority;
+}

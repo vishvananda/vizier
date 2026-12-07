@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.crew_single_power";
+case = "A summoning-sick creature can crew at the exact power threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "crew", "activated-ability", "tap", "type-change"];
+covers = ["602.2b", "702.122a", "702.122b", "613.1d"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $vehicle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = 2; }
+}
+
+actions {
+  A activate $vehicle ability printed 1 choosing { sacrifice = $pilot; };
+}

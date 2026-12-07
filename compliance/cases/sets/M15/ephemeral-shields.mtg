@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.M15.ephemeral-shields";
+case = "Ephemeral Shields protects from lethal damage and destruction only until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Ephemeral Shields", "convoke", "indestructible", "until-end-of-turn", "destroy"];
+covers = ["601.2h", "608.2c", "611.2a", "701.8a", "702.12b", "702.51"];
+
+state {
+  mana A = { black: 4, red: 1, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ephemeral Shields" as $shields { owner = A; controller = A; zone = hand; }
+  card "Murder" as $murder { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $protected { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Fresh Volunteers" as $helper { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Ephemeral Shields" as $shields2 { owner = A; zone = hand; }
+  card "Dwarven Trader" as $survivor { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Fresh Volunteers" as $helper2 { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Murder" as $murder2 { owner = A; zone = hand; }
+  card "Murder" as $murder3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shields targeting $protected;
+  A cast $shields2 targeting $survivor;
+  A cast "Shock" as $damage targeting $survivor;
+  A cast $murder targeting $protected;
+  A cast $murder2 targeting $survivor;
+  A pass priority;
+  B pass priority;
+  B cast $murder3 targeting $protected;
+}

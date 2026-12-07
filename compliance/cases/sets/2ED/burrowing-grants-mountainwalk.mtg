@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.burrowing_grants_mountainwalk";
+case = "Burrowing makes its enchanted creature unblockable by a player with a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Burrowing", "attachment", "aura", "combat", "illegal", "mountainwalk"];
+covers = ["303.4", "509.1b", "611.3b", "613.1f", "702.14"];
+
+state {
+  mana A = { red: 1 };
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Burrowing" as $burrowing targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

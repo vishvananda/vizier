@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ICE.pox";
+case = "Pox rounds up each player's life loss, discard, creature sacrifice, and land sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Pox", "choice", "discard", "life", "sacrifice", "boundary:recipient-root-order"];
+covers = ["118.1", "118.3", "608.2c", "608.2e", "701.9a", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Pox" as $pox { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $a_hand { owner = A; controller = A; zone = hand; }
+  card "Island" as $b_hand { owner = B; controller = B; zone = hand; }
+  card "Grizzly Bears" as $a_creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $b_creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_land { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $a_other_creature { owner = A; zone = battlefield; }
+  card "Grizzly Bears" as $b_other_creature { owner = B; zone = battlefield; }
+  card "Forest" as $a_other_land { owner = A; zone = battlefield; }
+  card "Forest" as $b_other_land { owner = B; zone = battlefield; }
+  mana A = { colorless: 2, black: 4 };
+}
+
+actions {
+  A cast $pox;
+  A choose for $pox choice 0 = [$a_hand];
+  B choose for $pox choice 0 = [$b_hand];
+  A choose for $pox choice 0 = [$a_creature];
+  B choose for $pox choice 0 = [$b_creature];
+  A choose for $pox choice 0 = [$a_land];
+  B choose for $pox choice 0 = [$b_land];
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.LTR.saruman-s-trickery";
+case = "Saruman's Trickery counters its target and adds an Orc counter to an Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Saruman's Trickery", "counter", "amass", "type-change"];
+covers = ["701.5a", "701.47a", "701.47b"];
+
+state {
+  card "Urza's Bauble" as $bounce { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast "Callous Dismissal" as $dismissal targeting $bounce;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A cast "Saruman's Trickery" as $trickery targeting $bolt;
+  A choose for $trickery choice 0 = $created_token_1;
+}

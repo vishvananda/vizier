@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOM.asceticism";
+case = "Asceticism grants your creatures hexproof and can shield one from destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Asceticism", "hexproof", "regeneration", "targeting"];
+covers = ["115.1a", "115.1c", "701.15a", "701.15b", "702.11b"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Asceticism" as $asceticism { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; damage = 1; }
+  mana A = { colorless: 2, black: 2, green: 1 };
+}
+
+actions {
+  A activate $asceticism ability printed 2 targeting $bear;
+  A cast "Murder" as $own_destroy targeting $bear;
+  A pass priority;
+  B cast "Murder" as $destroy targeting $bear;
+}

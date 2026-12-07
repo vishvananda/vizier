@@ -1,0 +1,70 @@
+compliance = 3;
+id = "set.MID.fangblade-brigand-fangblade-eviscerator";
+case = "Fangblade Brigand uses first strike on both faces, pumps its team at night, and returns to day after two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Fangblade Brigand", "Fangblade Eviscerator", "daybound", "nightbound", "transform", "first-strike", "team-pump"];
+covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g", "602.2b", "611.2a"];
+
+state {
+  mana B = { white: 2, colorless: 2 };
+  card "Urza's Bauble" as $wine_draw1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $wine_draw2 { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = A.library; }
+  card "Mountain" as $draw_b { owner = B; zone = B.library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Fangblade Brigand // Fangblade Eviscerator" as $werewolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fangblade Brigand // Fangblade Eviscerator" as $daywolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ferocious Zheng" as $dayblocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Vorstclaw" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_6 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_7 { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A activate $daywolf ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$daywolf] at B hold;
+  B block [$dayblocker -> $daywolf];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $mountain_1 ability printed 1;
+  A activate $mountain_2 ability printed 1;
+  A activate $mountain_3 ability printed 1;
+  A activate $mountain_4 ability printed 1;
+  A activate $mountain_5 ability printed 1;
+  A activate $mountain_6 ability printed 1;
+  A activate $mountain_7 ability printed 1;
+  A activate $werewolf ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $werewolf ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  B attack [$attacker] at A hold;
+  A block [$werewolf -> $attacker];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast "Blessed Wine" as $night_spell_1;
+  B cast "Blessed Wine" as $night_spell_2;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

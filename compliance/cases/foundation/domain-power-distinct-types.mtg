@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.domain.power_distinct_types";
+case = "Generic Domain power counts distinct controlled land types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "domain", "basic-land-type"];
+covers = ["207.2c", "305.6"];
+
+
+state {
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "2bd91ce8-1797-4dd7-8150-0d4caa7dad61" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

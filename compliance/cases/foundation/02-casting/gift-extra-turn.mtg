@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.gift.extra_turn";
+case = "Perch Protection promised: real gift, four Birds, and conditional phasing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "gift", "phasing"];
+covers = ["601.2b", "608.2c", "702.174", "702.26"];
+state {
+  mana A = { white: 6 };
+  card oracle "295fe873-ecb5-4d5e-a73c-3af6c478afc5" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ours { owner = A; controller = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject choosing { choice 0 = B; };
+  A pass priority;
+  B pass priority;
+}

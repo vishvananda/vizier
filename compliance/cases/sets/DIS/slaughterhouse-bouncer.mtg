@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DIS.slaughterhouse-bouncer";
+case = "Slaughterhouse Bouncer death shrinks its target until the turn ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Slaughterhouse Bouncer" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Octopus" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Blanchwood Treefolk" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $turn_draw { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

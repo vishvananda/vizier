@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Barbtooth Wurm",
+  "oracle_id": "03ad624e-71f6-4f72-8ce0-7700e83458d9",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.barbtooth-wurm",
+    "set.S99.barbtooth-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.barbtooth-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

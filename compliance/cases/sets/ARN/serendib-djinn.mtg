@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ARN.serendib_djinn";
+case = "Serendib Djinn sacrifices an Island and deals 3 damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Serendib Djinn", "choice", "damage", "flying", "sacrifice", "trigger", "upkeep"];
+covers = ["120.3a", "205.3i", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Serendib Djinn" as $djinn {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $djinn choice 0 = $island;
+}

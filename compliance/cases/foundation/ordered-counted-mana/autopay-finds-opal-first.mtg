@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.ordered-counted-mana.autopay-finds-opal-first";
+case = "AutoPay chooses the qualifying order when both mana abilities are needed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-payment", "activation-legality"];
+covers = ["601.2g", "602.2b", "605.3b"];
+
+state {
+  mana A = { white: 0 };
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $petal { owner = A; zone = battlefield; }
+  card oracle "de2440de-e948-4811-903c-0bbe376ff64d" as $opal { owner = A; zone = battlefield; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $seat { owner = A; zone = battlefield; tapped = true; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $target { owner = B; zone = battlefield; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A payment auto;
+}

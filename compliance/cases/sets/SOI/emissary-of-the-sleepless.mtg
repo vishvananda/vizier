@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.SOI.emissary-of-the-sleepless";
+case = "Emissary creates a flying Spirit only after a creature dies this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Emissary of the Sleepless", "morbid", "death-history", "flying", "create-token"];
+covers = ["111.1", "111.2", "603.4", "702.9a", "700.4"];
+
+state {
+  mana A = { black: 4, colorless: 6 };
+  mana B = { black: 2, colorless: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Emissary of the Sleepless" as $early { owner = A; zone = graveyard; }
+  card "Emissary of the Sleepless" as $subject { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Clockwork Avian" as $flyer2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Clockwork Avian" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Live or Die" as $early_return choosing { mode_group 1 = [mode 1]; target_group 1 = [$early]; };
+  B cast "Murder" as $destroy targeting $victim;
+  B pass priority;
+  A cast "Live or Die" as $late_return choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  B attack [$flyer, $flyer2] at A hold;
+  A block [$subject -> $flyer, $created_token_1 -> $flyer2];
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.temporary_exile.type_unions";
+case = "Qualified temporary exile admits any listed type even with additional types and initializes a returning walker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-exile", "type-union"];
+covers = ["400.7", "603.3d", "610.3", "701.11a"];
+
+definitions {
+  card @artifact { name = "Generic Prison Artifact Land"; types = [artifact, land]; }
+  card @enchantment { name = "Generic Prison Artifact Enchantment"; types = [artifact, enchantment]; }
+  card @walker { name = "Generic Prison Artifact Walker"; types = [artifact, planeswalker]; loyalty = 3; }
+}
+
+state {
+  mana A = { white: 6, colorless: 5 };
+  card @artifact as $artifact { owner = B; controller = B; zone = battlefield; }
+  card @enchantment as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card @walker as $walker { owner = A; controller = B; zone = battlefield; counters = {"loyalty": 7}; }
+}
+
+actions {
+  A cast "Thopter Arrest" as $artifact_prison;
+  A choose for $artifact_prison choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A cast "Isolation Zone" as $enchantment_prison;
+  A choose for $enchantment_prison choice 0 = $enchantment;
+  A pass priority;
+  B pass priority;
+  A cast "Citizen's Arrest" as $walker_prison;
+  A choose for $walker_prison choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $removal targeting $walker_prison;
+}

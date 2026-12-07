@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.LEG.emerald-dragonfly";
+case = "Emerald Dragonfly gains first strike until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Emerald Dragonfly", "activated-ability", "combat", "first strike", "flying", "until-end-of-turn"];
+covers = ["509.1b", "510.4", "602.2b", "608.2c", "611.2a", "702.7a", "702.7b", "702.9a"];
+
+state {
+  card "Emerald Dragonfly" as $dragonfly {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aven Skirmisher" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 2 };
+}
+
+actions {
+  A activate $dragonfly ability printed 2;
+  A attack [$dragonfly] at B hold;
+  B block [$blocker -> $dragonfly];
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Anointed Chorister",
+  "oracle_id": "61859443-e298-41c7-a179-6e6554de91c9",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.M21.anointed-chorister",
+    "set.M21.anointed-chorister.activated-pump",
+    "set.M21.anointed-chorister.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M21.anointed-chorister",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cleric\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M21.anointed-chorister.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 4 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 3,
+        "toughness": 1,
+        "toughness_change": 3
+      }
+    },
+    {
+      "case_id": "set.M21.anointed-chorister.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

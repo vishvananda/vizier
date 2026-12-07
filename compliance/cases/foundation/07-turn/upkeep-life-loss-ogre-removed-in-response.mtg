@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.turn.upkeep_life_loss_ogre_removed_in_response";
+case = "Upkeep life loss: ogre-removed-in-response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "upkeep", "life-loss", "trigger"];
+covers = ["119.3", "503.1", "603.2", "603.4", "608.2c"];
+
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "540d1878-7afe-48a5-8b40-3dd1b06a024a" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $remove { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A cast $remove targeting $ogre hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

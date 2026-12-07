@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FEM.vodalian-mage";
+case = "Vodalian Mage counters an accepted spell payment and a declined one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Vodalian Mage", "creature", "counter", "optional-payment", "stack"];
+covers = ["115.1a", "118.12", "602.2b", "608.2b", "608.2c"];
+
+
+state {
+  card oracle "8dee4577-0315-4c9f-ab1c-0c68e2ab6a76" as $accepted_mage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "8dee4577-0315-4c9f-ab1c-0c68e2ab6a76" as $declined_mage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $accepted { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $declined { owner = B; zone = hand; }
+  mana A = { blue: 3, colorless: 1, red: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $accepted targeting B hold;
+  A activate $accepted_mage ability printed 1 targeting $accepted;
+  A payment auto;
+  A pass priority;
+  B cast $declined targeting A hold;
+  B pass priority;
+  A activate $declined_mage ability printed 1 targeting $declined;
+  B payment cancel;
+}

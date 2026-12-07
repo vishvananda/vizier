@@ -1,0 +1,16 @@
+legal;
+$draw.zone = A.hand;
+$remaining.zone = A.library;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Robot", "Hero"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$attacker.tapped = false;
+B.life = 18;
+stack.objects = [];
+$flyer.zone = B.graveyard;
+$robot_mode.zone = A.graveyard;
+$draw_mode.zone = A.graveyard;

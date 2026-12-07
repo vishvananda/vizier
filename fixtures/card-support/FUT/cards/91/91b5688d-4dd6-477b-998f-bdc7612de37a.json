@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "name": "Henchfiend of Ukor",
+  "oracle_id": "91b5688d-4dd6-477b-998f-bdc7612de37a",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss",
+    "foundation.source-pump.concurrent-reentry",
+    "foundation.source-pump.expires",
+    "foundation.source-pump.hybrid-shade",
+    "foundation.source-pump.wrong-color-near-miss",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_discard_cost",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_sacrifice_lands_cost",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.FUT.henchfiend-of-ukor"
+  ]
+}

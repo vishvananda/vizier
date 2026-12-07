@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.AFR.rimeshield-frost-giant";
+case = "Rimeshield Frost Giant counters an opponent's targeted spell unless its controller pays three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Rimeshield Frost Giant", "ward", "targeting", "counter", "mana"];
+covers = ["115.1a", "603.2", "603.3", "702.21a", "701.5a"];
+
+state {
+  card "Rimeshield Frost Giant" as $giant {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting $giant;
+  A payment cancel;
+}

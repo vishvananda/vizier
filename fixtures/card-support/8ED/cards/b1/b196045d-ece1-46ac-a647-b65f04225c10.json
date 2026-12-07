@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Searing Wind",
+  "oracle_id": "b196045d-ece1-46ac-a647-b65f04225c10",
+  "collector_numbers": [
+    "218",
+    "218★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.8ED.searing-wind",
+    "set.8ED.searing-wind.spell-damage-any-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.searing-wind",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.8ED.searing-wind.spell-damage-any-target",
+      "template": "foundation.effects.spell_damage_any_target_damages_player",
+      "bindings": {
+        "amount": 10,
+        "pool": "{ red: 1, colorless: 8 }"
+      }
+    }
+  ]
+}

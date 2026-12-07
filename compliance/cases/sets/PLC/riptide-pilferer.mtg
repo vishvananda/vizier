@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.PLC.riptide-pilferer";
+case = "Riptide Pilferer makes the damaged player choose a discard and a second copy casts face down and turns face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "combat", "discard", "trigger"];
+covers = ["120.3a", "510.2", "603.2", "701.9a"];
+
+state {
+  card "Riptide Pilferer" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Riptide Pilferer" as $morph { owner = A; zone = hand; }
+  mana A = { colorless: 3, blue: 1 };
+  card "Tormod's Crypt" as $kept { owner = B; zone = hand; }
+  card "Tormod's Crypt" as $discard { owner = B; zone = hand; }
+}
+actions {
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A attack [$subject] at B;
+  B choose for $subject choice 0 = $discard;
+}

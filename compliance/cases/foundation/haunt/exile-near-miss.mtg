@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.haunt.exile-near-miss";
+case = "Exiling a haunt permanent without dying never starts haunt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "haunt", "parsed-oracle", "linked-exile", "trigger"];
+covers = ["702.55a", "702.55b", "702.55c", "400.7", "603.3d"];
+
+
+state {
+  mana A = { colorless: 4, black: 3 };
+  card oracle "a9002245-0f33-48cb-96d3-fde884236eb5" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $haunted { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill1 { owner = A; zone = A.hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill2 { owner = A; zone = A.hand; }
+  card oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $exile { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $exile targeting $source;
+  A cast $kill2 targeting $haunted;
+}

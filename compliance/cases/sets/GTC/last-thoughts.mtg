@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GTC.last-thoughts";
+case = "Last Thoughts resolves then encodes and casts a free copy after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "cipher", "casting"];
+covers = ["702.99a", "702.99b", "702.99c", "601.2", "603.3", "608.2"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "385c1208-bfea-44e2-b236-4f38bc90db9f" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "649d983a-e861-4893-8ae8-fb0a22cfad0a" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 3, blue: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw5; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $bearer;
+  A attack [$bearer] at B;
+  A choose for $bearer choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

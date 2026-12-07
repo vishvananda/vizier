@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.convert_failed_no_token";
+case = "A Clone of Soundwave cannot convert or create Ravage from its copied trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "convert", "spell-cast", "token", "copy"];
+covers = ["701.28", "702.162", "603.2", "707.2", "712.8a"];
+
+state {
+  card "Soundwave, Sonic Spy // Soundwave, Superior Captain" as $donor {
+    owner = B; controller = B; zone = battlefield; face = back;
+  }
+  mana A = { colorless: 5, blue: 2 };
+}
+
+actions {
+  A cast "Ensoul Artifact" as $aura targeting $donor;
+  A cast "Clone" as $subject;
+  A choose for $subject choice 0 = $donor;
+  A cast "Sol Ring" as $spell;
+}

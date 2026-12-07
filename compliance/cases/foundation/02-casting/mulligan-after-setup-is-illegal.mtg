@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.casting.mulligan_after_setup_is_illegal";
+case = "Mulligan is not a legal action after opening setup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mulligan", "illegal"];
+covers = ["103.5"];
+
+state {
+  player A { life = 20; }
+}
+
+actions {
+  A mulligan;
+}

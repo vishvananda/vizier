@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.FRF.sultai-skullkeeper";
+case = "Sultai Skullkeeper mills exactly two cards when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "entry-trigger", "mill"];
+covers = ["603.2", "603.6a", "608.2c", "701.13a"];
+
+state {
+  card "Urza's Bauble" as $opponent_top { owner = B; zone = library; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Sultai Skullkeeper" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $milled2;
+    card "Urza's Bauble" as $milled1;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

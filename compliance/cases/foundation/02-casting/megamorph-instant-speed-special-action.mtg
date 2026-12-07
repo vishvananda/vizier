@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.casting.megamorph_instant_speed_special_action";
+case = "Megamorph shared rule: instant-speed-special-action";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "megamorph", "face-down"];
+covers = ["702.37", "708.2"];
+
+
+state {
+  card oracle "bde976c6-afed-44bb-8e3d-4103289dff5e" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 6 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; controller = B; zone = hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A pass priority;
+  B cast $bolt targeting $subject hold;
+  B pass priority;
+  A activate $subject ability printed 2 hold;
+}

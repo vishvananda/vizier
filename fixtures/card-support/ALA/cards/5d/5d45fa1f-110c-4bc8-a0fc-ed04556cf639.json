@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Rip-Clan Crasher",
+  "oracle_id": "5d45fa1f-110c-4bc8-a0fc-ed04556cf639",
+  "collector_numbers": [
+    "189"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.ALA.rip-clan-crasher",
+    "set.ALA.rip-clan-crasher.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.rip-clan-crasher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ALA.rip-clan-crasher.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

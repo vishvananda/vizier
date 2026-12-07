@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.effects.morph_cost_increase_face_down_cast";
+case = "A Morph tax leaves the face-down casting cost at three mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cost-increase", "face-down", "morph"];
+covers = ["702.37a", "702.37e", "708.2"];
+
+template { subject @taxer from "Exiled Doomsayer"; }
+
+
+state {
+  card @taxer as $taxer { owner = B; controller = B; zone = battlefield; }
+  card "Scornful Egotist" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $subject ability printed 1;
+}

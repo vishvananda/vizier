@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Trokin High Guard",
+  "oracle_id": "51af8662-07e6-4771-8ff2-c54364987698",
+  "collector_numbers": [
+    "26"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.trokin-high-guard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.trokin-high-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

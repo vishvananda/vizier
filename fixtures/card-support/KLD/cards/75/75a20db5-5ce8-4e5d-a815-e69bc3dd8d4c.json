@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Terror of the Fairgrounds",
+  "oracle_id": "75a20db5-5ce8-4e5d-a815-e69bc3dd8d4c",
+  "collector_numbers": [
+    "137"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KLD.terror-of-the-fairgrounds"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.terror-of-the-fairgrounds",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Gremlin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

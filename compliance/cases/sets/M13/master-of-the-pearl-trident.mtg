@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.M13.master-of-the-pearl-trident";
+case = "Master of the Pearl Trident boosts other Merfolk and makes them unblockable by a player who controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Master of the Pearl Trident", "Merfolk", "other", "power", "toughness", "islandwalk"];
+covers = ["613.4", "702.14a"];
+
+state {
+  card "Merfolk of the Pearl Trident" as $opponent_probe { owner = A; controller = B; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $borrowed_probe { owner = B; controller = A; zone = battlefield; }
+  card "Valiant Guard" as $outsider { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 2, green: 2, colorless: 1 };
+  card "Master of the Pearl Trident" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Merfolk of the Pearl Trident" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lure" as $lure { owner = A; controller = A; zone = A.hand; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Amphin Cutthroat" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $other;
+  A attack [$source, $other] at B hold;
+  B block [$blocker -> $source];
+}

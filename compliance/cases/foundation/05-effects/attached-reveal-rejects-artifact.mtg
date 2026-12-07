@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.attached_reveal_rejects_artifact";
+case = "Paroxysm destroys a creature when its controller reveals a land and pumps another creature on a nonland";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "Paroxysm", "aura", "reveal", "upkeep", "land", "power-toughness", "duration"];
+covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "611.2a", "701.16"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $wrong { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, red: 2 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f00dd41d-4b11-491a-9e7b-12245092ab77" as $aura_a { owner = A; zone = A.hand; }
+  card oracle "f00dd41d-4b11-491a-9e7b-12245092ab77" as $aura_b { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_below; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_top; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_top; }
+}
+
+actions {
+  A cast $aura_a targeting $wrong;
+}

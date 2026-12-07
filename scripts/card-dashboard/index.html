@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vizier · Card workshop</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/keyrune@3.19.0/css/keyrune.min.css" integrity="sha384-L/JOEzKpLnNKM+L1ah7ZPvwx+9xWmvlBnquDfTswzqu2FnnLt9i/BGodaScwbl17" crossorigin="anonymous">
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+  <aside class="rail"><a href="#overview" class="brand">V<span>VIZIER<br><small>Card workshop</small></span></a>
+    <nav><a href="#overview">Progress & spend</a><a href="#execution">Running now</a><a href="#pipeline">Pipeline</a><a href="#costs">Cost breakdown</a><a href="#discovery">Discovery sweeps</a><a href="#cards">Card ledger</a><a href="#diagnostics">Diagnostics</a></nav>
+    <p class="rail-note"><b id="rail-mode">LOCAL OBSERVATORY</b><br><span>Read-only · no queue controls</span></p>
+  </aside>
+  <main>
+    <header id="overview"><div><p class="eyebrow">ENGINE DELIVERY</p><h1>Card progress</h1><p class="muted">What has reached the engine, how fast, what it cost, and where work is waiting.</p></div>
+      <div class="status"><span id="connection">Connecting…</span><small id="updated"></small><button id="refresh">Refresh now</button></div></header>
+    <section id="coverage-summary" class="panel coverage" aria-label="Cards implemented" hidden>
+      <div class="coverage-head"><div><p class="eyebrow">IMPLEMENTED</p><p class="coverage-total"><strong id="coverage-verified"></strong> of <span id="coverage-cards"></span> cards</p></div><p id="coverage-note" class="muted"></p></div>
+      <div class="coverage-bar" role="progressbar" aria-label="Cards implemented" aria-valuemin="0" aria-valuemax="100"><span id="coverage-fill"></span></div>
+      <details id="coverage-sets"><summary>By set <span id="coverage-set-count" class="muted"></span></summary>
+        <div class="filters inline coverage-controls"><label>Order<select id="coverage-order"><option value="release">Release date</option><option value="complete">Most complete</option><option value="remaining">Most remaining</option><option value="name">Name</option></select></label></div>
+        <div class="table-wrap ledger coverage-table"><table><thead><tr><th>Set</th><th>Released</th><th>Implemented</th><th>Progress</th></tr></thead><tbody id="coverage-table"></tbody></table></div>
+      </details>
+    </section>
+    <p id="error" class="notice" role="alert" hidden></p>
+    <p id="upgrade" class="notice" hidden>A newer dashboard is available. <button id="reload-dashboard">Reload dashboard</button></p>
+    <section class="filters" aria-label="Filters"><label>Set<select id="set"><option value="">All sets</option></select></label><label class="search">Find a card or packet<input id="search" type="search" placeholder="Card name, packet ID…"></label><label class="toggle"><input id="live" type="checkbox" checked>Live updates</label></section>
+    <section id="metrics" class="metrics" aria-label="Key metrics"></section>
+    <section id="trends" class="panel"><div class="section-heading"><div><p class="eyebrow">PROGRESS & SPEND</p><h2>Delivery and cost over time</h2></div><span class="muted">Every integrated card, whichever route delivered it</span></div>
+      <div class="charts three"><article><h3>Implemented cards</h3><p class="muted">Cumulative, from the cards implemented before the pipeline, by integration date</p><div class="chart"><canvas id="progress-chart"></canvas></div></article>
+      <article><h3>Cards integrated per day</h3><p class="muted">Settled batches, by UTC day</p><div class="chart"><canvas id="daily-chart"></canvas></div></article>
+      <article><h3>Spend by model</h3><p class="muted">Estimated USD, includes failures and retries</p><div class="chart"><canvas id="cost-chart"></canvas></div></article></div></section>
+    <section id="execution" class="panel"><div class="section-heading"><div><p class="eyebrow">LIVE EXECUTION</p><h2 id="execution-title">Running now</h2></div><span id="active-count" class="muted"></span></div><p id="health" class="muted"></p><div id="active" class="active"></div><p class="muted">Elapsed time includes preparation and waits. This panel ignores filters so running work can't disappear behind one.</p></section>
+    <section id="pipeline" class="panel"><div class="section-heading"><div><p class="eyebrow">FLOW</p><h2>Pipeline</h2></div><span id="pipeline-spend" class="muted"></span></div>
+      <div id="pipeline-status" class="lanes"></div>
+      <p class="muted">Packets / cards in each stage, by kind, and how long the oldest packet has been there. Select a stage to list its packets. Harvest packets verify cards that already compile; template packets generate their cases from a proven foundation without a model; foundation packets build a shared rule on Sol.</p>
+      <div class="filters inline"><label>Kind<select id="kind"><option value="">All kinds</option><option value="harvest">Harvest</option><option value="template">Template · no model</option><option value="foundation">Foundation · Sol</option><option value="discovery">Discovery fix · Luna</option><option value="migration">Migration · Sol</option><option value="capability">Capability</option></select></label></div>
+      <div id="stages" class="phases"></div>
+      <h3>Integration batches</h3><div id="batches" class="active"></div>
+      <h3 id="packet-title">Packets</h3>
+      <div class="table-wrap ledger"><table><thead><tr><th>Cards</th><th>Set</th><th>Kind</th><th>Stage</th><th>In stage</th><th>Attempts</th><th>Est. cost</th><th>Models</th><th>Batch</th></tr></thead><tbody id="packet-table"></tbody></table></div></section>
+    <section id="costs" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">MODEL USAGE</p><h2>Cost breakdown</h2></div><span class="muted">USD · API list-price equivalent</span></div>
+      <div id="cost-metrics" class="metrics"></div>
+      <p id="cost-coverage" class="muted"></p>
+      <div class="table-wrap"><table><thead><tr><th>Model</th><th>Input tokens (incl. cache)</th><th>Output tokens (incl. reasoning)</th><th>Estimated USD</th><th>Share</th></tr></thead><tbody id="cost-table"></tbody></table></div>
+      <h3>Cost by role</h3><p class="muted">Each role with the model and effort its attempts recorded. Attempt time is wall time from start to end.</p>
+      <div class="table-wrap"><table><thead><tr><th>Role</th><th>Model / effort</th><th>Attempts</th><th>Median attempt</th><th>Estimated USD</th><th>Share</th></tr></thead><tbody id="role-table"></tbody></table></div>
+      <div class="charts"><article><h3>Most expensive cards</h3><p class="muted">Known costs · each shared attempt divided evenly across its packet</p><div class="chart"><canvas id="card-cost-chart"></canvas></div></article></div>
+    </section>
+    <section id="discovery" class="panel"><div class="section-heading"><div><p class="eyebrow">PLAYERVIEW FUZZING</p><h2>Discovery sweeps <span id="discovery-count"></span></h2></div></div>
+      <p class="muted">Bounded games at the staging base every 30 minutes. Failures with the same stage, error and source card fold into one issue family; a fix packet made from a family is listed beside it.</p>
+      <p id="discovery-summary"></p>
+      <div class="table-wrap"><table><thead><tr><th>Issue family</th><th>Source card</th><th>Occurrences</th><th>At current base</th><th>Status</th><th>Fix packets</th></tr></thead><tbody id="discovery-table"></tbody></table></div>
+      <p id="discovery-fixes" class="muted"></p></section>
+    <section id="cards" class="panel"><div class="section-heading"><div><p class="eyebrow">IDENTITY-DEDUPLICATED</p><h2>Card ledger <span id="card-count"></span></h2></div>
+      <div class="filters inline"><label>Scope<select id="scope"><option value="work">Pipeline and integrated</option><option value="all">Full card inventory</option></select></label><label>Phase<select id="phase"><option value="">All phases</option></select></label><label>Sort<select id="sort"><option value="age">In flight first, oldest first</option><option value="name">Card name</option><option value="phase">Phase</option><option value="closure">Longest closure</option><option value="cost">Highest cost</option></select></label></div></div>
+      <p class="muted">One row per card. A card takes its phase from its packet. Select a row for its packet, attempts and cost.</p><div class="table-wrap ledger"><table><thead><tr><th>Card</th><th>Set</th><th>Phase</th><th>Age / closure</th><th>Est. cost</th><th>Packet / blocker</th></tr></thead><tbody id="card-table"></tbody></table></div></section>
+    <details id="diagnostics" class="panel"><summary>Diagnostics <span class="muted">Repair supervisor, closure times and what the numbers mean</span></summary><div id="diagnostic-content">
+      <section id="repair-panel" class="panel"><h2>Repair supervisor</h2><div id="repair-status">Checking local supervisor…</div></section>
+      <section id="closure" class="panel"><h2>Card closure distribution</h2><p class="muted">Admission → integration · includes waiting and retries</p><div class="chart"><canvas id="closure-chart"></canvas></div></section>
+      <footer><h3>What these numbers mean</h3><ul id="notes"></ul><p id="coverage"></p><p>Charts: Chart.js 4.5.1 from jsDelivr. Queue data stays between this browser and the local server. No analytics.</p></footer>
+    </div></details>
+  </main>
+  <div id="art-preview" aria-hidden="true" hidden></div>
+  <dialog id="detail"><button id="close-detail" aria-label="Close details">Close ×</button><div id="detail-content"></div></dialog>
+</body>
+</html>

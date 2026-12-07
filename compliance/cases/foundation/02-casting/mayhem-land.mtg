@@ -1,0 +1,19 @@
+compliance = 5;
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mayhem", "discard", "land-play"];
+covers = ["305.2", "701.9a", "702.187a", "702.187b"];
+id = "foundation.casting.mayhem_land";
+case = "Discarded Oscorp can be played with Mayhem and loses 2 life";
+
+state {
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $device { owner = A; controller = A; zone = battlefield; }
+  card oracle "f432eb6a-f1bf-4ce7-b915-1488dccb4bb9" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $device ability printed 1 choosing { discard = $subject; };
+  A play $subject;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Pharika's Chosen",
+  "oracle_id": "b5a26a1b-d2be-406e-a6a9-1993045313b5",
+  "collector_numbers": [
+    "78"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.JOU.pharika-s-chosen",
+    "set.JOU.pharika-s-chosen.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.pharika-s-chosen",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.JOU.pharika-s-chosen.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

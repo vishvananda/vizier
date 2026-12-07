@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FUT.emblem-of-the-warmind";
+case = "Emblem of the Warmind grants haste to all your creatures, including one it does not enchant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Emblem of the Warmind", "aura", "attachment", "haste", "restriction"];
+covers = ["303.4", "611.2a", "702.10", "702.10b", "508.1a"];
+
+state {
+  card "Balduvian Bears" as $new_creature { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $other_creature { owner = A; zone = A.hand; }
+  card "Emblem of the Warmind" as $aura { owner = A; zone = A.hand; }
+  mana A = { red: 4, colorless: 6, green: 2 };
+}
+
+actions {
+  A cast $new_creature;
+  A cast $other_creature;
+  A cast $aura targeting $new_creature;
+  A attack [$new_creature, $other_creature] at B;
+}

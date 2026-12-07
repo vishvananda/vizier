@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.entry_opponent_discard.plural_short_hand";
+case = "A plural discard asks for as many cards as the opponent has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "discard", "each-opponent"];
+covers = ["101.4", "603.6a", "608.2c", "701.9a"];
+
+definitions {
+  card @subject { name = "Generic Discard Host"; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters, each opponent discards two cards."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Dwarven Trader" as $b { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject;
+  B choose for $subject choice 0 = [$b];
+}

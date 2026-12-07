@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.prototype.wrong_color";
+case = "Generic mana cannot pay the prototype colored requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["prototype", "casting"];
+covers = ["718.2", "718.3", "718.4", "702.160"];
+
+state {
+  card "Blitz Automaton" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $subject face back;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.meld.departure_history";
+case = "Death trigger retains the combined face while its physical fronts separate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "meld", "persistence:layout-meld-departure-history", "boundary:recipient-root-order"];
+covers = ["701.42"];
+definitions {
+  card @kill { name = "Generic Meld Departure"; types = [instant]; oracle_text = "Destroy target creature."; }
+}
+state {
+  card "Generic Departing Meld Front" as $front { owner = A; controller = A; zone = battlefield; }
+  card "Generic Departing Meld Partner" as $partner { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $front ability printed 1;
+  A choose for $front choice 0 = $partner;
+  A pass priority; B pass priority;
+  A cast @kill as $kill targeting $partner hold;
+  A pass priority; checkpoint; B pass priority;
+}

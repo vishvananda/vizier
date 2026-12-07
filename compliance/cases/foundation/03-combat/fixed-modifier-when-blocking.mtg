@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.combat.fixed_modifier_when_blocking";
+case = "Shu Defender survives the same combat damage when it blocks and dies when it is blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocks", "power-toughness", "trigger"];
+covers = ["509.1h", "510.2", "603.2", "611.2a"];
+
+state {
+  card oracle "0b6625cb-4177-45bd-ba99-2af43dfd6f46" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6625cb-4177-45bd-ba99-2af43dfd6f46" as $blocking { owner = B; controller = B; zone = battlefield; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $opposing_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $opposing_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$blocked, $opposing_attacker] at B hold;
+  B block [$blocking -> $opposing_attacker, $opposing_blocker -> $blocked];
+}

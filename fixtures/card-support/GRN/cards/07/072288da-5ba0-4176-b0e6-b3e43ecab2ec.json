@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Pack's Favor",
+  "oracle_id": "072288da-5ba0-4176-b0e6-b3e43ecab2ec",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_target_changes_stats",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.GRN.pack-s-favor"
+  ]
+}

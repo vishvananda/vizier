@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Waterfront Bouncer",
+  "oracle_id": "b53a8cde-494c-43d0-8d08-7bdfe2e84064",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_to_owner_hand",
+    "foundation.effects.move_target_to_owner_hand_rejects_land",
+    "foundation.mana.activated_discard_chosen_card_cost"
+  ],
+  "set_cases": [
+    "set.MMQ.waterfront-bouncer"
+  ]
+}

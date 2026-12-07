@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Flowstone Crusher",
+  "oracle_id": "cc18fcfc-bfe8-41d8-9037-5ff05b2a9c44",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.NEM.flowstone-crusher",
+    "set.NEM.flowstone-crusher.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NEM.flowstone-crusher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.NEM.flowstone-crusher.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 1,
+        "power": 4,
+        "power_change": 1,
+        "toughness": 4,
+        "toughness_change": -1
+      }
+    }
+  ]
+}

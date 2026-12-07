@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.LEG.visions";
+case = "Visions looks at five cards and may have the target player shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Visions", "choice", "hidden-zone", "library", "look", "shuffle"];
+covers = ["401.2", "608.2c", "701.20", "701.24"];
+
+state {
+  zone B.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $second_bottom;
+    card "Forest" as $middle;
+    card "Island" as $second;
+    card "Plains" as $top;
+    card "Swamp" as $sixth;
+  }
+  card "Visions" as $visions { owner = A; controller = A; zone = hand; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $visions targeting B;
+  A choose for $visions choice 0 = $visions;
+}

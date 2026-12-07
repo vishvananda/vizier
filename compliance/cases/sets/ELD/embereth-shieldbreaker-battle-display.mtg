@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ELD.embereth-shieldbreaker-battle-display";
+case = "Battle Display destroys an artifact, then Embereth Shieldbreaker can be cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Embereth Shieldbreaker", "adventure", "artifact", "destroy", "exile"];
+covers = ["715.3", "715.4", "715.5", "701.8a"];
+
+state {
+  card "Embereth Shieldbreaker // Battle Display" as $shieldbreaker { owner = A; zone = hand; }
+  card "Urza's Bauble" as $relic { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 1 };
+}
+
+actions {
+  A cast $shieldbreaker choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$relic];
+  };
+  A cast $shieldbreaker;
+}

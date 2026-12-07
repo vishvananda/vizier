@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.CNS.custodi-squire";
+case = "Entry votes return every tied graveyard leader and exclude other players and unsupported card types; a ready Squire rejects a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "will-of-the-council", "voting"];
+covers = ["207.2c", "701.32", "608.2c"];
+
+state {
+  card "Custodi Squire" as $subject { owner = A; zone = hand; }
+  mana A = { white: 5, green: 2, colorless: 1 };
+  card "Custodi Squire" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $creature { owner = A; zone = A.graveyard; }
+  card "Seal of Cleansing" as $enchantment { owner = A; zone = A.graveyard; }
+  card "Urza's Bauble" as $foreign { owner = B; zone = B.graveyard; }
+  card "Annul" as $instant { owner = A; zone = A.graveyard; }
+
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$artifact];
+  B choose for $subject choice 0 = [$creature];
+  A cast "Lure" as $lure targeting $flyer;
+  A attack [$flyer] at B hold;
+  B block [];
+
+}

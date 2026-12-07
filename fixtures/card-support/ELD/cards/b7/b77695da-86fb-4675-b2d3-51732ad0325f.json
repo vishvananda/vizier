@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Fireborn Knight",
+  "oracle_id": "b77695da-86fb-4675-b2d3-51732ad0325f",
+  "collector_numbers": [
+    "210"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_blocked_stays_blocked",
+    "foundation.combat.double_strike_blocker_hits_twice",
+    "foundation.combat.double_strike_near_miss_no_keyword",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice",
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss",
+    "foundation.source-pump.concurrent-reentry",
+    "foundation.source-pump.expires",
+    "foundation.source-pump.hybrid-fire"
+  ],
+  "set_cases": [
+    "set.ELD.fireborn-knight"
+  ]
+}

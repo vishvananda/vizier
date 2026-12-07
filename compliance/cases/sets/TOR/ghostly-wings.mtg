@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.TOR.ghostly-wings";
+case = "Ghostly Wings gives its enchanted creature flying and +1/+1, then its discard ability returns that creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Ghostly Wings", "Aura", "flying", "+1/+1", "discard", "owner's hand"];
+covers = ["303.4a", "602.2b", "611.3", "701.8a", "702.9a"];
+
+# Recipient review: composes existing compiler/content IR and MTG runtime shapes.
+# No representation or visibility changes. Native evidence is not PlayerView admission;
+# recipient support is unverified on this pre-handoff base. Foundation case IDs are
+# linked in the card support shard; the set case exercises this composition.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $clock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $draw { owner = B; zone = library; }
+  mana A = { blue: 2, colorless: 2 };
+  card "Ghostly Wings" as $aura { owner = A; zone = hand; }
+  card "Ghostly Wings" as $aura2 { owner = A; zone = hand; }
+  card "Colossodon Yearling" as $target { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $bufftarget { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $discard { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $bufftarget;
+  A cast $aura2 targeting $target;
+  A activate $aura2 ability printed 3 choosing { discard = $discard; };
+  A attack [$clock] at B;
+  B attack [$flyer] at A hold;
+  A block [$bufftarget -> $flyer];
+}

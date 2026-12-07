@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Feral Maaka",
+  "oracle_id": "d4556b82-f96e-4f88-a885-3e84afdb98a1",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RNA.feral-maaka"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.feral-maaka",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

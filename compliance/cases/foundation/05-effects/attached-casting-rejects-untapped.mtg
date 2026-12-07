@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.attached_casting_rejects_untapped";
+case = "A casting-only target restriction refuses an untapped artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura"];
+covers = ["303.4", "400.7", "603.2", "608.2c", "613.1"];
+
+state {
+  mana A = { colorless: 3, blue: 2 };
+  card "Urza's Bauble" as $eligible { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $host { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Dream Leash" as $aura targeting $host;
+}

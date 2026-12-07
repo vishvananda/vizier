@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_received_tokens";
+case = "Druid's Call creates one Squirrel for each damage dealt to its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Druid's Call", "Aura", "damage", "trigger", "Squirrel", "token"];
+covers = ["303.4", "603.2", "608.2c", "120.3a", "700.4"];
+
+state {
+  mana A = { green: 1, colorless: 1, red: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Druid's Call" as $druid_call { owner = A; zone = A.hand; }
+  card "Barbarian Horde" as $host { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $druid_call targeting $host;
+  A cast "Shock" as $damage targeting $host;
+  A cast "Shock" as $second_damage targeting $host;
+}

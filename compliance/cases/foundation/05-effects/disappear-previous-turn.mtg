@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.disappear.previous_turn";
+case = "Disappear forgets a departure when a new turn begins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "disappear", "departure-history"];
+covers = ["207.2c", "603.4", "614.12", "400.7"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "2043fbde-48c4-4a77-8911-8991d77de1eb" as $subject { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $victim { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $pay0 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $pay1 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $pay2 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $pay3 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $pay4 { owner = A; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $bounce targeting $victim;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A activate $pay0 ability printed 1;
+  A activate $pay1 ability printed 1;
+  A activate $pay2 ability printed 1;
+  A activate $pay3 ability printed 1;
+  A activate $pay4 ability printed 1;
+  A cast oracle "dcfc8c59-d032-414d-9da6-125ebcb1366c" as $return targeting $subject;
+}

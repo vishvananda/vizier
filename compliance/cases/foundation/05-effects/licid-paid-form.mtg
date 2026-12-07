@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.licid_paid_form";
+case = "A reversible Aura ends for its printed payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "licid", "aura", "special-action", "boundary:recipient-root-order"];
+covers = ["116.2c", "205.1a", "303.4", "602.1", "608.2b", "611.2a"];
+
+template {
+  subject @subject from "Calming Licid";
+  parameters { pool = { white: 2 }; tapped = true; }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $host;
+  A take special_action;
+}

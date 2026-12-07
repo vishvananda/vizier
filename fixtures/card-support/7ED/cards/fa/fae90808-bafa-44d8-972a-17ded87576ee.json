@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Reprisal",
+  "oracle_id": "fae90808-bafa-44d8-972a-17ded87576ee",
+  "collector_numbers": [
+    "33",
+    "33★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_greater_beyond",
+    "foundation.effects.destroy_power_greater_equal",
+    "foundation.effects.destroy_power_greater_near_miss",
+    "foundation.effects.destroy_power_greater_noncreature",
+    "foundation.effects.destroy_power_greater_rechecks",
+    "foundation.effects.destroy_target_without_regeneration"
+  ],
+  "set_cases": [
+    "set.ALL.reprisal"
+  ]
+}

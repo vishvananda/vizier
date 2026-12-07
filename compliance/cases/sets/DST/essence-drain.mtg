@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.DST.essence-drain";
+case = "Essence Drain deals its printed damage and gains its controller its printed life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Essence Drain", "damage", "life-gain"];
+covers = ["115.1a", "119.3", "120.3a", "608.2c"];
+
+state {
+  card "Essence Drain" as $spell { owner = A; zone = A.hand; }
+  mana A = { black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $spell targeting B;
+}

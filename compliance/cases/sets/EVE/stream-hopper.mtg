@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.EVE.stream-hopper";
+case = "Stream Hopper uses both hybrid colors to block flying creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Stream Hopper", "activated-ability", "hybrid-mana", "flying", "until-end-of-turn"];
+covers = ["107.4e", "602.2b", "611.2b", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Stream Hopper" as $hopper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Stream Hopper" as $hopper_blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $blocker { counters = {"+0/+1": 1, "+0/+2": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $blocker_two { counters = {"+0/+1": 1, "+0/+2": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, blue: 1 };
+}
+
+actions {
+  A activate $hopper ability printed 1;
+  B pass priority;
+  A activate $hopper_blue ability printed 1;
+  B attack [$blocker, $blocker_two] at A hold;
+  A block [$hopper -> $blocker, $hopper_blue -> $blocker_two];
+}

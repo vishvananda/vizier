@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Viashino Spearhunter",
+  "oracle_id": "bf302113-7f2e-4ceb-a26f-1fd6e010be8a",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.M10.viashino-spearhunter",
+    "set.M10.viashino-spearhunter.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.viashino-spearhunter",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Lizard\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M10.viashino-spearhunter.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

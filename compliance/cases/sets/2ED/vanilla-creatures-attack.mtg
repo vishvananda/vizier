@@ -1,0 +1,77 @@
+compliance = 3;
+id = "set.2ED.vanilla_creatures_attack";
+case = "Unlimited vanilla creatures use their printed combat characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "creature", "combat", "characteristics"];
+covers = ["120.3a", "208.1", "508.1", "510.1a", "510.1b"];
+
+state {
+  player B { life = 100; }
+  card "Pearled Unicorn" as $pearled_unicorn {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Savannah Lions" as $savannah_lions {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Merfolk of the Pearl Trident" as $merfolk {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Water Elemental" as $water_elemental {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scathe Zombies" as $scathe_zombies {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Earth Elemental" as $earth_elemental {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fire Elemental" as $fire_elemental {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gray Ogre" as $gray_ogre {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hill Giant" as $hill_giant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hurloon Minotaur" as $hurloon_minotaur {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mons's Goblin Raiders" as $goblin_raiders {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Craw Wurm" as $craw_wurm {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ironroot Treefolk" as $ironroot_treefolk {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Obsianus Golem" as $obsianus_golem {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [
+    $pearled_unicorn, $savannah_lions, $merfolk, $water_elemental,
+    $scathe_zombies, $earth_elemental, $fire_elemental, $gray_ogre,
+    $hill_giant, $hurloon_minotaur, $goblin_raiders, $craw_wurm,
+    $ironroot_treefolk, $obsianus_golem
+  ] at B;
+}

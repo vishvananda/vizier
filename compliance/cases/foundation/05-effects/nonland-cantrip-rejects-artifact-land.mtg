@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.nonland_cantrip_rejects_artifact_land";
+case = "A nonland permanent bounce cantrip refuses an artifact land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "nonland", "return", "draw", "target"];
+covers = ["601.2c"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card "Forest" as $drawn { owner = A; zone = library; }
+  card "Seat of the Synod" as $land { owner = B; controller = B; zone = battlefield; }
+}
+actions { A cast "Leave in the Dust" as $spell targeting $land; }

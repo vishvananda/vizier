@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.mana.sacrificed_source_retains_floating_mana";
+case = "Floating mana survives sacrificing its source to another mana ability and then sacrificing that ability's source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "sacrifice", "source-incarnation", "activated-ability"];
+covers = ["106.3", "106.4", "113.7a", "400.7", "602.2b", "605.3b", "701.17a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Paradise Mantle" as $first_mantle { owner = A; controller = A; zone = battlefield; }
+  card "Paradise Mantle" as $second_mantle { owner = A; controller = A; zone = battlefield; }
+  card "Thermopod" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thermopod" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $first_mantle ability printed 2 targeting $first;
+  A activate $second_mantle ability printed 2 targeting $second;
+  A activate $first ability printed 3 producing green;
+  A activate $second ability printed 3 producing green;
+  A activate $second ability printed 2 choosing { sacrifice = $first; };
+  A activate $second ability printed 2 choosing { sacrifice = $second; };
+  A cast "Icehide Golem" as $spell;
+  A cast "Icehide Golem" as $second_spell;
+  A cast "Shock" as $red_one targeting B;
+  A cast "Shock" as $red_two targeting B;
+}

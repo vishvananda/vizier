@@ -1,0 +1,4 @@
+compliance = 4;
+id = "foundation.turn.catalog_subject_with_bare_name";
+template { subject @subject from Mountain; }
+state { card @subject as $subject { owner = A; zone = battlefield; } }

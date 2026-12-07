@@ -1,0 +1,9 @@
+legal;
+$subject.zone = battlefield;
+$life.zone = A.graveyard;
+$opponent_life.zone = B.graveyard;
+$created_token_1.controller = A;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+battlefield.objects = [$maker, $subject, $original, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.attached-aura-runtime.attached-damage-history";
+case = "An Aura rewards its enchanted damager for a later noncombat death, ignoring an unrelated death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attachment", "trigger"];
+covers = ["303.4", "613.4c", "702.9", "603.2", "700.4", "122.1"];
+
+
+state {
+  mana A = { colorless: 4, black: 6 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Vampiric Embrace" as $aura { owner = A; zone = A.hand; }
+  card "Prodigal Pyromancer" as $hunter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wind Drake" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Wind Drake" as $unmarked { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $hunter;
+  A activate $hunter ability printed 1 targeting $victim;
+  A cast "Bilbo's Deadly Slice" as $unrelated targeting $unmarked;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.TMP.soltari-trooper";
+case = "Soltari Trooper gets +1/+1 when it attacks, deals increased combat damage, blocks a shadow attacker, and loses the pump at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Soltari Trooper", "shadow", "attack-trigger", "pump", "until-end-of-turn"];
+covers = ["508.1", "603.2", "611.2a", "613.4b", "702.28a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Thalakos Sentry" as $attacker { counters = {"-1/-1": 1, "+0/+1": 4}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Soltari Trooper" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Soltari Trooper" as $trooper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$trooper, $attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

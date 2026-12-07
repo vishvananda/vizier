@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.tapped-creature-tokens.cohort-creates-tapped";
+case = "Drana's Chosen taps a freshly controlled Ally and creates a tapped Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "cohort", "tap-cost", "boundary:recipient-root-order", "persistence:cohort-tapped-zombie"];
+covers = ["110.5b", "111.2", "302.6", "602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "185b3b9f-f798-4ca4-af99-b17a24fcc1c6" as $drana { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "97671aac-7322-44ae-8908-d573734db3af" as $fresh_ally { owner = B; controller = A; zone = battlefield; controlled_since = 2; }
+  card oracle "97671aac-7322-44ae-8908-d573734db3af" as $foreign_ally { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $drana ability printed 1 hold choosing { sacrifice = $fresh_ally; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

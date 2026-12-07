@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.LEG.greed";
+case = "Greed pays black mana and two life to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Greed", "activated-ability", "draw", "life-payment", "mana"];
+covers = ["106.1a", "118.3", "121.1", "121.2", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  card "Greed" as $greed { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $drawn { owner = A; zone = library; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $greed ability printed 1;
+}

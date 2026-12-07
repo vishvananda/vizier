@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.renew.unlabelled";
+case = "The printed graveyard exile cost works without an ability word";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["renew", "activated-ability", "counters"];
+covers = ["207.2c", "113.6m", "122.1b", "602.2b", "307.5"];
+
+state {
+  card oracle "1ba59349-a162-4444-b3e0-cddfc01ef03b" as $subject { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+}

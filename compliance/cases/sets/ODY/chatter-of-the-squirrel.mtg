@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ODY.chatter-of-the-squirrel";
+case = "Chatter of the Squirrel creates its token from hand and again with flashback, then exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Chatter of the Squirrel", "flashback", "token", "green", "Squirrel"];
+covers = ["601.2", "701.6a", "702.34a"];
+
+state {
+  card "Chatter of the Squirrel" as $spell { owner = A; zone = hand; }
+  mana A = { green: 2, colorless: 1 };
+}
+
+actions {
+  A cast $spell;
+  A cast $spell;
+}

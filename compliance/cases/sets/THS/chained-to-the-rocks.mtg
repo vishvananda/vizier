@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.THS.chained-to-the-rocks";
+case = "Chained to the Rocks enchants your Mountain, exiles an opponent-controlled creature, and returns it to its owner's control when the Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Chained to the Rocks", "aura", "mountain", "temporary-exile"];
+covers = ["303.4", "603.2", "610.3", "400.7"];
+
+state {
+  card "Chained to the Rocks" as $removed_source { owner = A; zone = A.hand; }
+  card "Amphin Cutthroat" as $returned { owner = A; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 1 };
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $victim { owner = A; controller = B; zone = battlefield; }
+  card "Chained to the Rocks" as $chained { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $chained as $aura targeting $mountain hold;
+  A pass priority;
+  B pass priority;
+  A choose for $chained choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast $removed_source targeting $mountain hold;
+  A pass priority;
+  B pass priority;
+  A choose for $removed_source choice 0 = $returned;
+  A pass priority;
+  B pass priority;
+  A cast "Disenchant" as $removal targeting $removed_source;
+}

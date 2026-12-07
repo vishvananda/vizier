@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Lathnu Sailback",
+  "oracle_id": "9c30147a-1131-402e-bdaf-9006b1022b83",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AER.lathnu-sailback"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.lathnu-sailback",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Lizard\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

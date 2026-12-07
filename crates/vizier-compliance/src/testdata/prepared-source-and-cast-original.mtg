@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.prepared_source_and_cast";
+case = "A creature can prepare itself and cast its linked instant copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prepared", "casting", "instant", "source"];
+covers = ["722.1", "722.2", "722.3", "722.4"];
+
+definitions {
+  card @scout {
+    name = "Generic Self-Prepared Scout";
+    mana_cost = [colored red 1];
+    types = [creature]; power = 2; toughness = 2;
+    oracle_text = "{T}: This creature becomes prepared.";
+    prepare_name = "Scout's Quick Plan";
+    prepare_mana_cost = "{U}";
+    prepare_type = "Instant — Prepare";
+    prepare_oracle_text = "You gain 2 life.";
+  }
+}
+
+state {
+  card @scout as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A activate $scout ability printed 1;
+  A cast prepared $scout;
+}

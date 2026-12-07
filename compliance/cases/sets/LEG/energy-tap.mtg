@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.LEG.energy-tap";
+case = "Energy Tap taps an untapped creature you control and makes mana equal to its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Energy Tap", "sorcery", "target", "tap", "mana", "mana-value"];
+covers = ["608.2c", "609.3", "701.21a", "106.1", "106.12"];
+
+state {
+  card "Energy Tap" as $energy { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mind Stone" as $sink { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $energy targeting $creature;
+  A cast $sink;
+}

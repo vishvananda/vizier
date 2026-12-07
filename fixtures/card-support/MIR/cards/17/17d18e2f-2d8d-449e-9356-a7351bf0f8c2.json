@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Breathstealer",
+  "oracle_id": "17d18e2f-2d8d-449e-9356-a7351bf0f8c2",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.MIR.breathstealer",
+    "set.MIR.breathstealer.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.breathstealer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Nightstalker\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MIR.breathstealer.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": -1
+      }
+    }
+  ]
+}

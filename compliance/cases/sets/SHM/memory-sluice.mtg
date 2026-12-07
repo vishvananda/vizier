@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.SHM.memory-sluice";
+case = "Memory Sluice conspires with a new target for its copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "conspire", "spell-copy"];
+covers = ["601.2h", "702.78a", "702.78b", "707.10", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3, blue: 2 };
+  card "Memory Sluice" as $subject { owner = A; zone = hand; }
+  card "Fugitive Wizard" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Muck Rats" as $two { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $a0;
+    card "Urza's Bauble" as $a1;
+    card "Urza's Bauble" as $a2;
+    card "Urza's Bauble" as $a3;
+    card "Urza's Bauble" as $a4;
+  }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $b0;
+    card "Urza's Bauble" as $b1;
+    card "Urza's Bauble" as $b2;
+    card "Urza's Bauble" as $b3;
+    card "Urza's Bauble" as $b4;
+  }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [B]; choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

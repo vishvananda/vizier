@@ -1,0 +1,9 @@
+legal;
+$source.zone = A.graveyard;
+$drawn.zone = A.hand;
+$inspected.zone = B.hand;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+A.library.objects = [$backup_a];
+B.library.objects = [$backup_b];
+stack.objects = [];

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Sun Sentinel",
+  "oracle_id": "4db00a5e-7dbe-4387-90e9-c21ec1daa448",
+  "collector_numbers": [
+    "307"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.M19.sun-sentinel",
+    "set.M19.sun-sentinel.vigilance",
+    "set.RIX.sun-sentinel",
+    "set.RIX.sun-sentinel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.sun-sentinel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M19.sun-sentinel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

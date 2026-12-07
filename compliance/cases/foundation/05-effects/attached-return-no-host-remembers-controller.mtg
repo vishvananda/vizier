@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attached_return_no_host_remembers_controller";
+case = "The returned non-Aura damages the original host’s controller on their upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "aura", "death", "choice", "zone-change", "trigger"];
+covers = ["303.4", "603.2", "603.3", "400.7", "608.2c"];
+
+state {
+  card "Balduvian Bears" as $dead { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { black: 4, colorless: 3 };
+}
+
+actions {
+  A cast "Takklemaggot" as $maggot targeting $dead;
+  A cast "Murder" as $destroy targeting $dead;
+  A attack [] at B;
+  B attack [] at A;
+}

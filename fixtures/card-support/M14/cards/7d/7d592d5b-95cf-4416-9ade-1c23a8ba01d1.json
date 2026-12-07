@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Sliver Construct",
+  "oracle_id": "7d592d5b-95cf-4416-9ade-1c23a8ba01d1",
+  "collector_numbers": [
+    "218"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M14.sliver-construct"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.sliver-construct",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Construct\", \"Sliver\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

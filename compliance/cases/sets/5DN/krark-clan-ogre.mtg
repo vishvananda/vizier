@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.5DN.krark-clan-ogre";
+case = "Krark-Clan Ogre pays red mana and an artifact on each activation and its block restriction expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Krark-Clan Ogre", "red mana", "sacrifice an artifact", "can't block this turn"];
+covers = ["602.2b", "601.2h", "701.17a", "611.2a", "508.1c", "509.1b"];
+
+# Recipient impact: Repairs compiler_activated_target_block_restriction to retain existing typed additional costs. Sacrifice payment, repeated activations and cleanup expiration use existing shapes; no recipient representation changes.
+# Recipient support is unverified on the unified integration base; native proof is not admission.
+
+state {
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Welding Jar" as $foreign_fodder { owner = B; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1, green: 2 };
+  card "Krark-Clan Ogre" as $ogre { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Welding Jar" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Great-Horn Krushok" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $restricted { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lure" as $lure { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A activate $ogre ability printed 1 choosing { target_group 1 = [$restricted]; sacrifice = $fodder; };
+  A activate $ogre ability printed 1 targeting $restricted choosing { sacrifice = $foreign_fodder; };
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  B attack [] at A;
+  A attack [$attacker] at B hold;
+  B block [$restricted -> $attacker];
+}

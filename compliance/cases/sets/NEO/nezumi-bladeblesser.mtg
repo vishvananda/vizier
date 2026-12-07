@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.NEO.nezumi-bladeblesser";
+case = "Nezumi Bladeblesser gains deathtouch from an artifact and menace from an enchantment, killing two large blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Nezumi Bladeblesser", "deathtouch", "menace", "continuous-effect"];
+covers = ["611.3a", "611.3b", "702.2a", "702.111a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Nezumi Bladeblesser" as $rat {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_two { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_one { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$rat] at B hold;
+  B block [$blocker_one -> $rat, $blocker_two -> $rat];
+  A assign combat_damage from $rat = [$blocker_one: 1, $blocker_two: 2];
+}

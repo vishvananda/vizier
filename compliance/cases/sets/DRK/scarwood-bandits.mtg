@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DRK.scarwood-bandits";
+case = "Scarwood Bandits takes an artifact after an opponent declines and keeps forestwalk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Scarwood Bandits", "activated-ability", "artifact", "control", "forestwalk", "optional-payment", "blocking", "illegal"];
+covers = ["509.1b", "602.1", "602.2b", "608.2c", "611.2a", "702.14a", "702.14b", "702.14c"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  mana B = { colorless: 2 };
+  card "Scarwood Bandits" as $bandits {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scarwood Bandits" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $bandits ability printed 2 targeting $artifact;
+  B payment cancel;
+}

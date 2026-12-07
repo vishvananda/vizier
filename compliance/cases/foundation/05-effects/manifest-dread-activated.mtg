@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.manifest_dread_activated";
+case = "A creature sacrificed to High Market still supplies the manifest dread choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "manifest-dread", "face-down", "library"];
+covers = ["701.62", "701.40", "708.2"];
+
+state {
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $below;
+    card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first;
+  }
+  card oracle "86fb3749-37d6-48a6-8524-71e996850307" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "114725ef-ac81-4d13-9153-0a303c3ce9c4" as $rat { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 choosing { sacrifice = $rat; };
+  A choose for $rat choice 0 = $second;
+  A pass priority; B pass priority;
+}

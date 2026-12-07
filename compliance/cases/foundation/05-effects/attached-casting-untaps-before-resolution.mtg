@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.attached_casting_untaps_before_resolution";
+case = "A casting-only restriction permits an untapped target on resolution and until attachment ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura"];
+covers = ["303.4", "400.7", "603.2", "608.2c", "613.1"];
+state {
+  mana A = { white: 1, blue: 4, colorless: 6 };
+  mana B = { colorless: 1 };
+  card "Voltaic Key" as $key { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $host { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $second { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+actions {
+  A cast "Dream Leash" as $aura targeting $host hold;
+  A pass priority;
+  B activate $key ability printed 1 targeting $host;
+  A cast "Dream Leash" as $second_aura targeting $second;
+  A cast "Demystify" as $destroy targeting $second_aura;
+}

@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.sacrificed-power-damage.negative-power";
+case = "Thud deals zero damage after sacrificing a creature with negative power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "last-known-information", "damage"];
+covers = ["107.1b", "601.2h", "608.2h", "701.21a"];
+
+state {
+  card oracle "5d2a9859-1353-4431-9343-f5999450acd1" as $thud { owner = A; zone = hand; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wall { owner = A; zone = battlefield; counters = {"-1/-1": 1}; }
+  mana A = { red: 1 };
+}
+
+actions { A cast $thud choosing { sacrifice = $wall; target_group 1 = [B]; }; }

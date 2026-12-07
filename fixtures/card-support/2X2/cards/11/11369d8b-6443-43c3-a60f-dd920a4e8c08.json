@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Winged Coatl",
+  "oracle_id": "11369d8b-6443-43c3-a60f-dd920a4e8c08",
+  "collector_numbers": [
+    "295"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.2X2.winged-coatl",
+    "set.2X2.winged-coatl.deathtouch",
+    "set.2X2.winged-coatl.flash",
+    "set.2X2.winged-coatl.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.2X2.winged-coatl",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green]",
+        "power": 1,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.2X2.winged-coatl.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.2X2.winged-coatl.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.2X2.winged-coatl.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

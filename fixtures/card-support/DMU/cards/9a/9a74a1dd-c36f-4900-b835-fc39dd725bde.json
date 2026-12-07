@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Elfhame Wurm",
+  "oracle_id": "9a74a1dd-c36f-4900-b835-fc39dd725bde",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.DMU.elfhame-wurm",
+    "set.DMU.elfhame-wurm.trample",
+    "set.DMU.elfhame-wurm.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.elfhame-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.DMU.elfhame-wurm.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

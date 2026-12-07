@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.combat.training_created_token";
+case = "A created token has executable training without its creator printing the keyword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "token", "combat"];
+covers = ["701.6", "508.1", "702.149a"];
+definitions {
+  card @haste { name = "Generic Haste Anthem"; types = [enchantment]; oracle_text = "Creatures you control have haste."; }
+  card @maker { name = "Generic Trainee Maker"; types = [sorcery]; oracle_text = "Create a 1/1 green and white Human Soldier creature token with training."; }
+  card @companion { name = "Generic Training Companion"; types = [creature]; power = 4; toughness = 4; }
+}
+state {
+  card @haste as $haste { owner = A; controller = A; zone = battlefield; }
+  card @companion as $companion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast @maker as $maker;
+  A attack [$created_token_1, $companion] at B hold;
+  A pass priority; B pass priority;
+}

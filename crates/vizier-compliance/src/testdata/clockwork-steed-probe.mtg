@@ -1,0 +1,62 @@
+compliance = 3;
+id = "set.HML.clockwork-steed";
+case = "Clockwork Steed enters with four counters, wears down only combat participants, and replenishes up to X within its cap during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Clockwork Steed", "counter", "combat", "trigger", "activated-ability", "variable-cost", "upkeep", "cap", "choice"];
+covers = ["107.3a", "107.3e", "107.3g", "122.1", "508.1", "509.1b", "511.1", "603.4", "602.2b", "602.5", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Clockwork Steed" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+1/+0": 4};
+  }
+  card "Clockwork Steed" as $blocker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+1/+0": 4};
+  }
+  card "Clockwork Steed" as $idle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+1/+0": 4};
+  }
+  card "Fortress Crab" as $opponent { counters = {"-1/-1": 1, "+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $mana_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mana_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mana_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mana_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mana_5 { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A cast "Clockwork Steed" as $entered;
+  A attack [$attacker] at B;
+  B attack [$opponent] at A hold;
+  A block [$blocker -> $opponent];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A activate $attacker ability printed 4 choosing { variable x = 3; };
+  A variables y = 3;
+  A activate $blocker ability printed 4 choosing { variable x = 1; };
+  A variables y = 0;
+  A activate $entered ability printed 4 choosing { variable x = 1; };
+  A variables y = 1;
+}

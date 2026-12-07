@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Ashnod's Battle Gear",
+  "oracle_id": "b5a390fd-2864-4481-84b4-41e8fac91a80",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_while_source_remains_tapped",
+    "foundation.effects.source_exile_tapped_duration_no_effect",
+    "foundation.effects.source_exile_tapped_duration_no_effect_at_cleanup",
+    "foundation.turn.optional_source_untap_multiple"
+  ],
+  "set_cases": [
+    "set.ATQ.ashnods_battle_gear"
+  ]
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.vanishing.entry_counts";
+case = "Numbered vanishing enters with its printed time counters on every permanent type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "vanishing", "time-counter"];
+covers = ["702.63", "603.1", "603.4", "122.1", "701.17"];
+
+definitions {
+  card @creature { name = "Generic Vanishing creature"; types = [creature]; power = 2; toughness = 3; oracle_text = "Vanishing 2"; }
+  card @artifact { name = "Generic Vanishing artifact"; types = [artifact]; oracle_text = "Vanishing 4"; }
+  card @enchantment { name = "Generic Vanishing enchantment"; types = [enchantment]; oracle_text = "Vanishing 1"; }
+}
+
+state {
+
+}
+
+actions {
+  A cast @creature as $creature;
+  A cast @artifact as $artifact;
+  A cast @enchantment as $enchantment;
+}

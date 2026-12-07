@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GTC.guildscorn-ward";
+case = "Guildscorn Ward keeps a multicolored creature from blocking the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Guildscorn Ward", "Aura", "protection", "multicolored"];
+covers = ["303.4a", "702.16a", "702.16b", "702.16c", "702.16e", "702.16f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Venser's Sliver" as $subject {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Boggart Ram-Gang" as $blocker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B cast "Guildscorn Ward" as $ward targeting $subject;
+  B attack [$subject] at A hold;
+  A block [$blocker -> $subject];
+}

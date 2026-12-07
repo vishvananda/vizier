@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ONE.prologue-to-phyresis";
+case = "Prologue to Phyresis gives each opponent poison and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "poison", "draw"];
+covers = ["121.1", "122.1", "608.2c"];
+
+state {
+  player A { counters = {"poison": 1}; }
+  player B { counters = {"poison": 2}; }
+  player C { counters = {"poison": 5}; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $remaining;
+    card "Urza's Bauble" as $drawn;
+  }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Prologue to Phyresis" as $prologue;
+}

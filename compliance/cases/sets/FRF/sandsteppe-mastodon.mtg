@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FRF.sandsteppe-mastodon";
+case = "Sandsteppe Mastodon reaches to block a flyer and its entry trigger bolsters exactly 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "bolster", "choice", "counter", "reach", "trigger"];
+covers = ["701.39a", "122.1", "608.2c", "702.17"];
+
+
+state {
+  card "Humble Budoka" as $low { owner = B; controller = A; zone = battlefield; }
+  card "Ancient Crab" as $high { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $foreign { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $prop { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Sandsteppe Mastodon" as $reacher { owner = B; controller = B; zone = battlefield; }
+  card "Sandsteppe Mastodon" as $subject { owner = A; zone = hand; }
+  card "Dawn Gryff" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  mana A = { green: 2, red: 5 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $low;
+  A attack [$attacker] at B hold;
+  B block [$reacher -> $attacker];
+}

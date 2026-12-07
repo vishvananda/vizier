@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.attached_opponent_optional_draw";
+case = "Generic Optional Draw Aura lets its controller draw when the enchanted creature damages an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Generic Optional Draw Aura", "aura", "damage", "opponent", "optional-draw"];
+covers = ["119.3", "120.3a", "303.4", "603.2", "603.3", "608.2c", "121.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 4 };
+  card "Fledgling Mawcor" as $pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $reserve; card "Urza's Bauble" as $draw; }
+}
+
+actions {
+  A cast "Curiosity" as $curiosity targeting $pinger hold;
+  A pass priority; B pass priority;
+  A activate $pinger ability printed 2 targeting A;
+  A cast "Twiddle" as $untap1 targeting $pinger;
+  A choose for $untap1 choice 0 = untap;
+  A activate $pinger ability printed 2 targeting $pinger;
+  A cast "Twiddle" as $untap2 targeting $pinger;
+  A choose for $untap2 choice 0 = untap;
+  A activate $pinger ability printed 2 targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A cast "Twiddle" as $untap3 targeting $pinger;
+  A choose for $untap3 choice 0 = untap;
+  A activate $pinger ability printed 2 targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $curiosity choice 0 = 1;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.role.wicked_replaced";
+case = "Newest Role replaces the same controller Role and Wicked loses life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token", "aura", "token"];
+covers = ["111.10", "303.4", "608.2c", "704.5y"];
+
+state {
+  mana A = { red: 3, white: 1, colorless: 2 };
+  card oracle "c7b6d2cd-9105-404b-88f0-a67037fb2120" as $royal { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $creature { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "db85ba13-f00d-4cdd-99e1-22a4d39c8837" as $aura targeting $creature;
+  A cast oracle "a5ae75de-0dff-44bf-9dc6-5895ab3ae731" as $wicked choosing { target_group 1 = [$creature]; target_group 2 = [$creature]; };
+  A cast $royal choosing { mode_group 1 = [mode 2]; target_group 1 = [$creature]; };
+}

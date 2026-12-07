@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Warrior's Stand",
+  "oracle_id": "1f08072d-7dec-4f0d-b465-dda62eb17630",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.attacked_step_allows_after_attacker_leaves",
+    "foundation.casting.attacked_step_allows_attacked_defender",
+    "foundation.casting.attacked_step_rejects_attacking_player",
+    "foundation.casting.attacked_step_rejects_blockers_step",
+    "foundation.casting.attacked_step_rejects_main_phase",
+    "foundation.casting.attacked_step_rejects_no_attackers",
+    "foundation.casting.attacked_step_rejects_planeswalker_only",
+    "foundation.casting.attacked_step_unrestricted_near_miss"
+  ],
+  "set_cases": [
+    "set.P02.warrior-s-stand"
+  ]
+}

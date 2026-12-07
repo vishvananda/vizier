@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Gruul Guildmage",
+  "oracle_id": "75645b1f-0e12-4a05-b47f-0d2e2616c3ca",
+  "collector_numbers": [
+    "144"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_damage_target_player_or_planeswalker_activated",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss"
+  ],
+  "set_cases": [
+    "set.GPT.gruul-guildmage"
+  ]
+}

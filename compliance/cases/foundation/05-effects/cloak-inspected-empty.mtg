@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.cloak_inspected_empty";
+case = "Cloak resolves an empty inspected window without a choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 870;
+tags = ["foundation:5", "cloak-inspected", "cloak", "library", "face-down"];
+covers = ["701.58", "708.2", "702.21"];
+
+state {
+  mana A = { green: 3, colorless: 8 };
+}
+
+actions {
+  A cast "Hide in Plain Sight" as $spell;
+}

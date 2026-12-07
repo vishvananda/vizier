@@ -1,0 +1,15 @@
+legal;
+$subject.zone = battlefield;
+A.library.objects = [$draw_green];
+A.cards_drawn = 5;
+$subject.tapped = true;
+$pay_white.zone = A.graveyard;
+$source_blue.tapped = true;
+$pay_blue.zone = A.graveyard;
+$source_black.tapped = true;
+$pay_black.zone = A.graveyard;
+$source_red.tapped = true;
+$pay_red.zone = A.graveyard;
+$source_green.tapped = true;
+$pay_green.zone = A.graveyard;
+stack.objects = [];

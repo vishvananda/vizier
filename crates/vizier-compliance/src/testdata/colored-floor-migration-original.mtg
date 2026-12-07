@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.graveyard_cost.colored_floor";
+case = "Excess discount never pays the colored cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "cost-reduction", "boundary:recipient-root-order"];
+covers = ["601.2f", "118.7a"];
+
+definitions {
+  card @body { name = "Generic Creature Card"; types = [creature]; power = 1; toughness = 3; }
+  card @hybrid { name = "Generic Artifact Creature Card"; types = [artifact, creature]; power = 1; toughness = 3; }
+  card @other { name = "Generic Noncreature Card"; types = [artifact]; }
+  card @subject { name = "Generic Graveyard Discount"; mana_cost = [generic 3, colored green 1]; types = [creature]; power = 4; toughness = 4; oracle_text = "This spell costs {2} less to cast for each creature card in your graveyard."; }
+}
+
+state {
+  card @body as $one { owner = A; zone = A.graveyard; }
+  card @body as $two { owner = A; zone = A.graveyard; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast @subject as $subject;
+}

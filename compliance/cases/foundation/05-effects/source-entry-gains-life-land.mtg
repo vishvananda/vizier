@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.source_entry_gains_life_land";
+case = "A generic land gains fixed life for its controller when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "entry-trigger", "life-gain"];
+covers = ["120.3", "603.1", "603.2", "603.6a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "6db442e5-fbcc-4456-a4c5-bea1aee3fc8e" as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A play $source;
+  A pass priority;
+  B pass priority;
+}

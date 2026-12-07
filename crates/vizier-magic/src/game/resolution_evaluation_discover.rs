@@ -1,0 +1,193 @@
+//! A bound discover action suspends the interpreter during ordinary casting.
+use super::Step;
+use crate::game::command::{BoundaryPlan, InitialPlan};
+use crate::game::in_flight::{InFlightAction, InFlightStage};
+use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::state::{CauseRef, DiscoverInstruction, EvaluationRequest, ProgramEvaluation};
+use vizier_core::ObjectId;
+
+pub(in crate::game) fn instruction(engine: &MagicEngine) -> Option<DiscoverInstruction> {
+    let evaluation = engine.in_flight.as_ref()?.evaluation.as_ref()?;
+    match evaluation.requests.front()? {
+        EvaluationRequest::Discover(request) => Some(*request),
+        _ => None,
+    }
+}
+
+pub(in crate::game) fn evaluation(engine: &MagicEngine) -> Option<ProgramEvaluation> {
+    instruction(engine)?;
+    engine.in_flight.as_ref()?.evaluation.clone()
+}
+
+pub(super) fn validate(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+    request: DiscoverInstruction,
+) -> Result<(), EngineFault> {
+    let object = engine
+        .active_flow()
+        .stack
+        .live_resolving()
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    if matches!(
+        cursor.subject,
+        crate::game::in_flight::InFlightSubject::Cast(_)
+            | crate::game::in_flight::InFlightSubject::CastBack(_)
+    ) {
+        return crate::game::cascade::cast_context(engine, cursor.subject.object(), request.player)
+            .map(|_| ())
+            .ok_or(EngineFault::InvalidInFlightCursor);
+    }
+    if request.player != cursor.decision_player
+        || request.limit < 0
+        || !matches!(&cursor.stage, InFlightStage::ObjectChoice { candidates, chosen }
+            if chosen.is_empty() && crate::game::cascade::current_candidates(engine, object).as_ref() == Some(candidates))
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    Ok(())
+}
+
+pub(super) fn step(
+    view: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    request: DiscoverInstruction,
+) -> Result<Step, EngineFault> {
+    let mut staged = view.clone();
+    let mut cursor = InFlightAction::for_resolution_object_choice(
+        &view.state,
+        MagicCommandMeta {
+            match_id: view.match_id(),
+            command_id: vizier_core::ClientCommandId(0),
+            actor: vizier_core::ActorId(u64::from(request.player.0)),
+            player: request.player,
+            base_revision: view.state.revision,
+            origin: crate::game::CommandOrigin::Player,
+        },
+        object,
+        request.player,
+        Vec::new(),
+    )?;
+    cursor.evaluation = Some(evaluation.clone());
+    staged.in_flight = Some(cursor);
+    let (mut staged, mut initial) = crate::game::cascade::exile_evaluated(&staged, cause, object)?;
+    let candidates = crate::game::cascade::current_candidates(&staged, object)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    if !candidates.is_empty() {
+        return Ok(Step {
+            state: staged.state,
+            initial,
+            events: Vec::new(),
+            decision: Some((
+                request.player,
+                InFlightStage::ObjectChoice {
+                    candidates,
+                    chosen: Vec::new(),
+                },
+            )),
+            pending: None,
+            complete: false,
+            work_required: None,
+        });
+    }
+    let cleanup = crate::game::cascade::cleanup_evaluated(&staged, object)?;
+    let (state, events) = staged.preview_initial_mutations(
+        &staged.state,
+        crate::state::RulesSource::Object(crate::state::ObjectReference::Live(object)),
+        cause,
+        cleanup.mutations.clone(),
+    )?;
+    staged.state = state;
+    initial.mutations.extend(cleanup.mutations);
+    evaluation.requests.pop_front();
+    Ok(Step {
+        state: staged.state,
+        initial,
+        events,
+        decision: None,
+        pending: None,
+        complete: false,
+        work_required: None,
+    })
+}
+
+pub(in crate::game) fn resume(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    mut evaluation: ProgramEvaluation,
+    initial: InitialPlan,
+) -> MagicOutcome {
+    if !matches!(
+        evaluation.requests.pop_front(),
+        Some(EvaluationRequest::Discover(_))
+    ) {
+        return crate::game::command::faulted(EngineFault::InvalidInFlightCursor);
+    }
+    super::run(
+        engine,
+        meta,
+        object,
+        evaluation,
+        Some(super::Prefix::FinishInitial(initial)),
+    )
+}
+
+pub(in crate::game) fn resume_cast(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    evaluation: ProgramEvaluation,
+    plan: BoundaryPlan,
+) -> MagicOutcome {
+    resume(
+        engine,
+        meta,
+        object,
+        evaluation,
+        crate::game::command::initial_mutations(plan),
+    )
+}
+
+/// Rebuild a direct procedure's cursor from its pinned, side-effect-free prefix.
+pub(in crate::game) fn rebuild_direct(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let context = super::context::Context::load(engine.rules_query(), object)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(context.program())
+        .ok_or(EngineFault::AbilityProgram)?;
+    let energy = vizier_content_magic::energy_cast::is_procedure(program);
+    if !energy && vizier_content_magic::discover_limit(program).is_none() {
+        return super::discover_prefix::rebuild(engine, object);
+    }
+    let mut evaluation = context.new_evaluation(engine.rules_query())?;
+    if energy {
+        // Reconstruct the consumed, statically decoded counter instruction.
+        // The interpreter yields effects here; reconstruction never commits them.
+        let prefix = context.resume(engine.rules_query(), object, &mut evaluation, u64::MAX)?;
+        if !matches!(prefix.effects.as_slice(), [crate::game::evaluator::ProgramEffect::CounterChange { counter_kind, amount, .. }]
+            if *counter_kind == vizier_content_magic::CounterKind::Energy.runtime_tag()
+                && u32::try_from(*amount).ok() == vizier_content_magic::energy_cast::amount(program))
+        {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+    }
+    let chunk = context.resume(engine.rules_query(), object, &mut evaluation, u64::MAX)?;
+    let [crate::game::evaluator::ProgramEffect::ResolveDiscover { player, limit }] =
+        chunk.effects.as_slice()
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    evaluation
+        .requests
+        .push_back(EvaluationRequest::Discover(DiscoverInstruction {
+            player: *player,
+            limit: *limit,
+        }));
+    Ok(evaluation)
+}

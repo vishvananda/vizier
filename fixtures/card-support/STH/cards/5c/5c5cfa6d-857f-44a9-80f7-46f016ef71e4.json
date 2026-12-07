@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Venerable Monk",
+  "oracle_id": "5c5cfa6d-857f-44a9-80f7-46f016ef71e4",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.10E.venerable-monk",
+    "set.10E.venerable-monk.enters-gain-life",
+    "set.6ED.venerable-monk",
+    "set.6ED.venerable-monk.enters-gain-life",
+    "set.7ED.venerable-monk",
+    "set.7ED.venerable-monk.enters-gain-life",
+    "set.8ED.venerable-monk",
+    "set.8ED.venerable-monk.enters-gain-life",
+    "set.POR.venerable-monk",
+    "set.POR.venerable-monk.enters-gain-life",
+    "set.S99.venerable-monk",
+    "set.S99.venerable-monk.enters-gain-life",
+    "set.STH.venerable-monk",
+    "set.STH.venerable-monk.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STH.venerable-monk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cleric\", \"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.STH.venerable-monk.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ white: 1, colorless: 2 }"
+      }
+    }
+  ]
+}

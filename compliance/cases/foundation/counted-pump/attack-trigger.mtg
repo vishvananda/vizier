@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.counted_pump.attack_trigger";
+case = "Vile Deacon counts Clerics controlled by either player when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "power-toughness", "attack-trigger", "boundary:recipient-root-order"];
+covers = ["603.2", "608.2h", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "123147b4-57d0-44cd-bdd5-a449ac86c1cb" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $other_cleric { owner = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  A pass priority;
+  B pass priority;
+}

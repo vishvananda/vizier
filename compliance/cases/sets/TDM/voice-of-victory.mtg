@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.TDM.voice-of-victory";
+case = "Voice of Victory mobilizes two tapped Warriors that attack and are sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "mobilize", "spell restriction", "opponent turn"];
+covers = ["702.181a", "508.4", "603.7", "601.2e"];
+# Review: Existing mobilize trigger, delayed sacrifice and opponent-turn spell prohibition compose unchanged. Positive/negative proof: foundation.mobilize.one, foundation.mobilize.next_end_step and foundation.effects.opponents_turn_spell_prohibition_blocked/controller/opponents_turn.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Voice of Victory" as $voice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Opt" as $attempt { owner = B; zone = B.hand; }
+}
+
+actions {
+  A attack [$voice] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.TLA.geyser-leaper";
+case = "Geyser Leaper draws then discards with waterbend and its flying prevents a ground block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["waterbend", "payment", "set:TLA"];
+covers = ["701.67a", "701.67b", "602.2b", "608.2c"];
+
+state {
+  card "Forest" as $lure_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $lure_forest_2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $lure_forest_3 { owner = A; controller = A; zone = battlefield; }
+  card "Geyser Leaper" as $leaper { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Geyser Leaper" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Darksteel Relic" as $h1 { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Relic" as $h2 { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Relic" as $h3 { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Relic" as $h4 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Fortress Crab" as $blocker { counters = {"+0/+2": 2}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $leaper ability printed 2;
+  A payment activate $h1;
+  A payment activate $h2;
+  A payment activate $h3;
+  A payment activate $h4;
+  A payment commit;
+  A choose for $leaper choice 0 = $drawn;
+  A activate $lure_forest_1 ability printed 1;
+  A activate $lure_forest_2 ability printed 1;
+  A activate $lure_forest_3 ability printed 1;
+  A cast "Lure" as $lure targeting $flyer;
+  A attack [$flyer] at B hold;
+  B block [];
+}

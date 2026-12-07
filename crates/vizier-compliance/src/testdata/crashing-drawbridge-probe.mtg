@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ELD.crashing-drawbridge";
+case = "Crashing Drawbridge lets all of its controller's newly controlled creatures attack this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Crashing Drawbridge", "defender", "haste", "activated-ability", "combat"];
+covers = ["302.6", "602.2b", "508.1c", "702.10a", "702.20a"];
+
+definitions {
+  card @creature { name = "Newly Controlled Drawbridge Creature"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Crashing Drawbridge" as $bridge { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card @creature as $first { owner = A; controller = A; zone = hand; }
+  card @creature as $second { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A activate $bridge ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$first, $second] at B hold;
+  A pass priority;
+  B pass priority;
+}

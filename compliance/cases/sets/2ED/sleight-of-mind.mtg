@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.sleight_of_mind";
+case = "Sleight of Mind changes protection from black to protection from red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Sleight of Mind", "color", "text-changing", "protection"];
+covers = ["608.2c", "612.1", "612.2", "702.16b"];
+
+state {
+  card "Sleight of Mind" as $sleight { owner = A; controller = A; zone = hand; }
+  card "Deathlace" as $deathlace { owner = A; controller = A; zone = hand; }
+  card "White Knight" as $knight {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1, black: 1 };
+}
+
+actions {
+  A cast $sleight targeting $knight;
+  A choose for $sleight choice 0 = color_words black red;
+  A cast $deathlace targeting $knight;
+}

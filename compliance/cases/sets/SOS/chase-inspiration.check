@@ -1,0 +1,18 @@
+legal;
+$second_target.power = 2;
+$second_target.toughness = 6;
+$second_target.damage = 0;
+$second_target.zone = battlefield;
+$second_spell.zone = A.graveyard;
+$second_removal.zone = B.graveyard;
+$target.damage = 1;
+$removal.zone = B.graveyard;
+$opponent_pinger.tapped = true;
+$friendly_pinger.tapped = true;
+$target.power = 2;
+$target.toughness = 3;
+A.life = 18;
+B.life = 18;
+$target.zone = battlefield;
+$spell.zone = A.graveyard;
+stack.objects = [];

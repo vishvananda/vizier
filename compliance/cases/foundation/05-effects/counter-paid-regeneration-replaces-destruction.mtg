@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.effects.counter_paid_regeneration_replaces_destruction";
+case = "A paid corpse counter creates a regeneration shield that replaces destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "counter", "death", "payment", "regeneration", "replacement-effect"];
+covers = ["122.1", "602.2b", "608.2c", "701.8", "701.15a", "701.15b"];
+
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $first_destroy_card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $second_destroy_card { owner = A; zone = hand; }
+  mana A = { black: 6 };
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "68c0c04e-b0d5-4721-83bf-bf18e8b7e680" as $scavenger {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first_destroy_card as $first_destroy targeting $victim;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $scavenger ability printed 2;
+  A cast $second_destroy_card as $second_destroy targeting $scavenger;
+}

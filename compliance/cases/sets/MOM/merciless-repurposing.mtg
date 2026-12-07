@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MOM.merciless-repurposing";
+case = "Merciless Repurposing resolves its complete printed Oracle behavior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Merciless Repurposing", "incubate"];
+covers = ["701.53a", "111.10i", "608.2c"];
+
+state {
+  card "Bonebreaker Giant" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A cast "Merciless Repurposing" as $spell targeting $target;
+}

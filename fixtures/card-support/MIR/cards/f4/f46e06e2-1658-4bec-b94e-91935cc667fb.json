@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Viashino Warrior",
+  "oracle_id": "f46e06e2-1658-4bec-b94e-91935cc667fb",
+  "collector_numbers": [
+    "200"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.viashino-warrior",
+    "set.MIR.viashino-warrior"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.viashino-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Lizard\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.demonic_attorney";
+case = "Demonic Attorney makes each player ante their library's top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Demonic Attorney", "ante", "each-player", "zone-change"];
+covers = ["407.3", "407.4", "608.2c"];
+
+state {
+  card "Demonic Attorney" as $attorney { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $a_bottom { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $a_top { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $b_bottom { owner = B; controller = B; zone = library; }
+  card "Urza's Bauble" as $b_top { owner = B; controller = B; zone = library; }
+  card "Urza's Bauble" as $existing_ante { owner = B; controller = B; zone = ante; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $attorney;
+}

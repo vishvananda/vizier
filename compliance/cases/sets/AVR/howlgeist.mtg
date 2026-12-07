@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.AVR.howlgeist";
+case = "Howlgeist allows equal power and returns only when it died without a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "relative-power"];
+covers = ["509.1b", "702.93a", "603.4", "400.7", "122.1a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Howlgeist" as $spirit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Howlgeist" as $countered { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Arachnoid" as $blocker { counters = {"+1/+1": 2, "-0/-1": 4}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $countered;
+  A attack [$spirit] at B hold;
+  B block [$blocker -> $spirit];
+}

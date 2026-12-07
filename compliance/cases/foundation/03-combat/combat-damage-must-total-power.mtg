@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.combat.combat_damage_must_total_power";
+case = "A combat damage division must assign all of the attacker's power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage-assignment", "illegal"];
+covers = ["510.1e"];
+
+state {
+  card "Colossapede" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $first_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $second_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [
+    $first_blocker -> $attacker,
+    $second_blocker -> $attacker
+  ];
+  A assign combat_damage from $attacker = [
+    $first_blocker: 1,
+    $second_blocker: 3
+  ];
+}

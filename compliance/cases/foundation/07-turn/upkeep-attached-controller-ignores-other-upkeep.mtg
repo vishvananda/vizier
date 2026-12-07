@@ -1,0 +1,47 @@
+compliance = 3;
+id = "foundation.turn.upkeep_attached_controller_ignores_other_upkeep";
+case = "A granted upkeep ability ignores the Aura controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "attachment", "aura", "granted-ability", "land", "life", "optional-payment", "trigger", "upkeep"];
+covers = ["113.8", "113.10", "117.5", "303.4", "503.1", "603.1", "603.2", "603.3"];
+
+state {
+  card "Bane Alley Blackguard" as $a_advance { counters = {"-1/-1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lumengrid Warden" as $b_advance { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Maze of Ith" as $land {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $b_draw_card { owner = B; zone = library; }
+  card "Mountain" as $a_draw_card { owner = A; zone = library; }
+  mana A = { white: 3, red: 1 };
+  mana B = { white: 2 };
+}
+
+actions {
+  A cast "Farmstead" as $aura targeting $land;
+  A attack [$a_advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B attack [$b_advance] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Geistflame" as $probe targeting B;
+}

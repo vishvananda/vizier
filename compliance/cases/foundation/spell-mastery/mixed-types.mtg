@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.spell-mastery.mixed-types";
+case = "Spell mastery counts two qualifying cards, including matching card types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spell-mastery", "parsed-oracle", "graveyard"];
+covers = ["207.2c", "608.2c"];
+
+
+state {
+  mana A = { red: 1, white: 1 };
+  card oracle "27c84ad1-1491-459b-bf8a-0146062084dc" as $subject { owner = A; zone = hand; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $seed0 { owner = A; zone = graveyard; }
+  card oracle "e83c617f-1e07-40db-9b12-ae01122a3e24" as $seed1 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $subject targeting $target;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ODY.nantuko-elder";
+case = "Nantuko Elder taps for green and colorless to pay both parts of a spell cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Nantuko Elder", "mana", "tap", "green", "colorless"];
+covers = ["106.1a", "106.1b", "302.6", "605.1a", "605.3"];
+
+definitions {
+  card @payment_spell {
+    name = "Nantuko Elder Mana Payment Spell";
+    mana_cost = [colorless 1, colored green 1];
+    types = [instant];
+    abilities { spell draw_cards 1; }
+  }
+  card @drawn { name = "Nantuko Elder Drawn Card"; types = [artifact]; }
+}
+
+state {
+  mana A = { colorless: 0 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Nantuko Elder" as $elder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @payment_spell as $payment { owner = A; controller = A; zone = A.hand; }
+  card @drawn as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $elder ability printed 1;
+  A cast $payment targeting A;
+}

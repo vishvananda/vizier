@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.temporary_control_reentry";
+case = "Temporary control and haste cannot follow a card that leaves and reenters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "control", "untap", "haste"];
+covers = ["115.1a", "302.6", "608.2b", "608.2c", "611.2a", "613.1b", "701.21a", "702.10a", "702.10b"];
+
+state {
+  mana A = { colorless: 3, black: 2, red: 1 };
+  mana B = { colorless: 3, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Armored Warhorse" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast "Act of Treason" as $spell targeting $target;
+  A cast "Murder" as $removal targeting $target;
+  A pass priority;
+  B cast "Live or Die" as $return choosing { mode_group 1 = [mode 1]; target_group 1 = [$target]; };
+}

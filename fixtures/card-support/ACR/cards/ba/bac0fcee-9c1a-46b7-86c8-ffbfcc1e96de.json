@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "name": "Become Anonymous",
+  "oracle_id": "bac0fcee-9c1a-46b7-86c8-ffbfcc1e96de",
+  "collector_numbers": [
+    "14",
+    "186"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cloak_creature_turn_up",
+    "foundation.effects.cloak_face_up_no_ward",
+    "foundation.effects.cloak_hand",
+    "foundation.effects.cloak_library_one",
+    "foundation.effects.cloak_library_two",
+    "foundation.effects.cloak_near_miss_draw",
+    "foundation.effects.cloak_noncreature_cannot_turn_up",
+    "foundation.effects.cloak_own_spell_no_ward",
+    "foundation.effects.cloak_target_and_library",
+    "foundation.effects.cloak_target_empty_library",
+    "foundation.effects.cloak_target_wrong_owner",
+    "foundation.effects.cloak_ward_declined",
+    "foundation.effects.cloak_ward_paid"
+  ],
+  "set_cases": [
+    "set.ACR.become-anonymous"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Hellkite Punisher",
+  "oracle_id": "c3ea33f4-17ac-41a4-8320-361b6f8aba0d",
+  "collector_numbers": [
+    "151"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.M21.hellkite-punisher",
+    "set.M21.hellkite-punisher.activated-pump",
+    "set.M21.hellkite-punisher.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M21.hellkite-punisher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.M21.hellkite-punisher.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 6,
+        "power_change": 1,
+        "toughness": 6,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.M21.hellkite-punisher.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

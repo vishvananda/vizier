@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.PLS.allied-strategies";
+case = "Allied Strategies follows Domain basic land type count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "domain", "basic-land-type"];
+covers = ["207.2c", "305.6"];
+
+state {
+  mana A = { blue: 5 };
+  card "Forest" as $a_forest { owner = A; controller = A; zone = battlefield; }
+  card "Tundra" as $b_dual { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $draw1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = B; zone = library; }
+  card "Allied Strategies" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject targeting B;
+  A pass priority;
+  B pass priority;
+}

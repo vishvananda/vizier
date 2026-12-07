@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.AVR.wolfir-silverheart";
+case = "Wolfir Silverheart pairs on entry and both paired creatures get exactly plus four plus four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Wolfir Silverheart", "soulbond", "paired-pump"];
+covers = ["702.95a", "702.95b", "702.95d", "702.95e", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 4, blue: 1, colorless: 6 };
+  card "Wolfir Silverheart" as $source { owner = A; controller = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $partner { owner = A; controller = A; zone = battlefield; }
+  card "Wolfir Silverheart" as $expired { owner = A; controller = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $leaving { owner = A; controller = A; zone = battlefield; }
+  card "Staunch Shieldmate" as $stray { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $partner;
+  A cast $expired;
+  A choose for $expired choice 0 = $leaving;
+  A cast "Unsummon" as $return targeting $leaving;
+}

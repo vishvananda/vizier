@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.effects.entry_counter_chosen_creature";
+case = "An entering creature applies its printed +1/+1 counters to the chosen target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "target", "counter", "class-template"];
+covers = ["115.1d", "603.3d", "603.6a", "608.2b", "122.1a"];
+
+template {
+  subject @source from "Bond Beetle";
+  parameters {
+    pool = { green: 1 };
+    count = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $decoy { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

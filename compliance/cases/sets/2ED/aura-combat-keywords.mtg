@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.2ED.aura_combat_keywords";
+case = "Lance grants first strike and Web grants reach with its toughness bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Lance", "Web", "attachment", "aura", "combat", "first strike", "reach"];
+covers = ["303.4", "509.1b", "510.4", "611.3b", "613.1f", "613.4c", "702.7", "702.17"];
+
+state {
+  mana A = { white: 1, green: 1 };
+  card "Grizzly Bears" as $lancer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phantom Monster" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $first_strike_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $reach_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Lance" as $lance targeting $lancer;
+  A cast "Web" as $web targeting $reach_blocker;
+  A attack [$lancer, $flyer] at B hold;
+  B block [$first_strike_blocker -> $lancer, $reach_blocker -> $flyer];
+}

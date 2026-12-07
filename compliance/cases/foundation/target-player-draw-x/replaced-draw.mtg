@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.target-player-draw-x.replaced-draw";
+case = "Damnable Pact uses the announced X after the target replaces a draw with dredge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "variable-cost", "draw", "dredge", "life-loss", "persistence:target-player-draw-x"];
+covers = ["107.3a", "107.3i", "121.2", "608.2c", "702.52a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "28dd0ae4-fc56-4abf-af24-6c6c8d0a10cd" as $pact { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 3 };
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $dredger { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $milled;
+  }
+}
+
+actions {
+  A cast $pact hold choosing { variable x = 3; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $dredger choice 0 = true;
+}

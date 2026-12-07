@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.destroy-gain-life.natural-end-departed-target";
+case = "Natural End gives no life after Boomerang removes its only target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "destroy", "life-gain", "boundary:recipient-root-order", "targeting"];
+covers = ["608.2b"];
+
+state {
+  mana A = { colorless: 2, green: 1 };
+  mana B = { blue: 2 };
+  card oracle "05b5c0fb-84b2-4a32-bf66-179c4dccb3df" as $removal { owner = A; zone = hand; }
+  card oracle "66e8f7f8-3a6d-46ba-837c-b9713ddf7f40" as $myr { owner = B; zone = battlefield; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $bounce { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $removal targeting $myr hold;
+  A pass priority;
+  B cast $bounce targeting $myr hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

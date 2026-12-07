@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Jadecraft Artisan",
+  "oracle_id": "9290f549-3e5d-4e39-a20e-8be6b674abc7",
+  "collector_numbers": [
+    "135"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.RIX.jadecraft-artisan",
+    "set.RIX.jadecraft-artisan.enters-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.jadecraft-artisan",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Merfolk\", \"Shaman\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.RIX.jadecraft-artisan.enters-pump-target",
+      "template": "foundation.effects.enters_pump_target_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }",
+        "power_change": 2,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

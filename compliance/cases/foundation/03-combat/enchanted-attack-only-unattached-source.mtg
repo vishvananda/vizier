@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.combat.enchanted_attack_only_unattached_source";
+case = "An unattached Licid does not restrict itself or other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "508.1d", "509.1a", "611.3b"];
+
+state {
+  card "Colossodon Yearling" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great Hart" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Calming Licid" as $licid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A attack [$host, $licid] at B hold;
+  B block [];
+}

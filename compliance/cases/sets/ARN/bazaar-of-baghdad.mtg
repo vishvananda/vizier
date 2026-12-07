@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ARN.bazaar_of_baghdad";
+case = "Bazaar of Baghdad draws two cards before its controller discards three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Bazaar of Baghdad", "activated-ability", "discard", "draw"];
+covers = ["121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Bazaar of Baghdad" as $bazaar { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $hand { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $kept;
+    card "Island" as $first_draw;
+    card "Mountain" as $second_draw;
+  }
+}
+
+actions {
+  A activate $bazaar ability printed 1;
+  A choose for $bazaar choice 0 = $hand;
+  A choose for $bazaar choice 0 = $first_draw;
+  A choose for $bazaar choice 0 = $second_draw;
+}

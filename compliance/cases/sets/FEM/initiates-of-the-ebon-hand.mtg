@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.FEM.initiates-of-the-ebon-hand";
+case = "Initiates of the Ebon Hand adds black mana four times, then sacrifices itself at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Initiates of the Ebon Hand", "activated-ability", "mana", "threshold", "sacrifice", "delayed-trigger"];
+covers = ["602.2b", "603.7b", "603.7d", "605.1a", "605.3a", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 8 };
+  card "Initiates of the Ebon Hand" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A activate $source ability printed 1;
+  A activate $source ability printed 1;
+  A activate $source ability printed 1;
+  A cast "Griselbrand" as $consumer;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

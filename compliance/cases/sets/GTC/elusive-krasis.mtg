@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.GTC.elusive-krasis";
+case = "Elusive Krasis evolves and deals its increased power as unblocked combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Elusive Krasis", "unblockable", "evolve", "counter"];
+covers = ["509.1b", "702.100a", "702.100b", "603.4", "122.1"];
+
+state {
+  card "Elusive Krasis" as $krasis {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gloom Pangolin" as $entrant { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $entrant;
+  A pass priority;
+  B pass priority;
+  A attack [$krasis] at B hold;
+  B block [];
+}

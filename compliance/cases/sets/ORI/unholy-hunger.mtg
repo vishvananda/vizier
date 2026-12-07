@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ORI.unholy-hunger";
+case = "Unholy Hunger destroys its target and gains life only with two spells in its controller graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "spell-mastery", "parsed-oracle", "graveyard"];
+covers = ["207.2c", "608.2b", "608.2c"];
+
+state {
+  card "Unholy Hunger" as $with { owner = A; zone = hand; }
+  card "Unholy Hunger" as $without { owner = B; zone = hand; }
+  card "Opt" as $a1 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a2 { owner = A; zone = graveyard; }
+  card "Opt" as $b1 { owner = B; zone = graveyard; }
+  card "Valiant Guard" as $irrelevant { owner = B; zone = graveyard; }
+  card "Valiant Guard" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Valiant Guard" as $second { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = { black: 2, colorless: 3 };
+}
+
+actions {
+  A cast $with targeting $first;
+  A pass priority;
+  B cast $without targeting $second;
+}

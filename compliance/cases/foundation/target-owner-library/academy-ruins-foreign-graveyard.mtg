@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.target_owner_library.academy_ruins_foreign_graveyard";
+case = "Academy Ruins rejects an artifact from its owner's graveyard while controlled by an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-owner-library", "targeting", "library", "graveyard"];
+covers = ["115.1c", "602.2b", "608.2b"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "a3da7d5b-2c2b-45fe-b9c5-413b8c8fc0a2" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = B; zone = graveyard; }
+}
+
+actions { A activate $source ability printed 2 targeting $target; }

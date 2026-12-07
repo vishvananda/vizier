@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.role_virtuous.draw_per_creature";
+case = "Each enchanted controlled creature hit draws once even with two Auras";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-virtuous", "parsed-oracle"];
+covers = ["120.3a", "121.2", "510.2", "603.2c"];
+
+state {
+  mana A = { green: 1, white: 1, colorless: 2, blue: 2 };
+  card "Armored Warhorse" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ellivere of the Wild Court" as $source { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $third; card "Urza's Bauble" as $second_draw; card "Urza's Bauble" as $first_draw; }
+
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $host;
+  A pass priority; B pass priority;
+  A cast "Flight" as $aura targeting $host;
+  A cast "Flight" as $second_aura targeting $second;
+  A attack [$host, $second, $plain] at B;
+  A choose for $source choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DTK.misthoof-kirin";
+case = "Misthoof Kirin megamorphs face up with a counter and can remain face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "flying", "vigilance", "megamorph", "face-down", "+1/+1 counter"];
+covers = ["702.9", "702.20", "702.37", "708.2", "122.1"];
+
+state {
+  mana A = { white: 2, colorless: 10 };
+  card "Misthoof Kirin" as $morph { owner = A; controller = A; zone = hand; }
+  card "Misthoof Kirin" as $masked { owner = A; controller = A; zone = hand; }
+  card "Misthoof Kirin" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Storm Crow" as $friendly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 18}; }
+  card "Misthoof Kirin" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A activate $masked ability printed 2;
+  A attack [$attacker, $friendly] at B hold;
+  B block [$blocker -> $friendly];
+}

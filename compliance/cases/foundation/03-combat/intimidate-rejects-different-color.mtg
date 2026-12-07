@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.combat.intimidate_rejects_different_color";
+case = "intimidate rejects different color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "intimidate", "combat", "blocking"];
+covers = ["509.1b", "702.13a", "702.13b"];
+
+state {
+  card "Krenko's Enforcer" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scathe Zombies" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Naga Eternal",
+  "oracle_id": "9d6a10c6-5d39-49c6-b50d-8fc5b8ddcd77",
+  "collector_numbers": [
+    "60"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.WAR.naga-eternal"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WAR.naga-eternal",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Snake\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

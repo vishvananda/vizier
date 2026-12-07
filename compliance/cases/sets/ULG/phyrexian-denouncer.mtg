@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ULG.phyrexian-denouncer";
+case = "Phyrexian Denouncer sacrifices itself to give its target -1/-1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Phyrexian Denouncer", "activated-ability", "sacrifice", "power-toughness", "minus-counters", "duration"];
+covers = ["107.5", "113.7a", "115.1a", "400.7", "514.2", "602.2b", "608.2c", "611.2a", "613.4c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Phyrexian Denouncer" as $denouncer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Phyrexian Denouncer" as $second_denouncer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $lethal_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $surviving_target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $denouncer ability printed 1 targeting $lethal_target hold;
+  A pass priority;
+  B pass priority;
+  A activate $second_denouncer ability printed 1 targeting $surviving_target;
+  A pass priority;
+  B pass priority;
+}

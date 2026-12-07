@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.FIN.white-auracite";
+case = "White Auracite temporarily exiles an opponent-controlled nonland permanent and taps for white mana that pays for another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "White Auracite", "temporary-exile", "nonland-permanent", "mana", "white"];
+covers = ["603.2", "610.3", "400.7", "605.1a"];
+
+state {
+  card "White Auracite" as $removed_source { owner = A; zone = A.hand; }
+  card "Elvish Warrior" as $returned { owner = A; controller = B; zone = battlefield; }
+  mana A = { white: 5, colorless: 5 };
+  card "Urza's Bauble" as $victim { owner = A; controller = B; zone = battlefield; }
+  card "Bandage" as $payment { owner = A; zone = A.hand; }
+  card "Mountain" as $draw { owner = A; zone = A.library; }
+  card "White Auracite" as $auracite { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $auracite hold;
+  A pass priority;
+  B pass priority;
+  A choose for $auracite choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast $removed_source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $removed_source choice 0 = $returned;
+  A pass priority;
+  B pass priority;
+  A cast "Disenchant" as $removal targeting $removed_source;
+  A activate $auracite ability printed 2;
+  A cast $payment targeting A;
+  A payment spend white from $auracite;
+  A payment commit;
+}

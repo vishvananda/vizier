@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.LEG.tolaria";
+case = "Tolaria supplies blue mana and removes banding and all bands-with-other abilities during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Tolaria", "land", "mana", "banding", "bands-with-other", "activated-ability", "upkeep", "duration"];
+covers = ["106.1", "602.2b", "608.2c", "611.2a", "702.22c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tolaria" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Tolaria" as $remover { owner = B; controller = B; zone = battlefield; }
+  card "Cathedral of Serra" as $bands_source { owner = B; controller = B; zone = battlefield; }
+  card "Baton of Morale" as $banding_source { owner = B; controller = B; zone = battlefield; }
+  card "Isamaru, Hound of Konda" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $blue_target { owner = B; controller = B; zone = battlefield; }
+  mana B = { colorless: 4 };
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A cast "Twiddle" as $blue_spell targeting $blue_target;
+  A choose for $blue_spell choice 0 = tap;
+  A pass priority;
+  B activate $banding_source ability printed 1 targeting $target;
+  A pass priority;
+  B activate $remover ability printed 2 targeting $target;
+}

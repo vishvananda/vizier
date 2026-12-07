@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Aven Sentry",
+  "oracle_id": "36a600fe-91b4-46a0-97ee-0cea2b63ec8e",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DOM.aven-sentry",
+    "set.DOM.aven-sentry.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.aven-sentry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bird\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DOM.aven-sentry.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

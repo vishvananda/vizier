@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.activation_moves_two_to_hand";
+case = "An activation moves two bound cards into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "zone-move", "shuffle", "activated-ability", "reveal", "boundary:recipient-root-order", "persistence:activation-moves-two-to-hand"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  card oracle "3963140c-da67-43e6-9514-fe9dc0a43c4d" as $source { owner = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "50608184-90d3-43d2-a221-deb186c78323" as $goblin;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A choose for $source choice 0 = [$forest, $plains];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.flora-colossus";
+case = "Flora Colossus hexproof rejects an opposing targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "characteristic-defining-ability"];
+covers = ["208.2a", "604.3a", "613.4a"];
+
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card oracle "04dce348-be42-443a-a88d-c47436ba2ec4" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual { owner = A; controller = A; zone = battlefield; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $nonbasic { owner = B; controller = A; zone = battlefield; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow { owner = A; controller = A; zone = battlefield; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $artifact_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $hand_land { owner = A; zone = hand; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $grave_land { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $nonland { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal targeting $subject;
+}

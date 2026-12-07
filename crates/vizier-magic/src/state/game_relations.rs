@@ -1,0 +1,13 @@
+game_entity_access!(
+    GameRelations,
+    GameRelationsMut,
+    super::RelationKey,
+    super::RelationId,
+    super::RelationState,
+    relations,
+    relations_mut,
+    relation_directory,
+    load_relations,
+    InvalidRelation,
+    rollback_remove
+);

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.static_attached_half_land_count_recalculates";
+case = "An attached half-count modifier recalculates after a Forest leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "basic-land-type", "continuous-effect", "power", "toughness", "zone-change"];
+covers = ["109.5", "303.4", "400.7", "604.1", "611.3b", "613.4c"];
+
+state {
+  mana A = { black: 2, green: 1, colorless: 1 };
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_four { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Aspect of Wolf" as $aspect targeting $target;
+  A cast "Sinkhole" as $destroy targeting $forest_four;
+}

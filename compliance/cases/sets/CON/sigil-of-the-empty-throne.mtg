@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.CON.sigil-of-the-empty-throne";
+case = "Sigil of the Empty Throne triggers on enchantments and makes a 4/4 white Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Sigil of the Empty Throne", "enchantment", "cast-trigger", "Angel"];
+covers = ["603.2", "608.2c", "111.10", "702.9b"];
+
+state {
+  card "Armored Cancrix" as $host { owner = A; controller = A; zone = battlefield; }
+  mana B = { blue: 1, colorless: 1 };
+  mana A = { red: 2, black: 1, blue: 2, colorless: 6 };
+  card "Crimson Kobolds" as $ground { owner = A; controller = A; zone = battlefield; }
+  card "Sigil of the Empty Throne" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Mists of Littjara" as $enchantment targeting $host;
+  A cast "Mists of Littjara" as $second targeting $host;
+  A cast "Dark Ritual" as $ordinary;
+  A pass priority;
+  B cast "Mists of Littjara" as $opponent targeting $host;
+  A cast "Fault Line" as $sweep choosing { variable x = 4; };
+}

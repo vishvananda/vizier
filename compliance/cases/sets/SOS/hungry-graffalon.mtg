@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOS.hungry-graffalon";
+case = "Hungry Graffalon increments when mana exceeds only its power and blocks a flyer with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "increment", "counter", "mana-payment"];
+covers = ["702.191", "603.4", "122.1", "702.17", "702.8", "702.9", "702.19", "701.25"];
+
+state {
+  card "Hungry Graffalon" as $subject { owner = A; zone = A.hand; }
+  card "Ornithopter" as $flyer { counters = {"+0/+1": 8}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw { owner = B; zone = B.library; }
+  mana A = { green: 1, white: 2, colorless: 5 };
+}
+
+actions {
+  A cast $subject;
+  A cast "Angel's Mercy" as $spell;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

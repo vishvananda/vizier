@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.effects.conclave_trample_persistent_control";
+case = "Printed Primal Rage restores trample damage in the second combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Conclave Guildmage", "trample", "token", "vigilance"];
+
+
+state {
+  card oracle "d6464ee4-23fc-4d68-bbda-3b53772015d1" as $rage { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $later_blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $scout { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4fa30e29-94c1-4537-bebd-dc7124e4ef71" as $retaliator { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = A.library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = B.library; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, colorless: 5, white: 1, red: 1 };
+  card oracle "9d0eb1f4-08ef-4ac9-902b-47335ab46984" as $trample_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d0eb1f4-08ef-4ac9-902b-47335ab46984" as $token_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $trample_source ability printed 1;
+  A activate $token_source ability printed 2 creating $elf_knight;
+  A cast oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $haste targeting $elf_knight;
+  A attack [$attacker, $scout, $elf_knight] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 3];
+  B attack [$retaliator] at A hold;
+  A block [$elf_knight -> $retaliator];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$later_blocker -> $attacker];
+  A assign combat_damage from $attacker = [$later_blocker: 2, B: 2];
+}

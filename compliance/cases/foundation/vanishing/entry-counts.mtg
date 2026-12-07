@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.vanishing.entry_counts";
+case = "Three printed vanishing permanents enter with distinct time-counter counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "vanishing", "time-counter"];
+covers = ["702.63", "603.1", "603.4", "122.1", "701.17"];
+
+state {
+  mana A = { black: 1, white: 2, colorless: 7 };
+  card "Waning Wurm" as $creature { owner = A; zone = hand; }
+  card "Calciderm" as $shroud { owner = A; zone = hand; }
+  card "Soultether Golem" as $artifact { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $creature;
+  A cast $shroud;
+  A cast $artifact;
+}

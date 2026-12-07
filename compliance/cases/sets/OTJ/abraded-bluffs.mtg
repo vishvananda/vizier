@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.OTJ.abraded-bluffs";
+case = "Abraded Bluffs entry damage and every printed mana option";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Abraded Bluffs", "land", "entry-trigger", "damage"];
+covers = ["603.6a", "603.3d", "120.3a", "608.2c"];
+
+
+state {
+  mana A = {};
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Abraded Bluffs" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Abraded Bluffs" as $mana_0 { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Abraded Bluffs" as $mana_1 { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+actions {
+  A play $entered;
+  A choose for $entered choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $mana_0 ability printed 3 producing red;
+  A cast "Brute Force" as $payment_0 targeting $witness;
+  A activate $mana_1 ability printed 3 producing white;
+  A cast "Qilin's Blessing" as $payment_1 targeting $witness;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.spell_cast_optional_draw_ignores_nonenchantment";
+case = "The observer ignores its controller's nonenchantment spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast", "card-type", "draw", "trigger"];
+covers = ["601.2", "603.1", "603.2", "603.3"];
+
+
+state {
+  card oracle "cd98a31b-cc7e-43f9-982e-109ad9850908" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $undrawn { owner = A; zone = library; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $creature hold;
+  A pass priority;
+  B pass priority;
+}

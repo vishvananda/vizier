@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Ward of Lights",
+  "oracle_id": "edc05b33-2bfa-4692-bb3b-26b7cf111ce8",
+  "collector_numbers": [
+    "47"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_chosen_protection_rejects_target",
+    "foundation.effects.aura_chosen_protection_white",
+    "foundation.flash_cleanup.changed_controller",
+    "foundation.flash_cleanup.cleanup_sacrifice",
+    "foundation.flash_cleanup.cleanup_trigger",
+    "foundation.flash_cleanup.nonempty_main_stack",
+    "foundation.flash_cleanup.opponent_turn",
+    "foundation.flash_cleanup.returned_near_miss",
+    "foundation.flash_cleanup.sorcery_near_miss"
+  ],
+  "set_cases": [
+    "set.MIR.ward-of-lights"
+  ]
+}

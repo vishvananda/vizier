@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.WWK.join-the-ranks";
+case = "Join the Ranks creates two 1/1 white Soldier Ally tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "create-token", "soldier", "ally"];
+covers = ["111.1", "111.2", "608.2c"];
+
+state {}
+
+actions {
+  A cast "Join the Ranks" as $spell;
+}

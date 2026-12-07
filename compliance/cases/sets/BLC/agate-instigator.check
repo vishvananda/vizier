@@ -1,0 +1,17 @@
+legal;
+$instigator.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+A.life = 20;
+B.life = 14;
+C.life = 14;
+stack.objects = [];
+$instigator.power = 1;
+$instigator.toughness = 3;
+$unpaid.zone = battlefield;
+$unpaid.toughness = 3;
+$entry.zone = battlefield;
+$artifact.zone = battlefield;
+$opposing.zone = battlefield;
+battlefield.objects = [$instigator, $created_token_1, $unpaid, $entry, $artifact, $opposing];

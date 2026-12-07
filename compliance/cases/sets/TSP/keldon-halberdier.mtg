@@ -1,0 +1,79 @@
+compliance = 3;
+id = "set.TSP.keldon-halberdier";
+case = "Keldon Halberdier waits four upkeeps, casts for free, and attacks with haste and first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Keldon Halberdier", "suspend", "time-counter", "first-strike", "combat"];
+covers = ["509.1b", "510.4", "702.7a", "702.7b", "702.62"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A, B, A, B, A]; }
+  mana A = { red: 1 };
+  card "Keldon Halberdier" as $suspended { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $a_draw_1;
+    card "Mountain" as $a_draw_2;
+    card "Mountain" as $a_draw_3;
+    card "Mountain" as $a_draw_4;
+  }
+  zone B.library bottom_to_top {
+    card "Mountain" as $b_draw_1;
+    card "Mountain" as $b_draw_2;
+    card "Mountain" as $b_draw_3;
+    card "Mountain" as $b_draw_4;
+  }
+}
+
+actions {
+  A activate $suspended ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $suspended choice 0 = $suspended;
+  A pass priority;
+  B pass priority;
+  A attack [$suspended] at B hold;
+  B block [$blocker -> $suspended];
+}

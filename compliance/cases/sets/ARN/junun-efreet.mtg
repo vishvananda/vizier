@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ARN.junun_efreet";
+case = "Junún Efreet is sacrificed when its controller declines the upkeep payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Junún Efreet", "flying", "optional-payment", "sacrifice", "upkeep"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Junún Efreet" as $efreet {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

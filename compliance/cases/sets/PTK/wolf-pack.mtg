@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.PTK.wolf-pack";
+case = "Wolf Pack chooses either all combat damage to the defender or normal blocked assignment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "combat", "assignment-permission"];
+covers = ["510.1c"];
+
+state {
+  card "Wolf Pack" as $accept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wolf Pack" as $decline { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $first { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1, "+0/+1": 6}; }
+  card "Aegis Turtle" as $second { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1, "+0/+1": 6}; }
+}
+actions {
+  A attack [$accept, $decline] at B hold;
+  B block [$first -> $accept, $second -> $decline];
+  A assign combat_damage from $accept = [B: 7];
+  A assign combat_damage from $decline = [$second: 7];
+}

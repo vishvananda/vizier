@@ -1,0 +1,15 @@
+compliance = 3;
+id = "set.INV.alabaster-leech";
+case = "Alabaster Leech makes a white creature spell require another white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Alabaster Leech", "color", "cost-increase", "controller", "static-ability"];
+covers = ["105.2", "118.8", "601.2f", "604.1", "611.3b"];
+
+state {
+  card "Alabaster Leech" as $leech { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions { A cast "Elite Vanguard" as $white_spell; }

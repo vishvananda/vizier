@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.USG.child-of-gaea";
+case = "Child of Gaea tramples, regenerates, and offers independent upkeep payments that can be paid or declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Child of Gaea", "upkeep", "payment", "regeneration", "trample"];
+covers = ["603.2", "118.12", "701.15a", "701.21a", "702.19"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Child of Gaea" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Child of Gaea" as $child { owner = B; controller = B; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card "Child of Gaea" as $declined { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest_one { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest_two { owner = B; controller = B; zone = battlefield; }
+  mana B = { green: 2 };
+}
+
+actions {
+  A pass priority;
+  B activate $child ability printed 3;
+  A cast "Murder" as $destroy targeting $child;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 2, B: 5];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $child choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

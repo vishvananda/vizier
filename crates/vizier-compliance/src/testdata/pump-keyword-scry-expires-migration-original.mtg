@@ -1,0 +1,47 @@
+compliance = 3;
+id = "foundation.effects.pump_keyword_scry_expires";
+case = "Parsed pump and keyword spells with scry expire at cleanup while intrinsic keywords remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "scry", "optional-choice", "duration", "first-strike", "flying", "haste"];
+covers = ["514.2", "608.2c", "611.2a", "613.4c", "701.22a", "702.7a", "702.9a", "702.10a"];
+
+definitions {
+  card @intrinsic {
+    name = "Generic Intrinsic Keyword Witness"; types = [creature]; power = 1; toughness = 4;
+    abilities { keyword first_strike; keyword flying; keyword haste; }
+  }
+  card @strike_probe { name = "Generic First Strike Damage Probe"; types = [instant]; abilities { spell deal_damage_each 1 creature with_keyword first_strike and_players; } }
+  card @haste_probe { name = "Generic Haste Damage Probe"; types = [instant]; abilities { spell deal_damage_each 1 creature with_keyword haste and_players; } }
+}
+
+state {
+  mana B = { green: 2, colorless: 1 };
+  mana A = { colorless: 1, red: 2, white: 1 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $strike_target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $flying_target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $haste_target { owner = A; controller = A; zone = battlefield; }
+  card @intrinsic as $intrinsic { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Furious Bellow" as $strike targeting $strike_target;
+  A choose for $strike choice 0 = ordered [];
+  A cast "Hamato Guardian Stance" as $flying targeting $flying_target;
+  A choose for $flying choice 0 = ordered [];
+  A cast "Samut's Sprint" as $haste targeting $haste_target;
+  A choose for $haste choice 0 = ordered [];
+  A pass priority;
+  B pass priority;
+  B cast @strike_probe as $strike_probe;
+  B cast "Squall Line" as $flying_probe choosing { variable x = 1; };
+  B cast @haste_probe as $haste_probe;
+}

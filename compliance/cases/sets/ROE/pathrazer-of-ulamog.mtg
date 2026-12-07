@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ROE.pathrazer-of-ulamog";
+case = "Pathrazer of Ulamog requires three blockers and executes all printed abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "combat", "minimum-three-blockers"];
+covers = ["509.1b", "509.1c", "611.3b", "602.2b", "502.3", "702.29", "702.86a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Pathrazer of Ulamog" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Suntail Hawk" as $b0 { counters = {"+0/+1": 11}; owner = B; controller = B; zone = battlefield; }
+  card "Suntail Hawk" as $b1 { counters = {"+0/+1": 11}; owner = B; controller = B; zone = battlefield; }
+  card "Suntail Hawk" as $b2 { counters = {"+0/+1": 11}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $s0 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $s1 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $s2 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $s3 { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $subject choice 0 = [$s0, $s1, $s2];
+  B block [$b0 -> $subject, $b1 -> $subject, $b2 -> $subject];
+  A assign combat_damage from $subject = [$b0: 9, $b1: 0, $b2: 0];
+}

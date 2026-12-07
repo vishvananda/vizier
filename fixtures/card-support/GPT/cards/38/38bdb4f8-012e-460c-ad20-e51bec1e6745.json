@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Streetbreaker Wurm",
+  "oracle_id": "38bdb4f8-012e-460c-ad20-e51bec1e6745",
+  "collector_numbers": [
+    "133"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.GPT.streetbreaker-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GPT.streetbreaker-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 6,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

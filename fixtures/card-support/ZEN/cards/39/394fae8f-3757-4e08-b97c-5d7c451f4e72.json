@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Trusty Machete",
+  "oracle_id": "394fae8f-3757-4e08-b97c-5d7c451f4e72",
+  "collector_numbers": [
+    "209"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.ZEN.trusty-machete",
+    "set.ZEN.trusty-machete.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZEN.trusty-machete",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.ZEN.trusty-machete.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

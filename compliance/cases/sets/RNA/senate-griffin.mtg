@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.RNA.senate-griffin";
+case = "Senate Griffin may bottom or keep the top card with its entry scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Senate Griffin", "flying", "enters", "trigger", "scry", "library"];
+covers = ["401.2", "603.2", "608.2c", "701.22a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 8 };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $first;
+  }
+}
+
+actions {
+  A cast "Senate Griffin" as $griffin hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $griffin choice 0 = ordered [$first];
+  A cast "Senate Griffin" as $griffin_keep hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $griffin_keep choice 0 = ordered [];
+}

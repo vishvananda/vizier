@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Brushstrider",
+  "oracle_id": "6dfcc4bb-7cd5-4b3e-ad79-3c246a3af2a8",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.CN2.brushstrider",
+    "set.CN2.brushstrider.vigilance",
+    "set.J25.brushstrider",
+    "set.J25.brushstrider.vigilance",
+    "set.JMP.brushstrider",
+    "set.JMP.brushstrider.vigilance",
+    "set.RTR.brushstrider",
+    "set.RTR.brushstrider.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.brushstrider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.RTR.brushstrider.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.reconfigure_detach_unattached";
+case = "Reconfigure detach unattached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "reconfigure", "equipment"];
+covers = ["301.5", "702.151a", "702.151b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 8, red: 4 };
+  card oracle "c739e180-2f14-41ed-8e7e-50b7df985f35" as $gear { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $noncreature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $gear ability printed 4;
+}

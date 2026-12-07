@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 1;
+A.life = 19;
+B.cards_drawn = 1;
+B.life = 19;
+$drawn.zone = A.hand;
+$untouched.zone = A.library;
+$other_drawn.zone = B.hand;
+$other_untouched.zone = B.library;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

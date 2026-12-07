@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.provoke.multiple_instances";
+case = "Multiple provoke instances independently untap and require their targets to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "provoke", "combat", "trigger", "targeting", "persistence:provoke-multiple_instances"];
+covers = ["702.39a", "702.39b", "508.1", "509.1c", "603.3d", "608.2b"];
+
+definitions {
+  card @subject { name = "Generic Provoker"; types = [creature]; power = 2; toughness = 4; oracle_text = "Provoke\nProvoke"; }
+  card @blocker { name = "Generic Defender"; types = [creature]; power = 1; toughness = 4; }
+  card @other { name = "Generic Other Attacker"; types = [creature]; power = 1; toughness = 4; }
+}
+state {
+  card @blocker as $second { owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card @subject as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @other as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $other] at B hold;
+  checkpoint;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A choose for $subject choice 0 = $blocker;
+  A choose for $subject choice 0 = $second;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  B block [$blocker -> $subject, $second -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, $second: 0];
+}

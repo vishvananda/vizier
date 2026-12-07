@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ALA.esper-battlemage";
+case = "Esper Battlemage prevents the next two damage to its controller and shrinks a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Esper Battlemage", "activated-ability", "damage-prevention", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "602.2b", "608.2c", "611.2a", "613.4c", "615.1"];
+
+state {
+  card "Esper Battlemage" as $preventer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Esper Battlemage" as $shrink {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana B = { white: 1, black: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $preventer ability printed 1;
+  A pass priority;
+  B activate $shrink ability printed 2 choosing {
+    target_group 1 = [$target];
+  };
+}

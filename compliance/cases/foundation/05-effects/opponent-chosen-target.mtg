@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.opponent_chosen_target";
+case = "An opponent chooses the second target of a multi-target activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "damage", "target", "persistence:split-authority-target"];
+covers = ["115.1c", "602.2b", "608.2c"];
+
+state {
+  card "Cuombajj Witches" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B;
+  checkpoint;
+  B choose for $source choice 0 = A;
+}

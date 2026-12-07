@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ONS.aven-brigadier";
+case = "Aven Brigadier flies and gives other Birds and Soldiers +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Aven Brigadier", "creature", "flying", "Bird", "Soldier", "other", "+1/+1"];
+covers = ["611.2a", "613.4c", "702.9a"];
+
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Aven Brigadier" as $brigadier { owner = A; controller = A; zone = battlefield; }
+  card "Suntail Hawk" as $bird { owner = A; controller = A; zone = battlefield; }
+  card "Benalish Hero" as $soldier { owner = A; controller = A; zone = battlefield; }
+  card "Aven Squire" as $bird_soldier { owner = A; controller = A; zone = battlefield; }
+  card "Suntail Hawk" as $opponent_bird { owner = B; controller = B; zone = battlefield; }
+  card "Benalish Hero" as $opponent_soldier { owner = B; controller = B; zone = battlefield; }
+  card "Aven Squire" as $opponent_both { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $outsider { owner = A; controller = A; zone = battlefield; }
+  card "Hurricane" as $probe { owner = A; controller = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $probe choosing { variable x = 1; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Cavern Crawler",
+  "oracle_id": "c7cfb120-1344-4b4e-9c6f-f969ba9c4a18",
+  "collector_numbers": [
+    "181"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.MMQ.cavern-crawler",
+    "set.MMQ.cavern-crawler.activated-pump",
+    "set.MMQ.cavern-crawler.mountainwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.cavern-crawler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 0,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MMQ.cavern-crawler.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 0,
+        "power_change": 1,
+        "toughness": 3,
+        "toughness_change": -1
+      }
+    },
+    {
+      "case_id": "set.MMQ.cavern-crawler.mountainwalk",
+      "template": "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

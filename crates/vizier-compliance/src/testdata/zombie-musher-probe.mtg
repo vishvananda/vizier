@@ -1,0 +1,53 @@
+compliance = 3;
+id = "set.CSP.zombie-musher";
+case = "Zombie Musher regenerates using snow mana and snow landwalk rejects a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Zombie Musher", "snow-mana", "regeneration", "replacement-effect", "snow-landwalk"];
+covers = ["602.2", "608.2c", "701.8a", "701.15a", "701.15b", "702.14", "107.4h"];
+
+definitions {
+  card @snow_land {
+    name = "Generic Snow Forest";
+    supertypes = [basic, snow];
+    types = [land];
+    subtypes = [Forest];
+  }
+  card @defending_snow_land {
+    name = "Generic Snow Basic Land";
+    supertypes = [basic, snow];
+    types = [land];
+  }
+  card @blocker {
+    name = "Generic Blocker";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+  card @destroy_creature {
+    name = "Generic Creature Destruction";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card "Zombie Musher" as $musher {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  card @snow_land as $snow_forest { owner = A; controller = A; zone = battlefield; }
+  card "Zombie Musher" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @defending_snow_land as $defending_snow { owner = B; controller = B; zone = battlefield; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $musher ability printed 2;
+  A cast @destroy_creature as $destroy targeting $musher;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

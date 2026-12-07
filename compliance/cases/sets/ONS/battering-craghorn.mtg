@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ONS.battering-craghorn";
+case = "Battering Craghorn casts face down, pays its morph cost, and kills a blocker before return damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Battering Craghorn", "morph", "face-down", "first-strike"];
+covers = ["702.7", "702.37", "708.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Battering Craghorn" as $subject { owner = A; controller = A; zone = hand; }
+  card "Battering Craghorn" as $hidden { owner = A; controller = A; zone = hand; }
+  card "Borderland Minotaur" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 7, red: 2 };
+}
+actions {
+  A activate $subject ability printed 2;
+  A activate $hidden ability printed 2;
+  A activate $subject ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

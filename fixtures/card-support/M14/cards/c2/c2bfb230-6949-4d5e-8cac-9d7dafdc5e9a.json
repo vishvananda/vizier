@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Dawnstrike Paladin",
+  "oracle_id": "c2bfb230-6949-4d5e-8cac-9d7dafdc5e9a",
+  "collector_numbers": [
+    "15"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.M14.dawnstrike-paladin",
+    "set.M14.dawnstrike-paladin.lifelink",
+    "set.M14.dawnstrike-paladin.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.dawnstrike-paladin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.M14.dawnstrike-paladin.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 2
+      }
+    },
+    {
+      "case_id": "set.M14.dawnstrike-paladin.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

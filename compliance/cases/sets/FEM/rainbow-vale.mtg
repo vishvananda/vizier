@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FEM.rainbow-vale";
+case = "Rainbow Vale produces mana and an opponent gains control at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Rainbow Vale", "land", "mana", "delayed-trigger", "control"];
+covers = ["106.1", "305.6", "602.1", "602.2b", "603.7b", "605.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Rainbow Vale" as $vale {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Seal of Fire" as $proof { owner = A; controller = A; zone = hand; }
+  mana A = { red: 0 };
+}
+
+actions {
+  A activate $vale ability printed 1 producing red;
+  A cast $proof;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $vale choice 0 = B;
+}

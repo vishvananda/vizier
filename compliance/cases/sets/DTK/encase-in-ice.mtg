@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DTK.encase-in-ice";
+case = "Encase in Ice flashes in during the end step, taps a red creature, and prevents its next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Encase in Ice", "flash", "aura", "red", "tap", "untap-step"];
+covers = ["603.6a", "702.5a", "702.8a", "502.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Encase in Ice" as $ice { owner = A; zone = hand; }
+  card "Goblin Assailant" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Goblin Assailant" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $ice targeting $creature;
+  A pass priority;
+  B pass priority;
+}

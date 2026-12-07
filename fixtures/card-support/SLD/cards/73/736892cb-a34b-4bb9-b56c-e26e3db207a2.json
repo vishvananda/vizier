@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Mana Vault",
+  "oracle_id": "736892cb-a34b-4bb9-b56c-e26e3db207a2",
+  "collector_numbers": [
+    "796★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.draw_step_source_rechecks_tapped_at_resolution",
+    "foundation.turn.draw_step_tapped_source_damages_controller",
+    "foundation.turn.static_untap_restriction",
+    "foundation.turn.upkeep_payment_untaps_source"
+  ],
+  "set_cases": [
+    "set.2ED.mana_vault_damages_controller_while_tapped",
+    "set.2ED.mana_vault_pays_to_untap",
+    "set.2ED.mana_vault_produces_three_colorless_mana"
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.source_trigger_alternatives.entry_and_death_surveil";
+case = "Wary Thespian makes an independent surveil choice on entry and death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "zone-change", "boundary:recipient-root-order", "persistence:source-trigger-entry-and-death-surveil"];
+covers = ["603.2", "603.6a", "603.6c", "701.25a"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "448cc829-1596-4aec-b180-c0c1e0566f6b" as $subject { owner = A; zone = hand; }
+  card oracle "8d02b297-97c4-4379-9862-0a462400f66f" as $altar { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $untouched;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = ordered [$first];
+  A activate $altar ability printed 1 producing green choosing { sacrifice = $subject; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = ordered [$second];
+}

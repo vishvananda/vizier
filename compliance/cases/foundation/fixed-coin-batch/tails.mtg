@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.fixed_coin_batch.tails";
+case = "Two tails give Two-Headed Giant menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "combat", "coin-flip", "boundary:recipient-root-order", "persistence:fixed-coin-tails"];
+covers = ["508.1m", "509.1b", "702.111b", "705.2"];
+
+state {
+  card oracle "e0efb48b-e7e5-4ed0-a7de-c8f72d357319" as $giant { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$giant] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B block [$first -> $giant];
+}

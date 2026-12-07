@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ONS.shaleskin-bruiser";
+case = "Shaleskin Bruiser gets +3/+0 for each other attacking Beast, excludes idle and opposing kin and a non-Beast, tramples through a blocker, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Shaleskin Bruiser", "Beast", "trample", "attacking", "trigger", "other", "until-end-of-turn"];
+covers = ["508.1", "509.1b", "510.1c", "603.2", "611.2a", "613.4c", "702.19a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $next_draw { owner = B; zone = library; }
+  card "Shaleskin Bruiser" as $bruiser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $beast { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $second_beast { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $idle_beast { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $opposing_beast { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cylian Elf" as $nonbeast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bruiser, $beast, $second_beast, $nonbeast] at B hold;
+  B block [$blocker -> $bruiser];
+  A assign combat_damage from $bruiser = [$blocker: 1, B: 9];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

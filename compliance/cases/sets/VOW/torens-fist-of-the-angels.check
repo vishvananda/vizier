@@ -1,0 +1,10 @@
+legal;
+$subject.power = 3;
+$subject.toughness = 3;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green, white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Human", "Soldier"];
+battlefield.objects = [$haste, $subject, $companion, $created_token_1, $intruder];
+stack.objects = [];

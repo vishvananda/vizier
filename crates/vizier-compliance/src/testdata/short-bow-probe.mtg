@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.BLB.short-bow";
+case = "Short Bow gives its equipped creature +1/+1 reach and vigilance across attacking and blocking a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Short Bow", "equip", "reach", "vigilance", "power-toughness", "combat"];
+covers = ["702.6a", "702.17a", "702.20b", "613.4c"];
+
+definitions {
+  card @creature {
+    name = "Generic Short Bow Carrier";
+    types = [creature]; power = 2; toughness = 2;
+  }
+  card @flyer {
+    name = "Generic Equipment Reach Flyer";
+    types = [creature]; power = 1; toughness = 20;
+    abilities { keyword flying; }
+  }
+  card @draw { name = "Generic Equipment Turn Draw"; types = [artifact]; }
+}
+
+state {
+  card "Short Bow" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card @creature as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1 };
+  card @flyer as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @draw as $a_draw { owner = A; controller = A; zone = library; }
+  card @draw as $b_draw { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+  A attack [$creature] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$creature -> $flyer];
+}

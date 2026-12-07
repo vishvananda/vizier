@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.grizzled-wolverine";
+case = "Grizzled Wolverine pumps itself by +2/+0 while blocked during declare blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Grizzled Wolverine", "activated-ability", "combat", "blocking", "once-each-turn", "power-toughness"];
+covers = ["509.1b", "602.1", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Grizzled Wolverine" as $wolverine {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Yotian Soldier" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$wolverine] at B hold;
+  B block [$blocker -> $wolverine];
+  A activate $wolverine ability printed 1;
+}

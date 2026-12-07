@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ICE.balduvian-hydra";
+case = "Balduvian Hydra enters with counters, spends one to prevent damage, and grows during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Balduvian Hydra", "activated-ability", "counter", "damage", "prevention", "upkeep", "variable-cost"];
+covers = ["107.3a", "107.3i", "120.3", "122.1", "122.1a", "503.1", "602.2b", "602.5", "608.2c", "615.1a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  player A { life = 20; }
+  mana A = { red: 5 };
+}
+
+actions {
+  A cast "Balduvian Hydra" as $hydra choosing { variable x = 2; };
+  A activate $hydra ability printed 2;
+  A cast "Gut Shot" as $blast targeting $hydra;
+}

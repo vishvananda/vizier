@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MOM.pile-on";
+case = "Pile On convokes its full cost, destroys a planeswalker and surveils two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Pile On", "convoke", "destroy", "surveil"];
+covers = ["115.1a", "608.2b", "608.2c", "701.8a"];
+
+state {
+  card "Pile On" as $spell { owner = A; zone = hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Muck Rats" as $black { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $three { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Island" as $kept; card "Forest" as $discarded; }
+  mana A = {};
+}
+actions {
+  A cast $spell targeting $walker;
+  A choose for $spell choice 0 = ordered [$discarded];
+}

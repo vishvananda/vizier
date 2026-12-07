@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Staunch Shieldmate",
+  "oracle_id": "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.target_banding_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.M21.staunch-shieldmate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M21.staunch-shieldmate",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Dwarf\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

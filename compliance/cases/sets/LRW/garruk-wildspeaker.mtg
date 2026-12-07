@@ -1,0 +1,70 @@
+compliance = 3;
+id = "set.LRW.garruk-wildspeaker";
+case = "Garruk untaps two lands, makes a Beast, boosts his current team with trample and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Garruk Wildspeaker", "planeswalker", "loyalty", "untap", "token", "power-toughness", "trample", "duration"];
+covers = ["306.5", "606.3", "701.21a", "701.6a", "611.2a", "702.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Garruk Wildspeaker" as $garruk_a { owner = A; controller = A; zone = battlefield; }
+  card "Garruk Wildspeaker" as $garruk_b { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $witness { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Chieftain" as $late { owner = A; controller = A; zone = hand; }
+  card "Barbary Apes" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_b { owner = B; zone = library; }
+  card "Urza's Bauble" as $drawn_c { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_d { owner = B; zone = library; }
+  card "Maze of Ith" as $land_one { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $land_two { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $garruk_a ability printed 1 hold choosing { target_group 1 = [$land_one, $land_two]; };
+  A pass priority;
+  B pass priority;
+  A attack [] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $garruk_b ability printed 2 creating $beast;
+  B pass priority;
+  A pass priority;
+  B attack [] at A hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $garruk_a ability printed 3;
+  A activate $mountain_one ability printed 1;
+  A activate $mountain_two ability printed 1;
+  A cast $late;
+  A attack [$witness, $late] at B hold;
+  B block [$blocker -> $witness];
+  A assign combat_damage from $witness = [$blocker: 2, B: 3];
+  B attack [] at A;
+  A attack [$witness, $late] at B;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ALA.swerve";
+case = "Swerve changes a single-target spell to a new legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Swerve", "spell", "stack", "targeting", "target-change"];
+covers = ["115.1a", "115.7b", "608.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, red: 1 };
+  mana B = { blue: 1, red: 1 };
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A cast "Swerve" as $swerve targeting $bolt hold;
+  A pass priority;
+  B pass priority;
+  A choose for $swerve choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

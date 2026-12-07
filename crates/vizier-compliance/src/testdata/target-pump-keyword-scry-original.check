@@ -1,0 +1,13 @@
+legal;
+$spell.zone = A.graveyard;
+$target.zone = battlefield;
+$target.power = %{2 + power_change};
+$target.toughness = %{20 + toughness_change};
+$target.damage = 1;
+$other.zone = battlefield;
+$other.power = 2;
+$other.toughness = 20;
+$other.damage = 0;
+A.library.objects = [$top, $bottom];
+B.library.objects = [$opposing_bottom, $opposing_top];
+stack.objects = [];

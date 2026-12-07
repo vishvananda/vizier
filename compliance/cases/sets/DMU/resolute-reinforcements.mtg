@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DMU.resolute-reinforcements";
+case = "Resolute Reinforcements uses its flash reminder to cast during the opponent's main phase and creates a Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Resolute Reinforcements", "flash", "Soldier", "token"];
+covers = ["111.1", "111.2", "601.3", "603.6a", "608.2c", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { colorless: 1, white: 1 };
+  card "Resolute Reinforcements" as $spell { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

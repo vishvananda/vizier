@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MOR.shinewend";
+case = "Shinewend enters with one counter, can block flying, and spends its own counter to destroy an enchantment even after dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "shinewend", "enters-with-counter", "activated-ability", "destroy-enchantment"];
+covers = ["122.1a", "602.2b", "608.2c", "704.5f", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Shinewend" as $shinewend { owner = A; controller = A; zone = A.hand; }
+  card "Shinewend" as $retained { owner = A; zone = A.hand; }
+  card "Seal of Strength" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Experimental Aviator" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  mana A = { white: 3, colorless: 3 };
+}
+
+actions {
+  A cast $shinewend hold;
+  A pass priority;
+  B pass priority;
+  A cast $retained;
+  A activate $shinewend ability printed 3 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A attack [$advance] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [$flyer] at A hold;
+  A block [$retained -> $flyer];
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Firebending Student",
+  "oracle_id": "1ad3be51-f68b-46d6-b58e-400b50e384f1",
+  "collector_numbers": [
+    "139",
+    "342",
+    "393"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.firebending.before_resolution",
+    "foundation.firebending.controller",
+    "foundation.firebending.expired",
+    "foundation.firebending.last_known_power",
+    "foundation.firebending.negative_power",
+    "foundation.firebending.power_resolution",
+    "foundation.firebending.retained"
+  ],
+  "set_cases": [
+    "set.TLA.firebending-student"
+  ]
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.mystic-remora";
+case = "Mystic Remora draws when an opponent casts a noncreature spell without paying four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Mystic Remora", "cumulative-upkeep", "draw", "optional-payment", "spell-cast", "noncreature"];
+covers = ["118.3", "121.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "702.24"];
+
+state {
+  mana B = { black: 1 };
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mystic Remora" as $remora {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dark Ritual" as $spell { owner = B; zone = hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B cast $spell hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A choose for $remora choice 0 = $remora;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Tangle Hulk",
+  "oracle_id": "f6d0360c-ebc6-48b5-80ad-d52dadcdd5f5",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.MBS.tangle-hulk",
+    "set.MBS.tangle-hulk.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.tangle-hulk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 5,
+        "subtypes": "[\"Beast\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MBS.tangle-hulk.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "position": 1
+      }
+    }
+  ]
+}

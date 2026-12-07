@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.NPH.elesh-norn-grand-cenobite";
+case = "Elesh Norn alone has vigilance and modifies other creatures by controller, not owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Elesh Norn, Grand Cenobite", "vigilance", "other", "continuous-effect"];
+covers = ["508.1f", "604.1", "611.3b", "613.4c", "704.5f", "702.20a", "702.20b", "702.20c"];
+
+state {
+  card "Elesh Norn, Grand Cenobite" as $norn {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $ally {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $opposing_small { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $opposing_large { owner = A; controller = B; zone = battlefield; }
+}
+
+actions { A attack [$norn, $ally] at B hold; }

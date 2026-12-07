@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Riot Devils",
+  "oracle_id": "228ee6b0-2012-4ef8-8aab-552feece801d",
+  "collector_numbers": [
+    "160"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ISD.riot-devils"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.riot-devils",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Devil\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

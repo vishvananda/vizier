@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.ordered-counted-mana.self-sacrifice-before-counted-tap-for-activation";
+case = "Tinder Wall is sacrificed before Temple taps to fund Jayemdae Tome";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-payment", "activation-legality", "boundary:committed-mana-source-order", "persistence:counted-mana-funded-activation"];
+covers = ["601.2g", "602.2a", "602.2b", "605.3b"];
+
+state {
+  mana A = {};
+  card oracle "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e" as $wall { owner = A; zone = battlefield; }
+  card oracle "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df" as $temple { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $tapped_land { owner = A; zone = battlefield; tapped = true; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $tome ability printed 1;
+  checkpoint;
+  A payment activate $wall;
+  A payment activate $temple;
+  A payment commit;
+}

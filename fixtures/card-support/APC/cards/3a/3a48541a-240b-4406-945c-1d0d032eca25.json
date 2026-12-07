@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Llanowar Dead",
+  "oracle_id": "3a48541a-240b-4406-945c-1d0d032eca25",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.APC.llanowar-dead",
+    "set.APC.llanowar-dead.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.APC.llanowar-dead",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.APC.llanowar-dead.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "black",
+        "consumer": "\"Typhoid Rats\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

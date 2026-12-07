@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.fog";
+case = "Fog prevents an unblocked creature's combat damage for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Fog", "combat", "damage", "prevention"];
+covers = ["120.3", "510.1a", "608.2c", "615.1a", "615.7"];
+
+state {
+  mana A = { green: 1 };
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast "Fog" as $fog;
+}

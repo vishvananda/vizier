@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Silverback Ape",
+  "oracle_id": "a72f9437-d652-4a64-99df-a307a6dd9a0d",
+  "collector_numbers": [
+    "141"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.8ED.silverback-ape",
+    "set.S99.silverback-ape"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.silverback-ape",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Ape\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

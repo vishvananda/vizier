@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.damaged_creature_later_death_adds_counter";
+case = "Damage history lasts across actions until the damaged creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "damage", "duration", "trigger"];
+covers = ["120.3e", "122.1a", "603.2", "603.10a", "700.4", "701.8"];
+
+state {
+  card "Blood Cultist" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Valiant Guard" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $victim;
+  A cast "Fell" as $destroy targeting $victim;
+}

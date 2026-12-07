@@ -1,0 +1,52 @@
+compliance = 3;
+id = "foundation.effects.granting_counter_independent_copies";
+case = "Generic Counter Training adds an Arrow counter at upkeep and its enchanted creature uses that counter to damage an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Generic Counter Training", "Aura", "upkeep", "optional trigger", "Arrow counter", "granted ability", "attacking creature", "damage"];
+covers = ["115.1a", "503.1", "603.1", "603.2", "603.3", "602.2b", "608.2c", "120.3"];
+
+definitions {
+card @untap { name = "Generic Grant Untap"; types = [instant]; oracle_text = "Untap target creature."; }
+
+  card @subject { name = "Generic Counter Training"; mana_cost = [colored white 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nAt the beginning of your upkeep, you may put an arrow counter on this Aura.\nEnchanted creature has \"{T}: This creature deals X damage to target attacking or blocking creature, where X is the number of arrow counters on Generic Counter Training.\"\n{0}: Put an arrow counter on this Aura."; }
+  card @carrier { name = "Generic Archery Carrier"; types = [creature]; power = 2; toughness = 4; }
+  card @attacker { name = "Generic Arrow Target Attacker"; types = [creature]; power = 2; toughness = 10; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $archery { owner = A; controller = A; zone = hand; }
+  card @subject as $second { owner = A; controller = A; zone = hand; }
+  mana A = { white: 2 };
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card @carrier as $carrier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+ A cast $archery targeting $carrier;
+ A cast $second targeting $carrier;
+ A activate $archery ability printed 4;
+ A activate $archery ability printed 4;
+ A activate $second ability printed 4;
+ A activate $second ability printed 4;
+ A activate $second ability printed 4;
+ A activate $second ability printed 4;
+ A activate $second ability printed 4;
+ A attack [$attacker] at B hold;
+ A pass priority;
+ B activate $carrier ability printed 1 targeting $attacker hold;
+ B cast @untap as $untap targeting $carrier hold;
+ B pass priority;
+ A pass priority;
+ A pass priority;
+ B activate $carrier ability printed 2 targeting $attacker hold;
+ B pass priority;
+ A pass priority;
+ A pass priority;
+ B pass priority;
+}

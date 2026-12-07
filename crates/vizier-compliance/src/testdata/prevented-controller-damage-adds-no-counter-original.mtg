@@ -1,0 +1,48 @@
+compliance = 3;
+id = "foundation.effects.prevented_controller_damage_adds_no_counter";
+case = "Fully prevented controller damage cannot fund a counter-cost ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "damage", "illegal", "prevention", "trigger"];
+covers = ["120.3a", "122.1", "603.2", "615.1a"];
+
+definitions {
+  card @reservoir {
+    name = "Generic Prevented Controller-Damage Reservoir";
+    types = [artifact, creature];
+    power = 0;
+    toughness = 2;
+    abilities {
+      trigger source_controller_is_dealt_damage effect add_source_counters_equal_to_damage vitality;
+      activated self_regenerate removing_source_counter vitality 1;
+    }
+  }
+  card @pinger {
+    name = "Generic Prevented Controller Pinger";
+    types = [artifact];
+    abilities {
+      activated deal_damage target 1 { mana_cost = [red 1]; taps_source = false; }
+    }
+  }
+  card @salve {
+    name = "Generic Controller Prevention Salve";
+    types = [instant];
+    abilities { spell modal_life_gain_or_prevent_damage 1; }
+  }
+}
+
+state {
+  mana A = { red: 1 };
+  card @reservoir as $reservoir { owner = A; controller = A; zone = battlefield; }
+  card @pinger as $pinger { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @salve as $salve choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [A];
+  };
+  A activate $pinger ability printed 1 targeting A;
+  A activate $reservoir ability printed 2;
+}

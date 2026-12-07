@@ -1,0 +1,79 @@
+{
+  "schema": 2,
+  "name": "River Herald Guide",
+  "oracle_id": "b9687fef-4cb2-4bf1-91ad-49dada07f4d6",
+  "collector_numbers": [
+    "209"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.enters_explore_bin_template",
+    "foundation.effects.enters_explore_empty_template",
+    "foundation.effects.enters_explore_keep_template",
+    "foundation.effects.enters_explore_land_template",
+    "foundation.effects.explore_empty_library",
+    "foundation.effects.explore_land_to_hand",
+    "foundation.effects.explore_near_miss_draw",
+    "foundation.effects.explore_nonland_on_top",
+    "foundation.effects.explore_nonland_to_graveyard"
+  ],
+  "set_cases": [
+    "set.LCI.river-herald-guide",
+    "set.LCI.river-herald-guide.enters-explore",
+    "set.LCI.river-herald-guide.enters-explore-bin-template",
+    "set.LCI.river-herald-guide.enters-explore-empty-template",
+    "set.LCI.river-herald-guide.enters-explore-keep-template",
+    "set.LCI.river-herald-guide.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LCI.river-herald-guide",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Merfolk\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LCI.river-herald-guide.enters-explore",
+      "template": "foundation.effects.enters_explore_land_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "power": 3,
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LCI.river-herald-guide.enters-explore-bin-template",
+      "template": "foundation.effects.enters_explore_bin_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.river-herald-guide.enters-explore-empty-template",
+      "template": "foundation.effects.enters_explore_empty_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.river-herald-guide.enters-explore-keep-template",
+      "template": "foundation.effects.enters_explore_keep_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.river-herald-guide.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

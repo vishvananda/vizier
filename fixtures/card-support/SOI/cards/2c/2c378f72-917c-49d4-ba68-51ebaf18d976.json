@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Stormrider Spirit",
+  "oracle_id": "2c378f72-917c-49d4-ba68-51ebaf18d976",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.SOI.stormrider-spirit",
+    "set.SOI.stormrider-spirit.flash",
+    "set.SOI.stormrider-spirit.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.stormrider-spirit",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.SOI.stormrider-spirit.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SOI.stormrider-spirit.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

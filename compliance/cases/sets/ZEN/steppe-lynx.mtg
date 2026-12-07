@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ZEN.steppe-lynx";
+case = "Steppe Lynx gets a separate bonus for each land its controller plays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Steppe Lynx", "landfall", "entry-trigger", "power-toughness"];
+covers = ["305.2a", "603.1", "603.2", "603.6a", "611.2a"];
+
+state {
+  card oracle "b16cef02-dcf8-4866-ac42-6ee929ddbea2" as $lynx { owner = A; zone = battlefield; }
+  card oracle "05074b68-6b31-4f9f-b3ec-bffe3e7eab47" as $other { owner = B; zone = battlefield; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $extra_land { owner = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $nonland { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $nonland;
+  A play $first;
+  A pass priority;
+  B pass priority;
+  A play $second;
+  A pass priority;
+  B pass priority;
+}

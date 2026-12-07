@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LEG.thunder-spirit";
+case = "Thunder Spirit flies and kills a flying blocker with first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Thunder Spirit", "combat", "first strike", "flying"];
+covers = ["509.1b", "510.4", "702.7a", "702.7b", "702.9a", "702.9b"];
+
+state {
+  card "Thunder Spirit" as $spirit {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dawn Gryff" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$spirit] at B hold;
+  B block [$blocker -> $spirit];
+}

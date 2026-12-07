@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.effects.controlled_flying_creature_activation_condition_rejects_unpaid";
+case = "The flying condition does not waive the red mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "activation-restriction", "continuous-effect", "flying"];
+covers = ["509.1b", "602.5", "608.2c", "611.2a", "702.9b"];
+
+state {
+  card oracle "bbd30183-524c-4b93-b953-90853ec3f39f" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "780f8be6-d477-43ca-92ba-0fe480bbd54d" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "f097a059-5505-4c3c-b879-7853ab6972ed" as $support { counters = {"-0/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $blocker ability printed 1 hold;
+  B block [$blocker -> $attacker];
+}

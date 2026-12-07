@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Wandering Tombshell",
+  "oracle_id": "768c78f3-f09c-4b77-974d-514925e8df5e",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DTK.wandering-tombshell"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.wandering-tombshell",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Turtle\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

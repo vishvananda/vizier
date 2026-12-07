@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Scarwood Goblins",
+  "oracle_id": "5314e57b-107c-4478-9cdb-51d1732f9468",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DRK.scarwood-goblins"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DRK.scarwood-goblins",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

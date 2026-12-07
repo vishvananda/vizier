@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.detain.one";
+case = "Up to two detains one creature and leaves an unselected creature able to activate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "detain", "restriction", "duration"];
+covers = ["701.35a", "611.2a", "608.2b", "602.1", "508.1c", "509.1b"];
+# Typed owner: captured_rule::Detain, game::rule_query_effect, game::detain.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+
+state {
+  mana B = { colorless: 1, green: 1 };
+  mana A = { colorless: 2, white: 1, green: 2 };
+  card oracle "3b14e7ea-e01c-421d-acd2-0b70436ca6aa" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4dda5f21-11d6-40ce-be24-7c9529272c25" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $friendly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast oracle "ace64875-ca4b-45c7-8b46-29ef2f2629dd" as $spell choosing { target_group 1 = [$victim]; };
+  A pass priority;
+  B activate $other ability printed 1;
+  A cast oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+}

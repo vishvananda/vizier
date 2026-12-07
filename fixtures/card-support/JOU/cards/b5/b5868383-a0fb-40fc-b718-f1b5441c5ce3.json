@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Skyspear Cavalry",
+  "oracle_id": "b5868383-a0fb-40fc-b718-f1b5441c5ce3",
+  "collector_numbers": [
+    "26"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.JOU.skyspear-cavalry",
+    "set.JOU.skyspear-cavalry.double-strike",
+    "set.JOU.skyspear-cavalry.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.skyspear-cavalry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.JOU.skyspear-cavalry.double-strike",
+      "template": "foundation.combat.double_strike_blocked_hits_twice",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.JOU.skyspear-cavalry.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

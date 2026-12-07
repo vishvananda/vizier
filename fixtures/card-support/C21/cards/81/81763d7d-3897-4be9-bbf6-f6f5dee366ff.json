@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Memorial to Genius",
+  "oracle_id": "81763d7d-3897-4be9-bbf6-f6f5dee366ff",
+  "collector_numbers": [
+    "301"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_two_topdeck_existing_hand",
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.DOM.memorial-to-genius"
+  ]
+}

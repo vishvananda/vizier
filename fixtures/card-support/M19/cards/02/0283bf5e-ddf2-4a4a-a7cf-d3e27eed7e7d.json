@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Goblin Trashmaster",
+  "oracle_id": "0283bf5e-ddf2-4a4a-a7cf-d3e27eed7e7d",
+  "collector_numbers": [
+    "144"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.controlled_subtype_modifier_instances",
+    "foundation.effects.oracle_creature_sacrifice_activation_rejects_wrong_type",
+    "foundation.effects.subtype_sacrifice_destroy_rejects_nonartifact",
+    "foundation.effects.subtype_sacrifice_destroy_rejects_opponent",
+    "foundation.effects.subtype_sacrifice_destroy_rejects_wrong_subtype",
+    "foundation.effects.subtype_sacrifice_repeat_and_source_departure",
+    "foundation.effects.tap_sacrifice_destroys_any_permanent_type"
+  ],
+  "set_cases": [
+    "set.M19.goblin-trashmaster"
+  ]
+}

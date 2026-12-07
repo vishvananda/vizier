@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Pillage",
+  "oracle_id": "0b137853-7cb9-424b-8285-12938991eafb",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact",
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.destroy_target_without_regeneration"
+  ],
+  "set_cases": [
+    "set.ALL.pillage"
+  ]
+}

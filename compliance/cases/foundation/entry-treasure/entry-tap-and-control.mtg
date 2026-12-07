@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entry-treasure.entry-tap-and-control";
+case = "Grey Dog's Treasure enters tapped while Brazen Freebooter's Treasure enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "entry", "create-token", "treasure", "boundary:recipient-root-order", "persistence:single-tapped-treasure-entry"];
+covers = ["110.5b", "111.10a", "603.2", "608.2c"];
+
+state {
+  mana A = { red: 1, colorless: 6 };
+  card oracle "6f83da19-fd89-44ec-88f3-0c3fddfbd1b2" as $dog { owner = A; zone = hand; }
+  card oracle "13e8d063-eece-4f38-83f6-02403130defa" as $freebooter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dog hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $freebooter;
+}

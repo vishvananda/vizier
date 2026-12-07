@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Tormented Angel",
+  "oracle_id": "176eeafd-0482-4fa4-9174-10f8b9494d9b",
+  "collector_numbers": [
+    "22"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.UDS.tormented-angel",
+    "set.UDS.tormented-angel.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.tormented-angel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.UDS.tormented-angel.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Shepherd of the Lost",
+  "oracle_id": "d8c70f2f-985c-4982-97eb-99da3810e048",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.ZEN.shepherd-of-the-lost",
+    "set.ZEN.shepherd-of-the-lost.first-strike",
+    "set.ZEN.shepherd-of-the-lost.flying",
+    "set.ZEN.shepherd-of-the-lost.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZEN.shepherd-of-the-lost",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ZEN.shepherd-of-the-lost.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ZEN.shepherd-of-the-lost.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ZEN.shepherd-of-the-lost.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

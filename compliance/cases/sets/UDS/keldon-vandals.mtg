@@ -1,0 +1,48 @@
+compliance = 3;
+id = "set.UDS.keldon-vandals";
+case = "Keldon Vandals destroys an artifact when it enters and echoes at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Keldon Vandals", "creature", "echo", "enters", "destroy", "target-artifact"];
+covers = ["702.30", "603.2", "608.2c", "701.8a"];
+
+# Review: Existing typed artifact-entry destruction and echo upkeep payment compose unchanged. Proof: foundation.entry-destroy-artifact.opponent-artifact, foundation.entry-destroy-artifact.reject-nonartifact, foundation.turn.echo_paid_preserves_source, foundation.turn.echo_declined_sacrifices_source and foundation.turn.echo_second_upkeep_no_trigger.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, red: 1 };
+  mana B = { colorless: 2, red: 1 };
+  card "Keldon Vandals" as $vandals { owner = A; controller = A; zone = hand; }
+  card "Keldon Vandals" as $echo_source { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $b_draw { owner = B; zone = library; }
+  card "Welding Jar" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $vandals;
+  A choose for $vandals choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

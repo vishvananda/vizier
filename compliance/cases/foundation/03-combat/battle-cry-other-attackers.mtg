@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.combat.battle_cry_other_attackers";
+case = "Battle cry boosts each other attacker but neither its source nor idle or opposing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "battle-cry", "trigger", "until-end-of-turn"];
+covers = ["508.1", "603.2", "611.2a", "702.91a", "702.91b"];
+
+state {
+  card "Loxodon Partisan" as $source { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Loxodon Partisan" as $idle_cry { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Loxodon Partisan" as $opposing_cry { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$source, $first, $second] at B;
+}

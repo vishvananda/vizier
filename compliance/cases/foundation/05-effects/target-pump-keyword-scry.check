@@ -1,0 +1,11 @@
+legal;
+$target.zone = battlefield;
+$target.power = 5;
+$target.toughness = 2;
+$target.damage = 0;
+$other.power = 2;
+$blocker.zone = B.graveyard;
+A.library.objects = [$top, $bottom];
+B.library.objects = [$opposing_bottom, $opposing_top];
+$spell.zone = A.graveyard;
+stack.objects = [];

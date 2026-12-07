@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.activation-object-count.land-count-before-cost";
+case = "Cryptic Caves is the fifth controlled land before it pays its own cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "activation-legality", "persistence:activation-count-land-count-before-cost"];
+covers = ["602.2b", "602.5"];
+
+state {
+  card oracle "b2eb7a64-a307-4a78-a25d-63fb3ae1e237" as $source { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plain { owner = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 2 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

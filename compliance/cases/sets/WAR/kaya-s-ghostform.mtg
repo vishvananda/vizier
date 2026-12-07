@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.WAR.kaya-s-ghostform";
+case = "Kaya's Ghostform returns enchanted creatures after death and exile under its controller's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Kaya's Ghostform", "aura", "creature", "planeswalker", "dies", "exile", "return"];
+covers = ["303.4", "603.6c", "400.7", "110.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $death_creature { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $exile_creature { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; zone = A.hand; }
+  card "Wander Off" as $exile { owner = A; zone = A.hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 3}; owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 8, colorless: 5 };
+}
+
+actions {
+  A cast "Kaya's Ghostform" as $death_ghost targeting $death_creature;
+  A cast "Kaya's Ghostform" as $exile_ghost targeting $exile_creature;
+  A cast "Kaya's Ghostform" as $walker_ghost targeting $walker;
+  A cast "Hero's Downfall" as $walker_destroy targeting $walker;
+  A cast $destroy targeting $death_creature;
+  A cast $exile targeting $exile_creature;
+}

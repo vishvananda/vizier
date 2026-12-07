@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.fabricate.changed-controller";
+case = "Fabricate retains its trigger controller when its source changes control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "fabricate", "entry", "counters", "servo"];
+covers = ["702.123a", "702.123b", "603.2", "608.2c", "400.7"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  mana B = { colorless: 3, blue: 1 };
+  card oracle "1782bfd7-7d8f-4ed2-9d45-ba9adb41e996" as $subject { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $removal { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $removal targeting $subject hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = false;
+}

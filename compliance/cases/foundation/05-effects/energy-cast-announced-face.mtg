@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.energy.cast_announced_face";
+case = "An energy alternate cost reads the announced Adventure face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:energy-announced-face", "energy", "exile", "adventure", "casting"];
+covers = ["122.1", "601.2f", "608.2", "715.3a"];
+
+state {
+  player A { life = 20; counters = {"energy": 1}; }
+  card "Amped Raptor" as $raptor { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $forest;
+    card "Beanstalk Giant // Fertile Footsteps" as $hit;
+  }
+  mana A = { red: 1, colorless: 1 };
+}
+actions {
+  A cast $raptor hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $raptor choice 0 = $hit;
+  A pass priority; B pass priority;
+  A choose for $hit choice 0 = [$forest];
+}

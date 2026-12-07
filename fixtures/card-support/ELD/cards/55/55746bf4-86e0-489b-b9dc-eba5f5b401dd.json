@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Trapped in the Tower",
+  "oracle_id": "55746bf4-86e0-489b-b9dc-eba5f5b401dd",
+  "collector_numbers": [
+    "33"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_creature_lock_rejects_activation",
+    "foundation.effects.attached_creature_lock_rejects_attack",
+    "foundation.effects.attached_creature_lock_rejects_block",
+    "foundation.effects.attached_creature_lock_rejects_mana_activation",
+    "foundation.effects.attached_creature_lock_source_removal"
+  ],
+  "set_cases": [
+    "set.ELD.trapped-in-the-tower"
+  ]
+}

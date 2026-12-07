@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ARN.jihad_text_words";
+case = "Changing Jihad's color word changes its affected creatures without replacing its chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Jihad", "choice", "continuous-effect", "text-changing"];
+covers = ["611.3b", "612.1", "612.2", "614.12"];
+
+state {
+  mana A = { white: 3, blue: 1 };
+  card "Scepter of Insight" as $match { owner = B; controller = B; zone = battlefield; }
+  card "Sanctuary Cat" as $white { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $red { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Jihad" as $jihad;
+  A choose for $jihad choice 0 = 2;
+  A choose for $jihad choice 0 = B;
+  A cast "Sleight of Mind" as $change targeting $jihad;
+  A choose for $change choice 0 = color_words white red;
+}

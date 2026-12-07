@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.craft.creature_material";
+case = "Tithing Blade crafts with a creature permanent you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+
+state {
+  mana A = { colorless: 4, black: 1 };
+  card oracle "883a4180-9ede-4249-a4b8-3a29c998fb63" as $host { owner = A; controller = A; zone = battlefield;  }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $material { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $host ability printed 2 choosing { exile = $material; };
+}

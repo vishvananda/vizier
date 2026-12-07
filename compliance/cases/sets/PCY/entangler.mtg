@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.PCY.entangler";
+case = "Entangler lets its enchanted creature block three attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Entangler", "attachment", "aura", "blocking", "block-any-number"];
+covers = ["303.4", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card "Axebane Beast" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Entangler" as $entangler targeting $blocker;
+  A attack [$first, $second, $third] at B hold;
+  B block [$blocker -> $first, $blocker -> $second, $blocker -> $third];
+  B assign combat_damage from $blocker = [$first: 1, $second: 1, $third: 1];
+}

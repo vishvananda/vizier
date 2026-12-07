@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Cursed Land",
+  "oracle_id": "0d61239f-28e4-4adb-8f6e-b56e9c8699af",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_land_attaches",
+    "foundation.turn.upkeep_attached_controller_damage"
+  ],
+  "set_cases": [
+    "set.2ED.cursed_land_damages_enchanted_controller_at_upkeep"
+  ]
+}

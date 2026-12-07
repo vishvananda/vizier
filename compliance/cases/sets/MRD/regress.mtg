@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.MRD.regress";
+case = "Regress returns a permanent to its owner rather than its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "return", "owner", "targeting"];
+covers = ["115.1a", "400.3", "601.2c", "608.2c"];
+
+state {
+  card "Regress" as $subject { owner = A; controller = A; zone = hand; }
+  card "Jace Beleren" as $target { counters = {"loyalty": 3}; owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, blue: 1 };
+}
+
+actions {
+  A cast $subject targeting $target;
+}

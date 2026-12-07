@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SHM.blight-sickle";
+case = "Blight Sickle grants +1/+0 and wither only to its current bearer for creature and player damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Blight Sickle", "equipment", "equip", "wither"];
+covers = ["301.5c", "702.6a", "702.80a", "613.4c"];
+
+state {
+  card "Blight Sickle" as $sickle { owner = A; controller = A; zone = battlefield; }
+  card "Viridian Longbow" as $longbow { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Alaborn Trooper" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 7 };
+}
+
+actions {
+  A activate $sickle ability printed 2 targeting $bearer;
+  A activate $longbow ability printed 2 targeting $bearer;
+  A activate $bearer ability printed 1 targeting $victim;
+  A activate $sickle ability printed 2 targeting $second;
+  A attack [$second] at B;
+}

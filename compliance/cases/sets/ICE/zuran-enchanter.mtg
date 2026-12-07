@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.zuran-enchanter";
+case = "Zuran Enchanter makes a target player discard a card during its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Zuran Enchanter", "activated-ability", "discard", "tap-cost", "targeting", "timing"];
+covers = ["115.1a", "602.1", "602.2b", "602.5", "608.2c", "701.9a"];
+
+state {
+  card "Zuran Enchanter" as $enchanter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $discard {
+    owner = B; controller = B; zone = hand;
+  }
+  mana A = { colorless: 2, black: 1 };
+}
+
+actions {
+  A activate $enchanter ability printed 1 targeting B;
+  B choose for $enchanter choice 0 = $discard;
+}

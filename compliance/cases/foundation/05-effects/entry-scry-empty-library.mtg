@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.entry_scry_empty_library";
+case = "Entry scry with an empty library resolves without drawing or a choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "trigger", "choice", "library", "scry"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.22a"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "43d7fcf3-acc2-4e9b-a466-c73b1b6c58af" as $subject { owner = A; zone = hand; };
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

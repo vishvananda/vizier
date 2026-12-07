@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TDM.sarkhan-s-resolve";
+case = "Sarkhan's Resolve gives one creature +3/+3 and destroys a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "modal", "power", "toughness", "flying", "destroy"];
+covers = ["601.2", "608.2", "701.7", "702.9a"];
+
+state {
+  card "Sarkhan's Resolve" as $pump_mode { owner = A; zone = hand; }
+  card "Sarkhan's Resolve" as $destroy_mode { owner = A; zone = hand; }
+  card "Armored Warhorse" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Scion of Ugin" as $flyer { counters = {"-1/-1": 2}; owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, green: 2 };
+}
+
+actions {
+  A cast $pump_mode choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  A cast $destroy_mode choosing { mode_group 1 = [mode 2]; target_group 1 = [$flyer]; };
+}

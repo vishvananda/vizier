@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.life.damage_life_floor_lifelink";
+case = "Damage life floors account for simultaneous lifelink while the attacker gains life for the full damage dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "damage", "lifelink", "replacement", "boundary:recipient-root-order"];
+covers = ["120.3a", "120.3f", "120.4c", "702.15b"];
+
+state {
+  player B { life = 1; }
+  card oracle "31009c45-afba-45f4-a6ca-9dfdb9990e72" as $sunstriker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $blocked {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "6517edb3-30e2-40ba-b6e4-4554b4bbb342" as $ali { owner = B; controller = B; zone = battlefield; }
+  card oracle "682cbf2a-2723-4590-ae52-7c5d8b2573cf" as $princess { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$sunstriker, $blocked] at B hold;
+  B block [$princess -> $blocked];
+}

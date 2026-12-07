@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.attached_leave_token_source_leaves";
+case = "A departure trigger creates its token even when its Aura also leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "trigger", "zone-change"];
+covers = ["303.4a", "603.2", "603.10a", "608.2h"];
+
+state {
+  mana A = { colorless: 6, white: 3, blue: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $host { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "84534792-7834-4a3c-9940-c1eccbe6e9cf" as $aura targeting $host;
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

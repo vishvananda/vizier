@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ODY.aven-archer";
+case = "Aven Archer pays mana and taps separate instances to damage both attacking and blocking creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY"];
+covers = ["115.1a", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Aven Archer" as $archer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Archer" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kami of Old Stone" as $attacker { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kami of Old Stone" as $blocker { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4, white: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $archer ability printed 2 targeting $attacker hold;
+  A activate $second ability printed 2 targeting $blocker;
+}

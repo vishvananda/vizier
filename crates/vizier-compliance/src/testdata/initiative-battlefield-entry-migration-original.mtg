@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.initiative_battlefield_entry";
+case = "Initiative enters Undercity; unrelated entry does not take it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["initiative", "foundation:5"];
+covers = ["722", "603.2", "701.49"];
+definitions {
+  card @subject { name = "Generic Initiative Subject"; types = [creature]; power = 2; toughness = 4; oracle_text = "When this permanent enters the battlefield, you take the initiative."; }
+}
+state {
+  mana A = { red: 1 };
+  card "Dwarven Trader" as $other { owner = A; zone = hand; }
+  card @subject as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $other;
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = dungeon "Undercity";
+  A pass priority; B pass priority;
+}

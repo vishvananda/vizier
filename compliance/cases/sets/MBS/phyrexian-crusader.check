@@ -1,0 +1,17 @@
+legal;
+A.life = 20;
+B.life = 20;
+B.counter["poison"] = 2;
+$small.zone = B.graveyard;
+$first.zone = battlefield;
+$large.counter["-1/-1"] = 2;
+$large.damage = 0;
+$large.power = 1;
+$large.toughness = 2;
+$red.counter["-1/-1"] = 2;
+$white.counter["-1/-1"] = 2;
+$red_guard.zone = battlefield;
+$white_guard.zone = battlefield;
+$red_guard.damage = 0;
+$white_guard.damage = 0;
+stack.objects = [];

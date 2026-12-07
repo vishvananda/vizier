@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ECL.lys-alana-dignitary";
+case = "Lys Alana Dignitary beholds an Elf and spends its graveyard-qualified green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Lys Alana Dignitary", "behold"];
+covers = ["701.4", "601.2b", "601.2f", "601.2h"];
+state {
+  card "Lys Alana Dignitary" as $subject { owner = A; zone = hand; }
+  card "Lys Alana Dignitary" as $mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Llanowar Elves" as $elf { owner = A; zone = hand; }
+  card "Llanowar Elves" as $graveyard_elf { owner = A; zone = graveyard; }
+  card "Wall of Blossoms" as $payment { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $subject choosing { sacrifice = $elf; };
+  A activate $mana_source ability printed 2;
+  A cast $payment;
+}

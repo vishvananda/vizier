@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.M14.soulmender";
+case = "Soulmender taps to gain one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Soulmender", "activated-ability", "tap", "life-gain"];
+covers = ["119.3", "602.2b", "701.26a"];
+
+state {
+  player A { life = 19; }
+  card "Soulmender" as $soulmender {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $soulmender ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

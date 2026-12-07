@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Energy Refractor",
+  "oracle_id": "fd9dde4c-bacd-48d8-b4c9-a6a04f0b3338",
+  "collector_numbers": [
+    "234"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.paid_mana_ability_cannot_pay"
+  ],
+  "set_cases": [
+    "set.BRO.energy-refractor"
+  ]
+}

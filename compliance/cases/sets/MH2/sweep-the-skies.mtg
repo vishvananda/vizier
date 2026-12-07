@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.MH2.sweep-the-skies";
+case = "Sweep the Skies spends five colors at X=4 to create five colorless flying Thopters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sweep the Skies", "converge", "tokens", "mana-payment"];
+covers = ["107.3a", "111.1", "111.2", "207.2c", "601.2h", "702.9b"];
+
+definitions { }
+
+state {
+  card "Sweep the Skies" as $spell { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 2, black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A cast $spell choosing { variable x = 4; };
+}

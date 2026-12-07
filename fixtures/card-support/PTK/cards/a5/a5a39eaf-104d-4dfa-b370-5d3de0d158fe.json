@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Wu Infantry",
+  "oracle_id": "a5a39eaf-104d-4dfa-b370-5d3de0d158fe",
+  "collector_numbers": [
+    "59"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.wu-infantry"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wu-infantry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

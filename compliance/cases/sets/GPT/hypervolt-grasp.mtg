@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GPT.hypervolt-grasp";
+case = "Hypervolt Grasp grants a tap damage ability and returns itself to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Hypervolt Grasp", "Aura", "activated-ability", "damage", "return"];
+covers = ["113.7a", "120.3a", "303.4", "602.2b", "608.2c"];
+
+state {
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  card "Hypervolt Grasp" as $grasp { owner = A; controller = A; zone = hand; }
+  card "Healer's Hawk" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $grasp targeting $creature;
+  A activate $creature ability printed 1 targeting B;
+  A activate $grasp ability printed 3;
+}

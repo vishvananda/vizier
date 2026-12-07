@@ -1,0 +1,12 @@
+legal;
+$first.zone = B.graveyard;
+$second.zone = A.graveyard;
+$source.power = 5;
+$source.toughness = 5;
+$target.power = 2;
+$target.toughness = 3;
+battlefield.objects = [$source, $target];
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

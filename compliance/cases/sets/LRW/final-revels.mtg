@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.LRW.final-revels";
+case = "Final Revels applies either chosen power and toughness change to every creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Final Revels", "modal", "all-creatures", "power", "toughness", "until-end-of-turn"];
+covers = ["608.2c", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $next_draw { owner = B; zone = library; }
+  card "Final Revels" as $power_mode { owner = A; zone = hand; }
+  card "Final Revels" as $toughness_mode { owner = A; zone = hand; }
+  card "Ageless Guardian" as $own_creature { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $opponent_creature { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $fragile_ally { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $fragile_enemy { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $combat_ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $combat_enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, colorless: 8 };
+}
+
+actions {
+  A cast $power_mode choosing { mode_group 1 = [mode 1]; };
+  A cast $toughness_mode choosing { mode_group 1 = [mode 2]; };
+  A attack [$own_creature, $combat_ally] at B hold;
+  B block [$combat_enemy -> $combat_ally];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

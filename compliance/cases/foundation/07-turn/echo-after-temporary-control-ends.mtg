@@ -1,0 +1,61 @@
+compliance = 5;
+id = "foundation.turn.echo_after_temporary_control_ends";
+case = "Echo triggers again when temporary control ends after the previous upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "persistence:echo-control-return", "echo", "upkeep", "control-history"];
+covers = ["611.2a", "613.1b", "702.30a"];
+
+
+state {
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $borrow { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tap { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "1600b361-9298-49f0-8925-4c1aad363e1b" as $source {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw_one { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw_two { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $payment_land { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain2 { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain3 { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain4 { owner = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_land1 { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_land2 { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_land3 { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_land4 { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_land5 { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B attack [] at A;
+  A attack [$advance] at B;
+  A cast $borrow targeting $source;
+  A cast $tap targeting $source;
+  A choose for $tap choice 0 = tap;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

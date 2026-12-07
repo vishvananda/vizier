@@ -1,0 +1,13 @@
+legal;
+$source.zone = exile;
+$token.zone = battlefield;
+$token.controller = A;
+$token.name = "Aven Initiate";
+$token.colors = [white];
+$token.card_types = ["Creature"];
+$token.subtypes = ["Zombie", "Bird", "Warrior"];
+$token.power = 3;
+$token.toughness = 2;
+stack.objects = [];
+$attacker.zone = B.graveyard;
+A.life = 20;

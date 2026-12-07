@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.life_gain_increase.inactive_and_opponent";
+case = "Only active sources controlled by the gaining player modify a gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["life-gain", "replacement"];
+covers = ["119.3", "614.1a", "614.5", "615.1"];
+
+state {
+  mana B = { white: 1 };
+  mana A = { white: 1 };
+
+  card "Knight of Dawn's Light" as $hand { owner = A; controller = A; zone = hand; }
+  card "Knight of Dawn's Light" as $grave { owner = A; zone = graveyard; }
+  card "Knight of Dawn's Light" as $enemy { owner = B; controller = B; zone = battlefield; }
+
+}
+actions {
+  A cast "Reaping the Rewards" as $own;
+  A pass priority;
+  B cast "Reaping the Rewards" as $other;
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MRD.wizard-replica";
+case = "Wizard Replica sacrifices two instances, preserving a spell paid for with two and countering a declined spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Wizard Replica", "flying", "activated-ability", "sacrifice", "counter", "optional-payment"];
+covers = ["602.2b", "608.2b", "608.2c", "701.5a"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Wizard Replica" as $replica {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wizard Replica" as $paid_replica { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone B.library bottom_to_top {
+    card "Mountain" as $undrawn;
+    card "Urza's Bauble" as $draw;
+  }
+  mana A = { blue: 2 };
+  mana B = { colorless: 2, blue: 2 };
+}
+
+actions {
+  B cast "Reach Through Mists" as $paid_target hold;
+  B pass priority;
+  A activate $paid_replica ability printed 2 targeting $paid_target;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast "Reach Through Mists" as $target hold;
+  B pass priority;
+  A activate $replica ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

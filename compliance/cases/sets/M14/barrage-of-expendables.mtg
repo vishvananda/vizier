@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.M14.barrage-of-expendables";
+case = "Barrage of Expendables sacrifices a creature to deal 1 damage to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Barrage of Expendables", "activated-ability", "sacrifice", "damage", "any-target"];
+covers = ["602.2b", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player B { life = 20; }
+  card "Barrage of Expendables" as $barrage { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $fodder { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  B pass priority;
+  A activate $barrage ability printed 1 choosing {
+    target_group 1 = [B];
+    sacrifice = $fodder;
+  };
+  B pass priority;
+  A pass priority;
+}

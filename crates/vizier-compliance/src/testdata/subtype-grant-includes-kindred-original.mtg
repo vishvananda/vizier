@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.effects.subtype_grant_includes_kindred";
+case = "The Goblin subtype grant protects a Kindred enchantment while the explicit Elf creature grant leaves a Kindred enchantment destructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "subtype", "kindred", "static-ability", "indestructible"];
+covers = ["205.3m", "308.2", "611.3b", "702.12b"];
+
+definitions {
+  card @goblin_lord {
+    name = "Generic Goblin Lord"; types = [creature]; subtypes = [goblin]; power = 2; toughness = 2;
+    oracle_text = "Other Goblins get +1/+1 and have indestructible.";
+  }
+  card @elf_lord {
+    name = "Generic Elf Lord"; types = [creature]; subtypes = [elf]; power = 2; toughness = 2;
+    oracle_text = "Other Elf creatures get +1/+1 and have indestructible.";
+  }
+  card @goblin { name = "Generic Goblin Kindred"; types = [kindred, enchantment]; subtypes = [goblin]; }
+  card @elf { name = "Generic Elf Kindred"; types = [kindred, enchantment]; subtypes = [elf]; }
+}
+
+state {
+  mana B = { white: 2 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @goblin_lord as $goblin_lord { owner = A; zone = battlefield; }
+  card @elf_lord as $elf_lord { owner = A; zone = battlefield; }
+  card @goblin as $goblin { owner = A; zone = battlefield; }
+  card @elf as $elf { owner = A; zone = battlefield; }
+}
+
+actions {
+  B cast "Demystify" as $first targeting $goblin;
+  B cast "Demystify" as $second targeting $elf;
+}

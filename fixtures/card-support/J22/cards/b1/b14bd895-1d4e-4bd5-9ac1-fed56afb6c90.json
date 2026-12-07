@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Weaselback Redcap",
+  "oracle_id": "b14bd895-1d4e-4bd5-9ac1-fed56afb6c90",
+  "collector_numbers": [
+    "622"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ELD.weaselback-redcap",
+    "set.ELD.weaselback-redcap.activated-pump"
+  ]
+}

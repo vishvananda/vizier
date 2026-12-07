@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.DTK.dromoka-dunecaster-ground-control";
+case = "Dromoka Dunecaster accepts a second funded ground target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Dromoka Dunecaster", "activation", "tap", "target-restriction"];
+covers = ["602.2b", "608.2c", "701.21a"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 4 };
+  card "Dromoka Dunecaster" as $dunecaster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Dromoka Dunecaster" as $second_dunecaster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $second_ground { owner = B; controller = B; zone = battlefield; }
+  card "Wind Drake" as $flyer {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $dunecaster ability printed 1 targeting $target;
+  A activate $second_dunecaster ability printed 1 targeting $second_ground;
+}

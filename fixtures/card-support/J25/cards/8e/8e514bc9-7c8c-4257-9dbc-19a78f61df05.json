@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Phantasmal Shieldback",
+  "oracle_id": "8e514bc9-7c8c-4257-9dbc-19a78f61df05",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_draw_controller",
+    "foundation.stack.target_sacrifice_controller_not_owner",
+    "foundation.stack.target_sacrifice_opponent_ability",
+    "foundation.stack.target_sacrifice_opponent_spell",
+    "foundation.stack.target_sacrifice_own_spell",
+    "foundation.stack.target_sacrifice_untargeted_near_miss"
+  ],
+  "set_cases": [
+    "set.J25.phantasmal-shieldback"
+  ]
+}

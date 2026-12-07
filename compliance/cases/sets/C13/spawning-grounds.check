@@ -1,0 +1,14 @@
+legal;
+$land.tapped = true;
+$grounds.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Beast"];
+$created_token_1.power = 5;
+$created_token_1.toughness = 5;
+$haste.zone = A.graveyard;
+$created_token_1.tapped = true;
+B.life = 17;
+stack.objects = [];

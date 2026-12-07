@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.life_gain_source_counter.one_per_event";
+case = "A gain of three life puts only one counter on its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life-gain", "counter", "trigger"];
+covers = ["118.9", "603.2", "122.1"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card "Ajani's Pridemate" as $subject { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Vital Surge" as $gift;
+}

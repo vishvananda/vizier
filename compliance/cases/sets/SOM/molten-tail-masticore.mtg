@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.SOM.molten-tail-masticore";
+case = "Molten-Tail Masticore exiles a creature for four damage, regenerates destruction, then discards at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Molten-Tail Masticore", "exile", "graveyard", "activation", "damage", "regeneration"];
+covers = ["120.3", "602.2", "701.10a", "701.15a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Molten-Tail Masticore" as $masticore { owner = A; controller = A; zone = battlefield; damage = 1; }
+  card "Catacomb Slug" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $food { owner = A; zone = A.graveyard; }
+  card "Forest" as $discard { owner = A; zone = hand; }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  B pass priority;
+  A activate $masticore ability printed 2 hold creating $damage choosing { exile = $food; target_group 1 = [B]; };
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $masticore ability printed 3;
+  B cast "Bilbo's Deadly Slice" as $destroy targeting $masticore;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $masticore choice 0 = $discard;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.countered_creatures.draw_zero";
+case = "No matching creatures means no draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["countered-creatures", "counters"];
+covers = ["122.1", "611.3b", "613.1f"];
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  card "Colossodon Yearling" as $wrong { owner = A; controller = A; zone = battlefield; counters = {"+2/+2": 1}; }
+  card "Armorcraft Judge" as $judge { owner = A; zone = hand; }
+  card "Urza's Bauble" as $undrawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $judge;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

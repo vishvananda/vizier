@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.combat.training_tapped_power_positive";
+case = "Training compares power after the green anthem source attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "power", "combat", "persistence:training-tapped-power-positive"];
+covers = ["508.1f", "603.2", "702.149a"];
+state {
+  card oracle "2cb96408-9195-4e41-ad9a-f8c74fbad083" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $companion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ded2fc21-1a69-48f8-865a-467e21b2758b" as $advocate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  checkpoint;
+  A attack [$subject, $companion, $advocate] at B hold;
+  A pass priority; B pass priority;
+}

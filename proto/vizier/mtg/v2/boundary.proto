@@ -1,0 +1,1021 @@
+syntax = "proto3";
+
+package vizier.mtg.v2;
+
+import "vizier/core/v1/core.proto";
+import "vizier/mtg/v2/semantic.proto";
+
+message ClientEmpty {}
+
+message ViewerTarget {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    vizier.core.v1.ViewHandle object = 2;
+    TeamId team = 3;
+  }
+}
+
+message MagicCommand {
+  oneof kind {
+    ObjectCommand play_land = 1;
+    ManaAbilityCommand activate_mana_ability = 2;
+    ObjectCommand cast_spell = 3;
+    ClientEmpty pass_priority = 4;
+    ClientEmpty keep_opening_hand = 5;
+    DeclareAttackers declare_attackers = 6;
+    DeclareBlockers declare_blockers = 7;
+    TakeOfferedAction take_action = 8;
+    AssignCombatDamage assign_combat_damage = 10;
+    AbilityCommand activate_ability = 11;
+    ClientEmpty mulligan = 12;
+    ClientEmpty concede = 13;
+    ObjectCommand play_back_face = 14;
+    bool choose_starting_player = 15;
+  }
+  reserved 9;
+}
+
+message TakeOfferedAction {
+  ActionOfferId offer_id = 1;
+  repeated vizier.core.v1.ViewHandle objects = 2;
+  optional vizier.core.v1.PlayerId player = 3;
+  repeated BlockAssignment blocks = 4;
+  repeated CombatDamageDivision damage_assignments = 5;
+  repeated AttackBand bands = 6;
+  repeated AttackerDefender attacker_defenders = 7;
+  optional ManaTriggeredSelections triggered_mana = 8;
+}
+
+message ObjectCommand { vizier.core.v1.ViewHandle object = 1; }
+
+message ManaAbilityCommand {
+  vizier.core.v1.ViewHandle source = 1;
+  uint32 ability_ordinal = 2;
+  optional ManaKind mana_kind = 3;
+  optional ManaTriggeredSelections triggered_mana = 4;
+}
+
+// An explicit empty selection declines every optional reward.
+message ManaTriggeredSelections {
+  repeated ManaTriggeredSelection accepted = 1;
+}
+
+message ManaTriggeredSelection {
+  vizier.core.v1.ViewHandle source = 1;
+  AbilityDefinitionId ability = 2;
+  uint32 amount = 3;
+  optional ManaKind produced_kind = 4;
+}
+
+message AbilityCommand {
+  vizier.core.v1.ViewHandle source = 1;
+  uint32 ability_ordinal = 2;
+}
+
+message TargetGroupSelection {
+  TargetGroupId group_id = 1;
+  repeated ViewerTarget targets = 2;
+  repeated sint64 divisions = 3;
+}
+
+message TargetSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  repeated TargetGroupSelection groups = 3;
+}
+
+message VariableSelection {
+  VariableId variable = 1;
+  sint64 value = 2;
+}
+
+message VariableSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  repeated VariableSelection variables = 3;
+}
+
+message ModeSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  repeated uint32 modes = 3;
+}
+
+message ObjectSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  vizier.core.v1.ViewHandle object = 3;
+}
+
+enum TapState {
+  TAP_STATE_UNSPECIFIED = 0;
+  TAP_STATE_TAPPED = 1;
+  TAP_STATE_UNTAPPED = 2;
+}
+
+message TapStateSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  TapState state = 3;
+}
+
+message BasicLandTypeSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  BasicLandType land_type = 3;
+}
+
+message TextWordSubstitutionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  TextWordSubstitution substitution = 3;
+}
+
+message ManaAbilitySelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  ManaSourceOfferId offer_id = 3;
+}
+
+message DamageInterceptionSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  uint32 option_id = 3;
+}
+
+message ReplacementSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  uint32 option_id = 3;
+}
+
+message ObjectGroupSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  repeated vizier.core.v1.ViewHandle objects = 3;
+}
+
+message ProliferateSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  repeated vizier.core.v1.ViewHandle objects = 3;
+  repeated vizier.core.v1.PlayerId players = 4;
+}
+
+message ComponentSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  CardComponentId component = 3;
+}
+
+message DiscardPlacementSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  repeated vizier.core.v1.ViewHandle library_top = 3;
+}
+
+message DecisionCancellation {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+}
+
+// A payment is made whole: PAY names everything it spends, AUTO_PAY lets the
+// engine plan it. The kinds that answered one part of a payment at a time
+// are refused; they remain only to read records written before.
+enum PaymentChoiceKind {
+  PAYMENT_CHOICE_KIND_UNSPECIFIED = 0;
+  // Legacy: one source. Refused.
+  PAYMENT_CHOICE_KIND_ACTIVATE_SOURCE = 1;
+  PAYMENT_CHOICE_KIND_AUTO_PAY = 2;
+  // Legacy: commit what was chosen. Refused.
+  PAYMENT_CHOICE_KIND_COMMIT = 3;
+  PAYMENT_CHOICE_KIND_CANCEL = 4;
+  // Legacy: one sacrifice. Refused.
+  PAYMENT_CHOICE_KIND_SACRIFICE = 5;
+  PAYMENT_CHOICE_KIND_PAY = 6;
+  // Legacy: one floating mana. Refused.
+  PAYMENT_CHOICE_KIND_SPEND_FLOATING = 7;
+  // Choose the optional kicker cost without spending any resource.
+  PAYMENT_CHOICE_KIND_KICK = 8;
+  // Elect the optional buyback cost without spending resources.
+  PAYMENT_CHOICE_KIND_BUYBACK = 9;
+  PAYMENT_CHOICE_KIND_SPLICE = 10;
+  PAYMENT_CHOICE_KIND_BARGAIN = 12;
+  // REPLICATE carries exactly one ability ID in payment_offer_ids.
+  PAYMENT_CHOICE_KIND_REPLICATE = 13;
+  PAYMENT_CHOICE_KIND_TEAMWORK = 16;
+  // Pay Phyrexian symbols with life, using only the named mana offers.
+  PAYMENT_CHOICE_KIND_PAY_PHYREXIAN_LIFE = 11;
+  PAYMENT_CHOICE_KIND_ASSIST = 15;
+  PAYMENT_CHOICE_KIND_CONTRIBUTE = 14;
+}
+
+message ManaPaymentDecision {
+  vizier.core.v1.PlayerId assist_player = 7;
+  optional int64 assist_amount = 8;
+  uint32 phyrexian_life = 6; // Exact even life amount replacing Phyrexian symbols.
+  reserved 4;
+  reserved "payment_offer_id";
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  PaymentChoiceKind choice = 3;
+  // With PAY: every source, in the order they are activated, every floating
+  // mana, one offer a mana, and every sacrifice, by offer. With AUTO_PAY:
+  // the sacrifices, by offer; the engine chooses the mana.
+  repeated ManaSourceOfferId payment_offer_ids = 5;
+  repeated PaymentTriggeredManaSelection triggered_mana = 9;
+  repeated PaymentCounterSelection counter_payments = 10;
+  repeated PaymentFloatingAssignment floating_assignments = 11;
+  repeated ProspectiveManaSourcePick prospective_sources = 12;
+}
+
+// An ordinary source enabled by earlier activations in this whole payment.
+// It carries a recipient-bound request, with no issued offer identity.
+message ProspectiveManaSourcePick {
+  // Zero-based position among all ordinary mana activations in the payment.
+  uint32 source_index = 1;
+  ManaAbilityCommand activation = 2;
+}
+
+message PaymentFloatingAssignment {
+  ManaSourceOfferId floating = 1;
+  // Component of the announced cost paid by this selected floating mana.
+  uint32 requirement = 2;
+}
+
+message PaymentCounterSelection {
+  ManaSourceOfferId source = 1;
+  uint32 counters_removed = 2;
+}
+
+message PaymentTriggeredManaSelection {
+  ManaSourceOfferId source = 1;
+  ManaTriggeredSelections selections = 2;
+}
+
+message DeclareAttackers {
+  repeated vizier.core.v1.ViewHandle attackers = 1;
+  vizier.core.v1.PlayerId defender = 2;
+  repeated AttackBand bands = 3;
+  repeated AttackerDefender attacker_defenders = 4;
+}
+
+message AttackDefender {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    vizier.core.v1.ViewHandle planeswalker = 2;
+  }
+}
+
+message AttackerDefender {
+  vizier.core.v1.ViewHandle attacker = 1;
+  AttackDefender defender = 2;
+}
+
+message AttackBand { repeated vizier.core.v1.ViewHandle attackers = 1; }
+
+message BlockAssignment {
+  vizier.core.v1.ViewHandle blocker = 1;
+  vizier.core.v1.ViewHandle attacker = 2;
+}
+
+message DeclareBlockers { repeated BlockAssignment blocks = 1; }
+
+message CombatDamageDivision {
+  vizier.core.v1.ViewHandle source = 1;
+  oneof recipient {
+    vizier.core.v1.ViewHandle object = 2;
+    vizier.core.v1.PlayerId player = 3;
+  }
+  sint64 amount = 4;
+}
+
+message AssignCombatDamage {
+  repeated CombatDamageDivision assignments = 1;
+}
+
+message VisibleCard {
+  vizier.core.v1.ViewHandle handle = 1;
+  CardDefinitionId definition = 2;
+  // Per-viewer identity that survives a zone change, so a client can tell that
+  // a card in one zone is the one that left another. A handle cannot: an
+  // object becomes a new object when it changes zones.
+  uint64 lineage = 3;
+  optional string printing_id = 4;
+  optional string finish_id = 5;
+  // Current rules owner. This is distinct from controller and may change when
+  // an effect changes ownership, such as an ante exchange.
+  vizier.core.v1.PlayerId owner = 6;
+}
+
+message VisibleMana {
+  sint64 white = 1;
+  sint64 blue = 2;
+  sint64 black = 3;
+  sint64 red = 4;
+  sint64 green = 5;
+  sint64 colorless = 6;
+  bool unlimited = 7;
+}
+
+message VisiblePlayer {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 life = 2;
+  uint32 hand_size = 3;
+  repeated VisibleCard hand = 4;
+  uint32 library_size = 5;
+  repeated CardDefinitionId graveyard_definitions = 6;
+  VisibleMana mana = 7;
+  uint32 speed = 8;
+  bool speed_increase_triggered = 9;
+  VisibleDungeonProgress dungeon = 10;
+  bool monarch = 11;
+}
+
+message VisiblePermanent {
+  vizier.core.v1.ViewHandle handle = 1;
+  CardDefinitionId definition = 2;
+  vizier.core.v1.PlayerId controller = 3;
+  bool tapped = 4;
+  sint64 damage = 5;
+  optional sint64 power = 6;
+  optional sint64 toughness = 7;
+  uint64 lineage = 8;
+  TokenDefinitionId token_definition = 9;
+  bool face_down = 10;
+  // Current colors after continuous effects, in canonical WUBRG order.
+  repeated Color colors = 11;
+  optional string printing_id = 12;
+  optional string finish_id = 13;
+  // Current rules owner, independent of controller.
+  vizier.core.v1.PlayerId owner = 14;
+}
+
+// Presentation-only classification. Omission preserves historical projections.
+enum StackObjectKind {
+  STACK_OBJECT_UNSPECIFIED = 0;
+  STACK_OBJECT_SPELL = 1;
+  STACK_OBJECT_ACTIVATED_ABILITY = 2;
+  STACK_OBJECT_TRIGGERED_ABILITY = 3;
+  STACK_OBJECT_REFLEXIVE_TRIGGERED_ABILITY = 4;
+}
+
+message VisibleStackObject {
+  vizier.core.v1.ViewHandle handle = 1;
+  vizier.core.v1.PlayerId controller = 2;
+  optional CardDefinitionId definition = 3;
+  repeated ViewerTarget targets = 4;
+  repeated VariableSelection variables = 5;
+  uint64 lineage = 6;
+  bool face_down = 7;
+  repeated VisibleRulesTextBlock rules_text = 8;
+  bool rules_text_complete = 9;
+  // Current colors after continuous effects, in canonical WUBRG order.
+  repeated Color colors = 10;
+  optional string printing_id = 11;
+  optional string finish_id = 12;
+  // Current rules owner, independent of controller.
+  vizier.core.v1.PlayerId owner = 13;
+  // Viewer-visible presentation only; none of these fields enter state hashes.
+  optional StackObjectKind object_kind = 14;
+  // Present only while the source is a currently visible object in this view.
+  optional vizier.core.v1.ViewHandle source = 15;
+  // May outlive source via public last-known information. Never a hidden face.
+  optional CardDefinitionId source_definition = 16;
+  // Public entry ordering survives projection epoch changes.
+  optional uint64 entered_at = 17;
+  // Selected physical split half, zero based. Absent for face-down spells.
+  optional uint32 split_face_index = 18;
+}
+
+enum VisibleZoneKind {
+  VISIBLE_ZONE_KIND_UNSPECIFIED = 0;
+  VISIBLE_ZONE_KIND_LIBRARY = 1;
+  VISIBLE_ZONE_KIND_HAND = 2;
+  VISIBLE_ZONE_KIND_GRAVEYARD = 3;
+  VISIBLE_ZONE_KIND_BATTLEFIELD = 4;
+  VISIBLE_ZONE_KIND_STACK = 5;
+  VISIBLE_ZONE_KIND_EXILE = 6;
+  VISIBLE_ZONE_KIND_COMMAND = 7;
+  VISIBLE_ZONE_KIND_ANTE = 8;
+}
+
+enum VisibleActionKind {
+  VISIBLE_ACTION_KIND_UNSPECIFIED = 0;
+  VISIBLE_ACTION_KIND_KEEP_OPENING_HAND = 1;
+  VISIBLE_ACTION_KIND_PLAY_LAND = 2;
+  VISIBLE_ACTION_KIND_ACTIVATE_MANA_ABILITY = 3;
+  VISIBLE_ACTION_KIND_CAST_SPELL = 4;
+  VISIBLE_ACTION_KIND_PASS_PRIORITY = 5;
+  VISIBLE_ACTION_KIND_DECLARE_ATTACKERS = 6;
+  VISIBLE_ACTION_KIND_DECLARE_BLOCKERS = 7;
+  VISIBLE_ACTION_KIND_CONCEDE = 8;
+  VISIBLE_ACTION_KIND_ASSIGN_COMBAT_DAMAGE = 10;
+  VISIBLE_ACTION_KIND_ACTIVATE_ABILITY = 11;
+  VISIBLE_ACTION_KIND_TAKE_SPECIAL_ACTION = 12;
+  VISIBLE_ACTION_KIND_MULLIGAN = 13;
+  VISIBLE_ACTION_KIND_PLAY_BACK_FACE = 14;
+  VISIBLE_ACTION_KIND_PLAY_FIRST = 15;
+  VISIBLE_ACTION_KIND_DRAW_FIRST = 16;
+  reserved 9;
+}
+
+enum PriorityGrantCause {
+  PRIORITY_GRANT_CAUSE_UNSPECIFIED = 0;
+  PRIORITY_GRANT_CAUSE_TURN_BOUNDARY = 1;
+  PRIORITY_GRANT_CAUSE_ACTION_COMMITTED = 2;
+  PRIORITY_GRANT_CAUSE_STACK_CHANGED = 3;
+  PRIORITY_GRANT_CAUSE_OBJECT_RESOLVED = 4;
+  PRIORITY_GRANT_CAUSE_DECISION_COMPLETED = 5;
+}
+
+message VisibleTurn {
+  TurnId turn_id = 1;
+  uint64 ordinal = 2;
+  optional vizier.core.v1.PlayerId active_player = 3;
+  MagicPhase phase = 4;
+  optional MagicStep step = 5;
+  uint64 step_ordinal = 6;
+  uint32 cleanup_iteration = 7;
+  repeated vizier.core.v1.PlayerId upcoming_players = 8;
+}
+
+message VisiblePriorityContext {
+  PriorityGrantId grant_id = 1;
+  optional vizier.core.v1.PlayerId holder = 2;
+  PriorityGrantCause cause = 3;
+  uint32 stack_size = 4;
+  bool has_useful_actions = 5;
+}
+
+message VisibleZone {
+  VisibleZoneKind kind = 1;
+  optional vizier.core.v1.PlayerId owner = 2;
+  uint32 count = 3;
+  repeated VisibleCard cards = 4;
+}
+
+message VisibleCounter {
+  CounterKindId kind = 1;
+  sint64 amount = 2;
+}
+
+message VisiblePermanentDetail {
+  vizier.core.v1.ViewHandle handle = 1;
+  repeated VisibleCounter counters = 2;
+  bool phased_out = 3;
+  repeated vizier.core.v1.ViewHandle attachments = 4;
+  repeated VisibleRulesTextBlock rules_text = 5;
+  bool rules_text_complete = 6;
+  bool summoning_sick = 7;
+  bool cant_be_blocked = 8;
+  repeated string blocking_restrictions = 9;
+  // The five colors a permanent currently has protection from. Presence
+  // distinguishes a computed empty set from a sender without this observation.
+  optional uint32 protection_color_bits = 10;
+}
+
+enum VisibleRulesTextTokenKind {
+  VISIBLE_RULES_TEXT_TOKEN_KIND_UNSPECIFIED = 0;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_TEXT = 1;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_MANA_SYMBOL = 2;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_TAP_SYMBOL = 3;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_NUMBER = 4;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_CARD_NAME = 5;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_KEYWORD = 6;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_CARD_TYPE = 7;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_SUBTYPE = 8;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_COLOR = 9;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_ZONE = 10;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_PLAYER_REFERENCE = 11;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_COUNTER = 12;
+  VISIBLE_RULES_TEXT_TOKEN_KIND_UNTAP_SYMBOL = 13;
+}
+
+enum VisibleRulesTextProvenance {
+  VISIBLE_RULES_TEXT_PROVENANCE_UNSPECIFIED = 0;
+  VISIBLE_RULES_TEXT_PROVENANCE_PRINTED = 1;
+  VISIBLE_RULES_TEXT_PROVENANCE_COPIED = 2;
+  VISIBLE_RULES_TEXT_PROVENANCE_GRANTED = 3;
+}
+
+message VisibleRulesTextToken {
+  VisibleRulesTextTokenKind kind = 1;
+  string text = 2;
+}
+
+message VisibleRulesTextBlock {
+  repeated VisibleRulesTextToken tokens = 1;
+  VisibleRulesTextProvenance provenance = 2;
+  optional AbilityDefinitionId ability = 3;
+}
+
+enum VisibleCombatStage {
+  VISIBLE_COMBAT_STAGE_UNSPECIFIED = 0;
+  VISIBLE_COMBAT_STAGE_BEGINNING = 1;
+  VISIBLE_COMBAT_STAGE_ATTACKERS_DECLARED = 2;
+  VISIBLE_COMBAT_STAGE_BLOCKERS_DECLARED = 3;
+  VISIBLE_COMBAT_STAGE_DAMAGE = 4;
+  VISIBLE_COMBAT_STAGE_COMPLETE = 5;
+}
+
+message VisibleAttacker {
+  vizier.core.v1.ViewHandle attacker = 1;
+  vizier.core.v1.PlayerId defender = 2;
+  optional BandId band = 3;
+  optional AttackDefender attack_defender = 4;
+}
+
+message VisibleBlocker {
+  vizier.core.v1.ViewHandle blocker = 1;
+  repeated vizier.core.v1.ViewHandle attackers = 2;
+}
+
+message VisibleCombat {
+  CombatId combat_id = 1;
+  VisibleCombatStage stage = 2;
+  repeated vizier.core.v1.PlayerId defenders = 3;
+  repeated VisibleAttacker attackers = 4;
+  repeated VisibleBlocker blockers = 5;
+}
+
+message ActionOffer {
+  ActionOfferId offer_id = 1;
+  VisibleActionKind kind = 2;
+  optional vizier.core.v1.ViewHandle source = 3;
+  string label = 4;
+  repeated vizier.core.v1.ViewHandle object_candidates = 5;
+  repeated vizier.core.v1.PlayerId player_candidates = 6;
+  PriorityGrantId priority_grant_id = 7;
+  vizier.core.v1.StateRevision expiry_revision = 8;
+  optional uint32 ability_ordinal = 9;
+  optional ManaKind mana_kind = 10;
+  repeated vizier.core.v1.ViewHandle banding_candidates = 11;
+  // Sources selected by the engine's current automatic payment plan.
+  repeated vizier.core.v1.ViewHandle auto_payment_sources = 12;
+  optional ActionPreview preview = 13;
+  // A complete, editable division checked against the current combat rules.
+  repeated DamageDefault damage_defaults = 14;
+  // Recipient graph identity, never the engine's private EffectId.
+  optional uint64 effect_handle = 15;
+  repeated ManaTriggeredSelection triggered_mana_options = 16;
+  // Catalog definition, which remains the same for distinct grants.
+  optional uint32 ability_definition = 17;
+}
+
+message DamageDefault {
+  ViewerTarget recipient = 1;
+  sint64 amount = 2;
+}
+
+message TargetGroupRequest {
+  TargetGroupId group_id = 1;
+  TargetOccurrenceId occurrence_id = 2;
+  uint32 minimum = 3;
+  uint32 maximum = 4;
+  bool ordered = 5;
+  bool allow_repeated = 6;
+  repeated ViewerTarget candidates = 7;
+  string prompt = 8;
+  optional sint64 division_total = 9;
+  repeated ViewerTargetPartition candidate_partitions = 10;
+}
+
+message ViewerTargetPartition { repeated ViewerTarget candidates = 1; }
+
+message TargetSelectionRequest {
+  repeated TargetGroupRequest groups = 1;
+}
+
+message ManaRequirementView {
+  ManaRequirementKind kind = 1;
+  sint64 amount = 2;
+}
+
+message ManaSourceOffer {
+  ManaSourceOfferId offer_id = 1;
+  vizier.core.v1.ViewHandle source = 2;
+  string ability = 3;
+  string output = 4;
+  string restriction = 5;
+  uint32 ability_ordinal = 6;
+  optional ManaKind mana_kind = 7;
+  string cost = 8;
+  // Recipient-graph identity, never a production effect allocator ID.
+  optional uint64 effect_handle = 9;
+  repeated ManaTriggeredSelection triggered_mana_options = 10;
+  optional uint32 counter_payment_limit = 11;
+  uint32 counter_payment_base = 12;
+  optional vizier.core.v1.ViewHandle sacrifice = 13;
+}
+
+// One floating mana a payment may spend, not yet chosen. A payment spends
+// floating mana only as chosen: list its offer among PAY's offers, once for
+// each mana spent.
+message FloatingManaOffer {
+  reserved 4;
+  reserved "amount";
+  ManaSourceOfferId offer_id = 1;
+  // The index in the payer's pool of the unit it is part of.
+  uint32 unit = 2;
+  ManaKind mana_kind = 3;
+  bool snow = 5;
+  string restriction = 6;
+  optional vizier.core.v1.ViewHandle source = 7;
+}
+
+message SacrificeOffer {
+  ManaSourceOfferId offer_id = 1;
+  vizier.core.v1.ViewHandle object = 2;
+  string label = 3;
+}
+
+message ManaPaymentRequest {
+  repeated uint32 replicate_available = 11;
+  repeated vizier.core.v1.PlayerId assist_players = 12;
+  optional int64 assist_maximum = 13;
+  uint32 teamwork_available = 14; // 0 unavailable, 1 additional cost offered, 2 election before targets.
+  // Life that the payer can elect to spend in place of the mana payment.
+  optional uint64 alternative_life_cost = 15;
+  bool allow_standalone_mana_activation = 16;
+  repeated ManaRequirementView remaining = 1;
+  repeated ManaSourceOffer sources = 2;
+  bool auto_pay_available = 3;
+  repeated SacrificeOffer sacrifices = 4;
+  // The current automatic payment plan after all choices made so far.
+  repeated vizier.core.v1.ViewHandle suggested_sources = 5;
+  repeated FloatingManaOffer floating = 6;
+  bool kicker_available = 7;
+  uint32 bargain_available = 10; // 0 unavailable, 1 offered; other values refused.
+  bool buyback_available = 8;
+  uint32 phyrexian_life_available = 9; // 0 unavailable, 1 available; other values refused.
+}
+
+message VariableRange {
+  VariableId variable = 1;
+  sint64 minimum = 2;
+  sint64 maximum = 3;
+  // Empty for an interval, otherwise the sorted exact allowed values.
+  repeated sint64 allowed_values = 4;
+}
+
+message VariableSelectionRequest {
+  repeated VariableRange variables = 1;
+}
+
+message ModeSelectionRequest {
+  uint32 minimum = 1;
+  uint32 maximum = 2;
+  repeated uint32 modes = 3;
+  // Optional display text. When present, labels cover every mode exactly once.
+  repeated ModeOptionLabel labels = 4;
+  bool allow_repetition = 5;
+}
+
+message ModeOptionLabel {
+  uint32 mode = 1;
+  string label = 2;
+}
+
+message ObjectSelectionRequest {
+  repeated vizier.core.v1.ViewHandle candidates = 1;
+  repeated vizier.core.v1.ViewHandle chosen = 2;
+}
+
+message TapStateSelectionRequest {
+  vizier.core.v1.ViewHandle target = 1;
+  repeated TapState options = 2;
+}
+
+message BasicLandTypeSelectionRequest {
+  repeated BasicLandType options = 1;
+}
+
+message TextWordSubstitutionRequest {
+  vizier.core.v1.ViewHandle target = 1;
+  TextWordDomain domain = 2;
+  repeated BasicLandType basic_land_type_options = 3;
+  repeated Color color_options = 4;
+}
+
+message ManaAbilitySelectionRequest {
+  repeated ManaSourceOffer sources = 1;
+}
+
+enum DamageInterceptionKind {
+  DAMAGE_INTERCEPTION_KIND_UNSPECIFIED = 0;
+  DAMAGE_INTERCEPTION_KIND_PREVENTION = 1;
+  DAMAGE_INTERCEPTION_KIND_REDIRECTION = 2;
+  DAMAGE_INTERCEPTION_KIND_DECLINE = 3;
+  DAMAGE_INTERCEPTION_KIND_REPLACEMENT = 4;
+}
+
+enum DamageInterceptionBasis {
+  DAMAGE_INTERCEPTION_BASIS_UNSPECIFIED = 0;
+  DAMAGE_INTERCEPTION_BASIS_CREATED_EFFECT = 1;
+  DAMAGE_INTERCEPTION_BASIS_STATIC_ABILITY = 2;
+  DAMAGE_INTERCEPTION_BASIS_COUNTER_BACKED = 3;
+}
+
+message DamageInterceptionOption {
+  uint32 option_id = 1;
+  DamageInterceptionKind kind = 2;
+  optional vizier.core.v1.ViewHandle source = 3;
+  // Distinguishes effects from the same source without relying on UI text.
+  optional DamageInterceptionBasis basis = 4;
+  // Disclosed source identity, including a formerly public spell.
+  optional CardDefinitionId source_definition = 5;
+  // Finite remaining shield capacity before this option applies.
+  optional int64 prevention_capacity = 6;
+}
+
+message DamageInterceptionSelectionRequest {
+  repeated DamageInterceptionOption options = 1;
+}
+
+enum ReplacementChoiceKind {
+  REPLACEMENT_CHOICE_KIND_UNSPECIFIED = 0;
+  REPLACEMENT_CHOICE_KIND_SKIP_DRAW = 1;
+  REPLACEMENT_CHOICE_KIND_SKIP_TURN = 2;
+  REPLACEMENT_CHOICE_KIND_LIFE_GAIN_WITH_DRAW = 3;
+  REPLACEMENT_CHOICE_KIND_DEATH_EXILE = 4;
+  REPLACEMENT_CHOICE_KIND_DEATH_RETURN_TO_HAND = 5;
+  REPLACEMENT_CHOICE_KIND_REGENERATION = 7;
+  REPLACEMENT_CHOICE_KIND_UMBRA_ARMOR = 8;
+  REPLACEMENT_CHOICE_KIND_AURA_INDESTRUCTIBLE = 9;
+  REPLACEMENT_CHOICE_KIND_DESTRUCTION_REMOVE_DAMAGE = 10;
+}
+
+message ReplacementOption {
+  uint32 option_id = 1;
+  ReplacementChoiceKind kind = 2;
+  optional vizier.core.v1.ViewHandle source = 3;
+  optional CardDefinitionId source_definition = 4;
+}
+
+message ReplacementSelectionRequest {
+  repeated ReplacementOption options = 1;
+}
+
+enum ObjectGroupChoiceKind {
+  OBJECT_GROUP_CHOICE_KIND_UNSPECIFIED = 0;
+  OBJECT_GROUP_CHOICE_KIND_CLEANUP_DISCARD = 1;
+  OBJECT_GROUP_CHOICE_KIND_SACRIFICE_PERMANENTS = 2;
+  OBJECT_GROUP_CHOICE_KIND_LIBRARY_SELECTION = 3;
+  OBJECT_GROUP_CHOICE_KIND_COST_PAYMENT = 4;
+  OBJECT_GROUP_CHOICE_KIND_OPENING_HAND_BOTTOM = 5;
+  OBJECT_GROUP_CHOICE_KIND_COORDINATED_LAND_SELECTION = 6;
+  OBJECT_GROUP_CHOICE_KIND_PHASE_OUT_SUBSET = 8;
+  OBJECT_GROUP_CHOICE_KIND_REVEAL_HAND_CARDS = 10;
+  OBJECT_GROUP_CHOICE_KIND_MIRACLE_REVEAL = 9;
+  OBJECT_GROUP_CHOICE_KIND_COMMANDER_RETURN = 11;
+}
+
+message ObjectGroupSelectionRequest {
+  ObjectGroupChoiceKind kind = 1;
+  uint32 minimum = 2;
+  uint32 maximum = 3;
+  bool ordered = 4;
+  repeated vizier.core.v1.ViewHandle candidates = 5;
+  repeated PublicObjectGroupSelection prior_selections = 6;
+  // Opening-hand UX may queue another declaration after this legal bottoming
+  // choice. Absence preserves the original bottom-first interaction.
+  optional bool mulligan_again_available = 7;
+}
+
+message ProliferateSelectionRequest {
+  repeated vizier.core.v1.ViewHandle permanents = 1;
+  repeated vizier.core.v1.PlayerId players = 2;
+}
+
+message PublicObjectGroupSelection {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.core.v1.ViewHandle objects = 2;
+}
+
+message OutsideGameCardCandidate {
+  // Legacy snapshot-only host allocator identity. New PlayerView exports
+  // leave this absent and use the decision-scoped choice_id instead.
+  CardComponentId component = 1;
+  CardDefinitionId definition = 2;
+  uint32 choice_id = 3;
+}
+
+message ComponentSelectionRequest {
+  repeated OutsideGameCardCandidate candidates = 1;
+}
+
+message DiscardPlacementSelectionRequest {
+  repeated vizier.core.v1.ViewHandle cards = 1;
+}
+
+message TypedDecision {
+  uint64 decision_revision = 1;
+  vizier.core.v1.PlayerId subject = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  bool cancelable = 4;
+  string prompt = 5;
+  vizier.core.v1.DecisionId decision = 6;
+  oneof request {
+    TargetSelectionRequest targets = 10;
+    ManaPaymentRequest mana_payment = 11;
+    VariableSelectionRequest variables = 12;
+    ObjectSelectionRequest object_choice = 13;
+    ModeSelectionRequest modes = 14;
+    TapStateSelectionRequest tap_state = 15;
+    BasicLandTypeSelectionRequest basic_land_type = 16;
+    DamageInterceptionSelectionRequest damage_interception = 17;
+    ManaAbilitySelectionRequest mana_ability = 18;
+    ReplacementSelectionRequest replacement = 19;
+    ObjectGroupSelectionRequest object_group = 20;
+    DiscardPlacementSelectionRequest discard_placement = 21;
+    TextWordSubstitutionRequest text_word_substitution = 22;
+    ComponentSelectionRequest component = 23;
+    TriggerOrderRequest trigger_order = 24;
+    ValueSelectionRequest value_choice = 25;
+    ProliferateSelectionRequest proliferate = 26;
+    VentureSelectionRequest venture = 27;
+  }
+}
+
+message TriggerOrderCandidate {
+  uint32 option_id = 1;
+  optional vizier.core.v1.ViewHandle source = 2;
+  AbilityDefinitionId ability = 3;
+  repeated VisibleRulesTextBlock rules_text = 4;
+  bool rules_text_complete = 5;
+}
+message TriggerOrderRequest {
+  repeated TriggerOrderCandidate candidates = 1;
+}
+message TriggerOrderDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  // Full permutation, in bottom-to-top stack placement order.
+  repeated uint32 order = 3;
+}
+
+enum MagicEndReason {
+  MAGIC_END_REASON_UNSPECIFIED = 0;
+  MAGIC_END_REASON_LIFE_TOTAL = 1;
+  MAGIC_END_REASON_EMPTY_LIBRARY = 2;
+  MAGIC_END_REASON_CONCESSION = 3;
+  MAGIC_END_REASON_RULE = 4;
+}
+
+message VisibleTerminal {
+  repeated vizier.core.v1.PlayerId winners = 1;
+  MagicEndReason reason = 2;
+  optional RuleTag rule_tag = 3;
+}
+
+message MagicClientState {
+  VisibleTurn turn = 1;
+  VisiblePriorityContext priority = 2;
+  repeated VisibleZone zones = 3;
+  repeated VisiblePermanentDetail permanent_details = 4;
+  optional VisibleCombat combat = 5;
+  repeated ActionOffer actions = 6;
+  optional TypedDecision decision = 7;
+  optional VisibleTerminal terminal = 8;
+  vizier.core.v1.EventSeq projected_event = 9;
+  repeated VisiblePlayer players = 10;
+  repeated VisiblePermanent battlefield = 11;
+  repeated VisibleStackObject stack = 12;
+  optional DecisionSource decision_source = 13;
+  // Additive: what the viewer knows of the game's past that its rules read.
+  repeated VisibleHistoryFact history = 14;
+}
+
+// A fact of the rules history as the viewer knows it. Its turn is the turn's
+// id, as VisibleTurn.id; a fact of the game outlasts its turn.
+message VisibleHistoryFact {
+  uint64 turn = 1;
+  bool of_game = 2;
+  oneof kind {
+    VisibleHistoryDamage damage = 3;
+    VisibleHistoryDamagedThisGame damaged_this_game = 4;
+    VisibleHistoryDeath died = 5;
+    VisibleHistoryObject friendly_targeted = 15;
+    VisibleHistoryControlAcquisition permanent_acquired = 16;
+    VisibleHistoryDrew drew = 6;
+    VisibleHistoryTapped tapped_for_ability = 7;
+    vizier.core.v1.PlayerId turn_ended = 8;
+    vizier.core.v1.PlayerId permanent_left_controller = 9;
+    vizier.core.v1.PlayerId life_gained_player = 13;
+    vizier.core.v1.PlayerId nonland_permanent_entered_controller = 14;
+    VisibleHistoryDiscarded discarded = 10;
+    bool nonland_permanent_left = 11;
+    bool spell_warped = 12;
+  }
+}
+
+message VisibleHistoryControlAcquisition {
+  VisibleHistoryObject permanent = 1;
+  vizier.core.v1.PlayerId controller = 2;
+}
+
+message VisibleHistoryDeath {
+  VisibleHistoryObject creature = 1;
+  repeated VisibleHistoryObject arrivals = 2;
+}
+
+// An object a fact names: the viewer's handle while it is where the viewer
+// sees it, or its card once it has left.
+message VisibleHistoryObject {
+  optional uint64 handle = 1;
+  optional CardDefinitionId card = 2;
+}
+
+message VisibleHistoryRecipient {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    VisibleHistoryObject object = 2;
+  }
+}
+
+message VisibleHistoryDamage {
+  optional VisibleHistoryObject source = 1;
+  uint32 source_types = 2;
+  VisibleHistoryRecipient recipient = 3;
+  sint64 amount = 4;
+  uint32 recipient_types = 5;
+}
+
+message VisibleHistoryDamagedThisGame {
+  VisibleHistoryObject source = 1;
+  VisibleHistoryRecipient recipient = 2;
+}
+
+message VisibleHistoryDiscarded {
+  vizier.core.v1.PlayerId player = 1;
+  VisibleHistoryObject card = 2;
+}
+
+message VisibleHistoryDrew {
+  vizier.core.v1.PlayerId player = 1;
+  optional VisibleHistoryObject card = 2;
+  uint32 ordinal = 3;
+}
+
+message VisibleHistoryTapped {
+  optional VisibleHistoryObject permanent = 1;
+  VisibleHistoryObject source = 2;
+}
+
+message MagicViewSnapshot {
+  uint32 schema_version = 1;
+  vizier.core.v1.PlayerId viewer = 2;
+  vizier.core.v1.StateRevision revision = 3;
+  uint64 projection_epoch = 4;
+  MagicClientState client = 5;
+}
+
+// Additive public rule-query facts. Handles retain the viewer's opaque scope.
+message ActionPreview {
+  repeated VariableRange variables = 4;
+  repeated TargetGroupRequest targets = 1;
+  repeated AttackOption attacks = 2;
+  repeated BlockOption blocks = 3;
+}
+message AttackOption {
+  uint64 attacker = 1;
+  uint32 defender = 2;
+  bool required = 3;
+  repeated uint64 blockers = 4;
+  repeated AttackDefender defender_choices = 5;
+}
+message BlockOption {
+  uint64 blocker = 1;
+  uint32 capacity = 2;
+  uint32 required_count = 3;
+  repeated BlockGroup groups = 4;
+}
+message BlockGroup {
+  uint64 attacker = 1;
+  repeated uint64 members = 2;
+  uint32 requirement_count = 3;
+}
+message DecisionSource {
+  uint32 definition = 1;
+  optional uint32 ability_ordinal = 2;
+  bool is_ability = 3;
+}
+
+message ValueSelectionRequest { repeated DecisionValue candidates = 1; repeated string labels = 2; }
+message ValueSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  DecisionValue value = 3;
+}
+
+message VentureOption { oneof kind { CardDefinitionId dungeon = 1; uint32 room = 2; } }
+message VentureSelectionRequest { repeated VentureOption options = 1; }
+message VisibleDungeonVisit { uint64 source = 1; CardDefinitionId definition = 2; uint32 room = 3; }
+message VisibleDungeonProgress { optional VisibleDungeonVisit visit = 1; repeated CardDefinitionId completed = 2; }
+
+message VentureSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  uint64 decision_revision = 2;
+  VentureOption option = 3;
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Valiant Guard",
+  "oracle_id": "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CON.valiant-guard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CON.valiant-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 0,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

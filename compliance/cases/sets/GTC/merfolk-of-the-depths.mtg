@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.GTC.merfolk-of-the-depths";
+case = "Merfolk of the Depths pays both hybrid symbols with blue mana at flash timing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Merfolk of the Depths", "hybrid-mana", "flash"];
+covers = ["107.4e", "601.2h", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 2, colorless: 4 };
+  card "Merfolk of the Depths" as $merfolk { owner = A; controller = A; zone = hand; }
+}
+
+actions { A cast $merfolk; }

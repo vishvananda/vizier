@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.TSP.dark-withering";
+case = "Dark Withering destroys a nonblack creature cast for madness and leaves a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "madness", "discard", "casting", "nonblack", "destroy"];
+covers = ["601.2", "701.7a", "701.9a", "702.35a"];
+
+definitions {
+  card @source { name = "Generic Discard Device"; types = [artifact]; abilities { activated chosen_discard target player controller_turn { mana_cost = [generic 1]; } } }
+  card @spare { name = "Generic Spare Card"; types = [artifact]; }
+  card @nonblack { name = "Generic Green Creature"; colors = [green]; types = [creature]; power = 2; toughness = 3; }
+  card @black { name = "Generic Black Creature"; colors = [black]; types = [creature]; power = 2; toughness = 3; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @spare as $spare { owner = A; zone = hand; }
+  card "Dark Withering" as $withering { owner = A; zone = hand; }
+  card @nonblack as $nonblack { owner = B; controller = B; zone = battlefield; }
+  card @black as $black { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting A;
+  A choose for $source choice 0 = $withering;
+  A pass priority;
+  B pass priority;
+  A choose for $withering choice 0 = $withering;
+  A choose for $withering choice 0 = $nonblack;
+  A pass priority;
+  B pass priority;
+}

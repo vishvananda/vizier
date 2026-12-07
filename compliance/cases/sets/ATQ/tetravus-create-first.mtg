@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ATQ.tetravus_create_first";
+case = "Tetravus can reclaim tokens created by its other ability this upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Tetravus", "counter", "token", "choice", "upkeep"];
+covers = ["122.1", "111.3", "503.1", "603.3b", "608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+}
+
+actions {
+  A cast "Tetravus" as $tetra;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $tetra choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  A choose for $tetra choice 0 = 3;
+  A pass priority;
+  B pass priority;
+  A choose for $tetra choice 0 = [1, 2, 3];
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Vampire Revenant",
+  "oracle_id": "2f7305c1-51d2-4698-89d5-c64a57ecff80",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.RIX.vampire-revenant",
+    "set.RIX.vampire-revenant.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.vampire-revenant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Spirit\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.RIX.vampire-revenant.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

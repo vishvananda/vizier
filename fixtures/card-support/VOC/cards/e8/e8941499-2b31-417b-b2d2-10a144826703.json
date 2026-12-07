@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Vampiric Dragon",
+  "oracle_id": "e8941499-2b31-417b-b2d2-10a144826703",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.damaged_creature_death_source_dies",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.damaged_creature_death_adds_counter",
+    "foundation.effects.damaged_creature_death_previous_turn"
+  ],
+  "set_cases": [
+    "set.ODY.vampiric-dragon"
+  ]
+}

@@ -1,0 +1,8 @@
+legal;
+$colorless_source.tapped = true;
+$any_color_source.tapped = true;
+$counter_source.zone = A.graveyard;
+$colorless_payment.zone = battlefield;
+$red_payment.zone = A.graveyard;
+$target.counter["+1/+1"] = 2;
+stack.objects = [];

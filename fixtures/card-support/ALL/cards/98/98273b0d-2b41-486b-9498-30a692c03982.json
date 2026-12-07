@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Deadly Insect",
+  "oracle_id": "98273b0d-2b41-486b-9498-30a692c03982",
+  "collector_numbers": [
+    "86a",
+    "86b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.ALL.deadly-insect",
+    "set.ALL.deadly-insect.shroud",
+    "set.MMQ.deadly-insect",
+    "set.MMQ.deadly-insect.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.deadly-insect",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALL.deadly-insect.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

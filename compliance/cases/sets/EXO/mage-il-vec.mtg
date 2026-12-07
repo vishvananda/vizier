@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.EXO.mage-il-vec";
+case = "Mage il-Vec taps, randomly discards a card, and deals 1 damage to a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Mage il-Vec", "activated-ability", "tap", "random", "discard", "damage", "target"];
+covers = ["602.2b", "608.2c", "701.8a", "701.13a"];
+
+state {
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mage il-Vec" as $mage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $discard_one { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discard_two { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $mage ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+}

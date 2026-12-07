@@ -1,0 +1,264 @@
+//! Read only the exact public target of a completed return or destruction.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::game::evaluator::RuntimeQueries;
+use crate::game::query::{AbilityTargetQueries, RulesQuery};
+use crate::game::{EngineFault, MagicEngine};
+use crate::state::{
+    ObjectLocation, ObjectReference, ObjectRole, TargetRef, VisibilityScope, ZoneKind,
+};
+use vizier_content_magic::{
+    BasicLandType, CardTypeId, NumberExpr, TargetComparison, TargetControllerRelation,
+    TargetNumericComparison, TargetNumericValue, TargetObjectRole, TargetOwnerRelation,
+    TargetPredicate,
+};
+use vizier_core::PlayerId;
+use vizier_rules::RegionKind;
+
+pub(super) struct Queries<'a> {
+    query: RulesQuery<'a>,
+    target: TargetRef,
+    owner: PlayerId,
+    spec: u32,
+}
+
+impl<'a> Queries<'a> {
+    pub(super) fn new(
+        engine: &'a MagicEngine,
+        inputs: &AbilityTargetQueries<'_>,
+        destruction: bool,
+    ) -> Result<Self, EngineFault> {
+        let [selected] = inputs.choices.target_groups.as_slice() else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        let [target @ TargetRef::Object(object)] = selected.targets.as_slice() else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        let [definition] = inputs.groups else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        let land = engine.pack.catalog().registries.card_types.id_for("Land");
+        let creature = engine
+            .pack
+            .catalog()
+            .registries
+            .card_types
+            .id_for("Creature");
+        let power_bound =
+            if let TargetPredicate::ObjectNumericComparison(TargetNumericComparison {
+                role: TargetObjectRole::Permanent,
+                required_types,
+                value: TargetNumericValue::Power,
+                comparison: TargetComparison::GreaterThanOrEqual,
+                operand: NumberExpr::Constant(bound),
+            }) = &definition.predicate
+            {
+                creature
+                    .filter(|kind| required_types == &[*kind])
+                    .map(|_| *bound)
+            } else {
+                None
+            };
+        let creature_only = power_bound.is_some()
+            || creature.is_some_and(|kind| {
+                definition.predicate == TargetPredicate::PermanentTypes(vec![kind])
+            });
+        if selected.restriction.0 != 1
+            || (destruction
+                && !(creature_only
+                    || definition.predicate == TargetPredicate::CreatureOrPlaneswalker))
+            || (!destruction
+                && land.is_none_or(|kind| definition.predicate != nonland_predicate(kind)))
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        let query = engine.rules_query();
+        // Indestructibility, regeneration and replacements can keep the target
+        // in place. Current legality is sufficient only for that exact object.
+        if destruction && query.object(*object).is_some() {
+            if !inputs.target_is_legal(selected.restriction.0, target) {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+            return Ok(Self {
+                query,
+                target: target.clone(),
+                owner: query
+                    .owner(*object)
+                    .ok_or(EngineFault::InvalidInFlightCursor)?,
+                spec: selected.restriction.0,
+            });
+        }
+        let mut reference = ObjectReference::Live(*object);
+        query
+            .resume_information_reference(&mut reference)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        let ObjectReference::LastKnown(id) = reference else {
+            return Err(EngineFault::InvalidInFlightCursor);
+        };
+        let snapshot = query
+            .last_known(id)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        if snapshot.visibility != VisibilityScope::Public
+            || snapshot.object.id != *object
+            || power_bound.is_some_and(|bound| {
+                snapshot
+                    .characteristics
+                    .power
+                    .is_none_or(|power| power.get() < bound)
+            })
+            || snapshot.object.location != engine.location(ZoneKind::Battlefield, None)
+            || !matches!(snapshot.object.role, ObjectRole::Permanent(_))
+            || if destruction {
+                !if creature_only {
+                    &["Creature"][..]
+                } else {
+                    &["Creature", "Planeswalker"][..]
+                }
+                .iter()
+                .filter_map(|name| engine.pack.catalog().registries.card_types.id_for(name))
+                .any(|kind| {
+                    snapshot
+                        .characteristics
+                        .type_line
+                        .card_types
+                        .contains(&kind)
+                })
+            } else {
+                land.is_some_and(|kind| {
+                    snapshot
+                        .characteristics
+                        .type_line
+                        .card_types
+                        .contains(&kind)
+                })
+            }
+        {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        Ok(Self {
+            query,
+            target: target.clone(),
+            owner: snapshot.effective_owner,
+            spec: selected.restriction.0,
+        })
+    }
+
+    pub(super) fn matches_return(&self, target: &TargetRef) -> bool {
+        *target == self.target
+    }
+
+    pub(super) fn destination(&self) -> ObjectLocation {
+        self.query.location(ZoneKind::Hand, Some(self.owner))
+    }
+}
+
+fn nonland_predicate(land: CardTypeId) -> TargetPredicate {
+    TargetPredicate::PermanentCharacteristics {
+        required_types: Vec::new(),
+        required_supertypes: Vec::new(),
+        required_subtypes: Vec::new(),
+        required_keywords: Vec::new(),
+        required_colors: Vec::new(),
+        excluded_types: vec![land],
+        excluded_colors: Vec::new(),
+        excluded_supertypes: Vec::new(),
+        excluded_subtypes: Vec::new(),
+        excluded_keywords: Vec::new(),
+        controller: TargetControllerRelation::Any,
+        owner: TargetOwnerRelation::Any,
+        nontoken: false,
+        attacking: None,
+        exclude_source: false,
+        comparisons: Vec::new(),
+    }
+}
+
+impl RuntimeQueries for Queries<'_> {
+    fn controlled_basic_land_count(
+        &self,
+        player: PlayerId,
+        land_type: BasicLandType,
+    ) -> Option<i64> {
+        self.query.controlled_basic_land_count(player, land_type)
+    }
+    fn target_is_legal(&self, target_spec: u32, target: &TargetRef) -> bool {
+        target_spec == self.spec && *target == self.target
+    }
+    fn target_owner(&self, target: &TargetRef) -> Option<PlayerId> {
+        (*target == self.target).then_some(self.owner)
+    }
+    fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
+        self.query.region(kind, owner)
+    }
+    fn object_controller(&self, object: &ObjectReference) -> Option<PlayerId> {
+        self.query.object_controller(object)
+    }
+    fn object_owner(&self, object: &ObjectReference) -> Option<PlayerId> {
+        self.query.object_owner(object)
+    }
+    fn players_in_turn_order(&self) -> Vec<PlayerId> {
+        self.query.players_in_turn_order()
+    }
+    fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
+        self.query.object_mana_value(object)
+    }
+    fn emerge_sacrifice_toughness(&self, object: &ObjectReference, otherwise: i64) -> Option<i64> {
+        RuntimeQueries::emerge_sacrifice_toughness(&self.query, object, otherwise)
+    }
+
+    fn object_toughness(&self, object: &ObjectReference) -> Option<i64> {
+        self.query.object_toughness(object)
+    }
+    fn object_chosen_color(&self, object: &ObjectReference) -> Option<i64> {
+        self.query.object_chosen_color(object)
+    }
+
+    fn object_chosen_basic_land_type(&self, object: &ObjectReference) -> Option<i64> {
+        self.query.object_chosen_basic_land_type(object)
+    }
+    fn object_characteristic_count(&self, object: &ObjectReference, selector: i64) -> Option<i64> {
+        self.query.object_characteristic_count(object, selector)
+    }
+    fn player_life_total(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_life_total(player)
+    }
+    fn opponents_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
+        self.query.opponents_damage_this_turn(player)
+    }
+
+    fn player_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_damage_this_turn(player)
+    }
+    fn object_reference_counter_count(
+        &self,
+        object: &crate::state::ObjectReference,
+        counter_kind: i64,
+    ) -> Option<i64> {
+        self.query
+            .object_reference_counter_count(object, counter_kind)
+    }
+    fn object_counter_count(&self, target: &TargetRef, counter_kind: i64) -> Option<i64> {
+        self.query.object_counter_count(target, counter_kind)
+    }
+    fn player_gained_life_this_turn(&self, player: PlayerId) -> Option<bool> {
+        self.query.player_gained_life_this_turn(player)
+    }
+    fn player_permanent_left_battlefield_this_turn(&self, player: PlayerId) -> Option<bool> {
+        self.query
+            .player_permanent_left_battlefield_this_turn(player)
+    }
+    fn void_condition(&self) -> Option<bool> {
+        self.query.void_condition()
+    }
+
+    fn creatures_died_this_turn(&self) -> Option<i64> {
+        self.query.creatures_died_this_turn()
+    }
+    fn target_controller(&self, target: &TargetRef) -> Option<PlayerId> {
+        self.query.target_controller(target)
+    }
+    fn target_power(&self, target: &TargetRef) -> Option<i64> {
+        self.query.target_power(target)
+    }
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.CN2.lieutenants-of-the-guard";
+case = "Lieutenants of the Guard resolves both tied vote outcomes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "council-s-dilemma", "voting", "counters", "life", "tokens"];
+covers = ["207.2c", "701.32", "608.2c"];
+
+state {
+  card "Lieutenants of the Guard" as $subject { owner = A; zone = hand; }
+  mana A = { white: 5 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = 1;
+  B choose for $subject choice 0 = 2;
+}

@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_life_gain";
+case = "Each Aura gains life for its own controller from repeated damage by its host, including damage to a creature, and ignores another source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "attachment", "damage", "life-gain", "trigger"];
+covers = ["119.3", "120.3a", "303.4", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  mana B = { red: 3, blue: 1 };
+  mana A = { white: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Spikeshot Goblin" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Spikeshot Goblin" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast "Spirit Link" as $first targeting $host;
+  A cast "Spirit Link" as $second targeting $host;
+  A pass priority;
+  B activate $host ability printed 1 targeting B;
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Twiddle" as $untap targeting $host;
+  B choose for $untap choice 0 = untap;
+  A pass priority;
+  B activate $host ability printed 1 targeting $other;
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $other ability printed 1 targeting A;
+}

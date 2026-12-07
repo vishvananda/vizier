@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DKA.wakedancer";
+case = "Wakedancer's morbid entry trigger makes a Zombie after a creature dies this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Wakedancer", "morbid", "dies", "create-token", "zombie"];
+covers = ["603.4", "700.4", "111.1", "111.2"];
+
+state {
+  mana A = { black: 8, colorless: 1 };
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Wakedancer" as $before { owner = A; zone = hand; }
+  card "Wakedancer" as $wakedancer { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $before;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $victim;
+  A cast $wakedancer;
+}

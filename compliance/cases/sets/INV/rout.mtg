@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.INV.rout";
+case = "Rout destroys all creatures at instant timing through regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "paid-flash", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.8"];
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Rout" as $subject { owner = A; zone = hand; }
+  card "Drudge Skeletons" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Drudge Skeletons" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $prop { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, black: 1, colorless: 5 };
+}
+actions {
+  A activate $own ability printed 1;
+  B pass priority;
+  A cast $subject;
+}

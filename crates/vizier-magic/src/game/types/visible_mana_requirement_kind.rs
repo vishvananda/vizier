@@ -1,0 +1,21 @@
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VisibleManaRequirementKind {
+    Generic,
+    White,
+    Blue,
+    Black,
+    Red,
+    Green,
+    Colorless,
+    Snow,
+    HybridWhiteBlue,
+    HybridWhiteBlack,
+    HybridWhiteRed,
+    HybridWhiteGreen,
+    HybridBlueBlack,
+    HybridBlueRed,
+    HybridBlueGreen,
+    HybridBlackRed,
+    HybridBlackGreen,
+    HybridRedGreen,
+}

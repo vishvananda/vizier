@@ -1,0 +1,16 @@
+legal;
+$mana_source.tapped = true;
+$token_source.tapped = true;
+$kobold.definition = "portable:token:Kobolds of Kher Keep";
+$kobold.name = "Kobolds of Kher Keep";
+$kobold.colors = [red];
+$kobold.card_types = ["Creature"];
+$kobold.subtypes = ["Kobold"];
+$kobold.power = 0;
+$kobold.toughness = 1;
+$kobold.owner = B;
+$kobold.controller = B;
+$kobold.zone = battlefield;
+$proof.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];

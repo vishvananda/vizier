@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Sanitation Automaton",
+  "oracle_id": "be2ab552-df82-49a0-8f0b-ee66de34e1a7",
+  "collector_numbers": [
+    "256"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_surveil_empty_library",
+    "foundation.effects.entry_surveil_one_graveyard",
+    "foundation.effects.entry_surveil_one_keep",
+    "foundation.effects.entry_surveil_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.MKM.sanitation-automaton"
+  ]
+}

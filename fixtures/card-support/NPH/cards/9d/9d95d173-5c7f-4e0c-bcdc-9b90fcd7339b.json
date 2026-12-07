@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Glistener Elf",
+  "oracle_id": "9d95d173-5c7f-4e0c-bcdc-9b90fcd7339b",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.NPH.glistener-elf",
+    "set.NPH.glistener-elf.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.glistener-elf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Elf\", \"Phyrexian\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.NPH.glistener-elf.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

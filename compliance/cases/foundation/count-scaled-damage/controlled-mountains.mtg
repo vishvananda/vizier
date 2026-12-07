@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.count_scaled_damage.controlled_mountains";
+case = "Spire Barrage counts nonbasic Mountains and uses current control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "battlefield", "subtype"];
+covers = ["305.6", "608.2h"];
+
+state {
+  mana A = { colorless: 4, red: 1 };
+  player B { life = 20; }
+  card oracle "ef84d5e2-5db7-40e7-af49-a2f6f494a8a4" as $spell { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $own_mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $stolen_mountain { owner = B; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $opponent_mountain { owner = A; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A cast $spell targeting B; }

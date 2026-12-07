@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.M13.healer-of-the-pride";
+case = "Healer of the Pride ignores its own, noncreature and opponent entries and triggers for each other controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "entry-trigger", "life-gain", "another-creature"];
+covers = ["603.2", "603.6a", "608.2c", "119.3"];
+
+state {
+  mana A = { white: 3, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Healer of the Pride" as $subject { owner = A; controller = A; zone = hand; }
+  card "Ambush Viper" as $opponent { owner = B; zone = B.hand; }
+  card "Eager Cadet" as $entry { owner = A; zone = A.hand; }
+  card "Memnite" as $dual { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast "Urza's Bauble" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $opponent hold;
+  B pass priority;
+  A pass priority;
+  A cast $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $dual hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

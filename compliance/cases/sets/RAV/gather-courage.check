@@ -1,0 +1,13 @@
+legal;
+$spell.zone = A.graveyard;
+$target.power = 1;
+$target.toughness = 1;
+$target.damage = 0;
+$target.zone = battlefield;
+$blocker.zone = B.graveyard;
+$helper.tapped = true;
+$second_spell.zone = B.graveyard;
+$second_target.power = 3;
+$second_target.toughness = 3;
+$second_helper.tapped = true;
+stack.objects = [];

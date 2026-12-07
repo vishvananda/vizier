@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ATQ.amulet_of_kroog";
+case = "Amulet of Kroog prevents the next 1 damage to a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Amulet of Kroog", "activated-ability", "damage", "prevention", "targeting"];
+covers = ["115.1c", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  card "Amulet of Kroog" as $amulet {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $patient { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $amulet ability printed 1 targeting $patient;
+  A pass priority;
+  B cast "Shock" as $blast targeting $patient;
+}

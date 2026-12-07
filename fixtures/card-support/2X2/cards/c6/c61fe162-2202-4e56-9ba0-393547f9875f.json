@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Mana Leak",
+  "oracle_id": "c61fe162-2202-4e56-9ba0-393547f9875f",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.counter_target_spell",
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.stack.counter_unless_paid_decline_empties_mana"
+  ],
+  "set_cases": [
+    "set.2X2.mana-leak"
+  ]
+}

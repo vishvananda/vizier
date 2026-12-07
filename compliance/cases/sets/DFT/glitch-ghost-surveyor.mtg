@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.DFT.glitch-ghost-surveyor";
+case = "Glitch Ghost Surveyor starts its controller's engines and at max speed exiles itself from the graveyard to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Glitch Ghost Surveyor", "flying", "start-your-engines", "max-speed", "graveyard", "draw"];
+covers = ["602.1", "602.2b", "608.2c", "702.9a", "702.178", "702.179"];
+
+state {
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, red: 2 };
+  card "Glitch Ghost Surveyor" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Glitch Ghost Surveyor" as $source { owner = A; zone = A.graveyard; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw4 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw5 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw6 { owner = A; zone = library; }
+  card "Kraken Hatchling" as $ground_probe { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $source ability printed 3;
+  A cast "Fault Line" as $flight_probe choosing { variable x = 1; };
+}

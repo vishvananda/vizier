@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.departed-counter-guard.empty-donor-never-triggers";
+case = "Iron Apprentice without counters never asks for a target when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "intervening-if", "trigger-placement"];
+covers = ["122.8", "603.4", "603.10a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "cd0c8db0-67ee-483b-8298-455cce35fef7" as $donor { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $recipient { owner = A; zone = battlefield; counters = {"charge": 1}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $donor hold;
+  A pass priority; B pass priority;
+}

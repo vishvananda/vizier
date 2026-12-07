@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.learn.targeted_composition_illegal";
+case = "A targeted Learn spell whose only target leaves does not apply any part of the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "learn", "target", "target-legality"];
+covers = ["701.48a", "608.2b", "608.2c"];
+state {
+  mana A = { colorless: 1, black: 2, white: 1 };
+  card "Guiding Voice" as $subject { owner = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Tormod's Crypt" as $kept { owner = A; zone = hand; }
+  card "Tormod's Crypt" as $draw { owner = A; zone = library; }
+  player A { outside_game = ["Inkling Summoning"]; }
+}
+actions {
+  A cast $subject targeting $target hold;
+  A cast "Murder" as $removal targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

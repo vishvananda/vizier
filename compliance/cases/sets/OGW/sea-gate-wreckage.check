@@ -1,0 +1,8 @@
+legal;
+$spell_mana_gate.tapped = true;
+$mana_spell.zone = A.graveyard;
+$draw_colorless_gate.tapped = true;
+$first_draw_gate.tapped = true;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+stack.objects = [];

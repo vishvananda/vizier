@@ -1,0 +1,10 @@
+legal;
+A.cards_drawn = 3;
+A.life = 17;
+B.life = 20;
+$subject.zone = battlefield;
+$draw1.zone = A.hand;
+$draw2.zone = A.hand;
+$draw3.zone = A.hand;
+$undrawn.zone = A.library;
+stack.objects = [];

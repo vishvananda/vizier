@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.M14.groundshaker-sliver";
+case = "Groundshaker Sliver grants trample so a Sliver deals excess combat damage to the defending player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Groundshaker Sliver", "Sliver", "trample"];
+
+# Recipient impact: composes existing subtype/controller static keyword grants.
+# Native cases cover source inclusion and selector near misses; recipient support
+# remains unverified on this base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  zone B.library bottom_to_top { card "Forest" as $drawn; }
+  card "Groundshaker Sliver" as $groundshaker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinneret Sliver" as $attacker { counters = {"+1/+1": 2}; owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $friendly_blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $blocker2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $outsider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinneret Sliver" as $enemy { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker, $outsider] at B hold;
+  B block [$blocker -> $attacker, $blocker2 -> $outsider];
+  A assign combat_damage from $attacker = [$blocker: 2, B: 2];
+  B attack [$enemy] at A hold;
+  A block [$friendly_blocker -> $enemy];
+}

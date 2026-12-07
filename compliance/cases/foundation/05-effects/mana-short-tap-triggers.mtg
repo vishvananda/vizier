@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.mana_short_tap_triggers";
+case = "A land tapped by a resolving mass effect produces its ordinary tap trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage", "land", "tap", "targeting", "trigger"];
+covers = ["115.1a", "120.3a", "303.4", "303.4a", "603.1", "603.2", "603.3", "608.2c", "701.26a"];
+
+
+state {
+  card oracle "a60422e8-f2f4-4c37-a0f4-eedad27eb08c" as $venom { owner = A; zone = hand; }
+  card oracle "48207d1c-448a-4e1b-974a-642dfea75933" as $mana_short { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { red: 2 };
+}
+
+actions {
+  A cast $venom targeting $land;
+  A cast $mana_short targeting B;
+}

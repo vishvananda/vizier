@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.damage.overlapping_creature_source_filters";
+case = "Moonlight Hunt counts each controlled Wolf or Werewolf once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "changeling", "subtype", "targeting"];
+covers = ["120.2b", "608.2b", "702.73a"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "f38a6cb4-79dd-4c12-9896-8c6655e275f8" as $spell { owner = A; zone = hand; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $changeling { owner = A; zone = battlefield; }
+  card oracle "0b21ab85-2405-4410-9624-fb3c7d11ba56" as $wolf { owner = A; zone = battlefield; }
+  card oracle "280d5601-802c-4607-9655-75cc83248210" as $werewolf { owner = A; zone = battlefield; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $vampire { owner = A; zone = battlefield; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $opponent_changeling { owner = B; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $recipient { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $recipient;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SCG.silver-knight";
+case = "Silver Knight prevents red damage and kills its blocker with first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Silver Knight", "protection", "first-strike", "combat", "damage-prevention"];
+covers = ["120.3e", "510.4", "702.7a", "702.7b", "702.16a", "702.16e"];
+
+state {
+  card "Silver Knight" as $knight {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Norwood Ranger" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Earthquake" as $damage choosing { variable x = 1; };
+  A attack [$knight] at B hold;
+  B block [$blocker -> $knight];
+}

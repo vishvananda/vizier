@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Feedback",
+  "oracle_id": "2ff92886-5c17-47a4-a02b-a97432d9203e",
+  "collector_numbers": [
+    "85"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_enchantment_attaches",
+    "foundation.effects.aura_enchant_enchantment_rejects_creature",
+    "foundation.turn.upkeep_attached_controller_damage"
+  ],
+  "set_cases": [
+    "set.2ED.feedback_damages_enchanted_controller_at_upkeep"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Glissa's Courier",
+  "oracle_id": "25fb2a67-fd7f-4a06-bd59-118d82c86d6e",
+  "collector_numbers": [
+    "80"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.mountainwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.MBS.glissa-s-courier",
+    "set.MBS.glissa-s-courier.mountainwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.glissa-s-courier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Horror\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MBS.glissa-s-courier.mountainwalk",
+      "template": "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

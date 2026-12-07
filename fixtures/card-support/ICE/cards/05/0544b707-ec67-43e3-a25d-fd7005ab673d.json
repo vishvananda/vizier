@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Death Ward",
+  "oracle_id": "0544b707-ec67-43e3-a25d-fd7005ab673d",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.regeneration_removes_attacker_from_combat",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.2ED.death_ward_regenerates_creature"
+  ]
+}

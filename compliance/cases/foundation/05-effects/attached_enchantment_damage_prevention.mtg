@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.attached_enchantment_damage_prevention";
+case = "An enchanted enchantment creature gains double strike while another enchanted creature deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage-prevention", "double-strike", "continuous-effect"];
+covers = ["303.4a", "510.4", "614.1", "702.4a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5771296a-16f8-423e-9b83-8e6f687cbb34" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "316f7091-0c75-4510-a89a-6b58bb7f0627" as $enchantment_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, red: 1, colorless: 5 };
+}
+
+actions {
+  A cast oracle "1a4d16eb-343e-41ca-9363-90dc79da4769" as $plain_aura targeting $plain;
+  A cast oracle "1a4d16eb-343e-41ca-9363-90dc79da4769" as $enchantment_aura targeting $enchantment_creature;
+  A activate $plain ability printed 1 targeting B;
+  A attack [$plain, $enchantment_creature] at B hold;
+  B block [$blocker -> $plain];
+}

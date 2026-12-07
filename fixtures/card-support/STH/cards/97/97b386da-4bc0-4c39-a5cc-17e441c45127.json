@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Carnassid",
+  "oracle_id": "97b386da-4bc0-4c39-a5cc-17e441c45127",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.STH.carnassid",
+    "set.STH.carnassid.activated-regenerate",
+    "set.STH.carnassid.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STH.carnassid",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.STH.carnassid.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.STH.carnassid.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

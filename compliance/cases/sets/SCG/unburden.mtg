@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SCG.unburden";
+case = "Unburden makes a target player discard two cards and cycles for two to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Unburden", "discard", "cycling", "draw"];
+covers = ["701.8a", "702.29a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Unburden" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Unburden" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $first { owner = B; zone = B.hand; }
+  card "Urza's Bauble" as $second { owner = B; zone = B.hand; }
+  card "Urza's Bauble" as $retained { owner = B; zone = B.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  mana A = { black: 2, colorless: 3 };
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $spell choice 0 = [$first, $second];
+  A activate $cycler ability printed 2;
+}

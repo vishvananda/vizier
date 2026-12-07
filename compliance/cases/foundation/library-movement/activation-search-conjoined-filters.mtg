@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.library_movement.activation_search_conjoined_filters";
+case = "The library has a nonbasic Forest and a basic Plains outside the subtype alternatives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "search", "basic-land-type", "shuffle", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  card oracle "2eb69a8f-9456-4852-b868-85ae609d3441" as $source { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "703243f0-8cb3-420f-958f-5fd4bde30293" as $savannah;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+  }
+}
+
+actions {
+  A activate $source ability printed 2;
+}

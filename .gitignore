@@ -1,0 +1,28 @@
+/target
+/.wrangler/
+/workers/**/.wrangler/
+/workers/**/target/
+
+# Current upstream research snapshots are reproducible and change frequently.
+# Keep the compact provenance and coverage reports in Git instead.
+/research/snapshots/*
+!/research/snapshots/README.md
+/research/hard-card-evidence.json
+
+# Local/editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+__pycache__/
+*.py[cod]
+
+# Local Claude Code instructions; not shared upstream
+/CLAUDE.md
+
+# Worker-local JavaScript dependency installs.
+/workers/**/node_modules/
+
+# Template instance manifests are derived from the support records at preparation
+# (scripts/card_template_instances.py); never commit them.
+/compliance/instances/

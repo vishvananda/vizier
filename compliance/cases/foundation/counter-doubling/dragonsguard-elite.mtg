@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.counter_doubling.dragonsguard_elite";
+case = "Dragonsguard Elite doubles the count after a responding cast triggers magecraft";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counters", "resolution-order", "boundary:recipient-root-order", "persistence:source-counter-doubling-response"];
+covers = ["603.2", "608.2h", "701.10e"];
+
+state {
+  mana A = { colorless: 4, green: 3 };
+  card oracle "9bc966b3-1b6e-4bea-ab1d-321bc03d2bc7" as $elite { owner = A; zone = battlefield; counters = {"+1/+1": 2, "charge": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $elite ability printed 2 hold;
+  checkpoint;
+  A cast $growth targeting $bears hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

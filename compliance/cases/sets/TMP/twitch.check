@@ -1,0 +1,15 @@
+legal;
+$tap_spell.zone = A.graveyard;
+$untap_spell.zone = A.graveyard;
+$decline_spell.zone = A.graveyard;
+$tap_target.tapped = true;
+$untap_target.tapped = false;
+$decline_target.tapped = true;
+$drawn_tap.zone = A.hand;
+$drawn_untap.zone = A.hand;
+$bottom_card.zone = A.library;
+stack.objects = [];
+$fizzle_spell.zone = A.graveyard;
+$gone.zone = B.graveyard;
+$drawn_decline.zone = A.hand;
+A.cards_drawn = 3;

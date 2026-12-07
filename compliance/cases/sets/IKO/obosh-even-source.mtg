@@ -1,0 +1,16 @@
+compliance = 5;
+id = "set.IKO.obosh-even-source";
+case = "Obosh observes even source mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "companion", "replacement"];
+covers = ["614.1", "614.12"];
+state {
+  mana A = { red: 1, colorless: 1 };
+  card oracle "6985c8a9-9299-461b-8bef-bd2b2c739c11" as $obosh { owner = A; zone = battlefield; }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell targeting B;
+}

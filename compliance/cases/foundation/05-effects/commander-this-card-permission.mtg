@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.commander.this_card_permission";
+case = "Printed commander permission applies in the library only to the card that has it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "commander"];
+covers = ["903.3", "903.3a"];
+
+state {
+  card oracle "659dfdbf-5e9d-4828-a967-348cb3bcf05a" as $leader { owner = A; zone = library; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Impervious Greatwurm",
+  "oracle_id": "65c0ab05-e740-4380-b39c-8bae9662f885",
+  "collector_numbers": [
+    "273"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.indestructible_class_survives_lethal",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.GRN.impervious-greatwurm",
+    "set.GRN.impervious-greatwurm.convoke",
+    "set.GRN.impervious-greatwurm.indestructible"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.impervious-greatwurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 16,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 16
+      }
+    },
+    {
+      "case_id": "set.GRN.impervious-greatwurm.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ green: 9 }"
+      }
+    },
+    {
+      "case_id": "set.GRN.impervious-greatwurm.indestructible",
+      "template": "foundation.combat.indestructible_class_survives_lethal",
+      "bindings": {}
+    }
+  ]
+}

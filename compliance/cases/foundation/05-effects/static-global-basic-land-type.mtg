@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.static_global_basic_land_type";
+case = "A global type-setting effect changes every land of one basic subtype and its intrinsic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "continuous-effect", "mana", "static-ability"];
+covers = ["305.6", "305.7", "604.1", "611.3a", "611.3b", "613.1d"];
+
+state {
+  card "Conversion" as $conversion { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_a {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain_b { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Revitalize" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $proof;
+}

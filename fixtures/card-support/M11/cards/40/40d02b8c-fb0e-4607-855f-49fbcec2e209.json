@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Nantuko Shade",
+  "oracle_id": "40d02b8c-fb0e-4607-855f-49fbcec2e209",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.TOR.nantuko-shade",
+    "set.TOR.nantuko-shade.activated-pump"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Ranger en-Vec",
+  "oracle_id": "04bb6731-5662-48d5-9e48-99d378c4adaf",
+  "collector_numbers": [
+    "268"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.TMP.ranger-en-vec",
+    "set.TMP.ranger-en-vec.activated-regenerate",
+    "set.TMP.ranger-en-vec.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.ranger-en-vec",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 2,
+        "subtypes": "[\"Archer\", \"Human\", \"Ranger\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TMP.ranger-en-vec.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.TMP.ranger-en-vec.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

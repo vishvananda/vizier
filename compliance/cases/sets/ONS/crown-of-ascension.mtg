@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ONS.crown-of-ascension";
+case = "Crown of Ascension grants static flying, then sacrifices to affect shared types and a typeless enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Crown of Ascension", "aura", "flying", "shared-creature-type", "activated-ability", "sacrifice"];
+covers = ["303.4", "602.2b", "608.2c", "701.6a", "702.9a"];
+
+# Recipient impact: typed attachment, choice, action and payment composition.
+# Owners: attached_type_grant and kinship.
+# Positive proof: foundation.effects.aura_shared_type_locked_set.
+# Counterexample: foundation.effects.aura_shared_type_typeless.
+# Recipient support is unverified on this base; native proof is not admission.
+
+
+state {
+  mana A = { blue: 2, red: 2, colorless: 4 };
+  card "Selesnya Guildmage" as $enchanted { owner = A; controller = A; zone = battlefield; }
+  card "Selesnya Guildmage" as $shared { owner = A; controller = A; zone = battlefield; }
+  card "Vedalken Entrancer" as $enemy_shared { owner = B; controller = B; zone = battlefield; }
+  card "Nameless Race" as $unshared { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 3}; }
+  card "Nameless Race" as $typeless { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 3}; }
+  card "Crown of Ascension" as $crown { owner = A; controller = A; zone = hand; }
+  card "Crown of Ascension" as $typeless_crown { owner = A; controller = A; zone = hand; }
+}
+actions {
+  A cast $crown targeting $enchanted;
+  A cast "Volcanic Spray" as $before;
+  A cast $typeless_crown targeting $typeless;
+  A activate $crown ability printed 3;
+  A activate $typeless_crown ability printed 3;
+  A cast "Volcanic Spray" as $after;
+}

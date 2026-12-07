@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Aliban's Tower",
+  "oracle_id": "3d169bb1-e91b-46d8-9280-797192926314",
+  "collector_numbers": [
+    "61a",
+    "61b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_blocking_creature",
+    "foundation.effects.pump_blocking_creature_rejects_nonblocker",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.HML.aliban-s-tower"
+  ]
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.M14.vial-of-poison";
+case = "Cleanup expires the deathtouch grant after combat: Vial of Poison pays mana and sacrifices itself to grant an attacker deathtouch for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Vial of Poison", "activated-ability", "sacrifice", "target", "deathtouch", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "514.2", "701.17a", "702.2a"];
+
+state {
+  card "Seeker of Skybreak" as $untapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Scorpion" as $permanent_witness { counters = {"-1/-1": 1, "+0/+1": 4}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = A; zone = library; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Vial of Poison" as $vial { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $blocker { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  B pass priority;
+  A activate $vial ability printed 1 targeting $attacker;
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+  A attack [$permanent_witness] at B hold;
+  A activate $untapper ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  B block [$attacker -> $permanent_witness];
+}

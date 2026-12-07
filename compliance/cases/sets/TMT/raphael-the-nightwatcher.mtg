@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TMT.raphael-the-nightwatcher";
+case = "Raphael sneaks in and immediately grants double strike to itself and the remaining attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Raphael, the Nightwatcher", "sneak", "attacking", "double strike"];
+covers = ["508.4", "510.1", "702.4", "702.190"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  mana A = { colorless: 1, red: 2 };
+  card "Raphael, the Nightwatcher" as $raphael { owner = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $returned { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $idle { owner = A; controller = A; zone = battlefield; }
+  card "Staunch Shieldmate" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$returned, $other] at B hold;
+  B block [];
+  A cast $raphael choosing { mode_group 1 = [mode 2]; sacrifice = $returned; };
+}

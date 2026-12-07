@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ARN.juzam_djinn";
+case = "Juzám Djinn deals 1 damage to its controller at the beginning of upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Juzám Djinn", "damage", "trigger", "upkeep"];
+covers = ["120.3a", "503.1", "603.1", "603.2", "603.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Juzám Djinn" as $djinn {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

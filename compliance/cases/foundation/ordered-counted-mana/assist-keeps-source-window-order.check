@@ -1,0 +1,17 @@
+legal;
+$wall.zone = B.graveyard;
+$assistant_temple.tapped = true;
+$caster_temple.tapped = true;
+$caster_plains.tapped = true;
+$caster_land_1.tapped = false;
+$caster_land_2.tapped = false;
+$caster_land_3.tapped = false;
+$spell.zone = A.graveyard;
+$target.zone = B.graveyard;
+A.mana[0].amount = absent;
+B.mana[0].kind = red;
+B.mana[0].amount = 2;
+B.mana[1].kind = colorless;
+B.mana[1].amount = 1;
+B.mana[1].source = $assistant_temple;
+B.mana[2].amount = absent;

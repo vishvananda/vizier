@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.AVR.commander-s-authority";
+case = "Commander's Authority creates a Human token at the enchanted creature's controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Commander's Authority", "aura", "upkeep", "create-token", "Human"];
+covers = ["303.4a", "603.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, white: 1 };
+  card "Cabal Evangel" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Commander's Authority" as $authority { owner = A; zone = hand; }
+  card "Cabal Evangel" as $b_draw { owner = B; zone = library; }
+  card "Cabal Evangel" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $authority as $aura targeting $host;
+  B attack [] at A;
+  A attack [] at B hold;
+}

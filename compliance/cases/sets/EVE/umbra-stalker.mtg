@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.EVE.umbra-stalker";
+case = "Umbra Stalker counts black symbols only in its controller graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Umbra Stalker", "chroma", "mana-symbol-count"];
+covers = ["207.2c", "107.4", "202.1", "604.3"];
+state {
+  card "Demonic Hordes" as $black { owner = A; zone = graveyard; }
+  card "Demonic Hordes" as $foreign { owner = B; zone = graveyard; }
+  card "Demonic Hordes" as $hand { owner = A; zone = hand; }
+  card "Sol Ring" as $green { owner = A; zone = graveyard; }
+  card "Umbra Stalker" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A pass priority;
+}

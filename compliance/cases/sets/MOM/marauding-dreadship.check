@@ -1,0 +1,16 @@
+legal;
+$ship.zone = battlefield;
+$ship.card_types = ["Artifact", "Creature"];
+$ship.power = 4;
+$ship.toughness = 1;
+$ship.tapped = true;
+$pilot.tapped = true;
+B.life = 16;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Incubator Token";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Incubator"];
+$created_token_1.counter["+1/+1"] = 2;
+stack.objects = [];

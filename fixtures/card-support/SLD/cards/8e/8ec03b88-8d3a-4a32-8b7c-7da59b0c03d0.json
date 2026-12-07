@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Colossus Hammer",
+  "oracle_id": "8ec03b88-8d3a-4a32-8b7c-7da59b0c03d0",
+  "collector_numbers": [
+    "736",
+    "1866"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_grants_flying",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.M20.colossus-hammer"
+  ]
+}

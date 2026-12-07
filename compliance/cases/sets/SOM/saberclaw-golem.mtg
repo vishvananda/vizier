@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOM.saberclaw-golem";
+case = "Saberclaw Golem gains first strike and kills a blocker before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Saberclaw Golem", "activated-ability", "first-strike", "combat"];
+covers = ["510.4", "602.2b", "611.2a", "702.7a", "702.7b"];
+
+state {
+  mana A = { red: 1 };
+  card "Saberclaw Golem" as $golem {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Durkwood Boars" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $golem ability printed 1;
+  A attack [$golem] at B hold;
+  B block [$blocker -> $golem];
+}

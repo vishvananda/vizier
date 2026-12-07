@@ -1,0 +1,251 @@
+//! Rederive a linear repetition continuation without recommitting its prefix.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use crate::game::{EngineFault, MagicEngine};
+use crate::state::{EvaluationRequest, ProgramEvaluation};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{ActionKind, Operation, ProposalKind};
+
+pub(in crate::game) fn rebuild(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+    remaining: i64,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild_at_mode(
+        engine,
+        object,
+        chooser,
+        remaining,
+        super::modal_prefix::retained_position(engine, object),
+    )
+}
+
+pub(in crate::game) fn rebuild_at_mode(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+    remaining: i64,
+    mode_position: Option<u32>,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild_repetition_at_mode(
+        engine,
+        object,
+        chooser,
+        remaining,
+        ActionKind::Proliferate,
+        mode_position,
+    )
+}
+
+pub(in crate::game) fn rebuild_populate(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+    remaining: i64,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild_repetition(engine, object, chooser, remaining, ActionKind::Populate)
+}
+
+pub(in crate::game) fn rebuild_venture(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let kind = match &engine
+        .rules_query()
+        .resolution_object(object)
+        .ok_or(EngineFault::StackObject)?
+        .role
+    {
+        crate::state::ObjectRole::InherentAbility(ability)
+            if ability.kind == crate::state::InherentAbilityKind::VentureIntoUndercity =>
+        {
+            ActionKind::VentureIntoUndercity
+        }
+        crate::state::ObjectRole::ZoneCard
+        | crate::state::ObjectRole::Permanent(_)
+        | crate::state::ObjectRole::Spell(_)
+        | crate::state::ObjectRole::StackAbility(_)
+        | crate::state::ObjectRole::InherentAbility(_)
+        | crate::state::ObjectRole::Emblem { .. } => ActionKind::VentureIntoDungeon,
+    };
+    rebuild_repetition(engine, object, chooser, 1, kind)
+}
+
+fn rebuild_repetition(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+    remaining: i64,
+    kind: ActionKind,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild_repetition_at_mode(
+        engine,
+        object,
+        chooser,
+        remaining,
+        kind,
+        super::modal_prefix::retained_position(engine, object),
+    )
+}
+
+fn rebuild_repetition_at_mode(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+    remaining: i64,
+    kind: ActionKind,
+    mode_position: Option<u32>,
+) -> Result<ProgramEvaluation, EngineFault> {
+    if remaining <= 0 || !engine.rules_query().is_resolving_object(object) {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let context = super::context::Context::load(engine.rules_query(), object)?;
+    let mut evaluation = super::modal_prefix::rebuild(engine, object, mode_position)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if kind == ActionKind::Populate
+        && program.operations.iter().any(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::RelocateObject,
+                    ..
+                }
+            )
+        })
+    {
+        return super::relocation_prefix::rebuild_populate(engine, object, chooser, remaining);
+    }
+    let mut available = 16_384u64;
+    for _ in 0..1024 {
+        let before = evaluation.continuation.cursor.root_next;
+        let operation = program
+            .operations
+            .get(before as usize)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        let terminal = matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: actual,
+                ..
+            } if *actual == kind
+        );
+        // Draw and the scalar proposals return no hidden card identity to a
+        // register. Their mutations already belong to the graph; discard the
+        // dry interpreter proposals rather than drawing or changing state again.
+        if !terminal
+            && !super::read_only_operation(operation)
+            && !super::committed_prefix_operation(operation)
+            && !matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Draw,
+                    ..
+                }
+            )
+        {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        let work = evaluation
+            .continuation
+            .next_operation_work(engine.pack.ruleset(), program)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        if work == 0 {
+            return Err(EngineFault::ProgramEvaluation);
+        }
+        available = available
+            .checked_sub(work)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let chunk = context.resume(engine.rules_query(), object, &mut evaluation, work)?;
+        let cursor = &evaluation.continuation.cursor;
+        if chunk.fizzled
+            || chunk.complete
+            || cursor.complete
+            || !cursor.frames.is_empty()
+            || cursor.root_next != before + 1
+        {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        if terminal {
+            let mut requests =
+                super::request::evaluated_requests(&chunk.effects, context.controller())
+                    .ok_or(EngineFault::InvalidInFlightCursor)?;
+            if requests.len() != 1 {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
+            match requests
+                .front_mut()
+                .ok_or(EngineFault::InvalidInFlightChoices)?
+            {
+                EvaluationRequest::Proliferate(request)
+                    if kind == ActionKind::Proliferate
+                        && request.controller == chooser
+                        && remaining <= request.remaining =>
+                {
+                    request.remaining = remaining;
+                }
+                EvaluationRequest::Populate(request)
+                    if kind == ActionKind::Populate
+                        && request.controller == chooser
+                        && remaining <= request.remaining =>
+                {
+                    request.remaining = remaining;
+                }
+                EvaluationRequest::Venture(request)
+                    if matches!(
+                        kind,
+                        ActionKind::VentureIntoDungeon | ActionKind::VentureIntoUndercity
+                    ) && request.player == chooser => {}
+                EvaluationRequest::Discover(_)
+                | EvaluationRequest::Clash(_)
+                | EvaluationRequest::Vote(_)
+                | EvaluationRequest::PerformBlight(_)
+                | EvaluationRequest::CloakSubset(_)
+                | EvaluationRequest::Populate(_)
+                | EvaluationRequest::Proliferate(_)
+                | EvaluationRequest::LearnLesson(_)
+                | EvaluationRequest::Waterbend(_)
+                | EvaluationRequest::CounterPayment(_)
+                | EvaluationRequest::EntryDevour(_)
+                | EvaluationRequest::EntryInteger(_)
+                | EvaluationRequest::DrawCast(_)
+                | EvaluationRequest::ResourcePayment(_)
+                | EvaluationRequest::Venture(_)
+                | EvaluationRequest::BasicLandSearch(_)
+                | EvaluationRequest::AttackingCopies(_)
+                | EvaluationRequest::RegionCardMove(_)
+                | EvaluationRequest::ValueChoice(_)
+                | EvaluationRequest::AdjustExistingCounters(_)
+                | EvaluationRequest::Draw(_)
+                | EvaluationRequest::Discard(_)
+                | EvaluationRequest::ConniveDiscard(_)
+                | EvaluationRequest::ConniveCounter(_)
+                | EvaluationRequest::ObjectSelection(_)
+                | EvaluationRequest::BoundedPlayerDraws(_)
+                | EvaluationRequest::PublicLibraryPiles(_)
+                | EvaluationRequest::CounterDistribution(_)
+                | EvaluationRequest::SimultaneousSacrifice(_)
+                | EvaluationRequest::PhaseOutSubset(_)
+                | EvaluationRequest::MiracleReveal { .. }
+                | EvaluationRequest::SourceChoice(_)
+                | EvaluationRequest::Damage(_)
+                | EvaluationRequest::CoordinatedLandSelection(_)
+                | EvaluationRequest::LibraryTopChoice(_)
+                | EvaluationRequest::Scry(_)
+                | EvaluationRequest::CalledCoinSeries(_)
+                | EvaluationRequest::LibraryMillWalk(_)
+                | EvaluationRequest::ObjectCoinFlips(_)
+                | EvaluationRequest::RandomHandLife(_) => {
+                    return Err(EngineFault::InvalidInFlightChoices);
+                }
+            }
+            evaluation.requests = requests;
+            super::request::validate(engine, &evaluation)?;
+            return Ok(evaluation);
+        }
+    }
+    Err(EngineFault::InvalidInFlightCursor)
+}

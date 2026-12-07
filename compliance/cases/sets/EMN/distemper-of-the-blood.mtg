@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.EMN.distemper-of-the-blood";
+case = "Distemper of the Blood grants a creature +2/+2 and trample for combat when cast for madness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "madness", "discard", "casting", "pump", "trample", "duration"];
+covers = ["601.2", "611.2a", "701.9a", "702.19a", "702.35a"];
+
+
+state {
+  card "Raven's Crime" as $source { owner = A; zone = hand; }
+  card "Urza's Bauble" as $spare { owner = A; zone = hand; }
+  card "Distemper of the Blood" as $distemper { owner = A; zone = hand; }
+  card "Dwarven Trader" as $subject { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, black: 1 };
+}
+
+actions {
+  A cast $source targeting A;
+  A choose for $source choice 0 = $distemper;
+  A pass priority;
+  B pass priority;
+  A choose for $distemper choice 0 = $distemper;
+  A choose for $distemper choice 0 = $subject;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 3, B: 1];
+}

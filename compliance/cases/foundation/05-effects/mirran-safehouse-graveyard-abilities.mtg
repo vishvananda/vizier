@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.mirran_safehouse_graveyard_abilities";
+case = "A permanent gains activated abilities from land cards in graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "graveyard", "activated-ability"];
+covers = ["611.3b", "613.1f"];
+
+state {
+  mana A = { white: 2 };
+  card "Mirran Safehouse" as $safehouse { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Tomb" as $land { owner = B; zone = graveyard; }
+  card "High Market" as $other_land { owner = A; zone = graveyard; }
+  card "Grizzly Bears" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $safehouse ability printed 2;
+  A cast "Mind Stone" as $uses_mana;
+  A cast "Burst of Energy" as $untap_first targeting $safehouse;
+  A activate $safehouse ability printed 4 choosing { sacrifice = $sacrifice; };
+  A cast "Burst of Energy" as $untap_second targeting $safehouse;
+}

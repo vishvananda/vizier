@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MMQ.shock-troops";
+case = "Shock Troops sacrifices itself to deal 2 damage to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Shock Troops", "activated-ability", "sacrifice", "damage", "any-target"];
+covers = ["115.1a", "119.2", "120.3a", "602.2b", "608.2c", "701.17a"];
+
+state {
+  player B { life = 20; }
+  card "Shock Troops" as $troops { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $troops ability printed 1 targeting B;
+}

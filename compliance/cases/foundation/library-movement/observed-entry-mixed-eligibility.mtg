@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.library_movement.observed_entry_mixed_eligibility";
+case = "Collected Company can put a creature onto the battlefield and order a prohibited land creature with the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "entry-restriction", "boundary:recipient-root-order", "persistence:observed-entry-mixed-eligibility"];
+covers = ["101.2", "401.2", "608.2d"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  card oracle "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241" as $worms { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast oracle "0bbcb563-09b3-499d-a9cc-3a6d7501dd81" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$bears];
+  checkpoint;
+  A choose for $source choice 0 = ordered [$forest, $lions, $arbor];
+}

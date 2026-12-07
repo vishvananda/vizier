@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Talas Merchant",
+  "oracle_id": "6469f61d-1b4c-4813-bb4a-99f6e6388d7b",
+  "collector_numbers": [
+    "50"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.talas-merchant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.talas-merchant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Pirate\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

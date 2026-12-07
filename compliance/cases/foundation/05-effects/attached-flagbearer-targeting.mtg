@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_flagbearer_targeting";
+case = "Coalition Flag makes the enchanted creature a Flagbearer and requires it as a target when able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "flagbearer", "targeting", "restriction"];
+covers = ["303.4", "601.2c", "601.2c", "113.6", "702.41"];
+
+state {
+  card "Balduvian Bears" as $flagbearer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 10, blue: 10 };
+  mana B = { blue: 10 };
+}
+
+actions {
+  A cast "Coalition Flag" as $flag targeting $flagbearer hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Take into Custody" as $tap targeting $flagbearer hold;
+  B pass priority;
+  A pass priority;
+}

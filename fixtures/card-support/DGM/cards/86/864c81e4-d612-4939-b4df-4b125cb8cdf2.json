@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Riot Piker",
+  "oracle_id": "864c81e4-d612-4939-b4df-4b125cb8cdf2",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.DGM.riot-piker",
+    "set.DGM.riot-piker.attacks-each-combat",
+    "set.DGM.riot-piker.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.riot-piker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Berserker\", \"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.DGM.riot-piker.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DGM.riot-piker.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

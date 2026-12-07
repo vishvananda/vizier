@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ODY.volley-of-boulders";
+case = "Volley of Boulders divides six damage among several chosen targets and permits zero targets with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Volley of Boulders", "flashback", "graveyard", "damage", "divided-damage", "multiple-targets", "zero-targets"];
+covers = ["115.1a", "115.4", "120.3a", "120.3c", "601.2", "601.2d", "608.2c", "702.34a"];
+
+state {
+  mana A = { red: 13, colorless: 8 };
+  card "Volley of Boulders" as $damage_spell { owner = A; controller = A; zone = hand; }
+  card "Volley of Boulders" as $zero_target_spell { owner = A; controller = A; zone = graveyard; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 9}; owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $target { counters = {"+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $damage_spell choosing {
+    target_group 1 = [$target, A, B];
+    divisions 1 = [3, 2, 1];
+  };
+  A cast $damage_spell choosing {
+    target_group 1 = [$target, $walker, B];
+    divisions 1 = [1, 3, 2];
+  };
+  A cast $zero_target_spell choosing { target_group 1 = []; };
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.JUD.silver-seraph";
+case = "Silver Seraph flies and buffs only other controlled creatures at seven, not six, graveyard cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Silver Seraph", "flying", "threshold", "other", "controller"];
+covers = ["207.2c", "611.3a", "613.4c", "702.9a", "702.54a"];
+
+state {
+  card "Silver Seraph" as $seraph_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silver Seraph" as $seraph_b { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $ally_a { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $ally_b { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $blocker { counters = {"+0/+1": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Chaplain's Blessing" as $a1 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a2 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a3 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a4 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a5 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a6 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a7 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $b1 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b2 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b3 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b4 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b5 { owner = B; zone = graveyard; }
+  card "Chaplain's Blessing" as $b6 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$seraph_a] at B hold;
+  B block [$blocker -> $seraph_a];
+}

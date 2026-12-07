@@ -1,0 +1,55 @@
+compliance = 3;
+id = "set.FUT.utopia-mycon";
+case = "Utopia Mycon accumulates three upkeep spore counters, creates a Saproling, and sacrifices a Saproling for chosen colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Utopia Mycon", "upkeep", "counter", "activated-ability", "create-token", "saproling", "sacrifice", "mana", "any-color"];
+covers = ["106.1a", "106.1b", "106.3", "111.1", "111.3", "122.1", "122.2", "503.1", "602.2b", "603.1", "603.2", "605.1a", "608.2c", "701.17a"];
+
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Utopia Mycon" as $mycon {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Universal Automaton" as $saproling { owner = A; controller = A; zone = battlefield; }
+  card "Expedite" as $red_spell { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $a_draw_two { owner = A; zone = library; }
+  card "Mountain" as $a_draw_three { owner = A; zone = library; }
+  card "Mountain" as $a_draw_four { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $b_draw_two { owner = B; zone = library; }
+  card "Mountain" as $b_draw_three { owner = B; zone = library; }
+  card "Mountain" as $b_draw_four { owner = B; zone = library; }
+  mana A = { red: 0 };
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A activate $mycon ability printed 2;
+  A activate $mycon ability printed 3 choosing {
+    sacrifice = $saproling;
+    choice 1 = mana red;
+  };
+  A cast $red_spell targeting $mycon;
+}

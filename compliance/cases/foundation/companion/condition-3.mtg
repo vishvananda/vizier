@@ -1,0 +1,44 @@
+compliance = 5;
+id = "foundation.companion.condition-3";
+case = "Companion condition 3 grants its one hand action";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "companion", "special-action"];
+covers = ["702.139", "116.2g"];
+
+state {
+  mana A = { colorless: 3 };
+  player A { outside_game = [oracle "35428c77-9731-4d4d-8f75-e939a491cf86"]; companion = oracle "35428c77-9731-4d4d-8f75-e939a491cf86"; }
+  zone A.library bottom_to_top {
+    card oracle "35d3d96a-d303-4bf5-b972-f311331ec07a" as $deck_subject;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main14;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main18;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main19;
+  }
+}
+
+actions {
+  A take special_action;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+}

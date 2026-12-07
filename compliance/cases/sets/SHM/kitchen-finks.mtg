@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.SHM.kitchen-finks";
+case = "Kitchen Finks gains life on entry, persists once without a minus counter, then stays dead with one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Kitchen Finks", "persist", "life-gain", "minus-counter"];
+covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
+
+state {
+  mana A = { colorless: 3, green: 2, black: 4 };
+  card "Kitchen Finks" as $finks { owner = A; zone = hand; }
+  card "Bilbo's Deadly Slice" as $first_destroy { owner = A; zone = A.hand; }
+  card "Bilbo's Deadly Slice" as $second_destroy { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $finks;
+  A cast "Bilbo's Deadly Slice" as $first_removal targeting $finks;
+  A cast "Bilbo's Deadly Slice" as $second_removal targeting $finks;
+}

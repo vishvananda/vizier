@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.energy.other_damage_pay_one";
+case = "Pay one counter after gaining two; only other creatures take one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "energy", "player-counter-payment", "reflexive", "damage"];
+covers = ["122.1", "118.3", "603.12", "603.6a", "120.1", "608.2c"];
+state {
+  mana A = { red: 2, colorless: 4 };
+  card "Territorial Aetherkite" as $source { owner = A; zone = hand; }
+  card "Fortress Crab" as $ally { owner = A; zone = battlefield; }
+  card "Gladecover Scout" as $enemy { counters = {"+1/+1": 8}; owner = B; zone = battlefield; }
+  card "Sage of Shaila's Claim" as $battery { owner = A; zone = hand; }
+  card "Unsummon" as $bounce { owner = A; zone = hand; }
+}
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A variables x = 1;
+  A pass priority; B pass priority;
+}

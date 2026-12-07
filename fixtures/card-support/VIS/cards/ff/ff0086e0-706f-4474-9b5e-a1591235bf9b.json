@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Tempest Drake",
+  "oracle_id": "ff0086e0-706f-4474-9b5e-a1591235bf9b",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.VIS.tempest-drake",
+    "set.VIS.tempest-drake.flying",
+    "set.VIS.tempest-drake.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.VIS.tempest-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.VIS.tempest-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.VIS.tempest-drake.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

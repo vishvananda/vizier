@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Caelorna, Coral Tyrant",
+  "oracle_id": "4bbc5df9-60d7-46c1-8856-91c9c74abf18",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.DFT.caelorna-coral-tyrant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DFT.caelorna-coral-tyrant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Octopus\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 8
+      }
+    }
+  ]
+}

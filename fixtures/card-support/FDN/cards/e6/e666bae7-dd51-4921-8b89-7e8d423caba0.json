@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Gigantosaurus",
+  "oracle_id": "e666bae7-dd51-4921-8b89-7e8d423caba0",
+  "collector_numbers": [
+    "718"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FDN.gigantosaurus",
+    "set.M19.gigantosaurus"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.gigantosaurus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 10,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 10
+      }
+    }
+  ]
+}

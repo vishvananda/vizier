@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Clockwork Steed",
+  "oracle_id": "1d6a1dab-8724-4b07-b109-c6ba2a7ea1ad",
+  "collector_numbers": [
+    "357"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.cant_be_blocked_by_permanent_types_rejects_artifact_creature",
+    "foundation.combat.participation_removes_source_counter",
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.bounded_source_counter_choice_endpoints",
+    "foundation.effects.bounded_source_counter_rejects_wrong_step",
+    "foundation.effects.bounded_source_counter_source_departs",
+    "foundation.effects.entry_plus_one_plus_zero_counters",
+    "foundation.mana.bounded_x_counter_activation_payment",
+    "foundation.mana.bounded_x_counter_activation_rejects_unaffordable"
+  ],
+  "set_cases": [
+    "set.HML.clockwork-steed"
+  ]
+}

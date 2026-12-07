@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zephyr Sprite",
+  "oracle_id": "11f77158-0240-4882-94a4-6bd6b3d94bcc",
+  "collector_numbers": [
+    "82"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M10.zephyr-sprite",
+    "set.M10.zephyr-sprite.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.zephyr-sprite",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Faerie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M10.zephyr-sprite.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

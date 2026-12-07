@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.2ED.false_orders";
+case = "False Orders frees one attacker and has the blocker block another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "False Orders", "blocking", "choice", "combat", "boundary:recipient-root-order"];
+covers = ["506.4", "506.7", "509.1g", "509.1h", "509.3", "608.2c"];
+
+state {
+  card "Balduvian Bears" as $freed_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $newly_blocked_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "False Orders" as $orders { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1 };
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$freed_attacker, $newly_blocked_attacker] at B hold;
+  B block [$blocker -> $freed_attacker];
+  A cast $orders targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  A choose for $orders choice 0 = $newly_blocked_attacker;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MSH.vibranium-energy-daggers";
+case = "Vibranium Energy Daggers survives destruction and pumps its equipped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH"];
+covers = ["702.6a", "702.6b", "702.12b", "701.8b", "613.4c"];
+
+state {
+  card "Vibranium Energy Daggers" as $equipment {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $bystander { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 10, red: 1, black: 2 };
+}
+
+actions {
+  A activate $equipment ability printed 3 targeting $creature;
+  A cast "Smelt" as $destroyer targeting $equipment;
+  A activate $equipment ability printed 3 targeting $other;
+  A cast "Bilbo's Deadly Slice" as $creature_destroyer targeting $other;
+  A activate $equipment ability printed 3 targeting $creature;
+}

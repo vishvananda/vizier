@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DSK.cautious-survivor";
+case = "Cautious Survivor gains two life only for its tapped active-controller source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "survival", "trigger"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+definitions {
+
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cautious Survivor" as $subject { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card "Cautious Survivor" as $untapped { owner = A; controller = A; zone = battlefield; }
+  card "Cautious Survivor" as $opponent { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+}

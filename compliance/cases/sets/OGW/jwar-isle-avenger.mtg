@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.OGW.jwar-isle-avenger";
+case = "Jwar Isle Avenger pays surge after a prior spell and applies its printed ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Jwar Isle Avenger", "surge"];
+covers = ["601.2b", "601.2h", "702.117a"];
+
+state {
+  card "Jwar Isle Avenger" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 3, green: 2 };
+  card "Jwar Isle Avenger" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzled Leotau" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Urza's Bauble" as $prelude;
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

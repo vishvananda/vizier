@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Bronze Sable",
+  "oracle_id": "f27e5e11-0ad0-448b-8760-75ed1b97e7d8",
+  "collector_numbers": [
+    "214"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CN2.bronze-sable",
+    "set.M15.bronze-sable",
+    "set.THS.bronze-sable"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M15.bronze-sable",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Sable\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

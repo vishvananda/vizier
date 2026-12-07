@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.jalum_tome";
+case = "Jalum Tome draws a card before its controller chooses a discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Jalum Tome", "activated-ability", "discard", "draw"];
+covers = ["121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Jalum Tome" as $tome {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plains" as $kept { owner = A; controller = A; zone = hand; }
+  card "Island" as $discarded { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $tome ability printed 1;
+  A choose for $tome choice 0 = $discarded;
+}

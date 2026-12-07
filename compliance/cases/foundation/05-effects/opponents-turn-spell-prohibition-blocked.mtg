@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.opponents_turn_spell_prohibition_blocked";
+case = "Opponent-only spell prohibition respects its source controller and active turn: blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "spell-prohibition"];
+covers = ["601.2e", "611.3b"];
+state {
+  mana B = { red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Voice of Victory" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Lightning Bolt" as $instant { owner = B; zone = B.hand; }
+}
+actions {
+  B cast $instant targeting A;
+}

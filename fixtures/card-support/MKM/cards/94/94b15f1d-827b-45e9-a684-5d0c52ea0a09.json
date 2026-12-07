@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Hide in Plain Sight",
+  "oracle_id": "94b15f1d-827b-45e9-a684-5d0c52ea0a09",
+  "collector_numbers": [
+    "166",
+    "410"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cloak_creature_turn_up",
+    "foundation.effects.cloak_face_up_no_ward",
+    "foundation.effects.cloak_hand",
+    "foundation.effects.cloak_inspected_empty",
+    "foundation.effects.cloak_inspected_rejects_duplicate",
+    "foundation.effects.cloak_inspected_rejects_uninspected",
+    "foundation.effects.cloak_inspected_short",
+    "foundation.effects.cloak_inspected_two",
+    "foundation.effects.cloak_library_one",
+    "foundation.effects.cloak_library_two",
+    "foundation.effects.cloak_near_miss_draw",
+    "foundation.effects.cloak_noncreature_cannot_turn_up",
+    "foundation.effects.cloak_own_spell_no_ward",
+    "foundation.effects.cloak_ward_declined",
+    "foundation.effects.cloak_ward_paid"
+  ],
+  "set_cases": [
+    "set.MKM.hide-in-plain-sight"
+  ]
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.oracle_unrestricted_targeted_haste_expires";
+case = "Bloodlust Inciter lets an opposing creature attack when it otherwise could not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting", "haste", "duration"];
+covers = ["302.6", "602.2b", "608.2c", "611.2a", "702.10a", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 4, colorless: 4 };
+  card "Bloodlust Inciter" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Raging Cougar" as $hasty { owner = B; controller = B; zone = battlefield; }
+  card "Control Magic" as $control_target { owner = A; zone = hand; }
+  card "Control Magic" as $control_hasty { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  B attack [$target] at A hold;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $control_target targeting $target;
+  A cast $control_hasty targeting $hasty;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$hasty] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+}

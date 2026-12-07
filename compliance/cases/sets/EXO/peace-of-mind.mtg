@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.EXO.peace-of-mind";
+case = "Peace of Mind discards a card to gain three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Peace of Mind", "activated-ability", "discard", "enchantment", "life"];
+covers = ["119.3", "602.2b", "608.2c", "701.9a"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 1 };
+  card "Peace of Mind" as $peace { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $discarded { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $peace ability printed 1 choosing { discard = $discarded; };
+}

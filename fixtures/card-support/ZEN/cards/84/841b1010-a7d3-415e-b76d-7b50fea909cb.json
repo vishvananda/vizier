@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Stonework Puma",
+  "oracle_id": "841b1010-a7d3-415e-b76d-7b50fea909cb",
+  "collector_numbers": [
+    "207"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ZEN.stonework-puma"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZEN.stonework-puma",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Ally\", \"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

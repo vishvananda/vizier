@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Suq'Ata Lancer",
+  "oracle_id": "f348b326-8a73-4df9-8faf-e271a36ce373",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flanking_blocking_near_miss",
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_multiple_blockers",
+    "foundation.combat.flanking_multiple_instances",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.combat.flanking_source_departs",
+    "foundation.combat.flanking_zero_toughness"
+  ],
+  "set_cases": [
+    "set.VIS.suq-ata-lancer"
+  ]
+}

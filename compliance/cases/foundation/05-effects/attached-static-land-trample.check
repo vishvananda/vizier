@@ -1,0 +1,13 @@
+legal;
+$doomed.zone = B.hand;
+$doomed_aura.zone = A.graveyard;
+$witness.zone = battlefield;
+$witness.card_types = ["Creature", "Land"];
+$witness.power = 4;
+$witness.toughness = 2;
+$destroy.zone = A.graveyard;
+stack.objects = [];
+$witness.colors = [red];
+$witness.subtypes = ["Beast"];
+B.life = 17;
+$blocker.zone = B.graveyard;

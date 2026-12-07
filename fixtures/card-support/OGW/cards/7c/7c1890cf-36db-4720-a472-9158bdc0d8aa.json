@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Isolation Zone",
+  "oracle_id": "7c1890cf-36db-4720-a472-9158bdc0d8aa",
+  "collector_numbers": [
+    "22"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_exile.controller_near_miss",
+    "foundation.temporary_exile.controller_revalidated",
+    "foundation.temporary_exile.land_return_prohibited",
+    "foundation.temporary_exile.new_source_incarnation",
+    "foundation.temporary_exile.nonland_types",
+    "foundation.temporary_exile.other_source_left",
+    "foundation.temporary_exile.return_owner",
+    "foundation.temporary_exile.source_left_before_resolution",
+    "foundation.temporary_exile.type_unions",
+    "foundation.temporary_exile.union_controller_near_miss",
+    "foundation.temporary_exile.union_type_near_miss"
+  ],
+  "set_cases": [
+    "set.OGW.isolation-zone",
+    "set.OGW.isolation-zone-union-control"
+  ]
+}

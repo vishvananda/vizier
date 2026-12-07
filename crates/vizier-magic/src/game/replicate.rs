@@ -1,0 +1,303 @@
+//! Instance-local casting elections, shared by conspire, replicate and squad.
+//! Historical replicate field/action names remain wire compatible; typed captures distinguish the costs.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::{
+    CommandRejection, EngineFault, MagicEngine, MagicOutcome, in_flight::InFlightSubject,
+    query::RulesQuery,
+};
+use crate::state::{ObjectReference, ObjectRole, StackChoices};
+use vizier_content_magic::{AbilityDefId, CostExprId, TriggerCapture};
+
+pub(super) fn face(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+) -> Option<&vizier_content_magic::FaceDefinition> {
+    let id = match subject {
+        InFlightSubject::Cast(object) if engine.chose_adventure_face(object) => {
+            super::adventure_layout::spell_face(&engine.pack, engine.card_definition(object)?)?
+        }
+        InFlightSubject::Cast(object) => engine.selected_spell_face(object)?,
+        InFlightSubject::CastBack(object) => engine
+            .pack
+            .cast_back_face(engine.card_definition(object)?)?,
+        InFlightSubject::ActivatedAbility(_)
+        | InFlightSubject::TurnUntap(_)
+        | InFlightSubject::CombatDamage
+        | InFlightSubject::CombatDamageAssignment
+        | InFlightSubject::TurnBoundary
+        | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::OpeningHand
+        | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ResolutionAbility(_)
+        | InFlightSubject::ResolutionSpell(_)
+        | InFlightSubject::PlayLand(_)
+        | InFlightSubject::SpecialAction(_) => return None,
+    };
+    engine.pack.catalog().face(id)
+}
+
+#[path = "replicate_energy.rs"]
+pub(super) mod energy;
+
+enum CastingCost {
+    Conspire(u32),
+    Energy(u16),
+    Flash(vizier_content_magic::ManaCostExpr),
+    Repeated(vizier_content_magic::SquadCost<CostExprId>),
+}
+
+fn cost(engine: &MagicEngine, subject: InFlightSubject, id: AbilityDefId) -> Option<CastingCost> {
+    let face = face(engine, subject)?;
+    let conspire_limit = super::conspire_grant::limit(engine, subject, id);
+    if conspire_limit > 0 {
+        return Some(CastingCost::Conspire(conspire_limit));
+    }
+    if !face.abilities.contains(&id) {
+        return None;
+    }
+    if let Some(mana) = super::paid_flash::cost(engine, subject, id) {
+        return Some(CastingCost::Flash(mana.clone()));
+    }
+    match engine
+        .pack
+        .catalog()
+        .ability(id)?
+        .trigger
+        .as_ref()?
+        .captures
+        .as_slice()
+    {
+        [TriggerCapture::ReplicatePayments(vizier_content_magic::ReplicateCost::Mana(cost))] => {
+            Some(CastingCost::Repeated(
+                vizier_content_magic::SquadCost::Mana(*cost),
+            ))
+        }
+        [TriggerCapture::ReplicatePayments(vizier_content_magic::ReplicateCost::Energy(count))] => {
+            Some(CastingCost::Energy(*count))
+        }
+        [TriggerCapture::SquadPayments(cost)] => Some(CastingCost::Repeated(*cost)),
+        _ => None,
+    }
+}
+
+pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> Vec<AbilityDefId> {
+    let Some(face) = face(engine, subject) else {
+        return Vec::new();
+    };
+    face.abilities
+        .iter()
+        .copied()
+        .chain(super::conspire_grant::grants(engine, subject))
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .filter(|id| cost(engine, subject, *id).is_some())
+        .filter(|id| {
+            let count = engine
+                .in_flight
+                .as_ref()
+                .and_then(|cursor| {
+                    if let super::in_flight::InFlightStage::Payment(choices) = &cursor.stage {
+                        choices.replicate_payments.get(id).copied()
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or(0);
+            count
+                < match cost(engine, subject, *id) {
+                    Some(CastingCost::Conspire(limit)) => limit,
+                    Some(CastingCost::Flash(_)) => 1,
+                    Some(CastingCost::Repeated(_) | CastingCost::Energy(_)) => {
+                        u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+                    }
+                    None => 0,
+                }
+        })
+        .collect()
+}
+
+pub(super) fn elect(
+    engine: &mut MagicEngine,
+    subject: InFlightSubject,
+    ability: AbilityDefId,
+) -> MagicOutcome {
+    if !available(engine, subject).contains(&ability) {
+        return super::command::rejected(CommandRejection::IllegalPaymentDecision);
+    }
+    let Some(cursor) = engine.in_flight.as_ref() else {
+        return super::command::rejected(CommandRejection::IllegalPaymentDecision);
+    };
+    let super::in_flight::InFlightStage::Payment(choices) = &cursor.stage else {
+        return super::command::rejected(CommandRejection::IllegalPaymentDecision);
+    };
+    let mut prospective = choices.clone();
+    let count = prospective.replicate_payments.entry(ability).or_default();
+    *count += 1;
+    if energy::plan(engine, cursor.decision_player, subject, &prospective, &[]).is_none() {
+        return super::command::rejected(CommandRejection::IllegalPaymentDecision);
+    }
+    if engine
+        .spell_payment_options_with_static_modifiers(subject, &prospective)
+        .is_none()
+    {
+        return super::command::rejected(CommandRejection::IllegalPaymentDecision);
+    }
+    let Some(cursor) = engine.in_flight.as_mut() else {
+        return super::command::rejected(CommandRejection::IllegalPaymentDecision);
+    };
+    if let Err(error) = cursor.record_replicate(ability) {
+        return super::command::faulted(error);
+    }
+    engine.pending_payment().map_or_else(
+        || super::command::faulted(EngineFault::PaymentProjection),
+        MagicOutcome::SuspendedPayment,
+    )
+}
+
+pub(super) fn add_costs(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+    mut options: Vec<crate::cardpack::CostPaymentOption>,
+) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
+    let timing_choices = super::paid_flash::timing_choices(engine, subject, choices);
+    let choices = timing_choices.as_ref();
+    super::conspire::tap_count(engine, subject, choices)?;
+    subject_exile_count(engine, subject, choices)?;
+    for (id, count) in &choices.replicate_payments {
+        if *count == 0 || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return None;
+        }
+        let added = match cost(engine, subject, *id)? {
+            CastingCost::Flash(mana) => {
+                if *count != 1 {
+                    return None;
+                }
+                crate::CardPack::mana_expression_payment_options(&mana, &choices.variables)?
+            }
+            CastingCost::Repeated(vizier_content_magic::SquadCost::Mana(cost)) => engine
+                .pack
+                .locked_cost_payment_options(cost, &choices.variables)?,
+            CastingCost::Energy(_)
+            | CastingCost::Conspire(_)
+            | CastingCost::Repeated(vizier_content_magic::SquadCost::ExileGraveyard(_)) => continue,
+        };
+        // Bound the Cartesian product before allocating it. Alternative choices
+        // remain independent; refusal is the existing finite payment work bound.
+        let alternatives = added
+            .len()
+            .checked_pow(*count)?
+            .checked_mul(options.len())?;
+        if alternatives > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return None;
+        }
+        options = crate::cardpack::CostPaymentOption::repeat(options, &added, *count);
+    }
+    Some(options)
+}
+
+pub(super) fn captured_count(
+    query: RulesQuery<'_>,
+    ability: AbilityDefId,
+    source: &ObjectReference,
+) -> Result<u32, EngineFault> {
+    let object = query
+        .reference_object(source)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    let ObjectRole::Spell(spell) = &object.role else {
+        return Err(EngineFault::ProgramEvaluation);
+    };
+    Ok(spell
+        .choices
+        .replicate_payments
+        .get(&ability)
+        .copied()
+        .unwrap_or(0))
+}
+
+#[cfg(test)]
+#[path = "squad_cost_bounds_tests.rs"]
+pub(in crate::game) mod squad_bounds;
+
+#[cfg(test)]
+#[path = "replicate_tests.rs"]
+pub(in crate::game) mod tests;
+
+/// Sum squad exile costs across independent instances on the pinned face.
+pub(in crate::game) fn exile_count(
+    engine: &MagicEngine,
+    face: vizier_content_magic::FaceDefId,
+    choices: &StackChoices,
+) -> Option<u16> {
+    let mut total = 0_u16;
+    for (id, count) in &choices.replicate_payments {
+        if *count == 0
+            || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+            || (!engine.pack.catalog().face(face)?.abilities.contains(id)
+                && !super::conspire_grant::is_conspire(engine.pack.catalog(), *id))
+        {
+            return None;
+        }
+        if super::paid_flash::face_cost(engine, face, *id).is_some() {
+            if *count != 1 {
+                return None;
+            }
+            continue;
+        }
+        let capture = engine
+            .pack
+            .catalog()
+            .ability(*id)?
+            .trigger
+            .as_ref()?
+            .captures
+            .as_slice();
+        let [capture] = capture else {
+            return None;
+        };
+        match capture {
+            TriggerCapture::SquadPayments(vizier_content_magic::SquadCost::ExileGraveyard(
+                each,
+            )) => {
+                total = total.checked_add(each.checked_mul(u16::try_from(*count).ok()?)?)?;
+            }
+            TriggerCapture::ConspirePaid
+            | TriggerCapture::ReplicatePayments(_)
+            | TriggerCapture::SquadPayments(vizier_content_magic::SquadCost::Mana(_)) => {}
+            TriggerCapture::PaidCounterAmount
+            | TriggerCapture::SourceCastFromHand
+            | TriggerCapture::ZoneChangePredecessor
+            | TriggerCapture::TimesKicked
+            | TriggerCapture::ExploitedBySource
+            | TriggerCapture::ActivatedStackAbility
+            | TriggerCapture::ActivatedObject
+            | TriggerCapture::SourceZoneChangeSuccessor
+            | TriggerCapture::ZoneChangeSuccessor
+            | TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
+            | TriggerCapture::DamagedBySourceThisTurnDied
+            | TriggerCapture::LifeLost
+            | TriggerCapture::DefendingPlayer
+            | TriggerCapture::GiftRecipient
+            | TriggerCapture::PriorSpellsCastThisTurn
+            | TriggerCapture::SpellManaSpent
+            | TriggerCapture::DamageRecipientObject
+            | TriggerCapture::StepAttachedObject
+            | TriggerCapture::BattlefieldEntryActor
+            | TriggerCapture::SpellCaster
+            | TriggerCapture::AttackingPlayer
+            | TriggerCapture::EnlistedCreature => return None,
+        }
+    }
+    Some(total)
+}
+
+pub(in crate::game) fn subject_exile_count(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+) -> Option<u16> {
+    let Some(face) = face(engine, subject) else {
+        return Some(0);
+    };
+    exile_count(engine, face.id, choices)
+}

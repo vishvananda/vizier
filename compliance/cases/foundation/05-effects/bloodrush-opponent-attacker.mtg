@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.bloodrush_opponent_attacker";
+case = "Bloodrush can target an attacking creature controlled by another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["bloodrush", "activated-ability", "discard", "attacking", "until-end-of-turn"];
+covers = ["207.2c", "113.6j", "602.2b", "601.2h", "608.2b", "611.2a"];
+
+
+state {
+  card oracle "2e1d5873-50e6-432a-b7a9-9f8d2632a0b9" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mana0 { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+}
+
+actions {
+  B attack [$target] at A hold;
+  B pass priority;
+  A activate $subject ability printed 1 targeting $target;
+}

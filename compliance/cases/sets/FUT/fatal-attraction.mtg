@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.FUT.fatal-attraction";
+case = "Fatal Attraction deals 2 damage to its enchanted creature on entry and 4 at the beginning of its controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Fatal Attraction", "aura", "attachment", "damage", "upkeep", "trigger"];
+covers = ["303.4a", "503.1", "503.1a", "603.1", "603.2", "603.3", "608.2h", "120.3a"];
+
+state {
+  card "Devoted Hero" as $fragile { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Catacomb Crocodile" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  mana A = { red: 2, colorless: 4 };
+}
+
+actions {
+  A cast "Fatal Attraction" as $lethal_aura targeting $fragile;
+  A cast "Fatal Attraction" as $aura targeting $creature;
+  A attack [$advance] at B;
+  B attack [$creature] at A;
+  A attack [] at B;
+}

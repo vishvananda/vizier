@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.UDS.masticore";
+case = "Masticore pings a creature, regenerates destruction, then discards at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Masticore", "damage", "activation", "regeneration"];
+covers = ["602.2", "120.3", "701.15a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Masticore" as $masticore { owner = A; controller = A; zone = battlefield; damage = 1; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $discard { owner = A; zone = hand; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  B pass priority;
+  A activate $masticore ability printed 2 hold creating $damage choosing { target_group 1 = [$target]; };
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $masticore ability printed 3;
+  B cast "Bilbo's Deadly Slice" as $destroy targeting $masticore;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $masticore choice 0 = $discard;
+}

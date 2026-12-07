@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BOK.body-of-jukai";
+case = "Body of Jukai tramples through a blocker and soulshifts a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Body of Jukai", "trample", "combat", "soulshift", "spirit"];
+covers = ["702.19a", "702.19b", "702.46a", "603.3d", "608.2d"];
+
+state {
+  card "Body of Jukai" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Body of Jukai" as $soulshift { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wandering Ones" as $return_target { owner = A; zone = A.graveyard; }
+  card "Bilbo's Deadly Slice" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $removal targeting $soulshift;
+  A choose for $soulshift choice 0 = $return_target;
+  A pass priority;
+  B pass priority;
+  A choose for $soulshift choice 0 = $soulshift;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 2, B: 6];
+}

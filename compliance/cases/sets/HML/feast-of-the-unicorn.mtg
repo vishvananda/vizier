@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.HML.feast-of-the-unicorn";
+case = "Feast of the Unicorn gives the enchanted creature +4/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Feast of the Unicorn", "aura", "power-toughness"];
+covers = ["303.4a", "613.4c"];
+
+state {
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Feast of the Unicorn" as $aura { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+}

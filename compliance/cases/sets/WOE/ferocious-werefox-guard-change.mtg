@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.WOE.ferocious-werefox-guard-change";
+case = "Guard Change creates a Monster and the Werefox returns from Adventure with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-monster", "aura", "token", "trample", "boundary:recipient-root-order"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  card "Leatherback Baloth" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 4, red: 1 };
+  card "Ferocious Werefox // Guard Change" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$subject]; };
+  A cast $card;
+  A cast "Unnatural Speed" as $haste targeting $card;
+  A attack [$subject, $card] at B hold;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 2];
+}

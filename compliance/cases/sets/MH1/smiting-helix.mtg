@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MH1.smiting-helix";
+case = "Smiting Helix casts normally and flashes back, covering all target domains and exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Smiting Helix", "any-target", "damage", "life-gain", "flashback", "graveyard"];
+covers = ["601.2c", "608.2c", "702.34a", "120.3a", "120.3b"];
+
+state {
+  mana A = { black: 4, red: 2, white: 2 };
+  card "Smiting Helix" as $card { owner = A; zone = A.hand; }
+  card "Smiting Helix" as $gravecard { owner = A; zone = A.graveyard; }
+  card "Fortress Crab" as $creature { counters = {"+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 10}; owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $card targeting $creature;
+  A payment spend black;
+  A payment spend black;
+  A payment spend black;
+  A payment spend black;
+  A payment commit;
+  A cast $card targeting B;
+  A payment spend red;
+  A payment spend white;
+  A payment commit;
+  A cast $gravecard targeting $walker;
+  A payment spend red;
+  A payment spend white;
+  A payment commit;
+}

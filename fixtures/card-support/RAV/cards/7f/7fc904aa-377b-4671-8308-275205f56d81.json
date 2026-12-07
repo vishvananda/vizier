@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Courier Hawk",
+  "oracle_id": "7fc904aa-377b-4671-8308-275205f56d81",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.CNS.courier-hawk",
+    "set.CNS.courier-hawk.flying",
+    "set.CNS.courier-hawk.vigilance",
+    "set.RAV.courier-hawk",
+    "set.RAV.courier-hawk.flying",
+    "set.RAV.courier-hawk.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.courier-hawk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.RAV.courier-hawk.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RAV.courier-hawk.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

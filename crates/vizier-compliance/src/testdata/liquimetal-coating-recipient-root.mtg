@@ -1,0 +1,17 @@
+compliance = 5;
+id = "private.liquimetal_coating.recipient_root";
+case = "Printed Liquimetal Coating temporarily adds artifact to Worms of the Earth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f4bdc551-c2eb-4a34-a3e3-b4a017c925af" as $coating { owner = A; controller = A; zone = battlefield; }
+  card oracle "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241" as $worms { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $coating ability printed 1 targeting $worms hold;
+  A pass priority;
+  B pass priority;
+}

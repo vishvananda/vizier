@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.RAV.shambling-shell";
+case = "Shambling Shell sacrifices itself for a counter and dredges instead of drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Shambling Shell", "sacrifice", "counter", "target", "dredge", "draw", "mill"];
+covers = ["701.17a", "122.1", "702.52a", "702.52b", "121.2"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Shambling Shell" as $shell { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Reach Through Mists" as $draw { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $card0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card2 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $shell ability printed 1 targeting $target;
+  A pass priority; B pass priority;
+  A cast $draw targeting A hold;
+  A pass priority; B pass priority;
+  A choose for $shell choice 0 = true;
+}

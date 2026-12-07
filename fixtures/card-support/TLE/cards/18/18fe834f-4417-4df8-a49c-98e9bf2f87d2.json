@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Kyoshi Warrior Guard",
+  "oracle_id": "18fe834f-4417-4df8-a49c-98e9bf2f87d2",
+  "collector_numbers": [
+    "216"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.TLE.kyoshi-warrior-guard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.kyoshi-warrior-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Ally\", \"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+compliance = 3;
+id = "set.DFT.goblin-surveyor";
+case = "Goblin Surveyor draws from its graveyard after reaching max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "start-your-engines", "max-speed", "graveyard", "draw"];
+covers = ["702.179", "702.178", "702.179", "121.2a"];
+# Review: Trample composes with speed and the typed graveyard self grant. Positive/negative proof: foundation.max_speed.graveyard_at_four, foundation.max_speed.graveyard_below_four, foundation.speed.once_per_turn; this case also assigns lethal blocker damage and the remainder to the defender.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Thran Dynamo" as $mana { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Surveyor" as $starter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Surveyor" as $survey { owner = A; controller = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $reserve1;
+    card "Urza's Bauble" as $reserve2;
+    card "Urza's Bauble" as $reserve3;
+    card "Urza's Bauble" as $reserve4;
+    card "Urza's Bauble" as $reserve5;
+    card "Urza's Bauble" as $reserve6;
+    card "Urza's Bauble" as $reserve7;
+    card "Urza's Bauble" as $reserve8;
+    card "Urza's Bauble" as $drawn;
+    card "Urza's Bauble" as $turn_draw;
+  }
+}
+
+actions {
+  A attack [$starter] at B hold;
+  B block [$blocker -> $starter];
+  A assign combat_damage from $starter = [$blocker: 1, B: 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $mana ability printed 1;
+  A activate $survey ability printed 3;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MKM.nightdrinker-moroii";
+case = "Nightdrinker Moroii loses life only on face-up entry; disguise hides flying and turning up restores it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Nightdrinker Moroii", "flying", "enters", "life-loss", "disguise", "face-down", "ward"];
+covers = ["603.2", "611.3b", "702.9a", "702.168", "702.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana B = { colorless: 4, green: 2 };
+  mana A = { black: 3, colorless: 13, red: 2 };
+  card "Nightdrinker Moroii" as $hidden { owner = A; controller = A; zone = A.hand; }
+  card "Nightdrinker Moroii" as $turned { owner = A; controller = A; zone = A.hand; }
+  card "Nightdrinker Moroii" as $moroii { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $moroii hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $hidden ability printed 3;
+  A activate $turned ability printed 3;
+  A activate $turned ability printed 3;
+  A cast "Fault Line" as $probe choosing { variable x = 1; };
+  A pass priority;
+  B cast "Feral Instinct" as $paid targeting $hidden;
+  B payment auto;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast "Feral Instinct" as $unpaid targeting $hidden;
+  B payment cancel;
+}

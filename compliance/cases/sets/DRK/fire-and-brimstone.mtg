@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DRK.fire-and-brimstone";
+case = "Fire and Brimstone damages a player who attacked this turn and its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Fire and Brimstone", "instant", "damage", "attacked-player", "target"];
+covers = ["120.3a", "601.2c", "603.1", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Fire and Brimstone" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 5 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+  B pass priority;
+  A cast $spell targeting B;
+}

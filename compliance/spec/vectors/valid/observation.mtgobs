@@ -1,0 +1,64 @@
+observation = 1;
+legal;
+
+topology.players = [A];
+topology.turn_order = [A];
+topology.teams = [];
+
+A.life = 20;
+A.participation = playing;
+A.decision_authority = A;
+A.outside_game = [];
+A.lands_played = 0;
+A.cards_drawn = 0;
+A.spells_cast = 0;
+A.attacks_declared = 0;
+
+A.library.order = bottom_to_top;
+A.library.visibility = hidden;
+A.library.objects = [];
+A.library.identity_epoch = 0;
+A.hand.order = unordered;
+A.hand.visibility = owner_only;
+A.hand.objects = [];
+A.hand.identity_epoch = 0;
+A.graveyard.order = unordered;
+A.graveyard.visibility = public;
+A.graveyard.objects = [];
+A.graveyard.identity_epoch = 0;
+battlefield.order = unordered;
+battlefield.visibility = public;
+battlefield.objects = [];
+battlefield.identity_epoch = 0;
+stack.order = bottom_to_top;
+stack.visibility = public;
+stack.identity_epoch = 0;
+exile.order = unordered;
+exile.visibility = public;
+exile.objects = [];
+exile.identity_epoch = 0;
+command.order = unordered;
+command.visibility = public;
+command.objects = [];
+command.identity_epoch = 0;
+ante.order = unordered;
+ante.visibility = public;
+ante.objects = [];
+ante.identity_epoch = 0;
+
+turn.number = 1;
+turn.active_player = A;
+turn.phase = precombat_main;
+turn.step = none;
+turn.cleanup_iteration = 0;
+turn.upcoming_players = [];
+priority.passed = [];
+priority.available = false;
+stack.objects = [];
+stack.pending_triggers = [];
+combat.present = false;
+combat.attacking_players = [];
+combat.defending_players = [];
+result.ended = false;
+
+action[0].result = committed;

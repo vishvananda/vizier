@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.effects.aura_land_transformation_keeps_subtypes";
+case = "Transformed Dryad Arbor and Wooded Ridgeline keep land subtypes and pay a colorless cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "type-change", "mana", "class-template"];
+covers = ["205.1a", "305.6", "613.1d", "613.1e", "613.1f"];
+
+template {
+  subject @aura from "Imprisoned in the Moon";
+  parameters { pool = { blue: 2, colorless: 4 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card "Imprisoned in the Moon" as $second_aura { owner = A; zone = hand; }
+  card "Dryad Arbor" as $target { owner = A; zone = battlefield; }
+  card "Wooded Ridgeline" as $dual { owner = A; zone = battlefield; }
+  card "Dryad Arbor" as $other { owner = B; zone = battlefield; }
+  card "Colossal Dreadmaw" as $witness { owner = B; zone = battlefield; }
+  card "Spatial Contortion" as $payment { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast $second_aura targeting $dual;
+  A activate $target ability printed 1;
+  A activate $dual ability printed 1;
+  A cast $payment targeting $witness;
+}

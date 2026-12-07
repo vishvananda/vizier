@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ICE.crown-of-the-ages";
+case = "Crown of the Ages moves an Aura to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Crown of the Ages", "artifact", "attachment", "aura", "activated-ability"];
+covers = ["303.4", "602.1", "602.2b", "608.2c"];
+
+state {
+  mana A = { white: 1, colorless: 4 };
+  card "Crown of the Ages" as $crown {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card "Grizzly Bears" as $old {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Humble Budoka" as $new {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Holy Strength" as $aura targeting $old;
+  A activate $crown ability printed 1 targeting $aura;
+  A choose for $crown choice 0 = $new;
+}

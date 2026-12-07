@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.GRN.goblin-banneret";
+case = "Goblin Banneret repeats its +2/+0 activation, mentors a weaker attacker, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "mentor", "attack-trigger", "activated-ability", "until-end-of-turn"];
+covers = ["508.1f", "608.2c", "611.2a", "702.134a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 4 };
+  card "Goblin Banneret" as $banneret { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $banneret ability printed 2;
+  A activate $banneret ability printed 2;
+  A pass priority; B pass priority;
+  A attack [$banneret, $ally] at B hold;
+  A choose for $banneret choice 0 = $ally;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

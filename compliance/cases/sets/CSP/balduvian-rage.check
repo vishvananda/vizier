@@ -1,0 +1,11 @@
+legal;
+$rage.zone = A.graveyard;
+$attacker.power = 1;
+$attacker.toughness = 4;
+
+stack.objects = [];
+$draw.zone = A.hand;
+A.cards_drawn = 1;
+B.life = 16;
+turn.active_player = B;
+turn.step = upkeep;

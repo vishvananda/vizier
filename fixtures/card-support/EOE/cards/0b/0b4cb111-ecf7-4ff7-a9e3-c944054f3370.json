@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Monoist Sentry",
+  "oracle_id": "0b4cb111-ecf7-4ff7-a9e3-c944054f3370",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.EOE.monoist-sentry",
+    "set.EOE.monoist-sentry.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EOE.monoist-sentry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Robot\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.EOE.monoist-sentry.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

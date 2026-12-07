@@ -1,0 +1,13 @@
+legal;
+$skeleton.zone = battlefield;
+$skeleton.counter["+1/+1"] = 1;
+$skeleton.tapped = true;
+$skeleton.damage = 0;
+stack.objects = [];
+
+$plain.zone = battlefield;
+$plain.counter["+1/+1"] = absent;
+$plain.power = 0;
+$plain.toughness = 1;
+$skeleton.power = 1;
+$skeleton.toughness = 2;

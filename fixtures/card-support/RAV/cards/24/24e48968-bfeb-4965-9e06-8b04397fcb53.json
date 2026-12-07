@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Glass Golem",
+  "oracle_id": "24e48968-bfeb-4965-9e06-8b04397fcb53",
+  "collector_numbers": [
+    "261"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RAV.glass-golem"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.glass-golem",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 6,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

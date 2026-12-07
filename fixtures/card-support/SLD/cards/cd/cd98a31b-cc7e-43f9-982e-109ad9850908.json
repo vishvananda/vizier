@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Verduran Enchantress",
+  "oracle_id": "cd98a31b-cc7e-43f9-982e-109ad9850908",
+  "collector_numbers": [
+    "1004"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_cast_optional_draw_accepts",
+    "foundation.effects.spell_cast_optional_draw_declines",
+    "foundation.effects.spell_cast_optional_draw_empty_library",
+    "foundation.effects.spell_cast_optional_draw_ignores_nonenchantment",
+    "foundation.effects.spell_cast_optional_draw_ignores_opponent",
+    "foundation.effects.spell_cast_optional_draw_multiple",
+    "foundation.effects.spell_cast_optional_draw_source_leaves"
+  ],
+  "set_cases": [
+    "set.2ED.verduran_enchantress"
+  ]
+}

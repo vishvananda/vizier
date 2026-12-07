@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Pierce the Sky",
+  "oracle_id": "7e4504c1-4349-408d-8fdf-0c44efdd3f56",
+  "collector_numbers": [
+    "176"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flying_damage_lost_flying",
+    "foundation.effects.flying_damage_rejects_ground",
+    "foundation.effects.flying_damage_rejects_player",
+    "foundation.effects.flying_damage_rejects_reach",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.DOM.pierce-the-sky"
+  ]
+}

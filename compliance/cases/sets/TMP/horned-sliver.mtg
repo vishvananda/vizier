@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.TMP.horned-sliver";
+case = "Horned Sliver gives every Sliver creature trample in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Horned Sliver", "continuous-effect", "subtype", "trample", "combat"];
+covers = ["611.3a", "613.1f", "702.19a", "702.19b"];
+
+state {
+  card "Horned Sliver" as $lord {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Metallic Sliver" as $sliver {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+1/+1": 1};
+  }
+  card "Goblin Hero" as $outsider {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crimson Kobolds" as $lord_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crimson Kobolds" as $sliver_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crimson Kobolds" as $outsider_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$sliver] at B hold;
+  B block [$sliver_blocker -> $sliver];
+  A assign combat_damage from $sliver = [$sliver_blocker: 1, B: 1];
+}

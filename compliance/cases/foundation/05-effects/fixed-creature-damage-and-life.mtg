@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.fixed_creature_damage_and_life";
+case = "Douse in Gloom deals lethal damage and its controller gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Douse in Gloom", "damage", "life-gain"];
+covers = ["115.1a", "120.3", "608.2c", "704.5g"];
+
+state {
+  player A { life = 12; }
+  card oracle "1fd754fd-c053-4638-b379-46d903357b01" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell targeting $target;
+}

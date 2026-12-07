@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MMQ.cateran-slaver";
+case = "Cateran Slaver finds a Mercenary permanent costing five or less and its Swampwalk is active against a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cateran Slaver", "Mercenary", "search", "mana value", "Swampwalk"];
+covers = ["508.1b", "702.14a", "701.23a", "509.1b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 5 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Cateran Slaver" as $search_slaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cateran Slaver" as $attacking_slaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Swamp" as $defending_swamp { owner = B; controller = B; zone = battlefield; }
+  card "Arachnoid" as $reach_blocker { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Primeval Shambler" as $mercenary;
+    card "Urza's Bauble" as $remainder;
+  }
+}
+
+actions {
+  A activate $search_slaver ability printed 2;
+  A choose for $search_slaver choice 0 = $mercenary;
+  A pass priority; B pass priority;
+  A attack [$attacking_slaver] at B;
+  A pass priority; B pass priority;
+}

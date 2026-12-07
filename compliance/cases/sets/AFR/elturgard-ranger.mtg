@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.AFR.elturgard-ranger";
+case = "Elturgard Ranger enters and creates a 2/2 green Wolf and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Elturgard Ranger", "reach", "enters", "token", "Wolf"];
+covers = ["603.2", "111.1", "702.17a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Bog Imp" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 5 };
+  card "Elturgard Ranger" as $ranger { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $ranger;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$ranger -> $flyer];
+}

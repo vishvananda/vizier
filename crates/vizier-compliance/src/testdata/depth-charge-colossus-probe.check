@@ -1,0 +1,18 @@
+legal;
+$prototype.zone = battlefield;
+$prototype.power = 6;
+$prototype.toughness = 6;
+$prototype.colors = [blue];
+$prototype.card_types = ["Artifact", "Creature"];
+$prototype.subtypes = ["Dreadnought"];
+$subject.tapped = true;
+$prototype.tapped = true;
+$ordinary.tapped = false;
+$full.zone = battlefield;
+$full.power = 9;
+$full.toughness = 9;
+$full.colors = [];
+$full.card_types = ["Artifact", "Creature"];
+$full.subtypes = ["Dreadnought"];
+B.life = 11;
+stack.objects = [];

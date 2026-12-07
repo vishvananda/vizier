@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.timed_exile_end_of_turn";
+case = "Rob the Archives lets its caster play both a land and a spell that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "casting", "exile", "land-play", "persistence:timed-exile-multiple-arrivals", "boundary:recipient-root-order"];
+covers = ["305.2", "400.7", "601.2a", "611.2a"];
+
+template {
+  subject @subject from "Rob the Archives";
+  parameters { pool = { red: 2, colorless: 1 }; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $unmoved;
+    card "Mountain" as $land;
+    card "Lightning Bolt" as $instant;
+  }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1]; };
+  checkpoint;
+  A play $land;
+  A cast $instant targeting B;
+}

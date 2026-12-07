@@ -1,0 +1,74 @@
+compliance = 3;
+id = "set.TSP.durkwood-baloth";
+case = "Durkwood Baloth suspends for green, casts after five upkeeps, and attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Durkwood Baloth", "suspend", "time-counter"];
+covers = ["702.62"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Durkwood Baloth" as $baloth { owner = A; controller = A; zone = hand; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = library; }
+  card "Forest" as $a_draw_3 { owner = A; zone = library; }
+  card "Forest" as $b_draw_3 { owner = B; zone = library; }
+  card "Forest" as $a_draw_4 { owner = A; zone = library; }
+  card "Forest" as $b_draw_4 { owner = B; zone = library; }
+  card "Forest" as $a_draw_5 { owner = A; zone = library; }
+  card "Forest" as $b_draw_5 { owner = B; zone = library; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $baloth ability printed 1;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $baloth choice 0 = $baloth;
+  A pass priority;
+  B pass priority;
+  A attack [$baloth] at B hold;
+}

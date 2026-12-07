@@ -1,0 +1,35 @@
+compliance = 4;
+id = "foundation.effects.damage_sacrifice_receipt_template";
+case = "A damage-triggered sacrifice counts the committed batch after an exile replacement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "sacrifice", "persistence:damage_sacrifice_receipt"];
+covers = ["603.3a", "608.2c", "609.3", "701.21a"];
+
+template {
+  subject @subject from "Lich";
+}
+
+state {
+  player A { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; zone = battlefield; }
+  card "Reconstructed Thopter" as $redirected { owner = A; controller = A; zone = graveyard; }
+  card "Forest" as $forest { owner = A; zone = battlefield; }
+  card "Shock" as $shock { owner = B; zone = hand; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $redirected ability printed 2;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = [$redirected, $forest];
+}

@@ -1,0 +1,28 @@
+{
+  "name": "vizier-card-coordinator",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "QUEUE_DB",
+      "database_name": "vizier-card-coordinator",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "vizier.fyi/card-queue/*",
+      "zone_name": "vizier.fyi"
+    }
+  ]
+}

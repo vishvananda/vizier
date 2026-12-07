@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.mana.next_untap_skipped_step";
+case = "A mana rider waits through a skipped untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "untap-step", "skip", "boundary:recipient-root-order"];
+covers = ["502.3", "605.3b", "614.10a"];
+
+state {
+  mana A = { white: 1 };
+  mana B = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cinder Marsh" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Stasis" as $skip { owner = B; controller = B; zone = battlefield; }
+  card "Demystify" as $release { owner = A; zone = hand; }
+  card "Urza's Bauble" as $untap_control { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $a1; card "Urza's Bauble" as $a2; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $b1; card "Urza's Bauble" as $b2; }
+}
+
+actions {
+  A activate $source ability printed 2 producing black;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B payment auto;
+  B attack [] at A;
+  A attack [] at B;
+  A cast $release targeting $skip;
+  B attack [] at A;
+  A attack [] at B;
+}

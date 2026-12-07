@@ -1,0 +1,14 @@
+legal;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+$created_token_1.name = "Crab Token";
+$created_token_1.colors = [blue];
+$created_token_1.power = 0;
+$created_token_1.toughness = 3;
+$created_token_2.name = "Crab Token";
+$created_token_3.name = "Clue Token";
+$created_token_3.card_types = ["Artifact"];
+$created_token_3.subtypes = ["Clue"];
+$drawn.zone = A.hand;
+battlefield.objects = [$created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

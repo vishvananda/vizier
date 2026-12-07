@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Ancient Brontodon",
+  "oracle_id": "745be03c-69dc-4239-a5e7-38587b56eac0",
+  "collector_numbers": [
+    "175"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.ancient-brontodon"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.ancient-brontodon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 9,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 9
+      }
+    }
+  ]
+}

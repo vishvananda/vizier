@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Murder",
+  "oracle_id": "938b4e2c-88d9-4637-bc00-e228920c9a78",
+  "collector_numbers": [
+    "97"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.destroy_creature_indestructible",
+    "foundation.effects.destroy_creature_instant",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.destroy_creature_rejects_hand",
+    "foundation.effects.destroy_creature_rejects_noncreature",
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_creature_target_leaves"
+  ],
+  "set_cases": [
+    "set.M13.murder"
+  ]
+}

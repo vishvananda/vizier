@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ROE.kabira-vindicator";
+case = "Kabira Vindicator's two level bands buff other creatures controlled by its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Kabira Vindicator", "level up", "other creatures", "power", "toughness"];
+covers = ["711.2", "711.3", "702.87a", "611.3b"];
+
+state {
+  card "Kabira Vindicator" as $lower { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 2}; }
+  card "Kabira Vindicator" as $upper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 4}; }
+  card "Balduvian Bears" as $lower_friend { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $upper_friend { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A activate $upper ability printed 1;
+}

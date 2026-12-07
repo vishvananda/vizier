@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.CHK.lifted-by-clouds";
+case = "Lifted by Clouds lets its target block a flyer during the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Lifted by Clouds", "flying", "until-end-of-turn", "splice", "arcane", "blocking"];
+covers = ["611.2a", "702.9a", "702.47"];
+
+state {
+  mana A = { blue: 1, green: 1, colorless: 2 };
+  card "Lifted by Clouds" as $lifted { owner = A; zone = hand; }
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Centaur Courser" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 2}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A begin_cast $host;
+  A payment splice $lifted;
+  A choose for $host choice 0 = $target;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

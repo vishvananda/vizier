@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.turn.upkeep_sacrifice_land_word";
+case = "A changed land word controls which permanents can pay an upkeep sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "upkeep", "sacrifice", "payment", "text-changing"];
+covers = ["503.1", "608.2d", "612.2", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card "Psychic Allergy" as $allergy { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $spare_island { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Magical Hack" as $hack { owner = B; controller = B; zone = hand; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  B cast $hack targeting $allergy;
+  B choose for $hack choice 0 = basic_land_words island forest;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $allergy choice 0 = [$first, $second];
+}

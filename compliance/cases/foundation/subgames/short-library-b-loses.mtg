@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.subgames.short_library_b_loses";
+case = "The other player's short child library loses without changing the winner's parent life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation:7","subgame"];
+covers = ["729.1", "729.2", "729.5", "704.5b"];
+
+state {
+  player A { life = 21; }
+  player B { life = 19; }
+  card "Shahrazad" as $spell { owner = A; zone = hand; }
+  card "Forest" as $a1 { owner = A; zone = library; }
+  card "Forest" as $a2 { owner = A; zone = library; }
+  card "Forest" as $a3 { owner = A; zone = library; }
+  card "Forest" as $a4 { owner = A; zone = library; }
+  card "Forest" as $a5 { owner = A; zone = library; }
+  card "Forest" as $a6 { owner = A; zone = library; }
+  card "Forest" as $a7 { owner = A; zone = library; }
+  card "Island" as $b1 { owner = B; zone = library; }
+  card "Island" as $b2 { owner = B; zone = library; }
+  card "Island" as $b3 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  A keep opening_hand;
+  B keep opening_hand;
+}

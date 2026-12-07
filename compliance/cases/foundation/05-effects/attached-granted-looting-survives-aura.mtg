@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attached_granted_looting_survives_aura";
+case = "An opposing enchanted creature resolves its granted loot after the Aura leaves and can discard the card just drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "oracle", "packet-counterexample"];
+covers = ["303.4a", "611.3b", "113.7a", "602.2b", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, white: 1 };
+  card "Dwarven Trader" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $kept { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+}
+
+actions {
+  A cast "Hard Cover" as $aura targeting $creature;
+  A pass priority;
+  B activate $creature ability printed 1 hold;
+  B pass priority;
+  A cast "Demystify" as $destroy targeting $aura;
+  B choose for $creature choice 0 = $drawn;
+}

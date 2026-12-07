@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.source_trigger_alternatives.entry_surveil_then_cloak_mode";
+case = "Ransom Note can keep the surveilled card and cloak it through its first mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "surveil", "cloak", "modal"];
+covers = ["603.6a", "608.2c", "701.25a", "701.58a"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "49c0aac5-d650-4ada-a194-3bf77f104bc1" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $untouched;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = ordered [];
+  A activate $subject ability printed 2 choosing { mode_group 1 = [mode 1]; };
+}

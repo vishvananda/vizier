@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Borrowed Time",
+  "oracle_id": "f1ac4e0e-5633-46e4-9a21-d3924e481d13",
+  "collector_numbers": [
+    "6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_exile.controller_near_miss",
+    "foundation.temporary_exile.controller_revalidated",
+    "foundation.temporary_exile.land_near_miss",
+    "foundation.temporary_exile.new_source_incarnation",
+    "foundation.temporary_exile.nonland_types",
+    "foundation.temporary_exile.other_source_left",
+    "foundation.temporary_exile.return_owner",
+    "foundation.temporary_exile.source_left_before_resolution"
+  ],
+  "set_cases": [
+    "set.MID.borrowed-time"
+  ]
+}

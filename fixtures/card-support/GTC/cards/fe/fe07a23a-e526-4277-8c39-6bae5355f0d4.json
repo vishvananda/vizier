@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Millennial Gargoyle",
+  "oracle_id": "fe07a23a-e526-4277-8c39-6bae5355f0d4",
+  "collector_numbers": [
+    "232"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BBD.millennial-gargoyle",
+    "set.BBD.millennial-gargoyle.flying",
+    "set.GTC.millennial-gargoyle",
+    "set.GTC.millennial-gargoyle.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GTC.millennial-gargoyle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Gargoyle\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.GTC.millennial-gargoyle.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+legal;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$plains.zone = battlefield;
+$plains.tapped = true;
+$spell.zone = A.graveyard;
+$other.zone = A.library;
+$goblin.zone = A.library;
+A.library.objects = [$other, $goblin];
+A.library.identity_epoch = 1;
+stack.objects = [];

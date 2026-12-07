@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.FDN.anthem-of-champions";
+case = "Anthem of Champions gives creatures you control +1/+1 regardless of ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Anthem of Champions", "creature", "power", "toughness", "controller"];
+covers = ["109.5", "611.3", "613.1", "613.4"];
+
+state {
+  card "Anthem of Champions" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $friendly { owner = B; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $opponent { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+}

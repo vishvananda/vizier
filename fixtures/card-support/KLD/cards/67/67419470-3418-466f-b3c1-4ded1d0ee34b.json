@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Cowl Prowler",
+  "oracle_id": "67419470-3418-466f-b3c1-4ded1d0ee34b",
+  "collector_numbers": [
+    "149"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BBD.cowl-prowler",
+    "set.KLD.cowl-prowler"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.cowl-prowler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Aid the Fallen",
+  "oracle_id": "acb0084d-3b09-4d2a-a4c1-848c92588845",
+  "collector_numbers": [
+    "76"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_both_both",
+    "foundation.effects.choose_one_or_both_first",
+    "foundation.effects.choose_one_or_both_rejects_no_modes",
+    "foundation.effects.choose_one_or_both_rejects_wrong_target",
+    "foundation.effects.choose_one_or_both_second",
+    "foundation.effects.own_graveyard_creature_return.rejects_foreign_graveyard"
+  ],
+  "set_cases": [
+    "set.WAR.aid-the-fallen"
+  ]
+}

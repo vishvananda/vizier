@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.opening_battlefield.creature_ready";
+case = "A creature placed before the first turn may attack during that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "pregame"];
+covers = ["103.6", "103.6a"];
+definitions {
+  card @subject { name = "Generic Opening Creature"; types = [creature]; power = 2; toughness = 2; oracle_text = "If this card is in your opening hand, you may begin the game with it on the battlefield."; }
+}
+state {
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  priority { available = false; }
+  card @subject as $subject { owner = A; zone = hand; }
+}
+actions {
+  A keep opening_hand; B keep opening_hand;
+  A choose for $subject choice 0 = ordered [1];
+  A attack [$subject] at B;
+}

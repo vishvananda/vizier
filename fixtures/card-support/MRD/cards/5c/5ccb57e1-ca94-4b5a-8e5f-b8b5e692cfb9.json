@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Steel Wall",
+  "oracle_id": "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9",
+  "collector_numbers": [
+    "248"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.MRD.steel-wall",
+    "set.MRD.steel-wall.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.steel-wall",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MRD.steel-wall.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

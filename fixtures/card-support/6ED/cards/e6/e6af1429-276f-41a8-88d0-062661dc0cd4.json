@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Stalking Tiger",
+  "oracle_id": "e6af1429-276f-41a8-88d0-062661dc0cd4",
+  "collector_numbers": [
+    "253"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.blocker_limit_allows_one",
+    "foundation.combat.blocker_limit_allows_unblocked",
+    "foundation.combat.blocker_limit_band_rejects_indirect_second_blocker",
+    "foundation.combat.blocker_limit_does_not_limit_other_attacker",
+    "foundation.combat.blocker_limit_mandatory_blocks_allows_one",
+    "foundation.combat.blocker_limit_menace_allows_only_unblocked",
+    "foundation.combat.blocker_limit_rejects_two",
+    "foundation.combat.blocker_limit_unrestricted_allows_two"
+  ],
+  "set_cases": [
+    "set.MIR.stalking-tiger"
+  ]
+}

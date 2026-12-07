@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Lightning Angel",
+  "oracle_id": "2be85439-4606-4e1e-8be7-56d9e31f77c4",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.APC.lightning-angel",
+    "set.APC.lightning-angel.flying",
+    "set.APC.lightning-angel.haste",
+    "set.APC.lightning-angel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.APC.lightning-angel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, red, white]",
+        "power": 3,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.APC.lightning-angel.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.APC.lightning-angel.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.APC.lightning-angel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

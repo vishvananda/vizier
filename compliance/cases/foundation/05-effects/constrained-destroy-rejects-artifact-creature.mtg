@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.constrained_destroy_rejects_artifact_creature";
+case = "A nonartifact creature target restriction rejects an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "destroy", "illegal", "targeting", "type"];
+covers = ["115.1a", "205.1b", "601.2c"];
+
+state {
+  card "Twinshot Sniper" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions { A cast "Terror" as $destroy targeting $creature; }

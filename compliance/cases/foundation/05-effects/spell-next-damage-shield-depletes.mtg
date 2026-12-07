@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.spell_next_damage_shield_depletes";
+case = "A targeted shield carries unused prevention to later damage and is consumed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "prevention", "replacement-effect", "class-template"];
+covers = ["115.1a", "615.1a", "615.7"];
+
+template {
+  subject @shield from "Shieldmate's Blessing";
+  parameters { pool = { white: 1, red: 1, colorless: 3 }; amount = 3; }
+}
+
+state {
+  mana A = %{pool};
+  card @shield as $shield { owner = A; zone = hand; }
+  card "Prodigal Sorcerer" as $pinger_one { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Sorcerer" as $pinger_two { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shield targeting B;
+  A activate $pinger_one ability printed 1 targeting B;
+  A cast "Fireball" as $damage choosing { target_group 1 = [B]; variable x = %{amount}; };
+  A activate $pinger_two ability printed 1 targeting B;
+}

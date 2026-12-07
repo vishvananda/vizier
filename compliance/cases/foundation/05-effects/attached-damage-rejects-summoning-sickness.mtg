@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_rejects_summoning_sickness";
+case = "A newly cast creature cannot use a granted tap ability without haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "damage", "activation"];
+covers = ["120.3a", "303.4", "602.2", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2, colorless: 7 };
+  card "Burning Anger" as $aura { owner = A; controller = A; zone = hand; }
+  card "Hill Giant" as $source { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $source;
+  A cast $aura targeting $source;
+  A activate $source ability printed 1 targeting B;
+}

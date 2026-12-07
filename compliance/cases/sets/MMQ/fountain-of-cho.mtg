@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.MMQ.fountain-of-cho";
+case = "Fountain of Cho enters tapped, repeatedly stores counters, and removes a chosen subset for white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Fountain of Cho", "storage-counter", "mana", "enters-tapped"];
+covers = ["106.4", "122.1", "305.4", "602.2b", "605.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Fountain of Cho" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"storage": 3}; }
+  card "Fountain of Cho" as $storage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fountain of Cho" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Fountain of Cho" as $zero { owner = A; controller = A; zone = battlefield; counters = {"storage": 1}; }
+  card "Ley Druid" as $untap_store { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ley Druid" as $untap_spend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $single_proof { owner = A; zone = A.hand; }
+  card "White Knight" as $proof { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $entered;
+  A activate $storage ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $land ability printed 3 choosing { variable x = 2; };
+  A cast $proof;
+  A activate $untap_store ability printed 1 targeting $storage hold;
+  A pass priority;
+  B pass priority;
+  A activate $storage ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $untap_spend ability printed 1 targeting $storage hold;
+  A pass priority;
+  B pass priority;
+  A activate $storage ability printed 3 choosing { variable x = 1; };
+  A cast $single_proof;
+  A activate $zero ability printed 3 choosing { variable x = 0; };
+}

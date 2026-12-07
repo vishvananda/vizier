@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.self_pump_once_each_turn_expires_and_resets";
+case = "A once-per-turn self pump expires at cleanup and can be activated on the next player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "activation-limit", "duration", "power-toughness"];
+covers = ["514.2", "602.1", "602.5d", "611.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2b548f9a-c160-427d-9bb4-1fe940f8ab28" as $pumper { owner = A; controller = A; zone = battlefield; }
+  card oracle "2b548f9a-c160-427d-9bb4-1fe940f8ab28" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $forest {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $forest2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $forest2 ability printed 1;
+  A activate $pumper ability printed 1;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $forest ability printed 1;
+  A activate $pumper ability printed 1;
+}

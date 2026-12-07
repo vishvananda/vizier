@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.attached-aura-runtime.attachment-count-redirect";
+case = "With Great Power scales its enchanted creature by attached Auras and Equipment and redirects damage from its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attachment", "trigger"];
+covers = ["303.4", "613.4c", "614.1", "616.1"];
+
+
+state {
+  mana A = { red: 2, colorless: 6, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "With Great Power . . ." as $aura { owner = A; zone = A.hand; }
+  card "Bonebreaker Giant" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Bonebreaker Giant" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast "Leonin Scimitar" as $equipment;
+  A activate $equipment ability printed 2 targeting $target;
+  A cast "Lightning Bolt" as $burn targeting A;
+  A activate $equipment ability printed 2 targeting $other;
+  A cast "Lightning Bolt" as $opponent_burn targeting B;
+}

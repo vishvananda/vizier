@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MRD.domineer";
+case = "Domineer gains control of the enchanted artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified; composes existing typed shapes without new wire vocabulary.
+# Owners: compiler_aura::characteristics, compiler_static::attached_control, existing control layer.
+# Positive/source-departure proof: set.MRD.domineer; negative target proof:
+# foundation.effects.artifact-creature-aura-rejects-artifact and -creature.
+tags = ["set:MRD", "Domineer", "aura", "control-changing", "artifact-creature"];
+covers = ["303.4", "611.3b", "613.1b"];
+
+
+state {
+  mana A = { blue: 4, colorless: 2, white: 1 };
+  card "Razor Golem" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Razor Golem" as $restored { owner = B; controller = B; zone = battlefield; }
+  card "Domineer" as $removed_aura { owner = A; controller = A; zone = A.hand; }
+  card "Domineer" as $aura { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast $removed_aura targeting $restored;
+  A cast "Demystify" as $removal targeting $removed_aura;
+}

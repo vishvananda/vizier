@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.ice-cauldron";
+case = "Ice Cauldron restores its noted mana and spends it only to cast the linked exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Ice Cauldron", "boundary:recipient-root-order", "activated-ability", "artifact", "cast", "counter", "exile", "mana", "restriction", "tap"];
+covers = ["106.1a", "106.4", "601.2", "602.2b", "608.2c", "613.7", "701.11a"];
+
+state {
+  card "Ice Cauldron" as $cauldron {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Steel Wall" as $exiled_spell { owner = A; zone = hand; }
+  card "Twiddle" as $untap { owner = A; zone = hand; }
+  mana A = { colorless: 1, blue: 1 };
+}
+
+actions {
+  A activate $cauldron ability printed 1 choosing { variable x = 1; };
+  A choose for $cauldron choice 0 = $exiled_spell;
+  A cast $untap targeting $cauldron;
+  A choose for $untap choice 0 = untap;
+  A activate $cauldron ability printed 2;
+  A cast $exiled_spell;
+}

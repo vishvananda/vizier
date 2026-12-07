@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_sacrifice_noncombat";
+case = "Noncombat player damage does not trigger the combat Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "combat damage", "sacrifice", "destroy"];
+covers = ["303.4", "603.2", "701.8", "701.17"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "3abc09a9-3baa-45ff-b048-53e42d4fa9f2" as $will { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $will targeting $bear hold;
+  A pass priority; B pass priority;
+  A activate $bear ability printed 1 targeting B;
+}

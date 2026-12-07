@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FEM.svyelunite-temple";
+case = "Svyelunite Temple enters tapped and produces one or two blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Svyelunite Temple", "land", "enters-tapped", "mana", "tap", "sacrifice"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "608.2c", "701.21a"];
+
+state {
+  card "Svyelunite Temple" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Svyelunite Temple" as $single { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Svyelunite Temple" as $double { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A activate $single ability printed 2;
+  A cast "Seal of Removal" as $single_spell;
+  A activate $double ability printed 3;
+  A cast "Lifetap" as $double_spell;
+}

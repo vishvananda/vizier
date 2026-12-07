@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.SOS.imperious-inkmage";
+case = "Imperious Inkmage enters with vigilance and its trigger surveils two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Imperious Inkmage", "vigilance", "enters", "trigger", "surveil"];
+covers = ["702.20b", "508.1f", "401.2", "603.2", "603.6a", "608.2c", "701.25a"];
+
+state {
+  card "Imperious Inkmage" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Mountain" as $kept;
+    card "Forest" as $first;
+  }
+  card "Imperious Inkmage" as $vigilant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 1, blue: 1 };
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$first];
+  A attack [$vigilant] at B hold;
+}

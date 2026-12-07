@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.spell_search_orders_graveyard_arrivals";
+case = "The owner chooses the graveyard order of simultaneous arrivals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "shuffle", "boundary:recipient-root-order", "spell", "zone-move", "persistence:spell-search-orders-graveyard-arrivals"];
+covers = ["608.2c", "701.23b", "701.24a", "404.3"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+}
+
+actions {
+  A cast oracle "8203c621-a1a0-4865-8c9a-0d4064c86107" as $source;
+  checkpoint;
+  A choose for $source choice 0 = ordered [$giant, $lions];
+}

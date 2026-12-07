@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.top_exile_grant.prior_rejected";
+case = "Furious Rise no longer permits playing its previous exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "exile", "intervening-if", "play-permission", "persistence:reject-expired-linked-top-exile"];
+covers = ["400.7", "603.4", "611.2a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "52b3a979-3b93-4441-9237-0c8a754e5523" as $rise { owner = A; zone = battlefield; }
+  card oracle "3191c6ca-4d25-4ba3-bfe1-4aeab1295573" as $baloth { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red1 { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red2 { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $remaining;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_draw;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  B attack [] at A;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  B pass priority;
+  A cast $bolt targeting B;
+}

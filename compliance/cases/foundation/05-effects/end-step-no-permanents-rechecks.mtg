@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.end_step_no_permanents_rechecks";
+case = "An end-step intervening condition is checked again when its trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "intervening-if", "resolution", "token", "trigger"];
+covers = ["603.4", "608.2a"];
+
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pestilence" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Mobilization" as $maker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A activate $maker ability printed 2 creating $creature;
+  A pass priority;
+  B pass priority;
+}

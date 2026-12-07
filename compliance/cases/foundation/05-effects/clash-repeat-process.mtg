@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.effects.clash_repeat_process";
+case = "A clash win repeats life loss and draws then a loss stops the process";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["clash", "library", "foundation:5"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "60040023-7bf0-42e0-ab30-46a730675564" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $last;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $draw_four;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $draw_three;
+    card oracle "b87a2d20-4e9f-4256-9d24-80c38515119e" as $first_clash;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $draw_two;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $draw_one;
+  }
+  zone B.library bottom_to_top {
+    card oracle "3a940dfa-a026-4969-8981-ef90cdfbe9ef" as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$first_clash];
+  B choose for $subject choice 0 = [];
+  A choose for $subject choice 0 = [];
+  B choose for $subject choice 0 = [];
+}

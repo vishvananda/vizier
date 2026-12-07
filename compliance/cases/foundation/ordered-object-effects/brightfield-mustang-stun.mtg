@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.ordered_object_effects.brightfield_mustang_stun";
+case = "Brightfield Mustang still gains its attack counter when a stun counter prevents the untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["saddle", "attack-trigger", "replacement", "counters"];
+covers = ["122.1d", "608.2c", "609.3", "702.171a"];
+
+state {
+  card oracle "1b05e355-38a5-4307-9d8b-e99ec30f8ed3" as $mount { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = { "stun": 2 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $saddler { owner = A; zone = battlefield; }
+}
+actions {
+  A activate $mount ability printed 2 choosing { sacrifice = $saddler; };
+  A attack [$mount] at B hold;
+  A pass priority; B pass priority;
+}

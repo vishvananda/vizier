@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.OGW.grip-of-the-roil";
+case = "Grip of the Roil surges, draws, and freezes only its target through its controller's next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Grip of the Roil", "surge", "tap", "next-untap", "draw"];
+covers = ["401.2", "502.3", "601.2f", "608.2c", "611.2a", "701.21a", "702.117a"];
+
+# Recipient impact: composes existing surge, next-untap restriction and draw shapes.
+# Owners: compiler_surge.rs and compiler_tap_next_untap.rs.
+# Native proof: this case; foundation.surge.friendly and foundation.surge.first_spell,
+# plus foundation.turn.tap_next_untap_expires and foundation.turn.tap_next_untap_target_left.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Grip of the Roil" as $grip { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Urza's Bauble" as $prelude;
+  A cast $grip as $grip_spell hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

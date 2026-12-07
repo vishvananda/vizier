@@ -1,0 +1,17 @@
+legal;
+$scout.zone = battlefield;
+$copy.zone = battlefield;
+$island.zone = A.hand;
+$blocker.zone = battlefield;
+battlefield.objects = [$scout, $copy, $blocker, $second, $created_token_1];
+$second.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Map";
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Map"];
+$created_token_1.colors = [];
+$created_token_1.tapped = false;
+A.cards_drawn = 0;
+stack.objects = [];

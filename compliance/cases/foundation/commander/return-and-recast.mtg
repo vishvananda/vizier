@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.commander.return_and_recast";
+case = "A commander returns after dying and its first cast and combat damage still count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "commander", "cast-cost", "state-based-action"];
+covers = ["903.8", "903.9a", "903.10a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a" as $drawbridge {
+    owner = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; zone = command; commander = A; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $fourth { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $leader;
+  A activate $drawbridge ability printed 2;
+  A attack [$leader] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $remove targeting $leader;
+  A choose for $remove choice 0 = [$leader];
+  A cast $leader;
+}

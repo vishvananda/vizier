@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attachment_target_rejects_wrong_attached_type";
+case = "An attachment relationship target rejects an Aura attached to the wrong permanent type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "attachment", "aura", "illegal", "land", "modal", "targeting"];
+covers = ["115.1a", "303.4", "602.2b", "608.2c"];
+
+
+state {
+  card oracle "da2f0d16-3cb4-492d-8535-52a31dbae95e" as $pyramids { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast oracle "090d88a9-7f2d-4bd1-a30a-7c48d05068be" as $aura targeting $creature;
+  A activate $pyramids ability printed 1 choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$aura];
+  };
+}

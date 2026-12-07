@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.CLB.bronze-walrus";
+case = "Bronze Walrus enters and scries two, then taps for red mana that pays a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Bronze Walrus", "enters", "trigger", "scry", "scry-2", "mana", "any-color", "tap"];
+covers = ["106.1", "401.2", "601.2f", "603.2", "603.6a", "608.2c", "605.1a", "605.3b", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3 };
+  card "Bronze Walrus" as $entrant { owner = A; zone = A.hand; }
+  card "Bronze Walrus" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  card "Expedite" as $payment { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $entrant hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $entrant choice 0 = ordered [$second];
+  A activate $source ability printed 2 producing red;
+  A cast $payment targeting $source;
+  A pass priority;
+  B pass priority;
+}

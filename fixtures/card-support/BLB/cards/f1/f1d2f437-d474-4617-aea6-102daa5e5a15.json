@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Brightblade Stoat",
+  "oracle_id": "f1d2f437-d474-4617-aea6-102daa5e5a15",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.BLB.brightblade-stoat",
+    "set.BLB.brightblade-stoat.first-strike",
+    "set.BLB.brightblade-stoat.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BLB.brightblade-stoat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Soldier\", \"Weasel\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.BLB.brightblade-stoat.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.brightblade-stoat.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

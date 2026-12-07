@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.mana.bounded_x_counter_activation_rejects_unaffordable";
+case = "An activated X cost rejects a value beyond the complete payment plan";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "illegal", "mana", "variable-cost"];
+covers = ["107.3a", "117.1b", "602.2b"];
+
+
+state {
+  mana A = {};
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  card "Clockwork Beast" as $clockwork {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hedron Crawler" as $source_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hedron Crawler" as $source_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hedron Crawler" as $source_three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $clockwork ability printed 3 choosing { variable x = 4; };
+}

@@ -1,0 +1,11 @@
+legal;
+A.life = 20;
+B.life = 18;
+A.hand.objects = [$attacker, $ordinary, $created_conjured_1];
+B.hand.objects = [];
+$created_conjured_1.name = "Virus Beetle";
+$created_conjured_1.owner = A;
+$ninja.zone = battlefield;
+$blocked.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+stack.objects = [];

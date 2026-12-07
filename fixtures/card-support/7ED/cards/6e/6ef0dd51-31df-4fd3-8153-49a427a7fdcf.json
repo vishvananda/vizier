@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Goblin Chariot",
+  "oracle_id": "6ef0dd51-31df-4fd3-8153-49a427a7fdcf",
+  "collector_numbers": [
+    "185",
+    "185★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.7ED.goblin-chariot",
+    "set.7ED.goblin-chariot.haste",
+    "set.8ED.goblin-chariot",
+    "set.8ED.goblin-chariot.haste",
+    "set.S99.goblin-chariot",
+    "set.S99.goblin-chariot.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.goblin-chariot",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.7ED.goblin-chariot.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

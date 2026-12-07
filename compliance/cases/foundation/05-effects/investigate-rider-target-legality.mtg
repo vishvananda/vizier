@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.effects.investigate_rider_target_legality";
+case = "Investigation follows zero and partially legal target groups but not an entirely illegal group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "investigate", "composed-effect"];
+covers = ["111.1", "608.2b", "608.2c", "701.16a"];
+
+state {
+  mana A = { colorless: 8, green: 1, red: 1, white: 4, black: 4 };
+  card oracle "bec03edc-261a-4b02-be37-2006f657e905" as $invalid_destroy { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $remove_artifact { owner = A; zone = hand; }
+  card oracle "b5483037-5dd2-4282-a201-de2e08aaa76e" as $zero { owner = A; zone = hand; }
+  card oracle "b5483037-5dd2-4282-a201-de2e08aaa76e" as $one { owner = A; zone = hand; }
+  card oracle "b5483037-5dd2-4282-a201-de2e08aaa76e" as $partial { owner = A; zone = hand; }
+  card oracle "b5483037-5dd2-4282-a201-de2e08aaa76e" as $fizzled { owner = A; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $remove_second { owner = A; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $remove_first { owner = A; zone = hand; }
+
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $third { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $untouched { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $invalid_destroy targeting $artifact hold;
+  A cast $remove_artifact targeting $artifact;
+  A cast $zero choosing { target_group 1 = []; };
+  A cast $one targeting $first;
+  A cast $partial hold choosing { target_group 1 = [$second, $third]; };
+  A cast $remove_second targeting $second;
+  A cast $fizzled targeting $first hold;
+  A cast $remove_first targeting $first;
+}

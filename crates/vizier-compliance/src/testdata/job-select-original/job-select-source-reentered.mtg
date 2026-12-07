@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.job_select.source_reentered";
+case = "An old Job select trigger cannot attach a returned Equipment incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "job-select", "equipment", "token"];
+covers = ["702.182a", "301.5c", "111.2", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Hero Equipment"; types = [artifact]; subtypes = [equipment]; oracle_text = "Flash\nJob select\nEquipped creature gets +2/+3 and is an Insect in addition to its other types."; }
+}
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast "Disperse" as $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

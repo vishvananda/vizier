@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.simultaneous_sacrifice.perilous_predicament_type_changes";
+case = "Perilous Predicament keeps the chosen creature when a departing opponent's Aura changes its type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "simultaneous-sacrifice", "multiplayer", "boundary:recipient-root-order", "persistence:predicament-type-change"];
+covers = ["101.4", "101.4b", "608.2d", "609.3", "701.21a", "800.4a"];
+
+state {
+  player C { life = 20; }
+  player D { life = 20; }
+  turn { number = 2; active = D; phase = precombat_main; step = none; upcoming = [A, B, C, D]; }
+  priority { holder = D; started_with = D; passed = []; }
+  mana D = { white: 1, colorless: 1 };
+  mana B = { black: 1, colorless: 4 };
+  card oracle "169728d6-7820-4a6d-a815-70714ad3e887" as $subject { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $its_casters { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_creature { owner = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_other_creature { owner = C; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $c_noncreature_artifact { owner = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_changed_creature { owner = A; zone = battlefield; }
+  card oracle "05a4f8ff-49da-42af-add5-6248c4b0644b" as $aura { owner = D; zone = hand; }
+  card oracle "6c5cbab6-ee27-46f5-97a7-df85698d1e9f" as $a_other_artifact { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_nonartifact { owner = A; zone = battlefield; }
+}
+actions {
+  D cast $aura targeting $a_changed_creature hold;
+  D pass priority; A pass priority; B pass priority; C pass priority;
+  D pass priority; A pass priority;
+  B cast $subject hold;
+  B pass priority; C pass priority; D pass priority; A pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = [$a_changed_creature];
+  checkpoint;
+  D concede;
+  checkpoint;
+  C choose for $subject choice 0 = [$c_creature];
+}

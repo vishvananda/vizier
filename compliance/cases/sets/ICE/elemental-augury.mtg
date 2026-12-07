@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.elemental-augury";
+case = "Elemental Augury reorders the top three cards of a target player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Elemental Augury", "activated-ability", "choice", "hidden-zone", "library", "look", "ordering", "targeting"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "701.20d", "701.20e"];
+
+state {
+  card "Elemental Augury" as $augury {
+    owner = A; controller = A; zone = battlefield;
+  }
+  zone B.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $third;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  mana A = { green: 3 };
+}
+
+actions {
+  A activate $augury ability printed 1 targeting B;
+  A choose for $augury choice 0 = $second;
+  A choose for $augury choice 0 = $first;
+}

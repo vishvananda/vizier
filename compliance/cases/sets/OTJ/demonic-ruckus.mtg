@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.OTJ.demonic-ruckus";
+case = "Demonic Ruckus plots for a later turn grants both combat keywords and draws when destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Existing owners: vizier-content-magic-compiler Oracle lowering; vizier-magic plot casting/Aura grants/zone-change triggers.
+# Composition proof: set.OTJ.demonic-ruckus; boundary proof: foundation.effects.aura_menace_trample_rejects_single_blocker.
+# No representation or continuation changes; recipient support remains unverified.
+# Native evidence does not establish PlayerView admission.
+tags = ["set:OTJ", "aura", "plot", "trample", "menace"];
+covers = ["303.4", "611.3b", "702.110a", "702.19b", "702.170"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Demonic Ruckus" as $ruckus { owner = A; zone = hand; }
+  card "Barbarian Horde" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Demonic Ruckus" as $ordinary { owner = A; zone = hand; }
+  card "Dwarven Trader" as $small { owner = A; zone = battlefield; }
+  card "Crimson Kobolds" as $first { owner = B; zone = battlefield; }
+  card "Crimson Kobolds" as $second { owner = B; zone = battlefield; }
+  card "Forest" as $extra_draw { owner = A; zone = library; }
+  mana A = { red: 2, colorless: 1, white: 1 };
+}
+actions {
+  A activate $ruckus ability printed 4;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $ruckus targeting $host;
+  A cast $ordinary targeting $small;
+  A attack [$host] at B hold;
+  B block [$first -> $host, $second -> $host];
+  A assign combat_damage from $host = [$first: 1, $second: 1, B: 2];
+  A cast "Demystify" as $destroy targeting $ruckus;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.sacrifice_source_damage_combat_creature_rejects_idle";
+case = "Combat creature damage rejects a creature that is neither attacking nor blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "targeting", "sacrifice", "damage", "illegal"];
+covers = ["115.1a", "602.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Valiant Guard" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Duergar Assailant" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Seagraf Skaab" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $source ability printed 1 choosing { sacrifice = $source; target_group 1 = [$target]; };
+}

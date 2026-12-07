@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Greenwood Sentinel",
+  "oracle_id": "8178c546-84f8-4563-a804-6489ec016660",
+  "collector_numbers": [
+    "666"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.J25.greenwood-sentinel",
+    "set.J25.greenwood-sentinel.vigilance",
+    "set.M19.greenwood-sentinel",
+    "set.M19.greenwood-sentinel.vigilance",
+    "set.M20.greenwood-sentinel",
+    "set.M20.greenwood-sentinel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J25.greenwood-sentinel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.J25.greenwood-sentinel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

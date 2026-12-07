@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.AVR.wandering-wolf";
+case = "Wandering Wolf refuses a weaker blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "relative-power"];
+covers = ["509.1b"];
+
+state {
+  card "Wandering Wolf" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Arachnoid" as $blocker { counters = {"-1/-1": 1, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$wolf] at B hold;
+  B block [$blocker -> $wolf];
+}

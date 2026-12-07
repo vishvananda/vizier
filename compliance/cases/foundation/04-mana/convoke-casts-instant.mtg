@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.mana.convoke_casts_instant";
+case = "A convoke instant may use a creature's tap to pay its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "convoke", "casting", "instant"];
+covers = ["601.2h", "702.51"];
+
+
+state {
+  card oracle "e1a89535-7126-48e0-b335-b732a677b157" as $spell { owner = A; controller = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $helper { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  mana B = { red: 1 };
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $spell targeting $helper;
+  A pass priority;
+  B cast $bolt targeting $helper;
+}

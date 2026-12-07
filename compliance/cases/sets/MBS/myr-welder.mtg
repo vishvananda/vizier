@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.MBS.myr-welder";
+case = "Myr Welder exiles artifact cards from either graveyard and gains all their activated abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "imprint", "linked-abilities", "boundary:recipient-root-order"];
+covers = ["207.2c", "607.2a", "607.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Myr Welder" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 3, colorless: 1 };
+  card "Marble Chalice" as $life { owner = B; zone = graveyard; }
+  card "Copper Myr" as $mana { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 1 targeting $life hold;
+  A pass priority;
+  B pass priority;
+  A cast "Twiddle" as $first_untap targeting $host;
+  A choose for $first_untap choice 0 = untap;
+  A activate $host ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A cast "Twiddle" as $untap targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A choose for $untap choice 0 = untap;
+  A activate $host ability printed 1 targeting $mana hold;
+  A pass priority;
+  B pass priority;
+  A cast "Twiddle" as $untap_again targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A choose for $untap_again choice 0 = untap;
+  A activate $host ability printed 4;
+  A cast "Feed the Clan" as $payment hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MOM.chomping-kavu";
+case = "Chomping Kavu backs up another creature, and a small blocker cannot block the recipient";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Chomping Kavu", "backup", "counter", "power restriction", "duration"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "611.2a", "509.1b"];
+
+state {
+  card "Chomping Kavu" as $kavu { owner = A; zone = hand; }
+  card "Venser's Sliver" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bladed Sentinel" as $small { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $kavu;
+  A choose for $kavu choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A attack [$recipient] at B hold;
+  B block [$small -> $recipient];
+}

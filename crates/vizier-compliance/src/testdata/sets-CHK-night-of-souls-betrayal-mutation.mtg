@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.CHK.night-of-souls-betrayal";
+case = "Night of Souls' Betrayal gives all creatures -1/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Night of Souls' Betrayal", "enchantment", "creature", "power", "toughness"];
+covers = ["611.3", "613.1", "613.4"];
+
+definitions {
+  card @small { name = "Generic One Toughness Creature"; types = [creature]; power = 1; toughness = 1; }
+  card @artifact { name = "Generic Unaffected Artifact"; types = [artifact]; }
+  card @creature {
+    name = "Generic Night of Souls Betrayal Creature";
+    types = [creature];
+    power = 2;
+    toughness = 3;
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Night of Souls' Betrayal" as $betrayal { owner = A; controller = A; zone = battlefield; }
+  card @small as $small { owner = B; controller = B; zone = battlefield; }
+  card @artifact as $artifact { owner = A; zone = battlefield; }
+  card @creature as $friendly { owner = B; controller = A; zone = battlefield; }
+  card @creature as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+}

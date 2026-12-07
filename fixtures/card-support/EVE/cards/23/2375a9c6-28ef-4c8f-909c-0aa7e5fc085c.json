@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "name": "Twinblade Slasher",
+  "oracle_id": "2375a9c6-28ef-4c8f-909c-0aa7e5fc085c",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.wither_blocker_kills_indestructible",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.EVE.twinblade-slasher",
+    "set.EVE.twinblade-slasher.activated-pump",
+    "set.EVE.twinblade-slasher.activated-pump-once-each-turn",
+    "set.EVE.twinblade-slasher.wither"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EVE.twinblade-slasher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Elf\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.EVE.twinblade-slasher.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 1,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.EVE.twinblade-slasher.activated-pump-once-each-turn",
+      "template": "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+      "bindings": {
+        "pool": "{ green: 2, colorless: 2 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 1,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.EVE.twinblade-slasher.wither",
+      "template": "foundation.combat.wither_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

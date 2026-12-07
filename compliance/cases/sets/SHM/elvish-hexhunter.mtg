@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SHM.elvish-hexhunter";
+case = "Elvish Hexhunter pays hybrid mana, taps and sacrifices itself to destroy an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Elvish Hexhunter", "activated-ability", "hybrid-mana", "tap", "sacrifice", "destroy", "enchantment"];
+covers = ["602.2b", "608.2c", "701.17a", "701.8a", "107.4e"];
+
+state {
+  card "Elvish Hexhunter" as $hexhunter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Seal of Fire" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $decoy { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $hexhunter ability printed 1 choosing { sacrifice = $hexhunter; target_group 1 = [$target]; };
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.clash_apnap_placement";
+case = "Clash compares both reveals before bottom placements";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["clash", "library", "foundation:5"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+definitions {
+  card @subject { name = "Clash Trial"; types = [instant]; mana_cost = [generic 1]; oracle_text = "Clash with an opponent. If you win, return Clash Trial to its owner's hand."; }
+  card @high { name = "Generic High Card"; types = [artifact]; mana_cost = [generic 7]; }
+  card @low { name = "Generic Low Card"; types = [artifact]; mana_cost = [generic 2]; }
+  card @equal { name = "Generic Equal Card"; types = [artifact]; mana_cost = [generic 7]; }
+  card @zero { name = "Generic Zero Card"; types = [land]; }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card @zero as $a_bottom;
+    card @high as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card @zero as $b_bottom;
+    card @low as $b_top;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  B choose for $subject choice 0 = [$b_top];
+  A choose for $subject choice 0 = [$a_top];
+}

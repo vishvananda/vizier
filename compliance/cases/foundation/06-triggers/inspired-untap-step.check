@@ -1,0 +1,9 @@
+legal;
+A.life = 20;
+B.life = 22;
+$subject.tapped = false;
+$unchanged.tapped = false;
+$inactive.tapped = true;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

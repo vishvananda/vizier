@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.turn.upkeep_turn_start_untapped_land_damage_zero";
+case = "An upkeep trigger deals zero when every active-player land began the turn tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "damage", "land", "negative-boundary", "snapshot", "trigger", "untap", "upkeep"];
+covers = ["120.3a", "502.1", "503.1", "503.1a", "603.1", "603.2", "603.3", "608.2h"];
+
+
+state {
+  card oracle "156b2228-f7b2-4816-b894-c4953a32c05f" as $surge {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_tapped_one {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_tapped_two {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$advance] at B;
+  B attack [] at A;
+}

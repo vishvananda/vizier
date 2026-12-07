@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.LCI.tinker-s-tote";
+case = "Tinker's Tote creates two Gnomes on entry, then sacrifices itself to gain 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Tinker's Tote", "enters", "two", "Gnome", "sacrifice", "gain 3 life"];
+covers = ["111.1", "111.2", "603.2", "602.2b", "701.8a", "119.1"];
+
+# Recipient review: composes existing token/cost IR in content and the MTG runtime.
+# No new representation or visibility. PlayerView support is unverified on this base;
+# native entry, payment, departure and resolution proof is paired with shard cases.
+state {
+  mana A = { white: 2, colorless: 2 };
+  card "Tinker's Tote" as $tote { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tote;
+  A activate $tote ability printed 2 choosing { sacrifice = $tote; };
+}

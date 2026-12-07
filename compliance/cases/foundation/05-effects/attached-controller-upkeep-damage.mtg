@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.attached_controller_upkeep_damage";
+case = "An Aura damages the attached permanent's controller during that player's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "upkeep", "damage", "class-template"];
+covers = ["120.3a", "303.4", "503.1", "603.2", "603.3"];
+
+template {
+  subject @aura from "Wanderlust";
+  parameters { pool = { green: 1, colorless: 2 }; host_card = "Aegis Turtle"; damage = 1; }
+}
+
+state {
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card %{host_card} as $host { owner = A; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $a_advance { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $b_advance { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $a_draw { owner = A; zone = A.library; }
+  card "Aegis Turtle" as $b_draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A attack [$a_advance] at B;
+  B attack [$b_advance] at A;
+  A attack [$a_advance] at B;
+}

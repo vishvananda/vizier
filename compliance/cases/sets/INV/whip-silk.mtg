@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.INV.whip-silk";
+case = "Whip Silk grants reach and returns to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Whip Silk", "aura", "reach", "activated-ability", "return"];
+covers = ["303.4", "602.2", "608.2c", "702.17a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Whip Silk" as $returning {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Whip Silk" as $reach_aura {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Alaborn Trooper" as $returning_creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $reach_creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Air Elemental" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $returning targeting $returning_creature;
+  A activate $returning ability printed 3;
+  A cast $reach_aura targeting $reach_creature;
+  A attack [$attacker] at B hold;
+  B block [$reach_creature -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

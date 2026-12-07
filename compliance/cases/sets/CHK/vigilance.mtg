@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.CHK.vigilance";
+case = "Vigilance leaves the enchanted attacker untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Vigilance", "aura", "vigilance", "combat"];
+covers = ["303.4", "508.1f", "702.20a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Vigilance" as $aura {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

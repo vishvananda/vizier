@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Dross Crocodile",
+  "oracle_id": "028fa430-722d-45aa-b415-3f84076091a9",
+  "collector_numbers": [
+    "47"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.dross-crocodile",
+    "set.5DN.dross-crocodile"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5DN.dross-crocodile",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Crocodile\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

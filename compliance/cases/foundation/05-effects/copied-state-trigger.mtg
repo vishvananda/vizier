@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.copied_state_trigger_uses_current_abilities";
+case = "A copy sacrifices itself for its controller's missing subtype while the original survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "copy", "state-trigger", "sacrifice", "subtype"];
+covers = ["603.8", "707.2", "701.21a"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card "Sea Serpent" as $original { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Clone" as $copy;
+  A choose for $copy choice 0 = $original;
+  A pass priority;
+  B pass priority;
+}

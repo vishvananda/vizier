@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.evaluated_draw_outside_game_replacement";
+case = "A private outside-game choice preserves the remaining draws through a checkpoint";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "checkpoint", "choice", "draw", "outside-game", "replacement", "boundary:recipient-root-order", "persistence:evaluated-outside-game-choice"];
+covers = ["108.3", "121.2", "121.5", "400.11", "614.1a"];
+
+state {
+  player A { outside_game = ["Forest", "Grizzly Bears"]; }
+  mana A = { colorless: 5, blue: 1 };
+  card "Ring of Ma'rûf" as $ring { owner = A; zone = battlefield; }
+  card "Ancestral Recall" as $recall { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $last;
+    card "Forest" as $second;
+    card "Island" as $first;
+  }
+}
+
+actions {
+  A activate $ring ability printed 1;
+  A cast $recall targeting A hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $ring choice 0 = component "Grizzly Bears";
+}

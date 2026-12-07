@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.INV.ruby-leech";
+case = "Ruby Leech taxes its controller's red spell, ignores other colors and opponents, and first-strikes a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Ruby Leech", "first strike", "spell-cost-increase", "red", "combat"];
+covers = ["105.2", "118.8", "601.2f", "601.2g", "601.2h", "604.1", "611.3b", "510.4", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ruby Leech" as $leech {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_green { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_opponent { owner = B; zone = library; }
+  mana A = { red: 2, green: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast "Expedite" as $spell targeting $leech;
+  A cast "Charge Through" as $green_spell targeting $leech;
+  A pass priority;
+  B cast "Expedite" as $opponent_spell targeting $blocker;
+  A attack [$leech] at B hold;
+  B block [$blocker -> $leech];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_movement.observed_window_random_bottom";
+case = "Drawn from Dreams puts the two chosen cards into hand and randomizes only the observed remainder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "reorder", "random", "boundary:recipient-root-order", "persistence:observed-window-random-bottom"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $outside;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top;
+  }
+}
+
+actions {
+  A cast oracle "77acdc13-e1b5-4a6c-9be1-b987e8256f10" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$first, $second];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.each-player-draw-owners.enters";
+case = "Soaring Show-Off makes each player draw when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "draw"];
+covers = ["121.2c", "603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "5ca0f4f3-6133-4f53-9124-f63942796a07" as $source { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_card { owner = A; zone = A.library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_card { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $source;
+}

@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.ICE.brine-shaman";
+case = "Brine Shaman pumps a creature and counters a creature spell by sacrificing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Brine Shaman", "activated-ability", "counter", "pump", "sacrifice", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "609.3", "701.5a", "701.21a"];
+
+state {
+  card "Brine Shaman" as $shaman {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $pump_fodder {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $counter_fodder {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Fugitive Wizard" as $spell { owner = B; controller = B; zone = hand; }
+  mana A = { colorless: 1, blue: 2 };
+  mana B = { blue: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+}
+
+actions {
+  B pass priority;
+  A activate $shaman ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $pump_fodder;
+  };
+  B cast $spell hold;
+  B pass priority;
+  A activate $shaman ability printed 2 choosing {
+    target_group 1 = [$spell];
+    sacrifice = $counter_fodder;
+  };
+}

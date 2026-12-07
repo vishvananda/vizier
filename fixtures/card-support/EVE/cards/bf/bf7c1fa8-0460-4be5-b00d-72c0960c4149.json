@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "name": "Deity of Scars",
+  "oracle_id": "bf7c1fa8-0460-4be5-b00d-72c0960c4149",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.counter_paid_regeneration_rejects_zero",
+    "foundation.effects.counter_paid_regeneration_replaces_destruction",
+    "foundation.effects.entry_fixed_plus_and_minus_counters",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss"
+  ],
+  "set_cases": [
+    "set.EVE.deity-of-scars"
+  ]
+}

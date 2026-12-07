@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.blood-moon";
+case = "Blood Moon makes nonbasic lands Mountains while preserving basic lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Blood Moon", "basic-land-type", "continuous-effect", "static-ability"];
+covers = ["305.6", "305.7", "604.1", "611.3a", "611.3b", "613.1d"];
+
+state {
+  card "Blood Moon" as $moon {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Tundra" as $nonbasic { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

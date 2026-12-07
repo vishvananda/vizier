@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Aven Envoy",
+  "oracle_id": "73cd8461-7930-4e2d-9a14-4d10db91e93e",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.LGN.aven-envoy",
+    "set.LGN.aven-envoy.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LGN.aven-envoy",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Bird\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.LGN.aven-envoy.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

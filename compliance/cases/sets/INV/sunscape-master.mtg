@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.INV.sunscape-master";
+case = "Sunscape Master's two tap abilities pump allies and return a creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Sunscape Master", "activated-ability", "tap", "power-toughness", "return-to-hand", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "613.4c", "701.10a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sunscape Master" as $pump_master { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sunscape Master" as $bounce_master { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $target { owner = B; controller = A; zone = battlefield; }
+  mana A = { green: 2, blue: 2 };
+}
+
+actions {
+  A activate $pump_master ability printed 1 hold;
+  A activate $bounce_master ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

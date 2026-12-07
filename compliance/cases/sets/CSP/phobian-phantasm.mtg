@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.CSP.phobian-phantasm";
+case = "Phobian Phantasm is blocked by black and artifact flyers and pays black upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Phobian Phantasm", "flying", "fear", "cumulative-upkeep", "age-counter"];
+covers = ["503.1", "509.1b", "603.1", "603.2", "603.3", "702.9", "702.24", "702.36a", "702.36b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Aegis Turtle" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phobian Phantasm" as $phantasm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Phobian Phantasm" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Vampire Bats" as $black { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $swamp1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$phantasm, $second] at B hold;
+  B block [$artifact -> $phantasm, $black -> $second];
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $phantasm choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

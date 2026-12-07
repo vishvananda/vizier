@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MRD.frogmite";
+case = "Frogmite costs two less with two controlled artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Frogmite", "affinity", "artifact", "cost-reduction"];
+covers = ["601.2f", "601.2h", "702.41"];
+
+state {
+  card "Frogmite" as $frogmite { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions { A cast $frogmite; }

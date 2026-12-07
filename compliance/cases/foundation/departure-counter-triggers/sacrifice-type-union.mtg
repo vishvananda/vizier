@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.departure-counter-triggers.sacrifice-type-union";
+case = "Lightless Evangel counts a sacrificed artifact creature once and ignores a sacrificed land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sacrifice", "counter-placement", "boundary:recipient-root-order"];
+covers = ["603.2", "603.2c", "701.21a"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "b162ccf8-e0c2-46ae-84e7-dff2b6fceec1" as $evangel { owner = A; zone = battlefield; }
+  card oracle "c4d384d7-f294-4b2d-9971-a4689c150255" as $claws { owner = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $ornithopter { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $claws ability printed 1 hold choosing { sacrifice = $ornithopter; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $claws ability printed 1 hold choosing { sacrifice = $forest; };
+  A pass priority;
+  B pass priority;
+}

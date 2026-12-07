@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.counted_tokens.shared_battlefield";
+case = "Deploy to the Front counts creatures from both players, including tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "create-token", "count-objects", "boundary:recipient-root-order"];
+covers = ["111.2","608.2h"];
+
+state {
+  mana A = { colorless: 6, white: 3 };
+  card oracle "135cb4af-f4b6-455b-8fea-84fcef78ee03" as $deploy { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $deploy;
+}

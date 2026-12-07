@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.deathtouch_noncombat_damage";
+case = "A creature's deathtouch applies to noncombat damage from its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "damage", "deathtouch"];
+covers = ["120.3e", "702.2a", "704.5h"];
+
+state {
+  mana A = { colorless: 3 };
+  card "Viridian Longbow" as $bow { owner = A; zone = battlefield; }
+  card "Thornweald Archer" as $toucher {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $victim { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $bow ability printed 2 targeting $toucher;
+  A activate $toucher ability printed 1 targeting $victim;
+}

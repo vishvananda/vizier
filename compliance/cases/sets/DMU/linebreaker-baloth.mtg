@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DMU.linebreaker-baloth";
+case = "Linebreaker Baloth's Enlist does not let a power 2 creature block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Linebreaker Baloth", "enlist", "combat", "blocker-power"];
+covers = ["508.1", "509.1b", "613.4", "702.154a", "702.154b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Linebreaker Baloth" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blanchwood Treefolk" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $small { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  A choose for $subject choice 0 = [$helper];
+  A pass priority; B pass priority;
+  B block [$small -> $subject];
+}

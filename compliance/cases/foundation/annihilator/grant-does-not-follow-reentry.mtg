@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.annihilator.grant-does-not-follow-reentry";
+case = "Temporary control, base stats and annihilator stay on the departed incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persistence:annihilator-grant-does-not-follow-reentry", "annihilator"];
+covers = ["702.86a", "702.86b", "701.17a", "508.1", "702.19", "702.10", "611.2a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 40; }
+  card oracle "1e9053b5-5cca-486c-9dd8-b198a7b666bf" as $subject { owner = A; zone = hand; }
+  card oracle "1e9053b5-5cca-486c-9dd8-b198a7b666bf" as $original { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $victim { owner = A; controller = B; zone = battlefield; tapped = true; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop4 { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 14, black: 3, red: 1 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $victim;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill targeting $victim;
+  A cast oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $return targeting $victim;
+  A cast oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $haste targeting $victim;
+  checkpoint;
+  A attack [$victim] at B;
+}

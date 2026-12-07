@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ORI.blood-cursed-knight";
+case = "Blood-Cursed Knight gains +1/+1 and lifelink only while its controller controls an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Blood-Cursed Knight", "enchantment", "lifelink", "continuous-effect"];
+covers = ["611.3a", "613.4c", "702.15"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card "Blood-Cursed Knight" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seal of Fire" as $enchantment { owner = B; controller = A; zone = battlefield; }
+  card "Seal of Fire" as $opposing_support { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$subject] at B;
+  A cast "Disperse" as $departure targeting $enchantment;
+  B attack [] at A;
+  A attack [$subject] at B;
+}

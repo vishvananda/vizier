@@ -1,0 +1,47 @@
+compliance = 5;
+id = "foundation.mana.painful_artifact_mana_choices";
+case = "Painful artifact mana offers exactly its colors and deals its printed damage to the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "damage", "choice", "artifact", "persistence:painful-artifact-mana-choice"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "120.3a", "602.2", "605.1a", "605.3a", "605.3b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "4c0a0448-b9d6-43a0-8549-64066dac63f0" as $choice00_source { owner = B; controller = A; zone = battlefield; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $choice00_spell { owner = A; zone = hand; }
+  card oracle "4c0a0448-b9d6-43a0-8549-64066dac63f0" as $choice01_source { owner = B; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $choice01_spell { owner = A; zone = hand; }
+  card oracle "f2ccc9e8-8e92-4f8c-8728-8c748630e0dd" as $choice10_source { owner = B; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $choice10_spell { owner = A; zone = hand; }
+  card oracle "f2ccc9e8-8e92-4f8c-8728-8c748630e0dd" as $choice11_source { owner = B; controller = A; zone = battlefield; }
+  card oracle "96b3c4ff-b5f7-4315-9b39-2e2146ef10d1" as $choice11_spell { owner = A; zone = hand; }
+  card oracle "00e35322-1a9a-41e3-9ce1-359c8eaa3bc7" as $choice20_source { owner = B; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $choice20_spell { owner = A; zone = hand; }
+  card oracle "00e35322-1a9a-41e3-9ce1-359c8eaa3bc7" as $choice21_source { owner = B; controller = A; zone = battlefield; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $choice21_spell { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A activate $choice00_source ability printed 2 producing blue;
+  checkpoint;
+  A cast $choice00_spell;
+  A activate $choice01_source ability printed 2 producing black;
+  checkpoint;
+  A cast $choice01_spell;
+  A activate $choice10_source ability printed 2 producing red;
+  checkpoint;
+  A cast $choice10_spell;
+  A activate $choice11_source ability printed 2 producing green;
+  checkpoint;
+  A cast $choice11_spell;
+  A activate $choice20_source ability printed 2 producing white;
+  checkpoint;
+  A cast $choice20_spell;
+  A activate $choice21_source ability printed 2 producing blue;
+  checkpoint;
+  A cast $choice21_spell;
+}

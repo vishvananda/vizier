@@ -1,0 +1,264 @@
+header {
+  name: "complete game ending on an empty-library draw"
+  ruleset: "mtg-complete-state-v2"
+  tags: "magic"
+  tags: "complete-game"
+  tags: "empty-library"
+  tags: "protocol"
+  tags: "replay"
+}
+setup {
+  match_id { value: "mtg-empty-lib-v1" }
+  players {
+    player { value: 1 }
+    oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+    oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+  }
+  players {
+    player { value: 2 }
+    oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+  }
+  opening_hand: 1
+  starting_life: 20
+  complete_match: true
+}
+
+steps {
+  label: "player one keeps"
+  command {
+    command_id { value: 1 }
+    player { value: 1 }
+    command { keep_opening_hand {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "player two keeps"
+  command {
+    command_id { value: 2 }
+    player { value: 2 }
+    command { keep_opening_hand {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+  disconnect_after_input: true
+}
+
+steps {
+  label: "turn one: upkeep active passes"
+  command {
+    command_id { value: 3 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: upkeep defender passes"
+  command {
+    command_id { value: 4 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: precombat active passes"
+  command {
+    command_id { value: 5 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: precombat defender passes"
+  command {
+    command_id { value: 6 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: beginning combat active passes"
+  command {
+    command_id { value: 7 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: beginning combat defender passes"
+  command {
+    command_id { value: 8 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: declare no attackers"
+  command {
+    command_id { value: 9 }
+    player { value: 1 }
+    command { declare_attackers { defender { value: 2 } } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: attackers active passes"
+  command {
+    command_id { value: 10 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: attackers defender passes"
+  command {
+    command_id { value: 11 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end combat active passes"
+  command {
+    command_id { value: 17 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end combat defender passes"
+  command {
+    command_id { value: 18 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: postcombat active passes"
+  command {
+    command_id { value: 19 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: postcombat defender passes"
+  command {
+    command_id { value: 20 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end step active passes"
+  command {
+    command_id { value: 1001 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end step defender passes"
+  command {
+    command_id { value: 1002 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: upkeep and empty draw active passes"
+  command {
+    command_id { value: 21 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: upkeep and empty draw defender passes"
+  command {
+    command_id { value: 22 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state {
+      revision: 19
+      next_event: 44
+      active_player: 2
+      priority_player: 0
+      stack_size: 0
+      game_ended: true
+      end_reason: MAGIC_END_REASON_EMPTY_LIBRARY
+      winners: 1
+      players { player: 1 life: 20 library_size: 1 hand_size: 1 graveyard_size: 0 }
+      players { player: 2 life: 20 library_size: 0 hand_size: 1 graveyard_size: 0 }
+    }
+    viewers {
+      viewer: 1
+      has_decision: false
+      game_ended: true
+      winners: 1
+      players { player: 1 life: 20 hand_size: 1 visible_hand_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685" }
+      players { player: 2 life: 20 hand_size: 1 }
+    }
+    viewers {
+      viewer: 2
+      has_decision: false
+      game_ended: true
+      winners: 1
+      players { player: 1 life: 20 hand_size: 1 }
+      players { player: 2 life: 20 hand_size: 1 visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373" }
+    }
+  }
+}
+
+steps {
+  label: "reject command after game end"
+  command {
+    command_id { value: 23 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_REJECTED
+    rejection: MAGIC_COMMAND_REJECTION_GAME_ENDED
+  }
+}
+
+replay {
+  production_replay: true
+  audit_replay: true
+  snapshot_round_trip: true
+}

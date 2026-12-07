@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Volunteer Reserves",
+  "oracle_id": "a2dabd52-0b75-42d7-a07d-0df7b38646e2",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.banding_bands_with_nonbander",
+    "foundation.combat.banding_propagates_and_assigns",
+    "foundation.turn.cumulative_upkeep_generic_mana",
+    "foundation.turn.cumulative_upkeep_mana_declined",
+    "foundation.turn.cumulative_upkeep_mana_second_upkeep",
+    "foundation.turn.cumulative_upkeep_other_players_upkeep"
+  ],
+  "set_cases": [
+    "set.WTH.volunteer-reserves"
+  ]
+}

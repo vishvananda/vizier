@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.source_power_damage_blight_cost";
+case = "Generic attachment damage grants the enchanted creature power-based damage to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "damage", "activation"];
+covers = ["120.3a", "303.4", "602.2"];
+
+definitions {
+  card @aura { name = "Generic source-power-damage"; types = [enchantment]; subtypes = [aura]; mana_cost = [generic 4, colored red 1]; oracle_text = "Enchant creature\nEnchanted creature has \"{T}, Blight 1: This creature deals damage equal to its power to any target.\""; }
+  card @source { name = "Generic Burning Anger Creature"; types = [creature]; power = 4; toughness = 6; abilities { keyword lifelink; } }
+  card @remover { name = "Generic Power Damage Remover"; types = [artifact]; oracle_text = "{0}: Return target permanent to its owner's hand."; }
+  card @target { name = "Generic Power Damage Target"; types = [creature]; power = 1; toughness = 10; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 5 };
+  card @aura as $aura { owner = A; controller = A; zone = hand; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @target as $body { owner = A; controller = A; zone = battlefield; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; }
+  card @remover as $remover { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $source;
+  A activate $source ability printed 1 targeting B choosing { sacrifice = $body; };
+}

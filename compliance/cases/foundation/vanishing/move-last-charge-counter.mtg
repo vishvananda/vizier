@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.vanishing.move_last_charge_counter";
+case = "Moving the last charge counter does not trigger Waning Wurm's vanishing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "vanishing", "time-counter", "counter-movement"];
+covers = ["702.63", "603.1", "122.5"];
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "4921a314-fce7-4f3c-8546-6cf520a2c104" as $subject { owner = A; zone = battlefield; counters = {"time": 1, "charge": 1}; }
+  card oracle "d27bb97d-286b-4947-8d7b-443e4df93319" as $grounds { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $recipient { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $grounds ability printed 2 choosing { target_group 1 = [$subject]; target_group 2 = [$recipient]; };
+  A choose for $grounds choice 0 = charge;
+  A pass priority;
+  B pass priority;
+}

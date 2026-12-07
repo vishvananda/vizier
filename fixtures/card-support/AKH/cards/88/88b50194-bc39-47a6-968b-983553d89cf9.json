@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Cursed Minotaur",
+  "oracle_id": "88b50194-bc39-47a6-968b-983553d89cf9",
+  "collector_numbers": [
+    "85"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.AKH.cursed-minotaur",
+    "set.AKH.cursed-minotaur.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.cursed-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Minotaur\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.AKH.cursed-minotaur.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Bandage",
+  "oracle_id": "c664df64-0103-462b-a0f8-c483b152974a",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.any_target_permanent_domain",
+    "foundation.effects.cantrip_player_target_draws_controller",
+    "foundation.effects.cantrip_unused_shield_expires",
+    "foundation.effects.next_damage_shield_partial_and_depleted"
+  ],
+  "set_cases": [
+    "set.STH.bandage"
+  ]
+}

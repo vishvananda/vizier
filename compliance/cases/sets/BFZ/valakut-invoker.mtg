@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BFZ.valakut-invoker";
+case = "Valakut Invoker deals three damage to a creature or player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Valakut Invoker", "activated-ability", "damage", "any-target", "creature-target", "player-target"];
+covers = ["107.5", "115.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  mana A = { red: 16 };
+  card "Valakut Invoker" as $invoker {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Ancient Carp" as $creature {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $invoker ability printed 1 targeting $creature;
+  A activate $invoker ability printed 1 targeting B;
+}

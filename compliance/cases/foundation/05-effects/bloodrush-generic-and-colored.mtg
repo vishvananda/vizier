@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.bloodrush_generic_and_colored";
+case = "Bloodrush pays generic and colored mana for unequal stat bonuses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["bloodrush", "activated-ability", "discard", "attacking", "until-end-of-turn"];
+covers = ["207.2c", "113.6j", "602.2b", "601.2h", "608.2b", "611.2a"];
+
+
+state {
+  card oracle "2f947056-fa10-4491-95e5-532ea3b76d10" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mana0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mana1 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$target] at B hold;
+  A activate $subject ability printed 1 targeting $target;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.turn.departed_extra_turns";
+case = "Departed players' granted and normal turns do not begin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "multiplayer", "concession", "persistence:departed-extra-turns"];
+covers = ["500.7","800.4k"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+}
+
+actions {
+  B concede;
+  checkpoint;
+  A pass priority;
+  C pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.attached_characteristic_overrides_compose";
+case = "Attached overrides replace only their declared characteristics and preserve counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "ability-removal", "type-change", "layers"];
+covers = ["303.4", "611.3b", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c"];
+
+definitions {
+  card @frog { name = "Generic Frog Override"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1."; }
+  card @fish { name = "Generic Fish Override"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature loses all abilities and is a blue Fish with base power and toughness 0/1."; }
+  card @base { name = "Generic Base Override"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature loses all abilities and has base power and toughness 1/1."; }
+  card @coward { name = "Generic Coward Override"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature loses all abilities and is a Coward creature with base power and toughness 0/1."; }
+  card @subject { name = "Generic Mixed Type Creature"; supertypes = [snow]; types = [artifact, enchantment, land, creature]; subtypes = [equipment, shrine, forest, human, warrior]; colors = [red, green]; power = 3; toughness = 4; oracle_text = "{T}: Add {G}."; }
+}
+
+state {
+  card @subject as $frog { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card @subject as $fish { owner = A; controller = A; zone = battlefield; }
+  card @subject as $base { owner = B; controller = B; zone = battlefield; }
+  card @subject as $coward { owner = B; controller = B; zone = battlefield; }
+  card @subject as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @frog as $frog_aura targeting $frog;
+  A cast @fish as $fish_aura targeting $fish;
+  A cast @base as $base_aura targeting $base;
+  A cast @coward as $coward_aura targeting $coward;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ULG.levitation";
+case = "Levitation gives your creature flying and rejects a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "flying", "blocking-restriction"];
+covers = ["508.1", "509.1", "702.9a"];
+
+state {
+  card "Levitation" as $levitation {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbary Apes" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

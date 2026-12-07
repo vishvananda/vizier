@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.PLS.alpha-kavu";
+case = "Alpha Kavu gives a target Kavu -1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Alpha Kavu", "activated-ability", "power-toughness"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  card "Alpha Kavu" as $alpha {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphibious Kavu" as $kavu {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A activate $alpha ability printed 1 targeting $kavu;
+}

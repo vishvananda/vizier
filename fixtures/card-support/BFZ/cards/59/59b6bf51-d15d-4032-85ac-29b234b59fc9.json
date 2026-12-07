@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Cloud Manta",
+  "oracle_id": "59b6bf51-d15d-4032-85ac-29b234b59fc9",
+  "collector_numbers": [
+    "71"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BFZ.cloud-manta",
+    "set.BFZ.cloud-manta.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.cloud-manta",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Fish\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.BFZ.cloud-manta.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

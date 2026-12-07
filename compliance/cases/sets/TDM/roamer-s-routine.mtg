@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TDM.roamer-s-routine";
+case = "Roamer's Routine finds a tapped basic land normally and with Harmonize's optional power reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Roamer's Routine", "basic land", "search", "tapped"];
+covers = ["701.23a", "701.23b", "701.24a", "608.2c", "702.180a", "702.180b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Roamer's Routine" as $harmony { owner = A; controller = A; zone = A.hand; }
+  card "Bonebreaker Giant" as $reducer { owner = A; controller = A; zone = battlefield;  }
+  card "Roamer's Routine" as $fullpay { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top { card "Forest" as $forest; card "Mountain" as $mountain; card "Plains" as $plains; }
+  mana A = { green: 3, colorless: 6 };
+}
+
+actions {
+  A cast $fullpay;
+  A choose for $fullpay choice 0 = [$plains];
+  A cast $harmony;
+  A choose for $harmony choice 0 = [$forest];
+  A cast $harmony choosing { sacrifice = $reducer; };
+  A choose for $harmony choice 0 = [$mountain];
+  A pass priority; B pass priority;
+}

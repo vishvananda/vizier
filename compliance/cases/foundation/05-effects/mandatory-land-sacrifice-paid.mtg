@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.mandatory_land_sacrifice_paid";
+case = "The mandatory sacrifice requires two Swamps the payer controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "upkeep", "sacrifice", "boundary:recipient-root-order", "persistence:mandatory-land-sacrifice"];
+covers = ["118.12", "503.1", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Infernal Denizen" as $subject { owner = B; zone = battlefield; }
+  card "Swamp" as $first { owner = A; controller = B; zone = battlefield; }
+  card "Swamp" as $opponent { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  checkpoint;
+  B choose for $subject choice 0 = [$first, $second];
+}

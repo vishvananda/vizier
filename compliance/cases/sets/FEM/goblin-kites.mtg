@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.FEM.goblin-kites";
+case = "Goblin Kites sacrifices its target after losing the next end-step coin flip";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 3;
+tags = ["set:FEM", "Goblin Kites", "continuous-effect", "delayed-trigger", "flying", "random", "sacrifice"];
+covers = ["602.2b", "603.7b", "603.7d", "608.2c", "611.2a", "701.17a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card "Goblin Kites" as $kites {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Devoted Hero" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $kites ability printed 1 targeting $target;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

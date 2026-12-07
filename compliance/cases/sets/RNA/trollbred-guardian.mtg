@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.RNA.trollbred-guardian";
+case = "Trollbred Guardian adapts once and grants trample only to your countered creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "adapt", "trample", "counters"];
+covers = ["701.46a", "702.19b", "611.3b", "613.1f", "122.1", "602.2b", "608.2c"];
+
+state {
+  card "Trollbred Guardian" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $ally { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Ancient Crab" as $plain { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Crab" as $opponent { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Ancient Crab" as $wrong_counter { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  mana A = { green: 6, red: 11 };
+}
+
+actions {
+  A cast "Geistflame" as $pre1 targeting $subject;
+  A cast "Geistflame" as $pre2 targeting $plain;
+  A cast "Geistflame" as $pre3 targeting $opponent;
+  A cast "Geistflame" as $pre4 targeting $wrong_counter;
+  A cast "Geistflame" as $pre5 targeting A;
+  A cast "Geistflame" as $pre6 targeting B;
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+  A cast "Geistflame" as $post1 targeting $plain;
+  A cast "Geistflame" as $post2 targeting $opponent;
+  A cast "Geistflame" as $post3 targeting $wrong_counter;
+  A cast "Geistflame" as $post4 targeting A;
+  A cast "Geistflame" as $post5 targeting B;
+}

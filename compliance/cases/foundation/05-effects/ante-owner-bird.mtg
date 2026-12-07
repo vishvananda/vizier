@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.ante.jeweled_bird_foreign_owner";
+case = "A controller cannot ante a permanent another player owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Jeweled Bird", "activated-ability", "ante", "draw", "ordering", "zone-change"];
+covers = ["121.2", "407.4", "608.2c", "701.9a"];
+
+state {
+  card "Jeweled Bird" as $bird { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $owned_ante { owner = A; controller = A; zone = ante; }
+  card "Urza's Bauble" as $opponent_ante { owner = B; controller = B; zone = ante; }
+  card "Urza's Bauble" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A activate $bird ability printed 2;
+}

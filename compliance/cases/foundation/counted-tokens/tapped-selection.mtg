@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.counted_tokens.tapped_selection";
+case = "Crash the Party counts only tapped creatures its caster controls and creates tapped tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "create-token", "count-objects", "boundary:recipient-root-order"];
+covers = ["110.5b","111.2","608.2h"];
+
+state {
+  mana A = { colorless: 5, green: 1 };
+  card oracle "337e322b-6144-4e0b-b998-df475166fcf6" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $untapped { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $spell;
+}

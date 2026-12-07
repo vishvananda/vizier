@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.ordered_player_counts.target_life_events";
+case = "Life Burst gives its target a fixed gain and a separate gain counted across graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "graveyard", "boundary:recipient-root-order"];
+covers = ["118.9", "603.2", "608.2c", "608.2h"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "dc10544f-dd30-4d4a-b6e6-bbed7d1ed4a7" as $spell { owner = A; zone = hand; }
+  card oracle "dc10544f-dd30-4d4a-b6e6-bbed7d1ed4a7" as $own_copy { owner = A; zone = A.graveyard; }
+  card oracle "dc10544f-dd30-4d4a-b6e6-bbed7d1ed4a7" as $opposing_copy { owner = B; zone = B.graveyard; }
+  card oracle "95e94dea-5ac0-4d6f-adec-ca147aee861f" as $pridemate { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A pass priority; B pass priority;
+  B choose for $pridemate choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

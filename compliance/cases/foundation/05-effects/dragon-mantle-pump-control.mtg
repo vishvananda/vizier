@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.granted_pump_before_aura_loss_control";
+case = "Dragon Mantle grants a paid pump before it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "negative"];
+covers = ["115.1a", "602.2b", "611.2a"];
+
+state {
+  mana A = { white: 1, red: 3 };
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Devoted Hero" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Dragon Mantle" as $aura { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $aura targeting $host;
+  A activate $host ability printed 1;
+}

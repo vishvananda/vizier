@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.moggcatcher_permanent";
+case = "Moggcatcher finds a Goblin permanent and leaves Tarfire in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "search", "zone-move", "shuffle", "boundary:recipient-root-order", "persistence:moggcatcher-permanent"];
+covers = ["205.3m", "308.2", "602.2", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "4845dc21-7534-4896-b298-4d44cd7a3b27" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "50608184-90d3-43d2-a221-deb186c78323" as $permanent;
+    card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $instant;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A choose for $source choice 0 = [$permanent];
+}

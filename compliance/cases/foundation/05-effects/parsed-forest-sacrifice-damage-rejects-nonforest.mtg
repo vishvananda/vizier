@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.parsed_forest_sacrifice_damage_rejects_nonforest";
+case = "A Forest sacrifice damage cost rejects a land without the Forest subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "damage", "illegal"];
+covers = ["115.1a", "602.2b", "701.9a", "701.17a"];
+
+state {
+  card "Forest" as $eligible { owner = A; zone = battlefield; }
+  card "Heartwood Giant" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $land { owner = A; controller = A; zone = battlefield; }
+}
+actions { A activate $source ability printed 1 targeting B choosing { sacrifice = $land; }; }

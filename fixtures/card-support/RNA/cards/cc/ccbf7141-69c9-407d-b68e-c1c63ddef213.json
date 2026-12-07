@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Faerie Duelist",
+  "oracle_id": "ccbf7141-69c9-407d-b68e-c1c63ddef213",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.entry_opponent_reduction_expires",
+    "foundation.effects.entry_opponent_reduction_other_entry",
+    "foundation.effects.entry_opponent_reduction_reject_artifact",
+    "foundation.effects.entry_opponent_reduction_reject_controller",
+    "foundation.effects.entry_opponent_reduction_source_leaves",
+    "foundation.effects.entry_opponent_reduction_variants"
+  ],
+  "set_cases": [
+    "set.RNA.faerie-duelist"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Hand of Silumgar",
+  "oracle_id": "e2714e1f-c883-41e0-bc2f-60e15462ef98",
+  "collector_numbers": [
+    "146"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.BBD.hand-of-silumgar",
+    "set.BBD.hand-of-silumgar.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.hand-of-silumgar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.BBD.hand-of-silumgar.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

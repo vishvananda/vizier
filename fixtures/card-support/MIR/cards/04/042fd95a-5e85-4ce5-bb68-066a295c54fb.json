@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Burning Shield Askari",
+  "oracle_id": "042fd95a-5e85-4ce5-bb68-066a295c54fb",
+  "collector_numbers": [
+    "162"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.effects.activated_self_keyword_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.MIR.burning-shield-askari"
+  ]
+}

@@ -1,0 +1,13 @@
+legal;
+$aura.zone = A.graveyard;
+$protected_land.zone = battlefield;
+$first_destruction.zone = B.graveyard;
+$proof_aura.zone = battlefield;
+$proof_land.card_types = ["Creature", "Land"];
+$proof_land.colors = [green];
+$proof_land.subtypes = ["Forest", "Spirit"];
+$proof_land.power = 4;
+$proof_land.toughness = 5;
+$proof_land.tapped = false;
+$second_destruction.zone = B.graveyard;
+stack.objects = [];

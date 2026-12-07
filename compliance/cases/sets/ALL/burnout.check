@@ -1,0 +1,8 @@
+legal;
+B.cards_drawn = 1;
+$draw_card.zone = B.hand;
+$blue.zone = A.graveyard;
+$burnout.zone = B.graveyard;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

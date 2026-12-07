@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SCG.titanic-bulvox";
+case = "Titanic Bulvox turns face up for its seven-mana morph cost and tramples excess damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Titanic Bulvox", "morph", "trample"];
+covers = ["702.19a", "702.19b", "702.37", "708.2"];
+
+state {
+  card "Titanic Bulvox" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Titanic Bulvox" as $morph { owner = A; controller = A; zone = hand; }
+  card "Titanic Bulvox" as $face_down { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 3, colorless: 10 };
+}
+
+actions {
+  A activate $face_down ability printed 2;
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 2, B: 5];
+}

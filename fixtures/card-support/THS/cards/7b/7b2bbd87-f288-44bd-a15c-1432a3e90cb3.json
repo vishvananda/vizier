@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Two-Headed Cerberus",
+  "oracle_id": "7b2bbd87-f288-44bd-a15c-1432a3e90cb3",
+  "collector_numbers": [
+    "146"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice"
+  ],
+  "set_cases": [
+    "set.THS.two-headed-cerberus",
+    "set.THS.two-headed-cerberus.double-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.two-headed-cerberus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.THS.two-headed-cerberus.double-strike",
+      "template": "foundation.combat.double_strike_one_power_blocked_hits_twice",
+      "bindings": {}
+    }
+  ]
+}

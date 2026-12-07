@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_movement.observed_window_random_short_library";
+case = "Drawn from Dreams takes the only available card and skips the empty remainder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "random", "boundary:recipient-root-order", "persistence:observed-window-random-short-library"];
+covers = ["401.2", "608.2c", "608.2d", "609.3"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $only;
+  }
+}
+
+actions {
+  A cast oracle "77acdc13-e1b5-4a6c-9be1-b987e8256f10" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$only];
+}

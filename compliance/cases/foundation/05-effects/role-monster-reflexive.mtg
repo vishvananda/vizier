@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.role.monster_reflexive";
+case = "Successful Monster creation queues a separately targeted fight using the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  mana A = { colorless: 2, green: 1 };
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "64b41b54-ca22-41df-8bd3-dc4f7832fbb7" as $spell targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = $enemy;
+  A pass priority;
+  B pass priority;
+}

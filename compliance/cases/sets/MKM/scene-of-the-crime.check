@@ -1,0 +1,14 @@
+legal;
+$entering.tapped = true;
+$colorless_source.tapped = true;
+$anycolor_source.tapped = true;
+$creature.tapped = true;
+$clue_source.zone = A.graveyard;
+$colorless_spell.zone = A.graveyard;
+$green_spell.zone = A.graveyard;
+$target.zone = B.graveyard;
+$clue_drawn.zone = A.hand;
+stack.objects = [];
+$creature.zone = battlefield;
+$clue_mana_one.tapped = true;
+$clue_mana_two.tapped = true;

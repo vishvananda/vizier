@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.KTK.mer-ek-nightblade";
+case = "Mer-Ek Nightblade outlasts and grants deathtouch to countered creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Mer-Ek Nightblade", "outlast", "deathtouch", "activated-ability"];
+covers = ["702.107a", "602.2b", "302.6", "307.5", "611.3a", "702.2", "510.1"];
+
+definitions {
+  card @ally { name = "Generic Countered Nightblade Ally"; types = [creature]; power = 2; toughness = 3; oracle_text = ""; }
+  card @blocker { name = "Generic Nightblade Blocker"; types = [creature]; power = 0; toughness = 4; }
+  card @untap { name = "Generic Nightblade Untap"; types = [instant]; oracle_text = "Untap target creature."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mer-Ek Nightblade" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @ally as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+  card @blocker as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast @untap as $untap targeting $source;
+  A attack [$source, $ally] at B hold;
+  B block [$blocker -> $source, $second -> $ally];
+}

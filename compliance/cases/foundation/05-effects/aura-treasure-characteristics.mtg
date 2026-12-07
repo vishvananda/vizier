@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.aura_treasure_characteristics";
+case = "Transformation replaces types but preserves colors and control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules", "attachment"];
+covers = ["303.4", "613.1d", "613.1f", "208.3"];
+
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  mana B = { colorless: 1 };
+  card oracle "0a5e6223-ca31-4605-9c33-9ce492aaf556" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "21613fac-d959-44ba-9bcb-0a30b5e6545e" as $subject { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $subject;
+}

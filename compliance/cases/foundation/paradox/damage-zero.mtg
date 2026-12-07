@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.paradox.damage_zero";
+case = "The printed one applies even with zero qualifying casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "paradox", "cast-origin"];
+covers = ["207.2c", "601.2", "603.2", "608.2c"];
+
+# Owner: turn usage retains completed cast origin; ordinary query/proposal IR consumes it.
+# Positive and negative origin proof is paired with the canonical WHO exemplars.
+state {
+  mana A = { colorless: 2, red: 1 };
+  card "Impending Flux" as $subject { owner = A; zone = hand; }
+  card "Ancient Crab" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Crab" as $other { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+}

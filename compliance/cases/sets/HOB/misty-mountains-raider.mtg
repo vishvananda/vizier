@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.HOB.misty-mountains-raider";
+case = "Misty Mountains Raider amasses Goblins when its controller attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Misty Mountains Raider", "attack", "amass", "trigger"];
+covers = ["603.2", "701.47a", "701.47b"];
+
+state {
+  card "Misty Mountains Raider" as $raider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$raider] at B hold;
+  A pass priority;
+  B pass priority;
+}

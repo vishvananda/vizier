@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.STX.arcane-subtraction";
+case = "Arcane Subtraction reduces an attacker's power by four for the turn and learns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "power-reduction", "duration", "learn"];
+covers = ["611.2a", "701.48a", "608.2c"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Arcane Subtraction" as $subject { owner = A; zone = hand; }
+  card "Feral Krushok" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  player A { outside_game = ["Inkling Summoning"]; }
+  mana A = { blue: 1, colorless: 1 };
+}
+actions {
+  A cast $subject choosing { target_group 1 = [$target]; };
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = component "Inkling Summoning";
+  A attack [$target] at B;
+  B attack [] at A;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.ankh_of_mishra_damages_land_controller";
+case = "Ankh of Mishra damages the controller of an entering land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Ankh of Mishra", "damage", "trigger", "zone-change"];
+covers = ["120.3a", "603.1", "603.2", "603.3", "603.6a", "608.2h"];
+
+state {
+  card "Ankh of Mishra" as $ankh {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Forest" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

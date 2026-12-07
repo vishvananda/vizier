@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Bitterbow Sharpshooters",
+  "oracle_id": "76f22670-6806-4124-8bbb-822ed33d2bda",
+  "collector_numbers": [
+    "112"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.HOU.bitterbow-sharpshooters",
+    "set.HOU.bitterbow-sharpshooters.reach",
+    "set.HOU.bitterbow-sharpshooters.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.bitterbow-sharpshooters",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Archer\", \"Jackal\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.HOU.bitterbow-sharpshooters.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.HOU.bitterbow-sharpshooters.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

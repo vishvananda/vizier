@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.BOK.frostling";
+case = "Frostling sacrifices itself to deal 1 damage to a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Frostling", "activated-ability", "sacrifice", "damage", "targeting"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c", "701.21a"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Frostling" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ancient Carp" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+}

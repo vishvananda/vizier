@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Dutiful Servants",
+  "oracle_id": "5837b3d9-b3cb-4333-b0db-ed38e49c997f",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.HOU.dutiful-servants"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.dutiful-servants",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

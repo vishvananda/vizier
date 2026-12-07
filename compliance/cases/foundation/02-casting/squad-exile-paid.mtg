@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.squad.exile_paid";
+case = "Squad pays two sets of four graveyard cards and creates two copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["squad", "casting", "copy", "additional-cost"];
+covers = ["601.2b", "601.2f", "702.157a", "707.2"];
+
+state {
+  card "Ruthless Radrat" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 1, black: 2 };
+  card "Tormod's Crypt" as $m1 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m2 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m3 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m4 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m5 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m6 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m7 { owner = A; zone = graveyard; }
+  card "Tormod's Crypt" as $m8 { owner = A; zone = graveyard; }
+}
+actions {
+  A cast $subject choosing { choice 0 = 2; exile = $m1; exile = $m2; exile = $m3; exile = $m4; exile = $m5; exile = $m6; exile = $m7; exile = $m8; };
+}

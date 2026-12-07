@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attachment_rejects_an_ineligible_host";
+case = "An Aura restricted to its controller's creature cannot move to an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "attachment", "aura", "illegal"];
+covers = ["608.2d", "701.3a", "702.5a"];
+
+state {
+  mana A = { blue: 1, white: 1 };
+  card "Devoted Hero" as $old { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $eligible { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $ineligible { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Cartouche of Solidarity" as $aura targeting $old;
+  A cast "Enchantment Alteration" as $alteration targeting $aura;
+  A choose for $alteration choice 0 = $ineligible;
+}

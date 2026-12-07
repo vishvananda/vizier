@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.THS.rageblood-shaman";
+case = "Rageblood Shaman buffs other friendly Minotaurs and grants trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Rageblood Shaman", "other", "Minotaur", "+1/+1", "trample"];
+covers = ["611.3b", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Rageblood Shaman" as $shaman { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Canyon Minotaur" as $minotaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $non_minotaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Canyon Minotaur" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Bane Alley Blackguard" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$shaman, $minotaur] at B hold;
+  B block [$small -> $shaman, $blocker -> $minotaur];
+  A assign combat_damage from $shaman = [$small: 1, B: 1];
+  A assign combat_damage from $minotaur = [$blocker: 2, B: 2];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attached_land_animation_retains_existing_creature_types";
+case = "Land animation retains existing creature and land subtypes and disappears with its Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura"];
+covers = ["303.4", "400.7", "603.2", "608.2c", "613.1"];
+
+state {
+  mana A = { blue: 2, green: 2, white: 1, colorless: 6 };
+  card oracle "d6786f80-818c-433d-8978-81814171dd39" as $aura { owner = A; zone = hand; }
+  card oracle "d6786f80-818c-433d-8978-81814171dd39" as $removed { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $remove { owner = A; zone = hand; }
+
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $restored { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $land;
+  A cast $removed targeting $restored;
+  A cast $remove targeting $removed;
+}

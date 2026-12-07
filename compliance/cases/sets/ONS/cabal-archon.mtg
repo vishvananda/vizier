@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ONS.cabal-archon";
+case = "Cabal Archon repeatedly sacrifices a Cleric and itself, draining an opponent and then its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Cabal Archon", "Cleric", "sacrifice", "life-loss", "life-gain"];
+covers = ["602.2b", "608.2c", "701.17a", "119.3", "119.4"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Cabal Archon" as $archon { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Initiates of the Ebon Hand" as $cleric { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $archon ability printed 1 targeting B choosing { sacrifice = $cleric; };
+  A activate $archon ability printed 1 targeting A choosing { sacrifice = $archon; };
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Dreg Mangler",
+  "oracle_id": "71358110-4e28-4794-befa-ea6e27e720ef",
+  "collector_numbers": [
+    "204"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.scavenge.last_known_power",
+    "foundation.scavenge.negative_power",
+    "foundation.scavenge.paid_cost",
+    "foundation.scavenge.reject_battlefield",
+    "foundation.scavenge.reject_nonempty_stack",
+    "foundation.scavenge.reject_opponent_turn",
+    "foundation.scavenge.reject_repeat"
+  ],
+  "set_cases": [
+    "set.RTR.dreg-mangler"
+  ]
+}

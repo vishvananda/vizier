@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.turn.upkeep_mill_payment_replaced";
+case = "Dryad Militant exiles the milled instant without undoing Deep Spawn’s upkeep payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "mill", "replacement", "upkeep", "boundary:recipient-root-order"];
+covers = ["118.11", "118.12", "701.17a", "701.17b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "d1aba343-d85a-4829-bdfe-db31fcb3c320" as $spawn { owner = A; controller = A; zone = battlefield; }
+  card oracle "b8ca5877-ac9e-4b15-8c23-c70f61b01895" as $dryad { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

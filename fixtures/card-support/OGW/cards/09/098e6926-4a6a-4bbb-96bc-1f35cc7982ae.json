@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Havoc Sower",
+  "oracle_id": "098e6926-4a6a-4bbb-96bc-1f35cc7982ae",
+  "collector_numbers": [
+    "71"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.colorless_pump_rejects_colored_mana",
+    "foundation.effects.colorless_pump_stacks_exact_values",
+    "foundation.effects.devoid_colored_creature",
+    "foundation.effects.oracle_activated_shrink_expires",
+    "foundation.mana.counted_colorless_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.OGW.havoc-sower"
+  ]
+}

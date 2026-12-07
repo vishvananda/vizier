@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.riot.menace";
+case = "Ghor-Clan Wrecker chooses a counter or haste as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persistence:riot-menace", "riot", "as-enters", "combat"];
+covers = ["302.6", "614.1c", "702.136a", "702.136b"];
+
+state {
+  mana A = { colorless: 6, red: 2 };
+  card oracle "b113285c-80b2-46dd-874e-201d26979518" as $counter { owner = A; zone = hand; }
+  card oracle "b113285c-80b2-46dd-874e-201d26979518" as $haste { owner = A; zone = hand; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $blocker { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $counter hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $counter choice 0 = 1;
+  A cast $haste hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $haste choice 0 = 0;
+  A attack [$haste] at B hold;
+  B block [$blocker -> $haste];
+}

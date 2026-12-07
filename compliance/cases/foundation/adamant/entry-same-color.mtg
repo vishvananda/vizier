@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.adamant.entry_same_color";
+case = "An entry replacement counts the largest single colored payment, excluding mixed and colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "adamant", "mana-payment", "enters-with-counter"];
+covers = ["207.2c", "601.2h", "614.12", "122.1a"];
+
+state {
+  card oracle "d4c13349-2faa-46ec-bd8e-80a4e59ef407" as $walker { owner = A; zone = A.hand; }
+  card oracle "d4c13349-2faa-46ec-bd8e-80a4e59ef407" as $blue { owner = A; zone = A.hand; }
+  card oracle "d4c13349-2faa-46ec-bd8e-80a4e59ef407" as $mixed { owner = A; zone = A.hand; }
+  card oracle "d4c13349-2faa-46ec-bd8e-80a4e59ef407" as $colorless { owner = A; zone = A.hand; }
+  mana A = { green: 5, blue: 3, white: 1, colorless: 3 };
+}
+
+actions {
+  A cast $walker;
+  A payment spend green;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  A cast $blue;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend blue;
+  A payment commit;
+  A cast $mixed;
+  A payment spend green;
+  A payment spend green;
+  A payment spend white;
+  A payment commit;
+  A cast $colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+}

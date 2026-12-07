@@ -1,0 +1,18 @@
+legal;
+combat.stage = blockers_declared;
+A.counter["poison"] = 1;
+B.counter["poison"] = %{defender_poison};
+C.counter["poison"] = 6;
+A.life = 20;
+B.life = 20;
+C.life = 20;
+$first.zone = battlefield;
+$second.zone = battlefield;
+$blocked.zone = battlefield;
+$idle.zone = battlefield;
+$first.tapped = true;
+$second.tapped = true;
+$blocked.tapped = true;
+$idle.tapped = false;
+$blocker.zone = battlefield;
+stack.objects = [];

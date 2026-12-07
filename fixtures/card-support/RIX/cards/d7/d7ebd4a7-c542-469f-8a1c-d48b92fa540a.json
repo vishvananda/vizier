@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Exultant Skymarcher",
+  "oracle_id": "d7ebd4a7-c542-469f-8a1c-d48b92fa540a",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.RIX.exultant-skymarcher",
+    "set.RIX.exultant-skymarcher.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.exultant-skymarcher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Soldier\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.RIX.exultant-skymarcher.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

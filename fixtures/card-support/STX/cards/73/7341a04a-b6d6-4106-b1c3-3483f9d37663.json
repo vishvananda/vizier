@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Spined Karok",
+  "oracle_id": "7341a04a-b6d6-4106-b1c3-3483f9d37663",
+  "collector_numbers": [
+    "143"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.STX.spined-karok"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STX.spined-karok",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Crocodile\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

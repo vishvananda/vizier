@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ODY.beast-attack";
+case = "Beast Attack flashes back for its exact cost and creates a green 4/4 Beast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Beast Attack", "create-token", "green", "Beast", "flashback", "exile"];
+covers = ["111.1", "608.2c", "701.6a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 10 };
+  card "Beast Attack" as $attack { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $attack;
+  A cast $attack;
+  A pass priority;
+  B pass priority;
+}

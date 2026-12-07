@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.artifact_or_creature_sacrifice_rejects_land";
+case = "A sacrifice union rejects a permanent outside both printed types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "activation", "draw"];
+covers = ["602.2b", "701.17a", "121.2"];
+
+
+state {
+  mana A = { colorless: 3, black: 1 };
+  card "Dockside Chef" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $excluded { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 choosing { sacrifice = $excluded; };
+}

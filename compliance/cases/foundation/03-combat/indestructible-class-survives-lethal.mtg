@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.combat.indestructible_class_survives_lethal";
+case = "An indestructible blocker survives lethal combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "indestructible", "class-template"];
+covers = ["702.12", "704.5g"];
+
+template {
+  subject @sturdy from "Darksteel Myr";
+}
+
+state {
+  card "Arachnoid" as $attacker {
+    owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 14};
+    controlled_since = before_current_turn;
+  }
+  card @sturdy as $sturdy {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$sturdy -> $attacker];
+}

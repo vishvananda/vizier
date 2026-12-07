@@ -1,0 +1,11 @@
+legal;
+$spell.zone = A.graveyard;
+$target.zone = B.graveyard;
+$other.zone = battlefield;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$caster_draw.zone = A.hand;
+$opponent_draw.zone = B.library;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

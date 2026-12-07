@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.AKH.hieroglyphic-illumination";
+case = "Hieroglyphic Illumination draws two and cycles another copy for blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Hieroglyphic Illumination", "draw-two", "cycling", "discard", "colored-mana"];
+covers = ["602.2b", "702.29a", "702.29b", "701.9a", "121.1"];
+
+
+state {
+  card "Hieroglyphic Illumination" as $spell { owner = A; zone = A.hand; }
+  card "Hieroglyphic Illumination" as $cycler { owner = A; zone = A.hand; }
+  card "Tormod's Crypt" as $draw1 { owner = A; zone = A.library; }
+  card "Tormod's Crypt" as $draw2 { owner = A; zone = A.library; }
+  card "Tormod's Crypt" as $draw3 { owner = A; zone = A.library; }
+  card "Tormod's Crypt" as $draw4 { owner = A; zone = A.library; }
+  mana A = { blue: 2, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold;
+  A activate $cycler ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

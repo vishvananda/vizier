@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.optional_hand_permanent_type_filter";
+case = "Goblin Wizard puts a noncreature Goblin permanent into play but skips a Goblin instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "choice", "hand", "kindred"];
+covers = ["110.4a", "602.2b", "608.2c", "701.17a"];
+
+state {
+  mana A = { blue: 1 };
+  card "Goblin Wizard" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Firdoch Core" as $permanent { owner = A; zone = hand; }
+  card "Firdoch Core" as $foreign { owner = B; zone = hand; }
+  card "Tarfire" as $instant { owner = A; zone = hand; }
+  card "Jace Beleren" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = $permanent;
+  A cast "Twiddle" as $untap targeting $source;
+  A choose for $untap choice 0 = untap;
+  A activate $source ability printed 1;
+}

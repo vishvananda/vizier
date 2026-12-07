@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ICE.caribou-range";
+case = "Caribou Range grants a Caribou token ability and sacrifices it for life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Caribou Range", "aura", "land", "token", "sacrifice", "life", "activated-ability"];
+covers = ["303.4", "602.2b", "608.2c", "111.1", "701.17a", "701.21a"];
+
+state {
+  mana A = { white: 6, colorless: 4 };
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Caribou Range" as $range targeting $land;
+  A activate $land ability printed 2 creating $caribou;
+  A activate $range ability printed 3 choosing { sacrifice = $caribou; };
+}

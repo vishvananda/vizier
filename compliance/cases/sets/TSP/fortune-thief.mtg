@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TSP.fortune-thief";
+case = "Fortune Thief turned face up by morph repeatedly keeps its controller at 1 life without protecting an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Fortune Thief", "creature", "damage", "life total", "replacement effect", "Morph"];
+covers = ["614.1a", "120.4a", "702.36a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 9 };
+  mana B = { red: 2 };
+  player B { life = 5; }
+  player A { life = 3; }
+  card "Fortune Thief" as $morph { owner = A; controller = A; zone = hand; }
+  card "Lightning Bolt" as $bolt { owner = B; controller = B; zone = hand; }
+  card "Lightning Bolt" as $again { owner = B; controller = B; zone = hand; }
+  card "Lightning Bolt" as $outgoing { owner = A; controller = A; zone = hand; }
+  card "Fortune Thief" as $hidden { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A activate $hidden ability printed 2;
+  A activate $morph ability printed 2;
+  A pass priority;
+  B cast $bolt targeting A;
+  A pass priority;
+  B cast $again targeting A;
+  A cast $outgoing targeting B;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.staged_sacrifice_search_lower_mana_value";
+case = "A staged artifact search puts a no-greater-mana-value choice onto the battlefield without payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "choice", "hidden-zone", "last-known-information", "sacrifice", "search", "shuffle", "zone-change"];
+covers = ["608.2c", "701.17a", "701.20", "701.23"];
+
+state {
+  mana A = { blue: 2 };
+  card "Trading Post" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Millstone" as $chosen { owner = A; zone = library; }
+  card "Dwarven Trader" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Transmute Artifact" as $transmute;
+  A choose for $transmute choice 0 = $fodder;
+  A choose for $transmute choice 0 = $chosen;
+}

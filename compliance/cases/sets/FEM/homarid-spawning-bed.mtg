@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.FEM.homarid-spawning-bed";
+case = "Homarid Spawning Bed creates Camarids equal to a sacrificed creature's mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Homarid Spawning Bed", "activated-ability", "create-token", "mana-value", "sacrifice"];
+covers = ["111.1", "111.3", "202.3", "602.2b", "608.2c", "701.17a"];
+
+state {
+  mana A = { colorless: 1, blue: 2 };
+  card "Homarid Spawning Bed" as $bed {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Giant Octopus" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $bed ability printed 1 choosing { sacrifice = $fodder; };
+}

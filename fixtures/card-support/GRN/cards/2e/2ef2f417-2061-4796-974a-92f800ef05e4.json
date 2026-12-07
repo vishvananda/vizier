@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Fearless Halberdier",
+  "oracle_id": "2ef2f417-2061-4796-974a-92f800ef05e4",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.GRN.fearless-halberdier",
+    "set.M20.fearless-halberdier"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.fearless-halberdier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

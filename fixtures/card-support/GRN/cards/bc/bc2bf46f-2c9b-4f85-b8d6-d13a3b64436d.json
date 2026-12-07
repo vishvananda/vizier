@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Righteous Blow",
+  "oracle_id": "bc2bf46f-2c9b-4f85-b8d6-d13a3b64436d",
+  "collector_numbers": [
+    "23"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_damage_departed_target",
+    "foundation.effects.combat_damage_rejects_bystander",
+    "foundation.effects.combat_damage_rejects_idle",
+    "foundation.effects.combat_damage_rejects_player",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.AVR.righteous-blow"
+  ]
+}

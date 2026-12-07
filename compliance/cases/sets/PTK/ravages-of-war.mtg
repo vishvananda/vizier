@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.PTK.ravages-of-war";
+case = "Ravages of War destroys all lands, including artifact lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Ravages of War", "sorcery", "destroy", "land", "mass-effect"];
+covers = ["608.2c", "701.8a", "701.8b"];
+
+state {
+  card "Ravages of War" as $spell { owner = A; controller = A; zone = hand; }
+  card "Forest" as $a_land { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $b_land { owner = B; controller = B; zone = battlefield; }
+  card "Great Furnace" as $artifact_land { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+}

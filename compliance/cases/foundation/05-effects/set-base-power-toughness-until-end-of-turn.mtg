@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.effects.set_base_power_toughness_until_end_of_turn";
+case = "A resolving effect sets a target creature's base power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "power-toughness", "targeting", "printed-witness"];
+covers = ["115.1a", "608.2c", "611.2a", "613.4b"];
+
+template {
+  subject @setter from "Sorceress Queen";
+  parameters { pool = {}; position = 1; power = 0; toughness = 2; }
+}
+
+state {
+  mana A = %{pool};
+  card @setter as $setter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scion of Ugin" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $setter ability printed %{position} targeting $target;
+}

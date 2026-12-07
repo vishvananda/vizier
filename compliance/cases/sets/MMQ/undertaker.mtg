@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.undertaker";
+case = "Undertaker discards a card to return a creature card from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Undertaker", "activated-ability", "spellshaper", "discard", "return", "graveyard"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Undertaker" as $undertaker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Leopard-Spotted Jiao" as $creature_card { owner = A; controller = A; zone = A.graveyard; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $undertaker ability printed 1 hold choosing { discard = $discard; target_group 1 = [$creature_card]; };
+  A pass priority;
+  B pass priority;
+}

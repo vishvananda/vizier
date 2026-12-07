@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Deface",
+  "oracle_id": "390290b3-77cc-4180-8e6c-9cb808f6ac7a",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.modal_destroy_artifact_modes",
+    "foundation.effects.modal_destroy_defender_mode",
+    "foundation.effects.modal_destroy_indestructible_artifact",
+    "foundation.effects.modal_destroy_rejects_nonartifact",
+    "foundation.effects.modal_destroy_rejects_nondefender",
+    "foundation.effects.modal_destroy_rejects_two_modes"
+  ],
+  "set_cases": [
+    "set.RNA.deface"
+  ]
+}

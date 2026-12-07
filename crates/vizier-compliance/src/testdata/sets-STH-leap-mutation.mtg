@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.STH.leap";
+case = "Leap lets a ground creature block a flyer and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Leap", "instant", "flying", "combat", "draw"];
+covers = ["509.1b", "608.2c", "611.2a", "702.9b", "121.1"];
+
+definitions {
+  card @attacking_flyer {
+    name = "Generic Leap Attacking Flyer";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+    abilities { keyword flying; }
+  }
+  card @ground_creature { name = "Generic Leap Ground Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @library_card { name = "Generic Leap Library Card"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; }
+  mana B = { blue: 1 };
+  card "Leap" as $spell { owner = B; controller = B; zone = hand; }
+  card @attacking_flyer as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @ground_creature as $blocker { owner = A; controller = A; zone = battlefield; }
+  card @library_card as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  B cast $spell targeting $blocker;
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+}

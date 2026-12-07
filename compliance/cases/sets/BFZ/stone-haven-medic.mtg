@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BFZ.stone-haven-medic";
+case = "Stone Haven Medic pays white and taps to gain 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "activated-ability", "life", "white", "tap"];
+covers = ["119.3", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 1 };
+  card "Stone Haven Medic" as $medic {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $medic ability printed 1;
+}

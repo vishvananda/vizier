@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.ravenous.zero";
+case = "Ravenous zero: entry counters follow X and only X at least five draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ravenous", "X", "counter", "draw"];
+covers = ["107.3m", "603.4", "702.156a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Glorious Anthem" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card "Ravener" as $subject { owner = A; zone = hand; }
+  card "Yoked Ox" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 1, blue: 1 };
+}
+actions {
+  A cast $subject hold choosing { variable x = 0; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $witness;
+  A choose for $subject choice 1 = B;
+  A pass priority;
+  B pass priority;
+}

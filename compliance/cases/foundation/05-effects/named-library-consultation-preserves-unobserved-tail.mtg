@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.named_library_consultation_preserves_unobserved_tail";
+case = "Naming a card in a library consultation leaves later copies and unrevealed cards in place";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Demonic Consultation", "card-name", "exile", "library", "reveal"];
+covers = ["401.5", "608.2c", "701.23", "701.23a"];
+
+state {
+  card "Demonic Consultation" as $consult { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Plains" as $bottom;
+    card "Island" as $later_copy;
+    card "Island" as $revealed_match;
+    card "Swamp" as $revealed_miss;
+    card "Mountain" as $first;
+    card "Mountain" as $second;
+    card "Forest" as $third;
+    card "Forest" as $fourth;
+    card "Plains" as $fifth;
+    card "Island" as $sixth;
+  }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $consult;
+  A choose for $consult choice 0 = Island;
+}

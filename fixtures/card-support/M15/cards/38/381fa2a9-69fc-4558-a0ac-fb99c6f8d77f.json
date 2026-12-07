@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Fugitive Wizard",
+  "oracle_id": "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f",
+  "collector_numbers": [
+    "56"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.fugitive-wizard",
+    "set.8ED.fugitive-wizard",
+    "set.LGN.fugitive-wizard",
+    "set.M15.fugitive-wizard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M15.fugitive-wizard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

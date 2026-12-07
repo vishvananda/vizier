@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.WTH.apathy";
+case = "Apathy suppresses the enchanted creature's untap and lets its controller discard at random to untap it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Apathy", "aura", "upkeep", "random-discard", "untap"];
+covers = ["303.4", "502.2", "603.2", "701.8a", "701.21a"];
+
+state {
+  card "Apathy" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Mountain" as $discard { owner = B; zone = B.hand; }
+  card "Savannah Lions" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $aura choice 0 = true;
+}

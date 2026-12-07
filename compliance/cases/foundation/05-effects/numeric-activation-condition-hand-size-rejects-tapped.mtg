@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.numeric_activation_condition_hand_size_rejects_tapped";
+case = "A hand size condition cannot reuse a tapped source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "condition", "draw", "hand-size"];
+covers = ["602.5", "608.2c"];
+
+state {
+  card oracle "2111588d-9af5-4a33-989e-b074d83f0463" as $archive { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_one { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_two { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_three { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_four { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_five { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_six { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand_seven { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $archive ability printed 2;
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MH3.glasswing-grace-age-graced-chapel";
+case = "Glasswing Grace buffs a creature with flying and lifelink, while Age-Graced Chapel enters tapped and produces white or black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Glasswing Grace", "Age-Graced Chapel", "aura", "flying", "lifelink", "land", "mana"];
+covers = ["303.4", "303.4a", "305.4", "605.1a", "611.3b", "613.4c", "702.9a", "702.15a"];
+
+state {
+  mana A = { white: 2, red: 2, colorless: 6 };
+  card "Island" as $island_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_two { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $ground_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Glasswing Grace // Age-Graced Chapel" as $entered {
+    owner = A; controller = A; zone = A.hand;
+  }
+}
+
+actions {
+  A cast "Glasswing Grace // Age-Graced Chapel" as $aura targeting $attacker;
+  A cast "Fault Line" as $ground_damage choosing { variable x = 3; };
+  A attack [$attacker] at B;
+  A play $entered face back;
+  A cast "Twiddle" as $untap_white targeting $entered;
+  A choose for $untap_white choice 0 = untap;
+  A activate $entered ability printed 2 producing white;
+  A cast "Lifelink" as $spell_0 targeting $attacker;
+  A cast "Twiddle" as $untap_black targeting $entered;
+  A choose for $untap_black choice 0 = untap;
+  A activate $entered ability printed 2 producing black;
+  A cast "Dark Ritual" as $spell_1;
+}

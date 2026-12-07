@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.BNG.nyxborn-triton";
+case = "Nyxborn Triton casts normally or with bestow, buffs its host, and becomes a creature when attachment or target is lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "bestow", "casting", "aura"];
+covers = ["601.2b", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f"];
+
+state {
+  mana A = { blue: 30, colorless: 2, black: 1 };
+  mana B = { red: 1 };
+  card "Nyxborn Triton" as $normal { owner = A; zone = hand; }
+  card "Nyxborn Triton" as $attached { owner = A; zone = hand; }
+  card "Nyxborn Triton" as $detached { owner = A; zone = hand; }
+  card "Nyxborn Triton" as $fizzled { owner = A; zone = hand; }
+  card "Bonebreaker Giant" as $stable { owner = B; controller = B; zone = battlefield; }
+  card "Bonebreaker Giant" as $lost { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $gone { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast $attached choosing { mode_group 1 = [mode 2]; target_group 1 = [$stable]; };
+  A cast $detached choosing { mode_group 1 = [mode 2]; target_group 1 = [$lost]; };
+  A cast "Dark Banishing" as $destroy targeting $lost;
+  A cast $fizzled hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$gone]; };
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $gone;
+}

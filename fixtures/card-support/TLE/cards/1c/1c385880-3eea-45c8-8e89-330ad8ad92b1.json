@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Aardvark Sloth",
+  "oracle_id": "1c385880-3eea-45c8-8e89-330ad8ad92b1",
+  "collector_numbers": [
+    "212",
+    "267"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.TLE.aardvark-sloth",
+    "set.TLE.aardvark-sloth.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.aardvark-sloth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Beast\", \"Sloth\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TLE.aardvark-sloth.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

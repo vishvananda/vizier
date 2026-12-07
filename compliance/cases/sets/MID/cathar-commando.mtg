@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MID.cathar-commando";
+case = "Cathar Commando flashes in and sacrifices itself to destroy either a target artifact or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Cathar Commando", "flash", "sacrifice", "destroy", "artifact", "enchantment"];
+covers = ["601.3", "602.2b", "608.2c", "701.8a", "701.17a", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 1, colorless: 3 };
+  card "Cathar Commando" as $commando { owner = A; controller = A; zone = hand; }
+  card "Cathar Commando" as $artifact_commando { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Fire" as $enchantment { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $commando;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $commando ability printed 2 targeting $enchantment;
+  B pass priority;
+  A activate $artifact_commando ability printed 2 targeting $artifact;
+}

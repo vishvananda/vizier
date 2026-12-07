@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Colorful Feiyi Sparrow",
+  "oracle_id": "82657b8b-de2d-46ab-ab56-e2790e326d95",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.GS1.colorful-feiyi-sparrow",
+    "set.GS1.colorful-feiyi-sparrow.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GS1.colorful-feiyi-sparrow",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.GS1.colorful-feiyi-sparrow.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

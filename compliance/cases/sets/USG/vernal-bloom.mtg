@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.USG.vernal-bloom";
+case = "Vernal Bloom adds green for its controller's Forest and lets that player spend both green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Vernal Bloom", "Forest", "green", "mana", "trigger"];
+covers = ["106.12", "106.12a", "605.1b", "605.3b"];
+
+state {
+  card "Vernal Bloom" as $bloom { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $forest ability printed 1;
+  A cast "Balduvian Bears" as $spell;
+}

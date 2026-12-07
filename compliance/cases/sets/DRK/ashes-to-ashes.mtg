@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DRK.ashes-to-ashes";
+case = "Ashes to Ashes exiles two nonartifact creatures and damages its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Ashes to Ashes", "sorcery", "exile", "damage", "multi-target"];
+covers = ["120.3a", "601.2c", "608.2c", "701.11a"];
+
+state {
+  player A { life = 20; }
+  card "Ashes to Ashes" as $ashes { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $a_creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $b_creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sol Ring" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A cast $ashes choosing {
+    target_group 1 = [$a_creature, $b_creature];
+  };
+}

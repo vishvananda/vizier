@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Nest Robber",
+  "oracle_id": "b909ff27-423f-4e84-887b-7840149a85be",
+  "collector_numbers": [
+    "576"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.J22.nest-robber",
+    "set.J22.nest-robber.haste",
+    "set.XLN.nest-robber",
+    "set.XLN.nest-robber.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J22.nest-robber",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.J22.nest-robber.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

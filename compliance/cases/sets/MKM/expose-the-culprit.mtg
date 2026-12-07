@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MKM.expose-the-culprit";
+case = "Cloak a selected disguise subset after revealing a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 313;
+tags = ["set:MKM", "cloak", "disguise", "modal", "exile"];
+covers = ["701.58", "708.2", "608.2c"];
+state {
+  card "Shady Informant" as $target { owner = A; controller = A; zone = A.hand; controlled_since = before_current_turn; }
+  card "Shady Informant" as $ally { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Shady Informant" as $unchosen { owner = A; controller = A; zone = battlefield; }
+  card "Shady Informant" as $hidden { owner = A; controller = A; zone = A.hand; }
+  card "Shady Informant" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $plain { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 7 };
+}
+actions {
+  A activate $target ability printed 2;
+  A activate $hidden ability printed 2;
+  A cast "Expose the Culprit" as $spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$target]; };
+  A choose for $spell choice 0 = $target;
+  A choose for $spell choice 0 = $ally;
+  A cancel decision;
+}

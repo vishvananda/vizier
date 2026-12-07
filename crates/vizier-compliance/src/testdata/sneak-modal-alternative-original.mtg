@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.sneak.modal-alternative";
+case = "Sneak cost election is distinct from spell modes and survives checkpoints";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:sneak", "sneak", "modal", "checkpoint", "persistence:sneak-modal-alternative"];
+covers = ["601.2b", "601.2c", "702.190a", "611.2a"];
+
+definitions {
+  card @spell { name = "Generic Sneak Modal Instant"; types = [instant];
+    mana_cost = [generic 0];
+    oracle_text = "Sneak {0}\nChoose one or both —\n• Target creature gets +3/+3 until end of turn.\n• Target creature gets -3/-3 until end of turn."; }
+  card @attacker { name = "Generic Sneak Modal Attacker"; types = [creature]; power = 2; toughness = 2; }
+  card @plus { name = "Generic Sneak Modal Plus Target"; types = [creature]; power = 2; toughness = 3; }
+  card @minus { name = "Generic Sneak Modal Minus Target"; types = [creature]; power = 4; toughness = 4; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @spell as $spell { owner = A; zone = hand; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @plus as $plus { owner = B; controller = B; zone = battlefield; }
+  card @minus as $minus { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $spell hold choosing {
+    mode_group 1 = [mode 2];
+    mode_group 2 = [mode 1, mode 2];
+    target_group 1 = [$plus];
+    target_group 2 = [$minus];
+    return = [$attacker];
+  };
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.life.joined_drain_self";
+case = "A self-targeted helix finishes resolving before state-based actions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "damage", "life-gain", "targeting"];
+covers = ["115.1a", "119.3", "120.3", "608.2b", "608.2c"];
+
+state {
+  player A { life = 1; }
+  mana A = { red: 1, white: 1 };
+  card "Lightning Helix" as $spell { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $spell targeting A;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.end_step_no_permanents_suppressed";
+case = "An end-step intervening condition does not trigger while a creature exists";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "intervening-if", "suppressed", "trigger"];
+covers = ["603.2", "603.4"];
+
+
+state {
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pestilence" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ELD.steelbane-hydra";
+case = "Steelbane Hydra enters with X counters and removes counters to destroy an artifact and enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Steelbane Hydra", "creature", "counter", "artifact", "enchantment", "destroy", "targeting"];
+covers = ["107.3a", "122.1", "602.1", "602.2b", "608.2c", "701.7a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  card "Steelbane Hydra" as $hydra { owner = A; controller = A; zone = hand; }
+  card "Sol Ring" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 12 };
+}
+
+actions {
+  A cast $hydra choosing {
+    variable x = 2;
+  };
+  A activate $hydra ability printed 2 choosing {
+    target_group 1 = [$artifact];
+  };
+  A activate $hydra ability printed 2 choosing {
+    target_group 1 = [$enchantment];
+  };
+}

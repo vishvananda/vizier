@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.INV.serpentine-kavu";
+case = "Serpentine Kavu gains haste and attacks the turn it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Serpentine Kavu", "activated-ability", "continuous-effect", "haste", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.2b", "611.2a", "613.4c", "702.10a", "702.10b", "702.10c"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 1 };
+  card "Serpentine Kavu" as $kavu {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $kavu ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$kavu] at B hold;
+}

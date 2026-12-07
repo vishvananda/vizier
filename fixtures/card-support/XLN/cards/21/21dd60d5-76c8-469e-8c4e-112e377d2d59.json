@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Charging Monstrosaur",
+  "oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.XLN.charging-monstrosaur",
+    "set.XLN.charging-monstrosaur.haste",
+    "set.XLN.charging-monstrosaur.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.charging-monstrosaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.XLN.charging-monstrosaur.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.XLN.charging-monstrosaur.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

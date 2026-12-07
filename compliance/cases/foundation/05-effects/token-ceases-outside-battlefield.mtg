@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.token_ceases_outside_battlefield";
+case = "A token that moves out of the battlefield ceases to exist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "create-token", "state-based-action", "zone-change"];
+covers = ["111.2", "111.7", "704.5d"];
+
+state {
+  mana A = { blue: 6 };
+  card "The Hive" as $hive { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $hive ability printed 1 creating $wasp;
+  A cast "Unsummon" as $unsummon targeting $wasp;
+}

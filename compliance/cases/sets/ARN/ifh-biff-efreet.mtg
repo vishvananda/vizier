@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ARN.ifh_biff_efreet";
+case = "An opponent activates Ifh-Bíff Efreet to damage fliers and players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Ifh-Bíff Efreet", "activated-ability", "any-player", "damage", "mass-effect"];
+covers = ["120.3a", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana B = { green: 1 };
+  card "Ifh-Bíff Efreet" as $efreet {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $grounded {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  B activate $efreet ability printed 2;
+}

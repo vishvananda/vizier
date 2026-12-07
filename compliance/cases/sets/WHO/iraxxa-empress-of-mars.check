@@ -1,0 +1,12 @@
+legal;
+B.life = 13;
+$subject.power = 5;
+$ally.power = 3;
+$blocker.zone = B.graveyard;
+battlefield.objects = [$subject, $ally, $created_token_1];
+$created_token_1.controller = A;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Alien", "Warrior"];
+stack.objects = [];

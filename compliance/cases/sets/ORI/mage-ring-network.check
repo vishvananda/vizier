@@ -1,0 +1,11 @@
+legal;
+$mana_source.tapped = true;
+$storage_source.tapped = true;
+$storage_source.counter["storage"] = 1;
+$consumer.zone = A.graveyard;
+$second_consumer.zone = A.graveyard;
+$drawn.zone = A.hand;
+$first_untapper.zone = A.graveyard;
+$second_untapper.zone = A.graveyard;
+$third_untapper.zone = A.graveyard;
+stack.objects = [];

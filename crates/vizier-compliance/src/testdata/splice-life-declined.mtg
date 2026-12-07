@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.splice.life_declined";
+case = "Splice grants the opponent life as payment before the host and appended effects resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "splice", "casting", "parsed-oracle"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.47"];
+
+definitions {
+  card @host { name = "Generic Arcane Host"; mana_cost = [colored green 1]; types = [instant]; subtypes = [arcane]; oracle_text = "You gain 1 life."; }
+  card @text { name = "Generic Payment Splice"; types = [instant]; subtypes = [arcane]; oracle_text = "You gain 3 life.\nSplice onto Arcane—An opponent gains 5 life."; }
+}
+state {
+  mana A = { green: 1 };
+  card @host as $host { owner = A; zone = hand; }
+  card @text as $text { owner = A; zone = hand; }
+}
+actions {
+  A begin_cast $host;
+  A payment auto;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.role.other_controller_near_miss";
+case = "Roles controlled by different players coexist instead of replacing one another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token", "aura", "token"];
+covers = ["111.10", "303.4", "608.2c", "704.5y"];
+
+definitions {
+  card @creature { name = "Generic Role Subject"; types = [creature]; power = 4; toughness = 5; abilities { keyword flying; } }
+  card @wicked { name = "Generic Wicked Maker"; types = [sorcery];  oracle_text = "Create a Wicked Role token attached to target creature you control."; }
+  card @cursed { name = "Generic Curse Maker"; types = [instant];  oracle_text = "Create a Cursed Role token attached to target creature."; }
+}
+
+state {
+  card @creature as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast @wicked as $wicked targeting $creature;
+  A pass priority;
+  B cast @cursed as $cursed targeting $creature;
+}

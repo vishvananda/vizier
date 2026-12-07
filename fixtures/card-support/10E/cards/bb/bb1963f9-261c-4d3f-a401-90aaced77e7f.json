@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Rushwood Dryad",
+  "oracle_id": "bb1963f9-261c-4d3f-a401-90aaced77e7f",
+  "collector_numbers": [
+    "294",
+    "294★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.10E.rushwood-dryad",
+    "set.10E.rushwood-dryad.forestwalk",
+    "set.8ED.rushwood-dryad",
+    "set.8ED.rushwood-dryad.forestwalk",
+    "set.MMQ.rushwood-dryad",
+    "set.MMQ.rushwood-dryad.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.rushwood-dryad",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Dryad\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.10E.rushwood-dryad.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

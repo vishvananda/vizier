@@ -1,0 +1,9 @@
+legal;
+$subject.zone = battlefield;
+$subject.power = 1;
+$subject.toughness = 1;
+$subject.colors = [white];
+$subject.card_types = ["Artifact", "Creature"];
+$subject.subtypes = ["Construct"];
+$draw.zone = A.hand;
+A.cards_drawn = 1;

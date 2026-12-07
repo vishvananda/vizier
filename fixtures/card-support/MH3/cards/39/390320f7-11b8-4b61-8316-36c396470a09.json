@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Fowl Strike",
+  "oracle_id": "390320f7-11b8-4b61-8316-36c396470a09",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reinforce.discard_is_cost",
+    "foundation.reinforce.instant_source",
+    "foundation.reinforce.nonempty_stack",
+    "foundation.reinforce.one_counter",
+    "foundation.reinforce.opponent_end_step",
+    "foundation.reinforce.reject_battlefield",
+    "foundation.reinforce.reject_exile",
+    "foundation.reinforce.reject_foreign_hand",
+    "foundation.reinforce.reject_graveyard",
+    "foundation.reinforce.reject_graveyard_target",
+    "foundation.reinforce.reject_noncreature",
+    "foundation.reinforce.reject_player",
+    "foundation.reinforce.reject_repeat",
+    "foundation.reinforce.reject_unpaid",
+    "foundation.reinforce.reject_wrong_color",
+    "foundation.reinforce.target_departed",
+    "foundation.reinforce.three_counters",
+    "foundation.reinforce.two_counters"
+  ],
+  "set_cases": [
+    "set.MH3.fowl-strike"
+  ]
+}

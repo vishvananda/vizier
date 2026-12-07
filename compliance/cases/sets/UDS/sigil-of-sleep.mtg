@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.UDS.sigil-of-sleep";
+case = "Sigil of Sleep returns a creature controlled by a player damaged by its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "parsed-oracle", "aura", "combat", "target", "zone-change", "trigger"];
+covers = ["303.4", "603.2", "603.3", "120.3a", "608.2c", "400.7"];
+
+state {
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast "Sigil of Sleep" as $sigil targeting $host;
+  A attack [$host] at B;
+  A choose for $sigil choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

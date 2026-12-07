@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.DIS.nettling-curse";
+case = "Nettling Curse makes its enchanted creature attack and punishes attacks and blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Nettling Curse", "aura", "attack", "trigger", "activated"];
+covers = ["603.2", "508.1", "509.1", "611.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 7, red: 1 };
+  card "Alaborn Trooper" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Nettling Curse" as $first targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A cast "Nettling Curse" as $second targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  A activate $first ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $host];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

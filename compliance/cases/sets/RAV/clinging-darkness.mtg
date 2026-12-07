@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RAV.clinging-darkness";
+case = "Clinging Darkness gives the enchanted creature -4/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Clinging Darkness", "aura", "attachment", "continuous-effect"];
+covers = ["303.4", "303.4a", "608.3b", "611.3b", "613.4c"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast oracle "5ad3abf3-1ae5-4c4c-9950-ba7bff0d75ad" as $aura targeting $target;
+}

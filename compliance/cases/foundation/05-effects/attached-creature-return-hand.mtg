@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.attached_creature_return_hand";
+case = "Demonic Vigor gives an enchanted creature +1/+1 and returns a dead enchanted creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:DOM", "Demonic Vigor", "aura", "static-bonus", "death-trigger", "return"];
+covers = ["303.4", "603.6c", "608.2c", "700.4", "613.4"];
+
+# Recipient impact: new typed Aura return action and delayed host capture; canonical owners
+# are delayed_aura_return, return_with_counter and return_target_and_auras.
+# Local paired recipient proof: vizier-compliance::attached_return_packet_tests.
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "39bfe194-1662-4c0e-a7c6-ea7764d29b65" as $bonus_host { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, colorless: 8, blue: 1, black: 4, green: 1 };
+}
+
+actions {
+  A cast oracle "00cb93a8-5d33-4c6a-9e2a-4b3560f76f3f" as $return_vigor targeting $host;
+  A cast oracle "00cb93a8-5d33-4c6a-9e2a-4b3560f76f3f" as $static_vigor targeting $bonus_host;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $host;
+}

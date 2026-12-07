@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.destruction-protection.pyroclasm-apnap-protections";
+case = "Each controller chooses a shield in APNAP order after Pyroclasm deals lethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "regeneration", "replacement", "state-based", "boundary:recipient-root-order", "persistence:state-based-shield-order"];
+covers = ["101.4", "614.8", "616.1e", "701.19a", "704.5g"];
+
+state {
+  mana A = { colorless: 5, white: 2, red: 1 };
+  card oracle "0df0503b-25e7-499b-a703-a867f2da790c" as $revolt { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "da2f0d16-3cb4-492d-8535-52a31dbae95e" as $pyramids { owner = A; zone = battlefield; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward_a { owner = A; zone = hand; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward_b { owner = A; zone = hand; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $pyroclasm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ward_a targeting $forest;
+  A cast $ward_b targeting $island;
+  A activate $pyramids ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$forest];
+  };
+  A activate $pyramids ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$island];
+  };
+  A cast $pyroclasm hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $pyramids choice 0 = 2;
+  checkpoint;
+  B choose for $ward_b choice 0 = 1;
+}

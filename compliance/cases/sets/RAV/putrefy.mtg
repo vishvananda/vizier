@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RAV.putrefy";
+case = "Putrefy destroys artifact and creature targets without regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Putrefy", "instant", "target", "artifact", "creature", "destroy", "regeneration"];
+covers = ["608.2c", "701.8a", "701.8b", "701.15c"];
+
+state {
+  card "Putrefy" as $artifact_spell { owner = A; controller = A; zone = hand; }
+  card "Putrefy" as $creature_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other_creature { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 8, green: 8, white: 8 };
+}
+
+actions {
+  A cast "Mending Touch" as $shield_spell targeting $creature;
+  A cast $artifact_spell targeting $artifact;
+  A cast $creature_spell targeting $creature;
+}

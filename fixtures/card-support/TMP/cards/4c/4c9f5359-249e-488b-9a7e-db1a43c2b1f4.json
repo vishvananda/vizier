@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Trained Armodon",
+  "oracle_id": "4c9f5359-249e-488b-9a7e-db1a43c2b1f4",
+  "collector_numbers": [
+    "260"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.trained-armodon",
+    "set.7ED.trained-armodon",
+    "set.8ED.trained-armodon",
+    "set.TMP.trained-armodon"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.trained-armodon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Elephant\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

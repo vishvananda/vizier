@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.state_no_controlled_card_type_sacrifices_source";
+case = "A state trigger sacrifices its source when its controller has no matching permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "card-type", "state-trigger", "sacrifice", "zone-change"];
+covers = ["603.8", "704.3", "701.17a"];
+
+definitions {
+  card @source {
+    name = "Generic Land-Dependent Source";
+    types = [creature]; power = 2; toughness = 2;
+    abilities {
+      trigger state_no_controlled card_type land effect sacrifice_source;
+    }
+  }
+}
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Volcanic Upheaval" as $destroy targeting $land;
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Tranquil Cove",
+  "oracle_id": "5d641bf6-0f93-4189-8dc1-ec7ea446dade",
+  "collector_numbers": [
+    "119"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.KTK.tranquil-cove"
+  ]
+}

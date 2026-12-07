@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.DFT.locust-spray";
+case = "Locust Spray gives a creature -1/-1 until end of turn and can be cycled for black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Locust Spray", "cycling", "instant", "power-toughness", "duration"];
+covers = ["115.1a", "602.2b", "608.2c", "611.2a", "514.2", "613.4c", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Swamp" as $payment_land { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $weak { owner = B; controller = B; zone = battlefield; }
+  card "Locust Spray" as $lethal_spell { owner = A; zone = hand; }
+  mana A = { black: 3 };
+  card "Balduvian Bears" as $expired { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Locust Spray" as $later_spell { owner = B; zone = hand; }
+  card "Locust Spray" as $spell { owner = A; zone = hand; }
+  card "Locust Spray" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell targeting $expired;
+  A cast $lethal_spell targeting $weak;
+  A activate $cycler ability printed 2;
+  A pass priority;
+  B pass priority;
+  B cast $later_spell targeting $target;
+}

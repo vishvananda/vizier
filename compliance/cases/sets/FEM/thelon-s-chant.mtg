@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FEM.thelon-s-chant";
+case = "Thelon's Chant lets a Swamp's controller put a counter on a creature instead of taking damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Thelon's Chant", "counter", "damage", "land", "optional-payment", "trigger", "upkeep"];
+covers = ["122.1", "305.2", "503.1", "603.1", "603.2", "603.3", "608.2c", "608.2h"];
+
+state {
+  turn { number = 1; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Thelon's Chant" as $chant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $swamp { owner = B; controller = B; zone = hand; }
+  card "Grizzly Bears" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B play $swamp;
+  B pass priority;
+  A pass priority;
+  B choose for $chant choice 0 = $creature;
+}

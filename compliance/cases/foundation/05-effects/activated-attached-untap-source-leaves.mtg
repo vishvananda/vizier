@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.activated_attached_untap_source_leaves";
+case = "An attached untap activation uses its Aura's last-known attachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "attachment", "aura", "object-identity", "untap", "zone-change"];
+covers = ["113.7a", "303.4", "400.7", "608.2c", "608.2h", "701.26b"];
+
+state {
+  mana A = { green: 1 };
+  mana B = { white: 1 };
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast oracle "8695c3c1-fb4b-4429-ae33-ec186f68796b" as $aura targeting $creature;
+  A activate $aura ability printed 3 hold;
+  A pass priority;
+  B cast oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $destroy targeting $aura hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

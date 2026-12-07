@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.orcish-lumberjack";
+case = "Orcish Lumberjack sacrifices a Forest for three mana split between red and green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Orcish Lumberjack", "activated-ability", "mana", "sacrifice", "tap-cost", "modal"];
+covers = ["106.1b", "118.3", "602.2b", "605.1a", "605.3a", "605.3b", "700.2", "701.21a"];
+
+state {
+  card "Orcish Lumberjack" as $lumberjack {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 0, colorless: 3 };
+}
+
+actions {
+  A activate $lumberjack ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    sacrifice = $forest;
+  };
+  A cast "Marhault Elsdragon" as $consumer;
+}

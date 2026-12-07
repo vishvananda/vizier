@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.INV.pincer-spider";
+case = "Pincer Spider pays kicker to enter with a counter, while its reach blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Pincer Spider", "kicker", "reach", "flying", "plus-one-plus-one-counters"];
+covers = ["702.33a", "702.33b", "702.17a", "509.1"];
+
+state {
+  card "Pincer Spider" as $plain { owner = B; controller = B; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Pincer Spider" as $entrant { owner = B; controller = B; zone = hand; }
+  card "Pincer Spider" as $spider {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Gaea's Skyfolk" as $flyer {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 7, green: 2 };
+}
+
+actions {
+  B cast $plain hold choosing { choice 0 = false; };
+  B pass priority; A pass priority;
+  B cast $entrant choosing { choice 0 = true; };
+  B pass priority; A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$spider -> $flyer];
+}

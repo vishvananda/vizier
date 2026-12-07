@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Pygmy Allosaurus",
+  "oracle_id": "8c4b1ab2-01d9-486a-a9db-ac7c72500d30",
+  "collector_numbers": [
+    "257"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.ICE.pygmy-allosaurus",
+    "set.ICE.pygmy-allosaurus.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.pygmy-allosaurus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ICE.pygmy-allosaurus.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

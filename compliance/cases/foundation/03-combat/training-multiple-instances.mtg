@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.combat.training_multiple_instances";
+case = "Each printed Training attacker gets its own counter from a larger companion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "combat", "trigger"];
+covers = ["508.1", "603.2", "608.2c", "702.149a", "702.149b"];
+
+state {
+  card "Apprentice Sharpshooter" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gryff Rider" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Axebane Beast" as $companion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $other, $companion] at B hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

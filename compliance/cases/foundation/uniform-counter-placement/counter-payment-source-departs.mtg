@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.uniform-counter-placement.counter-payment-source-departs";
+case = "Mikaeus's ability still puts counters on other creatures when removing its last counter kills it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "counter-placement", "state-based-actions", "boundary:recipient-root-order", "persistence:uniform-counter-placement-paid-source"];
+covers = ["113.7a", "122.1a", "602.2b", "608.2c", "704.5f"];
+
+state {
+  card oracle "82f3faa8-39fa-450b-843f-d60a4c36d8f7" as $mikaeus { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $mikaeus ability printed 3 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

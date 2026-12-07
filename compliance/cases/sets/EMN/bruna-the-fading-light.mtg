@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.EMN.bruna-the-fading-light";
+case = "Bruna may decline its cast return and can return either a Human or an Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Bruna, the Fading Light", "cast-trigger", "optional", "graveyard", "angel", "human", "flying", "vigilance", "meld"];
+covers = ["601.2", "603.2", "701.42", "702.9a", "702.20a"];
+# Review: composes supported shapes in the existing optional target-movement continuation.
+# Native boundary proof: this set case plus foundation.meld.cast_return_angel, foundation.meld.cast_return_human, foundation.meld.cast_return_wizard.
+# No representation or continuation change; recipient support is unverified on this pre-cutover base.
+
+state {
+  mana A = { white: 6, colorless: 15, blue: 2 };
+  card "Bruna, the Fading Light" as $bruna { owner = A; controller = A; zone = A.hand; }
+  card "Serra Angel" as $angel { owner = A; controller = A; zone = A.graveyard; }
+  card "Elite Vanguard" as $human { owner = A; controller = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $bruna;
+  A choose for $bruna choice 0 = $angel;
+  A pass priority; B pass priority;
+  A choose for $bruna choice 0 = [];
+  A pass priority; B pass priority;
+  A cast "Unsummon" as $bounce1 targeting $bruna;
+  A cast $bruna;
+  A choose for $bruna choice 0 = $human;
+  A pass priority; B pass priority;
+  A choose for $bruna choice 0 = $bruna;
+  A pass priority; B pass priority;
+  A cast "Unsummon" as $bounce2 targeting $bruna;
+  A cast $bruna;
+  A choose for $bruna choice 0 = $angel;
+  A pass priority; B pass priority;
+  A choose for $bruna choice 0 = $bruna;
+  A pass priority; B pass priority;
+}

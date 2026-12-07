@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.combat.false_orders_declines_reassignment";
+case = "A player may decline to have the removed blocker block again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "blocking", "choice", "combat", "False Orders", "optional", "persistence:object-choice-cancel"];
+covers = ["506.4", "509.1h", "608.2c"];
+
+state {
+  card "Grizzly Bears" as $first_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $second_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Centaur Courser" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "False Orders" as $orders { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1 };
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$first_attacker, $second_attacker] at B hold;
+  B block [$blocker -> $first_attacker];
+  A cast $orders targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cancel decision;
+  A pass priority;
+  B pass priority;
+}

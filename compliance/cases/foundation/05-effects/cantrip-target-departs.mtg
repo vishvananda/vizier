@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.cantrip_target_departs";
+case = "An Oracle effect cantrip does not draw when its sole target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "cantrip", "targeting", "fizzle"];
+covers = ["608.2b", "121.1"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  mana B = { colorless: 1, black: 2 };
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast "Pressure Point" as $spell targeting $target hold;
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $removal targeting $target;
+}

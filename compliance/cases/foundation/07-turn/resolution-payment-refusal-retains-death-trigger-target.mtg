@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.turn.resolution_payment_refusal_retains_death_trigger_target";
+case = "Refusing resolution payment retains the target decision from the resulting death trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "parsed-oracle", "optional-payment", "sacrifice", "soulshift", "trigger", "targeting", "continuation"];
+covers = ["118.12", "503.1", "603.3d", "608.2d", "701.17a", "702.46a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kami of the Tended Garden" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Chilling Apparition" as $target { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B choose for $source choice 0 = $target;
+  B pass priority;
+  A pass priority;
+  B choose for $source choice 0 = $source;
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.exhaust_double_strike_counter";
+case = "An exhaust ability can grant double strike with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exhaust", "activated-ability", "counters"];
+covers = ["702.177a", "602.5", "122.1"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "b5029f21-e0d6-4f22-9afd-79452de26490" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A attack [$subject] at B;
+}

@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.activated_chosen_discard_empty_hand";
+case = "Chosen discard resolves without a choice when the target hand is empty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "discard", "empty-hand", "target"];
+covers = ["115.1a", "602.2b", "608.2c", "701.9a"];
+
+template {
+  subject @source from "Disrupting Scepter";
+  parameters { pool = {colorless: 3}; ordinal = 1; }
+}
+
+state {
+  card @source as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = %{pool};
+}
+
+actions {
+  A activate $source ability printed %{ordinal} targeting B;
+}

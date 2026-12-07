@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Walking Wall",
+  "oracle_id": "909201e5-5599-442a-9e4f-ff61f187e957",
+  "collector_numbers": [
+    "346"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_wall_ignores_defender",
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.effects.pump_until_end_of_turn"
+  ],
+  "set_cases": [
+    "set.ICE.walking-wall"
+  ]
+}

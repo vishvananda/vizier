@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.STH.calming-licid";
+case = "Calming Licid reverses its Aura form and its restriction ends while another copy enchants a legal blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "parsed-oracle", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "509.1a", "611.3b", "602.2", "615.1a", "603.6c", "116.2c"];
+
+state {
+  card "Calming Licid" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Calming Licid" as $active { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Spider" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Brigand" as $host { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 3 };
+}
+actions {
+  A activate $restored ability printed 1 targeting $attacker;
+  A take special_action;
+  A activate $active ability printed 1 targeting $host;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$attacker] at B hold;
+  B block [$host -> $attacker];
+}

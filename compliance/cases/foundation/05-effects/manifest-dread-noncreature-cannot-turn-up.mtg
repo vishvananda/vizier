@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.manifest_dread_noncreature_cannot_turn_up";
+case = "A dread-manifested artifact cannot turn face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "manifest-dread", "face-down", "library"];
+covers = ["701.62", "701.40", "708.2"];
+
+
+state {
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $below;
+    card oracle "b58722c5-84f2-43c2-be7e-3577c2f2a60a" as $second;
+    card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $first;
+  }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast oracle "df5a66d1-61f6-44d9-b464-3ee739e78dce" as $spell;
+  A choose for $spell choice 0 = $first;
+  A activate $first ability printed 1;
+}

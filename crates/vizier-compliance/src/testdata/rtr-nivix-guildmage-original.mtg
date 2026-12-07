@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.RTR.nivix-guildmage";
+case = "Nivix Guildmage draws then discards, and copies a spell with new targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Nivix Guildmage", "draw", "discard", "copy", "target"];
+covers = ["121.2a", "701.8a", "707.10", "707.10c"];
+
+definitions {
+  card @filler { name = "Nivix Guildmage Case Filler"; types = [artifact]; }
+  card @blast {
+    name = "Nivix Guildmage Copy Test Spell";
+    types = [instant];
+    abilities { spell deal_damage target 2; }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 0, blue: 2, black: 0, red: 2, green: 0, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Nivix Guildmage" as $guildmage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @filler as $discard { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card @filler as $reserve;
+    card @filler as $drawn;
+  }
+}
+
+actions {
+  A activate $guildmage ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $guildmage choice 0 = $drawn;
+  A cast @blast as $original targeting B hold;
+  A activate $guildmage ability printed 2 targeting $original hold;
+  A pass priority; B pass priority;
+  A choose for $guildmage choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

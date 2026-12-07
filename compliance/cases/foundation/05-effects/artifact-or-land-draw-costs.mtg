@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.artifact_or_land_draw_costs";
+case = "A tapped sacrifice union pays mana and sacrifices either an artifact or a land before two draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "activation", "draw"];
+covers = ["602.2b", "701.17a", "121.2"];
+
+state {
+  mana A = { colorless: 6 };
+  card "Destructive Digger" as $first_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Destructive Digger" as $second_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = B; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; zone = library; }
+  card "Mountain" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A activate $first_source ability printed 1 hold creating $activation1 choosing { sacrifice = $artifact; };
+  A activate $second_source ability printed 1 hold creating $activation2 choosing { sacrifice = $land; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

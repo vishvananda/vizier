@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.HOU.moaning-wall";
+case = "Moaning Wall cycles by paying two mana and discarding from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Moaning Wall", "defender", "cycling", "draw"];
+covers = ["508.1c", "702.3b", "702.29a", "702.29b"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Moaning Wall" as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Moaning Wall" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+}

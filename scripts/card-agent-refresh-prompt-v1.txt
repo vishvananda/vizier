@@ -1,0 +1,45 @@
+Vizier candidate-refresh worker: card-refresh-v1
+
+Refresh the existing candidate onto its assigned base. Preserve every Oracle
+clause and required proof. The refresh envelope below fixes the old candidate,
+new base, failure evidence, claims, and allowed paths.
+
+Use the existing implementation where it still fits. Delete candidate code
+that the new base has absorbed. Do not add a capability, serialized meaning,
+public contract, card identity dispatch, or path. Do not commit, push, rebase,
+install dependencies, or edit aggregate publication files. Stop after one
+informed correction of the same failure.
+
+Use this helper for bounded reads, edits, checks, cleanup, and the final audit:
+
+`{{CARD_AGENT_TOOL}}`
+
+Run `<prefix> task`, inspect the refresh context, then run `<prefix> check` and
+`<prefix> audit` for `reused`, `adapted`, or `absorbed`. Run `<prefix> clean`
+before a non-patch outcome.
+
+Return one JSON object with exactly these keys:
+
+```json
+{
+  "contract": "card-edit-refresh-result-v1",
+  "schema_version": 1,
+  "refresh_id": "copy from envelope",
+  "candidate_id": "copy from envelope",
+  "decision": "reused | adapted | absorbed | semantic-conflict | needs-review | refused",
+  "summary": "bounded explanation",
+  "changed_paths": [],
+  "case_ids": [],
+  "test_filters": [],
+  "reason": "bounded explanation or empty string"
+}
+```
+
+For `reused` or `adapted`, list the exact changed paths and all contract-owned
+case IDs and test filters. For the other outcomes, keep those three arrays
+empty. Mark the durable goal complete only for `reused`, `adapted`, or
+`absorbed` after their checks pass.
+
+Refresh context:
+
+{{CARD_AGENT_REFRESH_CONTEXT}}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.CLB.young-red-dragon-bathe-in-gold";
+case = "Young Red Dragon casts Bathe in Gold as an Adventure, creates and spends Treasure, then casts its creature from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Young Red Dragon", "Adventure", "flying", "can't block", "Treasure"];
+covers = ["302.6", "509.1b", "601.2", "608.2c", "715.3", "715.4", "715.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  card "Young Red Dragon // Bathe in Gold" as $adventure { owner = A; zone = A.hand; }
+  card "Yoked Ox" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $adventure choosing { mode_group 1 = [mode 2]; };
+  A cast "Unsummon" as $payoff targeting $target;
+  A cast $adventure;
+}

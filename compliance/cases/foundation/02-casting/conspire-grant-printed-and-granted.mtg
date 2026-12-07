@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.conspire_grant.printed_and_granted";
+case = "Each printed conspire instance has a separate optional payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["conspire", "casting", "spell-copy", "persistence:conspire-grant-printed-and-granted"];
+covers = ["601.2b", "601.2h", "702.78a", "702.78b", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Raiding Schemes" as $grant { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 3 };
+  card "Burn Trail" as $subject { owner = A; zone = hand; }
+  card "Dwarven Trader" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $three { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $four { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [B]; choice 0 = 1; choice 1 = 1; sacrifice = $one; sacrifice = $two; sacrifice = $three; sacrifice = $four; };
+  A choose for $subject choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

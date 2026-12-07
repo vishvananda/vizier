@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.aura.page-research-exile";
+case = "Private Research stores page counters and draws for them when its creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "page-research"];
+covers = ["503.1", "603.2", "603.3", "122.1", "121.1"];
+
+# Native behavior proof; PlayerView admission on the unified integration base remains unverified.
+
+state {
+  mana A = { colorless: 3, black: 1, blue: 1 };
+  card "Private Research" as $aura { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $turn_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $aura;
+  A cast "Wander Off" as $removal targeting $creature;
+}

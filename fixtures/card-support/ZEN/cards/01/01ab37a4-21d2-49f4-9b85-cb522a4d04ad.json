@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zendikar Farguide",
+  "oracle_id": "01ab37a4-21d2-49f4-9b85-cb522a4d04ad",
+  "collector_numbers": [
+    "194"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.ZEN.zendikar-farguide",
+    "set.ZEN.zendikar-farguide.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZEN.zendikar-farguide",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ZEN.zendikar-farguide.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

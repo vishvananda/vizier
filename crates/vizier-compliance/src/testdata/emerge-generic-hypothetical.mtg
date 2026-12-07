@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.emerge.generic";
+case = "Generic emerge cost pays only its remaining generic component";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "emerge", "casting", "sacrifice"];
+covers = ["601.2b", "601.2f", "601.2h", "702.119a", "702.119b"];
+
+definitions {
+  card @subject { name = "Generic Emerge Subject"; mana_cost = [generic 9]; types = [creature]; power = 2; toughness = 2; oracle_text = "Emerge {5}"; }
+  card @fodder { name = "Generic Emerge Payment"; mana_cost = [generic 2]; types = [creature]; power = 1; toughness = 3; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card @fodder as $fodder { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+}

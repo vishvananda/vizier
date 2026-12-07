@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Salt Road Quartermasters",
+  "oracle_id": "9398fbb4-a2b9-4ae4-9e0f-2553eb570501",
+  "collector_numbers": [
+    "199"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.counter_paid_regeneration_replaces_destruction",
+    "foundation.effects.variable_entry_plus_one_plus_one_counters"
+  ],
+  "set_cases": [
+    "set.DTK.salt-road-quartermasters"
+  ]
+}

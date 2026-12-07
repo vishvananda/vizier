@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.DGM.clear-a-path";
+case = "Clear a Path destroys a creature with defender and leaves another creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Clear a Path", "destroy", "targeting", "defender", "creature"];
+covers = ["115.1a", "608.2c", "701.8a", "702.3a"];
+
+state {
+  card "Wall of Wood" as $defender { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast "Clear a Path" as $spell targeting $defender;
+  A pass priority;
+  B pass priority;
+}

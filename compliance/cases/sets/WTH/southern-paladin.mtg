@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.WTH.southern-paladin";
+case = "Southern Paladin pays white mana and destroys a red noncreature permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Southern Paladin", "activated-ability", "color-restriction", "destroy", "red", "permanent"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Southern Paladin" as $paladin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Southern Paladin" as $other_paladin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Boots of Speed" as $red { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Removal" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A activate $paladin ability printed 1 targeting $red;
+}

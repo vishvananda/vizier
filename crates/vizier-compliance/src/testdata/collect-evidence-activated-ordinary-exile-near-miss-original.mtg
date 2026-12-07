@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.collect_evidence_activated_ordinary_exile_near_miss";
+case = "Evidence cost exiles exactly four mana value before its reward";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "collect-evidence", "activated-ability", "cost", "exile"];
+covers = ["701.59a", "701.59b", "602.2b", "118.3"];
+
+# Recipient impact: new typed AdditionalCostDefinition::CollectEvidence reuses
+# threshold selection, exile planning, payment continuation and collection events.
+# Owner: additional_cost_collect_evidence.rs; recipient support UNVERIFIED.
+definitions {
+  card @subject { name = "Generic Evidence Activator"; types = [creature]; power = 1; toughness = 3; oracle_text = "Exile two creature cards from a single graveyard: You gain 2 life."; }
+  card @two { name = "Generic Two Mana Evidence"; types = [creature]; power = 1; toughness = 1; mana_cost = [generic 2]; }
+  card @three { name = "Generic Three Mana Evidence"; types = [creature]; power = 1; toughness = 1; mana_cost = [generic 3]; }
+  card @zero { name = "Generic X Mana Evidence"; types = [creature]; power = 1; toughness = 1; mana_cost = [variable 1]; }
+  card @observer { name = "Generic Collection Observer"; types = [enchantment]; oracle_text = "Whenever you collect evidence, you gain 3 life."; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @observer as $observer { owner = A; controller = A; zone = battlefield; }
+  card @observer as $other_observer { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 3 };
+  card @subject as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @two as $first { owner = A; zone = graveyard; }
+  card @two as $second { owner = A; zone = graveyard; }
+  card @three as $third { owner = A; zone = graveyard; }
+  card @three as $foreign { owner = B; zone = graveyard; }
+  card @two as $hand { owner = A; zone = hand; }
+  card @zero as $zero { owner = A; zone = graveyard; }
+
+}
+actions {
+  A activate $source ability printed 1 choosing { exile = $first; exile = $second; };
+}

@@ -1,0 +1,42 @@
+compliance = 4;
+id = "foundation.combat.rampage_counts_blockers_beyond_first";
+case = "Rampage counts each attacker's blockers beyond the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "rampage", "trigger", "Frost Giant", "class-template"];
+covers = ["509.1", "603.3b", "608.2", "611.2a", "702.23"];
+
+template {
+  subject @subject from "Horrible Hordes";
+  parameters { power = 2; toughness = 2; rampage = 1; }
+}
+
+state {
+  card @subject as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Frost Giant" as $witness {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Horrible Hordes" as $unblocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $fourth { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $fifth { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject, $witness, $unblocked] at B hold;
+  B block [$first -> $subject, $second -> $subject, $third -> $subject,
+           $fourth -> $witness, $fifth -> $witness];
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

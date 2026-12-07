@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Moon Heron",
+  "oracle_id": "57dfe4aa-1e9a-4891-851b-201edd1fc79c",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ISD.moon-heron",
+    "set.ISD.moon-heron.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.moon-heron",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Bird\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ISD.moon-heron.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

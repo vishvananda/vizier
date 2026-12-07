@@ -1,0 +1,11 @@
+legal;
+$target.tapped = false;
+$creature.tapped = false;
+$land.tapped = false;
+$enchantment.tapped = false;
+$unselected.tapped = true;
+$spell.zone = A.graveyard;
+$creature_spell.zone = A.graveyard;
+$land_spell.zone = A.graveyard;
+$untapped_spell.zone = A.graveyard;
+stack.objects = [];

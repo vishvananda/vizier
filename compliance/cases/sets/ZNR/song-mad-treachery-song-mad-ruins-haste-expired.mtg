@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.ZNR.song-mad-treachery-song-mad-ruins-haste-expired";
+case = "A newly controlled creature cannot pay its tap cost after Song-Mad haste expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Song-Mad Treachery", "Song-Mad Ruins", "modal-dfc", "control", "untap", "haste", "mana"];
+covers = ["712.10", "712.11", "611.2a", "701.5", "702.10", "106.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, red: 1, blue: 1 };
+  card "Song-Mad Treachery // Song-Mad Ruins" as $treachery { owner = A; zone = hand; }
+  card "Song-Mad Treachery // Song-Mad Ruins" as $ruins { owner = A; zone = battlefield; face = back; tapped = true; }
+  card "Song-Mad Treachery // Song-Mad Ruins" as $entering { owner = A; zone = hand; }
+  card "Prodigal Sorcerer" as $target { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Crashing Drawbridge" as $bridge { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $blue_land { owner = A; zone = battlefield; }
+  card "Island" as $blue_second { owner = A; zone = battlefield; }
+  card "Island" as $blue_third { owner = A; zone = battlefield; }
+  card "Forest" as $extra1 { owner = A; zone = battlefield; }
+  card "Forest" as $extra2 { owner = A; zone = battlefield; }
+  card "Merieke Ri Berit" as $merieke { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $later_draw { owner = A; zone = library; }
+}
+
+actions {
+  A play $entering face back;
+  A cast "Twiddle" as $untap_land targeting $ruins;
+  A choose for $untap_land choice 0 = untap;
+  A activate $ruins ability printed 2;
+  A cast $treachery targeting $target;
+  A pass priority; B pass priority;
+  A attack [$target] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $blue_land ability printed 1;
+  A cast "Twiddle" as $untap_creature targeting $target;
+  A choose for $untap_creature choice 0 = untap;
+  A attack [] at B;
+  A cast "Control Magic" as $grip targeting $target;
+  A pass priority;
+  B activate $merieke ability printed 2 targeting $target;
+  A pass priority;
+  B activate $target ability printed 1 targeting A;
+}

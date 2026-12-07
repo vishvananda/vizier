@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.USG.lull";
+case = "Lull cycles from hand, prevents both combat damage steps but not ability damage, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Lull", "combat", "damage", "prevention", "cycling", "duration"];
+covers = ["510.1", "514.2", "615.1a", "615.7", "702.29a", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mountain" as $postcombat_land { owner = A; zone = hand; }
+  mana A = { green: 2, colorless: 2 };
+  card "Lull" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $cycled_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $turn_draw { owner = A; zone = library; }
+  card "Kalonian Tusker" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Iroas's Champion" as $double_striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Psionic Entity" as $pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A cast "Lull" as $fog;
+  A activate $pinger ability printed 1 targeting B;
+  A attack [$attacker, $double_striker] at B hold;
+  B block [$blocker -> $attacker];
+  A play $postcombat_land;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [];
+}

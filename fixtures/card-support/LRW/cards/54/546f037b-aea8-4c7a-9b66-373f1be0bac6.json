@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Goldmeadow Harrier",
+  "oracle_id": "546f037b-aea8-4c7a-9b66-373f1be0bac6",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.LRW.goldmeadow-harrier",
+    "set.LRW.goldmeadow-harrier.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.goldmeadow-harrier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Kithkin\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LRW.goldmeadow-harrier.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

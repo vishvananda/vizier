@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Dross Prowler",
+  "oracle_id": "a3122c6a-20be-4bb3-ab2f-928143378ea6",
+  "collector_numbers": [
+    "64"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_rejects_green_reach_blocker"
+  ],
+  "set_cases": [
+    "set.MRD.dross-prowler",
+    "set.MRD.dross-prowler.fear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.dross-prowler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MRD.dross-prowler.fear",
+      "template": "foundation.combat.fear_rejects_green_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.initial_day_absent";
+case = "Ordinary entry and a day ability still in hand do not initialize day";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "day-night-entry"];
+covers = ["614.1c", "614.12", "730.1", "730.2", "603.2"];
+
+state {
+  mana A = { colorless: 4, green: 1, red: 1 };
+  card "Balduvian Bears" as $plain { owner = A; zone = hand; }
+  card "Firmament Sage" as $subject { owner = A; zone = hand; }
+  card "Tavern Ruffian // Tavern Smasher" as $probe { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Forest" as $a_draw; }
+  zone B.library bottom_to_top { card "Forest" as $b_draw; }
+}
+
+actions {
+  A cast $plain;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $probe;
+}

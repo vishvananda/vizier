@@ -1,0 +1,13 @@
+compliance = 5;
+id = "foundation.effects.amass_orcs_death_trigger";
+case = "A source's death triggers amass Orcs after it leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "amass", "death", "trigger"];
+covers = ["603.2", "603.6c", "701.47a", "701.47b"];
+
+
+state { card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; } mana A = { black: 2, colorless: 1 }; card oracle "149887fa-6b2d-495e-b3e0-b2ac7d3dc838" as $subject { owner = A; controller = A; zone = battlefield; } }
+
+actions { A cast $destroy targeting $subject; }

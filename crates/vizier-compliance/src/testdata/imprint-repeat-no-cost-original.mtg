@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.imprint_own_graveyard";
+case = "A linked exiler gains the activated ability of its own exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "imprint", "linked-abilities", "boundary:recipient-root-order"];
+covers = ["207.2c", "607.2a", "607.5"];
+
+definitions {
+  card @subject { name = "Generic Linked Exiler"; types = [artifact, creature]; power = 1; toughness = 4; oracle_text = "Imprint \u2014 {0}: Exile target artifact card from a graveyard.\nThis creature has all activated abilities of all cards exiled with it."; }
+  card @gain { name = "Generic Exiled Life Ability"; types = [artifact]; oracle_text = "{0}: You gain 3 life."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @gain as $donor { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 1 targeting $donor hold;
+  A pass priority;
+  B pass priority;
+  A activate $host ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+}

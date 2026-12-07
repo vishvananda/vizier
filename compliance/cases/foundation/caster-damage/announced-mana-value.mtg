@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.caster_damage.announced_mana_value";
+case = "Eidolon counts announced X in the cast spell's mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "cast-trigger", "mana-value", "damage"];
+covers = ["202.3e", "601.2b", "603.2"];
+
+state {
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "2fd7018e-1c36-4d7f-8f72-22f2f7f60c60" as $eidolon { owner = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $at_bound { owner = A; zone = hand; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $above_bound { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $at_bound choosing { variable x = 2; target_group 1 = [B]; };
+  A cast $above_bound choosing { variable x = 3; target_group 1 = [B]; };
+}

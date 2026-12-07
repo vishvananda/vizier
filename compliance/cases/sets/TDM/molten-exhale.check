@@ -1,0 +1,9 @@
+legal;
+$creature_spell.zone = A.graveyard;
+$walker_spell.zone = A.graveyard;
+$dragon_hand.zone = A.hand;
+$dragon_permanent.zone = battlefield;
+$dragon_permanent.tapped = true;
+$target.damage = 4;
+$walker.counter["loyalty"] = 1;
+stack.objects = [];

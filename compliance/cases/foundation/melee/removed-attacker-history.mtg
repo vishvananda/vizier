@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.melee.removed_attacker_history";
+case = "Melee still counts a directly attacked player after that attacker leaves combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "melee", "combat"];
+covers = ["702.121a", "702.121b", "508.1", "603.2", "611.2a"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card "Deputized Protester" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Chandra, Novice Pyromancer" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Disperse" as $recall { owner = A; zone = A.hand; }
+}
+actions {
+  A attack [$subject -> $walker, $other -> B] at B hold;
+  A cast $recall targeting $other hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

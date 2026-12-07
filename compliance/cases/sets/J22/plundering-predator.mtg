@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.J22.plundering-predator";
+case = "Plundering Predator accepts or declines its entry rummage and has flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Plundering Predator", "flying", "optional", "discard", "draw"];
+covers = ["702.9a", "603.6a", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Plundering Predator" as $declined { owner = A; zone = hand; }
+  card "Plundering Predator" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = hand; }
+  card "Urza's Bauble" as $opponent { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $left; card "Urza's Bauble" as $drawn; }
+  mana A = { red: 4, colorless: 9 };
+  card "Aegis Turtle" as $ground { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $declined;
+  A choose for $declined choice 0 = false;
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = $discard;
+  A cast "Fault Line" as $probe choosing { variable x = 1; };
+}

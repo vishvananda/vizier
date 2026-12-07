@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.alliance_target_opponent";
+case = "The controlled entry trigger selects an opponent and resolves printed damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "alliance", "entry-trigger"];
+covers = ["207.2c", "603.2", "603.6a", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Raphael, Tough Turtle" as $source { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Grizzly Bears" as $first hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast "Ornithopter" as $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

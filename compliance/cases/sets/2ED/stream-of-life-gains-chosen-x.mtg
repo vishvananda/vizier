@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.2ED.stream_of_life_gains_chosen_x";
+case = "Stream of Life gives the target player X life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Stream of Life", "variable-cost", "life"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "119.3", "601.2b", "608.2c"];
+
+state {
+  player B { life = 12; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_four { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Stream of Life" as $stream choosing {
+    target_group 1 = [B];
+    variable x = 3;
+  };
+}

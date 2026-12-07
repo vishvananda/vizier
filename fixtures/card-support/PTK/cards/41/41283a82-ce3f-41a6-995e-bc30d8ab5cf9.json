@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Wei Infantry",
+  "oracle_id": "41283a82-ce3f-41a6-995e-bc30d8ab5cf9",
+  "collector_numbers": [
+    "88"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.wei-infantry"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wei-infantry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

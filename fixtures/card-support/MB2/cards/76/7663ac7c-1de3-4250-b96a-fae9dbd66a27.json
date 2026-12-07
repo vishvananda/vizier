@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Memnite",
+  "oracle_id": "7663ac7c-1de3-4250-b96a-fae9dbd66a27",
+  "collector_numbers": [
+    "228"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.discovery.77ab790ae057"
+  ],
+  "set_cases": [
+    "set.MB2.memnite",
+    "set.SOM.memnite"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MB2.memnite",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Construct\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

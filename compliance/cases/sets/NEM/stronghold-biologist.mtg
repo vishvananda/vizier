@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.NEM.stronghold-biologist";
+case = "Stronghold Biologist discards a card and taps to counter a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Stronghold Biologist", "activated-ability", "counter", "creature-spell", "discard", "tap"];
+covers = ["118.6", "602.1", "602.2b", "608.2c", "701.5a", "701.9a"];
+
+state {
+  card "Stronghold Biologist" as $biologist {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discarded { owner = B; zone = hand; }
+  card "Island" as $island_one { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Memnite" as $spell hold;
+  A pass priority;
+  B activate $biologist ability printed 1 choosing {
+    target_group 1 = [$spell];
+    sacrifice = $discarded;
+  };
+}

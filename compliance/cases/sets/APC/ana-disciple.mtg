@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.APC.ana-disciple";
+case = "Ana Disciple lets a grounded creature block a flyer and removes the attacker's power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Ana Disciple", "activated-ability", "flying", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "611.2a", "613.4c", "702.9a"];
+
+state {
+  card "Ana Disciple" as $flying_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ana Disciple" as $weakening_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $flyer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Chapel Geist" as $weakened {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { blue: 1, black: 1 };
+}
+
+actions {
+  A pass priority;
+  B activate $flying_source ability printed 1 choosing {
+    target_group 1 = [$flyer];
+  };
+  A pass priority;
+  B activate $weakening_source ability printed 2 choosing {
+    target_group 1 = [$weakened];
+  };
+  A attack [$weakened] at B hold;
+  B block [$flyer -> $weakened];
+}

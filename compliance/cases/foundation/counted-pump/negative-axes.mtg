@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.counted_pump.negative_axes";
+case = "Defile subtracts the caster's Swamp count from both stats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "power-toughness", "battlefield", "boundary:recipient-root-order"];
+covers = ["608.2h", "611.2a", "613.4c"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "49dddec0-d958-4810-8c6e-225fc8118c8f" as $spell { owner = A; zone = hand; }
+  card oracle "b4c404d8-9f2d-4429-ac36-449ae319abb7" as $target { owner = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $one { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $two { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other_land { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $other_swamp { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

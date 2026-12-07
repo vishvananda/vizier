@@ -1,0 +1,13 @@
+legal;
+$aura.zone = battlefield;
+$host.zone = battlefield;
+$host.tapped = false;
+$host.counter["-1/-1"] = 1;
+$other.zone = battlefield;
+$other.tapped = true;
+$sink.zone = B.graveyard;
+$drawn.zone = B.hand;
+B.mana[0].amount = absent;
+A.life = 20;
+B.life = 24;
+stack.objects = [];

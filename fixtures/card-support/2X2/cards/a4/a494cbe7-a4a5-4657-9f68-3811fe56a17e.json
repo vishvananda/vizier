@@ -1,0 +1,77 @@
+{
+  "schema": 2,
+  "name": "Seekers' Squire",
+  "oracle_id": "a494cbe7-a4a5-4657-9f68-3811fe56a17e",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_explore_bin_template",
+    "foundation.effects.enters_explore_empty_template",
+    "foundation.effects.enters_explore_keep_template",
+    "foundation.effects.enters_explore_land_template",
+    "foundation.effects.explore_empty_library",
+    "foundation.effects.explore_land_to_hand",
+    "foundation.effects.explore_near_miss_draw",
+    "foundation.effects.explore_nonland_on_top",
+    "foundation.effects.explore_nonland_to_graveyard"
+  ],
+  "set_cases": [
+    "set.2X2.seekers-squire",
+    "set.2X2.seekers-squire.enters-explore",
+    "set.2X2.seekers-squire.enters-explore-bin-template",
+    "set.2X2.seekers-squire.enters-explore-empty-template",
+    "set.2X2.seekers-squire.enters-explore-keep-template",
+    "set.XLN.seekers-squire",
+    "set.XLN.seekers-squire.enters-explore",
+    "set.XLN.seekers-squire.enters-explore-bin-template",
+    "set.XLN.seekers-squire.enters-explore-empty-template",
+    "set.XLN.seekers-squire.enters-explore-keep-template"
+  ],
+  "instances": [
+    {
+      "case_id": "set.2X2.seekers-squire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.2X2.seekers-squire.enters-explore",
+      "template": "foundation.effects.enters_explore_land_template",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "power": 1,
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.2X2.seekers-squire.enters-explore-bin-template",
+      "template": "foundation.effects.enters_explore_bin_template",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.2X2.seekers-squire.enters-explore-empty-template",
+      "template": "foundation.effects.enters_explore_empty_template",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.2X2.seekers-squire.enters-explore-keep-template",
+      "template": "foundation.effects.enters_explore_keep_template",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

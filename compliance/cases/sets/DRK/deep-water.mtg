@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.deep-water";
+case = "Deep Water makes land mana blue for one turn and expires before the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Deep Water", "activated-ability", "land", "mana", "replacement", "duration", "payment"];
+covers = ["106.1a", "106.3", "118.3", "601.2h", "602.2b", "605.1a", "605.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Balduvian Bears" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Deep Water" as $water {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Forest" as $blue_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $green_land { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A activate $water ability printed 1;
+  A activate $blue_land ability printed 1;
+  A cast "Reach Through Mists" as $blue_spell;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $green_land ability printed 1;
+  A cast "Mending Touch" as $green_spell targeting $witness;
+}

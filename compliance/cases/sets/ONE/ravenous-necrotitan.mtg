@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ONE.ravenous-necrotitan";
+case = "Necrotitan skips sacrifice for corrupted and otherwise lets its controller sacrifice a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "corrupted", "poison"];
+covers = ["207.2c", "122.1", "608.2c", "611.3a"];
+state {
+  player A { counters = {"poison": 3}; }
+  player B { counters = {"poison": 2}; }
+  mana A = { black: 4, blue: 1, colorless: 5 };
+  card "Ravenous Necrotitan" as $saved { owner = A; zone = hand; }
+  card "Ravenous Necrotitan" as $hungry { owner = A; zone = hand; }
+  card "Forest" as $poison_draw { owner = A; zone = library; }
+  card "Dwarven Trader" as $a_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $b_fodder { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $hungry;
+  A choose for $hungry choice 0 = $a_fodder;
+  A cast "Prologue to Phyresis" as $poison;
+  A cast $saved;
+}

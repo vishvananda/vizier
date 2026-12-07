@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.conspire.payers_left";
+case = "Paid conspire survives a payer leaving before its trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["conspire", "casting", "spell-copy"];
+covers = ["601.2b", "601.2h", "702.78a", "702.78b", "707.10"];
+
+definitions {
+  card @subject { name = "Generic Conspire Life"; types = [instant]; mana_cost = [colored blue 1]; oracle_text = "You gain 3 life.\nConspire"; }
+  card @payer { name = "Generic Blue Payer"; types = [creature]; colors = [blue]; power = 1; toughness = 1; }
+  card @counter { name = "Generic Conspire Counter"; types = [instant]; oracle_text = "Destroy target creature."; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1 };
+  card @subject as $subject { owner = A; zone = hand; }
+  card @payer as $one { owner = A; controller = A; zone = battlefield; }
+  card @payer as $two { owner = A; controller = A; zone = battlefield; }
+  card @counter as $counter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold choosing { choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+  A cast $counter targeting $one hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+  A pass priority;
+  B pass priority;
+}

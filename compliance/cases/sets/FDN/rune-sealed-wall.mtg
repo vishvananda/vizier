@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FDN.rune-sealed-wall";
+case = "Rune-Sealed Wall taps to surveil its controller's top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Rune-Sealed Wall", "defender", "activated ability", "surveil", "tap cost"];
+covers = ["602.2b", "608.2c", "701.25a", "702.3a"];
+
+state {
+  card "Rune-Sealed Wall" as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Forest" as $top;
+  }
+  card "Rune-Sealed Wall" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $wall ability printed 2;
+  A choose for $wall choice 0 = $top;
+  A activate $keeper ability printed 2;
+  A choose for $keeper choice 0 = $keeper;
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.SOS.spectacle-summit";
+case = "Spectacle Summit enters tapped, makes either color, and pays for surveil 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Spectacle Summit", "land", "enters-tapped", "mana", "surveil"];
+covers = ["106.1", "305.4", "602.2b", "605.1a", "608.2c", "701.25a"];
+
+# Recipient impact: composes existing mana, tapped-entry and surveil choices; no new shape.
+# Owners: compiler_ordered_zones_surveil.rs and game/entry_restriction.rs.
+# Native positive/negative proof: surveyed_land_packet_tests; recipient support is unverified on this base.
+state {
+  card "Spectacle Summit" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Spectacle Summit" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Spectacle Summit" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Spectacle Summit" as $surveyor { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Spectacle Summit" as $surveil_blue { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Spectacle Summit" as $surveil_red { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { colorless: 2 };
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A play $entered;
+  A activate $blue_source ability printed 2 producing blue;
+  A cast "Seal of Removal" as $blue_spell;
+  A activate $red_source ability printed 2 producing red;
+  A cast "Seal of Fire" as $red_spell;
+  A activate $surveyor ability printed 3;
+  A choose for $surveyor choice 0 = $top;
+}

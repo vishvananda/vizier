@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M20.sorcerer-of-the-fang";
+case = "Sorcerer of the Fang deals two damage to an opponent and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Sorcerer of the Fang", "activation", "damage", "opponent", "planeswalker"];
+covers = ["602.2b", "608.2c", "120.3a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 12 };
+  card "Sorcerer of the Fang" as $sorcerer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sorcerer of the Fang" as $second_sorcerer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 4};
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $sorcerer ability printed 1 targeting B;
+  A activate $second_sorcerer ability printed 1 targeting $walker;
+}

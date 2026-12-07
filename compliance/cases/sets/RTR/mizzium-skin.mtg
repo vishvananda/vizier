@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.RTR.mizzium-skin";
+case = "Mizzium Skin normal and overloaded casting preserve all printed effects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Mizzium Skin", "overload"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.96a", "702.96b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Dwarven Trader" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Muck Rats" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Mizzium Skin" as $normal { owner = A; zone = hand; }
+  card "Mizzium Skin" as $overloaded { owner = A; zone = hand; }
+  mana B = { colorless: 5, green: 1 };
+  mana A = { red: 20, white: 20, blue: 20 };
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; target_group 1 = [$one]; };
+  B pass priority;
+  A cast $overloaded choosing { mode_group 1 = [mode 2]; };
+  B cast "Affectionate Indrik" as $assassin;
+}

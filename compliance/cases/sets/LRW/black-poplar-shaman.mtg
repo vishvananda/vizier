@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LRW.black-poplar-shaman";
+case = "Black Poplar Shaman regenerates a target Treefolk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Black Poplar Shaman", "activated-ability", "treefolk", "regeneration", "replacement-effect", "target"];
+covers = ["602.2b", "608.2c", "701.8a", "701.15a", "701.15b"];
+
+state {
+  card "Black Poplar Shaman" as $shaman {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Indomitable Ancients" as $treefolk { owner = B; controller = B; zone = battlefield; damage = 1; }
+  mana A = { black: 3, colorless: 3 };
+}
+
+actions {
+  A activate $shaman ability printed 1 targeting $treefolk;
+  A cast "Murder" as $destroy targeting $treefolk;
+}

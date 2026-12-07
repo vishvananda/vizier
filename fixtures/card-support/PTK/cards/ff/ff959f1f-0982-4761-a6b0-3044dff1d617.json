@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Lu Bu, Master-at-Arms",
+  "oracle_id": "ff959f1f-0982-4761-a6b0-3044dff1d617",
+  "collector_numbers": [
+    "115"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.horsemanship_rejects_reach_blockers",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.PTK.lu-bu-master-at-arms",
+    "set.PTK.lu-bu-master-at-arms.haste",
+    "set.PTK.lu-bu-master-at-arms.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.lu-bu-master-at-arms",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Soldier\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PTK.lu-bu-master-at-arms.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.PTK.lu-bu-master-at-arms.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

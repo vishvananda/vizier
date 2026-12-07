@@ -1,0 +1,55 @@
+compliance = 3;
+id = "foundation.craft.activated_granted_abilities";
+case = "A generic craft host grants distinct material abilities and copies nonmana activations with new targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "activated-ability", "copy", "mana", "persistence:crafted-abilities"];
+covers = ["106.6", "602.1", "614.1c", "702.167a", "707.10", "707.10c", "712.14"];
+
+# Typed craft recipes, material links, granted ability identities, restricted mana,
+# and stack ability copying. Engine-local proof; recipient support is unverified.
+definitions {
+  card @donor { name = "Generic Jewel Life Material"; types = [artifact]; oracle_text = "{0}: You gain 1 life."; }
+  card @untap { name = "Generic Jewel Untapper"; types = [artifact]; oracle_text = "{0}: Untap target artifact."; }
+  card @pay { name = "Generic Jewel Activation Payment"; types = [artifact]; oracle_text = "{2}: You gain 3 life."; }
+  card @prop { name = "Generic Jewel Target Creature"; types = [creature]; power = 1; toughness = 4; }
+  card @target { name = "Generic Jewel Target Ability"; types = [artifact]; oracle_text = "{0}: Tap target creature."; }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Generic Crafted Ability Vessel // Generic Crafted Ability Host" as $host { owner = A; zone = hand; }
+  card @donor as $one { owner = A; controller = A; zone = battlefield; }
+  card @donor as $two { owner = A; zone = graveyard; }
+  card @donor as $three { owner = A; controller = A; zone = battlefield; }
+  card @donor as $four { owner = A; zone = graveyard; }
+  card @untap as $untapper { owner = A; controller = A; zone = battlefield; }
+  card @pay as $payment { owner = A; controller = A; zone = battlefield; }
+  card @target as $target { owner = A; controller = A; zone = battlefield; }
+  card @prop as $original { owner = B; controller = B; zone = battlefield; }
+  card @prop as $replacement { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 8, blue: 2 };
+}
+actions {
+  A cast $host;
+  A activate $untapper ability printed 1 targeting $host;
+  A activate $host ability printed 2;
+  A activate $payment ability printed 1;
+  A payment spend colorless from $host;
+  A payment spend colorless from $host;
+  A payment commit;
+  A activate $host ability printed 3 choosing { exile = $one; exile = $two; exile = $three; exile = $four; };
+  checkpoint;
+  A activate $host ability printed 3;
+  A activate $host ability printed 4;
+  A activate $target ability printed 1 targeting $original hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $host choice 0 = $replacement;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.morph_cost_increase_megamorph_underpayment";
+case = "An available printed Megamorph cost is insufficient while Morph costs more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cost-increase", "face-down", "megamorph", "illegal"];
+covers = ["702.37b", "702.37e"];
+
+template {
+  subject @taxer from "Exiled Doomsayer";
+  parameters { pool = { colorless: 4, blue: 1 }; }
+}
+
+
+state {
+  card @taxer as $taxer { owner = B; controller = B; zone = battlefield; }
+  card "Gudul Lurker" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = %{pool};
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A activate $subject ability printed 2;
+}

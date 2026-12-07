@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.bounded_destruction.after_sacrifice_cost";
+case = "Curious Farm Animals destroys the chosen artifact after being sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:bounded-destruction", "target-group"];
+covers = ["602.2b", "603.3", "608.2c", "701.8a"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "e451b5aa-5832-42b3-8d72-f67e126a529f" as $animals { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; zone = battlefield; }
+}
+actions {
+  A activate $animals ability printed 2 choosing { target_group 1 = [$ring]; };
+}

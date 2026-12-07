@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOI.byway-courier";
+case = "Byway Courier dying investigates, creating a Clue artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Byway Courier", "death-trigger", "investigate", "clue"];
+covers = ["111.1", "603.6a", "608.2c", "700.4", "701.16a"];
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  player B { life = 20; }
+  card "Byway Courier" as $courier { owner = A; controller = A; zone = battlefield; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Fell" as $destroy targeting $courier;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

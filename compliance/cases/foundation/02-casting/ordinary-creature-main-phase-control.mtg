@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.casting.ordinary_creature_main_phase_control";
+case = "The ordinary creature can be cast during its controller main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "flash", "timing", "illegal"];
+covers = ["601.3", "702.8"];
+
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+}
+
+actions { A cast "Grizzly Bears" as $creature; }

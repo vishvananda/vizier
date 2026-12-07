@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Leech Gauntlet",
+  "oracle_id": "1aaddaeb-baab-42b6-a442-d97339da54db",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.reconfigure_attach",
+    "foundation.effects.reconfigure_cost_near_miss",
+    "foundation.effects.reconfigure_detach",
+    "foundation.effects.reconfigure_detach_timing_near_miss",
+    "foundation.effects.reconfigure_detach_unattached",
+    "foundation.effects.reconfigure_host_leaves",
+    "foundation.effects.reconfigure_noncreature_near_miss",
+    "foundation.effects.reconfigure_opponent_near_miss",
+    "foundation.effects.reconfigure_ordinary_creature_near_miss",
+    "foundation.effects.reconfigure_reattach",
+    "foundation.effects.reconfigure_self_near_miss",
+    "foundation.effects.reconfigure_stack_timing_near_miss"
+  ],
+  "set_cases": [
+    "set.NEO.leech-gauntlet"
+  ]
+}

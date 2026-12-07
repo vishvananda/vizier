@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Kithkin Billyrider",
+  "oracle_id": "142d2063-d692-42a6-b828-42d998914589",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice"
+  ],
+  "set_cases": [
+    "set.MOM.kithkin-billyrider",
+    "set.MOM.kithkin-billyrider.double-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MOM.kithkin-billyrider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Kithkin\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MOM.kithkin-billyrider.double-strike",
+      "template": "foundation.combat.double_strike_one_power_blocked_hits_twice",
+      "bindings": {}
+    }
+  ]
+}

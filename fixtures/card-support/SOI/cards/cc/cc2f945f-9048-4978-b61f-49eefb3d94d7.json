@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Wicker Witch",
+  "oracle_id": "cc2f945f-9048-4978-b61f-49eefb3d94d7",
+  "collector_numbers": [
+    "268"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOI.wicker-witch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.wicker-witch",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Scarecrow\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

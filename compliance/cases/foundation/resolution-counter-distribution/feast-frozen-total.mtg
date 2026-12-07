@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.resolution_counter_distribution.feast_frozen_total";
+case = "Feast of the Victorious Dead counts a death in response and allocates the same total to untargeted creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "intervening-if", "counter-distribution", "boundary:recipient-root-order", "persistence:feast-resolving-division"];
+covers = ["107.1c", "603.4", "608.2d", "608.2h", "702.18a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 2 };
+  card oracle "7e4e1d13-db1a-48e5-9b5f-f3e71d10c23e" as $subject { owner = A; zone = battlefield; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $destroy_step { owner = A; zone = hand; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $destroy_response { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first_to_die { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second_to_die { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "15d8f129-2518-45f4-9f34-a4fcd4d859af" as $shroud { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $destroy_step targeting $first_to_die hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $destroy_response targeting $second_to_die hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = division [$shroud:1, $bear:1];
+}

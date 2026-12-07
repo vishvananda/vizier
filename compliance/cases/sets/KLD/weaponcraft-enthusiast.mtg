@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.KLD.weaponcraft-enthusiast";
+case = "Weaponcraft Enthusiast fabricates two counters or two Servo tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "fabricate", "servo", "counters"];
+covers = ["702.123a", "702.123b", "111.1", "122.1", "603.2", "608.2c"];
+
+state {
+  card "Weaponcraft Enthusiast" as $counters { owner = A; zone = hand; }
+  card "Weaponcraft Enthusiast" as $servos { owner = A; zone = hand; }
+  mana A = { colorless: 20, black: 2 };
+}
+
+actions {
+  A cast $counters;
+  A choose for $counters choice 0 = true;
+  A cast $servos;
+  A choose for $servos choice 0 = false;
+}

@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.combat.wither_blocker_kills_indestructible";
+case = "A wither blocker kills an indestructible attacker by reducing its toughness to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "wither", "combat", "counter", "class-template"];
+covers = ["702.80a", "702.80b", "120.3d", "704.5f"];
+
+template {
+  subject @withering from "Scuzzback Scrapper";
+}
+
+state {
+  card @withering as $withering { owner = B; controller = B; zone = battlefield; }
+  card "Darksteel Myr" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$withering -> $attacker];
+}

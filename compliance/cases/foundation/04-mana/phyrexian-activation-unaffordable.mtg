@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.mana.phyrexian_activation_unaffordable";
+case = "Pestilent Souleater's Phyrexian cost cannot be paid at one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "phyrexian-mana"];
+covers = ["107.4f", "602.2b"];
+
+state {
+  player A { life = 1; }
+  mana A = { black: 0 };
+  card oracle "c4779671-2a01-4eef-847c-ede36091fc4a" as $subject { owner = A; controller = A; zone = battlefield; }
+
+}
+actions { A activate $subject ability printed 1; }

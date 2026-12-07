@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Stomper Cub",
+  "oracle_id": "9d448c85-9c93-4e9e-8aa0-0035fc94112e",
+  "collector_numbers": [
+    "210"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.ROE.stomper-cub",
+    "set.ROE.stomper-cub.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.stomper-cub",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ROE.stomper-cub.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

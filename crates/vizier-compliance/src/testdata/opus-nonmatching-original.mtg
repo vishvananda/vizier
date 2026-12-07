@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.opus.nonmatching";
+case = "Opus ignores permanent spells activated abilities and opposing casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["opus", "mana-payment", "trigger", "foundation:6"];
+covers = ["207.2c", "601.2h", "603.2", "603.3", "608.2c"];
+
+definitions {
+  card @low { name = "Generic Four Mana Instant"; types = [instant]; mana_cost = [generic 4]; oracle_text = "You gain 1 life."; }
+  card @subject { name = "Generic Cast Observer"; types = [creature]; power = 2; toughness = 3; oracle_text = "Opus — Whenever you cast an instant or sorcery spell, put a +1/+1 counter on this creature. If five or more mana was spent to cast that spell, put two +1/+1 counters on this creature instead."; }
+  card @artifact { name = "Generic Expensive Nonspelltype"; types = [artifact]; mana_cost = [generic 5]; }
+  card @device { name = "Generic Activated Device"; types = [artifact]; oracle_text = "{0}: You gain 1 life."; }
+
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card @device as $device { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 5 };
+  mana B = { colorless: 5 };
+
+}
+actions {
+  A cast @artifact as $artifact;
+  A activate $device ability printed 1;
+  A pass priority;
+  B cast @low as $opposing;
+  A pass priority; B pass priority;
+
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.EOE.gene-pollinator";
+case = "Gene Pollinator taps any untapped permanent to pay for a colored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Gene Pollinator", "artifact creature", "mana ability", "tap another permanent", "any color"];
+covers = ["106.1", "302.6", "601.2f", "605.1a"];
+
+# Recipient impact: composes existing Exhaust permanent payments and ProduceResources.
+# Owners: compiler_activated_cost_exhaust.rs and compiler_activated_tap_mana.rs.
+# Foundation positive: foundation.mana.additional_tap_permanent_pays.
+# Foundation negative: foundation.mana.additional_tap_permanent_rejects_foreign.
+# Native evidence includes payment/resolution and any cleanup or zone-change boundaries.
+# Recipient support is unverified on this base; native proof is not admission.
+state {
+  card "Forest" as $drawn { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 0 };
+  card "Gene Pollinator" as $pollinator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Springleaf Drum" as $permanent { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $proof { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $pollinator ability printed 1 producing blue choosing { sacrifice = $permanent; };
+  A cast $proof targeting A hold;
+  A pass priority; B pass priority;
+}

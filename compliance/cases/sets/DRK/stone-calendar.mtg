@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.stone-calendar";
+case = "Stone Calendar reduces generic mana in spells you cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Stone Calendar", "cost-reduction", "mana", "static-ability"];
+covers = ["105.2", "118.8", "601.2f", "601.2g", "601.2h", "604.1", "611.3b"];
+
+state {
+  card "Stone Calendar" as $calendar {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Willow Elf" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $spell;
+}

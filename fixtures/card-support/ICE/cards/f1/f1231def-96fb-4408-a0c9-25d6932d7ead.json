@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Fanatical Fever",
+  "oracle_id": "f1231def-96fb-4408-a0c9-25d6932d7ead",
+  "collector_numbers": [
+    "234"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.ICE.fanatical-fever",
+    "set.ICE.fanatical-fever.spell-pump-trample",
+    "set.ICE.fanatical-fever.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.fanatical-fever",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.ICE.fanatical-fever.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ green: 2, colorless: 2 }",
+        "power_change": 3,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.ICE.fanatical-fever.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ green: 2, colorless: 2 }",
+        "power_change": 3,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.SOK.kataki-war-s-wage";
+case = "Kataki gives an opponent's artifact an upkeep trigger that sacrifices it when its controller cannot pay {1}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Kataki, War's Wage", "artifact", "upkeep", "trigger", "sacrifice", "payment"];
+covers = ["503.1", "603.2", "608.2c", "701.21a"];
+
+definitions {
+  card @artifact { name = "Generic Opposing Artifact"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Kataki, War's Wage" as $kataki { owner = A; controller = A; zone = battlefield; }
+  card @artifact as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

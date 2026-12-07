@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Angel of Light",
+  "oracle_id": "d12cf640-ff60-4935-a2c7-28ab788de42c",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.S99.angel-of-light",
+    "set.S99.angel-of-light.flying",
+    "set.S99.angel-of-light.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.angel-of-light",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.S99.angel-of-light.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.S99.angel-of-light.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

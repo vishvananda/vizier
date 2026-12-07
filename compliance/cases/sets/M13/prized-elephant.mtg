@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M13.prized-elephant";
+case = "Prized Elephant gets its Forest bonus and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Prized Elephant", "activated-ability", "combat", "continuous-effect", "power-toughness", "trample"];
+covers = ["302.6", "508.1c", "510.1c", "602.2b", "611.2c", "613.4c", "702.19a"];
+
+state {
+  card "Prized Elephant" as $elephant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $elephant ability printed 2;
+  A attack [$elephant] at B hold;
+  B block [$blocker -> $elephant];
+  A assign combat_damage from $elephant = [$blocker: 1, B: 3];
+}

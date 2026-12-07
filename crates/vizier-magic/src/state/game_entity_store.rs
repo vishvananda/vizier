@@ -1,0 +1,251 @@
+//! Game-owned payloads backed by the existing match-level ID allocator.
+
+use vizier_core::{ArenaError, EntityId};
+
+use super::GameInstanceId;
+
+#[path = "game_entity_payloads.rs"]
+mod payloads;
+use payloads::Payloads;
+
+const RECENT_CHANGES: usize = 8;
+
+#[path = "game_entity_directory.rs"]
+mod directory;
+pub use directory::{GameEntityDirectory, GameEntityLocation};
+
+#[derive(Debug, Clone)]
+pub(super) struct GameEntityStore<K: Ord, T> {
+    game: GameInstanceId,
+    entries: Payloads<(EntityId<K>, T)>,
+    order: Vec<usize>,
+    /// Local cache version, excluded from equality and serialization.
+    mutation: u64,
+    recent_changes: [Option<EntityId<K>>; RECENT_CHANGES],
+}
+
+impl<K: Ord, T: PartialEq> PartialEq for GameEntityStore<K, T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.game == other.game && self.iter().eq(other.iter())
+    }
+}
+
+impl<K: Ord, T: Eq> Eq for GameEntityStore<K, T> {}
+
+impl<K: Ord, T> GameEntityStore<K, T> {
+    pub(super) fn new(game: GameInstanceId) -> Self {
+        Self {
+            game,
+            entries: Payloads::new(),
+            order: Vec::new(),
+            mutation: 0,
+            recent_changes: [None; RECENT_CHANGES],
+        }
+    }
+
+    pub(super) const fn mutation(&self) -> u64 {
+        self.mutation
+    }
+
+    /// The changed identities when the complete interval still fits in the
+    /// bounded log. A caller with an older index must rebuild it in full.
+    pub(super) fn changes_since(
+        &self,
+        version: u64,
+    ) -> Option<impl Iterator<Item = EntityId<K>> + '_> {
+        let count = self.mutation.checked_sub(version)?;
+        let retained = u64::try_from(RECENT_CHANGES).expect("small change log");
+        if count > retained {
+            return None;
+        }
+        Some((version..self.mutation).filter_map(move |version| {
+            self.recent_changes[usize::try_from(version % retained).expect("change slot")]
+        }))
+    }
+
+    fn changed(&mut self, id: EntityId<K>) {
+        let slot = usize::try_from(
+            self.mutation % u64::try_from(RECENT_CHANGES).expect("small change log"),
+        )
+        .expect("change slot");
+        self.mutation = self
+            .mutation
+            .checked_add(1)
+            .expect("entity mutation version");
+        self.recent_changes[slot] = Some(id);
+    }
+
+    pub(super) fn get(&self, directory: &GameEntityDirectory<K>, id: EntityId<K>) -> Option<&T> {
+        self.get_at(id, *directory.get(id)?)
+    }
+
+    pub(super) fn get_at(&self, id: EntityId<K>, location: GameEntityLocation) -> Option<&T> {
+        if location.game != self.game {
+            return None;
+        }
+        let (stored, value) = self.entries.get(location.position)?;
+        (*stored == id).then_some(value)
+    }
+
+    pub(super) fn get_at_mut(
+        &mut self,
+        id: EntityId<K>,
+        location: GameEntityLocation,
+    ) -> Option<&mut T>
+    where
+        T: Clone,
+    {
+        if location.game != self.game {
+            return None;
+        }
+        self.changed(id);
+        let (stored, value) = self.entries.get_mut(location.position)?;
+        (*stored == id).then_some(value)
+    }
+
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub(super) fn iter(&self) -> impl Iterator<Item = (EntityId<K>, &T)> {
+        let rows = self.iter_rows();
+        #[cfg(feature = "scan-profiling")]
+        let rows = super::scan_profile::track(
+            rows,
+            std::any::type_name::<K>(),
+            super::scan_profile::Scope::Game(self.game.index()),
+            super::scan_profile::Rows::Entity,
+        );
+        rows
+    }
+
+    /// Raw rows for adapters that attribute the traversal before a deferred closure.
+    pub(super) fn iter_rows(&self) -> impl Iterator<Item = (EntityId<K>, &T)> {
+        self.order.iter().map(|position| {
+            let (id, value) = &self.entries[*position];
+            (*id, value)
+        })
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    pub(super) fn insert_with(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        make_value: impl FnOnce(EntityId<K>) -> T,
+    ) -> Result<EntityId<K>, ArenaError>
+    where
+        T: Clone,
+    {
+        let id = directory.insert(GameEntityLocation {
+            game: self.game,
+            position: self.entries.len(),
+        })?;
+        self.load(id, make_value(id))
+            .expect("allocator selected an unused identity");
+        Ok(id)
+    }
+
+    pub(super) fn remove(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        id: EntityId<K>,
+    ) -> Result<T, ArenaError>
+    where
+        T: Clone,
+    {
+        if self.get(directory, id).is_none() {
+            return Err(ArenaError::StaleId);
+        }
+        let location = directory.remove(id)?;
+        Ok(self.remove_payload(directory, id, location.position))
+    }
+
+    pub(super) fn rollback_insert(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        id: EntityId<K>,
+    ) -> Result<T, ArenaError>
+    where
+        T: Clone,
+    {
+        if self.get(directory, id).is_none() {
+            return Err(ArenaError::StaleId);
+        }
+        let location = directory.rollback_insert(id)?;
+        Ok(self.remove_payload(directory, id, location.position))
+    }
+
+    pub(super) fn rollback_remove(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        id: EntityId<K>,
+        value: T,
+    ) -> Result<(), ArenaError>
+    where
+        T: Clone,
+    {
+        if self.ordered_position(id).is_ok() {
+            return Err(ArenaError::StaleId);
+        }
+        directory.rollback_remove(
+            id,
+            GameEntityLocation {
+                game: self.game,
+                position: self.entries.len(),
+            },
+        )?;
+        self.load(id, value).expect("checked missing payload");
+        Ok(())
+    }
+
+    /// The snapshot adapter validates the directory after loading all stores.
+    pub(super) fn load(&mut self, id: EntityId<K>, value: T) -> Result<usize, ArenaError>
+    where
+        T: Clone,
+    {
+        let ordered = self
+            .ordered_position(id)
+            .err()
+            .ok_or(ArenaError::InvalidSnapshot("duplicate game-owned entity"))?;
+        self.changed(id);
+        let position = self.entries.len();
+        self.entries.push((id, value));
+        self.order.insert(ordered, position);
+        Ok(position)
+    }
+
+    fn ordered_position(&self, id: EntityId<K>) -> Result<usize, usize> {
+        self.order
+            .binary_search_by_key(&id, |position| self.entries[*position].0)
+    }
+
+    fn remove_payload(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        id: EntityId<K>,
+        position: usize,
+    ) -> T
+    where
+        T: Clone,
+    {
+        self.changed(id);
+        let ordered = self.ordered_position(id).expect("checked payload");
+        self.order.remove(ordered);
+        let moved = (position + 1 != self.entries.len()).then(|| {
+            let moved_id = self.entries.last().expect("occupied store").0;
+            let ordered = self
+                .ordered_position(moved_id)
+                .expect("remaining payload order");
+            (moved_id, ordered)
+        });
+        let (_, value) = self.entries.swap_remove(position);
+        if let Some((moved_id, ordered)) = moved {
+            directory
+                .get_mut(moved_id)
+                .expect("remaining payload directory")
+                .position = position;
+            self.order[ordered] = position;
+        }
+        value
+    }
+}

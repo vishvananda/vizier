@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.aura_enchant_creature_rejects_artifact";
+case = "A creature Aura rejects a noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "targeting", "aura", "enchant", "illegal"];
+covers = ["303.4a", "601.2c"];
+
+
+state {
+  card "Grizzly Bears" as $eligible { owner = A; controller = A; zone = battlefield; }
+  card "Gift of Orzhova" as $aura { owner = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A cast $aura targeting $target;
+}

@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.FDN.hinterland-sanctifier";
+case = "Hinterland Sanctifier ignores its own, noncreature and opponent entries and triggers for each other controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "entry-trigger", "life-gain", "another-creature"];
+covers = ["603.2", "603.6a", "608.2c", "119.3"];
+
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2 };
+  mana B = { white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "d812fc6d-b96d-4986-b171-9f3feee603dc" as $subject { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $opponent hold;
+  B pass priority;
+  A pass priority;
+  A cast oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $dual hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,8 @@
+legal;
+$spell.zone = A.graveyard;
+$target.tapped = true;
+$ordinary.tapped = false;
+turn.number = 3;
+stack.objects = [];
+battlefield.objects = [$target, $ordinary];
+$drawn.zone = A.hand;

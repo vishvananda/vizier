@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.embalm_zero_cost";
+case = "Zero mana embalm retains an existing Zombie subtype without duplication";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "embalm", "token-copy", "graveyard"];
+covers = ["702.128a", "702.128b", "707.2", "602.2b", "307.5"];
+
+definitions {
+  card @subject { name = "Generic Zombie Embalmer"; types = [creature]; subtypes = ["Zombie", "Snake"]; power = 2; toughness = 3; oracle_text = "Embalm {0}"; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $source { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $source ability printed 1 creating $token;
+}

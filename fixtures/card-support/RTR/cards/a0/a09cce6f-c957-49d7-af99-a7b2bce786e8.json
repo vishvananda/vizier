@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Hover Barrier",
+  "oracle_id": "a09cce6f-c957-49d7-af99-a7b2bce786e8",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.RTR.hover-barrier",
+    "set.RTR.hover-barrier.defender",
+    "set.RTR.hover-barrier.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.hover-barrier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Illusion\", \"Wall\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.RTR.hover-barrier.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.hover-barrier.flying",
+      "template": "foundation.combat.flying_defender_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

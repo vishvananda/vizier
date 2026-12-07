@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Kalonian Tusker",
+  "oracle_id": "df7f697e-6886-4897-a024-61ae225c1b34",
+  "collector_numbers": [
+    "182"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M14.kalonian-tusker"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.kalonian-tusker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

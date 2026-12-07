@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.convert_stacked_only_once";
+case = "Two stacked source abilities cannot convert the same source twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "convert", "spell-cast", "token"];
+covers = ["701.28", "702.162", "603.2"];
+
+state {
+  card "Soundwave, Sonic Spy // Soundwave, Superior Captain" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { white: 1, blue: 3, black: 1, colorless: 3 };
+  zone A.library bottom_to_top { card "Ornithopter" as $first_draw; card "Ornithopter" as $second_draw; }
+}
+actions {
+  A cast $subject face back;
+  A cast "Reach Through Mists" as $first hold;
+  A cast "Think Twice" as $second hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.SOI.farbog-revenant";
+case = "Farbog Revenant permits an equal-power block and applies all printed damage keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "skulk", "combat", "boundary:recipient-root-order"];
+covers = ["509.1b", "702.118a", "702.118b", "702.15b"];
+
+state {
+  card "Farbog Revenant" as $evader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Farbog Revenant" as $fighter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Perennial Behemoth" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Custodian of the Trove" as $large { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$evader, $fighter] at B hold;
+  B block [$blocker -> $fighter];
+}

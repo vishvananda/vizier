@@ -1,0 +1,35 @@
+compliance = 3;
+id = "vector.valid.activation_schedule_fields";
+case = "Independent activation windows and delayed source effects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+
+definitions {
+  card @source {
+    name = "Vector Scheduled Source";
+    types = [artifact];
+    abilities {
+      activated deal_damage target 2 {
+        mana_cost = [generic 1];
+        timing = step upkeep activators_turn;
+        schedule next_draw_step { move source owner_hand; }
+      }
+      activated prevent_damage target 3 {
+        mana_cost = [generic 2];
+        timing = continuously_controlled_since_turn_start;
+        schedule next_end_of_combat_step { destroy source; }
+      }
+    }
+  }
+}
+state {
+  mana A = { colorless: 2 };
+  card @source as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+actions {
+  A activate $source ability printed 2 targeting B;
+}

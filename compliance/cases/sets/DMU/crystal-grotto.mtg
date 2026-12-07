@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.DMU.crystal-grotto";
+case = "Crystal Grotto scries on entry and spends both mana abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Crystal Grotto", "land", "scry", "mana", "colorless"];
+covers = ["106.1", "305.1", "401.2", "603.2", "605.1a", "608.2c", "701.22a"];
+
+# Recipient impact: composes existing entry-scry and paid mana-choice shapes.
+# Owners: compiler_scry_entry.rs and compiler_activated_extended.rs.
+# Native proof: this case; foundation.effects.land_entry_scry_one_bottom and
+# foundation.effects.land_entry_scry_other_land_near_miss cover choice and trigger refusal.
+# Recipient support is unverified on this base; native proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, white: 1 };
+  card "Headwater Sentries" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Crystal Grotto" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Crystal Grotto" as $colorless_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Crystal Grotto" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Spatial Contortion" as $colorless_card { owner = A; zone = A.hand; }
+  card "Lightning Bolt" as $red_card { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = ordered [];
+  A activate $colorless_source ability printed 2;
+  A cast $colorless_card targeting $witness hold;
+  A activate $red_source ability printed 3 producing red;
+  A cast $red_card targeting B hold;
+}

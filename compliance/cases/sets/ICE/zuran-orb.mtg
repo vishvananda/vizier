@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.zuran-orb";
+case = "Zuran Orb sacrifices a land for two life once per land, with no activation limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Zuran Orb", "activated-ability", "life-gain", "sacrifice"];
+covers = ["119.3", "602.2b", "608.2c", "701.21a"];
+
+state {
+  player A { life = 18; }
+  card "Zuran Orb" as $orb {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Forest" as $land {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Forest" as $second_land {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  # The cost has no tap and no activation limit, so a second land buys two more
+  # life from the same untapped orb.
+  A activate $orb ability printed 1 choosing { sacrifice = $land; };
+  A activate $orb ability printed 1 choosing { sacrifice = $second_land; };
+}

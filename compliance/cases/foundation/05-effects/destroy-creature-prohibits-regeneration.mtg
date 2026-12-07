@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.destroy_creature_prohibits_regeneration";
+case = "Creature destruction ignores an existing regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "creature", "targeting"];
+covers = ["115.1a", "400.3", "601.2c", "608.2b", "608.2c", "701.8", "701.19", "702.12"];
+
+
+state {
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $destroy { owner = A; zone = hand; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $shield { owner = A; zone = hand; }
+  mana A = { black: 3, green: 1, red: 1 };
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shield targeting $creature;
+  A cast $destroy targeting $creature;
+}

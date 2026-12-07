@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.mobilize.multiple_instances";
+case = "Each instance of mobilize triggers separately and creates its own batch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mobilize"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+definitions {
+  card @subject { name = "Generic Muster Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "Mobilize 1\nMobilize 2"; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

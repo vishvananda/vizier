@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Impale",
+  "oracle_id": "dcdf40a9-5a7e-45b1-aee4-36dda598baaf",
+  "collector_numbers": [
+    "76"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.destroy_creature_indestructible",
+    "foundation.effects.destroy_creature_instant",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.destroy_creature_rejects_hand",
+    "foundation.effects.destroy_creature_rejects_noncreature",
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_creature_target_leaves"
+  ],
+  "set_cases": [
+    "set.RIX.impale"
+  ]
+}

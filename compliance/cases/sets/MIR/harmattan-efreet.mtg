@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MIR.harmattan-efreet";
+case = "Harmattan Efreet grants an opponent's creature flying that expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Harmattan Efreet", "activated-ability", "flying", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "702.9a"];
+
+state {
+  mana B = { red: 2, colorless: 3 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $draw { owner = B; zone = library; }
+  card "Harmattan Efreet" as $efreet { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $expires { owner = B; controller = B; zone = battlefield; }
+  card "Elvish Warrior" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 6, blue: 4, green: 1, red: 2 };
+}
+
+actions {
+  A activate $efreet ability printed 2 targeting $target;
+  A activate $efreet ability printed 2 targeting $expires;
+  A cast "Fault Line" as $damage choosing { variable x = 3; };
+  A cast "Plummet" as $air_destroy targeting $target;
+  A pass priority;
+  B pass priority;
+  B cast "Fault Line" as $after_cleanup choosing { variable x = 3; };
+}

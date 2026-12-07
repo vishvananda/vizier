@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TLA.yuyan-archers";
+case = "Yuyan Archers accepts or declines its entry rummage and has reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Yuyan Archers", "reach", "optional", "discard", "draw"];
+covers = ["702.17a", "603.6a", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Yuyan Archers" as $declined { owner = A; zone = hand; }
+  card "Yuyan Archers" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = hand; }
+  card "Urza's Bauble" as $opponent { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $left; card "Urza's Bauble" as $drawn; }
+  mana A = { red: 2, colorless: 2 };
+  card "Talonrend" as $flyer { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $next_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $declined;
+  A choose for $declined choice 0 = false;
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = $discard;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

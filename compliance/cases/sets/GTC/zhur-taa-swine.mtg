@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.GTC.zhur-taa-swine";
+case = "Zhur-Taa Swine's Bloodrush targets attacking creatures, discards itself, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "bloodrush", "activated-ability", "discard", "attacking", "until-end-of-turn"];
+covers = ["207.2c", "113.6j", "602.2b", "601.2h", "608.2b", "611.2a"];
+
+state {
+  mana A = { red: 1, green: 1, colorless: 1 };
+  card "Mountain" as $b_mana0 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_mana1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_mana2 { owner = B; controller = B; zone = battlefield; }
+  card "Zhur-Taa Swine" as $subject { owner = A; controller = A; zone = hand; }
+  card "Gloom Pangolin" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Zhur-Taa Swine" as $second { owner = B; controller = B; zone = hand; }
+  card "Gloom Pangolin" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$target] at B hold;
+  A activate $subject ability printed 1 targeting $target;
+  B attack [$opponent] at A hold;
+  B activate $second ability printed 1 targeting $opponent;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MMQ.kyren-negotiations";
+case = "Kyren Negotiations taps newly controlled creatures in repeated activations to damage a player and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Kyren Negotiations", "enchantment", "activated-ability", "tap", "damage", "player"];
+covers = ["602.2b", "608.2c", "701.21a"];
+
+# Review: Existing typed tap-creature additional cost and player-or-planeswalker damage compose unchanged. Proof: foundation.effects.fixed_damage_target_player_or_planeswalker_activated; foundation.effects.enters_damage_target_player_or_planeswalker_near_miss.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kyren Negotiations" as $negotiations { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $creature { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Eager Cadet" as $second_creature { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 4}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $negotiations ability printed 1 hold targeting B choosing { sacrifice = $creature; };
+  A pass priority;
+  B pass priority;
+  A activate $negotiations ability printed 1 hold targeting $walker choosing { sacrifice = $second_creature; };
+  A pass priority;
+  B pass priority;
+}

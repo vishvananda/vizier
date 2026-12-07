@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.mana.linked_exile_mana_rejects_later_spell";
+case = "The later exile cannot spend mana produced for the first spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "Ice Cauldron", "boundary:recipient-root-order", "activated-ability", "artifact", "cast", "counter", "exile", "mana", "restriction", "tap"];
+covers = ["106.4", "106.6", "605.1a", "601.2", "602.2b", "608.2c", "613.7", "701.11a"];
+
+state {
+  card "Ice Cauldron" as $cauldron {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Universal Automaton" as $exiled_spell { owner = A; zone = hand; }
+  card "Universal Automaton" as $later_spell { owner = A; zone = hand; }
+  card "Twiddle" as $untap { owner = A; zone = hand; }
+  card "Twiddle" as $second_untap { owner = A; zone = hand; }
+  card "Island" as $first_funding { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $second_funding { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $cauldron ability printed 1 choosing { variable x = 1; };
+  A choose for $cauldron choice 0 = $exiled_spell;
+  A activate $first_funding ability printed 1;
+  A cast $untap targeting $cauldron;
+  A choose for $untap choice 0 = untap;
+  A activate $cauldron ability printed 2;
+  A activate $second_funding ability printed 1;
+  A cast $second_untap targeting $cauldron;
+  A choose for $second_untap choice 0 = untap;
+  A activate $cauldron ability printed 1 choosing { variable x = 0; };
+  A choose for $cauldron choice 0 = $later_spell;
+  A cast $later_spell;
+}

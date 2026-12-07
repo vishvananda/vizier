@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ODY.patrol-hound";
+case = "Patrol Hound discards a card to gain first strike for its first attack but loses it before its next attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Patrol Hound", "activated-ability", "discard", "first strike", "duration", "combat"];
+covers = ["602.2b", "611.2a", "701.9a", "702.7a", "510.4", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Patrol Hound" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $second_discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Balduvian Bears" as $second_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Welding Jar" as $discard { owner = A; zone = hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $hound ability printed 1 choosing { discard = $discard; };
+  A activate $hound ability printed 1 choosing { discard = $second_discard; };
+  A pass priority;
+  B pass priority;
+  A attack [$hound] at B hold;
+  B block [$blocker -> $hound];
+  B attack [] at A hold;
+  A attack [$hound] at B hold;
+  B block [$second_blocker -> $hound];
+}

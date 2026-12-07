@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Diving Griffin",
+  "oracle_id": "8785f9b4-eea2-4b45-9ae4-194b9a715702",
+  "collector_numbers": [
+    "17",
+    "17★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.8ED.diving-griffin",
+    "set.8ED.diving-griffin.flying",
+    "set.8ED.diving-griffin.vigilance",
+    "set.PCY.diving-griffin",
+    "set.PCY.diving-griffin.flying",
+    "set.PCY.diving-griffin.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.diving-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.8ED.diving-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.8ED.diving-griffin.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

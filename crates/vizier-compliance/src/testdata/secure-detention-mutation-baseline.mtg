@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MSC.secure-detention";
+case = "Secure Detention enchants an artifact or creature, creates a Soldier on entry, and prevents the enchanted permanent from attacking, blocking, or activating abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Secure Detention", "aura", "enchant", "artifact", "creature", "token", "attack", "block", "activated-ability"];
+covers = ["303.4", "603.2", "611.2a", "702.5", "608.2c"];
+
+definitions {
+  card @artifact_creature {
+    name = "Secure Detention Artifact Creature";
+    types = [artifact, creature];
+    subtypes = [construct];
+    power = 2;
+    toughness = 2;
+    oracle_text = "{1}, {T}: Draw a card.";
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Secure Detention" as $detention { owner = A; controller = A; zone = A.hand; }
+  card @artifact_creature as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = B; zone = B.library; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A cast $detention targeting $target;
+}

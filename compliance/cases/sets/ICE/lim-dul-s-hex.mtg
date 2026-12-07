@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ICE.lim-dul-s-hex";
+case = "Lim-Dûl's Hex offers each player either upkeep cost and damages the one who declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Lim-Dûl's Hex", "upkeep", "damage", "each-player", "optional-payment", "multiplayer"];
+covers = ["118.3", "120.3a", "500.1", "503.1", "603.1", "603.2", "603.3"];
+
+state {
+  player C { life = 20; }
+  turn {
+    number = 2;
+    active = C;
+    phase = ending;
+    step = end;
+    upcoming = [A, B, C];
+  }
+  mana A = { black: 1 };
+  mana B = { black: 1 };
+  mana C = { colorless: 3 };
+  card "Island" as $library_a { owner = A; zone = library; }
+  card "Island" as $library_b { owner = B; zone = library; }
+  card "Island" as $library_c { owner = C; zone = library; }
+  card "Lim-Dûl's Hex" as $hex {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A payment cancel;
+  B payment auto;
+  C payment auto;
+}

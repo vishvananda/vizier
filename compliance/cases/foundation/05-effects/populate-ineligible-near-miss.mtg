@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.populate_ineligible_near_miss";
+case = "Populate ignores nontoken creatures, noncreature tokens and opposing creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "populate", "token", "copy", "choice"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+state {
+  mana A = { red: 1, white: 1 };
+  mana B = { green: 1, colorless: 2 };
+  card "Jade Mage" as $opposing_maker { owner = B; controller = B; zone = battlefield; }
+  card "Hill Giant" as $real { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Strike It Rich" as $treasure;
+  A pass priority;
+  B activate $opposing_maker ability printed 1 creating $opposing_token;
+  A cast "Wake the Reflections" as $subject;
+}

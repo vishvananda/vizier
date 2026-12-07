@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.WHO.surge-of-brilliance";
+case = "Surge draws zero from hand, foretells, then counts its exile cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "paradox"];
+covers = ["207.2c", "601.2", "603.2", "608.2c", "702.143a", "702.143b"];
+
+# Recipient impact: origin capture extends typed turn usage in both recipients and independent roots.
+# Owners: game/cast_origin.rs, game/triggers_observation.rs, paradox_program.rs.
+# Positive/negative proof: foundation.paradox.draw_graveyard, foundation.paradox.draw_hand_near_miss, foundation.paradox.draw_exile_reset.
+# Local native/PlayerView and serialized-root proof: player_view_paradox_tests.
+# Unified integration admission remains unverified on this isolated backend tree.
+definitions {
+
+}
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, blue: 1 };
+  card "Surge of Brilliance" as $subject { owner = A; zone = hand; }
+  card "Surge of Brilliance" as $normal { owner = A; zone = hand; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Forest" as $bottom; card "Island" as $drawn; card "Mountain" as $turn_draw; }
+}
+actions {
+  A activate $subject ability printed 2;
+  A cast $normal;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $mountain ability printed 1;
+  A activate $island ability printed 1;
+  A cast $subject;
+}

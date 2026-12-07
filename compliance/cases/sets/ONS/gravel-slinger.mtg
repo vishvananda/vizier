@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.ONS.gravel-slinger";
+case = "Gravel Slinger damages an attacking creature and a blocking creature, and turns face up for {1}{W}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Gravel Slinger", "damage", "attacking", "blocking", "morph", "face-down", "face-up"];
+covers = ["120.1", "120.3", "302.6", "506.4", "508.1", "509.1a", "509.1b", "602.2b", "702.37", "708.2"];
+
+state {
+  card "Gravel Slinger" as $face_down { owner = A; zone = hand; }
+  card "Gravel Slinger" as $blocker_slinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gravel Slinger" as $attacker_slinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gravel Slinger" as $morph { owner = A; zone = hand; }
+  card "Rotting Mastodon" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Catacomb Crocodile" as $blocker { counters = {"+0/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 7, white: 1 };
+}
+
+actions {
+  A activate $face_down ability printed 2;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $blocker_slinger ability printed 1 hold choosing {
+    target_group 1 = [$blocker];
+  };
+  A activate $attacker_slinger ability printed 1 choosing {
+    target_group 1 = [$attacker];
+  };
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+}

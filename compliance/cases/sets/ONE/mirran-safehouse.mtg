@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ONE.mirran-safehouse";
+case = "Mirran Safehouse gains land activations from all graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Mirran Safehouse", "continuous-effect", "graveyard", "activated-ability"];
+covers = ["611.3b", "613.1f"];
+
+state {
+  mana A = { colorless: 2, blue: 1 };
+  card "Forest" as $tap_target { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $untap_target { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Mirran Safehouse" as $safehouse { owner = A; controller = A; zone = battlefield; }
+  card "Rishadan Port" as $land { owner = B; controller = B; zone = graveyard; }
+  card "Deserted Temple" as $other_land { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $safehouse ability printed 5 targeting $tap_target;
+  A cast "Twiddle" as $twiddle targeting $safehouse;
+  A choose for $twiddle choice 0 = untap;
+  A activate $safehouse ability printed 3 targeting $untap_target;
+}

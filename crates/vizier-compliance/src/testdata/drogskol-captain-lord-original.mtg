@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DKA.drogskol-captain";
+case = "Drogskol Captain boosts only other controlled Spirits and allows friendly targeting, blocks a flyer, and rejects opposing targeting of another controlled Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Drogskol Captain", "other", "Spirit", "hexproof", "targeting", "power-toughness"];
+covers = ["115.1a", "115.1c", "604.1", "611.3", "613.4c", "702.11b"];
+
+definitions {
+  card @probe { name = "Generic Flying Probe"; types = [creature]; power = 0; toughness = 10; abilities { keyword flying; } }
+  card @ping { name = "Generic Targeted Damage"; types = [instant]; abilities { spell deal_damage target 1; } }
+  card @spirit { name = "Generic Spirit"; types = [creature]; subtypes = [spirit]; power = 1; toughness = 3; }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card @probe as $probe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Drogskol Captain" as $subject { owner = A; controller = A; zone = battlefield; }
+  card @spirit as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Maritime Guard" as $soldier { owner = A; controller = A; zone = battlefield; }
+  card @spirit as $opponent_spirit { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @ping as $friendly targeting $ally;
+  B attack [$probe] at A hold;
+  A block [$subject -> $probe];
+  B cast @ping as $enemy targeting $ally;
+}

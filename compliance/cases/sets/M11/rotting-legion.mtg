@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.M11.rotting-legion";
+case = "Rotting Legion enters the battlefield tapped when cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Rotting Legion", "enters-tapped", "replacement-effect"];
+covers = ["614.1c"];
+
+state {
+  mana A = { colorless: 4, black: 1 };
+  card "Rotting Legion" as $legion {
+    owner = A; controller = A; zone = A.hand;
+  }
+}
+
+actions { A cast $legion; }

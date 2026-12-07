@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ALL.inheritance";
+case = "Inheritance can draw after another player's creature dies and can decline when its own creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Inheritance", "death", "optional-payment", "draw", "trigger"];
+covers = ["118.12", "119.3", "121.1", "603.1", "603.2", "603.3", "608.2c", "700.4"];
+
+state {
+  card "Inheritance" as $inheritance { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $victim_paid { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $victim_declined { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $draw_paid { owner = A; zone = library; }
+  card "Mountain" as $draw_declined { owner = A; zone = library; }
+  mana A = { colorless: 5, black: 4 };
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy_paid targeting $victim_paid hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A cast "Bilbo's Deadly Slice" as $destroy_declined targeting $victim_declined hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

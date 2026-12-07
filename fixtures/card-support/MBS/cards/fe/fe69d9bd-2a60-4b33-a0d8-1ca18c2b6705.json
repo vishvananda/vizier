@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Mirran Crusader",
+  "oracle_id": "fe69d9bd-2a60-4b33-a0d8-1ca18c2b6705",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_black_blocker",
+    "foundation.combat.protection_rejects_green_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.MBS.mirran-crusader"
+  ]
+}

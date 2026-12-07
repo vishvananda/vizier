@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.M20.bloodthirsty-aerialist";
+case = "Bloodthirsty Aerialist gets one counter per life-gain event and ignores opposing life gains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Bloodthirsty Aerialist", "flying", "life-gain", "+1/+1-counter"];
+covers = ["702.9a", "122.1a", "119.3", "603.2"];
+
+definitions {
+  card @life { name = "Aerialist Life Gain Test"; mana_cost = [colorless 1]; types = [instant]; abilities { spell gain_life 3; } }
+}
+
+state {
+  card "Bloodthirsty Aerialist" as $aerialist { owner = B; controller = A; zone = battlefield; }
+  card @life as $life_spell { owner = A; zone = A.hand; }
+  card "Bloodthirsty Aerialist" as $opposing { owner = A; controller = B; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $life_spell targeting A hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @life as $second targeting A;
+  A cast @life as $opponent_gain targeting B;
+}

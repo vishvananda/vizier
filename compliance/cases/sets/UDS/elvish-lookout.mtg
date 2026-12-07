@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.UDS.elvish-lookout";
+case = "Elvish Lookout rejects its controller's targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "shroud", "targeting", "illegal"];
+covers = ["115.1a", "702.18a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Elvish Lookout" as $shroud { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Murder" as $removal targeting $shroud;
+}

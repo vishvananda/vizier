@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.M19.kargan-dragonrider";
+case = "Kargan Dragonrider flies with a controlled Dragon and becomes ground-blockable after it leaves despite an opposing Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Kargan Dragonrider", "Dragon", "flying", "continuous-effect"];
+covers = ["611.3a", "613.4c", "702.9"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  mana B = { colorless: 2, blue: 2 };
+  card "Kargan Dragonrider" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elder Land Wurm" as $dragon { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elder Land Wurm" as $opposing_support { owner = A; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $durable { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject, $ground] at B hold;
+  B block [$blocker -> $ground];
+  B attack [] at A;
+  B cast "Disperse" as $departure targeting $dragon;
+  B cast "Disperse" as $release targeting $lure;
+  A attack [$subject] at B hold;
+  B block [$durable -> $subject];
+}

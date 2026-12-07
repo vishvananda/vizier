@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Brazen Scourge",
+  "oracle_id": "422ef4ec-863a-450e-9577-a0707bc16532",
+  "collector_numbers": [
+    "107",
+    "107†"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.FDN.brazen-scourge",
+    "set.FDN.brazen-scourge.haste",
+    "set.KLD.brazen-scourge",
+    "set.KLD.brazen-scourge.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.brazen-scourge",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Gremlin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KLD.brazen-scourge.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

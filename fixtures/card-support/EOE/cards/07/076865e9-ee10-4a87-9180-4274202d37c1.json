@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Starbreach Whale",
+  "oracle_id": "076865e9-ee10-4a87-9180-4274202d37c1",
+  "collector_numbers": [
+    "77"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.warp_later_turn_recast",
+    "foundation.casting.warp_normal_cast_near_miss",
+    "foundation.casting.warp_reentered_near_miss",
+    "foundation.casting.warp_same_turn_rejected",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.entry_surveil_controller",
+    "foundation.effects.entry_surveil_empty_library",
+    "foundation.effects.entry_surveil_one_graveyard",
+    "foundation.effects.entry_surveil_one_keep",
+    "foundation.effects.entry_surveil_short_library",
+    "foundation.effects.entry_surveil_two_order",
+    "foundation.effects.entry_surveil_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.EOE.starbreach-whale"
+  ]
+}

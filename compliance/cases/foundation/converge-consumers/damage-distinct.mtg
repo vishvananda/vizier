@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.converge_consumers.damage_distinct";
+case = "Damage reaches both sides creatures but excludes players and noncreatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+state {
+  mana A = { red: 1, blue: 1, colorless: 1 };
+  card oracle "cfc8372f-13b6-4628-84c7-066881b287f5" as $subject { owner = A; zone = hand; }
+  card oracle "8ffe4986-9e09-4421-ad26-296a4c0df9e4" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "8ffe4986-9e09-4421-ad26-296a4c0df9e4" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $artifact { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+}

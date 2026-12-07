@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Tree Monkey",
+  "oracle_id": "d7318464-e400-424f-ae6d-a9070c64df04",
+  "collector_numbers": [
+    "148"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.P02.tree-monkey",
+    "set.P02.tree-monkey.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.tree-monkey",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Monkey\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.P02.tree-monkey.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

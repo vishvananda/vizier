@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.CHK.konda-lord-of-eiganjo";
+case = "Konda attacks untapped, grows from Bushido, and survives lethal damage and destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Konda, Lord of Eiganjo", "vigilance", "indestructible", "Bushido", "combat", "power-toughness"];
+covers = ["508.1f", "509.1", "611.2a", "702.12", "702.20a", "702.45"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  player B { life = 20; }
+  card "Konda, Lord of Eiganjo" as $konda {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fusion Elemental" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$konda] at B hold;
+  B block [$blocker -> $konda];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Murder" as $destroy targeting $konda;
+}

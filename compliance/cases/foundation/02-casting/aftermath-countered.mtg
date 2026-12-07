@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.casting.aftermath_countered";
+case = "Countered aftermath is exiled and its draw does not happen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "aftermath"];
+covers = ["702.127a", "709.3", "601.2", "614.1"];
+
+state {
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $two { owner = A; zone = library; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $answer { owner = B; zone = hand; }
+  mana B = { blue: 2 };
+  card oracle "6dd7e861-7ae2-49e6-a9ab-8fd761939e22" as $subject { owner = A; zone = graveyard; }
+  mana A = { blue: 2, green: 1, colorless: 4 };
+}
+
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $answer targeting $subject;
+}

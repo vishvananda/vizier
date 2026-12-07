@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BRO.prison-sentence";
+case = "Prison Sentence enters, scries two, and lets its controller put the chosen card on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Prison Sentence", "aura", "enters", "scry", "lock"];
+covers = ["303.4a", "603.2", "603.6a", "608.2c", "701.22a", "508.1c", "602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 2 };
+  card "Prison Sentence" as $sentence { owner = A; controller = A; zone = A.hand; }
+  card "Amphin Cutthroat" as $host { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  card "Swamp" as $untouched { owner = B; zone = library; }
+}
+
+actions {
+  A cast $sentence targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $sentence choice 0 = ordered [$first];
+}

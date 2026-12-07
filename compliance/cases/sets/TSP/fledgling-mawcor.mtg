@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.TSP.fledgling-mawcor";
+case = "Fledgling Mawcor stays anonymous face down, morphs during opposing combat, blocks a flyer, and taps to damage a creature or player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Fledgling Mawcor", "flying", "morph", "face-down", "face-up", "tap", "any-target", "damage"];
+covers = ["702.9", "702.37", "708.2", "602.2b", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Fledgling Mawcor" as $masked { owner = A; zone = hand; }
+  card "Fledgling Mawcor" as $hidden { owner = A; zone = hand; }
+  card "Fledgling Mawcor" as $player_shooter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fledgling Mawcor" as $creature_shooter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fledgling Mawcor" as $walker_shooter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Storm Crow" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  card "Teferi's Isle" as $morph_land { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A activate $masked ability printed 3;
+  A activate $hidden ability printed 3;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A activate $morph_land ability printed 3;
+  A activate $masked ability printed 3 hold;
+  A activate $player_shooter ability printed 2 targeting B hold;
+  A activate $creature_shooter ability printed 2 targeting $victim hold;
+  A activate $walker_shooter ability printed 2 targeting $walker hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$masked -> $flyer];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.mandatory_creature_sacrifice_unavailable";
+case = "The source deals damage when its controller has no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "upkeep", "sacrifice", "boundary:recipient-root-order"];
+covers = ["118.12", "503.1", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Lord of the Pit" as $subject { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $opponent { owner = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

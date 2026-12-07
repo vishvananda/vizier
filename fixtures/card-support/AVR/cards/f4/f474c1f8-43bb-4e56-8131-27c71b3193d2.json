@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Farbog Explorer",
+  "oracle_id": "f474c1f8-43bb-4e56-8131-27c71b3193d2",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.AVR.farbog-explorer",
+    "set.AVR.farbog-explorer.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.farbog-explorer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.AVR.farbog-explorer.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

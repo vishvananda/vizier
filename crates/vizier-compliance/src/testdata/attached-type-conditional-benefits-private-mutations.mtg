@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.auras.attached_type_conditional_benefits";
+case = "Nature's Embrace pumps an enchanted creature and grants an enchanted land two mana of one color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "aura", "continuous-effect", "power-toughness", "land", "mana"];
+covers = ["303.4", "613.4b", "106.1a", "605.1a"];
+
+definitions {
+
+  card @land { name = "Generic Nature's Embrace Land"; types = [land]; }
+  card @payoff { name = "Generic Two Mana Spell"; mana_cost = [generic 2]; types = [artifact]; }
+}
+
+state {
+  mana A = { green: 6 };
+  card "Balduvian Bears" as $creature { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card @land as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nature's Embrace" as $creature_aura { owner = A; controller = A; zone = hand; }
+  card "Nature's Embrace" as $land_aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $creature_aura targeting $creature;
+  A cast $land_aura targeting $land;
+  A activate $land ability printed 1 producing green;
+  A cast @payoff as $payoff;
+}

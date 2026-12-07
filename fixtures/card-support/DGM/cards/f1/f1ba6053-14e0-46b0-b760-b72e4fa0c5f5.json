@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Steeple Roc",
+  "oracle_id": "f1ba6053-14e0-46b0-b760-b72e4fa0c5f5",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DGM.steeple-roc",
+    "set.DGM.steeple-roc.first-strike",
+    "set.DGM.steeple-roc.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.steeple-roc",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.DGM.steeple-roc.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DGM.steeple-roc.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

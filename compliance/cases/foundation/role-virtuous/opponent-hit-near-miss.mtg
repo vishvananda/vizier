@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.role_virtuous.opponent_hit_near_miss";
+case = "An enchanted opposing creature combat hit does not trigger the source you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-virtuous", "parsed-oracle"];
+covers = ["120.3a", "121.2", "510.2", "603.2c"];
+
+state {
+  mana B = { green: 1, white: 1, colorless: 2, blue: 2 };
+  card "Ellivere of the Wild Court" as $maker { owner = B; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Armored Warhorse" as $host { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ellivere of the Wild Court" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+actions {
+  B cast $maker;
+  B choose for $maker choice 0 = $host;
+  B pass priority; A pass priority;
+  B cast "Boomerang" as $bounce targeting $maker;
+  B attack [$host] at A;
+}

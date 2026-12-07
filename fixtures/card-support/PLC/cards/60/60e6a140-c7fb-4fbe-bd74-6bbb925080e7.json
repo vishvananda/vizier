@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Sulfur Elemental",
+  "oracle_id": "60e6a140-c7fb-4fbe-bd74-6bbb925080e7",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.effects.split_second_allows_mana_activation",
+    "foundation.effects.split_second_ends_on_resolution",
+    "foundation.effects.split_second_rejects_nonmana_activation",
+    "foundation.effects.split_second_rejects_spell",
+    "foundation.effects.static_buff_ends_with_source",
+    "foundation.effects.static_buff_follows_color"
+  ],
+  "set_cases": [
+    "set.PLC.sulfur-elemental"
+  ]
+}

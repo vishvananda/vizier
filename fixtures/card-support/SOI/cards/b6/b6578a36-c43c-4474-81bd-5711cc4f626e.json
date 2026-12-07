@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Hulking Devil",
+  "oracle_id": "b6578a36-c43c-4474-81bd-5711cc4f626e",
+  "collector_numbers": [
+    "165"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOI.hulking-devil"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.hulking-devil",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Devil\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

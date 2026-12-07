@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.source-entry-target-counters.controlled-typal-target";
+case = "Jade Bearer targets another Merfolk controlled by its trigger's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counter-placement", "source-enters", "typal", "boundary:recipient-root-order", "persistence:entry-counter-target-offer"];
+covers = ["122.1a", "603.3d", "608.2b", "608.2c"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "72ddbc9b-f584-433f-9d2d-6e4c374129c4" as $bearer { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $stolen { owner = A; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonmerfolk { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $bearer hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $bearer choice 0 = $borrowed;
+  A pass priority;
+  B pass priority;
+}

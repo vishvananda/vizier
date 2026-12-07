@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.TOR.narcissism";
+case = "Narcissism discards a card or sacrifices itself to give a target creature plus two plus two until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Narcissism", "activated-ability", "creature", "discard", "enchantment", "power-toughness", "sacrifice", "target"];
+covers = ["115.1a", "602.2b", "608.2c", "611.2a", "613.4c", "701.9a", "701.17a"];
+
+state {
+  mana A = { green: 2 };
+  card "Narcissism" as $narcissism { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $opponent_creature { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $own_creature { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $discarded { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $narcissism ability printed 1 choosing {
+    target_group 1 = [$opponent_creature];
+    discard = $discarded;
+  };
+  A activate $narcissism ability printed 2 choosing { target_group 1 = [$own_creature]; };
+}

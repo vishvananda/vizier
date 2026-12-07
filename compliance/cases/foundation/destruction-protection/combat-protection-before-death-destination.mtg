@@ -1,0 +1,43 @@
+compliance = 5;
+id = "foundation.destruction-protection.combat-protection-before-death-destination";
+case = "The second controller keeps the chosen destruction shield while deciding a graveyard replacement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "combat", "regeneration", "replacement", "state-based", "boundary:recipient-root-order", "persistence:combat-protection-before-death-destination"];
+covers = ["101.4", "510.2", "614.8", "616.1e", "701.19a", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 5, white: 1 };
+  mana B = { colorless: 2, black: 1 };
+  card oracle "0df0503b-25e7-499b-a703-a867f2da790c" as $revolt { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da2f0d16-3cb4-492d-8535-52a31dbae95e" as $pyramids { owner = A; zone = battlefield; }
+  card oracle "964c2003-cef0-4ac7-9f66-4e20893c8e50" as $sword { owner = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $victim { owner = B; zone = battlefield; }
+  card oracle "dffa7c06-096a-47f8-9645-1ba7306ba5b0" as $mark { owner = B; zone = hand; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $reserve { owner = A; zone = library; }
+}
+
+actions {
+  B cast $mark targeting $victim;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A cast $ward targeting $forest;
+  A activate $pyramids ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$forest];
+  };
+  A attack [$forest] at B hold;
+  A activate $sword ability printed 1 targeting $forest hold;
+  A pass priority; B pass priority;
+  B block [$victim -> $forest];
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $pyramids choice 0 = 2;
+  checkpoint;
+  B choose for $mark choice 0 = true;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.GPT.gigadrowse";
+case = "Gigadrowse spends replicate mana and taps its targeted permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Existing owners: vizier-content-magic-compiler Oracle lowering; vizier-magic replicate casting/spell copies.
+# Composition proof: set.GPT.gigadrowse; boundary proof: foundation.replicate.unaffordable.
+# No representation or continuation changes; recipient support remains unverified.
+# Native evidence does not establish PlayerView admission.
+tags = ["set:GPT", "replicate", "copy", "tap-permanent"];
+covers = ["601.2b", "608.2c", "702.56a"];
+
+state {
+  card "Gigadrowse" as $drowse { owner = A; zone = hand; }
+  card "Sol Ring" as $original { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $copy_target { owner = B; zone = battlefield; }
+  card "Tropical Island" as $third { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $creature { owner = A; zone = battlefield; }
+  card "Bad Moon" as $untouched { owner = B; zone = battlefield; }
+  card "Gigadrowse" as $plain { owner = A; zone = hand; }
+  mana A = { blue: 4 };
+}
+actions {
+  A cast $drowse hold choosing { target_group 1 = [$original]; choice 0 = 2; };
+  A pass priority; B pass priority;
+  A choose for $drowse choice 0 = $copy_target;
+  A choose for $drowse choice 1 = $third;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $plain targeting $creature;
+}

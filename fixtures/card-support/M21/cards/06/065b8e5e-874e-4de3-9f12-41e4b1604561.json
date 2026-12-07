@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Blood Glutton",
+  "oracle_id": "065b8e5e-874e-4de3-9f12-41e4b1604561",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.M21.blood-glutton",
+    "set.M21.blood-glutton.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M21.blood-glutton",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M21.blood-glutton.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

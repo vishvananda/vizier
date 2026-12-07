@@ -1,0 +1,64 @@
+use super::*;
+
+pub(crate) fn creature_type_values_round_trip_without_losing_their_domain() {
+    for id in [0, 17, u32::MAX] {
+        let value = DecisionValue::CreatureType(vizier_content_magic::SubtypeId::from_index(id));
+        assert_eq!(decode(encode(value)).unwrap(), value);
+        let evaluated = value.evaluation_value();
+        assert_eq!(
+            super::super::evaluation_value::decode(super::super::evaluation_value::encode(
+                &evaluated
+            ))
+            .unwrap(),
+            evaluated
+        );
+        assert_eq!(value.domain(), vizier_rules::ScalarChoiceKind::CreatureType);
+        assert_eq!(
+            domain(u32::from(value.domain().tag())).unwrap(),
+            value.domain()
+        );
+    }
+    assert!(domain(0).is_err());
+    assert!(domain(256).is_err());
+    assert_eq!(
+        domain(6).unwrap(),
+        vizier_rules::ScalarChoiceKind::VoteOption
+    );
+    assert_eq!(domain(7).unwrap(), vizier_rules::ScalarChoiceKind::LandType);
+    assert!(domain(9).is_err());
+    for index in [0, 1, 62] {
+        let value = DecisionValue::VoteOption(index);
+        assert_eq!(decode(encode(value)).unwrap(), value);
+    }
+    for index in [63, u16::MAX] {
+        assert!(decode(encode(DecisionValue::VoteOption(index))).is_err());
+    }
+}
+
+#[test]
+fn counter_kind_round_trips_in_public_and_retained_choices() {
+    use crate::state::{CounterKindId, EvaluationValue};
+    use crate::wire::evaluation_value;
+
+    let donor = vizier_core::ObjectId::from_parts(3, 2);
+    for id in [1, 14, u32::MAX] {
+        let choice = DecisionValue::CounterKind(CounterKindId(id));
+        let encoded = encode(choice);
+        assert!(
+            matches!(encoded.kind, Some(wire::decision_value::Kind::CounterKind(counter)) if counter.value == id)
+        );
+        assert_eq!(decode(encoded).unwrap(), choice);
+        assert_eq!(choice.domain(), vizier_rules::ScalarChoiceKind::CounterKind);
+        assert_eq!(domain(8).unwrap(), choice.domain());
+        for value in [
+            choice.evaluation_value(),
+            EvaluationValue::CounterKindOptions(Some(donor)),
+            EvaluationValue::CounterKindOptions(None),
+        ] {
+            assert_eq!(
+                evaluation_value::decode(evaluation_value::encode(&value)).unwrap(),
+                value
+            );
+        }
+    }
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOM.skinrender";
+case = "Skinrender puts three minus-one counters on one target creature as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Skinrender", "enters", "target", "minus-one-minus-one-counters"];
+covers = ["603.2", "603.3", "603.6c", "608.2c", "122.1a", "613.4c"];
+
+state {
+  mana A = { black: 4, colorless: 4 };
+  card "Skinrender" as $skinrender { owner = A; controller = A; zone = hand; }
+  card "Skinrender" as $self_render { owner = A; controller = A; zone = hand; }
+  card "Bonebreaker Giant" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $skinrender;
+  A choose for $skinrender choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast $self_render;
+  A choose for $self_render choice 0 = $self_render;
+  A pass priority;
+  B pass priority;
+}

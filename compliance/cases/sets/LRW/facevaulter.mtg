@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.LRW.facevaulter";
+case = "Facevaulter's +2/+2 expires at cleanup while a new activation still applies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Facevaulter", "activated-ability", "goblin", "sacrifice", "pump", "duration"];
+covers = ["602.2b", "608.2c", "701.17a", "613.1g"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Facevaulter" as $old_facevaulter { owner = A; controller = A; zone = battlefield; }
+  card "Facevaulter" as $new_facevaulter { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Piker" as $old_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Piker" as $new_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $old_facevaulter ability printed 1 choosing {
+    sacrifice = $old_fodder;
+  };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $swamp ability printed 1;
+  A activate $new_facevaulter ability printed 1 choosing {
+    sacrifice = $new_fodder;
+  };
+  B pass priority;
+  A pass priority;
+}

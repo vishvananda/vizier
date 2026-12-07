@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FEM.thrull-wizard";
+case = "Thrull Wizard counters a black spell unless its controller pays {B} or {3}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Thrull Wizard", "activated-ability", "counter", "black", "optional-payment"];
+covers = ["115.1a", "118.12", "602.2b", "608.2b", "608.2c", "701.5a"];
+
+state {
+  card "Thrull Wizard" as $wizard {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scathe Zombies" as $first_spell { owner = B; controller = B; zone = hand; }
+  card "Dark Ritual" as $second_spell { owner = B; controller = B; zone = hand; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = { black: 5, colorless: 7 };
+}
+
+actions {
+  B cast $first_spell hold;
+  B pass priority;
+  A activate $wizard ability printed 1 targeting $first_spell;
+  B payment auto;
+  B cast $second_spell hold;
+  B pass priority;
+  A activate $wizard ability printed 1 targeting $second_spell;
+  B payment auto;
+}

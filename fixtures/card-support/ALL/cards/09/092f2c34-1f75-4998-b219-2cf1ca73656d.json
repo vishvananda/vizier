@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Elvish Ranger",
+  "oracle_id": "092f2c34-1f75-4998-b219-2cf1ca73656d",
+  "collector_numbers": [
+    "88a",
+    "88b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ALL.elvish-ranger",
+    "set.POR.elvish-ranger"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.elvish-ranger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Elf\", \"Ranger\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

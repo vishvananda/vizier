@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOS.pterafractyl";
+case = "Pterafractyl pays X, enters with X +1/+1 counters, flies, and gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Pterafractyl", "flying", "X", "+1/+1-counter", "enters-with", "triggered-ability", "life"];
+covers = ["601.2a", "107.3", "614.1c", "122.6", "702.9", "603.2", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pterafractyl" as $entry { owner = A; controller = A; zone = hand; }
+  mana A = { green: 4, blue: 1 };
+}
+
+actions {
+  A cast $entry choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

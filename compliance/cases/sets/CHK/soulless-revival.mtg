@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.CHK.soulless-revival";
+case = "Soulless Revival returns creature cards from its caster's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Soulless Revival", "return", "creature-card", "graveyard", "splice", "arcane"];
+covers = ["701.19a", "702.47"];
+
+state {
+  mana A = { black: 4, green: 1, colorless: 1 };
+  card "Soulless Revival" as $ordinary { owner = A; zone = hand; }
+  card "Soulless Revival" as $spliced { owner = A; zone = hand; }
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Glory Seeker" as $own { owner = A; zone = A.graveyard; }
+  card "Glory Seeker" as $own_spliced { owner = A; zone = A.graveyard; }
+  card "Glory Seeker" as $opponent { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $ordinary choosing { target_group 1 = [$own]; };
+  A pass priority;
+  B pass priority;
+  A begin_cast $host;
+  A payment splice $spliced;
+  A choose for $host choice 0 = $own_spliced;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

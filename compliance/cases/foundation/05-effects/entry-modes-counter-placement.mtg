@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.effects.entry_modes_counter_placement";
+case = "Stomper and Druid entry modes place the stated counters or take their alternative actions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "modal", "counter", "boundary:recipient-root-order", "persistence:entry-modes-counter-placement"];
+covers = ["122.1a", "603.3c", "603.3d", "700.2", "701.34"];
+
+state {
+  mana A = { colorless: 10, green: 6 };
+  card oracle "6a381121-9134-489c-8c7e-44be1936b0e2" as $stomper { owner = A; zone = A.hand; }
+  card oracle "6a381121-9134-489c-8c7e-44be1936b0e2" as $healer { owner = A; zone = A.hand; }
+  card oracle "828fe0c0-e280-4a8b-9e49-68cb34c2da97" as $druid { owner = A; zone = A.hand; }
+  card oracle "828fe0c0-e280-4a8b-9e49-68cb34c2da97" as $proliferator { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $stomper;
+  A choose for $stomper choice 0 = 1;
+  checkpoint;
+  A choose for $stomper choice 0 = $ally;
+  A pass priority;
+  B pass priority;
+  A cast $healer;
+  A choose for $healer choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A cast $druid;
+  A choose for $druid choice 0 = 1;
+  A choose for $druid choice 0 = $opponent;
+  A pass priority;
+  B pass priority;
+  A cast $proliferator;
+  A choose for $proliferator choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $proliferator choice 0 = [$opponent];
+}

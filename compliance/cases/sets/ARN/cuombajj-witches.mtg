@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ARN.cuombajj_witches";
+case = "Cuombajj Witches lets an opponent choose the second damage target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Cuombajj Witches", "activated-ability", "choice", "damage", "target"];
+covers = ["115.1c", "602.2b", "608.2c"];
+
+state {
+  card "Cuombajj Witches" as $witches {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $witches ability printed 1 targeting B;
+  B choose for $witches choice 0 = A;
+}

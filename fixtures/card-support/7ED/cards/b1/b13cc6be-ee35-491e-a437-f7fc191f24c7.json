@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Fighting Drake",
+  "oracle_id": "b13cc6be-ee35-491e-a437-f7fc191f24c7",
+  "collector_numbers": [
+    "73",
+    "73★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.7ED.fighting-drake",
+    "set.7ED.fighting-drake.flying",
+    "set.8ED.fighting-drake",
+    "set.8ED.fighting-drake.flying",
+    "set.TMP.fighting-drake",
+    "set.TMP.fighting-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.fighting-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.7ED.fighting-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

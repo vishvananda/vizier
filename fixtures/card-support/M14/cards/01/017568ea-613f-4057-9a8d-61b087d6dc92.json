@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Minotaur Abomination",
+  "oracle_id": "017568ea-613f-4057-9a8d-61b087d6dc92",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M14.minotaur-abomination"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.minotaur-abomination",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Minotaur\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

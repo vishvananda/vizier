@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Undertaker",
+  "oracle_id": "a8ffbf6d-44e9-44e4-846c-4f894078130e",
+  "collector_numbers": [
+    "167"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand",
+    "foundation.mana.activated_discard_chosen_card_cost"
+  ],
+  "set_cases": [
+    "set.MMQ.undertaker"
+  ]
+}

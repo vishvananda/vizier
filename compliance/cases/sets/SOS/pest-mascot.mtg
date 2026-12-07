@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.SOS.pest-mascot";
+case = "Pest Mascot gets a counter when its controller gains life, not when an opponent does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Pest Mascot", "trample", "life-gain", "plus-one-counter"];
+covers = ["119.3", "603.2", "122.1", "702.19a"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  mana B = { colorless: 1, white: 1 };
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pest Mascot" as $mascot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blessed Wine" as $gain { owner = A; zone = A.hand; }
+  card "Blessed Wine" as $opponent_gain { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast $gain;
+  A pass priority;
+  B cast $opponent_gain;
+  A cast "Blessed Wine" as $second_gain;
+  A attack [$mascot] at B hold;
+  B block [$blocker -> $mascot];
+  A assign combat_damage from $mascot = [$blocker: 1, B: 3];
+}

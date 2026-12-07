@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_prevention_blocker";
+case = "attached combat prevention blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules"];
+covers = ["303.4", "702.157", "702.3", "701.11", "701.20"];
+
+state {
+ card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 3, colorless: 2 };
+  card oracle "089788ce-d06c-4a85-915c-82e2cb5b0103" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $coven_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "39bfe194-1662-4c0e-a7c6-ea7764d29b65" as $coven_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "9cda6cb8-c254-413a-babd-0e24e7b89cc4" as $coven_three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A cast $aura targeting $target; A attack [$attacker] at B hold; B block [$target -> $attacker]; }

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.source-pump.tapped-near-miss";
+case = "A second tap activation is refused even though its first boost resolved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "power-toughness", "until-end-of-turn"];
+covers = ["107.4", "302.6", "602.1", "611.2a", "613.4c", "514.2"];
+
+state {
+  card oracle "f0ab6ca6-098a-416a-89b2-9a93c9d0e60b" as $both { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $both ability printed 1;
+  A activate $both ability printed 1;
+}

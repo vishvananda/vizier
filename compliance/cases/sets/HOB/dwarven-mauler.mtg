@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.HOB.dwarven-mauler";
+case = "Dwarven Mauler reduces Equip targeting it and the Equipment attaches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Dwarven Mauler", "equip", "artifact", "target", "cost-reduction"];
+covers = ["118.7", "602.2b", "604.1", "611.3b"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Dwarven Mauler" as $mauler {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Brawler's Plate" as $equipment {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $mauler;
+}

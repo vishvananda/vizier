@@ -1,0 +1,125 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+//! Enumerate the bounded product of each declared attacker's issued defenders.
+use super::simulation_actions::Context;
+use crate::{
+    AnalysisHandle, SimulationActionKind, SimulationError, SimulationTarget, VisibleDefender,
+};
+use std::collections::BTreeMap;
+
+pub(super) fn issued(
+    context: &Context,
+    offer: &crate::ActionOffer,
+) -> Result<BTreeMap<AnalysisHandle, Vec<SimulationTarget>>, SimulationError> {
+    let preview = offer
+        .preview
+        .as_ref()
+        .ok_or(SimulationError::InvalidAction)?;
+    preview
+        .attacks
+        .iter()
+        .map(|attack| {
+            let targets = attack
+                .defender_choices
+                .iter()
+                .map(|target| match target {
+                    VisibleDefender::Player(player) => Ok(SimulationTarget::Player(*player)),
+                    VisibleDefender::Planeswalker(handle) => {
+                        context.handle(*handle).map(SimulationTarget::Card)
+                    }
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok((context.handle(attack.attacker)?, targets))
+        })
+        .collect()
+}
+
+pub(super) fn append(
+    attackers: &[AnalysisHandle],
+    defender: vizier_core::PlayerId,
+    issued: &BTreeMap<AnalysisHandle, Vec<SimulationTarget>>,
+    limit: usize,
+    output: &mut Vec<SimulationActionKind>,
+) -> bool {
+    let targets = attackers
+        .iter()
+        .map(|attacker| {
+            issued
+                .get(attacker)
+                .cloned()
+                .unwrap_or_else(|| vec![SimulationTarget::Player(defender)])
+        })
+        .collect::<Vec<_>>();
+    if targets.iter().any(Vec::is_empty) {
+        return true;
+    }
+    let mut indices = vec![0; targets.len()];
+    loop {
+        if output.len() >= limit {
+            return false;
+        }
+        let choices = attackers
+            .iter()
+            .zip(&targets)
+            .zip(&indices)
+            .map(|((attacker, choices), index)| (*attacker, choices[*index].clone()))
+            .collect::<Vec<_>>();
+        let choices = if choices
+            .iter()
+            .all(|(_, target)| *target == SimulationTarget::Player(defender))
+        {
+            Vec::new()
+        } else {
+            choices
+        };
+        output.push(SimulationActionKind::Attack {
+            attackers: attackers.to_vec(),
+            defender,
+            attacker_defenders: choices,
+        });
+        let Some(index) = (0..indices.len())
+            .rev()
+            .find(|index| indices[*index] + 1 < targets[*index].len())
+        else {
+            break;
+        };
+        indices[index] += 1;
+        indices[index + 1..].fill(0);
+    }
+    true
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    pub(crate) fn independent_defenders_include_mixed_attacks_and_respect_the_limit() {
+        let a = AnalysisHandle(1);
+        let b = AnalysisHandle(2);
+        let walker = AnalysisHandle(3);
+        let player = vizier_core::PlayerId(2);
+        let issued = BTreeMap::from([
+            (
+                a,
+                vec![
+                    SimulationTarget::Player(player),
+                    SimulationTarget::Card(walker),
+                ],
+            ),
+            (
+                b,
+                vec![
+                    SimulationTarget::Player(player),
+                    SimulationTarget::Card(walker),
+                ],
+            ),
+        ]);
+        let mut output = Vec::new();
+        assert!(append(&[a, b], player, &issued, 4, &mut output));
+        assert_eq!(output.len(), 4);
+        assert!(
+            matches!(&output[2], SimulationActionKind::Attack { attacker_defenders, .. } if attacker_defenders == &vec![(a,SimulationTarget::Card(walker)),(b,SimulationTarget::Player(player))])
+        );
+        output.clear();
+        assert!(!append(&[a, b], player, &issued, 2, &mut output));
+        assert_eq!(output.len(), 2);
+    }
+}

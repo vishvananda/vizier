@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.attached-additive-subtype-rejects-black";
+case = "Nonblack enchant restriction rejects a multicolored black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Aura", "attached-characteristics"];
+covers = ["303.4", "613.4"];
+
+state {
+  mana A = { colorless: 1, white: 1, blue: 1 };
+  card oracle "1c4561d1-377c-4a6a-b7a2-8ce81efa39c6" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bb4be6b2-507c-4d7c-bea4-010670dce3da" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+}

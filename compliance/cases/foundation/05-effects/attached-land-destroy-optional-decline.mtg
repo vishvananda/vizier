@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attached_land_destroy_optional_decline";
+case = "The land is destroyed before its controller declines reattachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "destroy", "land", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.8a", "704.4", "704.5m"];
+
+state {
+  card "Mountain" as $enchanted { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $replacement { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = { red: 0 };
+}
+
+actions {
+  A cast "Kudzu" as $kudzu targeting $enchanted;
+  A pass priority;
+  B cast "Spark Spray" as $spell targeting A hold;
+  B pass priority;
+  A pass priority;
+  B choose for $kudzu choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.ICE.river-delta";
+case = "River Delta adds either color with a depletion counter, skips its untap step, and loses the counter at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "River Delta", "land", "mana", "counter", "trigger", "untap-step", "upkeep"];
+covers = ["122.1", "305.6", "502.3", "503.1", "603.1", "603.2", "603.3", "605.1a", "605.3a", "605.3b", "608.2c"];
+
+state {
+  card "River Delta" as $first {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "River Delta" as $second { owner = A; zone = hand; }
+  card "Fugitive Wizard" as $first_spell { owner = A; zone = hand; }
+  card "Muck Rats" as $second_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  mana A = { blue: 0 };
+}
+
+actions {
+  A activate $first ability printed 3 producing blue;
+  A cast $first_spell;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $second;
+  A cast $second_spell;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.typecycling_near_miss";
+case = "The same paid Plainscycling activation is illegal on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "typecycling", "near-miss", "illegal"];
+covers = ["113.6", "602.2b", "702.29d"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Noble Templar" as $cycler { owner = A; controller = A; zone = battlefield; }
+  card "Savannah" as $plains { owner = A; zone = library; }
+  card "Island" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+}

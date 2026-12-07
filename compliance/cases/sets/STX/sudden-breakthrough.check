@@ -1,0 +1,13 @@
+legal;
+$breakthrough.zone = A.graveyard;
+$target.zone = battlefield;
+$target.power = 1;
+$target.toughness = 2;
+$drawn.zone = A.hand;
+stack.objects = [];
+$payment.zone = A.graveyard;
+$target.damage = 1;
+$blocker.zone = B.graveyard;
+battlefield.objects = [$target];
+$second_blocker.zone = B.graveyard;
+turn.number = 4;

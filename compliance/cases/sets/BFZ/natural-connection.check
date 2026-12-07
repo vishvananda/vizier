@@ -1,0 +1,9 @@
+legal;
+$spell.zone = A.graveyard;
+$declined.zone = A.graveyard;
+$basic.zone = battlefield;
+$basic.controller = A;
+$basic.tapped = true;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 2;
+stack.objects = [];

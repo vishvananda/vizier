@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LEG.vampire-bats";
+case = "Vampire Bats flies and can activate its +1/+0 ability no more than twice each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Vampire Bats", "activated-ability", "flying", "power-toughness", "twice-each-turn"];
+covers = ["302.6", "602.1", "602.2b", "611.2a", "613.4c", "702.9a"];
+
+state {
+  card "Vampire Bats" as $bats {
+    owner = A; controller = A; zone = hand;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $bats;
+  A activate $bats ability printed 2;
+  A activate $bats ability printed 2;
+}

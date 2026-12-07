@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.combat.afflict_unblocked_near_miss";
+case = "An unblocked Afflict creature does not trigger when another attacker is blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "afflict", "life-loss"];
+covers = ["509.1h", "603.2", "603.3", "608.2", "702.130"];
+
+state {
+  card oracle "55c419e9-43f2-4d2d-8c13-057a48d47b53" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject, $other] at B hold;
+  B block [$blocker -> $other];
+  A pass priority;
+}

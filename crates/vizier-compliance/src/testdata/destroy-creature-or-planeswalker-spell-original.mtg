@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.destroy_creature_or_planeswalker_spell";
+case = "Instant and sorcery destruction accept either type, including a creature planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["destroy", "creature-or-planeswalker"];
+covers = ["115.1a", "608.2b", "608.2c", "701.8a"];
+
+definitions {
+  card @creature { name = "Generic Durable Creature"; types = [creature]; power = 4; toughness = 7; }
+  card @both { name = "Generic Animated Walker"; types = [creature, planeswalker]; power = 2; toughness = 5; loyalty = 6; }
+}
+state {
+  mana A = { colorless: 2, black: 5, red: 1 };
+  card "Hero's Downfall" as $instant { owner = A; zone = hand; }
+  card "Dreadbore" as $sorcery { owner = A; zone = hand; }
+  card "Hero's Downfall" as $second { owner = A; zone = hand; }
+  card @creature as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = A; zone = battlefield; }
+  card @both as $both { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $other { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $instant targeting $creature;
+  A cast $sorcery targeting $walker;
+  A cast $second targeting $both;
+}

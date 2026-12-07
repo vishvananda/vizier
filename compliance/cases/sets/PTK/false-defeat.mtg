@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.PTK.false-defeat";
+case = "False Defeat returns a creature card from your graveyard to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "False Defeat", "battlefield", "creature", "graveyard", "targeting"];
+covers = ["110.2a", "115.1a", "400.3", "400.7", "601.2c", "608.2b", "608.2c"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card "Balduvian Bears" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast "False Defeat" as $false_defeat targeting $target;
+}

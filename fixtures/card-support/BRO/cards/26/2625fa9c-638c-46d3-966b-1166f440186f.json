@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Goblin Firebomb",
+  "oracle_id": "2625fa9c-638c-46d3-966b-1166f440186f",
+  "collector_numbers": [
+    "235"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_artifact_opponent_turn",
+    "foundation.effects.tap_sacrifice_destroy_permanent_rejects_hand",
+    "foundation.effects.tap_sacrifice_destroys_any_permanent_type",
+    "foundation.effects.target_permanent_type_union_excludes_planeswalker"
+  ],
+  "set_cases": [
+    "set.BRO.goblin-firebomb"
+  ]
+}

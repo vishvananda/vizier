@@ -1,0 +1,22 @@
+{
+  "oath-of-lim-dul-exactly-enough-permanents.cantrip": {
+    "sha256": "5473411c1b16d77a8aff02f47d52dde92d45cf7a212d687ebfa2979b5a3ba0d6",
+    "diagnostic": "line 34: prompt or answer was offered: Bot1.Choose",
+    "reason": "Vizier resolves the sacrifice separately for each life lost. Cantrip combines the sacrifices and omits the choice when the player has exactly enough permanents."
+  },
+  "runesword-counts-only-damage-dealt-after-it-resolved.cantrip": {
+    "sha256": "ce4a3d0f6b847d5bb11ff5afd5d3ac587e647564e313ba3b95728ae47facbeeb",
+    "diagnostic": "line 91: prompt or answer was offered: Bot2.Replace",
+    "reason": "Vizier includes damage dealt earlier in the turn when offering the exile replacement. Cantrip starts counting when the ability resolves."
+  },
+  "runesword-twice-in-a-turn-on-two-creatures-exiles-what-each-kills.cantrip": {
+    "sha256": "6dde93e89f3cd0cc1dbd027b621f2255185caa62133f8a7b23307a3e04fbf9f6",
+    "diagnostic": "line 90: expected Exile = Llanowar Elves, observed \"Llanowar Elves; Phyrexian Walker\"",
+    "reason": "Vizier includes earlier damage from the second affected creature and exiles Phyrexian Walker. Cantrip begins the second damage window when that ability resolves."
+  },
+  "runesword-two-runeswords-each-count-from-their-own-resolution.cantrip": {
+    "sha256": "ffceb071353b9c1a4b52871e370440446f802d73b3170e1924c32299dfb46522",
+    "diagnostic": "line 95: expected Exile = Llanowar Elves, observed \"Llanowar Elves; Grizzly Bears\"",
+    "reason": "Vizier includes earlier damage when the second Runesword replacement applies and exiles Grizzly Bears. Cantrip starts each damage window at its own resolution."
+  }
+}

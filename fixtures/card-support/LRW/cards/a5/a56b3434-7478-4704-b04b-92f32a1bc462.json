@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Hillcomber Giant",
+  "oracle_id": "a56b3434-7478-4704-b04b-92f32a1bc462",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.mountainwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.LRW.hillcomber-giant",
+    "set.LRW.hillcomber-giant.mountainwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.hillcomber-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Giant\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.LRW.hillcomber-giant.mountainwalk",
+      "template": "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

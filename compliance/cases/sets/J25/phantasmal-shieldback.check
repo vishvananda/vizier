@@ -1,0 +1,12 @@
+legal;
+$shieldback.zone = A.graveyard;
+$spell.zone = A.graveyard;
+$draw.zone = A.hand;
+stack.objects = [];
+$borrowed.zone = B.graveyard;
+$second_draw.zone = A.hand;
+$owner_top.zone = B.library;
+$untargeted.zone = battlefield;
+$pinger.tapped = true;
+A.cards_drawn = 2;
+B.cards_drawn = 0;

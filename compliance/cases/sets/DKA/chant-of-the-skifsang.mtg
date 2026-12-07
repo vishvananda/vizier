@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DKA.chant-of-the-skifsang";
+case = "Chant of the Skifsang gives the enchanted creature -13/-0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Chant of the Skifsang", "aura", "attachment", "continuous-effect"];
+covers = ["303.4", "303.4a", "608.3b", "611.3b", "613.4c"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast oracle "5c902588-b16e-4679-b89e-7b11c928061f" as $aura targeting $target;
+}

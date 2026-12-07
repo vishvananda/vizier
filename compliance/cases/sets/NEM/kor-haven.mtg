@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.NEM.kor-haven";
+case = "Kor Haven makes colorless mana, prevents only its target's combat damage and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Kor Haven", "activated-ability", "combat", "damage-prevention", "attacking-creature", "duration"];
+covers = ["508.1", "509.1", "510.1", "615.1a", "615.7", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kor Haven" as $mana_haven { owner = A; controller = A; zone = battlefield; }
+  card "Kor Haven" as $haven { owner = B; controller = B; zone = battlefield; }
+  card "Prodigal Sorcerer" as $prevented { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spatial Contortion" as $payment { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Island" as $turn_draw; card "Mountain" as $mana_draw; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 1 };
+  mana B = { white: 1, green: 1 };
+  card "Moss Monster" as $proof { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $draw_funding { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $untap_funding { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $mana_haven ability printed 1;
+  A cast $payment targeting $proof;
+  A payment spend colorless from $mana_haven;
+  A payment spend colorless;
+  A payment commit;
+  A activate $draw_funding ability printed 1;
+  A cast "Reach Through Mists" as $draw_spell;
+  A attack [$prevented, $other] at B hold;
+  A pass priority;
+  B activate $haven ability printed 2 targeting $prevented;
+  A activate $untap_funding ability printed 1;
+  A cast "Twiddle" as $untap targeting $prevented;
+  A choose for $untap choice 0 = untap;
+  A activate $prevented ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  A attack [$prevented, $other] at B;
+}

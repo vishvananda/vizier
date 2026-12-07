@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.MSC.hit-monkey";
+case = "Hit-Monkey survives an opposing counterspell, attacks immediately without tapping, then blocks and kills a larger flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hit-Monkey", "can't be countered", "reach", "vigilance", "deathtouch", "hexproof", "haste"];
+covers = ["601.2", "608.2b", "702.2", "702.10", "702.17", "702.20", "701.5a", "702.11"];
+
+definitions {
+  card @flyer { name = "Monkey Flying Attacker"; types = [creature]; power = 0; toughness = 8; abilities { keyword flying; } }
+  card @counter { name = "Hit-Monkey Counterspell"; mana_cost = [colored blue 1]; colors = [blue]; types = [instant]; abilities { spell counter_target_spell; } }
+}
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Hit-Monkey" as $subject { owner = A; controller = A; zone = hand; }
+  card @counter as $counter_spell { owner = B; controller = B; zone = hand; }
+  card @flyer as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B cast $counter_spell as $counter_cast targeting $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B hold;
+  B block [];
+  B attack [$attacker] at A hold;
+  A block [$subject -> $attacker];
+}

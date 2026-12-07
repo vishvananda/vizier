@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Ancient Carp",
+  "oracle_id": "84122d1e-7657-42fa-8724-c4a3a19729a6",
+  "collector_numbers": [
+    "44"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DTK.ancient-carp"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.ancient-carp",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Fish\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

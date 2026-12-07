@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.attached_next_spell";
+case = "a next-spell grant grants an enchanted artifact an activation whose target chooses mana and gains cascade on their next spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "mana-choice", "cascade", "target-player"];
+covers = ["303.4a", "605.1a", "106.4", "702.85a", "702.85b", "702.85c", "603.3"];
+
+definitions {
+  card @aura { name = "Generic attached-next-spell Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant artifact or land\nEnchanted permanent has \"{T}: Target player adds two mana of any one color. The next spell they cast this turn has cascade.\""; mana_cost = [generic 3, colored red 1, colored green 1]; }
+  card @artifact { name = "Generic a next-spell grant Artifact"; types = [artifact]; }
+  card @proof_spell { name = "Generic Two Red Cascade Proof"; mana_cost = [colored red 2]; types = [instant]; oracle_text = "You gain 1 life."; }
+  card @hit { name = "Generic Cascade Hit"; mana_cost = [generic 1]; types = [instant]; oracle_text = "You gain 1 life."; }
+}
+
+state {
+  mana A = { red: 1, green: 1, colorless: 3 };
+  card @aura as $inside { owner = A; controller = A; zone = hand; }
+  card @artifact as $artifact { owner = A; controller = A; zone = battlefield; }
+  card @proof_spell as $proof { owner = B; controller = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card @hit as $hit;
+  }
+}
+
+actions {
+  A cast $inside targeting $artifact;
+  A activate $artifact ability printed 1 targeting B;
+  B choose for $artifact choice 0 = 4;
+  A pass priority;
+  B cast $proof;
+  B choose for $proof choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

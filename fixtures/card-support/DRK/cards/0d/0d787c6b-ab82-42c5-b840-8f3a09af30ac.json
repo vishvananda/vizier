@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Fasting",
+  "oracle_id": "0d787c6b-ab82-42c5-b840-8f3a09af30ac",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.nonsacrifice_zone_trigger_draws",
+    "foundation.effects.optional_draw_step_draw_replacement",
+    "foundation.turn.upkeep_staged_counter_payment"
+  ],
+  "set_cases": [
+    "set.DRK.fasting"
+  ]
+}

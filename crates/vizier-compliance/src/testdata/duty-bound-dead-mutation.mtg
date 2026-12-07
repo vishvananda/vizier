@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.M13.duty-bound-dead";
+case = "Duty-Bound Dead gets exalted, then regenerates, heals damage, and leaves combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Duty-Bound Dead", "activated-ability", "destruction", "exalted", "regeneration"];
+covers = ["602.2b", "608.2c", "701.8a", "701.15a", "701.15b", "702.83a", "702.83b"];
+
+definitions {
+  card @destroy_creature {
+    name = "Generic Creature Destruction";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card "Duty-Bound Dead" as $creature {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A activate $creature ability printed 2;
+  A attack [$creature] at B hold;
+  B block [];
+  A cast @destroy_creature as $destroy targeting $creature;
+}

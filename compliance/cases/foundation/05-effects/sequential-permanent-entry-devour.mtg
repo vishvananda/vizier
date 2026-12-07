@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.sequential_permanent_entry_devour";
+case = "A Devour hand entrant completes its choice before the next player visits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "each-player", "hand", "devour", "persistence:sequential-entry-sacrifice", "entry-replacement", "boundary:recipient-root-order"];
+covers = ["400.6", "608.2c", "614.12a", "702.82a"];
+
+state {
+  card "Thorn-Thrash Viashino" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $food { owner = A; controller = A; zone = battlefield; }
+  card "Millstone" as $later { owner = B; controller = B; zone = hand; }
+  mana A = { green: 4 };
+}
+actions {
+  A cast "Eureka" as $effect;
+  A choose for $effect choice 0 = [$entrant];
+  checkpoint;
+  A choose for $entrant choice 0 = [$food];
+  B choose for $effect choice 0 = [$later];
+}

@@ -1,0 +1,39 @@
+compliance = 4;
+id = "foundation.effects.attached_basic_land_type_mana_restores";
+case = "A land pays with the Aura's replacement type and regains its original mana after the Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "land-type", "mana", "continuous-effect"];
+covers = ["305.6", "305.7", "611.3b", "613.1d"];
+
+template {
+  subject @subject from "Evil Presence";
+  parameters {
+    pool = { black: 1 };
+    restored_types = ["Forest"];
+  }
+}
+
+state {
+  mana A = %{pool};
+  card "Plains" as $generic { owner = A; zone = battlefield; }
+  card "Plains" as $white { owner = A; zone = battlefield; }
+  card "Island" as $blue { owner = A; zone = battlefield; }
+  card "Grizzly Bears" as $beneficiary { owner = A; zone = battlefield; }
+  card @subject as $aura { owner = A; zone = A.hand; }
+  card "Forest" as $land { owner = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $aura targeting $land;
+  A cast "Sovereign's Bite" as $replacement targeting B;
+  A payment activate $land;
+  A payment activate $generic;
+  A payment commit;
+  A cast "Demystify" targeting $aura;
+  A cast "Twiddle" as $ready targeting $land;
+  A choose for $ready choice 0 = untap;
+  A cast "Giant Growth" as $restored targeting $beneficiary;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.DRK.city-of-shadows";
+case = "City of Shadows exiles a creature for a storage counter and spends it as colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "City of Shadows", "activated-ability", "counter", "exile", "land", "mana"];
+covers = ["106.1a", "602.2b", "605.1a", "605.3a", "608.2c", "701.11a"];
+
+state {
+  card "City of Shadows" as $city {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Eager Cadet" as $first_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $second_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Twiddle" as $first_untapper { owner = A; zone = hand; }
+  card "Twiddle" as $second_untapper { owner = A; zone = hand; }
+  card "Flayer of Loyalties" as $consumer { owner = A; zone = hand; }
+  mana A = { blue: 2, white: 8 };
+}
+
+actions {
+  A activate $city ability printed 1 choosing { exile = $first_fodder; };
+  A cast $first_untapper targeting $city;
+  A choose for $first_untapper choice 0 = untap;
+  A activate $city ability printed 1 choosing { exile = $second_fodder; };
+  A cast $second_untapper targeting $city;
+  A choose for $second_untapper choice 0 = untap;
+  A activate $city ability printed 2;
+  A cast $consumer;
+}

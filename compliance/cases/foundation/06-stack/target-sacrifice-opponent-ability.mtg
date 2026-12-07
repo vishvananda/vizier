@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.stack.target_sacrifice_opponent_ability";
+case = "A targeted activated ability causes sacrifice before damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "targeting", "sacrifice", "trigger"];
+covers = ["115.1", "603.2", "603.3", "608.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Tar Pit Warrior" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $pinger ability printed 1 targeting $subject;
+}

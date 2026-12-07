@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MSC.devil-dinosaur";
+case = "Devil Dinosaur tramples over a blocker and buffs only other friendly Dinosaurs with hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Devil Dinosaur", "trample", "Dinosaur", "hexproof", "other"];
+covers = ["611.3b", "613.4c", "702.11", "702.19"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+definitions {
+  card @dinosaur { name = "Generic Dinosaur"; types = [creature]; subtypes = [Dinosaur]; power = 1; toughness = 1; }
+  card @ping { name = "Generic Ping"; types = [instant]; oracle_text = "Generic Ping deals 1 damage to target creature."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  card "Devil Dinosaur" as $dinosaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @dinosaur as $other_dinosaur { owner = B; controller = A; zone = battlefield; }
+  card @dinosaur as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $outsider { owner = A; controller = A; zone = battlefield; }
+  card "Sanctuary Cat" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @ping as $friendly targeting $other_dinosaur;
+  A attack [$dinosaur] at B hold;
+  B block [$blocker -> $dinosaur];
+  A assign combat_damage from $dinosaur = [$blocker: 2, B: 3];
+}

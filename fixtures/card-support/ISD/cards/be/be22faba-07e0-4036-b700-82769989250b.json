@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Rotting Fensnake",
+  "oracle_id": "be22faba-07e0-4036-b700-82769989250b",
+  "collector_numbers": [
+    "113"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ISD.rotting-fensnake"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.rotting-fensnake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Snake\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "name": "Arborback Stomper",
+  "oracle_id": "a3f35e0f-bf7a-42bf-b612-ac3af3a33727",
+  "collector_numbers": [
+    "142",
+    "142†"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.KLD.arborback-stomper",
+    "set.KLD.arborback-stomper.enters-gain-life",
+    "set.KLD.arborback-stomper.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.arborback-stomper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.KLD.arborback-stomper.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 5,
+        "pool": "{ green: 2, colorless: 3 }"
+      }
+    },
+    {
+      "case_id": "set.KLD.arborback-stomper.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

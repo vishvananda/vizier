@@ -1,0 +1,14 @@
+compliance = 5;
+id = "foundation.mana.waterbend_self_base_stats";
+case = "Waterbend sets its own base stats without changing another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["waterbend", "payment", "foundation:4", "power-toughness"];
+covers = ["701.67a", "701.67b", "602.2b", "611.2a", "613.4b"];
+state {
+  mana A = { colorless: 2 };
+  card oracle "8cf88fa8-2f47-4125-a59d-9c2b2d4765a7" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $helper { owner = A; controller = A; zone = battlefield; }
+}
+actions { A activate $subject ability printed 2; }

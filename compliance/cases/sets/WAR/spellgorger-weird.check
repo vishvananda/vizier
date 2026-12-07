@@ -1,0 +1,11 @@
+legal;
+$subject.counter["+1/+1"] = 2;
+$subject.power = 4;
+$subject.toughness = 4;
+$opponent.counter["+1/+1"] = 1;
+$creature.counter["+1/+1"] = absent;
+$artifact.zone = battlefield;
+$opponent_spell.zone = B.graveyard;
+$instant.zone = A.graveyard;
+$creature.zone = battlefield;
+stack.objects = [];

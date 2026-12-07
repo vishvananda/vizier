@@ -1,0 +1,11 @@
+legal;
+A.cards_drawn = 1;
+$first.zone = exile;
+$second.zone = exile;
+$third.zone = exile;
+$draw_card.zone = A.hand;
+A.library.identity_epoch = 1;
+$foresight.zone = A.graveyard;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

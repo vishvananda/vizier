@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Ember-Eye Wolf",
+  "oracle_id": "0b21ab85-2405-4410-9624-fb3c7d11ba56",
+  "collector_numbers": [
+    "154"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.SOI.ember-eye-wolf",
+    "set.SOI.ember-eye-wolf.activated-pump",
+    "set.SOI.ember-eye-wolf.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.ember-eye-wolf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.SOI.ember-eye-wolf.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.SOI.ember-eye-wolf.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

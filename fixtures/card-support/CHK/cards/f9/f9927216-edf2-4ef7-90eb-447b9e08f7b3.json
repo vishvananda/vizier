@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Scuttling Death",
+  "oracle_id": "f9927216-edf2-4ef7-90eb-447b9e08f7b3",
+  "collector_numbers": [
+    "142"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_target_shrink_expires",
+    "foundation.effects.soulshift_declines",
+    "foundation.effects.soulshift_inclusive",
+    "foundation.effects.soulshift_noncreature_spirit",
+    "foundation.effects.soulshift_rejects_nonspirit",
+    "foundation.effects.soulshift_rejects_opponent_graveyard",
+    "foundation.effects.soulshift_rejects_too_large",
+    "foundation.effects.soulshift_target_leaves_before_resolution"
+  ],
+  "set_cases": [
+    "set.CHK.scuttling-death"
+  ]
+}

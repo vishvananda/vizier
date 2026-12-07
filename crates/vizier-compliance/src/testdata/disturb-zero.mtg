@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.casting.disturb_zero";
+case = "A zero disturb cost casts the back face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "disturb", "casting", "graveyard"];
+covers = ["601.2b", "702.146a", "712.8"];
+
+state {
+  card "Generic Free Human // Generic Free Spirit" as $subject { owner = A; zone = A.graveyard; }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A cast $subject face back;
+}

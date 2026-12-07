@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.MSC.fantastic-bounce";
+case = "Fantastic Bounce discounts only tapped creatures, returns nonland permanents to their owners and draws after each return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "tapped-target-discount", "bounce", "draw"];
+covers = ["601.2f", "608.2b", "701.8a", "121.1"];
+
+definitions {
+  card @creature {
+    name = "Generic MSC Borrowed Creature";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+  card @artifact { name = "Generic MSC Tapped Artifact"; types = [artifact]; }
+  card @land { name = "Generic MSC Land"; types = [land]; }
+  card @draw {
+    name = "Generic MSC Drawn Card";
+    types = [artifact];
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Fantastic Bounce" as $bounce { owner = A; zone = hand; }
+  card @creature as $target { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card @draw as $drawn { owner = A; zone = library; }
+  card "Fantastic Bounce" as $untapped_bounce { owner = A; zone = hand; }
+  card "Fantastic Bounce" as $artifact_bounce { owner = A; zone = hand; }
+  card @creature as $untapped { owner = B; zone = battlefield; }
+  card @artifact as $artifact { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card @draw as $drawn_two { owner = A; zone = library; }
+  card @draw as $drawn_three { owner = A; zone = library; }
+  mana A = { blue: 3, colorless: 7 };
+}
+
+actions {
+  A cast $bounce targeting $target;
+  A cast $untapped_bounce targeting $untapped;
+  A cast $artifact_bounce targeting $artifact;
+}

@@ -1,0 +1,541 @@
+use super::query::RulesQuery;
+use std::collections::BTreeMap;
+
+use vizier_core::{ObjectId, PlayerId};
+
+use super::EngineFault;
+use crate::state::{
+    CardSubstrate, CommittedEvent, EvaluatedZoneMove, LOYALTY_COUNTER, MagicEventKind,
+    ObjectLocation, ObjectRole, RegionPlacement, Representation, TargetRef, VirtualObjectKind,
+    ZoneChangeRequest, ZoneKind, ZoneSuccessor, ZoneTransition,
+};
+
+/// The first successor at the requested destination for each matching move.
+/// Read the staged event receipts so replaced moves cannot grant eligibility.
+pub(super) fn committed_arrivals<'a>(
+    events: &'a [CommittedEvent],
+    origins: &'a [ObjectId],
+    destination: ObjectLocation,
+) -> impl Iterator<Item = (&'a ZoneTransition, &'a ZoneSuccessor)> {
+    events
+        .iter()
+        .filter_map(|event| match &event.kind {
+            MagicEventKind::ZoneChanged(batch) => Some(batch.transitions.as_slice()),
+            _ => None,
+        })
+        .flatten()
+        .filter(|transition| origins.contains(&transition.old_object))
+        .filter_map(move |transition| {
+            let arrival = transition
+                .successors
+                .iter()
+                .find(|arrival| arrival.to.location == destination)?;
+            Some((transition, arrival))
+        })
+}
+
+/// Every successful successor at the destination, including every component
+/// of a split or melded object. The event receipt, not object lineage,
+/// determines the result; replacement redirects do not appear here.
+pub(super) fn committed_all_arrivals<'a>(
+    events: &'a [CommittedEvent],
+    origins: &'a [ObjectId],
+    destination: ObjectLocation,
+) -> impl Iterator<Item = (&'a ZoneTransition, &'a ZoneSuccessor)> {
+    events
+        .iter()
+        .filter_map(|event| match &event.kind {
+            MagicEventKind::ZoneChanged(batch) => Some(batch.transitions.as_slice()),
+            _ => None,
+        })
+        .flatten()
+        .filter(move |transition| origins.contains(&transition.old_object))
+        .flat_map(move |transition| {
+            transition
+                .successors
+                .iter()
+                .filter(move |arrival| arrival.to.location == destination)
+                .map(move |arrival| (transition, arrival))
+        })
+}
+
+/// Capture the exact new incarnations from a committed selected group. A
+/// selected object can split into several arrivals; redirects and prevented
+/// moves contribute none. Duplicate or over-bound references fail closed.
+pub(super) fn captured_committed_arrivals(
+    events: &[CommittedEvent],
+    origins: &[ObjectId],
+    destination: ObjectLocation,
+) -> Option<Vec<crate::state::ObjectReference>> {
+    let unique: std::collections::BTreeSet<_> = origins.iter().copied().collect();
+    if unique.len() != origins.len()
+        || origins.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+    {
+        return None;
+    }
+    capture_unique_arrival_ids(
+        committed_all_arrivals(events, origins, destination).map(|(_, arrival)| arrival.object.id),
+    )
+}
+
+fn capture_unique_arrival_ids(
+    ids: impl IntoIterator<Item = ObjectId>,
+) -> Option<Vec<crate::state::ObjectReference>> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut captured = Vec::new();
+    for id in ids {
+        if !seen.insert(id) || captured.len() == usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return None;
+        }
+        captured.push(crate::state::ObjectReference::Live(id));
+    }
+    Some(captured)
+}
+
+pub(super) fn plan<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    plan_with_overrides(engine, target, destination, controller, false, None, None)
+}
+
+pub(super) fn plan_in_owner_library<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    edge: crate::state::LibraryEdge,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    use crate::state::{
+        LibraryEdge, LibraryPlacementEvidence, LibraryPlacementOrder, ZoneDestination,
+    };
+
+    let engine = engine.into();
+    let object = super::object_target(target)?;
+    let Some(owner) = engine.owner(object) else {
+        return Ok(None);
+    };
+    if destination != engine.location(ZoneKind::Library, Some(owner)) {
+        return Err(EngineFault::ProgramEvaluation);
+    }
+    let Some(mut request) = plan(engine, target, destination, controller)? else {
+        return Ok(None);
+    };
+    let ZoneDestination::Move { placement, .. } = &mut request.destination else {
+        return Err(EngineFault::ProgramEvaluation);
+    };
+    *placement = match edge {
+        LibraryEdge::Top => RegionPlacement::Top,
+        LibraryEdge::Bottom => RegionPlacement::Bottom,
+    };
+    Ok(Some(request.with_library_placement(
+        LibraryPlacementEvidence {
+            edge,
+            order: LibraryPlacementOrder::Public,
+        },
+    )))
+}
+
+pub(super) fn plan_with_face<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    face: vizier_content_magic::FaceDefId,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    Ok(plan_with_overrides(
+        engine,
+        target,
+        destination,
+        controller,
+        false,
+        None,
+        Some(face),
+    )?
+    .map(|request| request.with_face(face)))
+}
+
+pub(super) fn plan_with_tapped<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    tapped: bool,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    plan_with_overrides(engine, target, destination, controller, tapped, None, None)
+}
+
+pub(super) fn plan_land_entry<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    timestamp: crate::state::Timestamp,
+    face: Option<vizier_content_magic::FaceDefId>,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    Ok(plan_with_overrides(
+        engine,
+        target,
+        destination,
+        controller,
+        false,
+        Some(timestamp),
+        face,
+    )?
+    .map(|request| match face {
+        Some(face) => request.with_modal_face(face),
+        None => request,
+    }))
+}
+
+/// Read the destination rule without planning an arrival or applying replacements.
+pub(super) fn can_move_to(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    destination: ObjectLocation,
+    controller: PlayerId,
+) -> Result<bool, EngineFault> {
+    if query.object(object).is_none() {
+        return Ok(false);
+    }
+    permits_destination(
+        query,
+        object,
+        destination_kind(query, destination)?,
+        controller,
+        None,
+    )
+}
+
+fn destination_kind(
+    query: RulesQuery<'_>,
+    destination: ObjectLocation,
+) -> Result<ZoneKind, EngineFault> {
+    query
+        .active_game()
+        .regions
+        .get(destination.region)
+        .map(|region| region.kind)
+        .ok_or(EngineFault::ZoneChange)
+}
+
+fn permits_destination(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    kind: ZoneKind,
+    controller: PlayerId,
+    face: Option<vizier_content_magic::FaceDefId>,
+) -> Result<bool, EngineFault> {
+    // A token that has left the battlefield cannot move again (CR 111.8).
+    if query
+        .object(object)
+        .is_some_and(|object| object.is_token() && matches!(object.role, ObjectRole::ZoneCard))
+    {
+        return Ok(false);
+    }
+    match kind {
+        ZoneKind::Battlefield => {
+            Ok(!query.battlefield_entry_prohibited(object, controller, None, face)?)
+        }
+        ZoneKind::Ante => Ok(query.owner(object) == Some(controller)),
+        ZoneKind::Stack => Ok(false),
+        ZoneKind::Library
+        | ZoneKind::Hand
+        | ZoneKind::Graveyard
+        | ZoneKind::Exile
+        | ZoneKind::Command => Ok(true),
+    }
+}
+
+fn plan_with_overrides<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    enters_tapped: bool,
+    timestamp_override: Option<crate::state::Timestamp>,
+    selected_face: Option<vizier_content_magic::FaceDefId>,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    let engine = engine.into();
+    let object = &crate::game::object_target(target)?;
+    if engine.object(*object).is_none() {
+        return Ok(None);
+    }
+    let destination_kind = destination_kind(engine, destination)?;
+    if destination_kind == ZoneKind::Stack
+        || (enters_tapped && destination_kind != ZoneKind::Battlefield)
+    {
+        return Err(EngineFault::ProgramEvaluation);
+    }
+    if !permits_destination(engine, *object, destination_kind, controller, selected_face)? {
+        return Ok(None);
+    }
+    let request = match destination_kind {
+        ZoneKind::Battlefield => to_controller_battlefield(
+            engine,
+            *object,
+            destination,
+            controller,
+            enters_tapped,
+            timestamp_override,
+            selected_face,
+        )?,
+        _ => ZoneChangeRequest::move_to(
+            *object,
+            engine.address().game,
+            destination,
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        ),
+    };
+    Ok(Some(request))
+}
+
+pub(super) fn plan_evaluated<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    movement: &EvaluatedZoneMove,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    plan_with_tapped(
+        engine,
+        &movement.target,
+        movement.destination,
+        movement.controller,
+        movement.enters_tapped,
+    )
+}
+
+pub(super) fn plan_batch<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    moves: Vec<EvaluatedZoneMove>,
+) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    let engine = engine.into();
+    let mut requests = Vec::with_capacity(moves.len());
+    let mut first_move = BTreeMap::new();
+    for movement in moves {
+        let Some(request) = plan_evaluated(engine, &movement)? else {
+            continue;
+        };
+        // Two operands of a simultaneous effect can name the same incarnation.
+        if let Some(&index) = first_move.get(&request.object) {
+            if requests[index] != request {
+                return Err(EngineFault::ZoneChange);
+            }
+            continue;
+        }
+        first_move.insert(request.object, requests.len());
+        requests.push(request);
+    }
+    Ok(requests)
+}
+
+fn to_controller_battlefield<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    enters_tapped: bool,
+    timestamp_override: Option<crate::state::Timestamp>,
+    selected_face: Option<vizier_content_magic::FaceDefId>,
+) -> Result<ZoneChangeRequest, EngineFault> {
+    let engine = engine.into();
+    let can_contain_lands = engine
+        .pack
+        .catalog()
+        .registries
+        .card_types
+        .id_for(vizier_content_magic::PermanentType::Land.oracle_name())
+        .is_some();
+    let is_land = if let Some(face) = selected_face {
+        engine.pack.is_land_face(face)
+    } else {
+        can_contain_lands
+            && engine
+                .object_has_permanent_type(object, vizier_content_magic::PermanentType::Land)?
+    };
+    let global_entry_tapped = engine.permanent_types_enter_tapped_selected_face(
+        object,
+        controller,
+        None,
+        selected_face,
+    )?;
+    let land_abilities = if is_land {
+        Some(engine.land_entry_abilities(object, controller, selected_face)?)
+    } else {
+        None
+    };
+    let intrinsic_tapped = if let Some(abilities) = &land_abilities {
+        engine.entry_abilities_enter_tapped(object, abilities, controller)?
+    } else {
+        match selected_face {
+            Some(face) => {
+                engine.intrinsic_enters_tapped_selected_face(object, Some(face), controller)?
+            }
+            None => engine.intrinsic_enters_tapped(object, controller)?,
+        }
+    };
+    let tapped = enters_tapped || intrinsic_tapped || global_entry_tapped;
+    let abilities = land_abilities.or_else(|| {
+        let definition = engine.card_definition(object)?;
+        Some(
+            selected_face
+                .map_or_else(
+                    || engine.pack.abilities(definition),
+                    |face| engine.pack.abilities_of_face(face),
+                )
+                .into_iter()
+                .map(|ability| ability.id)
+                .collect(),
+        )
+    });
+    let mut counters = match abilities {
+        Some(abilities) => {
+            engine.entry_counters_for_abilities(&abilities, None, None, controller)?
+        }
+        None => BTreeMap::new(),
+    };
+    if let Some(definition) = engine.card_definition(object) {
+        let loyalty = if let Some(face) = selected_face {
+            let printed = engine
+                .pack
+                .catalog()
+                .face(face)
+                .and_then(|row| row.loyalty.as_ref());
+            super::planeswalker_loyalty::starting_loyalty(printed)?
+        } else {
+            super::planeswalker_loyalty::initial_loyalty(engine.pack, definition, None)?
+        };
+        if let Some(loyalty) = loyalty {
+            counters.insert(LOYALTY_COUNTER, loyalty);
+        }
+    }
+    Ok(ZoneChangeRequest::move_to(
+        object,
+        engine.address().game,
+        destination,
+        RegionPlacement::Top,
+        super::actions::permanent(
+            controller,
+            timestamp_override.unwrap_or_else(|| engine.next_timestamp()),
+            tapped,
+        ),
+    )
+    .with_counters(counters))
+}
+
+pub(super) fn to_graveyard<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    owner: PlayerId,
+) -> Result<ZoneChangeRequest, EngineFault> {
+    let engine = engine.into();
+    if engine.owner(object) != Some(owner) {
+        return Err(EngineFault::SpellOwner);
+    }
+    Ok(ZoneChangeRequest::move_to(
+        object,
+        engine.address().game,
+        engine.location(ZoneKind::Graveyard, Some(owner)),
+        RegionPlacement::Top,
+        ObjectRole::ZoneCard,
+    ))
+}
+
+pub(super) fn spell_after_stack<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    owner: PlayerId,
+) -> Result<ZoneChangeRequest, EngineFault> {
+    let engine = engine.into();
+    let value = engine.object(object).ok_or(EngineFault::StackObject)?;
+    if !matches!(value.role, ObjectRole::Spell(_)) {
+        return Err(EngineFault::StackObject);
+    }
+    let is_spell_copy = {
+        matches!(
+            &value.representation,
+            Representation::CardLike(card_like)
+                if matches!(
+                    card_like.substrate,
+                    CardSubstrate::Virtual {
+                        kind: VirtualObjectKind::SpellCopy,
+                        ..
+                    }
+                )
+        )
+    };
+    if is_spell_copy {
+        Ok(ZoneChangeRequest::retire(object))
+    } else if matches!(
+        &value.role,
+        ObjectRole::Spell(spell)
+            if spell.cast_via
+                == crate::state::CastMethod::Alternative(super::flashback::FLASHBACK_CAST)
+    ) {
+        Ok(ZoneChangeRequest::move_to(
+            object,
+            engine.address().game,
+            engine.location(ZoneKind::Exile, None),
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        ))
+    } else {
+        to_graveyard(engine, object, owner)
+    }
+}
+
+pub(super) fn counter_request(
+    query: RulesQuery<'_>,
+    target: &TargetRef,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    let target = crate::game::object_target(target)?;
+    let Some(value) = query.object(target) else {
+        return Ok(None);
+    };
+    match &value.role {
+        ObjectRole::StackAbility(ability)
+            if query
+                .pack
+                .catalog()
+                .ability(ability.definition)
+                .is_some_and(|definition| {
+                    !definition
+                        .traits
+                        .contains(&vizier_content_magic::AbilityTrait::ManaAbility)
+                }) =>
+        {
+            Ok(Some(ZoneChangeRequest::retire(target)))
+        }
+        ObjectRole::Spell(spell)
+            if !spell.payment.payments.iter().any(|payment| {
+                payment
+                    .riders
+                    .contains(&super::mana::UNCOUNTERABLE_SPELL_RIDER)
+            }) && !super::spell_prohibition::spell_cant_be_countered(query, target)? =>
+        {
+            let owner = query.owner(target).ok_or(EngineFault::SpellOwner)?;
+            Ok(Some(spell_after_stack(query, target, owner)?))
+        }
+        _ => Ok(None),
+    }
+}
+
+#[cfg(test)]
+mod committed_capture_tests {
+    use super::*;
+    #[test]
+    fn exact_arrival_capture_preserves_multiple_successors_and_rejects_duplicates() {
+        let first = ObjectId::from_parts(1, 1);
+        let second = ObjectId::from_parts(2, 1);
+        assert_eq!(
+            capture_unique_arrival_ids([first, second]),
+            Some(vec![
+                crate::state::ObjectReference::Live(first),
+                crate::state::ObjectReference::Live(second),
+            ])
+        );
+        assert_eq!(capture_unique_arrival_ids([first, first]), None);
+        assert_eq!(capture_unique_arrival_ids([]), Some(Vec::new()));
+    }
+}

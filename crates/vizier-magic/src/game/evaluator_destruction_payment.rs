@@ -1,0 +1,142 @@
+//! Evaluates typed object-set zone changes and destruction payments.
+
+use vizier_rules::ObjectSetZoneChangeMode;
+
+use crate::game::evaluator::ObjectSetZoneChange;
+
+use super::{
+    ActionKind, CoreActionEffect, EvaluationError, ProgramEffect, Register, RegisterFile,
+    ability_value, bool_value, int_value, object_set_value,
+};
+
+pub(super) fn evaluate_object_set_zone_change(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects, mode, operands @ ..] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::ObjectSetZoneChange,
+        ));
+    };
+    let objects = object_set_value(registers, objects.index)?;
+    if objects.len() > usize::from(item_bound) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: objects.len(),
+            maximum: item_bound,
+        });
+    }
+    let mode = int_value(registers, mode.index)?;
+    let procedure = match (ObjectSetZoneChangeMode::from_operand(mode), operands) {
+        (Some(ObjectSetZoneChangeMode::Discard), []) => ObjectSetZoneChange::Discard,
+        (Some(ObjectSetZoneChangeMode::ExileAndDraw), []) => ObjectSetZoneChange::ExileAndDraw,
+        (Some(ObjectSetZoneChangeMode::BattlefieldArrivalsWithControlLoss), [ability]) => {
+            ObjectSetZoneChange::BattlefieldArrivalsWithControlLoss {
+                ability: ability_value(registers, ability.index)?,
+            }
+        }
+        (Some(ObjectSetZoneChangeMode::ExileAndReturnAtNextEndStep), [ability]) => {
+            ObjectSetZoneChange::ExileAndReturnAtNextEndStep {
+                ability: ability_value(registers, ability.index)?,
+            }
+        }
+        (
+            Some(
+                ObjectSetZoneChangeMode::Discard
+                | ObjectSetZoneChangeMode::ExileAndDraw
+                | ObjectSetZoneChangeMode::BattlefieldArrivalsWithControlLoss
+                | ObjectSetZoneChangeMode::ExileAndReturnAtNextEndStep,
+            ),
+            _,
+        ) => {
+            return Err(EvaluationError::UnsupportedAction(
+                ActionKind::ObjectSetZoneChange,
+            ));
+        }
+        (None, _) => return Err(EvaluationError::InvalidActionCount(mode)),
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::ObjectSetZoneChange {
+            objects: objects.to_vec(),
+            procedure,
+        },
+    ));
+    Ok(())
+}
+
+pub(super) fn evaluate_destruction_payment(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let kind = ActionKind::PayOrTakeDamageForDestroyedObjects;
+    let [objects, regeneration_allowed, damage, payment] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    let objects = object_set_value(registers, objects.index)?;
+    if objects.len() > usize::from(item_bound) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: objects.len(),
+            maximum: item_bound,
+        });
+    }
+    let damage = int_value(registers, damage.index)?;
+    let payment = int_value(registers, payment.index)?;
+    for amount in [damage, payment] {
+        if amount <= 0 {
+            return Err(EvaluationError::InvalidActionCount(amount));
+        }
+    }
+    effects.push(
+        ProgramEffect::DestroyObjectsThenDamageControllersUnlessPaid {
+            objects: objects.to_vec(),
+            regeneration_allowed: bool_value(registers, regeneration_allowed.index)?,
+            damage,
+            payment,
+        },
+    );
+    Ok(())
+}
+
+pub(super) fn evaluate_payment_protected_destruction(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let kind = ActionKind::DestructionPayment;
+    let [objects, regeneration_allowed, payer, mana, life] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    let objects = object_set_value(registers, objects.index)?;
+    if objects.len() > usize::from(item_bound) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: objects.len(),
+            maximum: item_bound,
+        });
+    }
+    let payer = int_value(registers, payer.index)?;
+    let mana = int_value(registers, mana.index)?;
+    let life = int_value(registers, life.index)?;
+    if mana < 0 || life < 0 || mana == 0 && life == 0 {
+        return Err(EvaluationError::InvalidActionCount(mana.min(life)));
+    }
+    match payer {
+        1 if objects.len() == 1 => {
+            effects.push(ProgramEffect::AttachedObjectDestructionPayment {
+                target: objects[0].clone(),
+                mana_amount: mana,
+                life_amount: life,
+            });
+        }
+        2 if mana == 0 => effects.push(ProgramEffect::LifePaymentProtectedObjectSet {
+            objects: objects.to_vec(),
+            regeneration_allowed: bool_value(registers, regeneration_allowed.index)?,
+            life,
+        }),
+        _ => return Err(EvaluationError::InvalidActionCount(payer)),
+    }
+    Ok(())
+}

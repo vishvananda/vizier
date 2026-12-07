@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FRF.abzan-kin-guard";
+case = "Abzan Kin-Guard gains lifelink from either controlled color and loses it despite an opposing qualifying permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Abzan Kin-Guard", "white permanent", "conditional lifelink", "combat damage"];
+covers = ["611.3b", "702.15a", "508.1c", "510.1", "120.3f"];
+
+# Recipient impact: Composes permanent_set color alternatives and damage lifelink. Both colors and loss of the last controlled color are exercised; opposing colors do not qualify.
+# Recipient support is unverified on the unified integration base; native proof is not admission.
+
+
+state {
+  mana A = { red: 1 };
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Onyx Goblet" as $black { owner = B; controller = B; zone = battlefield; }
+  card "Abzan Kin-Guard" as $black_subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Marble Chalice" as $white { owner = A; controller = A; zone = battlefield; }
+  card "Abzan Kin-Guard" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B;
+  A cast "Smelt" as $removal targeting $white;
+  B attack [$black_subject] at A;
+  A attack [$subject] at B;
+}

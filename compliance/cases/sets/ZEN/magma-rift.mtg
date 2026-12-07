@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ZEN.magma-rift";
+case = "Magma Rift sacrifices a land and deals five damage to only its target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Magma Rift", "additional-cost", "land", "sacrifice", "damage", "target"];
+covers = ["120.3a", "601.2b", "601.2f", "601.2h", "608.2c", "701.17a"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card "Magma Rift" as $rift { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Catacomb Slug" as $target { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Grizzled Leotau" as $bystander { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $rift choosing { target_group 1 = [$target]; sacrifice = $land; };
+}

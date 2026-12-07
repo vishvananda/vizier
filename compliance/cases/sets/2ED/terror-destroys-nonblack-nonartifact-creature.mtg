@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.2ED.terror_destroys_nonblack_nonartifact_creature";
+case = "Terror destroys a nonblack nonartifact creature despite regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Terror", "color", "destroy", "regeneration", "targeting", "type"];
+covers = ["105.2a", "115.1a", "205.1b", "400.3", "601.2c", "608.2c", "701.8a", "701.15c"];
+
+state {
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, black: 2 };
+}
+
+actions {
+  A cast "Death Ward" as $ward targeting $creature;
+  A cast "Terror" as $terror targeting $creature;
+}

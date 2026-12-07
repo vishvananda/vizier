@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.second_draw_counter_variant";
+case = "The printed asymmetric positive P/T counter is preserved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "second-draw", "counter", "turn-history"];
+covers = ["121.1", "603.2", "608.2c", "122.1"];
+
+definitions {
+  card @asymmetric { name = "Generic Asymmetric Counter Observer"; types = [creature]; power = 2; toughness = 3; oracle_text = "Whenever you draw your second card each turn, put a +1/+2 counter on this creature."; }
+}
+
+state {
+  mana A = { colorless: 3, blue: 2 };
+  card @asymmetric as $source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $a0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a2 { owner = A; zone = library; }
+}
+actions {
+  A cast "Jace's Ingenuity" as $draw;
+}

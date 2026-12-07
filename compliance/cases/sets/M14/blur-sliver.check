@@ -1,0 +1,7 @@
+legal;
+A.life = 20;
+$tapper.tapped = true;
+$blur.tapped = true;
+$attacker.zone = battlefield;
+$attacker.tapped = true;
+battlefield.objects = [$blur, $attacker, $tapper, $outsider, $enemy];

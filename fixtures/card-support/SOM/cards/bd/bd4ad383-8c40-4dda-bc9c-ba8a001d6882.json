@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Strider Harness",
+  "oracle_id": "bd4ad383-8c40-4dda-bc9c-ba8a001d6882",
+  "collector_numbers": [
+    "207"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.m12-crimson-mage",
+    "foundation.mana.summoning_sick_creature_cannot_pay"
+  ],
+  "set_cases": [
+    "set.SOM.strider-harness"
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_capacity_source_leaves";
+case = "Unlimited blocking applies only to the currently enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect", "characteristics"];
+covers = ["303.4", "400.7", "611.3b", "613.1d", "613.1f", "613.4b"];
+
+state {
+  mana A = { white: 3, colorless: 3 };
+  card "Hill Giant" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Hill Giant" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Staunch Shieldmate" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Entangler" as $capacity targeting $blocker;
+  A cast "Disenchant" as $destroy targeting $capacity;
+  A attack [$first, $second] at B hold;
+  B block [$blocker -> $first, $blocker -> $second];
+}

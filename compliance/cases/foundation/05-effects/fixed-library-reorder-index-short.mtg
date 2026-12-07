@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.fixed_library_reorder_index_short";
+case = "Index reorders the cards that exist when its five-card window is short";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "ordering", "hidden-zone", "boundary:recipient-root-order", "persistence:fixed-library-reorder-partial"];
+covers = ["401.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "613b824e-39d1-4c6e-a19c-c915abdc860b" as $index { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $middle;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+actions {
+  A cast $index;
+  A choose for $index choice 0 = $bottom;
+  checkpoint;
+  A choose for $index choice 0 = $middle;
+}

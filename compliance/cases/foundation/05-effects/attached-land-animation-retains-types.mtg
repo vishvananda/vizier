@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.attached_land_animation_retains_types";
+case = "An attached animation retains other card types, land subtype and intrinsic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["205.1b", "303.4a", "305.6", "611.3b", "613.1d", "613.1e", "613.4a"];
+
+state {
+  mana A = { green: 2, blue: 2, colorless: 4 };
+  card oracle "685c4665-e04c-4012-aa5b-888a042c2a21" as $mirage { owner = A; zone = hand; }
+  card oracle "ffa40f10-4efb-48d8-b16e-8a5711fcfad1" as $aura { owner = A; zone = A.hand; }
+  card oracle "8b4aa971-b919-4750-8388-33d4f42c9280" as $land { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "27e9db49-7af7-4bef-ad4c-bf5dfb92030d" as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $mirage targeting $land;
+  A choose for $mirage choice 0 = forest;
+  A cast $aura targeting $land;
+  A cast $payment;
+}

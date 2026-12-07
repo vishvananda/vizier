@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MRD.tower-of-murmurs";
+case = "Tower of Murmurs pays {8} to mill exactly eight cards from the targeted player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Tower of Murmurs", "activated-ability", "mill", "target-player"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+state {
+  mana A = { colorless: 8 };
+  card "Tower of Murmurs" as $tower {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $mill1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill3 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill4 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill5 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill6 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill7 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill8 { owner = B; zone = library; }
+  card "Urza's Bauble" as $remain { owner = B; zone = library; }
+}
+
+actions {
+  A activate $tower ability printed 1 targeting B;
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Witches' Eye",
+  "oracle_id": "c8d479b8-b96c-4382-97d3-68d85cf371ba",
+  "collector_numbers": [
+    "222"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.effects.equipped_scry_moves_with_attachment",
+    "foundation.effects.equipped_scry_rejects_former_carrier",
+    "foundation.effects.equipped_scry_rejects_fresh_carrier",
+    "foundation.effects.equipped_scry_requires_mana"
+  ],
+  "set_cases": [
+    "set.THS.witches-eye"
+  ]
+}

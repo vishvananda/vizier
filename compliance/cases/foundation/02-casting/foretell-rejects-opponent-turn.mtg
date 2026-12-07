@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.casting.foretell_rejects_opponent_turn";
+case = "Foretell cannot be performed during the opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "foretell", "face-down", "exile"];
+covers = ["702.143a", "702.143b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "9ef2a604-4053-4ce0-bc08-43d9cc0b15cc" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+actions {
+  A activate $subject ability printed 1;
+}

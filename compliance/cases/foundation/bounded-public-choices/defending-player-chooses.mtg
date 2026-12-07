@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.bounded_public_choices.defending_player_chooses";
+case = "The defending player for a planeswalker chooses two permanents to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["attack", "defending-player", "choice", "exile", "boundary:recipient-root-order", "persistence:defending-player-chooses"];
+covers = ["508.5", "603.2", "608.2d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "38839894-1706-4e11-8310-5ea8dd8866d9" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $walker { owner = C; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = C; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $wrong { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject -> $walker] at B;
+  checkpoint;
+  C choose for $subject choice 0 = [$first, $second];
+}

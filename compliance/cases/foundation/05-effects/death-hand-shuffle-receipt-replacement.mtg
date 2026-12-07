@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.death_hand_shuffle_receipt_replacement";
+case = "A death trigger shuffles the former controller's hand and retains its draw receipt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "death-trigger", "draw", "hand", "shuffle", "replacement"];
+covers = ["101.4", "121.2c", "603.3a", "603.10a", "608.2c", "614.1a", "701.20"];
+
+template { subject @subject from "Whirlpool Drake"; }
+
+state {
+  card "Aladdin's Lamp" as $lamp { owner = A; zone = battlefield; }
+  card @subject as $subject { owner = B; controller = A; zone = battlefield; }
+  card "Murder" as $removal { owner = A; zone = hand; }
+  card "Island" as $selected { owner = A; zone = hand; }
+  card "Mountain" as $unselected { owner = A; zone = hand; }
+  card "Plains" as $other_hand { owner = B; zone = hand; }
+  mana A = { colorless: 3, black: 2 };
+}
+
+actions {
+  A activate $lamp ability printed 1 choosing { variable x = 2; };
+  A cast $removal targeting $subject;
+  A choose for $subject choice 0 = [$selected];
+}

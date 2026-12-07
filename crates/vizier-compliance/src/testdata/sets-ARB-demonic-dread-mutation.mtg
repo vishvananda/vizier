@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.ARB.demonic-dread";
+case = "Demonic Dread cascades into a cheaper spell and prevents its target from blocking this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Demonic Dread", "cascade", "can't-block", "sorcery"];
+covers = ["702.85a", "509.1b", "608.2c"];
+
+definitions {
+  card @cheap_spell {
+    name = "Generic Cheaper Cascade Spell";
+    types = [instant];
+    mana_cost = [generic 1];
+  }
+  card @costly_spell {
+    name = "Generic Costlier Cascade Spell";
+    types = [instant];
+    mana_cost = [generic 4];
+  }
+  card @equal_spell { name = "Generic Equal Cascade Spell"; types = [instant]; mana_cost = [generic 3]; }
+  card @untouched_spell { name = "Generic Untouched Cascade Spell"; types = [instant]; mana_cost = [generic 1]; }
+  card @attacker { name = "Generic Demonic Dread Attacker"; types = [creature]; power = 2; toughness = 4; }
+}
+
+state {
+  mana A = { black: 1, red: 1, green: 1 };
+  card "Demonic Dread" as $dread { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card @untouched_spell as $untouched;
+    card @cheap_spell as $cheap;
+    card @equal_spell as $equal;
+    card @costly_spell as $costly;
+    card "Island" as $land;
+  }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @attacker as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $dread targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dread choice 0 = $cheap;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [];
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.graft_land_entry";
+case = "A land with graft enters with counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graft", "parsed-oracle", "counters"];
+covers = ["702.58a", "122.5", "603.2", "608.2d"];
+definitions {
+  card @source { name = "Generic Graft Land"; types = [land]; oracle_text = "Graft 2"; }
+}
+state {
+  card @source as $source { owner = A; zone = A.hand; }
+}
+actions {
+  A play $source;
+}

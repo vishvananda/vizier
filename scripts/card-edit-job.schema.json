@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vizier.fyi/schemas/card-edit-job-v1.json",
+  "title": "Vizier card edit job v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "schema_version",
+    "job_id",
+    "base_ref",
+    "set_code",
+    "job_kind",
+    "route",
+    "delivery_scope",
+    "cards",
+    "examples"
+  ],
+  "properties": {
+    "contract": { "const": "card-edit-job-v1" },
+    "schema_version": { "const": 1 },
+    "execution_profile": { "enum": ["luna-edit", "sol-foundation-edit", "astra-implement", "astra-optimize"] },
+    "job_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,95}$" },
+    "base_ref": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "set_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3}$",
+      "description": "The first card's set. Each card updates its own set, source.set, which names its case, support shard and playtest evidence."
+    },
+    "job_kind": {
+      "enum": ["investigation", "parsed-consumer", "compiler-cluster", "typed-foundation", "discovery-repair", "migration"]
+    },
+    "route": { "enum": ["A", "B", "C", "D", "E"] },
+    "delivery_scope": { "enum": ["card-local", "engine-local", "review"] },
+    "discovery": { "type": "object" },
+    "migration": { "type": "object" },
+    "cards": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/card" }
+    },
+    "examples": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/path" }
+    },
+    "cluster": { "$ref": "#/$defs/cluster" },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,95}$"
+    },
+    "contract_spec": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semantic", "source_domains", "serialized_boundaries"],
+      "properties": {
+        "semantic": { "$ref": "#/$defs/strings" },
+        "source_domains": { "$ref": "#/$defs/nonemptyStrings" },
+        "serialized_boundaries": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "path_grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact", "required", "max_changed_files"],
+      "properties": {
+        "exact": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "max_changed_files": { "type": "integer", "minimum": 1, "maximum": 96 }
+      }
+    },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "dependencies": { "$ref": "#/$defs/strings" }
+  },
+  "allOf": [{
+    "if": {
+      "required": ["execution_profile", "claims"],
+      "properties": {
+        "execution_profile": { "const": "astra-implement" },
+        "job_kind": { "const": "typed-foundation" },
+        "claims": { "properties": { "serialized_boundaries": { "minItems": 1 } } }
+      }
+    },
+    "else": {
+      "properties": { "path_grant": { "properties": {
+        "exact": { "maxItems": 48 }, "required": { "maxItems": 48 },
+        "max_changed_files": { "maximum": 48 }
+      } } }
+    }
+  }],
+  "oneOf": [
+    {
+      "properties": {
+        "job_kind": { "const": "investigation" },
+        "delivery_scope": { "const": "review" }
+      },
+      "required": ["cluster", "questions"]
+    },
+    {
+      "properties": { "job_kind": { "enum": ["parsed-consumer", "compiler-cluster"] } },
+      "required": ["capability_id", "contract_spec", "claims", "path_grant", "evidence", "dependencies"]
+    },
+    {
+      "properties": {
+        "job_kind": { "const": "typed-foundation" },
+        "route": { "enum": ["B", "C"] },
+        "delivery_scope": { "const": "engine-local" }
+      },
+      "required": ["capability_id", "contract_spec", "claims", "path_grant", "evidence", "dependencies"]
+    }
+  ],
+  "$defs": {
+    "path": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "strings": {
+      "type": "array",
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "nonemptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set", "collector_number", "mana_cost", "type_line", "oracle_text", "power", "toughness", "keywords"],
+      "properties": {
+        "set": { "type": "string", "pattern": "^[A-Z0-9]{3}$" },
+        "collector_number": { "type": ["string", "null"] },
+        "mana_cost": { "type": ["string", "null"] },
+        "type_line": { "type": ["string", "null"] },
+        "oracle_text": { "type": "string" },
+        "power": { "type": ["string", "null"] },
+        "toughness": { "type": ["string", "null"] },
+        "keywords": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "oracle_id", "case_id", "case_path", "proof", "source", "blockers"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "oracle_id": { "type": "string", "format": "uuid" },
+        "case_id": { "type": "string", "maxLength": 160 },
+        "case_path": { "$ref": "#/$defs/path" },
+        "proof": { "type": "string", "minLength": 1, "maxLength": 700 },
+        "source": { "$ref": "#/$defs/source" },
+        "blockers": { "type": "array", "maxItems": 12, "items": { "type": "object" } }
+      }
+    },
+    "cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "semantic_fragments", "ability_clauses", "likely_primitives"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "semantic_fragments": { "$ref": "#/$defs/strings" },
+        "ability_clauses": { "$ref": "#/$defs/strings" },
+        "likely_primitives": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compiler_tests", "foundation_cases", "set_cases", "roundtrip_tests", "runtime_tests", "performance_workloads"],
+      "properties": {
+        "compiler_tests": { "$ref": "#/$defs/strings" },
+        "foundation_cases": { "$ref": "#/$defs/strings" },
+        "set_cases": { "$ref": "#/$defs/strings" },
+        "roundtrip_tests": { "$ref": "#/$defs/strings" },
+        "runtime_tests": { "$ref": "#/$defs/strings" },
+        "performance_workloads": { "$ref": "#/$defs/strings" }
+      }
+    }
+  }
+}

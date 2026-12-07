@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.craft.throne_linked_return";
+case = "Printed Grim Captain attacks and resolves its linked creature return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform", "boundary:recipient-root-order", "persistence:throne-attack-linked"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+state {
+  mana A = { colorless: 4 };
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $haste { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $opponent_other { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $unlinked { owner = A; zone = exile; }
+  card oracle "a7c96442-706b-4fd8-9b38-052872dafe58" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $multi { owner = A; zone = battlefield; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; zone = battlefield; }
+  card oracle "38f66ef9-6afc-478b-a1d4-a9d42c31dfc9" as $second_pirate { owner = A; zone = battlefield; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vampire { owner = A; zone = graveyard; }
+}
+actions {
+  A activate $host ability printed 2 choosing { exile = $multi; exile = $dino; exile = $pirate; exile = $vampire; };
+  checkpoint;
+  A attack [$host] at B hold;
+  A pass priority; B pass priority;
+  B choose for $host choice 0 = [$victim];
+  A choose for $host choice 0 = [$dino];
+  B block [];
+}

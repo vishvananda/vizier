@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LGN.krosan-vorine";
+case = "Krosan Vorine's provoke untaps its target and makes it block if able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Krosan Vorine", "provoke", "untap", "block", "blocker-limit"];
+covers = ["702.39", "509.1b", "509.1h", "509.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Krosan Vorine" as $vorine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $target { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$vorine] at B hold;
+  A choose for $vorine choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $vorine choice 0 = true;
+  B block [$target -> $vorine];
+}

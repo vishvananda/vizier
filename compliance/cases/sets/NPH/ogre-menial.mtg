@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.NPH.ogre-menial";
+case = "Ogre Menial stacks two red-mana pumps for infect damage and both expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Ogre Menial", "infect", "pump", "red mana", "until end of turn"];
+covers = ["602.2b", "613.4c", "702.90a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ogre Menial" as $menial { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ogre Menial" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $menial ability printed 2;
+  A activate $menial ability printed 2;
+  A attack [$menial] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

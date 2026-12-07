@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.cleave.cleaved_effect";
+case = "Cleave removes a bracketed granted ability while retaining the pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cleave", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2b", "608.2c", "702.148a", "702.148b"];
+
+definitions {
+  card @spell { name = "Generic Cleave Spell"; mana_cost = [generic 1, colored white 1]; types = [instant]; oracle_text = "Cleave {5}{W}\nTarget creature gets +2/+2 [and gains flying] until end of turn."; }
+}
+
+state {
+
+  card "Armored Warhorse" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @spell as $spell { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 5 };
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$idle]; };
+  A attack [$idle] at B hold;
+  B block [$attacker -> $idle];
+}

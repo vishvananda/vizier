@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.LTR.banish-from-edoras";
+case = "Banish from Edoras pays the tapped-target discount and full price for an untapped target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "cost-reduction", "tapped", "exile"];
+covers = ["601.2c", "601.2f", "601.2h", "608.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 6, white: 2 };
+  card "Banish from Edoras" as $discounted { owner = A; zone = hand; }
+  card "Banish from Edoras" as $full_price { owner = A; zone = hand; }
+  card "Balduvian Bears" as $tapped { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $untapped { owner = B; controller = B; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A cast $discounted targeting $tapped;
+  A cast $full_price targeting $untapped;
+}

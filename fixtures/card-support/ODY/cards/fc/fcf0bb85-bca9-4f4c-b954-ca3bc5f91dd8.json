@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Aven Flock",
+  "oracle_id": "fcf0bb85-bca9-4f4c-b954-ca3bc5f91dd8",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ODY.aven-flock",
+    "set.ODY.aven-flock.activated-pump",
+    "set.ODY.aven-flock.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ODY.aven-flock",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ODY.aven-flock.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 0,
+        "toughness": 3,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.ODY.aven-flock.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

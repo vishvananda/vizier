@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M10.prized-unicorn";
+case = "A tapped creature cannot block Prized Unicorn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Prized Unicorn", "blocking-requirement", "combat"];
+covers = ["508.1m", "509.1a", "509.1b", "509.1c"];
+
+state {
+  card "Prized Unicorn" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Staunch Shieldmate" as $first_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Staunch Shieldmate" as $unable_blocker {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$first_blocker -> $attacker];
+}

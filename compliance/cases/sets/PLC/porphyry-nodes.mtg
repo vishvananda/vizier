@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.PLC.porphyry-nodes";
+case = "Porphyry Nodes lets its controller choose among creatures tied for least power and sacrifices itself when none remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Porphyry Nodes", "trigger", "upkeep", "least-power", "choice", "destroy", "no-regeneration", "condition", "sacrifice"];
+covers = ["603.1", "603.2", "603.4", "608.2c", "701.8a", "701.8b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Porphyry Nodes" as $nodes {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dune Beetle" as $first_low {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dune Beetle" as $second_low {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 2, colorless: 1 };
+  card "Murder" as $removal { owner = A; zone = hand; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $nodes choice 0 = $second_low;
+  A pass priority;
+  B pass priority;
+  A cast $removal targeting $first_low;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Kalonian Behemoth",
+  "oracle_id": "68d0b5c0-df6a-4eea-8dea-20358270f916",
+  "collector_numbers": [
+    "188"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.M10.kalonian-behemoth",
+    "set.M10.kalonian-behemoth.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.kalonian-behemoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 9,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 9
+      }
+    },
+    {
+      "case_id": "set.M10.kalonian-behemoth.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

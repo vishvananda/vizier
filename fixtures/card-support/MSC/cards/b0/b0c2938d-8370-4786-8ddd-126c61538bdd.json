@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "The Fabulous Frog-Man",
+  "oracle_id": "b0c2938d-8370-4786-8ddd-126c61538bdd",
+  "collector_numbers": [
+    "559"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.MSC.the-fabulous-frog-man",
+    "set.MSC.the-fabulous-frog-man.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSC.the-fabulous-frog-man",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Hero\", \"Human\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MSC.the-fabulous-frog-man.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.DRK.leviathan";
+case = "Leviathan enters tapped, pays two Islands to untap, and requires two Islands to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Leviathan", "trample", "untap", "sacrifice", "Island", "attack-restriction"];
+covers = ["508.1c", "603.1", "608.2c", "614.1c", "701.17a", "701.21a", "701.26b"];
+
+state {
+  card "Grizzly Bears" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Leviathan" as $leviathan {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $first_island { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $second_island { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $third_island { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $fourth_island { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $leviathan choice 0 = [$first_island, $second_island];
+  B attack [$leviathan] at A hold;
+}

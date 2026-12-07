@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.LEG.rapid-fire";
+case = "Rapid Fire grants first strike and rampage 2 that scales with three blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Rapid Fire", "first strike", "rampage", "casting-restriction", "continuous-effect", "combat"];
+covers = ["601.2", "603.2", "611.2a", "702.7", "702.23", "509.1b", "510.4"];
+
+state {
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $first_blocker {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $second_blocker {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $third_blocker {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Rapid Fire" as $rapid_fire { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 3, white: 1 };
+}
+
+actions {
+  A cast $rapid_fire targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [
+    $first_blocker -> $attacker,
+    $second_blocker -> $attacker,
+    $third_blocker -> $attacker
+  ];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $attacker = [
+    $first_blocker: 2,
+    $second_blocker: 2,
+    $third_blocker: 2
+  ];
+}

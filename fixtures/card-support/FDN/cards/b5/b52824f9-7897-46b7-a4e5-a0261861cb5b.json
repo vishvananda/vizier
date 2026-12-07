@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Magnigoth Sentry",
+  "oracle_id": "b52824f9-7897-46b7-a4e5-a0261861cb5b",
+  "collector_numbers": [
+    "556"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.DMU.magnigoth-sentry",
+    "set.DMU.magnigoth-sentry.reach",
+    "set.FDN.magnigoth-sentry",
+    "set.FDN.magnigoth-sentry.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.magnigoth-sentry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Treefolk\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.FDN.magnigoth-sentry.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

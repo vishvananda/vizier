@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Vanquish the Weak",
+  "oracle_id": "4a3cc4f6-037f-461d-a3b7-9f9e24c4b8cf",
+  "collector_numbers": [
+    "129"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_less_equal",
+    "foundation.effects.destroy_power_less_near_miss",
+    "foundation.effects.destroy_power_less_noncreature",
+    "foundation.effects.destroy_power_less_rechecks"
+  ],
+  "set_cases": [
+    "set.XLN.vanquish-the-weak"
+  ]
+}

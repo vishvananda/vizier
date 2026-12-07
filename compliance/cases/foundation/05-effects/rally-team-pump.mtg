@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.rally_team_pump";
+case = "Each Rally boost captures all controlled creatures including non-Allies and excludes opposing and later creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "rally", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c", "611.2a"];
+
+state {
+  mana A = { colorless: 4, green: 2, black: 1, white: 1 };
+  card "Expedition Envoy" as $ally { owner = A; zone = hand; }
+  card "Bane Alley Blackguard" as $late { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tajuru Warcaller" as $source { owner = A; zone = hand; }
+  card "Bane Alley Blackguard" as $friend { owner = B; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $enemy { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $late hold;
+  A pass priority; B pass priority;
+}

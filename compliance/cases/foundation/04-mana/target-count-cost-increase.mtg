@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.mana.target_count_cost_increase";
+case = "Each target beyond the first increases a spell's cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "damage", "mana", "multi-target", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "601.2b", "601.2c", "601.2f", "601.2g", "601.2h"];
+
+template {
+  subject @scaled_damage from "Fireball";
+  parameters { pool = { red: 1, colorless: 4 }; }
+}
+
+state {
+  card @scaled_damage as $damage_card { owner = A; zone = hand; }
+  card "Kraken Hatchling" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = %{pool};
+  player B { life = 20; }
+}
+
+actions {
+  A cast $damage_card as $spell choosing {
+    target_group 1 = [B, $target];
+    variable x = 3;
+  };
+}

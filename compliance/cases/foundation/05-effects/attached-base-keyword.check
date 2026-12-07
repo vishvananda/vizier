@@ -1,0 +1,17 @@
+legal;
+$aura.zone = battlefield;
+$target.zone = battlefield;
+$target.card_types = ["Artifact", "Creature"];
+$target.subtypes = ["Insect"];
+$target.power = 0;
+$target.toughness = 1;
+$target.colors = [blue];
+$destroy.zone = A.graveyard;
+stack.objects = [];
+$removed_aura.zone = A.graveyard;
+$restored.power = 4;
+$restored.toughness = 3;
+$untouched.power = 4;
+$untouched.toughness = 3;
+$restored.zone = A.graveyard;
+$restored_destroy.zone = A.graveyard;

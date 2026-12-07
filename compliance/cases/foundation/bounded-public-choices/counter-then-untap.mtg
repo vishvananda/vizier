@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.bounded_public_choices.counter_then_untap";
+case = "Rewind can untap lands controlled by different players after the checkpoint";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counter", "choice", "untap", "boundary:recipient-root-order", "persistence:counter-then-untap"];
+covers = ["608.2c", "608.2d", "701.6a", "701.26b"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  mana B = { colorless: 2, blue: 2 };
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $target { owner = A; zone = hand; }
+  card oracle "bb27bfdf-fe8d-45bd-ad62-8118dce06eda" as $subject { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $unselected { owner = A; zone = battlefield; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $selected { owner = B; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $opponent { owner = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $target hold;
+  A pass priority;
+  B cast $subject targeting $target;
+  checkpoint;
+  B choose for $subject choice 0 = [$selected, $opponent];
+}

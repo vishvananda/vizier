@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Riot Gear",
+  "oracle_id": "3e150025-51c2-4b92-970c-a89e83210e68",
+  "collector_numbers": [
+    "236"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.GTC.riot-gear",
+    "set.GTC.riot-gear.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GTC.riot-gear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.GTC.riot-gear.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 2 }",
+        "power_change": 1,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

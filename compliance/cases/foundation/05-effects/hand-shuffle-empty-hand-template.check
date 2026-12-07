@@ -1,0 +1,9 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 1;
+$subject.zone = A.graveyard;
+$hand_card.zone = A.hand;
+$library_card.zone = B.library;
+stack.objects = [];

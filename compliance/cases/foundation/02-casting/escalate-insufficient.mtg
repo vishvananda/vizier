@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.escalate.insufficient";
+case = "Borrowed Hostility cannot select both modes without the full generic escalate cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+state {
+  mana A = { red: 1, colorless: 2 };
+  card oracle "b45fc33b-0658-4fe1-89da-54a07a12ebd4" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$target]; target_group 2 = [$target]; };
+}

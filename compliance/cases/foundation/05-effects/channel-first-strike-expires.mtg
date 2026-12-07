@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.channel_first_strike_expires";
+case = "Channel first strike expires at cleanup while intrinsic first strike remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "channel", "activated-ability", "discard", "first-strike", "duration"];
+covers = ["510.4", "514.2", "602.2b", "608.2c", "611.2a", "702.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d43f813b-3607-4bc3-b996-3dbad6977bd8" as $source { owner = A; zone = hand; }
+  card oracle "4958baf3-2f5a-4087-bc14-ffee9887db1d" as $intrinsic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $now_intrinsic { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $now_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $later_intrinsic { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $later_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 choosing { target_group 1 = [$target]; };
+  A attack [$intrinsic, $target] at B hold;
+  B block [$now_intrinsic -> $intrinsic, $now_target -> $target];
+  B attack [] at A;
+  A attack [$intrinsic, $target] at B hold;
+  B block [$later_intrinsic -> $intrinsic, $later_target -> $target];
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.craft.single_faced_copy_control";
+case = "Sculpting Steel becomes a copy of Sunbird Standard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform", "copy"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+state {
+  mana A = { colorless: 8 };
+  card oracle "c69742bf-f0f5-4216-a602-c21f9c5a6501" as $original { owner = A; controller = A; zone = battlefield; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $material { owner = A; zone = graveyard; }
+  card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $host { owner = A; zone = hand; }
+}
+actions {
+  A cast $host;
+  A choose for $host choice 0 = $original;
+}

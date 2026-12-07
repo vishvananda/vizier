@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.bellowing-crier";
+case = "Bellowing Crier can discard the card its entry trigger just drew";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Bellowing Crier", "draw", "discard"];
+covers = ["121.2", "603.3", "608.2c", "701.9a"];
+
+state {
+  card oracle "f2f3be8a-5ea1-47c2-8104-747f4589f5e6" as $crier { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $crier;
+  A choose for $crier choice 0 = $drawn;
+}

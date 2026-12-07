@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.effects.attached_source_damage_reattached";
+case = "Generic attachment damage lets its controller's enchanted creature damage a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "damage", "activation"];
+covers = ["120.3a", "303.4", "602.2", "702.9b"];
+
+
+state {
+  mana B = { blue: 1 };
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce_creature { owner = B; zone = hand; }
+  card oracle "0b772ef2-b760-400b-8e5b-f4b98e6c935d" as $crown { owner = A; zone = battlefield; }
+  card oracle "4fe8316a-9cff-43e9-a1d5-993a0c9daf3a" as $link { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 5, white: 1, colorless: 4 };
+  card oracle "e04f46d9-43e7-45ef-b59c-1810f30bec72" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "e04f46d9-43e7-45ef-b59c-1810f30bec72" as $other_aura { owner = A; controller = A; zone = hand; }
+  card oracle "508c673c-2b11-4b7d-8f4b-ff3a364eb4fe" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "28a52ba1-95da-44e1-8ac5-0dc23c902394" as $other_source { owner = A; controller = A; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $link targeting $source;
+  A cast $aura targeting $source;
+  A activate $aura ability printed 2 targeting $flyer hold;
+  A activate $crown ability printed 1 targeting $aura;
+  A choose for $crown choice 0 = $other_source;
+  A pass priority;
+  B pass priority;
+  A activate $aura ability printed 2 targeting $flyer hold;
+  A pass priority;
+  B cast $bounce_creature targeting $other_source;
+}

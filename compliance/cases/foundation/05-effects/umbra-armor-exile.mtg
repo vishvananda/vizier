@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.umbra_armor_exile";
+case = "Umbra armor does not replace exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "umbra-armor", "replacement", "destroy"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+
+state {
+  mana A = { black: 1, blue: 1, colorless: 4 };
+  card oracle "1be3eea4-eaff-469c-9689-abadac1e848c" as $exile { owner = A; zone = hand; }
+  card oracle "0f7c70c4-9795-4c76-8b27-043942a963c6" as $host { owner = A; controller = A; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card oracle "7d3d1c90-a5fb-44ff-a85b-27c037ca6753" as $armor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A cast $exile targeting $host;
+}

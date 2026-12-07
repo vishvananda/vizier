@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.channel_label_near_miss";
+case = "The Channel ability word does not make an ordinary activation work from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["channel", "activated-ability", "discard"];
+covers = ["207.2c", "113.6j", "602.2b", "701.9a", "611.2a"];
+
+definitions {
+  card @subject { name = "Generic Channel Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "Channel \u2014 {W}: You gain 4 life."; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $subject ability printed 1;
+}

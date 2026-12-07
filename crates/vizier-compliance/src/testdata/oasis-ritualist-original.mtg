@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.HOU.oasis-ritualist";
+case = "Oasis Ritualist makes one chosen mana normally or two of one color with exert, skipping its next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Oasis Ritualist", "activated-ability", "exert", "mana", "mana-payment", "untap"];
+covers = ["106.1a", "106.3", "605.1a", "605.3a", "605.3b", "701.43", "502.3"];
+
+definitions {
+  card @single_white {
+    name = "Generic Single White Creature"; mana_cost = [colored white 1];
+    types = [creature]; power = 1; toughness = 1;
+  }
+  card @double_red {
+    name = "Generic Double Red Creature"; mana_cost = [colored red 2];
+    types = [creature]; power = 1; toughness = 1;
+  }
+}
+
+state {
+  mana A = { green: 0 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Oasis Ritualist" as $normal {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Oasis Ritualist" as $ritualist {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $a_draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_draw3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_draw2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_draw3 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $normal ability printed 1 producing white;
+  A cast @single_white as $one;
+  A activate $ritualist ability printed 2 producing red;
+  A cast @double_red as $two;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

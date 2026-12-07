@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.P02.temple-acolyte";
+case = "Temple Acolyte gains its controller 3 life when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Temple Acolyte", "creature", "entry-trigger", "life-gain"];
+covers = ["120.3", "603.1", "603.2", "603.6a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Temple Acolyte" as $acolyte_card { owner = A; zone = hand; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A cast "Temple Acolyte" as $acolyte;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

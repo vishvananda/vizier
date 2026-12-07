@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.ONE.blightbelly-rat";
+case = "Blightbelly Rat adds poison to combat damage, and each controller's death trigger proliferates every selected counter kind or chooses none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Blightbelly Rat", "toxic", "proliferate", "combat", "dies", "poison counters", "optional choice"];
+covers = ["120.3g", "509.1b", "510.1", "701.34", "702.164a", "702.164b", "702.164c"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; counters = {"poison": 1}; }
+  player B { life = 20; counters = {"poison": 1, "charge": 2}; }
+  mana A = { black: 2, colorless: 1 };
+  card "Bilbo's Deadly Slice" as $removal { owner = A; zone = hand; }
+  card "Blightbelly Rat" as $toxic {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Blightbelly Rat" as $doomed {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Bladed Sentinel" as $marked {
+    owner = B; controller = B; zone = battlefield;
+    counters = {"charge": 1, "+1/+1": 1};
+  }
+  card "Urza's Bauble" as $other {
+    owner = B; controller = B; zone = battlefield;
+    counters = {"charge": 3};
+  }
+}
+
+actions {
+  A attack [$toxic, $attacker] at B hold;
+  B block [$doomed -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $doomed choice 0 = [$marked, B];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $removal targeting $toxic;
+  A choose for $toxic choice 0 = [];
+}

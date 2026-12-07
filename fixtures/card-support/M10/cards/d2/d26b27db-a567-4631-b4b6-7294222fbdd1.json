@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Howling Mine",
+  "oracle_id": "d26b27db-a567-4631-b4b6-7294222fbdd1",
+  "collector_numbers": [
+    "212"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.draw_step_active_player_draws_additional_card",
+    "foundation.turn.draw_step_source_rechecks_untapped_at_resolution",
+    "foundation.turn.draw_step_tapped_source_does_not_trigger"
+  ],
+  "set_cases": [
+    "set.2ED.howling_mine_draws_additional_card_when_untapped"
+  ]
+}

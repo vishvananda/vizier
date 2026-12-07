@@ -1,0 +1,47 @@
+compliance = 3;
+id = "foundation.effects.chosen_source_targeted_prevention";
+case = "A chosen-source shield is restricted to one recipient and one damage event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "activated-ability", "choice", "damage", "prevention"];
+covers = ["303.4", "602.2b", "608.2c", "115.1a", "120.3", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = { colorless: 27 };
+  card "Grizzly Bears" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dutiful Servants" as $patient { owner = A; controller = A; zone = battlefield; }
+  card "Dutiful Servants" as $other_patient { owner = A; controller = A; zone = battlefield; }
+  card "Rod of Ruin" as $other_source { owner = B; controller = B; zone = battlefield; }
+  card "Valakut Invoker" as $chosen_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Samite Blessing" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $bearer;
+  A pass priority;
+  B pass priority;
+  A activate $bearer ability printed 1 targeting $patient hold;
+  A pass priority;
+  B pass priority;
+  A choose for $bearer choice 0 = $chosen_source;
+  A pass priority;
+  B activate $other_source ability printed 1 targeting $patient hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting $other_patient hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting $patient hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting $patient hold;
+  B pass priority;
+  A pass priority;
+}

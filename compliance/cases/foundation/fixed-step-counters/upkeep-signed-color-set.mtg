@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.fixed-step-counters.upkeep-signed-color-set";
+case = "Midnight Banshee places a negative counter across the nonblack creature set";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["upkeep", "untargeted-placement", "color", "state-based-actions", "boundary:recipient-root-order", "persistence:upkeep-counter-nonblack-set"];
+covers = ["105.2", "122.1a", "503.1", "608.2f", "704.5f"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "dd8b6067-a97f-402f-bba1-70ebc6ee1599" as $banshee { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lion { owner = B; zone = battlefield; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

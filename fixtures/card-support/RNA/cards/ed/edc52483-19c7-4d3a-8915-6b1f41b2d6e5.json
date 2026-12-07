@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Catacomb Crocodile",
+  "oracle_id": "edc52483-19c7-4d3a-8915-6b1f41b2d6e5",
+  "collector_numbers": [
+    "67"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RNA.catacomb-crocodile"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.catacomb-crocodile",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Crocodile\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.USG.pariah";
+case = "Pariah redirects all damage to its controller to the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Pariah", "Aura", "attachment", "damage", "replacement", "redirection"];
+covers = ["303.4", "614.1", "614.9", "120.3"];
+
+state {
+  mana B = { red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1, colorless: 2, red: 2 };
+  card "Dutiful Servants" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Pariah" as $pariah { owner = A; zone = A.hand; }
+  card "Shock" as $damage { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast $pariah targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $damage targeting A hold;
+  B pass priority; A pass priority;
+  A cast "Shock" as $again targeting A hold;
+  A pass priority; B pass priority;
+  A cast "Shock" as $unrelated targeting B hold;
+  A pass priority; B pass priority;
+}

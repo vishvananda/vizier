@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Lash of the Whip",
+  "oracle_id": "e2ac369a-f6d4-4b58-8695-a7c5b906e999",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.THS.lash-of-the-whip",
+    "set.THS.lash-of-the-whip.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.lash-of-the-whip",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.THS.lash-of-the-whip.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 4 }",
+        "power_change": -4,
+        "toughness_change": -4
+      }
+    }
+  ]
+}

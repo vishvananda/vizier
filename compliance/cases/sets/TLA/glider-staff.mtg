@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TLA.glider-staff";
+case = "Glider Staff airbends up to one creature on entry then equips to grant plus one plus one and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $a_draw { owner = A; zone = library; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $b_draw { owner = B; zone = library; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, colorless: 6 };
+  card oracle "e77923b9-7c72-4cc3-96dd-084908593a98" as $airbent { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $wearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "823006a8-098c-457a-8546-77ae2457c459" as $staff { owner = A; zone = hand; }
+  card oracle "823006a8-098c-457a-8546-77ae2457c459" as $declined { owner = A; zone = hand; }
+}
+actions {
+  A cast $staff;
+  A choose for $staff choice 0 = $airbent;
+  A pass priority; B pass priority;
+  A cast $declined;
+  A choose for $declined choice 0 = [];
+  A pass priority; B pass priority;
+  A activate $staff ability printed 3 targeting $wearer;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$wearer -> $flyer];
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Deft Duelist",
+  "oracle_id": "2b6aaa8b-b90d-459f-95d4-9e00ee134f8e",
+  "collector_numbers": [
+    "165"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.ALA.deft-duelist",
+    "set.ALA.deft-duelist.first-strike",
+    "set.ALA.deft-duelist.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.deft-duelist",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALA.deft-duelist.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.deft-duelist.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

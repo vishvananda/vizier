@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.conspire.wrong_color";
+case = "Conspire refuses wrong-color payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["conspire", "casting", "spell-copy"];
+covers = ["601.2b", "601.2h", "702.78a", "702.78b", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 3 };
+  card "Burn Trail" as $subject { owner = A; zone = hand; }
+  card "Flying Men" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Flying Men" as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [B]; choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+}

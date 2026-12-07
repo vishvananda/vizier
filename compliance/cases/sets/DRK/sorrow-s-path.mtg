@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.DRK.sorrow-s-path";
+case = "Sorrow's Path damages its controller and creatures, then exchanges two eligible blocker assignments";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Sorrow's Path", "activated-ability", "blocking", "combat", "damage", "tap", "trigger"];
+covers = ["509.1h", "509.3", "510.1", "602.2b", "603.1", "603.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Sorrow's Path" as $path {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $attacker_one { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wandering Tombshell" as $attacker_two { counters = {"+1/+1": 2};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Catacomb Slug" as $blocker_one {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Moss Monster" as $blocker_two { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker_one, $attacker_two] at B hold;
+  B block [$blocker_one -> $attacker_one, $blocker_two -> $attacker_two];
+  A activate $path ability printed 1 hold choosing {
+    target_group 1 = [$blocker_one, $blocker_two];
+  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

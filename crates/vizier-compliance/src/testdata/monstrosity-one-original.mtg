@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.monstrosity.one";
+case = "The singular monstrosity form puts one counter on the source only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["monstrosity", "activated-ability", "foundation"];
+covers = ["122.1", "602.2b", "608.2c", "701.37a", "701.37b"];
+
+definitions {
+  card @subject { name = "Generic Monstrosity Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "{1}: Monstrosity 1. (If this creature isn't monstrous, put a +1/+1 counter on it and it becomes monstrous.)"; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 4 };
+}
+actions {
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+}

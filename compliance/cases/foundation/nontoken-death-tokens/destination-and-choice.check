@@ -1,0 +1,9 @@
+legal;
+$foreign.zone = B.graveyard;
+$owned.zone = A.graveyard;
+battlefield.objects = [$source, $created_token_1];
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Elf", "Warrior"];
+$created_token_1.colors = [green];
+stack.objects = [];

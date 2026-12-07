@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.adamant.spell_blue";
+case = "Adamant spell-blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adamant", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "603.4", "614.12"];
+
+state {
+  card "Unexplained Vision" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 5 };
+  zone A.library bottom_to_top {
+    card "Forest" as $bottom;
+    card "Island" as $middle;
+    card "Mountain" as $top;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw1;
+  }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = ordered [$top];
+  A choose for $subject choice 0 = ordered [$middle, $bottom];
+}

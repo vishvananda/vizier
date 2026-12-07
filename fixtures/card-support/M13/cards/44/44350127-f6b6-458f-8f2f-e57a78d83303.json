@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Primal Huntbeast",
+  "oracle_id": "44350127-f6b6-458f-8f2f-e57a78d83303",
+  "collector_numbers": [
+    "182"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.M13.primal-huntbeast",
+    "set.M13.primal-huntbeast.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.primal-huntbeast",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M13.primal-huntbeast.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

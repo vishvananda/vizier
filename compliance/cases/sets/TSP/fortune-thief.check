@@ -1,0 +1,15 @@
+legal;
+$bolt.zone = B.graveyard;
+$morph.zone = battlefield;
+$morph.face_down = false;
+$morph.power = 0;
+$morph.toughness = 1;
+A.life = 1;
+$again.zone = B.graveyard;
+$outgoing.zone = A.graveyard;
+$hidden.zone = battlefield;
+$hidden.face_down = true;
+$hidden.power = 2;
+$hidden.toughness = 2;
+B.life = 2;
+stack.objects = [];

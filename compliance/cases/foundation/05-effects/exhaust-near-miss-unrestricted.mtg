@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.exhaust_near_miss_unrestricted";
+case = "An ordinary activation can be used repeatedly";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exhaust", "activated-ability", "counters"];
+covers = ["702.177a", "602.5", "122.1"];
+
+
+state {
+  mana A = { colorless: 8 };
+  card oracle "4b515bb0-f275-4400-8032-3173b799ab40" as $subject { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A activate $subject ability printed 2;
+}

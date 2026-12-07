@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.kjeldoran-warrior";
+case = "Kjeldoran Warrior uses banding to share blocks and damage assignment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Kjeldoran Warrior", "banding", "combat", "damage-assignment"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  card "Kjeldoran Warrior" as $warrior {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Timber Wolves" as $wolves {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$warrior, $bear] at B band [$warrior, $bear] hold;
+  B block [$wolves -> $warrior];
+  A assign combat_damage from $wolves = [$warrior: 0, $bear: 1];
+  B assign combat_damage from $warrior = [$wolves: 1];
+  B assign combat_damage from $bear = [$wolves: 2];
+}

@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.DFT.swiftwing-assailant";
+case = "Swiftwing Assailant starts its engines, reaches max speed, and attacks with its toughness bonus and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Swiftwing Assailant", "flying", "start-your-engines", "max-speed", "vigilance", "life-loss"];
+covers = ["602.1", "611.3b", "702.9a", "702.178", "702.179", "702.20a"];
+# Review: composes supported shapes in speed_program.rs and the conditional static modifier owner.
+# Native boundary proof: this set case plus foundation.max_speed.static_at_four, foundation.max_speed.no_speed_near_miss, foundation.speed.once_per_turn.
+# No representation or continuation change; recipient support is unverified on this pre-cutover base.
+
+state {
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Swiftwing Assailant" as $swiftwing { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw0 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw4 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw5 { owner = A; zone = A.library; }
+}
+
+actions {
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$swiftwing] at B hold;
+  A pass priority; B pass priority;
+}

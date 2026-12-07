@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.offspring.unpaid";
+case = "Offspring unpaid uses a printed subject";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "offspring", "casting", "copy"];
+covers = ["702.175a", "601.2b", "601.2f", "603.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, green: 1 };
+  card oracle "74868bc0-6081-4f46-a2c6-9521cd5465aa" as $subject { owner = A; controller = A; zone = hand; }
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+}

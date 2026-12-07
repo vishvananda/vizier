@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "The Speed Demon",
+  "oracle_id": "c9fb22b4-dc22-4291-91f2-89c07cee7569",
+  "collector_numbers": [
+    "105",
+    "339",
+    "453",
+    "538"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.speed.cap_and_extra_turns",
+    "foundation.speed.damage_increases_speed",
+    "foundation.speed.no_speed_near_miss",
+    "foundation.speed.once_per_turn",
+    "foundation.speed.other_turn_near_miss",
+    "foundation.speed.own_loss_near_miss",
+    "foundation.speed.source_departs",
+    "foundation.speed.starts_at_one"
+  ],
+  "set_cases": [
+    "set.DFT.the-speed-demon"
+  ]
+}

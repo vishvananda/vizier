@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.deterministic_destruction_rejects_token";
+case = "Chaos Orb excludes a creature token from its optional destruction choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "destroy", "physical-action-replacement", "token"];
+covers = ["111.1", "608.2c", "701.8a"];
+
+
+state {
+  card oracle "edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41" as $orb { owner = A; controller = A; zone = battlefield; }
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $maker { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 5, green: 1, white: 1 };
+}
+
+actions {
+  A activate $maker ability printed 1 creating $frog;
+  A activate $orb ability printed 1;
+  A choose for $orb choice 0 = $frog;
+}

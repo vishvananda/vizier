@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.case.solve";
+case = "A generic Case solves at its own end step and enables an activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "case", "solved"];
+covers = ["719.2", "719.3a", "719.3b", "719.3c", "702.169"];
+
+definitions {
+  card @subject { name = "Generic Solvable Case"; types = [enchantment]; subtypes = [Case]; oracle_text = "To solve — You control three or more artifacts.\nSolved — {0}: You gain 1 life."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $three { owner = A; controller = A; zone = battlefield; }
+  card "Smelt" as $remove { owner = A; zone = A.hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $subject ability printed 2;
+}

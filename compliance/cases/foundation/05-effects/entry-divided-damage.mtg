@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.entry_divided_damage";
+case = "Bogardan Hellkite divides damage among three targets and permits choosing no targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "packet-regression"];
+covers = ["601.2c", "603.6a", "608.2b", "120.3"];
+
+state {
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 4, colorless: 12 };
+  card "Bogardan Hellkite" as $subject { owner = A; zone = hand; }
+  card "Dwarven Trader" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Bogardan Hellkite" as $no_targets { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = division [$creature:1, $walker:2, B:2];
+  A pass priority; B pass priority;
+  A cast $no_targets;
+  A choose for $no_targets choice 0 = division [];
+  A pass priority; B pass priority;
+}

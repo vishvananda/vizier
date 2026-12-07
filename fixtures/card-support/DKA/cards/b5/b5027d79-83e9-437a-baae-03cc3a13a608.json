@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Stormbound Geist",
+  "oracle_id": "b5027d79-83e9-437a-baae-03cc3a13a608",
+  "collector_numbers": [
+    "51"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying-only-named-source-blocks-flyer",
+    "foundation.combat.flying-only-rejects-ground",
+    "foundation.combat.flying-only-undying-rejects-ground",
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.undying.combat-death",
+    "foundation.undying.counter-near-miss",
+    "foundation.undying.owner-return"
+  ],
+  "set_cases": [
+    "set.DKA.stormbound-geist"
+  ]
+}

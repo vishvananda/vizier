@@ -1,0 +1,13 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+$a_top.zone = A.hand;
+$b_top.zone = B.hand;
+$a_below.zone = A.library;
+$b_below.zone = B.library;
+stack.objects = [];
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Map"];
+battlefield.objects = [$subject, $created_token_1];

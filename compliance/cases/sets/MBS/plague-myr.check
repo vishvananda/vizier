@@ -1,0 +1,8 @@
+legal;
+$mana_myr.tapped = true;
+$payment_spell.zone = A.graveyard;
+B.life = 20;
+$target.zone = B.graveyard;
+B.counter["poison"] = 1;
+$infect_myr.tapped = true;
+stack.objects = [];

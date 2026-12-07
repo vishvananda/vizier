@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.searches_library_to_hand_then_shuffles";
+case = "A library search moves the chosen card to hand before shuffling the remainder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "hidden-zone", "search", "shuffle", "zone-change"];
+covers = ["608.2c", "701.23", "701.23a", "701.23d", "701.23e", "701.24", "701.24a"];
+
+
+state {
+  card oracle "82004860-e589-4e38-8d61-8c0210e4ea39" as $search { owner = A; controller = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $chosen { owner = A; zone = library; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $other { owner = A; zone = library; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $search;
+  A choose for $search choice 0 = $chosen;
+}

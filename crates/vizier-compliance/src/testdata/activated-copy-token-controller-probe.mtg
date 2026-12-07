@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.activated_copy_token_controller";
+case = "Successive copy activations retain copiable values, haste, and the activating creatures controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura-packet"];
+covers = ["302.6", "602.2b", "707.2", "707.9", "702.10"];
+
+definitions {
+  card @source { name = "Generic Repeating Copy Source"; types = [creature]; power = 2; toughness = 3; oracle_text = "{T}: Create a token that's a copy of this creature, except it has haste. Exile that token at the beginning of the next end step."; }
+}
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card @source as $source { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  B activate $source ability printed 1 creating $first;
+  B activate $first ability printed 1 creating $second;
+  B attack [$second] at A;
+}

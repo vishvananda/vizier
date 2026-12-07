@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.LCI.nurturing-bristleback";
+case = "Nurturing Bristleback creates its Dinosaur and Forestcycles by discarding itself to find only a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Nurturing Bristleback", "Forestcycling", "discard", "search", "shuffle", "Dinosaur token"];
+covers = ["111.1", "603.2", "608.2c", "602.2b", "701.23a", "701.24a", "702.29d"];
+
+state {
+  mana A = { green: 2, colorless: 9 };
+  card "Nurturing Bristleback" as $enters { owner = A; zone = hand; }
+  card "Nurturing Bristleback" as $cycler { owner = A; zone = hand; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Island" as $nonforest { owner = A; zone = library; }
+}
+
+actions {
+  A cast $enters;
+  A pass priority;
+  B pass priority;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+  A pass priority;
+  B pass priority;
+}

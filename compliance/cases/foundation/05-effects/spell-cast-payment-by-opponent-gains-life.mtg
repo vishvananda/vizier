@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.spell_cast_payment_by_opponent_gains_life";
+case = "A matching spell cast by an opponent lets the artifact controller pay for life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast", "color", "life", "optional-payment", "trigger"];
+covers = ["118.12", "119.3", "601.2", "603.1", "603.2", "603.3", "608.2c"];
+
+template {
+  subject @source from "Crystal Rod";
+  parameters { pool = { colorless: 1 }; casting_pool = { blue: 1 }; gain = 1; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+  mana B = %{casting_pool};
+  zone B.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+}
+
+actions {
+  A pass priority;
+  B cast "Reach Through Mists" as $spell hold;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

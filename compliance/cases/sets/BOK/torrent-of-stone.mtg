@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.BOK.torrent-of-stone";
+case = "Torrent of Stone deals four to a creature when cast and when spliced by sacrificing two Mountains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "splice", "damage", "sacrifice"];
+covers = ["601.2b", "601.2c", "601.2f", "608.2c", "702.47"];
+# Recipient impact: compiler_splice and the existing additional-cost planner own the new splice cost composition.
+# Native positive/negative proof: foundation.splice.nonmana_paid / foundation.splice.nonmana_wrong_subtype.
+# Recipient support is unverified pending an exact unified integration report.
+state {
+  mana A = { red: 2, colorless: 4, green: 1 };
+  card "Torrent of Stone" as $cast { owner = A; zone = hand; }
+  card "Torrent of Stone" as $text { owner = A; zone = hand; }
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Mountain" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $two { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Gloom Pangolin" as $direct { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $spliced { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A begin_cast $cast;
+  A choose for $cast choice 0 = $direct;
+  A payment spend red;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+  A begin_cast $host;
+  A payment splice $text;
+  A choose for $host choice 0 = $spliced;
+  A choose for $host choice 0 = [$one, $two];
+  A payment auto;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.AKH.cast-out";
+case = "Cast Out cycles with white, then flashes in on an opponent's turn to exile a nonland permanent until it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Cast Out", "flash", "cycling", "nonland-permanent", "opponent", "linked-exile"];
+covers = ["601.3", "603.2", "610.3", "602.2b", "702.8", "702.29a", "702.29b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = { white: 1 };
+  card "Cast Out" as $entry { owner = A; controller = A; zone = hand; }
+  card "Cast Out" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; tapped = true; }
+  card "Grizzly Bears" as $drawn { owner = A; zone = library; }
+  card "Demystify" as $destroy { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A activate $cycler ability printed 3;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $entry hold;
+  A pass priority; B pass priority;
+  A choose for $entry choice 0 = $target;
+  B pass priority; A pass priority;
+  B cast $destroy targeting $entry hold;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.set_base_power_toughness_rejects_source";
+case = "A source-excluding base power effect cannot target its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "illegal", "targeting", "printed-witness"];
+covers = ["115.1a", "602.2b"];
+
+template {
+  subject @setter from "Sorceress Queen";
+  parameters { pool = {}; position = 1; }
+}
+
+state {
+  mana A = %{pool};
+  card @setter as $setter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $setter ability printed %{position} targeting $setter;
+}

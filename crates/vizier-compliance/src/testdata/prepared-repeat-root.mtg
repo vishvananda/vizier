@@ -1,0 +1,39 @@
+compliance = 3;
+id = "foundation.effects.prepared_repeat";
+case = "Repeated preparation creates one copy, and casting permits a fresh preparation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prepared", "exile", "casting"];
+covers = ["722.3a", "722.3b", "722.3c", "722.4"];
+
+definitions {
+  card @scout {
+    name = "Generic Preparation Subject";
+    types = [creature]; power = 2; toughness = 2;
+
+    prepare_name = "Generic Prepare Spell";
+    prepare_mana_cost = "{G}";
+    prepare_type = "Instant — Prepare";
+    prepare_oracle_text = "You gain 3 life.";
+  }
+  card @waypoint {
+    name = "Generic Preparation Implement";
+    types = [artifact];
+    oracle_text = "{0}: Target creature becomes prepared.";
+  }
+}
+
+state {
+  card @scout as $scout { owner = A; controller = A; zone = battlefield; }
+  card @waypoint as $waypoint { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A activate $waypoint ability printed 1 targeting $scout;
+  A activate $waypoint ability printed 1 targeting $scout;
+  A cast prepared $scout;
+  A activate $waypoint ability printed 1 targeting $scout;
+  A cast prepared $scout;
+}

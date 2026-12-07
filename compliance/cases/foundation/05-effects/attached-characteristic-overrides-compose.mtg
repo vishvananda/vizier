@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.attached_characteristic_overrides_compose";
+case = "Attached overrides replace only their declared characteristics and preserve counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "ability-removal", "type-change", "layers"];
+covers = ["303.4", "611.3b", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c"];
+
+
+state {
+  mana A = { blue: 3, white: 1, colorless: 5 };
+  card oracle "83b4acd0-751d-4882-a32d-6c089bc652ee" as $frog { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "83b4acd0-751d-4882-a32d-6c089bc652ee" as $fish { owner = A; controller = A; zone = battlefield; }
+  card oracle "83b4acd0-751d-4882-a32d-6c089bc652ee" as $base { owner = B; controller = B; zone = battlefield; }
+  card oracle "83b4acd0-751d-4882-a32d-6c089bc652ee" as $coward { owner = B; controller = B; zone = battlefield; }
+  card oracle "83b4acd0-751d-4882-a32d-6c089bc652ee" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "32249228-e300-4865-b977-5e1f285d02f2" as $frog_aura targeting $frog;
+  A cast oracle "816e13c6-79d8-431f-a04e-15c423baf7b3" as $fish_aura targeting $fish;
+  A cast oracle "a9be16d1-5e53-4b85-8921-c6fe9473f923" as $base_aura targeting $base;
+  A cast oracle "445dfef5-358e-49b1-880c-b30fc45f0a9a" as $coward_aura targeting $coward;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.arenson-s-aura";
+case = "Arenson's Aura destroys an enchantment and counters an enchantment spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Arenson's Aura", "activated-ability", "counter", "destroy", "enchantment", "sacrifice", "stack", "targeting"];
+covers = ["115.1a", "602.1", "602.2b", "602.5", "608.2b", "608.2c", "701.5a", "701.8a", "701.21a"];
+
+state {
+  card "Arenson's Aura" as $aura { owner = A; controller = A; zone = battlefield; }
+  card "Fervor" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Fervor" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, blue: 2, colorless: 5, red: 1 };
+}
+
+actions {
+  A activate $aura ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $fodder;
+  };
+  A cast "Fervor" as $spell hold;
+  A activate $aura ability printed 2 targeting $spell;
+}

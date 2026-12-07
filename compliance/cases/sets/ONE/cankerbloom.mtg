@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.ONE.cankerbloom";
+case = "Cankerbloom chooses each printed mode, sacrifices itself, and proliferates existing counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Cankerbloom", "activated-ability", "sacrifice", "modal", "destroy", "proliferate"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a", "701.34", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  player B { life = 20; counters = {"poison": 1}; }
+  card "Cankerbloom" as $artifact_mode { owner = A; controller = A; zone = battlefield; }
+  card "Cankerbloom" as $enchantment_mode { owner = A; controller = A; zone = battlefield; }
+  card "Cankerbloom" as $proliferate_mode { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Fire" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $marked { owner = A; controller = A; zone = battlefield; counters = {"charge": 2, "+1/+1": 1}; }
+}
+
+actions {
+  A activate $artifact_mode ability printed 1 hold creating $destroy_artifact choosing {
+    sacrifice = $artifact_mode;
+    mode_group 1 = [mode 1];
+    target_group 1 = [$artifact];
+  };
+  A pass priority;
+  B pass priority;
+  A activate $enchantment_mode ability printed 1 hold creating $destroy_enchantment choosing {
+    sacrifice = $enchantment_mode;
+    mode_group 1 = [mode 2];
+    target_group 1 = [$enchantment];
+  };
+  A pass priority;
+  B pass priority;
+  A activate $proliferate_mode ability printed 1 hold creating $proliferate_activation choosing {
+    sacrifice = $proliferate_mode;
+    mode_group 1 = [mode 3];
+  };
+  A pass priority;
+  B pass priority;
+  A choose for $proliferate_activation choice 0 = [$marked, B];
+}

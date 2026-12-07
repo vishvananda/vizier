@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Impending Doom",
+  "oracle_id": "94366283-3b28-4d6a-96e7-c04e5aead5a6",
+  "collector_numbers": [
+    "557"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_death_ignores_other_creature",
+    "foundation.effects.attached_death_uses_lki_toughness_and_controller",
+    "foundation.effects.aura_impending_doom_typed_contract",
+    "foundation.effects.aura_pump_attack_requirement_allows_unable",
+    "foundation.effects.aura_pump_attack_requirement_rejects_omission"
+  ],
+  "set_cases": [
+    "set.THB.impending-doom"
+  ]
+}

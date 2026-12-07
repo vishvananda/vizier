@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.M13.arctic-aven";
+case = "Arctic Aven's Plains bonus and repeated lifelink activations apply only to their source and lifelink expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Arctic Aven", "flying", "conditional-buff", "lifelink"];
+covers = ["602.2b", "611.2a", "613.4c", "702.9a", "702.15a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Arctic Aven" as $aven {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arctic Aven" as $aven_without_plains {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arctic Aven" as $unactivated {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plains" as $plains { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $second_plains { owner = A; zone = hand; }
+  card "Aven Envoy" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $draw { owner = B; zone = library; }
+  card "Silent Observer" as $fighter { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana A = { white: 2, blue: 1 };
+}
+
+actions {
+  A activate $aven ability printed 3;
+  A activate $aven ability printed 3;
+  A attack [$aven, $unactivated] at B hold;
+  B block [$blocker -> $aven];
+  A play $second_plains;
+  A cast "Twiddle" as $untap targeting $aven;
+  A choose for $untap choice 0 = untap;
+  B attack [$fighter] at A hold;
+  A block [$aven -> $fighter];
+}

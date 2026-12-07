@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.DFT.clamorous-ironclad";
+case = "Clamorous Ironclad crews at three power with menace and cycles for red to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Clamorous Ironclad", "menace", "vehicle", "crew", "cycling"];
+covers = ["301.7", "702.110a", "702.29a", "702.122a", "701.8a"];
+
+definitions {
+  card @menace_damage {
+    name = "Generic Menace Damage Probe";
+    types = [instant];
+    abilities { spell deal_damage_each 1 creature with_keyword menace and_players; }
+  }
+}
+
+state {
+  card "Clamorous Ironclad" as $ironclad { owner = A; controller = A; zone = battlefield; }
+  card "Clamorous Ironclad" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $helper_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $helper_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn_card { owner = A; zone = library; }
+  card @menace_damage as $probe { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $ironclad ability printed 2 choosing {
+    sacrifice = $helper_one;
+    sacrifice = $helper_two;
+  };
+  A activate $cycler ability printed 3;
+  A cast $probe;
+}

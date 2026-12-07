@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Show of Valor",
+  "oracle_id": "9645c1cb-2305-4bc0-89d0-a50815e91573",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.M13.show-of-valor",
+    "set.M13.show-of-valor.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.show-of-valor",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[white]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.M13.show-of-valor.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 1 }",
+        "power_change": 2,
+        "toughness_change": 4
+      }
+    }
+  ]
+}

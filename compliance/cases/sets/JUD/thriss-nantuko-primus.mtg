@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.JUD.thriss-nantuko-primus";
+case = "Thriss pays green and taps to pump an opposing creature, expiring at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Thriss, Nantuko Primus", "target", "power", "toughness", "until end of turn", "tap", "mana"];
+covers = ["602.2b", "611.2c", "613.1", "613.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thriss, Nantuko Primus" as $thriss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $thriss ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

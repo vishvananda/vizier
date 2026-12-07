@@ -1,0 +1,10 @@
+legal;
+A.life = 20;
+B.life = 20;
+$attacker_bomber.zone = B.graveyard;
+$blocker_bomber.zone = B.graveyard;
+$flying_bomber.zone = battlefield;
+$ground_attacker.zone = battlefield;
+$ground_attacker.damage = 2;
+$flying_attacker.zone = A.graveyard;
+$blocker.zone = B.graveyard;

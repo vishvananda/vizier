@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.end_step_source_sacrifice_opponent_turn";
+case = "Each end-step sacrifice trigger sacrifices its own source on an opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "sacrifice", "end-step"];
+covers = ["602.2b", "603.2", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "9bbee1a5-2eb0-4fad-9524-4ad9cc5ca998" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "9bbee1a5-2eb0-4fad-9524-4ad9cc5ca998" as $second { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $first choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

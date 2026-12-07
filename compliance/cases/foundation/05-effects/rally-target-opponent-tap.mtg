@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.rally_target_opponent_tap";
+case = "Self and another Ally each select and tap an opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "rally", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 4 };
+  card "Kor Entanglers" as $source { owner = A; zone = hand; }
+  card "Colossodon Yearling" as $first { owner = B; zone = battlefield; }
+  card "Colossodon Yearling" as $second { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $first;
+  A pass priority; B pass priority;
+  A cast "Expedition Envoy" as $ally hold;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $second;
+  A pass priority; B pass priority;
+}

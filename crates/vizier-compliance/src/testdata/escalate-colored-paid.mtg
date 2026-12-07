@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.escalate.colored_paid";
+case = "Escalate colored paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+
+definitions {
+  card @subject { name = "Generic Escalate Subject"; mana_cost = [colored blue 1]; types = [instant]; oracle_text = "Escalate {1}{W}\nChoose one or more —\n• You gain 2 life.\n• You gain 3 life.\n• You gain 4 life."; }
+
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, white: 2, colorless: 2 };
+
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1, mode 2, mode 3];  };
+}

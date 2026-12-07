@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Skyhunter Prowler",
+  "oracle_id": "5e0d13b0-d5d0-4c5f-945e-5cda7d980670",
+  "collector_numbers": [
+    "15"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.10E.skyhunter-prowler",
+    "set.10E.skyhunter-prowler.flying",
+    "set.10E.skyhunter-prowler.vigilance",
+    "set.5DN.skyhunter-prowler",
+    "set.5DN.skyhunter-prowler.flying",
+    "set.5DN.skyhunter-prowler.vigilance",
+    "set.J22.skyhunter-prowler",
+    "set.J22.skyhunter-prowler.flying",
+    "set.J22.skyhunter-prowler.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5DN.skyhunter-prowler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cat\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.5DN.skyhunter-prowler.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.5DN.skyhunter-prowler.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

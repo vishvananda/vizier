@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.10E.nantuko-husk";
+case = "Nantuko Husk sacrifices two creatures to stack two +2/+2 effects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Nantuko Husk", "activated-ability", "sacrifice", "pump", "until-end-of-turn"];
+covers = ["302.6", "602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  card "Nantuko Husk" as $husk {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $fodder {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $second_fodder {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $husk ability printed 1 choosing {
+    sacrifice = $fodder;
+  };
+  A activate $husk ability printed 1 choosing {
+    sacrifice = $second_fodder;
+  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

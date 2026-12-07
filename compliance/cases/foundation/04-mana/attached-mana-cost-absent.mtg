@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.mana.attached_mana_cost_absent";
+case = "An activation based on an enchanted creature’s absent mana cost is unpayable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "attachment", "mana"];
+covers = ["118.5", "118.6", "202.1b", "602.2b"];
+
+
+
+state {
+  mana A = { green: 1, blue: 2, colorless: 2 };
+  card "Sprout" as $sprout { owner = A; zone = hand; }
+  card "Merseine" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sprout;
+  A cast $aura targeting $created_token_1;
+  A activate $aura ability printed 4;
+}

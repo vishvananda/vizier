@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOI.sanguinary-mage";
+case = "Sanguinary Mage gains +1/+1 from an artifact spell but not a creature spell, then attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Sanguinary Mage", "cast", "combat", "prowess", "trigger"];
+covers = ["601.2", "603.2", "702.108a", "611.2a"];
+
+state {
+  mana A = { red: 1 };
+  player B { life = 20; }
+  card "Sanguinary Mage" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Urza's Bauble" as $artifact;
+  A cast "Dwarven Trader" as $creature;
+  A attack [$subject] at B;
+}

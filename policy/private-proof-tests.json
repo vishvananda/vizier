@@ -1,0 +1,656 @@
+{
+  "schema": 1,
+  "proofs": [
+    {
+      "case": "foundation.casting.blitz_zero_cost",
+      "owner": "crates/vizier-compliance/src/blitz_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/blitz-zero-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/blitz-zero-cost.check",
+      "selector": "blitz_foundation_tests::hypothetical_blitz_costs_keep_the_exact_paid_shape_and_pending_trigger"
+    },
+    {
+      "case": "foundation.casting.blitz_generic_cost",
+      "owner": "crates/vizier-compliance/src/blitz_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/blitz-generic-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/blitz-generic-cost.check",
+      "selector": "blitz_foundation_tests::hypothetical_blitz_costs_keep_the_exact_paid_shape_and_pending_trigger"
+    },
+    {
+      "case": "foundation.casting.blitz_hybrid_cost",
+      "owner": "crates/vizier-compliance/src/blitz_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/blitz-hybrid-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/blitz-hybrid-cost.check",
+      "selector": "blitz_foundation_tests::hypothetical_blitz_costs_keep_the_exact_paid_shape_and_pending_trigger"
+    },
+    {
+      "case": "foundation.casting.blitz_variable_cost",
+      "owner": "crates/vizier-compliance/src/blitz_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/blitz-variable-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/blitz-variable-cost.check",
+      "selector": "blitz_foundation_tests::hypothetical_blitz_costs_keep_the_exact_paid_shape_and_pending_trigger"
+    },
+    {
+      "case": "foundation.amplify.multiple_instances",
+      "owner": "crates/vizier-compliance/src/amplify_player_view_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/amplify-multiple-instances.mtg",
+      "check": "crates/vizier-compliance/src/testdata/amplify-multiple-instances.check",
+      "selector": "player_view_compliance_tests::amplify::unprinted_amplify_instances_and_zero_match_both_boundaries"
+    },
+    {
+      "case": "foundation.amplify.zero",
+      "owner": "crates/vizier-compliance/src/amplify_player_view_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/amplify-zero.mtg",
+      "check": "crates/vizier-compliance/src/testdata/amplify-zero.check",
+      "selector": "player_view_compliance_tests::amplify::unprinted_amplify_instances_and_zero_match_both_boundaries"
+    },
+    {
+      "case": "foundation.backup.backup_copy_order",
+      "owner": "crates/vizier-compliance/src/backup_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/backup-copy-order.mtg",
+      "check": "crates/vizier-compliance/src/testdata/backup-copy-order.check",
+      "selector": "backup_foundation_tests::hypothetical_backup_variants_preserve_zero_and_ordering"
+    },
+    {
+      "case": "foundation.backup.backup_no_following",
+      "owner": "crates/vizier-compliance/src/backup_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/backup-no-following.mtg",
+      "check": "crates/vizier-compliance/src/testdata/backup-no-following.check",
+      "selector": "backup_foundation_tests::hypothetical_backup_variants_preserve_zero_and_ordering"
+    },
+    {
+      "case": "foundation.backup.backup_printed_order",
+      "owner": "crates/vizier-compliance/src/backup_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/backup-printed-order.mtg",
+      "check": "crates/vizier-compliance/src/testdata/backup-printed-order.check",
+      "selector": "backup_foundation_tests::hypothetical_backup_variants_preserve_zero_and_ordering"
+    },
+    {
+      "case": "foundation.backup.backup_zero",
+      "owner": "crates/vizier-compliance/src/backup_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/backup-zero.mtg",
+      "check": "crates/vizier-compliance/src/testdata/backup-zero.check",
+      "selector": "backup_foundation_tests::hypothetical_backup_variants_preserve_zero_and_ordering"
+    },
+    {
+      "case": "foundation.casting.dash_generic_cost",
+      "owner": "crates/vizier-compliance/src/player_view_dash_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/dash-generic-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/dash-generic-cost.check",
+      "selector": "player_view_compliance_tests::dash::hypothetical_dash_costs_return_to_the_owners_hand"
+    },
+    {
+      "case": "foundation.casting.dash_hybrid_cost",
+      "owner": "crates/vizier-compliance/src/player_view_dash_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/dash-hybrid-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/dash-hybrid-cost.check",
+      "selector": "player_view_compliance_tests::dash::hypothetical_dash_costs_return_to_the_owners_hand"
+    },
+    {
+      "case": "foundation.casting.dash_zero_cost",
+      "owner": "crates/vizier-compliance/src/player_view_dash_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/dash-zero-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/dash-zero-cost.check",
+      "selector": "player_view_compliance_tests::dash::hypothetical_dash_costs_return_to_the_owners_hand"
+    },
+    {
+      "case": "foundation.casting.disguise_zero_turn_up",
+      "owner": "crates/vizier-compliance/src/player_view_face_down_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/disguise-zero-turn-up.mtg",
+      "check": "crates/vizier-compliance/src/testdata/disguise-zero-turn-up.check",
+      "selector": "player_view_face_down_tests::hypothetical_disguise_zero_turns_face_up_without_mana"
+    },
+    {
+      "case": "foundation.casting.freerunning_hybrid_cost",
+      "owner": "crates/vizier-compliance/src/freerunning_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/freerunning-hybrid-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/freerunning-hybrid-cost.check",
+      "selector": "freerunning_foundation_tests::hypothetical_freerunning_costs_preserve_eligibility_and_payment"
+    },
+    {
+      "case": "foundation.casting.freerunning_zero_cost",
+      "owner": "crates/vizier-compliance/src/freerunning_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/freerunning-zero-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/freerunning-zero-cost.check",
+      "selector": "freerunning_foundation_tests::hypothetical_freerunning_costs_preserve_eligibility_and_payment"
+    },
+    {
+      "case": "foundation.casting.paid_flash_colored",
+      "owner": "crates/vizier-compliance/src/paid_flash_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/paid-flash-colored.mtg",
+      "check": "crates/vizier-compliance/src/testdata/paid-flash-colored.check",
+      "selector": "paid_flash_foundation_tests::hypothetical_paid_flash_requires_the_exact_color"
+    },
+    {
+      "case": "foundation.casting.paid_flash_wrong_color",
+      "owner": "crates/vizier-compliance/src/paid_flash_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/paid-flash-wrong-color.mtg",
+      "check": "crates/vizier-compliance/src/testdata/paid-flash-wrong-color.check",
+      "selector": "paid_flash_foundation_tests::hypothetical_paid_flash_requires_the_exact_color"
+    },
+    {
+      "case": "foundation.casting.plot_zero_hand",
+      "owner": "crates/vizier-compliance/src/execute_plot_choice_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/plot-zero-hand.mtg",
+      "check": "crates/vizier-compliance/src/testdata/plot-zero-hand.check",
+      "selector": "execute::tests::plot_choice::hypothetical_plot_zero_from_hand_exiles_without_mana"
+    },
+    {
+      "case": "foundation.casting.warp_zero_cost",
+      "owner": "crates/vizier-compliance/src/player_view_compliance_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/warp-zero-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/warp-zero-cost.check",
+      "selector": "player_view_compliance_tests::hypothetical_warp_zero_exiles_at_the_end_step"
+    },
+    {
+      "case": "foundation.combat.bushido_independent_instances",
+      "owner": "crates/vizier-compliance/src/bushido_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/bushido-independent-instances-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/bushido-independent-instances-original.check",
+      "selector": "bushido_packet_tests::independent_bushido_abilities_agree_on_both_paths"
+    },
+    {
+      "case": "foundation.effects.prepared_spell_and_cast",
+      "owner": "crates/vizier-compliance/src/player_view_prepared_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/prepared-spell-and-cast.mtg",
+      "check": "crates/vizier-compliance/src/testdata/prepared-spell-and-cast.check",
+      "selector": "player_view_prepared_tests::hypothetical_spell_prepares_a_target_through_both_boundaries"
+    },
+    {
+      "case": "foundation.effects.soulbond_no_keyword",
+      "owner": "crates/vizier-compliance/src/execute_trigger_target_sequence_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/soulbond-no-keyword-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/soulbond-no-keyword-original.check",
+      "selector": "execute::tests::trigger_target_sequence::hypothetical_paired_riders_do_not_supply_a_missing_soulbond_ability"
+    },
+    {
+      "case": "foundation.evoke.zero_cost",
+      "owner": "crates/vizier-compliance/src/player_view_retained_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/evoke-zero-cost-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/evoke-zero-cost-original.check",
+      "selector": "player_view_retained_cost_tests::unprinted_zero_evoke_cost_retains_sacrifice_through_player_view"
+    },
+    {
+      "case": "foundation.for_mirrodin.multiple",
+      "owner": "crates/vizier-compliance/src/execute_trigger_target_sequence_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/for-mirrodin-multiple.mtg",
+      "check": "crates/vizier-compliance/src/testdata/for-mirrodin-multiple.check",
+      "selector": "execute::tests::trigger_target_sequence::hypothetical_multiple_for_mirrodin_triggers_create_and_equip_rebels"
+    },
+    {
+      "case": "foundation.gift.modal",
+      "owner": "crates/vizier-compliance/src/gift_modal_archive_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/gift-modal-migration-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/gift-modal-migration-original.check",
+      "selector": "gift_modal_archive_tests::hypothetical_modal_gift_keeps_choice_and_delivery"
+    },
+    {
+      "case": "foundation.job_select.multiple",
+      "owner": "crates/vizier-compliance/src/job_select_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/job-select-multiple.mtg",
+      "check": "crates/vizier-compliance/src/testdata/job-select-multiple.check",
+      "selector": "content::job_select_tests::hypothetical_multiple_job_select_triggers_equip_the_last_hero"
+    },
+    {
+      "case": "foundation.magecraft.unlabelled_life_seven",
+      "owner": "crates/vizier-compliance/src/player_view_retained_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/magecraft-unlabelled-life-seven-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/magecraft-unlabelled-life-seven-original.check",
+      "selector": "player_view_retained_cost_tests::exact_four_type_target_domain_and_unlabelled_magecraft_remain_paired"
+    },
+    {
+      "case": "foundation.mana.improvise_colorless_symbol",
+      "owner": "crates/vizier-compliance/src/player_view_improvise_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/improvise-colorless-symbol.mtg",
+      "check": "crates/vizier-compliance/src/testdata/improvise-colorless-symbol.check",
+      "selector": "player_view_improvise_foundation_tests::hypothetical_improvise_refuses_colorless_and_snow_symbols"
+    },
+    {
+      "case": "foundation.mana.improvise_snow_symbol",
+      "owner": "crates/vizier-compliance/src/player_view_improvise_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/improvise-snow-symbol.mtg",
+      "check": "crates/vizier-compliance/src/testdata/improvise-snow-symbol.check",
+      "selector": "player_view_improvise_foundation_tests::hypothetical_improvise_refuses_colorless_and_snow_symbols"
+    },
+    {
+      "case": "foundation.miracle.double_variable",
+      "owner": "crates/vizier-compliance/src/miracle_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/miracle/double-variable.mtg",
+      "check": "crates/vizier-compliance/src/testdata/miracle/double-variable.check",
+      "selector": "adapter::cast_payment_tests::miracle::unprinted_repeated_variable_miracle_preserves_exact_facts"
+    },
+    {
+      "case": "foundation.miracle.zero",
+      "owner": "crates/vizier-compliance/src/miracle_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/miracle/zero.mtg",
+      "check": "crates/vizier-compliance/src/testdata/miracle/zero.check",
+      "selector": "adapter::cast_payment_tests::miracle::synthetic_zero_miracle_preserves_exact_facts"
+    },
+    {
+      "case": "foundation.monstrosity.one",
+      "owner": "crates/vizier-compliance/src/player_view_compliance_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/monstrosity-one-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/monstrosity-one-original.check",
+      "selector": "player_view_compliance_tests::retained_one_and_variable_monstrosity_agree_through_player_view"
+    },
+    {
+      "case": "foundation.monstrosity.variable",
+      "owner": "crates/vizier-compliance/src/player_view_compliance_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/monstrosity-variable-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/monstrosity-variable-original.check",
+      "selector": "player_view_compliance_tests::retained_one_and_variable_monstrosity_agree_through_player_view"
+    },
+    {
+      "case": "foundation.monstrosity.zero",
+      "owner": "crates/vizier-compliance/src/player_view_compliance_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/monstrosity-zero.mtg",
+      "check": "crates/vizier-compliance/src/testdata/monstrosity-zero.check",
+      "selector": "player_view_compliance_tests::unprinted_zero_monstrosity_keeps_the_designation"
+    },
+    {
+      "case": "foundation.reinforce.zero_cost",
+      "owner": "crates/vizier-compliance/src/reinforce_original_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/reinforce/zero-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/reinforce/zero-cost.check",
+      "selector": "reinforce_original_tests::zero_mana_reinforce_retains_original_facts_on_both_recipients"
+    },
+    {
+      "case": "foundation.replicate_energy.independent_instances",
+      "owner": "crates/vizier-compliance/src/player_view_replicate_energy_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/replicate-energy-independent-instances.mtg",
+      "check": "crates/vizier-compliance/src/testdata/replicate-energy-independent-instances.check",
+      "selector": "player_view_replicate_energy_tests::unprinted_energy_replicate_elections_match_both_boundaries"
+    },
+    {
+      "case": "foundation.replicate_energy.shared_budget",
+      "owner": "crates/vizier-compliance/src/player_view_replicate_energy_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/replicate-energy-shared-budget.mtg",
+      "check": "crates/vizier-compliance/src/testdata/replicate-energy-shared-budget.check",
+      "selector": "player_view_replicate_energy_tests::unprinted_energy_replicate_elections_match_both_boundaries"
+    },
+    {
+      "case": "foundation.replicate_energy.variants",
+      "owner": "crates/vizier-compliance/src/player_view_replicate_energy_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/replicate-energy-variants.mtg",
+      "check": "crates/vizier-compliance/src/testdata/replicate-energy-variants.check",
+      "selector": "player_view_replicate_energy_tests::unprinted_energy_replicate_elections_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.life_declined",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-life-declined.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-life-declined.check",
+      "selector": "splice_other_cost_tests::unprinted_splice_life_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.life_forbidden",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-life-forbidden.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-life-forbidden.check",
+      "selector": "splice_other_cost_tests::unprinted_splice_life_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.life_paid",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-life-paid.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-life-paid.check",
+      "selector": "splice_other_cost_tests::unprinted_splice_life_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.nonmana_creatures",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-nonmana-creatures.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-nonmana-creatures.check",
+      "selector": "splice_other_cost_tests::hypothetical_nonmana_splice_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.return_paid",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-return-paid.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-return-paid.check",
+      "selector": "splice_other_cost_tests::hypothetical_nonmana_splice_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.return_single",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-return-single.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-return-single.check",
+      "selector": "splice_other_cost_tests::hypothetical_nonmana_splice_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.return_wrong_controller",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-return-wrong-controller.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-return-wrong-controller.check",
+      "selector": "splice_other_cost_tests::hypothetical_nonmana_splice_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.splice.return_wrong_subtype",
+      "owner": "crates/vizier-compliance/src/splice_other_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/splice-return-wrong-subtype.mtg",
+      "check": "crates/vizier-compliance/src/testdata/splice-return-wrong-subtype.check",
+      "selector": "splice_other_cost_tests::hypothetical_nonmana_splice_payments_match_both_boundaries"
+    },
+    {
+      "case": "foundation.spree.subset_modes",
+      "owner": "crates/vizier-compliance/src/player_view_spree_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/spree-subset-modes.mtg",
+      "check": "crates/vizier-compliance/src/testdata/spree-subset-modes.check",
+      "selector": "player_view_spree_tests::hypothetical_zero_cost_spree_mode_agrees_through_both_boundaries"
+    },
+    {
+      "case": "foundation.effects.typecycling_card_type",
+      "owner": "crates/vizier-compliance/src/typecycling_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/typecycling-artifact-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/typecycling-artifact-original.check",
+      "selector": "typecycling_packet_tests::synthetic_artifactcycling_searches_by_card_type_on_both_boundaries"
+    },
+    {
+      "case": "foundation.entwine.partial_all_rejected",
+      "owner": "crates/vizier-compliance/src/player_view_retained_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/entwine-partial-all-rejected-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/entwine-partial-all-rejected-original.check",
+      "selector": "player_view_retained_cost_tests::entwine_costs_and_mode_elections_agree_through_player_view"
+    },
+    {
+      "case": "foundation.entwine.three_modes",
+      "owner": "crates/vizier-compliance/src/player_view_retained_cost_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/entwine-three-modes-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/entwine-three-modes-original.check",
+      "selector": "player_view_retained_cost_tests::entwine_costs_and_mode_elections_agree_through_player_view"
+    },
+    {
+      "case": "foundation.target_owner_library.activated_empty_library",
+      "owner": "crates/vizier-compliance/src/library_top_target_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/activated-empty-owner-library-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/activated-empty-owner-library-original.check",
+      "selector": "library_top_target_tests::unprinted_empty_owner_library_activation_agrees_on_both_boundaries"
+    },
+    {
+      "case": "foundation.effects.cloak_recloak_standalone",
+      "owner": "crates/vizier-compliance/src/player_view_cloak_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/cloak-recloak-standalone-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/cloak-recloak-standalone-original.check",
+      "selector": "player_view_cloak_tests::unprinted_standalone_recloak_keeps_the_same_object_subset"
+    },
+    {
+      "case": "foundation.spree.three_modes",
+      "owner": "crates/vizier-compliance/src/player_view_spree_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/spree-three-modes.mtg",
+      "check": "crates/vizier-compliance/src/testdata/spree-three-modes.check",
+      "selector": "player_view_spree_tests::hypothetical_zero_cost_spree_mode_agrees_through_both_boundaries"
+    },
+    {
+      "case": "foundation.airbend.spell",
+      "owner": "crates/vizier-compliance/src/player_view_airbend_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/airbend-stack-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/airbend-stack-original.check",
+      "selector": "player_view_airbend_tests::hypothetical_airbend_stack_spell_retains_paired_recipient_roots"
+    },
+    {
+      "case": "foundation.deck_copies.punctuated_name",
+      "owner": "crates/vizier-compliance/src/deck_copies_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/deck-copies-punctuated-name-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/deck-copies-punctuated-name-original.check",
+      "selector": "deck_copies_foundation_tests::punctuated_self_name_remains_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.endure.zero",
+      "owner": "crates/vizier-compliance/src/corpus_permanent_packet_review_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/endure-zero-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/endure-zero-original.check",
+      "selector": "corpus_permanent_packet_review_tests::unprinted_endure_zero_remains_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.prowl.hybrid_cost",
+      "owner": "crates/vizier-compliance/src/prowl_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/prowl-hybrid-cost-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/prowl-hybrid-cost-original.check",
+      "selector": "prowl_packet_tests::hypothetical_prowl_cost_shapes_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.prowl.variable_cost",
+      "owner": "crates/vizier-compliance/src/prowl_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/prowl-variable-cost-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/prowl-variable-cost-original.check",
+      "selector": "prowl_packet_tests::hypothetical_prowl_cost_shapes_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.prowl.zero_cost",
+      "owner": "crates/vizier-compliance/src/prowl_packet_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/prowl-zero-cost-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/prowl-zero-cost-original.check",
+      "selector": "prowl_packet_tests::hypothetical_prowl_cost_shapes_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.rebel-search.inclusive-0",
+      "owner": "crates/vizier-compliance/src/player_view_rebel_search_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/rebel-search-inclusive-0-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/rebel-search-inclusive-0-original.check",
+      "selector": "player_view_rebel_search_tests::hypothetical_zero_mana_recruitment_retains_paired_recipient_roots"
+    },
+    {
+      "case": "foundation.sneak.noncreature",
+      "owner": "crates/vizier-compliance/src/player_view_sneak_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/sneak-noncreature.mtg",
+      "check": "crates/vizier-compliance/src/testdata/sneak-noncreature.check",
+      "selector": "player_view_sneak_tests::hypothetical_sneak_cost_and_type_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.sneak.variable",
+      "owner": "crates/vizier-compliance/src/player_view_sneak_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/sneak-variable.mtg",
+      "check": "crates/vizier-compliance/src/testdata/sneak-variable.check",
+      "selector": "player_view_sneak_tests::hypothetical_sneak_cost_and_type_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.spectacle.hybrid_cost",
+      "owner": "crates/vizier-compliance/src/spectacle_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/spectacle/hybrid-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/spectacle/hybrid-cost.check",
+      "selector": "spectacle_foundation_tests::hypothetical_spectacle_costs_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.spectacle.variable_cost",
+      "owner": "crates/vizier-compliance/src/spectacle_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/spectacle/variable-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/spectacle/variable-cost.check",
+      "selector": "spectacle_foundation_tests::hypothetical_spectacle_costs_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.spectacle.zero_cost",
+      "owner": "crates/vizier-compliance/src/spectacle_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/spectacle/zero-cost.mtg",
+      "check": "crates/vizier-compliance/src/testdata/spectacle/zero-cost.check",
+      "selector": "spectacle_foundation_tests::hypothetical_spectacle_costs_remain_exact_on_both_boundaries"
+    },
+    {
+      "case": "foundation.craft.activated_two_minimum",
+      "owner": "crates/vizier-compliance/src/craft_activated_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/craft-activated-two-minimum-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/craft-activated-two-minimum-original.check",
+      "selector": "craft_activated_foundation_tests::unprinted_two_activated_material_minimum_matches_both_boundaries"
+    },
+    {
+      "case": "foundation.casting.source_graveyard_exile_hand",
+      "owner": "crates/vizier-compliance/src/disturb_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/source-graveyard-exile-original/hand.mtg",
+      "check": "crates/vizier-compliance/src/testdata/source-graveyard-exile-original/hand.check",
+      "selector": "disturb_foundation_tests::source_only_graveyard_replacement_from_hand_and_library_remains_exact_private_coverage"
+    },
+    {
+      "case": "foundation.casting.source_graveyard_exile_library",
+      "owner": "crates/vizier-compliance/src/disturb_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/source-graveyard-exile-original/library.mtg",
+      "check": "crates/vizier-compliance/src/testdata/source-graveyard-exile-original/library.check",
+      "selector": "disturb_foundation_tests::source_only_graveyard_replacement_from_hand_and_library_remains_exact_private_coverage"
+    },
+    {
+      "case": "foundation.squad.independent_instances",
+      "owner": "crates/vizier-compliance/src/player_view_squad_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/squad-independent-instances-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/squad-independent-instances-original.check",
+      "selector": "player_view_squad_tests::hypothetical_squad_keeps_two_exact_cost_elections"
+    },
+    {
+      "case": "foundation.effects.hexproof_from_red_spell",
+      "owner": "crates/vizier-compliance/src/sporeweb_hexproof_archive_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/hexproof-from-red-spell.mtg",
+      "check": "crates/vizier-compliance/src/testdata/hexproof-from-red-spell.check",
+      "selector": "sporeweb_hexproof_archive_tests::hypothetical_hexproof_from_red_is_what_refuses_the_opposing_spell"
+    },
+    {
+      "case": "foundation.casting.fuse_library_both",
+      "owner": "crates/vizier-compliance/src/fuse_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/fuse-library-both.mtg",
+      "check": "crates/vizier-compliance/src/testdata/fuse-library-both.check",
+      "selector": "fuse_foundation_tests::library_both"
+    },
+    {
+      "case": "foundation.casting.fuse_library_left",
+      "owner": "crates/vizier-compliance/src/fuse_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/fuse-library-left.mtg",
+      "check": "crates/vizier-compliance/src/testdata/fuse-library-left.check",
+      "selector": "fuse_foundation_tests::library_left"
+    },
+    {
+      "case": "foundation.effects.chosen_type_bonus_temporary_plain",
+      "owner": "crates/vizier-compliance/src/chosen_type_asymmetric_archive_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/chosen-type-bonus-temporary-plain-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/chosen-type-bonus-temporary-plain-original.check",
+      "selector": "chosen_type_asymmetric_archive_tests::plain_temporary_bonus_does_not_add_a_keyword"
+    },
+    {
+      "case": "foundation.casting.rebound_free_x",
+      "owner": "crates/vizier-compliance/src/rebound_x_original_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/rebound-free-x-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/rebound-free-x-original.check",
+      "selector": "rebound_x_original_tests::intrinsic_rebound_x_keeps_its_original_target_and_cast_elections"
+    },
+    {
+      "case": "foundation.casting.rebound_free_x_near_miss",
+      "owner": "crates/vizier-compliance/src/rebound_x_original_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/rebound-free-x-near-miss-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/rebound-free-x-near-miss-original.check",
+      "selector": "rebound_x_original_tests::intrinsic_rebound_x_keeps_its_original_target_and_cast_elections"
+    },
+    {
+      "case": "foundation.casting.rebound_free_x_untargeted",
+      "owner": "crates/vizier-compliance/src/rebound_x_original_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/rebound-free-x-untargeted-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/rebound-free-x-untargeted-original.check",
+      "selector": "rebound_x_original_tests::intrinsic_rebound_x_keeps_its_original_target_and_cast_elections"
+    },
+    {
+      "case": "foundation.casting.disguise_variable_turn_up",
+      "owner": "crates/vizier-compliance/src/irreducible_synthetic_edges_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/disguise-variable-turn-up-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/disguise-variable-turn-up-original.check",
+      "selector": "irreducible_synthetic_edges_tests::irreducible_synthetic_edges_replay_at_both_boundaries"
+    },
+    {
+      "case": "foundation.conspire_grant.instant_sorcery_near_miss",
+      "owner": "crates/vizier-compliance/src/irreducible_synthetic_edges_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/conspire-grant-instant-sorcery-near-miss-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/conspire-grant-instant-sorcery-near-miss-original.check",
+      "selector": "irreducible_synthetic_edges_tests::irreducible_synthetic_edges_replay_at_both_boundaries"
+    },
+    {
+      "case": "foundation.effects.convert_transform_equivalence",
+      "owner": "crates/vizier-compliance/src/irreducible_synthetic_edges_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/convert-transform-equivalence-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/convert-transform-equivalence-original.check",
+      "selector": "irreducible_synthetic_edges_tests::irreducible_synthetic_edges_replay_at_both_boundaries"
+    },
+    {
+      "case": "foundation.effects.hideaway_hypothetical_inspect_five",
+      "owner": "crates/vizier-compliance/src/hideaway_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/hideaway-inspect-five-synthetic.mtg",
+      "check": "crates/vizier-compliance/src/testdata/hideaway-inspect-five-synthetic.check",
+      "selector": "hideaway_foundation_tests::hideaway_native_and_recipient_cases_match_at_every_boundary"
+    },
+    {
+      "case": "foundation.effects.umbra_armor_artifact",
+      "owner": "crates/vizier-compliance/src/umbra_armor_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/umbra-armor-artifact-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/umbra-armor-artifact-original.check",
+      "selector": "umbra_armor_foundation_tests::original_noncreature_artifact_umbra_is_paired"
+    },
+    {
+      "case": "foundation.airbend.bounded_entry",
+      "owner": "crates/vizier-compliance/src/player_view_airbend_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/airbend-bounded-entry-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/airbend-bounded-entry-original.check",
+      "selector": "player_view_airbend_tests::unprinted_bounded_airbend_group_keeps_exact_entry_and_plural_selection_on_both_boundaries"
+    },
+    {
+      "case": "foundation.craft.distinct_materials",
+      "owner": "crates/vizier-compliance/src/craft_activated_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/craft-distinct-materials-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/craft-distinct-materials-original.check",
+      "selector": "craft_activated_foundation_tests::unprinted_distinct_creature_type_slots_keep_exact_material_assignment_on_both_boundaries"
+    },
+    {
+      "case": "foundation.craft.many_creatures_near_miss",
+      "owner": "crates/vizier-compliance/src/craft_activated_foundation_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/craft-many-creatures-near-miss-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/craft-many-creatures-near-miss-original.check",
+      "selector": "craft_activated_foundation_tests::unprinted_many_creature_recipe_refuses_a_mixed_material_list_on_both_boundaries"
+    },
+    {
+      "case": "foundation.bloodthirst.x_and_multiple",
+      "owner": "crates/vizier-compliance/src/execute_keyword_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/bloodthirst-x-and-multiple-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/bloodthirst-x-and-multiple-original.check",
+      "selector": "execute::tests::keyword::hypothetical_three_bloodthirst_instances_use_actual_damage"
+    },
+    {
+      "case": "foundation.escalate.discard_reused",
+      "owner": "crates/vizier-compliance/src/player_view_escalate_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/brutality-original/escalate-discard-reused.mtg",
+      "check": "crates/vizier-compliance/src/testdata/brutality-original/escalate-discard-reused.check",
+      "selector": "player_view_escalate_tests::synthetic_discard_escalate_originals_remain_paired"
+    },
+    {
+      "case": "foundation.escalate.discard_twice",
+      "owner": "crates/vizier-compliance/src/player_view_escalate_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/brutality-original/escalate-discard-twice.mtg",
+      "check": "crates/vizier-compliance/src/testdata/brutality-original/escalate-discard-twice.check",
+      "selector": "player_view_escalate_tests::synthetic_discard_escalate_originals_remain_paired"
+    },
+    {
+      "case": "foundation.escalate.discard_unpaid",
+      "owner": "crates/vizier-compliance/src/player_view_escalate_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/brutality-original/escalate-discard-unpaid.mtg",
+      "check": "crates/vizier-compliance/src/testdata/brutality-original/escalate-discard-unpaid.check",
+      "selector": "player_view_escalate_tests::synthetic_discard_escalate_originals_remain_paired"
+    },
+    {
+      "case": "foundation.gift.octopus",
+      "owner": "crates/vizier-compliance/src/gift_modal_archive_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/gift-octopus-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/gift-octopus-original.check",
+      "selector": "gift_modal_archive_tests::hypothetical_instant_gifts_an_octopus_before_its_own_effect"
+    },
+    {
+      "case": "foundation.effects.eerie_room_effect_controller_and_repeat",
+      "owner": "crates/vizier-compliance/src/eerie_foundation_original_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/eerie-foundation-original/eerie-room-effect-controller-and-repeat.mtg",
+      "check": "crates/vizier-compliance/src/testdata/eerie-foundation-original/eerie-room-effect-controller-and-repeat.check",
+      "selector": "eerie_foundation_original_tests::original_cross_controller_room_unlock_and_relock_agree_through_both_recipients"
+    },
+    {
+      "case": "foundation.effects.eerie_room_relock_unlock",
+      "owner": "crates/vizier-compliance/src/eerie_foundation_original_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/eerie-foundation-original/eerie-room-relock-unlock.mtg",
+      "check": "crates/vizier-compliance/src/testdata/eerie-foundation-original/eerie-room-relock-unlock.check",
+      "selector": "eerie_foundation_original_tests::original_cross_controller_room_unlock_and_relock_agree_through_both_recipients"
+    },
+    {
+      "case": "foundation.rebel-search.nonpermanent",
+      "owner": "crates/vizier-compliance/src/player_view_rebel_search_tests.rs",
+      "input": "crates/vizier-compliance/src/testdata/rebel-search-nonpermanent-original.mtg",
+      "check": "crates/vizier-compliance/src/testdata/rebel-search-nonpermanent-original.check",
+      "selector": "player_view_rebel_search_tests::hypothetical_nonpermanent_rebel_is_excluded_from_recruitment_choice"
+    }
+  ]
+}

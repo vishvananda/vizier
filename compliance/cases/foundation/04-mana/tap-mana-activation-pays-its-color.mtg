@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.mana.tap_mana_activation_pays_its_color";
+case = "A permanent's tap-mana ability pays for a spell costing one mana of the kind it adds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "activated-ability", "class-template"];
+covers = ["106.1a", "106.3", "106.4", "605.1a", "605.3a", "605.3b"];
+
+template {
+  subject @dork from "Llanowar Elves";
+  parameters {
+    color = green;  # the one mana the subject adds, which its consumer costs
+    consumer = "Elvish Mystic";
+    consumer_extra = 0;
+  }
+}
+
+state {
+  card @dork as $dork {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: %{consumer_extra} };
+}
+
+actions {
+  A cast %{consumer} as $consumer;
+}

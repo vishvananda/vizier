@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MID.consider";
+case = "Consider surveils one card, then draws the new top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Consider", "instant", "surveil", "draw", "library", "graveyard"];
+covers = ["601.2a", "608.2c", "701.25a", "121.2"];
+
+state {
+  card "Consider" as $consider { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Island" as $drawn;
+    card "Forest" as $top;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $consider;
+  A choose for $consider choice 0 = ordered [$top];
+}

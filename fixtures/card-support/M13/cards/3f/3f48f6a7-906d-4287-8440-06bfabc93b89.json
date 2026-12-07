@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "name": "Dragon Hatchling",
+  "oracle_id": "3f48f6a7-906d-4287-8440-06bfabc93b89",
+  "collector_numbers": [
+    "128"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.library_top_cast_other_subtype",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.M13.dragon-hatchling",
+    "set.M13.dragon-hatchling.activated-pump",
+    "set.M13.dragon-hatchling.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.dragon-hatchling",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 0,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M13.dragon-hatchling.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 0,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.M13.dragon-hatchling.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

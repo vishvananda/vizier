@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.saga_final_chapter_transform";
+case = "Final chapter returns transformed under its controller with fresh state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "saga", "lore", "transform"];
+covers = ["603.2", "701.10", "712.14", "714.2", "714.3", "714.4"];
+
+template {
+  subject @saga from "The Modern Age // Vector Glider";
+  parameters { final_chapter = 3; back_face = "Vector Glider"; power = 2; toughness = 3; subtypes = ["Spirit"]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  card @saga as $saga { owner = B; controller = A; zone = battlefield; tapped = true; counters = {"lore": %{final_chapter - 1}, "+1/+1": 1}; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

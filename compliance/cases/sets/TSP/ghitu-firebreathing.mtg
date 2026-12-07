@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.TSP.ghitu-firebreathing";
+case = "Ghitu Firebreathing pumps twice, returns to hand, and leaves its pump until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Ghitu Firebreathing", "flash", "aura", "activated ability", "pump", "return to hand"];
+covers = ["303.4", "602.2b", "613.4c", "701.3", "702.8"];
+
+state {
+  mana B = { white: 1, colorless: 1 };
+  card "Urza's Bauble" as $wine_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  player B { life = 19; }
+  mana A = { colorless: 1, red: 4 };
+  card "Ghitu Firebreathing" as $firebreathing { owner = A; controller = A; zone = hand; }
+  card "Barbary Apes" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast "Blessed Wine" as $probe hold;
+  B payment spend white; B payment spend colorless; B payment commit;
+  B pass priority;
+  A cast $firebreathing targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $firebreathing ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A activate $firebreathing ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A activate $firebreathing ability printed 4 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority; A pass priority;
+}

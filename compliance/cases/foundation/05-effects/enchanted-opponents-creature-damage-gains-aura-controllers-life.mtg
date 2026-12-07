@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.enchanted_opponents_creature_damage_gains_aura_controllers_life";
+case = "An Aura's controller gains life when an opponent's enchanted creature deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "combat", "damage", "life-gain", "trigger"];
+covers = ["119.3", "120.3a", "303.4", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1 };
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Spirit Link" as $link targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

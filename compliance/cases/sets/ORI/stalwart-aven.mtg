@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ORI.stalwart-aven";
+case = "Stalwart Aven demonstrates its printed keywords and renown";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "combat", "renown", "counter", "trigger"];
+covers = ["702.112a", "702.112b", "603.4"];
+
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  card "Stalwart Aven" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+  A attack [$subject] at B;
+}

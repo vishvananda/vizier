@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ONE.jawbone-duelist";
+case = "Jawbone Duelist deals increased damage twice but gives only Toxic 1 per hit, while a blocked instance gives no poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Jawbone Duelist", "double-strike", "toxic", "poison", "combat-damage"];
+covers = ["508.1", "510.4", "702.4a", "702.4b", "702.164a", "702.164b", "702.164c"];
+
+state {
+  mana A = { green: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Jawbone Duelist" as $duelist {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jawbone Duelist" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Massive Might" as $pump targeting $duelist;
+  A attack [$duelist, $blocked] at B hold;
+  B block [$blocker -> $blocked];
+}

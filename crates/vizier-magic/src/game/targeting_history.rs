@@ -1,0 +1,68 @@
+//! Event-time friendly targeting, retained even when the permanent has no trigger yet.
+use super::{EngineFault, query::RulesQuery};
+use crate::state::{
+    GameInstanceId, HistoryFactKind, HistoryObservation, HistoryObservationKind, MagicEventKind,
+    MagicState, ObjectReference, ObjectRole,
+};
+use std::collections::BTreeMap;
+use vizier_content_magic::TriggerObservationCondition;
+use vizier_core::ObjectId;
+
+pub(super) fn observe(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    event: &MagicEventKind,
+    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+) -> Result<(), EngineFault> {
+    for observed in super::ward_triggers::observations(state, event) {
+        let Some(stack) = state.objects().get(observed.stack) else {
+            continue;
+        };
+        let Some(context) = state.active_or_enclosing_flow(stack.game) else {
+            continue;
+        };
+        let query = RulesQuery::for_flow(state, context.address(), pack, rules)
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        for target in observed.targets {
+            if !query
+                .object(target)
+                .is_some_and(|o| matches!(&o.role, ObjectRole::Permanent(p) if !p.phased_out))
+            {
+                continue;
+            }
+            let current = query
+                .current_characteristics(target)
+                .map_err(|_| EngineFault::Characteristics)?;
+            if current.controller != Some(observed.controller) {
+                continue;
+            }
+            facts
+                .entry(stack.game)
+                .or_default()
+                .push(HistoryObservation {
+                    flow: context.address().flow,
+                    turn: context.flow().turn.turn,
+                    kind: HistoryObservationKind::FriendlyTargeted {
+                        object: ObjectReference::Live(target),
+                    },
+                });
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn matches(
+    query: RulesQuery<'_>,
+    target: ObjectId,
+    condition: Option<&TriggerObservationCondition>,
+) -> bool {
+    let Some(TriggerObservationCondition::FriendlyTargetOrdinal(ordinal)) = condition else {
+        return condition.is_none();
+    };
+    // Trigger observation precedes recording this event's history marker.
+    *ordinal > 0 && query.active_game().rules_history.facts.iter().filter(|fact| {
+        fact.flow == query.address().flow && fact.turn == query.active_flow().turn.turn
+            && matches!(&fact.kind, HistoryFactKind::FriendlyTargeted { object } if *object == ObjectReference::Live(target))
+    }).count() == (*ordinal as usize - 1)
+}

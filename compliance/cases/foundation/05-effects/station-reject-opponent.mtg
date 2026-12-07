@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.station.reject_opponent";
+case = "Station cannot tap an opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "station", "charge counter"];
+covers = ["702.184a", "721.2a", "721.2b"];
+
+state {
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $ship { owner = A; controller = A; zone = battlefield; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $pilot { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $ship ability printed 1 choosing { sacrifice = $pilot; };
+}

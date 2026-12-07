@@ -1,0 +1,16 @@
+legal;
+$guard.zone = battlefield;
+$guard.power = 4;
+$guard.toughness = 4;
+$created_token_1.name = "Ultramarines Honour Guard";
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_2.name = "Ultramarines Honour Guard";
+$created_token_2.power = 4;
+$created_token_2.toughness = 4;
+$friendly.power = 4;
+$friendly.toughness = 4;
+$enemy.power = 1;
+$enemy.toughness = 1;
+battlefield.objects = [$guard, $created_token_1, $created_token_2, $friendly, $enemy];
+stack.objects = [];

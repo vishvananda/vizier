@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.UDS.yavimaya-hollow";
+case = "Yavimaya Hollow spends its colorless mana and regenerates a creature from destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Yavimaya Hollow", "land", "mana", "regeneration"];
+covers = ["605.1a", "701.15a", "701.15b"];
+
+definitions {
+  card @untapper {
+    name = "Hollow Untap Proof";
+    mana_cost = [colorless 1];
+    types = [instant];
+    abilities { spell tap_or_untap target card_types [land]; }
+  }
+  card @victim { name = "Hollow Regeneration Subject"; types = [creature]; power = 2; toughness = 2; }
+  card @destroy {
+    name = "Hollow Destruction Proof";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card "Yavimaya Hollow" as $hollow { owner = A; controller = A; zone = battlefield; }
+  card @victim as $creature { owner = B; controller = B; zone = battlefield; damage = 1; }
+  card @untapper as $untapper { owner = A; zone = A.hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $hollow ability printed 1;
+  A cast $untapper targeting $hollow;
+  A choose for $untapper choice 0 = untap;
+  A activate $hollow ability printed 2 targeting $creature;
+  A cast @destroy as $destroy targeting $creature;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.VOW.unholy-officiant";
+case = "Unholy Officiant attacks untapped and repeatedly gains +1/+1 counters for four and white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Unholy Officiant", "vigilance", "activated-ability", "+1/+1 counter", "mana payment"];
+covers = ["702.20b", "602.2b", "608.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Unholy Officiant" as $officiant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Unholy Officiant" as $untouched { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, colorless: 8 };
+}
+
+actions {
+  A attack [$officiant] at B;
+  A activate $officiant ability printed 2;
+  A pass priority;
+  B pass priority;
+  A activate $officiant ability printed 2;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.effects.self_pump_activation_changes_printed_stats";
+case = "A paid self-pump activation adds its change to the source's printed power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "payment", "power-toughness", "class-template"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+template {
+  subject @pumper from "Killer Bees";
+  parameters {
+    power = 0; toughness = 1;
+    power_change = 1; toughness_change = 1;
+    pool = { green: 1 };  # the activation cost, paid once
+    position = 2;  # the ability's place on the face
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @pumper as $pumper {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $pumper ability printed %{position};
+}

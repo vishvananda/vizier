@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.death_trigger_token_ceases_before_return";
+case = "A death trigger resolves after its creature token ceases to exist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "token", "zone-change"];
+covers = ["111.8", "603.2", "608.2c", "704.5d"];
+
+state {
+  card "Enduring Renewal" as $renewal { owner = A; controller = A; zone = battlefield; }
+  card "The Hive" as $maker { owner = A; controller = A; zone = battlefield; }
+  card "Lightning Bolt" as $bolt { owner = A; zone = hand; }
+  mana A = { colorless: 5, red: 1 };
+}
+
+actions {
+  A activate $maker ability printed 1 creating $token;
+  A cast $bolt targeting $token hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

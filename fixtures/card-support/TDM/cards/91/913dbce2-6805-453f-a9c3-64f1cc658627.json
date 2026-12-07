@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Dragon Sniper",
+  "oracle_id": "913dbce2-6805-453f-a9c3-64f1cc658627",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.TDM.dragon-sniper",
+    "set.TDM.dragon-sniper.deathtouch",
+    "set.TDM.dragon-sniper.reach",
+    "set.TDM.dragon-sniper.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TDM.dragon-sniper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Archer\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.TDM.dragon-sniper.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.TDM.dragon-sniper.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.TDM.dragon-sniper.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

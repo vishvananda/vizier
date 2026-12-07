@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ROE.escaped-null";
+case = "Escaped Null pumps once for multiple blockers, pumps when blocking, leaves an unblocked instance alone, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Escaped Null", "lifelink", "blocks", "becomes blocked", "until end of turn"];
+covers = ["509.1h", "603.2", "613.4", "702.15a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $next_draw { owner = B; zone = library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Escaped Null" as $attacking_null { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Escaped Null" as $blocking_null { owner = B; controller = B; zone = battlefield; }
+  card "Escaped Null" as $unblocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Denial" as $second_blocker { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 2}; }
+  card "Fortress Crab" as $plain_attacker { counters = {"+0/+2": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Denial" as $plain_blocker { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 2}; }
+}
+
+actions {
+  A attack [$attacking_null, $plain_attacker, $unblocked] at B hold;
+  B block [$plain_blocker -> $attacking_null, $second_blocker -> $attacking_null, $blocking_null -> $plain_attacker];
+  A assign combat_damage from $attacking_null = [$plain_blocker: 3, $second_blocker: 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Elite Arrester",
+  "oracle_id": "f25af8de-3edb-400b-9b6c-ec446a8314fa",
+  "collector_numbers": [
+    "266"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.RNA.elite-arrester",
+    "set.RNA.elite-arrester.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.elite-arrester",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 0,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.RNA.elite-arrester.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ blue: 1, colorless: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

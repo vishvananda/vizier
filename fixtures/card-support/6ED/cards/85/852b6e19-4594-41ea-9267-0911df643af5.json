@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Ekundu Griffin",
+  "oracle_id": "852b6e19-4594-41ea-9267-0911df643af5",
+  "collector_numbers": [
+    "18"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.6ED.ekundu-griffin",
+    "set.6ED.ekundu-griffin.first-strike",
+    "set.6ED.ekundu-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.ekundu-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.6ED.ekundu-griffin.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.6ED.ekundu-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

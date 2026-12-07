@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana.waterbend_resolution_paid";
+case = "waterbend-resolution-paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["waterbend", "payment", "foundation:4", "persistence:waterbend-payment-paid"];
+covers = ["701.67a", "701.67b", "602.2b", "608.2c"];
+
+state {
+  card oracle "3d28886c-46bf-4d2e-a257-cb9016cc3573" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw1; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw2; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw3; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3, blue: 1 };
+}
+
+actions {
+  A cast $subject;
+  checkpoint;
+  A payment auto;
+}

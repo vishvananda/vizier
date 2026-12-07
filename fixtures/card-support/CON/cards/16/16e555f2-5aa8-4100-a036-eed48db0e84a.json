@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Bone Saw",
+  "oracle_id": "16e555f2-5aa8-4100-a036-eed48db0e84a",
+  "collector_numbers": [
+    "135"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.CON.bone-saw",
+    "set.CON.bone-saw.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CON.bone-saw",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.CON.bone-saw.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 1 }",
+        "power_change": 1,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

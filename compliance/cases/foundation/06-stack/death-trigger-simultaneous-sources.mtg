@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.stack.death_trigger_simultaneous_sources";
+case = "Morbid Opportunists draw once each under their last controllers after several creatures die together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["death-trigger", "trigger-limit", "boundary:recipient-root-order", "persistence:death-trigger-simultaneous-sources"];
+covers = ["603.2", "603.2c", "603.3", "603.10a"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  card oracle "322f44f0-e6da-4ee0-b474-e7d5e9a461c5" as $ours { owner = B; controller = A; zone = battlefield; }
+  card oracle "322f44f0-e6da-4ee0-b474-e7d5e9a461c5" as $theirs { owner = A; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $their_bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $their_top;
+  }
+}
+actions {
+  A cast $wrath hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

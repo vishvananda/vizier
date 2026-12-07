@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.void.borne_opponent_warp_countered";
+case = "A countered opponent Warp spell still triggers the printed Void ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "void", "warp", "flash", "turn-history", "counterspell"];
+covers = ["207.2c", "603.4", "400.7", "702.185a", "601.2b"];
+
+state {
+  mana A = { blue: 2 };
+  mana B = { blue: 1, colorless: 4 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "69a68dec-4b01-4528-81fc-a3c5f5097f72" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ce19962d-94f9-4b2b-b668-963c0acce308" as $wind { owner = B; controller = B; zone = hand; }
+  card oracle "1bd584d5-4e11-428c-b51e-462e4292b07f" as $warper { owner = B; controller = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $void_draw { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $wind_draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B cast $wind;
+  A pass priority;
+  B cast $warper hold choosing { mode_group 1 = [mode 2]; };
+  B pass priority;
+  A cast oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter targeting $warper;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

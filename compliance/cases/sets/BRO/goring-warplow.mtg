@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.BRO.goring-warplow";
+case = "Both sizes of Goring Warplow keep deathtouch and destroy durable attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Goring Warplow", "prototype", "casting"];
+covers = ["718.2", "718.3", "718.4", "702.160"];
+
+state {
+  card "Goring Warplow" as $prototype { owner = A; zone = hand; }
+  card "Goring Warplow" as $normal { owner = A; zone = hand; }
+  card "Fortress Crab" as $small_victim { counters = {"-1/-1": 1, "+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $large_victim { counters = {"-1/-1": 1, "+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana A = { colorless: 7, black: 1 };
+}
+
+actions {
+  A cast $prototype face back;
+  A cast $normal;
+  A attack [] at B;
+  B attack [$small_victim, $large_victim] at A hold;
+  A block [$prototype -> $small_victim, $normal -> $large_victim];
+}

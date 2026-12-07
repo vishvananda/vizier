@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.TMP.skyshroud-forest";
+case = "Skyshroud Forest enters tapped, makes colorless or either printed color, and deals one damage to you for either colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Skyshroud Forest", "land", "enters-tapped", "mana", "colorless", "damage"];
+
+state {
+  mana A = { blue: 1 };
+  card "Yoked Ox" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Skyshroud Forest" as $entered {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card "Skyshroud Forest" as $colorless_source {
+    owner = B; controller = A; zone = battlefield; tapped = false;
+  }
+  card "Skyshroud Forest" as $green_source {
+    owner = B; controller = A; zone = battlefield; tapped = false;
+  }
+  card "Skyshroud Forest" as $blue_source {
+    owner = B; controller = A; zone = battlefield; tapped = false;
+  }
+}
+
+actions {
+  A play $entered;
+  A activate $colorless_source ability printed 2;
+  A cast "Spatial Contortion" as $colorless_spell targeting $witness;
+  A activate $green_source ability printed 3 producing green;
+  A cast "Willow Elf" as $green_spell;
+  A activate $blue_source ability printed 3 producing blue;
+  A cast "Fugitive Wizard" as $blue_spell;
+}

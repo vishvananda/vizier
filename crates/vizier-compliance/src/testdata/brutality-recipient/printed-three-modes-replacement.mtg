@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.escalate.brutality_replacement_draft";
+case = "Collective Brutality discard escalation: twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+state {
+  card oracle "22a78443-db21-4656-b38a-e3e3186fd94b" as $subject { owner = A; zone = hand; }
+  card oracle "228ee6b0-2012-4ef8-8aab-552feece801d" as $creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ineligible { owner = B; zone = hand; }
+  card oracle "867def48-4be8-4056-bcf1-d6b00450b9a3" as $library { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $cost1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $cost2 { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [B]; target_group 2 = [$creature]; target_group 3 = [B]; discard = $cost1; discard = $cost2; };
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $instant;
+}

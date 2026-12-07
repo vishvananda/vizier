@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Colossodon Yearling",
+  "oracle_id": "a322ad80-e64b-4e9a-b542-3a036dc14d28",
+  "collector_numbers": [
+    "178"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DTK.colossodon-yearling"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.colossodon-yearling",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

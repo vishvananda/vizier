@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.WOE.troublemaker-ouphe";
+case = "Troublemaker Ouphe exiles an opposing artifact only on bargained entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "bargain", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "603.2", "603.4", "702.166"];
+
+state {
+  mana A = { green: 4 };
+  card "Troublemaker Ouphe" as $subject { owner = A; zone = hand; }
+  card "Troublemaker Ouphe" as $ordinary { owner = A; zone = hand; }
+  card "Seal of Cleansing" as $payment { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ordinary;
+  A cast $subject choosing { choice 0 = true; sacrifice = $payment; };
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

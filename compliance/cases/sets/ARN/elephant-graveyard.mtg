@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ARN.elephant_graveyard";
+case = "Elephant Graveyard regenerates a target Elephant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Elephant Graveyard", "regeneration", "subtype", "targeting"];
+covers = ["115.1a", "602.2b", "701.15a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Elephant Graveyard" as $graveyard { owner = A; controller = A; zone = battlefield; }
+  card "War Elephant" as $elephant { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $graveyard ability printed 2 targeting $elephant;
+  A cast "Murder" as $destroy targeting $elephant;
+}

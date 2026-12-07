@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Death Rattle",
+  "oracle_id": "ae327976-1026-4318-8846-f6b0cac373a7",
+  "collector_numbers": [
+    "82"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.constrained_destroy_accepts_matching_creature",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.nongreen_destroy_rejects_multicolor_green",
+    "foundation.mana.delve_colored_refused",
+    "foundation.mana.delve_foreign_graveyard",
+    "foundation.mana.delve_mana_only",
+    "foundation.mana.delve_mixed_payment"
+  ],
+  "set_cases": [
+    "set.FUT.death-rattle"
+  ]
+}

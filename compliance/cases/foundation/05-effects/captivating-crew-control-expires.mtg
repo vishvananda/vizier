@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.captivating_crew_control_expires";
+case = "The borrowed creature returns to its owner at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "control", "untap", "haste", "activation", "boundary:recipient-root-order", "persistence:captivating-cleanup"];
+covers = ["115.1a", "302.6", "602.2b", "602.5a", "608.2b", "608.2c", "611.2a", "613.1b", "701.21a", "702.10a", "702.10b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, red: 1 };
+  card oracle "1049bc06-83de-4ed6-ae38-f259e5038a95" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $own { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  A activate $source ability printed 1 targeting $target;
+  checkpoint;
+  A attack [$target] at B;
+  B attack [] at A hold;
+}

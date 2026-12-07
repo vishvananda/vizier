@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.BRO.lat-nam-adept";
+case = "Lat-Nam Adept grows exactly once on its second draw each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "second-draw", "counter"];
+covers = ["121.1", "603.2", "608.2c", "122.1"];
+
+state {
+  mana B = { colorless: 2, blue: 1 };
+  mana A = { colorless: 2, blue: 2 };
+  card "Lat-Nam Adept" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b0 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b1 { owner = B; zone = library; }
+}
+actions {
+  A cast "Reach Through Mists" as $first;
+  A cast "Quick Study" as $second_and_third;
+  A pass priority;
+  B cast "Quick Study" as $opposing;
+}

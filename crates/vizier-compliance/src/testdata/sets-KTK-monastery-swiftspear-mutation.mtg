@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.KTK.monastery-swiftspear";
+case = "Monastery Swiftspear gets two temporary power and toughness boosts for a noncreature spell but none for a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Monastery Swiftspear", "haste", "prowess", "noncreature", "duration"];
+covers = ["302.6", "601.2", "603.2", "611.2a", "702.10", "702.108"];
+
+definitions {
+  card @noncreature { name = "Monastery Swiftspear Test Artifact"; types = [artifact]; }
+  card @creature { name = "Monastery Swiftspear Test Creature Spell"; types = [creature]; power = 1; toughness = 1; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Monastery Swiftspear" as $swiftspear { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1 };
+  player B { life = 20; }
+  card @creature as $creature_spell { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $swiftspear;
+  A cast @noncreature as $artifact;
+  A cast @noncreature as $second_artifact;
+  A cast $creature_spell;
+  A attack [$swiftspear] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+}

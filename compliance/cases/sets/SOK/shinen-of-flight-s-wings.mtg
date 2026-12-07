@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOK.shinen-of-flight-s-wings";
+case = "Shinen of Flight's Wings flies intrinsically and channels flying to let a ground creature block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "channel", "activated-ability", "discard"];
+covers = ["207.2c", "113.6j", "602.2b", "701.9a", "611.2a"];
+
+state {
+  mana A = { blue: 1, red: 2, colorless: 3 };
+  card "Shinen of Flight's Wings" as $shinen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Shinen of Flight's Wings" as $channel { owner = A; controller = A; zone = hand; }
+  card "Armored Warhorse" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $ground { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $channel ability printed 2 targeting $target;
+  A attack [$shinen] at B hold;
+  B block [$target -> $shinen];
+  A cast "Fault Line" as $ground_damage choosing { variable x = 3; };
+}

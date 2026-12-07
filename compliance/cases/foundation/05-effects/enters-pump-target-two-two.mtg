@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.enters_pump_target_two_two";
+case = "Entering creature gives its target +2/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "target", "power-toughness"];
+covers = ["115.1a", "603.6a", "608.2c", "611.2a", "613.4c"];
+
+
+state {
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Yeva's Forcemage" as $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

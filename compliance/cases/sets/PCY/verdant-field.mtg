@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.PCY.verdant-field";
+case = "Verdant Field grants its enchanted land a creature pump that expires at end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Verdant Field", "aura", "activated-ability", "tap", "targeting", "power-toughness", "duration"];
+covers = ["107.5", "303.4", "602.2b", "608.2c", "611.2a", "613.4c", "701.17a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 3 };
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Verdant Field" as $aura targeting $land;
+  A activate $land ability printed 2 targeting $target;
+  A attack [$target] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+}

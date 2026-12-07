@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.S99.champion-lancer";
+case = "Champion Lancer prevents a creature's damage but takes damage from a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:S99", "Champion Lancer", "damage", "prevention", "creature", "source"];
+covers = ["120.3", "609.7", "615.1a"];
+
+state {
+  card "Champion Lancer" as $champion { owner = A; controller = A; zone = battlefield; }
+  card "Spikeshot Goblin" as $creature_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $creature_source ability printed 1 targeting $champion hold;
+  A pass priority; B pass priority;
+  A cast "Shock" as $blast targeting $champion;
+}

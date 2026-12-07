@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.skull-catapult";
+case = "Skull Catapult pays mana, taps, sacrifices a creature, and deals 2 damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Skull Catapult", "artifact", "activated-ability", "mana", "tap", "sacrifice", "damage", "targeting"];
+covers = ["115.1a", "120.3a", "602.1", "602.2b", "608.2c", "701.21a", "701.26a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Skull Catapult" as $catapult {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $fodder {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $catapult ability printed 1 choosing {
+    target_group 1 = [B];
+    sacrifice = $fodder;
+  };
+}

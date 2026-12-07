@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.RNA.senate-guildmage";
+case = "Senate Guildmage gains 2 life or draws then discards a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "activated-ability", "life", "draw", "discard", "choice", "tap"];
+covers = ["119.3", "121.1", "121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 1, blue: 1 };
+  card "Senate Guildmage" as $life_guildmage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Senate Guildmage" as $draw_guildmage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $kept { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $drawn;
+  }
+}
+
+actions {
+  A activate $life_guildmage ability printed 1;
+  A activate $draw_guildmage ability printed 2;
+  A choose for $draw_guildmage choice 0 = $drawn;
+}

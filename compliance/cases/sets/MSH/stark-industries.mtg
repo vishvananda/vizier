@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MSH.stark-industries";
+case = "Stark Industries enters tapped, gains life, and its mana ability produces blue or red for payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Stark Industries", "land", "enters-tapped", "triggered-ability", "life", "mana"];
+covers = ["305.1", "603.2", "120.3", "106.4", "605.1a", "601.2f"];
+
+
+state {
+  mana A = { red: 1 };
+  card "Urza's Bauble" as $draw_0 { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Stark Industries" as $entered { owner = A; controller = A; zone = hand; }
+  card "Stark Industries" as $blue_source { owner = A; controller = A; zone = battlefield; }
+  card "Stark Industries" as $red_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A play $entered;
+  A activate $blue_source ability printed 3 producing blue;
+  A cast "Reach Through Mists" as $blue_spell targeting A;
+  A cast "Spark Spray" as $damage_blue targeting B;
+  A activate $red_source ability printed 3 producing red;
+  A cast "Spark Spray" as $red_spell targeting B;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DRK.runesword";
+case = "Runesword pumps an attacker, exiles a creature it damages, and sacrifices when that attacker dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Runesword", "activated-ability", "artifact", "combat", "damage", "exile", "sacrifice", "regeneration", "pump"];
+covers = ["509.1b", "510.1", "602.2b", "603.7b", "608.2c", "701.8a", "701.15c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Runesword" as $sword { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Drudge Skeletons" as $blocker { counters = {"+1/+1": 3}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3 };
+  mana B = { black: 1 };
+}
+
+actions {
+  A pass priority;
+  B activate $blocker ability printed 1;
+  A attack [$attacker] at B hold;
+  A activate $sword ability printed 1 targeting $attacker hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

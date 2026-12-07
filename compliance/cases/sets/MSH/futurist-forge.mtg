@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MSH.futurist-forge";
+case = "Futurist Forge draws on entry, then sacrifices itself to draw two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Futurist Forge", "artifact", "trigger", "draw", "activated-ability", "sacrifice"];
+covers = ["121.2", "602.2b", "603.2", "608.2c", "701.9a", "701.17a"];
+
+state {
+  mana A = { colorless: 4, blue: 2 };
+  card "Futurist Forge" as $forge { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Tormod's Crypt" as $activation_draw_two;
+    card "Welding Jar" as $activation_draw_one;
+    card "Urza's Bauble" as $entry_draw;
+  }
+}
+
+actions {
+  A cast $forge hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $forge ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+}

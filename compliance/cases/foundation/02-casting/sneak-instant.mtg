@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.sneak.instant";
+case = "Sneak pays an instant cost before its damage resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "sneak", "casting", "combat"];
+covers = ["702.190a", "702.190b", "509.1h", "508.4"];
+
+state {
+  card oracle "90b1226f-4c90-47fd-98f3-ad4edd3b3518" as $subject { owner = A; zone = hand; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $attacker { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1 };
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $victim { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $subject choosing { mode_group 1 = [mode 2]; sacrifice = $attacker; };
+}

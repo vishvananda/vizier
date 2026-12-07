@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.EOE.illvoi-operative";
+case = "Illvoi Operative gets a +1/+1 counter after your second spell in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "triggered-ability", "second-spell", "counter"];
+covers = ["601.2", "603.2", "122.1"];
+
+state {
+  card "Island" as $draw { owner = B; zone = library; }
+  mana A = { blue: 5, green: 2 };
+  mana B = {};
+  card "Forest" as $a_forest1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_forest1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest2 { owner = B; controller = B; zone = battlefield; }
+
+}
+
+actions {
+  A cast "Illvoi Operative" as $operative;
+  A cast "Fog" as $second_spell;
+  A cast "Fog" as $third_spell;
+  A attack [] at B;
+  B attack [] at A;
+  B cast "Fog" as $opponent_first;
+  B cast "Fog" as $opponent_second;
+  B pass priority;
+  A cast "Fog" as $next_first;
+  B pass priority;
+  A cast "Fog" as $next_second;
+  B pass priority;
+  A cast "Fog" as $next_third;
+}

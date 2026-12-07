@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.gift.perch_promised_life_lock";
+case = "Perch Protection promised: non-targeted printed life loss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "gift", "phasing"];
+covers = ["119.7", "702.174"];
+state {
+  mana A = { white: 6 };
+  mana B = { red: 1 };
+  card oracle "295fe873-ecb5-4d5e-a73c-3af6c478afc5" as $subject { owner = A; zone = hand; }
+  card oracle "37731c49-1238-4e0e-8993-204e36c1f4ee" as $poet { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject choosing { choice 0 = B; };
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  B pass priority; A pass priority;
+}

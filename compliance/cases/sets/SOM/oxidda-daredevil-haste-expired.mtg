@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.SOM.oxidda-daredevil-haste-expired";
+case = "Oxidda Daredevil haste expired after change of control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Oxidda Daredevil", "sacrifice", "artifact", "haste", "summoning-sickness", "duration"];
+covers = ["301.5b", "701.17a", "702.10a", "611.2a", "514.2", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Merieke Ri Berit" as $thief { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crashing Drawbridge" as $bridge { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Oxidda Daredevil" as $daredevil { owner = A; zone = hand; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 10, blue: 10, black: 10, red: 10, green: 10, colorless: 10 };
+}
+
+actions {
+  A cast $daredevil;
+  A activate $daredevil ability printed 1 choosing { sacrifice = $artifact; };
+  A attack [$daredevil] at B hold;
+  B block [];
+
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast "Twiddle" as $untap targeting $daredevil;
+  B choose for $untap choice 0 = untap;
+  B activate $thief ability printed 2 targeting $daredevil;
+  B attack [$daredevil] at A hold;
+}

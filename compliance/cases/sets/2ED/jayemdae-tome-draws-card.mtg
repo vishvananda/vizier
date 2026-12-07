@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.jayemdae_tome_draws_card";
+case = "Jayemdae Tome pays four mana, taps, and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Jayemdae Tome", "activated-ability", "draw"];
+covers = ["107.5", "121.1", "121.2", "602.1", "602.2b", "608.2c"];
+
+state {
+  card "Jayemdae Tome" as $tome { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_four { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $tome ability printed 1;
+}

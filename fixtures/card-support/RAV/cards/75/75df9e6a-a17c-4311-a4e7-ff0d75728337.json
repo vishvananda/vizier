@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Golgari Rotwurm",
+  "oracle_id": "75df9e6a-a17c-4311-a4e7-ff0d75728337",
+  "collector_numbers": [
+    "210"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.oracle_drain_sacrifice_costs_before_resolution",
+    "foundation.effects.oracle_drain_sacrifice_rejects_opponents_creature",
+    "foundation.effects.oracle_drain_sacrifice_rejects_wrong_type",
+    "foundation.effects.oracle_drain_sacrifice_source_resolves"
+  ],
+  "set_cases": [
+    "set.RAV.golgari-rotwurm"
+  ]
+}

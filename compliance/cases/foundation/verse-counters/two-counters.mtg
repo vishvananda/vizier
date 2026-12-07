@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.verse-counters.two-counters";
+case = "The controller adds a verse at upkeep and proliferates both counter kinds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "upkeep", "counters", "boundary:recipient-root-order"];
+covers = ["122.1", "503.1", "603.2", "608.2d", "602.2b", "601.2c", "701.34"];
+# Counter primitive: vizier-content-text; procedure: vizier-engine::counter::plan_change_after.
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rumbling Crescendo" as $subject {
+    owner = A; controller = B; zone = battlefield; counters = {"verse": 2, "charge": 4};
+  }
+  card "Viral Drake" as $drake { owner = B; controller = B; zone = battlefield; }
+  # End-step floating mana would empty, so the controller pays in the upkeep.
+  card "Island" as $blue { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $red_one { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $red_two { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $red_three { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $subject choice 0 = $subject;
+  B activate $drake ability printed 3;
+  B choose for $drake choice 0 = [$subject];
+}

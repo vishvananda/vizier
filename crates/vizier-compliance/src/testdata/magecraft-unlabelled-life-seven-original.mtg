@@ -1,0 +1,58 @@
+compliance = 3;
+id = "foundation.magecraft.unlabelled_life_seven";
+case = "Magecraft life triggers once for each matching cast or copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "magecraft", "cast", "copy", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "707.10"];
+
+definitions {
+  card @instant { name = "Generic Magecraft Instant"; types = [instant];
+    abilities { spell deal_damage target 1; }
+  }
+  card @sorcery { name = "Generic Magecraft Sorcery"; types = [sorcery];
+    abilities { spell deal_damage target 1; }
+  }
+  card @copy { name = "Generic Magecraft Copier"; types = [instant];
+    abilities { spell copy_target_spell; }
+  }
+  card @filler { name = "Generic Magecraft Library Card"; types = [artifact]; }
+  card @subject { name = "Generic Magecraft Life Subject"; types = [creature];
+    power = 2; toughness = 7;
+    oracle_text = "Whenever you cast or copy an instant or sorcery spell, you gain 7 life.";
+  }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card @filler as $bottom;
+    card @filler as $draw4;
+    card @filler as $draw3;
+    card @filler as $draw2;
+    card @filler as $draw1;
+    card @filler as $top;
+  }
+}
+
+actions {
+  A cast @sorcery as $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast @copy as $copy targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @instant as $other targeting B;
+}

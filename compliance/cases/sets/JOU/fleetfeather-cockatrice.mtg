@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.JOU.fleetfeather-cockatrice";
+case = "Flash works during an opponent's turn and repeated monstrosity adds three counters only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "flash", "flying", "deathtouch", "monstrosity", "activated-ability"];
+covers = ["601.3", "602.2b", "608.2c", "702.8", "702.9a", "702.2a", "701.37a", "701.37b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Fleetfeather Cockatrice" as $flash_card { owner = A; zone = A.hand; }
+  card "Fleetfeather Cockatrice" as $monster { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goliath Sphinx" as $flyer { counters = {"+1/+1": 1, "+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 15, green: 3, blue: 3 };
+}
+
+actions {
+  B pass priority;
+  A cast $flash_card;
+  B pass priority;
+  A activate $monster ability printed 3;
+  B pass priority;
+  A activate $monster ability printed 3;
+  B attack [$flyer] at A hold;
+  A block [$flash_card -> $flyer];
+}

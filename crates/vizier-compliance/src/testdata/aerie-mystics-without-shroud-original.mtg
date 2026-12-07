@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.CON.aerie-mystics";
+case = "Aerie Mystics flies and grants shroud to itself and current allies, excluding opponents and later arrivals, until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Aerie Mystics", "shroud", "activated-ability", "targeting", "duration"];
+covers = ["115.1a", "115.1c", "602.2b", "611.2a", "702.18a"];
+
+definitions {
+  card @probe { name = "Generic Shroud Filter Probe"; types = [instant]; abilities { spell deal_damage_each 3 creature without_keyword shroud and_players; } }
+  card @flying_only { name = "Generic Flying Only Blocker"; types = [creature]; power = 0; toughness = 1; oracle_text = "Flying\nShroud\nThis creature can block only creatures with flying."; }
+
+}
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Crimson Kobolds" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+  card @flying_only as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  card "Aerie Mystics" as $mystics { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mystics ability printed 2;
+  A cast "Crimson Kobolds" as $late;
+  A cast @probe as $probe;
+  A attack [$mystics] at B hold;
+  B block [$blocker -> $mystics];
+  A cast @probe as $postcombat_probe;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast "Bilbo's Deadly Slice" as $removal targeting $ally;
+}

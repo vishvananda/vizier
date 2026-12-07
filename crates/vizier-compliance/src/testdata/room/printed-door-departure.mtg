@@ -1,0 +1,18 @@
+compliance = 3;
+id = "internal.room.printed_door_departure";
+case = "A printed Room unlock trigger survives source departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["internal:room-door", "payment", "source-departure"];
+covers = ["113.7a", "603.2", "709.5h", "709.5i"];
+state {
+  mana A = { colorless: 1, white: 1 };
+  mana B = { colorless: 1, white: 1 };
+  card "Grand Entryway // Elegant Rotunda" as $room { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $room ability printed 2;
+  A pass priority;
+  B cast "Disenchant" as $removal targeting $room;
+}

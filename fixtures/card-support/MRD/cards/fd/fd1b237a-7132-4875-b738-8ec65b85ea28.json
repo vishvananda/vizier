@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Omega Myr",
+  "oracle_id": "fd1b237a-7132-4875-b738-8ec65b85ea28",
+  "collector_numbers": [
+    "223"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MRD.omega-myr"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.omega-myr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

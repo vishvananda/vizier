@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Feral Ridgewolf",
+  "oracle_id": "3a799843-1304-4abf-b8d7-db616628ee3f",
+  "collector_numbers": [
+    "142"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ISD.feral-ridgewolf",
+    "set.ISD.feral-ridgewolf.activated-pump",
+    "set.ISD.feral-ridgewolf.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.feral-ridgewolf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ISD.feral-ridgewolf.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.ISD.feral-ridgewolf.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

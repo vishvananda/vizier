@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MIR.marble-diamond";
+case = "Marble Diamond enters tapped and produces white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Marble Diamond", "artifact", "enters-tapped", "mana", "white", "tap"];
+covers = ["106.1b", "106.3", "106.4", "602.2b", "605.1a", "605.3a", "605.3b", "614.1c", "614.12"];
+
+state {
+  card "Marble Diamond" as $entered {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card "Marble Diamond" as $source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A cast $entered;
+  A activate $source ability printed 2;
+  A cast "Gerrard's Battle Cry" as $white_spell;
+}

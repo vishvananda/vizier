@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Shipwreck Patrol",
+  "oracle_id": "9851f207-9f75-4ceb-8024-8f9bf21f90ad",
+  "collector_numbers": [
+    "638"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry-tap-stun.already-tapped",
+    "foundation.entry-tap-stun.explicit-untap-1",
+    "foundation.entry-tap-stun.explicit-untap-2",
+    "foundation.entry-tap-stun.natural-untap",
+    "foundation.entry-tap-stun.no-ability",
+    "foundation.entry-tap-stun.reject-artifact",
+    "foundation.entry-tap-stun.reject-own",
+    "foundation.entry-tap-stun.source-leaves",
+    "foundation.entry-tap-stun.target-leaves",
+    "foundation.entry-tap-stun.two-counters",
+    "foundation.entry-tap-stun.untapped-retains-counter",
+    "foundation.entry-tap-stun.untapped-target"
+  ],
+  "set_cases": [
+    "set.MSC.shipwreck-patrol"
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.library_movement.entry_search_finds_nothing";
+case = "A mandatory search shuffles after an empty answer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "reveal", "shuffle", "reorder", "trigger", "boundary:recipient-root-order"];
+covers = ["401.4", "603.2", "608.2c", "701.23b", "701.24b"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader;
+  }
+}
+
+actions {
+  A cast oracle "d047a819-5196-4a16-8d67-a4edaf6fdef0" as $source;
+  A choose for $source choice 0 = [];
+}

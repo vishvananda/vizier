@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.other_controller_trample_ends_on_departure";
+case = "The trample grant ends when its source leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "trample", "other", "controller"];
+covers = ["604.1", "611.3b", "702.19b"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Khenra Charioteer" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; zone = battlefield; }
+}
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $source;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,9 @@
+legal;
+$aura.zone = A.graveyard;
+$host.zone = B.hand;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$created_token_1];
+stack.objects = [];

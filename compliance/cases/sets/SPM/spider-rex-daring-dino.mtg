@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.SPM.spider-rex-daring-dino";
+case = "Spider-Rex counters an unpaid ward spell, accepts a paid one, reaches a flyer and tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Rex, Daring Dino", "reach", "trample", "ward", "combat", "damage"];
+covers = ["509.1", "510.1", "702.9a", "702.19a", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Spider-Rex, Daring Dino" as $rex_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spider-Rex, Daring Dino" as $rex_b { owner = B; controller = B; zone = battlefield; }
+  card "Roc of Kher Ridges" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Shock" as $bolt_a { owner = A; controller = A; zone = hand; }
+  card "Shock" as $unpaid_bolt { owner = A; controller = A; zone = hand; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $bolt_a as $bolt_a_spell targeting $rex_b;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast $unpaid_bolt targeting $rex_b;
+  A payment cancel;
+  A attack [$rex_a, $flyer] at B hold;
+  B block [$ground -> $rex_a, $rex_b -> $flyer];
+  A assign combat_damage from $rex_a = [$ground: 2, B: 4];
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Necropotence",
+  "oracle_id": "94a844d2-0574-45a7-b347-e0e329767c42",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.effects.draw_reveal_discard_obeys_discard_replacement",
+    "foundation.effects.face_down_cast_reveals_before_tap",
+    "foundation.effects.nonsacrifice_zone_trigger_draws",
+    "foundation.effects.optional_draw_step_draw_replacement"
+  ],
+  "set_cases": [
+    "set.ICE.necropotence",
+    "set.ICE.necropotence-discard-destinations"
+  ]
+}

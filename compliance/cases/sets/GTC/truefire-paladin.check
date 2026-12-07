@@ -1,0 +1,14 @@
+legal;
+$paladin.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+B.life = 20;
+A.life = 20;
+$other.power = 2;
+$other.toughness = 2;
+$other.damage = 0;
+$intrinsic.zone = battlefield;
+$intrinsic.damage = 0;
+turn.number = 2;
+turn.active_player = B;
+battlefield.objects = [$other, $intrinsic];
+stack.objects = [];

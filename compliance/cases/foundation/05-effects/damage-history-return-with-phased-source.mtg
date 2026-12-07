@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.damage_history_return_with_phased_source";
+case = "An end-step return uses the damage receipts of a source that phased out in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage-history", "end-step", "phasing", "reanimation"];
+covers = ["120.3e", "603.4", "608.2c", "702.26d"];
+
+
+state {
+  mana A = { blue: 3 };
+  card "Krovikan Vampire" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Vanishing" as $phasing { owner = A; zone = hand; }
+  card "Crimson Kobolds" as $early { owner = B; controller = B; zone = battlefield; }
+  card "Valiant Guard" as $late { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $phasing targeting $observer;
+  A attack [$observer] at B hold;
+  B block [$early -> $observer, $late -> $observer];
+  A assign combat_damage from $observer = [$early: 1, $late: 2];
+  A pass priority;
+  B pass priority;
+  A activate $phasing ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

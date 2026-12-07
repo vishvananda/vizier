@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Cyclops of One-Eyed Pass",
+  "oracle_id": "78922912-d7b9-47cc-8908-f44d7cc3fc4b",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BNG.cyclops-of-one-eyed-pass"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BNG.cyclops-of-one-eyed-pass",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Cyclops\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "name": "Walking Corpse",
+  "oracle_id": "fea95888-e16a-4209-9cd4-623f7f4d2f67",
+  "collector_numbers": [
+    "327"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ISD.walking-corpse",
+    "set.M13.walking-corpse",
+    "set.M15.walking-corpse",
+    "set.M19.walking-corpse",
+    "set.M20.walking-corpse",
+    "set.M21.walking-corpse"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.walking-corpse",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

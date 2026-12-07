@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Black Carriage",
+  "oracle_id": "6bf5dcf1-5c93-42f4-adaf-a6f2e5807596",
+  "collector_numbers": [
+    "42"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.effects.attached_permanent_skips_untap_step",
+    "foundation.effects.upkeep_self_sacrifice_damage",
+    "foundation.effects.upkeep_self_sacrifice_damage_rejects_main_phase",
+    "foundation.effects.upkeep_self_sacrifice_damage_rejects_opponent_upkeep"
+  ],
+  "set_cases": [
+    "set.HML.black-carriage"
+  ]
+}

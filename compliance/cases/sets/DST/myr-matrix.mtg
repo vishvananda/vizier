@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DST.myr-matrix";
+case = "Myr Matrix is indestructible, boosts Myr creatures, and repeatedly creates exact Myr tokens and boosts both players' Myr";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Myr Matrix", "indestructible", "+1/+1", "Myr", "token", "activated-ability"];
+covers = ["608.2c", "611.3b", "701.6a", "701.8a", "702.12b", "111.1"];
+
+state {
+  mana A = { red: 2, colorless: 15 };
+  card "Urza's Bauble" as $destruction_control { owner = B; controller = B; zone = battlefield; }
+  card "Myr Matrix" as $matrix { owner = A; zone = A.hand; }
+  card "Palladium Myr" as $myr { owner = A; controller = A; zone = battlefield; }
+  card "Palladium Myr" as $opponent_myr { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $matrix;
+  A cast "Smelt" as $destroy_matrix targeting $matrix;
+  A cast "Smelt" as $destroy_control targeting $destruction_control;
+  A activate $matrix ability printed 3 creating $token;
+  A activate $matrix ability printed 3 creating $second_token;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Roc Hunter",
+  "oracle_id": "0ed811b7-6ead-4906-9e40-9096b735e271",
+  "collector_numbers": [
+    "150"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.BRO.roc-hunter",
+    "set.BRO.roc-hunter.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BRO.roc-hunter",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.BRO.roc-hunter.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

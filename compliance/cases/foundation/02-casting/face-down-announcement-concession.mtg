@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.casting.face_down_announcement_concession";
+case = "Concession reveals a face-down permanent and an announced face-down spell without paying its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "face-down", "disguise", "concession", "boundary:recipient-root-order", "persistence:face-down-announcement-concession"];
+covers = ["104.3a", "601.2", "708.9"];
+
+state {
+  card "Abzan Guide" as $guide { owner = A; zone = hand; }
+  card "Bolrac-Clan Basher" as $subject { owner = A; zone = hand; }
+  card "Plains" as $first { owner = A; zone = battlefield; }
+  card "Island" as $second { owner = A; zone = battlefield; }
+  card "Forest" as $third { owner = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $guide ability printed 2;
+  A activate $subject ability printed 2 hold;
+  A payment activate $first;
+  checkpoint;
+  B concede;
+}

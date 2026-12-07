@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.aura_one_with_nature_typed_contract";
+case = "A generic Aura searches for a basic land and puts it onto the battlefield tapped after the enchanted creature deals combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "One with Nature", "aura", "combat damage", "optional", "search", "basic land", "tapped", "shuffle"];
+covers = ["303.4", "508.1", "510.1", "603.1", "603.2", "603.3", "701.19", "701.21"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "One with Nature" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Forest" as $forest; card "Mountain" as $filler; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $aura targeting $enchanted;
+  A pass priority;
+  B pass priority;
+  A attack [$enchanted] at B;
+  A choose for $aura choice 0 = true;
+  A choose for $aura choice 0 = [$forest];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Vampire Champion",
+  "oracle_id": "a48d2be2-395a-4377-a2ad-51dbbc5b4e17",
+  "collector_numbers": [
+    "198"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.RIX.vampire-champion",
+    "set.RIX.vampire-champion.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.vampire-champion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Soldier\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.RIX.vampire-champion.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.M10.berserkers-of-blood-ridge";
+case = "Berserkers of Blood Ridge must attack when able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Berserkers of Blood Ridge", "combat", "must-attack"];
+covers = ["508.1"];
+
+state {
+  card "Berserkers of Blood Ridge" as $berserkers {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [] at B hold;
+}

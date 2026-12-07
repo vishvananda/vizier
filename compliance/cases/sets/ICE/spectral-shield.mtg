@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ICE.spectral-shield";
+case = "Spectral Shield stops a spell from targeting the creature it enchants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Spectral Shield", "attachment", "aura", "illegal", "spell", "static-ability", "targeting"];
+covers = ["303.4", "303.4a", "601.2c", "611.3b", "613.4c"];
+
+state {
+  mana A = { colorless: 1, white: 1, blue: 1 };
+  mana B = { red: 1 };
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Spectral Shield" as $shield targeting $target;
+  A pass priority;
+  B cast "Gut Shot" as $spell targeting $target;
+}

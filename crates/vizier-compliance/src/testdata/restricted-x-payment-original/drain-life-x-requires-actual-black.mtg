@@ -1,0 +1,39 @@
+compliance = 4;
+id = "foundation.mana.drain_life_x_requires_actual_black";
+case = "Black mana and mana spent as though it were black can pay a black-only X cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "restriction", "as-though"];
+covers = ["107.3a", "601.2b", "601.2f", "601.2g", "601.2h", "609.4b"];
+
+template {
+  subject @spell;
+  parameters { pool = { black: 1, white: 2, colorless: 1 }; amount = 2; }
+}
+
+definitions {
+  card @spell {
+    name = "Generic Restricted-X Drain"; types = [sorcery]; colors = [black];
+    mana_cost = [variable 1, generic 1, colored black 1];
+    oracle_text = "Spend only black mana on X.\nGeneric Restricted-X Drain deals X damage to any target. You gain life equal to the damage dealt, but not more life than the player's life total before the damage was dealt, the planeswalker's loyalty before the damage was dealt, or the creature's toughness.";
+  }
+  card @permission {
+    name = "Generic Black Spend Permission";
+    types = [artifact];
+    abilities { static mana_spend_as white black; }
+  }
+}
+
+state {
+  card @spell as $drain { owner = A; zone = hand; }
+  card @permission as $permission { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $drain choosing {
+    target_group 1 = [B];
+    variable x = %{amount};
+  };
+}

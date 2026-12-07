@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MIR.reckless-embermage";
+case = "Reckless Embermage damages its target and itself for one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Reckless Embermage", "activated-ability", "damage", "any-target"];
+covers = ["120.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  card "Reckless Embermage" as $embermage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A activate $embermage ability printed 1 targeting $target;
+}

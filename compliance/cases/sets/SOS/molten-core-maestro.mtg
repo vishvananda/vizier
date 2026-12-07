@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SOS.molten-core-maestro";
+case = "Molten-Core Maestro distinguishes four and five actual mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["opus", "mana-payment", "trigger", "set:SOS"];
+covers = ["207.2c", "601.2h", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Molten-Core Maestro" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 7, red: 1, white: 1 };
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; }
+
+}
+actions {
+  A cast "Boil" as $low;
+  A cast "Knight Watch" as $high;
+  A cast "Goblin Wardriver" as $sink;
+  A cast "Dwarven Lieutenant" as $second_sink;
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+
+}

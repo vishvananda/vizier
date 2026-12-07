@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.RNA.frenzied-arynx";
+case = "Frenzied Arynx chooses both Riot modes, tramples after its power-only pump, and loses only the pump at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Frenzied Arynx", "riot", "haste", "+1/+1 counter", "trample", "+3/+0", "until end of turn"];
+covers = ["702.136a", "702.19a", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Frenzied Arynx" as $counter { owner = A; zone = A.hand; }
+  card "Frenzied Arynx" as $haste { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  player B { life = 20; }
+  mana A = { colorless: 8, red: 3, green: 3 };
+}
+
+actions {
+  A cast $counter hold;
+  A pass priority;
+  B pass priority;
+  A choose for $counter choice 0 = 1;
+  A cast $haste hold;
+  A pass priority;
+  B pass priority;
+  A choose for $haste choice 0 = 0;
+  A activate $haste ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$haste] at B hold;
+  B block [$blocker -> $haste];
+  A assign combat_damage from $haste = [$blocker: 2, B: 4];
+  B attack [] at A;
+}

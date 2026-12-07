@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Silverback Shaman",
+  "oracle_id": "fc011947-b496-400e-99b8-b368068ba79b",
+  "collector_numbers": [
+    "195"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.M20.silverback-shaman",
+    "set.M20.silverback-shaman.dies-draw",
+    "set.M20.silverback-shaman.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.silverback-shaman",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Ape\", \"Shaman\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.M20.silverback-shaman.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M20.silverback-shaman.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

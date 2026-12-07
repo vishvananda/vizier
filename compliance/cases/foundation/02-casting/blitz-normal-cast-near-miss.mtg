@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.casting.blitz_normal_cast_near_miss";
+case = "Normal casting grants neither sacrifice nor death draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "blitz", "casting", "haste", "death", "delayed-trigger"];
+covers = ["702.152a", "601.2b", "603.7b", "400.7", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1c4918e6-3810-458e-a11b-949bbc43e7cc" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 1 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1];  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

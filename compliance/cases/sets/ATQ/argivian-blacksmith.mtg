@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.argivian_blacksmith";
+case = "Argivian Blacksmith prevents the next two damage to an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Argivian Blacksmith", "activated-ability", "artifact", "damage", "prevention", "targeting"];
+covers = ["115.1c", "120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  card "Argivian Blacksmith" as $blacksmith {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Obsianus Golem" as $patient { counters = {"-1/-1": 2}; owner = B; controller = B; zone = battlefield; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $blacksmith ability printed 1 targeting $patient;
+  A pass priority;
+  B cast "Lightning Bolt" as $blast targeting $patient;
+}

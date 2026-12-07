@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ODY.deep-reconnaissance";
+case = "Deep Reconnaissance finds a basic land, puts it onto the battlefield tapped, and flashback exiles the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Deep Reconnaissance", "flashback", "basic-land", "search", "tapped", "shuffle", "exile"];
+covers = ["601.2a", "601.2b", "608.2c", "701.19", "701.20", "702.34a"];
+
+state {
+  card "Deep Reconnaissance" as $flashback { owner = A; controller = A; zone = hand; }
+  card "Forest" as $land { owner = A; zone = library; }
+  card "Forest" as $first { owner = A; zone = library; }
+  card "Island" as $remaining { owner = A; zone = library; }
+  mana A = { colorless: 6, green: 2 };
+}
+
+actions {
+  A cast $flashback as $normal;
+  A choose for $flashback choice 0 = [$first];
+  A cast $flashback as $cast;
+  A choose for $flashback choice 0 = [$land];
+}

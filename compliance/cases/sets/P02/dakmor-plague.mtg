@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.P02.dakmor-plague";
+case = "Dakmor Plague deals 3 damage to each creature and each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Dakmor Plague", "damage", "mass-effect"];
+covers = ["120.3a", "120.3e", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Catacomb Slug" as $a_creature {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Catacomb Slug" as $b_creature {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Sky Ruin Drake" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $fragile { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Dakmor Plague" as $plague { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4, black: 2, blue: 1 };
+}
+
+actions {
+  A cast "Diplomatic Immunity" as $aura targeting $a_creature;
+  A cast $plague;
+}

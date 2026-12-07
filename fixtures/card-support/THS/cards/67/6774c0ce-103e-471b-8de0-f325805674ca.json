@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Insatiable Harpy",
+  "oracle_id": "6774c0ce-103e-471b-8de0-f325805674ca",
+  "collector_numbers": [
+    "92"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.THS.insatiable-harpy",
+    "set.THS.insatiable-harpy.flying",
+    "set.THS.insatiable-harpy.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.insatiable-harpy",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Harpy\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.THS.insatiable-harpy.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.THS.insatiable-harpy.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

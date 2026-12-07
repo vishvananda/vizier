@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Swift Maneuver",
+  "oracle_id": "d7b5fb4b-8f3c-4143-9fb0-2e2544612528",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.next_damage_shield_partial_and_depleted",
+    "foundation.effects.targeted_prevention_expires",
+    "foundation.turn.next_upkeep_draw_from_spell",
+    "foundation.turn.next_upkeep_draw_not_current_upkeep"
+  ],
+  "set_cases": [
+    "set.CSP.swift-maneuver"
+  ]
+}

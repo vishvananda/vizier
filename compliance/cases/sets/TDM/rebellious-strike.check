@@ -1,0 +1,9 @@
+legal;
+A.cards_drawn = 1;
+$target.power = 5;
+$target.toughness = 2;
+$drawn.zone = A.hand;
+$spell.zone = A.graveyard;
+stack.objects = [];
+$fizzled.zone = A.graveyard;
+$departing.zone = B.graveyard;

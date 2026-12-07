@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DGM.beetleform-mage";
+case = "Beetleform Mage gets +2/+2 and flying once per turn until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Beetleform Mage", "activated-ability", "flying", "power-toughness", "duration", "until-end-of-turn", "once-per-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "702.9a"];
+
+definitions {
+  card @flying_probe {
+    name = "Generic Flying Power Probe";
+    types = [artifact];
+    abilities {
+      activated set_base_power target creature with_keyword flying 2 {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Beetleform Mage" as $mage { owner = A; controller = A; zone = battlefield; }
+  card @flying_probe as $probe {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1, blue: 1 };
+}
+
+actions {
+  A activate $mage ability printed 1;
+  A pass priority;
+  B pass priority;
+  A activate $probe ability printed 1 targeting $mage;
+}

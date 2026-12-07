@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DSK.optimistic-scavenger";
+case = "Optimistic Scavenger triggers for an enchantment its controller controls and again only after fully unlocking a Room";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Optimistic Scavenger", "eerie", "enchantment", "room", "full-unlock", "plus-one-plus-one-counters"];
+covers = ["207.2c", "603.2", "700.11", "709.5", "122.1"];
+
+definitions {
+  card @enchantment { name = "Generic Flash Enchantment"; types = [enchantment]; abilities { keyword flash; } }
+  card @unlock { name = "Generic Full Unlock"; types = [instant]; abilities { spell set_all_room_doors unlocked; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1 };
+  card "Optimistic Scavenger" as $scavenger { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Generic Left Door // Generic Right Door" as $room { owner = A; controller = A; zone = battlefield; }
+  card @enchantment as $own_enchantment { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $own_enchantment hold;
+  A pass priority; B pass priority;
+  A choose for $scavenger choice 0 = $target;
+  A pass priority; B pass priority;
+  A cast "Urza's Bauble" as $noise;
+  A pass priority;
+  B cast @enchantment as $foreign hold;
+  B pass priority; A pass priority;
+  A activate $room ability printed 1;
+  A cast @unlock as $unlock targeting $room hold;
+  A pass priority; B pass priority;
+  A choose for $scavenger choice 0 = $target;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.casting.jump-start_sorcery";
+case = "Jump-start pays its mana and a nonland card, then is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["casting", "jump-start"];
+covers = ["601.2", "702.133a"];
+
+state {
+  card "Grizzly Bears" as $recipient { owner = A; zone = battlefield; }
+  card "Maximize Velocity" as $subject { owner = A; zone = graveyard; }
+  card "Maze of Ith" as $land1 { owner = A; zone = hand; }
+  card "Maze of Ith" as $land2 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $nonland { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [$recipient]; discard = $nonland; };
+}

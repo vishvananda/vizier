@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.enchant_controlled_subtype_rejects_opponent";
+case = "A subtype Aura rejects-opponent according to its subtype and controller, independently of ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "subtype", "controller", "oracle-parser"];
+covers = ["303.4", "115.1a", "601.2c", "702.5a"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "afb0c14c-41ac-4536-bfce-f1c36066b278" as $aura { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $host { owner = A; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $host;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Valley Dasher",
+  "oracle_id": "aad16b50-a866-4871-843f-ec8813ad5dfd",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.KTK.valley-dasher",
+    "set.KTK.valley-dasher.attacks-each-combat",
+    "set.KTK.valley-dasher.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.valley-dasher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Berserker\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.KTK.valley-dasher.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.KTK.valley-dasher.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

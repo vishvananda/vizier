@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.magecraft.copy_controller";
+case = "Magecraft follows the copier and source controller, not the original caster or owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "magecraft", "cast", "copy", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "707.10"];
+
+state {
+  mana A = { green: 1 };
+  mana B = { red: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Quandrix Pledgemage" as $subject { owner = A; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $draw4;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A cast "Hornet Sting" as $spell targeting B hold;
+  A pass priority;
+  B cast "Fork" as $copy targeting $spell hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $copy choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Life Chisel",
+  "oracle_id": "2493fe65-2ecb-418f-8e4e-797f83475c73",
+  "collector_numbers": [
+    "283"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.bounded_source_counter_rejects_wrong_step",
+    "foundation.effects.drain_life_creature_toughness_cap",
+    "foundation.effects.source_sacrifice_target_pump"
+  ],
+  "set_cases": [
+    "set.LEG.life-chisel"
+  ]
+}

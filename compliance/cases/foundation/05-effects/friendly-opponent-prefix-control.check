@@ -1,0 +1,10 @@
+legal;
+$source.tapped = false;
+$target.power = 2;
+$target.toughness = 2;
+turn.active_player = B;
+turn.phase = precombat_main;
+priority.holder = A;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 2;
+$payment.tapped = true;

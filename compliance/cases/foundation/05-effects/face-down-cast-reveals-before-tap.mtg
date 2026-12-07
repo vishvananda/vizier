@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.face_down_cast_reveals_before_tap";
+case = "A face-down creature cast through an alternative method reveals before becoming tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "alternative-cast", "choice", "face-down", "hidden-information", "variable-cost", "persistence:face-down"];
+covers = ["107.3a", "601.2f", "601.2h", "608.2c", "708.2", "708.2a"];
+
+state {
+  card "Illusionary Mask" as $mask {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Phantom Monster" as $chosen {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Twiddle" as $twiddle {
+    owner = A; controller = A; zone = hand;
+  }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A activate $mask ability printed 1 choosing { variable x = 4; };
+  checkpoint;
+  A choose for $mask choice 0 = $chosen;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $twiddle targeting $chosen;
+  A choose for $twiddle choice 0 = tap;
+}

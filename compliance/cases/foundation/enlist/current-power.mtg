@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.enlist.current_power";
+case = "The reflexive trigger reads the creature power on resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "enlist", "persistence:enlist-current-power"];
+covers = ["702.154a", "702.154b", "508.1", "603.12", "608.2h", "611.2a"];
+
+state {
+  card oracle "9880ba09-d5b8-4675-bfb4-2161d86d2d41" as $pump { owner = A; zone = hand; }
+  mana A = { red: 2, green: 3, black: 2, colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cbac75c6-6006-4025-b893-8828965b5f97" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  checkpoint;
+  A choose for $subject choice 0 = [$helper];
+  A cast $pump targeting $helper hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

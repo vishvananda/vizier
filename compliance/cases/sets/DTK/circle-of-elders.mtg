@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DTK.circle-of-elders";
+case = "Vigilance leaves Circle ready to tap for three colorless mana after attacking at total power eight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "formidable", "total-power", "activation-condition"];
+covers = ["207.2c", "602.1b", "602.2b", "611.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Circle of Elders" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+  card "Kozilek's Shrieker" as $spur { owner = A; controller = A; zone = battlefield; }
+  card "Hill Giant" as $helper { owner = A; controller = A; zone = battlefield;  }
+  card "Spatial Contortion" as $payment { owner = A; controller = A; zone = A.hand; }
+  card "Fortress Crab" as $payoff_target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [];
+  A activate $subject ability printed 2;
+  A cast $payment targeting $payoff_target;
+  A payment spend colorless from $subject;
+  A payment spend colorless from $subject;
+  A payment commit;
+  A activate $spur ability printed 2;
+  A cast "Healing Salve" as $life_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

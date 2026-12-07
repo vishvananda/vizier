@@ -1,0 +1,15 @@
+legal;
+$wurm.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Wurm"];
+$created_token_1.power = 6;
+$created_token_1.toughness = 6;
+$created_token_1.controller = A;
+$attacker.zone = battlefield;
+$blocker_one.zone = B.graveyard;
+$blocker_two.zone = B.graveyard;
+B.life = 12;
+battlefield.objects = [$attacker, $created_token_1];
+stack.objects = [];

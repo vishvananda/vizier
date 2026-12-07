@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.source_power_damage_nonpositive";
+case = "Generic attachment damage grants the enchanted creature power-based damage to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "damage", "activation"];
+covers = ["120.3a", "303.4", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 4, red: 1, black: 1, white: 1 };
+  card oracle "a2c76ac2-5ab1-450c-b64e-e9a6c4dad1ca" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { counters = {"+0/+2": 2}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "4fe8316a-9cff-43e9-a1d5-993a0c9daf3a" as $lifelink targeting $source;
+  A cast oracle "f07a24c0-bf3c-4733-9473-c6be3b16950e" as $weakness targeting $source;
+  A cast $aura targeting $source;
+  A activate $source ability printed 1 targeting B;
+}

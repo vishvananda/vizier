@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Armored Griffin",
+  "oracle_id": "ad3d6003-66d3-486d-aa54-ddce1adb5ff1",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.P02.armored-griffin",
+    "set.P02.armored-griffin.flying",
+    "set.P02.armored-griffin.vigilance",
+    "set.PC2.armored-griffin",
+    "set.PC2.armored-griffin.flying",
+    "set.PC2.armored-griffin.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PC2.armored-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PC2.armored-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.PC2.armored-griffin.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

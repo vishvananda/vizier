@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Pulsating Illusion",
+  "oracle_id": "17f78719-d86a-4a00-b83f-7a06bec844f7",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying-only-rejects-ground",
+    "foundation.effects.discard_self_pump_expires_and_resets",
+    "foundation.effects.discard_self_pump_rejects_second_activation",
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.mana.activated_discard_chosen_card_cost"
+  ],
+  "set_cases": [
+    "set.ODY.pulsating-illusion"
+  ]
+}

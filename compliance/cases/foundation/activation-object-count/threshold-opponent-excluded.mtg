@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.activation-object-count.threshold-opponent-excluded";
+case = "An opponent's graveyard card does not complete Threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "activation-legality"];
+covers = ["602.2b", "602.5"];
+
+state {
+  card oracle "cfaf4871-2157-495d-bca8-d169bd1f7ae3" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plain { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = graveyard; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $foreign { owner = B; zone = graveyard; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting B;
+}

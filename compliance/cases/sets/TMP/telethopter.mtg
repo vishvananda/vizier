@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.TMP.telethopter";
+case = "Flying permits a block and expires before a ground creature blocks it next turn: Telethopter taps another untapped creature you control to gain flying for the turn and block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Telethopter", "tap", "untapped creature", "flying", "until end of turn"];
+covers = ["302.6", "602.2b", "611.3", "702.9a"];
+
+# Recipient review: composes existing compiler/content IR and MTG runtime shapes.
+# No representation or visibility changes. Native evidence is not PlayerView admission;
+# recipient support is unverified on this pre-handoff base. Foundation case IDs are
+# linked in the card support shard; the set case exercises this composition.
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Aegis Turtle" as $clock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Telethopter" as $telethopter { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $helper { owner = A; controller = A; zone = battlefield; }
+  card "Telethopter" as $self { owner = A; controller = A; zone = battlefield; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $telethopter ability printed 1 choosing { sacrifice = $helper; };
+  B pass priority;
+  A activate $self ability printed 1 choosing { sacrifice = $self; };
+  B pass priority; A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$telethopter -> $flyer];
+  A attack [$telethopter] at B hold;
+  B block [$clock -> $telethopter];
+  A activate $self ability printed 1 choosing { sacrifice = $self; };
+  A activate $self ability printed 1 choosing { sacrifice = $helper; };
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.disappear.counters_no_departure";
+case = "No disappear entry counters without a departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "disappear", "departure-history"];
+covers = ["207.2c", "603.4", "614.12", "400.7"];
+
+state {
+  mana A = { colorless: 2, green: 2 };
+  card oracle "3aa3b908-e8d3-4944-8ced-5219d4129594" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

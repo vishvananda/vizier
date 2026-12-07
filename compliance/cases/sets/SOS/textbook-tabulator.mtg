@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SOS.textbook-tabulator";
+case = "Textbook Tabulator surveils exactly two on entry and increment compares current power or toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "increment", "counter", "mana-payment"];
+covers = ["702.191", "603.4", "122.1", "702.17", "702.8", "702.9", "702.19", "701.25"];
+
+state {
+  card "Textbook Tabulator" as $subject { owner = A; zone = A.hand; }
+  mana A = { blue: 1, black: 2, white: 1, colorless: 3 };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = ordered [$second];
+  A cast "Dark Ritual" as $first_spell;
+  A cast "Dark Ritual" as $equal_spell;
+  A cast "Blessed Wine" as $larger;
+}

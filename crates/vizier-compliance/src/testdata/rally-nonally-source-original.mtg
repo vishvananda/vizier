@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.rally_source_and_ally_drain";
+case = "A non-Ally source triggers for itself and each other controlled Ally exactly once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "rally", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c", "611.2a"];
+
+definitions {
+  card @source { name = "Generic Rally Observer"; types = [creature]; subtypes = [human]; power = 2; toughness = 4; oracle_text = "Rally — Whenever this creature or another Ally you control enters, each opponent loses 1 life and you gain 1 life."; }
+  card @ally { name = "Generic Entering Ally"; types = [creature]; subtypes = [ally]; power = 1; toughness = 2; abilities { keyword flash; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @source as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast @ally as $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

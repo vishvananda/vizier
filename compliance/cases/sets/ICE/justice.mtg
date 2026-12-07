@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ICE.justice";
+case = "Justice returns each red source's combat damage to that source's own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Justice", "color", "damage", "enchantment", "trigger"];
+covers = ["120.3a", "509.1b", "510.2", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Justice" as $justice {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Capital Guard" as $red_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $green_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Capital Guard" as $red_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$red_attacker, $green_attacker] at B hold;
+  B block [$red_blocker -> $red_attacker];
+  A pass priority;
+  B pass priority;
+  A choose for $justice choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

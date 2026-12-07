@@ -1,0 +1,54 @@
+compliance = 3;
+id = "set.ICE.ice-floe";
+case = "Ice Floe taps a nonflying attacker and holds it tapped by staying tapped through its own untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Ice Floe", "activated-ability", "attacking", "choice", "tap", "targeting", "untap-step"];
+covers = ["101.4", "502.3", "506.3", "602.1", "602.2b", "608.2c", "611.2a", "611.2b", "701.21a", "701.26a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ice Floe" as $floe {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B activate $floe ability printed 2 targeting $attacker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $floe choice 0 = tap;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

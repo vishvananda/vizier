@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.KLD.cogworker-s-puzzleknot";
+case = "Cogworker's Puzzleknot creates a Servo on entry and another after it is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Cogworker's Puzzleknot", "enters", "Servo", "artifact creature", "sacrifice"];
+covers = ["111.1", "111.2", "603.2", "602.2b", "701.8a"];
+
+# Recipient review: composes existing token/cost IR in content and the MTG runtime.
+# No new representation or visibility. PlayerView support is unverified on this base;
+# native entry, payment, departure and resolution proof is paired with shard cases.
+state {
+  mana A = { white: 1, colorless: 3 };
+  card "Cogworker's Puzzleknot" as $knot { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $knot;
+  A activate $knot ability printed 2 creating $servo_activated choosing { sacrifice = $knot; };
+}

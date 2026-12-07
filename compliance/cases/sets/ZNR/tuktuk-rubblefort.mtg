@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ZNR.tuktuk-rubblefort";
+case = "Tuktuk Rubblefort gives a new creature haste while it guards the ground and skies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Tuktuk Rubblefort", "defender", "reach", "haste", "continuous-effect"];
+covers = ["302.6", "508.1c", "611.2a", "702.3a", "702.3b", "702.10a", "702.17a", "702.17b"];
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  card "Tuktuk Rubblefort" as $rubblefort {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A cast "Zombify" as $reanimation targeting $attacker;
+  A attack [$attacker] at B hold;
+}

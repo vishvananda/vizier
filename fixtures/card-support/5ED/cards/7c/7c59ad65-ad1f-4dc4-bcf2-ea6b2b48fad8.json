@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Infinite Hourglass",
+  "oracle_id": "7c59ad65-ad1f-4dc4-bcf2-ea6b2b48fad8",
+  "collector_numbers": [
+    "378"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.bounded_source_counter_rejects_wrong_step",
+    "foundation.effects.upkeep_adds_source_counter"
+  ],
+  "set_cases": [
+    "set.ICE.infinite-hourglass"
+  ]
+}

@@ -1,0 +1,17 @@
+legal;
+$goons.zone = B.graveyard;
+$monoist.zone = B.graveyard;
+battlefield.objects = [$created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Rogue"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.tapped = true;
+$created_token_2.controller = A;
+$created_token_2.card_types = ["Artifact", "Creature"];
+$created_token_2.subtypes = ["Robot"];
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+$created_token_2.tapped = true;
+stack.objects = [];

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.airbend.bounded_entry";
+case = "An entry airbend can choose one creature or zero; plural targeting exiles both selected creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+definitions {
+  card @subject { name = "Generic Bounded Airbend Subject"; types = [creature]; power = 2; toughness = 3; }
+  card @entrant { name = "Generic Airbend Entrant"; types = [artifact]; oracle_text = "When this artifact enters, airbend up to one target creature."; }
+  card @spell { name = "Generic Bounded Airbend"; types = [instant]; oracle_text = "Airbend up to two target creatures."; }
+}
+state {
+  card @subject as $first { owner = A; controller = A; zone = battlefield; }
+  card @subject as $second { owner = B; controller = B; zone = battlefield; }
+  card @subject as $third { owner = B; controller = B; zone = battlefield; }
+  card @subject as $untargeted { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast @entrant as $chosen;
+  A choose for $chosen choice 0 = $first;
+  A pass priority; B pass priority;
+  A cast @entrant as $declined;
+  A choose for $declined choice 0 = [];
+  A pass priority; B pass priority;
+  A cast @spell as $both choosing { target_group 1 = [$second, $third]; };
+}

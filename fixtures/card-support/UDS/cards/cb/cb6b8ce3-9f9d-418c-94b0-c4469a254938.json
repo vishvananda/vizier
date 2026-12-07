@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wild Colos",
+  "oracle_id": "cb6b8ce3-9f9d-418c-94b0-c4469a254938",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.UDS.wild-colos",
+    "set.UDS.wild-colos.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.wild-colos",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Beast\", \"Goat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.UDS.wild-colos.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.HOU.rampaging-hippo";
+case = "Rampaging Hippo tramples excess damage over its blocker and cycles to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Rampaging Hippo", "trample", "cycling", "discard", "draw"];
+covers = ["702.19b", "510.1c", "602.2b", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2 };
+  card "Rampaging Hippo" as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Armored Warhorse" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Rampaging Hippo" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 3, B: 2];
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MID.otherworldly-gaze";
+case = "Otherworldly Gaze keeps and reorders three from hand, then flashbacks to mill a subset and order the remainder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Otherworldly Gaze", "surveil", "ordering", "flashback", "exile"];
+covers = ["608.2c", "701.25a", "702.34a"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $third;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  card "Otherworldly Gaze" as $gaze { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 2, colorless: 1 };
+}
+
+actions {
+  A cast $gaze;
+  A choose for $gaze choice 0 = $gaze;
+  A choose for $gaze choice 0 = $third;
+  A choose for $gaze choice 0 = $first;
+  A cast $gaze;
+  A choose for $gaze choice 0 = $second;
+  A choose for $gaze choice 0 = $gaze;
+  A choose for $gaze choice 0 = $third;
+}

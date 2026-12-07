@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.converge_consumers.draw_discard_zero";
+case = "Discard is mandatory even with zero colors and may use the existing hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:converge-consumers-draw-discard-zero", "foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+
+state { card oracle "06fc3eb1-7a48-42a0-8a5c-d61bd5aacfff" as $cascade { owner = A; zone = hand; }
+  mana A = { colorless: 8 };
+
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $old1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $old2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fourth; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first; card oracle "88ed66fc-7068-44a7-b00f-3be22fb500cb" as $subject; }
+}
+actions {
+  A cast $cascade hold;
+  A pass priority; B pass priority;
+  A choose for $cascade choice 0 = $subject;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = $old1;
+  A choose for $subject choice 0 = $old2;
+  A pass priority; B pass priority;
+}

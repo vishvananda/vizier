@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.ordered_object_effects.altar_of_shadows_departed_source";
+case = "Altar of Shadows still destroys its target after the Altar leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "destruction", "counters", "persistence:ordered-activated-object-effects"];
+covers = ["113.7a", "400.7", "608.2c", "609.3"];
+
+state {
+  card oracle "4b34a324-d939-453a-97e3-a21c584a0c74" as $altar { owner = A; zone = battlefield; counters = { "charge": 2 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = B; zone = hand; }
+  mana B = { white: 2 };
+  mana A = { colorless: 7 };
+}
+actions {
+  A activate $altar ability printed 2 targeting $bears hold;
+  A pass priority;
+  B cast $disenchant targeting $altar hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.global_artifact_animation_removes_abilities";
+case = "A global noncreature artifact animation removes the affected artifact's abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ability-removal", "artifact", "continuous-effect", "mana-ability", "type-change"];
+covers = ["202.3", "604.1", "605.1a", "613.1f"];
+
+state {
+  card "Titania's Song" as $song { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $ring {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $ring ability printed 1;
+}

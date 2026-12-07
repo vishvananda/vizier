@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ZEN.greenweaver-druid";
+case = "Greenweaver Druid adds two green mana that pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Greenweaver Druid", "activated-ability", "mana", "tap"];
+covers = ["106.1a", "605.1a", "605.3a", "701.21a"];
+
+
+state {
+  mana A = {};
+  card "Greenweaver Druid" as $druid {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $druid ability printed 1;
+  A cast "Kalonian Tusker" as $spell hold;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

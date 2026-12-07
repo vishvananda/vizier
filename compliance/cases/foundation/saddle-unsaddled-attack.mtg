@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.saddle.unsaddled_attack";
+case = "An unsaddled attacker does not trigger its saddled attack ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saddle"];
+covers = ["702.171a", "702.171b", "702.171c", "602.2b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "5f4939dc-6e87-47fa-8287-9da60d4b5db2" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+}

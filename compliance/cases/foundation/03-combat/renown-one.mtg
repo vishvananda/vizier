@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.combat.renown_one";
+case = "Renown one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "renown", "counter", "trigger"];
+covers = ["702.112a", "702.112b", "603.4"];
+
+state {
+  card oracle "9e2cd0d5-1537-412b-9ecd-989ab4ac2700" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B;
+}

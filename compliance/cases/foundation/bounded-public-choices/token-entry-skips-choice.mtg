@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.bounded_public_choices.token_entry_skips_choice";
+case = "Overburden leaves lands in place when creature tokens enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry", "trigger", "choice", "token"];
+covers = ["111.1", "603.6a"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card oracle "8104e454-77f5-4d38-894e-41ed0d74c17c" as $subject { owner = B; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $tokens { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $tokens;
+}

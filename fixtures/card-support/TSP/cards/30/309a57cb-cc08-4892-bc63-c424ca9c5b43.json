@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Savage Thallid",
+  "oracle_id": "309a57cb-cc08-4892-bc63-c424ca9c5b43",
+  "collector_numbers": [
+    "213"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.regenerate_subtype_rejects_nonmatching",
+    "foundation.effects.regenerate_subtype_target",
+    "foundation.effects.regeneration_replaces_destruction"
+  ],
+  "set_cases": [
+    "set.TSP.savage-thallid"
+  ]
+}

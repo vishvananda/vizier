@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.SOS.thornfist-striker";
+case = "Thornfist Strikers ward counters an unpaid spell and infusion buffs allies with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "infusion", "life-gain-history"];
+covers = ["207.2c", "119.3", "603.3", "608.2c", "611.3"];
+
+state {
+  mana B = { blue: 1 };
+  mana A = { white: 1, colorless: 1 };
+  card "Thornfist Striker" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Blessed Wine" as $gain;
+  A pass priority;
+  B cast "Twiddle" as $zap targeting $subject;
+  B payment cancel;
+  A pass priority; B pass priority;
+  A attack [$ally] at B hold;
+  B block [$blocker -> $ally];
+  A assign combat_damage from $ally = [$blocker: 1, B: 2];
+}

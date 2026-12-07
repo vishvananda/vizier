@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.snowblind";
+case = "Snowblind counts the defending player's snow lands while attacking and its controller's otherwise";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Snowblind", "snow", "aura", "attachment", "power-toughness", "attacking"];
+covers = ["303.4", "303.4a", "508.1", "611.3b", "613.4c"];
+
+state {
+  mana A = { green: 2, colorless: 6 };
+  card "Bonebreaker Giant" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $idle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snowblind" as $attacking_aura { owner = A; controller = A; zone = hand; }
+  card "Snowblind" as $idle_aura { owner = A; controller = A; zone = hand; }
+  card "Snow-Covered Forest" as $a_snow { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Forest" as $b_snow_one { owner = B; controller = B; zone = battlefield; }
+  card "Snow-Covered Forest" as $b_snow_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $attacking_aura targeting $attacker;
+  A cast $idle_aura targeting $idle;
+  A attack [$attacker] at B hold;
+}

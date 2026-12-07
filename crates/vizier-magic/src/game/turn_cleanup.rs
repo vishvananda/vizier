@@ -1,0 +1,74 @@
+//! CR 514.3: triggers during cleanup require priority and another cleanup.
+use super::command::{BoundaryPlan, faulted};
+use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::state::{EffectKind, PhaseKind, RuleTag, RulesSource, StepKind};
+
+const CLEANUP_PRIORITY_RULE: RuleTag = RuleTag(514_003);
+
+pub(super) fn begin(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    cleanup: &[super::in_flight::ObjectGroupSelection],
+) -> Option<MagicOutcome> {
+    match plan(engine, cleanup) {
+        Ok(None) => None,
+        Err(error) => Some(faulted(error)),
+        Ok(Some(plan)) => {
+            let suspended = engine.in_flight.take();
+            let active = engine.priority_starter();
+            let outcome = engine.commit_with_state_based_plan(
+                meta,
+                RulesSource::Rule(CLEANUP_PRIORITY_RULE),
+                plan,
+                active,
+            );
+            if !matches!(outcome, MagicOutcome::Committed(_)) {
+                engine.in_flight = suspended;
+            }
+            Some(outcome)
+        }
+    }
+}
+
+fn plan(
+    engine: &MagicEngine,
+    cleanup: &[super::in_flight::ObjectGroupSelection],
+) -> Result<Option<BoundaryPlan>, EngineFault> {
+    let before = engine.active_flow().turn.clone();
+    let mut after = super::turn::with_part(&before, PhaseKind::Ending, Some(StepKind::Cleanup))?;
+    after.cleanup_iteration = before
+        .cleanup_iteration
+        .checked_add(1)
+        .ok_or(EngineFault::StepOrdinalOverflow)?;
+    let mut events = Vec::new();
+    let transition = engine.push_turn_transition(&mut events, before, after);
+    let scheduled =
+        super::schedule::plan_boundary(engine.rules_query(), &transition, engine.state.next_event)?;
+    // The expiration of a control effect can create a delayed trigger
+    // during cleanup. Only preview the unscheduled path while a control
+    // watcher is live, using the same reducer and trigger collector as commit.
+    let watches_control = scheduled.observed.is_empty()
+        && engine.rules_query().effects().any(|(_, effect)| {
+            matches!(&effect.kind, EffectKind::DelayedTrigger(trigger)
+                if trigger.event_kind == super::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE)
+        });
+    if scheduled.observed.is_empty() && !watches_control {
+        return Ok(None);
+    }
+    engine.cleanup_turn_facts(&transition, &mut events);
+    if !scheduled.observed.is_empty() {
+        engine.append_scheduled_boundary(&transition, &mut events)?;
+    }
+    let requests = super::hand_size::cleanup_zone_changes(engine, cleanup)?;
+    let plan = BoundaryPlan {
+        before: events,
+        zone_change_batches: vec![requests],
+        ..BoundaryPlan::default()
+    };
+    if watches_control
+        && !engine.rule_boundary_would_trigger(CLEANUP_PRIORITY_RULE, plan.clone())?
+    {
+        return Ok(None);
+    }
+    Ok(Some(plan))
+}

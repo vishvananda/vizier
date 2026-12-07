@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ALA.spell-snip";
+case = "Spell Snip cycles, counters on declined payment, and accepts exactly one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Spell Snip", "cycling", "discard", "draw", "counter", "optional-payment"];
+covers = ["115.1a", "118.12", "602.2b", "608.2c", "701.5a", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { colorless: 2, red: 2 };
+  mana B = { blue: 2, colorless: 4 };
+  card "Spell Snip" as $spell_snip { owner = A; controller = A; zone = hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+  card "Island" as $payment_land { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $quiet_land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $spell_snip ability printed 2;
+  A cast "Lightning Bolt" as $declined targeting B hold;
+  A pass priority;
+  B cast "Spell Snip" as $counter_declined targeting $declined;
+  A payment cancel;
+  A cast "Lightning Bolt" as $paid targeting B hold;
+  A pass priority;
+  B cast "Spell Snip" as $counter_paid targeting $paid;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

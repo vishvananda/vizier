@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.EOE.meltstrider-s-gear";
+case = "Meltstrider's Gear entry and repeated equip independently grant stats and reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE"];
+covers = ["115.1a", "603.6a", "608.2c", "701.3b", "702.6a", "702.6b", "613.4c", "702.17a"];
+
+state {
+  card "Meltstrider's Gear" as $equipment {
+    owner = A; controller = A; zone = hand;
+  }
+  card "Balduvian Bears" as $carrier { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $former {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Meltstrider's Gear" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Aven Envoy" as $flyer_one { counters = {"+0/+1": 18};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aven Envoy" as $flyer_two { counters = {"+0/+1": 18};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $draw { owner = B; controller = B; zone = library; }
+  mana A = { green: 1, colorless: 10 };
+}
+
+actions {
+  A cast $equipment;
+  A choose for $equipment choice 0 = $carrier;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 3 targeting $former;
+  A activate $second ability printed 3 targeting $other;
+  A attack [$former] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer_one, $flyer_two] at A hold;
+  A block [$carrier -> $flyer_one, $other -> $flyer_two];
+}

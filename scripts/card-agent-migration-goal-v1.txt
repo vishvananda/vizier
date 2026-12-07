@@ -1,0 +1,20 @@
+The migration's unit is expressed by a class template registered in
+policy/proven-features.json, with its generic foundation case and its
+matcher, parameter extraction and derivation in the class generator, and no
+supported card's behaviour changed. The class matcher covers every exemplar
+the packet names; each exemplar's generated cases pass natively and through
+PlayerView; the template fails as its mutant; and each rule the exemplars'
+hand-written cases cover is covered by their generated cases or named, with
+why, in policy/migration-rule-drops.json. For a text-form
+migration, the form reads no supported clause and the whole supported pack
+compiles to the base's identical catalog. For a definition migration, the
+group's single-consumer variants are folded into their generic owner, the
+whole supported pack compiles to the base's identical catalog with every
+card's evidence hashes unchanged, and every case of the group's consumers
+reaches the identical normalized state on the base tree and the final tree,
+natively and through PlayerView. The goal is met when the kind's
+acceptance (template-check or migration-check), check (which runs the same
+acceptance), a gates run after that check, and audit all pass on the final
+tree and result-check has accepted the completed result. It is also met
+when the worker has run abandon and clean and result-check has accepted a
+needs_review, needs_foundation or refused result.

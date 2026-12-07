@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Crawling Filth",
+  "oracle_id": "d76522e0-324f-4ec9-b36e-0fe7448aae69",
+  "collector_numbers": [
+    "64"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_allows_artifact_blocker",
+    "foundation.combat.fear_allows_black_blocker",
+    "foundation.combat.fear_rejects_nonartifact_nonblack_blocker",
+    "foundation.effects.soulshift_declines",
+    "foundation.effects.soulshift_inclusive",
+    "foundation.effects.soulshift_rejects_nonspirit",
+    "foundation.effects.soulshift_rejects_opponent_graveyard",
+    "foundation.effects.soulshift_rejects_too_large"
+  ],
+  "set_cases": [
+    "set.BOK.crawling-filth"
+  ]
+}

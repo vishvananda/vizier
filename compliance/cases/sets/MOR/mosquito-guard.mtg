@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MOR.mosquito-guard";
+case = "Mosquito Guard reinforces one while its battlefield copy wins first strike combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Reinforce", "counters"];
+covers = ["702.77a", "702.7b", "510.1"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mosquito Guard" as $source { owner = A; zone = A.hand; }
+  card "Mosquito Guard" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kami of Old Stone" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, white: 1 };
+}
+actions {
+  A activate $source ability printed 2 targeting $target;
+  A attack [$striker] at B hold;
+  B block [$blocker -> $striker];
+}

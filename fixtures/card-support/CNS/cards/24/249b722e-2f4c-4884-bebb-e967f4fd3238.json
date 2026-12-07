@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Plated Seastrider",
+  "oracle_id": "249b722e-2f4c-4884-bebb-e967f4fd3238",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CNS.plated-seastrider",
+    "set.SOM.plated-seastrider"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CNS.plated-seastrider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

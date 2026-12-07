@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.SPE.mj-rising-star";
+case = "MJ, Rising Star gains a source counter for each life gain event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPE", "life-gain", "counter", "trigger"];
+covers = ["118.9", "603.2", "122.1", "702.20"];
+
+state {
+  mana A = { colorless: 2, green: 2 };
+  card "MJ, Rising Star" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Vital Surge" as $first;
+  A cast "Vital Surge" as $second;
+  A attack [$subject] at B;
+}

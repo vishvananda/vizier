@@ -1,0 +1,16 @@
+legal;
+$howler.name = "Howling Chorus";
+$howler.zone = battlefield;
+$created_token_1.name = "Eldrazi Horror Token";
+$created_token_1.power = 3;
+$created_token_1.toughness = 2;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Eldrazi", "Horror"];
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+B.life = 17;
+stack.objects = [];
+$howler.power = 3;
+$howler.toughness = 5;
+$created_token_1.colors = [];
+battlefield.objects = [$howler, $created_token_1];

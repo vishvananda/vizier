@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MH1.weather-the-storm";
+case = "Weather the Storm gains three life for itself and each storm copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "storm", "spell-copy", "stack"];
+covers = ["702.40a", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Blessed Wine" as $first { owner = A; zone = hand; }
+  card "Weather the Storm" as $subject { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $first hold;
+  A payment spend white;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

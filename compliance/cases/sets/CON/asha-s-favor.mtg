@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.CON.asha-s-favor";
+case = "Asha's Favor grants flying, first strike, and vigilance through its Aura attachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Asha's Favor", "Aura", "enchant creature", "flying", "first strike", "vigilance"];
+covers = ["303.4", "702.7", "702.9", "702.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  card "Trained Armodon" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hoverguard Observer" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Asha's Favor" as $favor { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $favor as $aura targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

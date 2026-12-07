@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MIR.sewer-rats";
+case = "Sewer Rats pays 1 life for each activation, gives +1/+0, and refuses a fourth activation in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Sewer Rats", "activated-ability", "life-payment", "power-toughness", "restriction", "this-turn"];
+covers = ["118.4", "602.2b", "602.5", "611.2a", "613.4"];
+
+state {
+  player A { life = 20; }
+  mana A = { black: 4 };
+  card "Sewer Rats" as $rats {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $rats ability printed 1;
+  A activate $rats ability printed 1;
+  A activate $rats ability printed 1;
+  A activate $rats ability printed 1;
+}

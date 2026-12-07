@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.activation-object-count.effective-permanent-color";
+case = "Painter's Servant lets Sapseep Forest count two effectively green permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "activation-legality", "persistence:activation-count-effective-permanent-color"];
+covers = ["602.2b", "602.5"];
+
+state {
+  card oracle "8d4dcab0-86e5-4ff8-a90f-78a062664e16" as $source { owner = A; zone = battlefield; }
+  card oracle "baf93873-35e6-4bf2-bdcc-78a5206422fb" as $painter { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $painter;
+  A choose for $painter choice 0 = 5;
+  checkpoint;
+  A activate $source ability printed 2 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

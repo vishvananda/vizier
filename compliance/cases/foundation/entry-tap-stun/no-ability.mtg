@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entry-tap-stun.no-ability";
+case = "A creature without the entry ability neither taps nor adds stun";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "stun", "counter", "targeting"];
+covers = ["122.1d", "603.2", "603.6a", "608.2b", "608.2c", "701.21a"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "ee16a8f3-2522-4c36-b4de-65484dfb7455" as $source { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $other { owner = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $own { owner = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $source;
+}

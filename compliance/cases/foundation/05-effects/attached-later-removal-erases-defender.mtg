@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attached_later_removal_erases_defender";
+case = "A later transformation erases an earlier defender while keeping its own indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect", "characteristics"];
+covers = ["303.4", "400.7", "611.3b", "613.1d", "613.1f", "613.4b"];
+
+state {
+  mana A = { blue: 1, white: 1, colorless: 3 };
+  card "Birds of Paradise" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Deep Freeze" as $freeze targeting $target;
+  A cast "Darksteel Mutation" as $mutation targeting $target;
+  A attack [$target] at B hold;
+  B block [$ground -> $target];
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.end_step_sacrifice_source";
+case = "An unconditional end-step trigger sacrifices only its source while other creatures remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "trigger", "sacrifice", "source"];
+covers = ["513.1", "603.2", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "9bbee1a5-2eb0-4fad-9524-4ad9cc5ca998" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+actions { B pass priority; A pass priority; B pass priority; A pass priority; }

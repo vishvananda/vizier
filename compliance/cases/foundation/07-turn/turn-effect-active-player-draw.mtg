@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.turn.turn_effect_active_player_draw";
+case = "Font of Mythos gives the active opponent two additional cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "step-trigger", "persistence:turn-effect-active-player-draw"];
+covers = ["121.1", "504.1", "504.2", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "7194a262-5e7a-4c12-b271-2bc5e0799477" as $font { owner = A; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_extra;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_extra;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $normal_draw;
+  }
+}
+actions {
+  B pass priority; A pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+}

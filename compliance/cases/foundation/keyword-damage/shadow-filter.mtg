@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.keyword_damage.shadow_filter";
+case = "Shadowstorm filters for shadow independently of flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "keyword-filter", "shadow"];
+covers = ["608.2c", "702.28a"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "6e66e983-6349-428b-b511-8738c03ef8fc" as $spell { owner = A; zone = hand; }
+  card oracle "6ccb3ac8-0509-431b-a196-d3cbf4fa80ae" as $shadow { owner = B; zone = battlefield; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $flyer { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

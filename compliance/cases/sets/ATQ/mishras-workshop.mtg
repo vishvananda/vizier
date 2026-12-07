@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ATQ.mishras_workshop";
+case = "Mishra's Workshop casts an artifact with its restricted mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Mishra's Workshop", "land", "mana", "payment", "restriction"];
+covers = ["106.6", "601.2f", "601.2g", "601.2h", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Mishra's Workshop" as $workshop {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A cast "Manalith" as $artifact;
+}

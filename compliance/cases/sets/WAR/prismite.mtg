@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.WAR.prismite";
+case = "Prismite pays for spells in each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Prismite", "activated-ability", "mana", "mana-choice"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "602.2b", "605.1a", "605.3a", "605.3b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Prismite" as $prismite { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $white { owner = A; zone = hand; }
+  card "Fugitive Wizard" as $blue { owner = A; zone = hand; }
+  card "Muck Rats" as $black { owner = A; zone = hand; }
+  card "Dwarven Trader" as $red { owner = A; zone = hand; }
+  card "Willow Elf" as $green { owner = A; zone = hand; }
+  mana A = { green: 10 };
+}
+
+actions {
+  A activate $prismite ability printed 1 producing white;
+  A cast $white;
+  A activate $prismite ability printed 1 producing blue;
+  A cast $blue;
+  A activate $prismite ability printed 1 producing black;
+  A cast $black;
+  A activate $prismite ability printed 1 producing red;
+  A cast $red;
+  A activate $prismite ability printed 1 producing green;
+  A cast $green;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SHM.flame-javelin";
+case = "Flame Javelin pays with red, generic, and mixed mana and deals 4 damage to players, creatures, and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Flame Javelin", "hybrid-mana", "damage", "any-target"];
+covers = ["107.4f", "202.3e", "601.2f", "608.2c", "120.3a"];
+
+definitions {
+  card @creature { name = "Generic Four Toughness Target"; types = [creature]; power = 1; toughness = 4; }
+  card @walker { name = "Generic Five Loyalty Target"; types = [planeswalker]; loyalty = 5; }
+}
+
+state {
+  card @creature as $creature { owner = B; controller = B; zone = battlefield; }
+  card @walker as $walker { owner = B; controller = B; zone = battlefield; }
+  card "Flame Javelin" as $generic { owner = A; zone = A.hand; }
+  card "Flame Javelin" as $mixed { owner = A; zone = A.hand; }
+  card "Flame Javelin" as $javelin { owner = A; controller = A; zone = A.hand; }
+  mana A = { red: 4, colorless: 10 };
+}
+
+actions {
+  A cast $javelin targeting B;
+  A cast $generic targeting $creature;
+  A cast $mixed targeting $walker;
+}

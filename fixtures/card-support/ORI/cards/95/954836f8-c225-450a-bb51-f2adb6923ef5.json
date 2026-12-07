@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Eagle of the Watch",
+  "oracle_id": "954836f8-c225-450a-bb51-f2adb6923ef5",
+  "collector_numbers": [
+    "275"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.JOU.eagle-of-the-watch",
+    "set.JOU.eagle-of-the-watch.flying",
+    "set.JOU.eagle-of-the-watch.vigilance",
+    "set.ORI.eagle-of-the-watch",
+    "set.ORI.eagle-of-the-watch.flying",
+    "set.ORI.eagle-of-the-watch.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.eagle-of-the-watch",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ORI.eagle-of-the-watch.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ORI.eagle-of-the-watch.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

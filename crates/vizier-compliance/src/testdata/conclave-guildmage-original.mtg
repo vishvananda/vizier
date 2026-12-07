@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.GRN.conclave-guildmage";
+case = "Conclave Guildmage grants trample for the turn and creates its vigilant Elf Knight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Conclave Guildmage", "trample", "token", "vigilance"];
+
+definitions {
+  card @haste { name = "Generic Attack-Haste Aura"; types = [enchantment]; subtypes = [aura]; abilities { spell aura_enchant_creature; static attached_can_attack_as_though_haste card_type creature; } }
+  card @witness { name = "Generic Trample Witness"; types = [instant]; abilities { spell deal_damage_each 1 creature without_keyword trample and_players; } }
+  card @scout { name = "Generic Trample Scout"; types = [creature]; power = 1; toughness = 1; }
+  card @retaliator { name = "Generic Vigilance Witness"; types = [creature]; power = 0; toughness = 2; }
+
+  card @blocker {
+    name = "Guildmage Blocker Test";
+    types = [creature];
+    power = 1;
+    toughness = 2;
+  }
+}
+
+state {
+  card @scout as $scout { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @retaliator as $retaliator { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = A.library; }
+  card "Forest" as $b_draw { owner = B; zone = B.library; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, colorless: 5, white: 1 };
+  card "Conclave Guildmage" as $trample_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Conclave Guildmage" as $token_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Durkwood Boars" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $trample_source ability printed 1;
+  A activate $token_source ability printed 2 creating $elf_knight;
+  A cast @haste as $haste targeting $elf_knight;
+  A cast @witness as $first_witness;
+  A attack [$attacker, $scout, $elf_knight] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 3];
+  B attack [$retaliator] at A hold;
+  A block [$elf_knight -> $retaliator];
+  B pass priority;
+  A cast @witness as $expiration_witness;
+}

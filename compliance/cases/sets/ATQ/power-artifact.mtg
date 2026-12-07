@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ATQ.power_artifact";
+case = "Power Artifact reduces Basalt Monolith's untap cost to one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Power Artifact", "Basalt Monolith", "activated-ability", "attachment", "cost-reduction", "mana"];
+covers = ["118.7", "303.4", "601.2f", "602.2b", "604.1", "611.3b"];
+
+state {
+  card "Basalt Monolith" as $monolith {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  mana A = { blue: 2, colorless: 3 };
+}
+
+actions {
+  A cast "Power Artifact" as $aura targeting $monolith;
+  A activate $monolith ability printed 3;
+  A activate $monolith ability printed 2;
+  A cast "Stone Golem" as $consumer;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless from $monolith;
+  A payment spend colorless from $monolith;
+  A payment spend colorless from $monolith;
+  A payment commit;
+}

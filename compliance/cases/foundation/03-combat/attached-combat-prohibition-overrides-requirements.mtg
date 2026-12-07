@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.combat.attached_combat_prohibition_overrides_requirements";
+case = "Both combat prohibitions override attack and block requirements";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "508.1d", "509.1b", "509.1c", "611.3b"];
+
+state {
+  card "Goblin Brigand" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $other { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 2, green: 2, colorless: 2 };
+}
+
+actions {
+  A cast "Pacifism" as $restraint targeting $victim;
+  A cast "Lure" as $lure targeting $other;
+  A attack [] at B hold;
+  B attack [$other] at A hold;
+  A block [];
+}

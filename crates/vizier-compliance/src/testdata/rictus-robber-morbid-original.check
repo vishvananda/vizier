@@ -1,0 +1,14 @@
+legal;
+$victim.zone = B.graveyard;
+$robber.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Zombie Rogue Token";
+$created_token_1.colors = [blue, black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie", "Rogue"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$before.zone = battlefield;
+battlefield.objects = [$before, $robber, $created_token_1];
+stack.objects = [];

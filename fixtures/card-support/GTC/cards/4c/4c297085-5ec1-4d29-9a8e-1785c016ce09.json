@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Ripscale Predator",
+  "oracle_id": "4c297085-5ec1-4d29-9a8e-1785c016ce09",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.CLU.ripscale-predator",
+    "set.CLU.ripscale-predator.menace",
+    "set.CMR.ripscale-predator",
+    "set.CMR.ripscale-predator.menace",
+    "set.GTC.ripscale-predator",
+    "set.GTC.ripscale-predator.menace",
+    "set.J22.ripscale-predator",
+    "set.J22.ripscale-predator.menace",
+    "set.M20.ripscale-predator",
+    "set.M20.ripscale-predator.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GTC.ripscale-predator",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.GTC.ripscale-predator.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

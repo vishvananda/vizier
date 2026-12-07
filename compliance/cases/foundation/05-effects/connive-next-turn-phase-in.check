@@ -1,0 +1,7 @@
+legal;
+$nonland.zone = A.graveyard;
+$creature.counter["+1/+1"] = 1;
+$creature.phased_out = false;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Bear Trap",
+  "oracle_id": "f7afb2c3-50ee-40f5-8b14-32f80c2bacd0",
+  "collector_numbers": [
+    "243"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_artifact_opponent_turn",
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_spell",
+    "foundation.effects.tap_sacrifice_creature_damage_rejects_planeswalker",
+    "foundation.effects.tap_sacrifice_creature_damage_rejects_player"
+  ],
+  "set_cases": [
+    "set.DSK.bear-trap"
+  ]
+}

@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.mana.tap_mana_any_color_pays_each_color";
+case = "A tap mana ability chooses and spends each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "choice", "activated-ability", "class-template"];
+covers = ["106.1", "106.1a", "106.1b", "106.3", "106.4", "602.2b", "605.1a", "605.3a", "605.3b", "608.2d"];
+
+
+state {
+  card "Ornithopter of Paradise" as $white_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter of Paradise" as $blue_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter of Paradise" as $black_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter of Paradise" as $red_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter of Paradise" as $green_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = {};
+}
+
+actions {
+  A activate $white_source ability printed 2 producing white;
+  A activate $blue_source ability printed 2 producing blue;
+  A activate $black_source ability printed 2 producing black;
+  A activate $red_source ability printed 2 producing red;
+  A activate $green_source ability printed 2 producing green;
+  A cast "Sliver Queen" as $consumer;
+}

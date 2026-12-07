@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.GRN.sunhome-stalwart";
+case = "Sunhome Stalwart mentors a lesser-power attacker and proves first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "combat", "mentor", "trigger", "targeting", "counter", "boundary:recipient-root-order"];
+covers = ["508.1", "603.3d", "608.2b", "608.2h", "702.134a", "702.134b"];
+
+state {
+  card "Sunhome Stalwart" as $mentor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$mentor, $target] at B hold;
+  A choose for $mentor choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $mentor];
+}

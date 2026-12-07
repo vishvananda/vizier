@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attachment_rejects_a_host_without_shared_type";
+case = "An Aura that can enchant a creature must stay on a land when its old host is a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "attachment", "aura", "illegal"];
+covers = ["608.2d", "701.3a", "701.3d"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card "Forest" as $old { owner = A; zone = battlefield; }
+  card "Forest" as $land { owner = A; zone = battlefield; }
+  card "Devoted Hero" as $creature { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Curator's Ward" as $aura targeting $old;
+  A cast "Enchantment Alteration" as $alteration targeting $aura;
+  A choose for $alteration choice 0 = $creature;
+}

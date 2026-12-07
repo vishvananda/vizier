@@ -1,0 +1,213 @@
+name: "MTG command reconnect"
+
+messages {
+  label: "client hello"
+  client {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-one!!" }
+    client_message_seq: 1
+    hello {
+      minimum { major: 1 minor: 1 }
+      maximum { major: 1 minor: 1 }
+      capabilities: CAPABILITY_SNAPSHOT_FALLBACK
+      capabilities: CAPABILITY_MTG
+    }
+  }
+}
+
+messages {
+  label: "server welcome"
+  server {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-one!!" }
+    server_message_seq: 1
+    revision { value: 0 }
+    welcome {
+      selected { major: 1 minor: 1 }
+      content {
+        engine_build { value: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }
+        ruleset_hash { value: "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" }
+        cardpack_hash { value: "cccccccccccccccccccccccccccccccc" }
+        format_policy_hash { value: "ffffffffffffffffffffffffffffffff" }
+        rng_algorithm: 1
+        state_codec_version: 9
+        event_codec_version: 9
+        hash_profile: 2
+      }
+      capabilities: CAPABILITY_SNAPSHOT_FALLBACK
+      capabilities: CAPABILITY_MTG
+      resume_token: "resume-token-0000000000000000000"
+      actor { value: 17 }
+      limits {
+        maximum_inbound_bytes: 32768
+        maximum_snapshot_bytes: 1048576
+        maximum_pending_inputs: 256
+      }
+    }
+  }
+}
+
+messages {
+  label: "initial MTG projection"
+  server {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-one!!" }
+    server_message_seq: 2
+    revision { value: 0 }
+    mtg_snapshot {
+      snapshot {
+        schema_version: 158
+        viewer { value: 1 }
+        revision { value: 0 }
+        projection_epoch: 1
+        client {
+          turn {
+            turn_id { value: 1 }
+            ordinal: 1
+            active_player { value: 1 }
+            phase: MAGIC_PHASE_PRECOMBAT_MAIN
+            step_ordinal: 1
+          }
+          priority {
+            grant_id { value: 1 }
+            holder { value: 1 }
+            cause: PRIORITY_GRANT_CAUSE_TURN_BOUNDARY
+          }
+          projected_event { value: 0 }
+          players {
+            player { value: 1 }
+            life: 20
+            library_size: 60
+            mana {}
+          }
+          players {
+            player { value: 2 }
+            life: 20
+            library_size: 60
+            mana {}
+          }
+        }
+      }
+    }
+  }
+}
+
+messages {
+  label: "pass priority"
+  client {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-one!!" }
+    client_message_seq: 2
+    command {
+      meta {
+        match_id { value: "0123456789abcdef" }
+        command_id { value: 1 }
+        actor { value: 101 }
+        player { value: 1 }
+        base_revision { value: 0 }
+      }
+      last_applied_event { value: 0 }
+      mtg { pass_priority {} }
+    }
+  }
+}
+
+messages {
+  label: "command accepted"
+  server {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-one!!" }
+    server_message_seq: 3
+    revision { value: 0 }
+    command_id { value: 1 }
+    command_received {}
+  }
+}
+
+messages {
+  label: "transport closes"
+  closed { reason: "test disconnect" }
+}
+
+messages {
+  label: "client resumes"
+  client {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-two!!" }
+    client_message_seq: 1
+    resume {
+      resume_token: "resume-token-0000000000000000000"
+      last_server_message_seq: 3
+      applied_revision { value: 0 }
+      applied_event { value: 0 }
+      projection_epoch: 1
+    }
+  }
+}
+
+messages {
+  label: "snapshot recovery selected"
+  server {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-two!!" }
+    server_message_seq: 1
+    revision { value: 0 }
+    resume {
+      mode: RESUME_MODE_SNAPSHOT
+      rotated_resume_token: "resume-token-1111111111111111111"
+    }
+  }
+}
+
+messages {
+  label: "recovered MTG projection"
+  server {
+    protocol { major: 1 minor: 1 }
+    match_id { value: "0123456789abcdef" }
+    connection_id { value: "connection-two!!" }
+    server_message_seq: 2
+    revision { value: 0 }
+    mtg_snapshot {
+      snapshot {
+        schema_version: 158
+        viewer { value: 1 }
+        revision { value: 0 }
+        projection_epoch: 2
+        client {
+          turn {
+            turn_id { value: 1 }
+            ordinal: 1
+            active_player { value: 1 }
+            phase: MAGIC_PHASE_PRECOMBAT_MAIN
+            step_ordinal: 1
+          }
+          priority {
+            grant_id { value: 1 }
+            holder { value: 1 }
+            cause: PRIORITY_GRANT_CAUSE_TURN_BOUNDARY
+          }
+          projected_event { value: 0 }
+          players {
+            player { value: 1 }
+            life: 20
+            library_size: 60
+            mana {}
+          }
+          players {
+            player { value: 2 }
+            life: 20
+            library_size: 60
+            mana {}
+          }
+        }
+      }
+    }
+  }
+}

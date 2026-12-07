@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.equipment_enters_rejects_opponent_target";
+case = "The entering Equipment cannot choose an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equipment", "attachment", "entry-trigger", "targeting"];
+covers = ["115.1a", "603.6a", "701.3b"];
+state {
+  mana A = { colorless: 1 };
+  card "Utility Knife" as $equipment { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $second { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $equipment;
+  A choose for $equipment choice 0 = $opponent;
+}

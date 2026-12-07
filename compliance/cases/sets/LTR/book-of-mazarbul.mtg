@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.LTR.book-of-mazarbul";
+case = "Book of Mazarbul advances its chapters, amasses Orcs, and grants menace with a temporary team pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "saga", "lore", "chapter", "amass", "pump", "menace", "until-end-of-turn"];
+covers = ["611.2a", "613.4c", "714.2", "714.3", "714.4", "704.5s"];
+
+state {
+  card "Book of Mazarbul" as $book { owner = A; zone = hand; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Universal Automaton" as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 6, blue: 2 };
+  card "Urza's Bauble" as $draw_one { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_two { owner = A; zone = library; }
+}
+
+actions {
+  A cast $book hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Steady Progress" as $proliferate_two;
+  A choose for $proliferate_two choice 0 = [$book];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Steady Progress" as $proliferate_three;
+  A choose for $proliferate_three choice 0 = [$book];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

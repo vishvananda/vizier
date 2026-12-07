@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.DST.mirrodin-s-core";
+case = "Mirrodin's Core adds colorless mana, gains a charge counter, and spends one for mana of a chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Mirrodin's Core", "activated-ability", "land", "tap", "counter", "charge", "mana", "colorless", "any-color"];
+covers = ["106.1a", "106.4", "602.2b", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mirrodin's Core" as $colorless_core { owner = A; controller = A; zone = battlefield; }
+  card "Mirrodin's Core" as $counter_core { owner = A; controller = A; zone = battlefield; }
+  card "Mirrodin's Core" as $any_core {
+    owner = A; controller = A; zone = battlefield;
+    counters = {"charge": 1};
+  }
+  card "Spatial Contortion" as $colorless_spell { owner = A; controller = A; zone = hand; }
+  card "Spark Spray" as $red_spell { owner = A; controller = A; zone = hand; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 0, red: 0 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $counter_core ability printed 2;
+  A cast $colorless_spell targeting $target;
+  A payment activate $colorless_core;
+  A payment activate $island;
+  A payment commit;
+  A cast $red_spell targeting B;
+}

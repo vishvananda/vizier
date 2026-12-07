@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.WHO.sisterhood-of-karn";
+case = "Sisterhood enters with its counter, ignores hand casts, and doubles twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "paradox"];
+covers = ["207.2c", "601.2", "603.2", "608.2c", "702.143a", "702.143b"];
+
+# Recipient impact: origin capture extends typed turn usage in both recipients and independent roots.
+# Owners: game/cast_origin.rs, game/triggers_observation.rs, paradox_program.rs.
+# Positive/negative proof: foundation.paradox.trigger_counters, foundation.paradox.trigger_counters_zero.
+# Local native/PlayerView and serialized-root proof: player_view_paradox_tests.
+# Unified integration admission remains unverified on this isolated backend tree.
+state {
+  zone A.library bottom_to_top { card "Urza's Bauble" as $draw0; card "Urza's Bauble" as $draw1; card "Urza's Bauble" as $draw2; }
+
+  card "Sisterhood of Karn" as $subject { owner = A; zone = hand; }
+  card "Think Twice" as $hand { owner = A; zone = hand; }
+  card "Think Twice" as $grave { owner = A; zone = graveyard; }
+  mana A = { green: 2, blue: 3, colorless: 5 };
+}
+actions {
+  A cast $subject;
+  A cast $hand;
+  A cast $grave;
+  A cast $hand;
+}

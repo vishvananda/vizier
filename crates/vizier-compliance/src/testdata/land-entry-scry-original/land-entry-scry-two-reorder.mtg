@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.land_entry_scry_two_reorder";
+case = "Land entry scry two keeps and reorders both inspected cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "enters", "trigger", "choice", "library", "scry"];
+covers = ["305.1", "401.2", "603.2", "603.6a", "608.2c", "701.22a"];
+
+definitions {
+  card @subject {
+    name = "Generic Entry Scry Land";
+    types = [land];
+    oracle_text = "When this land enters, scry 2.";
+  }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Mountain" as $second;
+    card "Mountain" as $first;
+  }
+}
+
+actions {
+  A play $subject;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [];
+  A choose for $subject choice 0 = ordered [$second, $first];
+}

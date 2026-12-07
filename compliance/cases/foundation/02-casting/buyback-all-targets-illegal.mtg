@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.buyback.all_targets_illegal";
+case = "Buyback all targets illegal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "buyback", "casting", "resolution"];
+covers = ["601.2b", "601.2f", "608.2b", "702.27"];
+
+state {
+  card oracle "77953b7a-813e-45f5-ad7f-ab72a79a0112" as $subject { owner = A; zone = hand; }
+  mana A = { red: 5 };
+  mana B = { red: 2 };
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $destroy { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { choice 0 = true; target_group 1 = [$target]; };
+  A pass priority;
+  B cast $destroy targeting $target;
+}

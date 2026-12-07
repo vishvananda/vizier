@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FUT.frenzy-sliver";
+case = "Frenzy Sliver gives each unblocked Sliver attacker +1/+0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Frenzy Sliver", "continuous-effect", "subtype", "frenzy", "combat", "trigger", "until-end-of-turn"];
+covers = ["603.2", "611.2a", "613.4c", "702.85a"];
+
+state {
+  card "Frenzy Sliver" as $lord {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Metallic Sliver" as $sliver {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+1/+1": 1};
+  }
+}
+
+actions {
+  A attack [$sliver] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

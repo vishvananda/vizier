@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.IKO.colossification";
+case = "Colossification taps the enchanted creature and gives it +20/+20";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Colossification", "aura", "attachment", "tap", "power-toughness"];
+covers = ["303.4", "613.4c", "611.2a", "603.1", "603.2", "603.3", "701.26b"];
+
+state {
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Colossification" as $aura { owner = A; zone = A.hand; }
+  mana A = { green: 7 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

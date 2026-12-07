@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.STH.spitting-hydra";
+case = "Spitting Hydra removes one of its four +1/+1 counters to deal damage to a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Spitting Hydra", "counter", "damage", "activated-ability", "target"];
+covers = ["120.1", "122.1", "602.2b", "608.2c", "701.12"];
+
+state {
+  mana A = { colorless: 4, red: 3 };
+  card "Spitting Hydra" as $hydra { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $patient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $hydra;
+  A activate $hydra ability printed 2 targeting $patient;
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Predatory Urge",
+  "oracle_id": "f6175cca-0e19-4db8-a175-3369fb650f24",
+  "collector_numbers": [
+    "74"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_creature_granted_life_activation",
+    "foundation.effects.ordered_power_damage_aura_leaves",
+    "foundation.effects.ordered_power_damage_lethal_first_damage",
+    "foundation.effects.ordered_power_damage_source_leaves",
+    "foundation.effects.ordered_power_damage_target_leaves",
+    "foundation.effects.ordered_power_damage_uses_each_creatures_source"
+  ],
+  "set_cases": [
+    "set.ZEN.predatory-urge"
+  ]
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.AVR.stern-mentor";
+case = "Stern Mentor grants both paired creatures a tap ability that mills two cards from its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Stern Mentor", "soulbond", "granted-ability", "mill"];
+covers = ["702.95a", "702.95b", "702.95d", "702.95e", "603.4", "602.2b", "608.2c", "701.13a"];
+
+
+state {
+  mana A = { black: 1, colorless: 1 };
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6dab0e1a-f39a-4113-9d13-b067cfefbdb3" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $partner { owner = A; controller = A; zone = A.hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $grant { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_second;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+
+actions {
+  A cast $partner;
+  A choose for $source choice 0 = $partner;
+  A activate $source ability printed 3 targeting A;
+  A activate $partner ability printed 1 targeting B;
+}

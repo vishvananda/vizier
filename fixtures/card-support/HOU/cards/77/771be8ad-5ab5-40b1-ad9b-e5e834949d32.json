@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Lurching Rotbeast",
+  "oracle_id": "771be8ad-5ab5-40b1-ad9b-e5e834949d32",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cycling_colored",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_near_miss"
+  ],
+  "set_cases": [
+    "set.HOU.lurching-rotbeast",
+    "set.HOU.lurching-rotbeast.cycling"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.lurching-rotbeast",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Beast\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.HOU.lurching-rotbeast.cycling",
+      "template": "foundation.effects.cycling_generic_two",
+      "bindings": {
+        "pool": "{ black: 1 }"
+      }
+    }
+  ]
+}

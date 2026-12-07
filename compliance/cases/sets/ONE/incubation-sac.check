@@ -1,0 +1,15 @@
+legal;
+$subject.zone = battlefield;
+$subject.counter["oil"] = 2;
+$subject.tapped = true;
+$created_token_1.controller = A;
+$created_token_1.owner = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Phyrexian Golem Token";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Golem", "Phyrexian"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+battlefield.objects = [$created_token_1, $subject];
+stack.objects = [];

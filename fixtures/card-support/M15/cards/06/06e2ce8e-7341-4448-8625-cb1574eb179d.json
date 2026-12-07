@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Void Snare",
+  "oracle_id": "06e2ce8e-7341-4448-8625-cb1574eb179d",
+  "collector_numbers": [
+    "82"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.return_nonland_artifact_owner",
+    "foundation.effects.return_nonland_creature",
+    "foundation.effects.return_nonland_enchantment",
+    "foundation.effects.return_nonland_planeswalker",
+    "foundation.effects.return_nonland_rejects_graveyard",
+    "foundation.effects.return_nonland_rejects_land",
+    "foundation.effects.return_nonland_rejects_land_creature"
+  ],
+  "set_cases": [
+    "set.M15.void-snare"
+  ]
+}

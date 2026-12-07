@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.revolt.phasing_no_departure";
+case = "Phasing out does not enable revolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "revolt", "departure-history"];
+covers = ["207.2c", "603.4", "614.12", "400.7"];
+
+
+state {
+  mana A = { blue: 3, colorless: 3, white: 2 };
+  card oracle "009a399b-c78e-475b-8bc3-7db2afc9d676" as $subject { owner = A; zone = hand; }
+  card oracle "cd2791e8-0b61-49b8-8b72-ff2737df1049" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $victim;
+  A activate $aura ability printed 2;
+  A cast $subject;
+}

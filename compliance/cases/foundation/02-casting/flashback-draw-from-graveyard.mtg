@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.casting.flashback_draw_from_graveyard";
+case = "A flashback draw spell uses its graveyard cost, draws the printed count, and goes to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "flashback", "graveyard", "draw", "class-template"];
+covers = ["601.2", "608.2c", "702.34a", "121.1"];
+
+template {
+  subject @spell from "Think Twice";
+  parameters {
+    pool = { blue: 1, colorless: 2 };
+    count = 1;
+    second_zone = library;
+    third_zone = library;
+  }
+}
+
+
+state {
+  mana A = %{pool};
+  card @spell as $spell { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card "Wastes" as $remaining;
+    card "Mountain" as $third;
+    card "Forest" as $second;
+    card "Island" as $first;
+  }
+}
+
+actions { A cast $spell; }

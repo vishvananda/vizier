@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.turn.untap_maximum_rejects_nonland_choice";
+case = "An untap maximum rejects an object outside the eligible land candidates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "illegal", "static-ability", "untap-step"];
+covers = ["101.2", "502.3", "608.2d"];
+
+state {
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card "Winter Orb" as $orb { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $first { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Island" as $second { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $ordinary {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  B pass priority;
+  B choose for $orb choice 0 = $ordinary;
+}

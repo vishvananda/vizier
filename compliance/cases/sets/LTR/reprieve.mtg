@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.LTR.reprieve";
+case = "Reprieve returns an uncounterable spell to its owner's hand, draws once, and does not draw after the target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Reprieve", "spell", "owner", "hand", "draw"];
+covers = ["115.1a", "121.1", "400.3", "601.2", "608.2b", "608.2c"];
+
+state {
+  card "Blurred Mongoose" as $target_card { owner = A; controller = A; zone = hand; }
+  card "Reprieve" as $subject { owner = B; controller = B; zone = hand; }
+  card "Reprieve" as $second { owner = B; controller = B; zone = hand; }
+  zone B.library bottom_to_top { card "Dwarven Trader" as $undrawn; card "Dwarven Trader" as $drawn; }
+  mana B = { colorless: 2, white: 2 };
+  mana A = { colorless: 1, green: 1 };
+}
+
+actions {
+  A cast $target_card hold;
+  A pass priority;
+  B cast $subject targeting $target_card hold;
+  B cast $second targeting $target_card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

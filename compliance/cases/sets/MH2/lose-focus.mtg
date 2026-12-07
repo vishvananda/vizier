@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.MH2.lose-focus";
+case = "Two Lose Focus copies change or retain targets while the opposing controller pays twice and declines once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "replicate", "casting", "spell-copy", "counter", "optional-payment"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10", "701.6a", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 3, colorless: 1 };
+  mana B = { white: 2, colorless: 5 };
+  card "Blessed Wine" as $original { owner = B; zone = hand; }
+  card "Healing Salve" as $retarget { owner = B; zone = hand; }
+  card "Lose Focus" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $original hold;
+  B cast $retarget hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A cast $subject hold choosing { target_group 1 = [$retarget]; choice 0 = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $original;
+  A choose for $subject choice 1 = $retarget;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

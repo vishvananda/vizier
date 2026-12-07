@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.land-qualified-mana.unpayable-source-cost";
+case = "Reflecting Pool considers Crystal Grotto's mana without tapping it or paying its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-ability", "payment"];
+covers = ["106.7", "605.3b"];
+
+state {
+  mana A = {};
+  card oracle "67f43ac6-2a58-4b53-b5d7-0330e2a252e2" as $pool { owner = A; zone = battlefield; }
+  card oracle "f15fb0cc-8e96-4f03-94d0-b51410415afd" as $grotto { owner = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $pool ability printed 1 producing black;
+}

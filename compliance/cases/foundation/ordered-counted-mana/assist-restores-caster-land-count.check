@@ -1,0 +1,15 @@
+legal;
+$copy.zone = B.graveyard;
+$dryad.controller = A;
+$temple.tapped = true;
+$island.tapped = true;
+$forest.tapped = false;
+$plains.tapped = false;
+$counter.zone = A.graveyard;
+$bolt.zone = B.graveyard;
+A.life = 20;
+A.mana[0].amount = absent;
+B.mana[0].kind = red;
+B.mana[0].amount = 1;
+B.mana[0].source = $copy;
+B.mana[1].amount = absent;

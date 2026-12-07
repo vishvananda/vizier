@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.target_banding_expires_at_cleanup";
+case = "A targeted banding grant expires at cleanup while printed banding remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "banding", "targeting", "duration", "cleanup"];
+covers = ["514.2", "602.2b", "608.2c", "611.2a", "613.1f", "702.22"];
+
+definitions {
+  card @device {
+    name = "Generic Temporary Banding Device"; types = [artifact];
+    abilities {
+      activated grant_keyword_until_end_of_turn banding target creature { mana_cost = [generic 1]; }
+    }
+  }
+  card @damage {
+    name = "Generic Nonbander Damage"; types = [instant]; mana_cost = [];
+    abilities { spell deal_damage_each 3 creature without_keyword banding and_players; }
+  }
+}
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { colorless: 1 };
+  card @device as $device { owner = B; controller = B; zone = battlefield; }
+  card "Staunch Shieldmate" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Benalish Infantry" as $printed { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B activate $device ability printed 1 targeting $target;
+  B pass priority;
+  A pass priority;
+  A cast @damage as $damage;
+}

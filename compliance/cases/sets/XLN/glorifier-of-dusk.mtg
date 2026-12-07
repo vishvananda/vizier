@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.XLN.glorifier-of-dusk";
+case = "Glorifier of Dusk pays 2 life for each temporary keyword ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Glorifier of Dusk", "activated-ability", "life-payment", "flying", "vigilance", "until-end-of-turn"];
+covers = ["602.2", "602.2b", "118.3", "611.2a", "702.9", "702.20"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  card "Glorifier of Dusk" as $glorifier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A activate $glorifier ability printed 1;
+  B pass priority;
+  A activate $glorifier ability printed 2;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

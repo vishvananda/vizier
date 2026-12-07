@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Thirsting Shade",
+  "oracle_id": "cba60174-a4de-41e1-a4d9-8f7bb1387e0e",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.RNA.thirsting-shade",
+    "set.RNA.thirsting-shade.activated-pump",
+    "set.RNA.thirsting-shade.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.thirsting-shade",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Shade\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.RNA.thirsting-shade.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 2 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.RNA.thirsting-shade.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

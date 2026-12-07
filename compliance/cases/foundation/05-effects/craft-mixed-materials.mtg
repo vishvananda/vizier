@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.craft.mixed_materials";
+case = "Craft combines permanents and any cards in your graveyard, and colors count once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+
+state {
+  mana A = { colorless: 5 };
+  card oracle "c69742bf-f0f5-4216-a602-c21f9c5a6501" as $host { owner = A; controller = A; zone = battlefield; tapped = true; counters = {"+1/+1": 2}; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $white { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $red { owner = A; zone = graveyard; }
+  card oracle "4e694613-e2e1-4ae3-baa8-f372259e91cf" as $blue { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 2 choosing { exile = $white; exile = $red; exile = $blue; };
+}

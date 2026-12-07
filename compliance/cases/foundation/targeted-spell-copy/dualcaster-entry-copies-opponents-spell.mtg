@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.targeted-spell-copy.dualcaster-entry-copies-opponents-spell";
+case = "Dualcaster Mage targets an opponent's instant from its entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spell-copy", "trigger", "boundary:recipient-root-order", "persistence:triggered-spell-copy"];
+covers = ["603.2", "603.3d", "608.2b", "707.10c"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { colorless: 1, red: 2 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "8eb7c0a5-6190-40de-b473-2d1daa3bbe28" as $mage { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $mage hold;
+  B pass priority; A pass priority;
+  B choose for $mage choice 0 = $bolt;
+  A pass priority; B pass priority;
+  checkpoint;
+  B choose for $mage choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

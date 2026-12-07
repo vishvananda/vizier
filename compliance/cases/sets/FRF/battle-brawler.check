@@ -1,0 +1,15 @@
+legal;
+$subject.power = 2;
+$subject.toughness = 2;
+$subject.damage = 1;
+$subject.zone = battlefield;
+$white_subject.power = 3;
+$white_subject.damage = 0;
+$white_subject.zone = battlefield;
+$red.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+$white_blocker.zone = A.graveyard;
+$small.zone = B.graveyard;
+A.life = 20;
+B.life = 20;
+stack.objects = [];

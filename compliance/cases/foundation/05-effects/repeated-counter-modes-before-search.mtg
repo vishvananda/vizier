@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.repeated_counter_modes_before_search";
+case = "Verdant Confluence keeps both counter placements while rebuilding its later search choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "repeat-modes", "boundary:recipient-root-order", "persistence:modal-repeated-counter-search"];
+covers = ["601.2c", "608.2c", "700.2d", "701.23a"];
+
+state {
+  mana A = { colorless: 4, green: 2 };
+  card oracle "0f786c99-d245-4b11-bcce-6e13fb1255cc" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $unseen { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 1, mode 1, mode 3]; target_group 1 = [$first]; target_group 2 = [$second]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = [$forest];
+}

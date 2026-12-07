@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.populate_cast_trigger";
+case = "Only a spell cast by the enchantment controller triggers populate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "populate", "token", "copy", "choice"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+
+state {
+  mana A = { colorless: 24, green: 8, white: 8, black: 1 };
+  mana B = { black: 1 };
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $maker { owner = A; controller = A; zone = battlefield; }
+  card oracle "fbb70f54-8c33-4de0-b05c-f0bff9ffa6ce" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $maker ability printed 1 creating $original;
+  A cast oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $life;
+  A choose for $subject choice 0 = $original;
+  A pass priority;
+  B cast oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $opponent_life;
+}

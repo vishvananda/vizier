@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Those Who Serve",
+  "oracle_id": "0ee088dc-c7c7-4f7f-9d1f-be3d79550d95",
+  "collector_numbers": [
+    "32"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AKH.those-who-serve"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.those-who-serve",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

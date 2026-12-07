@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Thicket Crasher",
+  "oracle_id": "998e850a-b3c7-4ab2-85ac-25beef98ab20",
+  "collector_numbers": [
+    "196"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage"
+  ],
+  "set_cases": [
+    "set.M20.thicket-crasher"
+  ]
+}

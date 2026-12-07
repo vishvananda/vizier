@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.WWK.dread-statuary";
+case = "Dread Statuary becomes a 4/2 Golem artifact creature and remains a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Dread Statuary", "land", "activated-ability", "animation", "artifact", "creature", "golem", "duration"];
+covers = ["301.1", "302.1", "305.7", "602.2b", "608.2c", "611.2a"];
+
+state {
+  card "Dread Statuary" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Dread Statuary" as $statuary { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A activate $statuary ability printed 2;
+}

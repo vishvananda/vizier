@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Moss Monster",
+  "oracle_id": "60efa8a2-6903-4756-92fd-29f6ba6ef67a",
+  "collector_numbers": [
+    "267",
+    "267★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.8ED.moss-monster",
+    "set.LEG.moss-monster"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.moss-monster",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

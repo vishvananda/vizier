@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.departed-counter-copy.removed-target";
+case = "Star Pupil's announced target dies before any counters can be placed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "target-revalidation"];
+covers = ["122.8", "400.7", "608.2b"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  mana B = { colorless: 1, black: 2 };
+  card oracle "37fd3a9d-74fe-4180-805a-b865e7228a77" as $donor { owner = A; zone = battlefield; counters = {"+1/+1": 2, "charge": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $response { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $donor hold;
+  A pass priority; B pass priority;
+  A choose for $donor choice 0 = $target;
+  A pass priority;
+  B cast $response targeting $target hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

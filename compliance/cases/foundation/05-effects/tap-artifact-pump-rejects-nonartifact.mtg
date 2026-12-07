@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.effects.tap_artifact_pump_rejects_nonartifact";
+case = "An artifact tap pump cost rejects nonartifact payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap-artifact", "payment", "targeting"];
+covers = ["602.2b", "701.21a"];
+
+state {
+  card oracle "7635fb35-7ac8-4e61-8a52-6b0c14cd88b8" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $payment { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 2 choosing { sacrifice = $payment; };
+}

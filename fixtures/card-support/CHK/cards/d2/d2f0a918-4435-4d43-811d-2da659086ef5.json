@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Aura of Dominion",
+  "oracle_id": "d2f0a918-4435-4d43-811d-2da659086ef5",
+  "collector_numbers": [
+    "51"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_creature_tap_rejects_foreign",
+    "foundation.effects.aura_creature_tap_rejects_noncreature",
+    "foundation.effects.aura_creature_tap_rejects_tapped",
+    "foundation.effects.aura_creature_tap_rejects_unpaid",
+    "foundation.effects.aura_creature_tap_repeated"
+  ],
+  "set_cases": [
+    "set.CHK.aura-of-dominion"
+  ]
+}

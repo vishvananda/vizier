@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ECL.shinestriker";
+case = "Shinestriker draws for current colors and is selected as a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "vivid"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+state {
+  card "Vedalken Outlander" as $wu { owner = B; controller = A; zone = battlefield; }
+  card "Sprouting Thrinax" as $brg { owner = A; controller = A; zone = battlefield; }
+  card "Moss Monster" as $duplicate { counters = {"-1/-1": 2}; owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw4 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw5 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw6 { owner = A; zone = library; }
+  mana A = { colorless: 5, blue: 2, green: 2 };
+  card "Shinestriker" as $cast { owner = A; zone = hand; }
+  card "Shinestriker" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Runeclaw Bear" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $cast;
+  A cast "Squall Line" as $probe choosing { variable x = 1; };
+}

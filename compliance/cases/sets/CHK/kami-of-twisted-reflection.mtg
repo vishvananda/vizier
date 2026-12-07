@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.CHK.kami-of-twisted-reflection";
+case = "Kami of Twisted Reflection returns a controlled creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kami of Twisted Reflection", "activated-ability", "sacrifice", "creature", "owner", "hand"];
+covers = ["400.3", "400.7", "602.2b", "608.2c", "701.21a"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kami of Twisted Reflection" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+}

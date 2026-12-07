@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ISD.bramblecrush";
+case = "Bramblecrush destroys a noncreature permanent and leaves a creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Bramblecrush", "destroy", "noncreature", "permanent"];
+covers = ["601.2b", "608.2b", "701.5a"];
+
+definitions {
+  card @artifact { name = "Generic Artifact Target"; types = [artifact]; }
+  card @creature { name = "Generic Creature Near Miss"; types = [creature]; power = 1; toughness = 1; }
+}
+
+state {
+  card @artifact as $artifact { owner = B; controller = B; zone = battlefield; }
+  card @creature as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast "Bramblecrush" as $spell targeting $artifact;
+}

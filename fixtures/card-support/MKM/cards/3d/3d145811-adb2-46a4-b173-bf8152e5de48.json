@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Unauthorized Exit",
+  "oracle_id": "3d145811-adb2-46a4-b173-bf8152e5de48",
+  "collector_numbers": [
+    "74",
+    "298"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.return_nonland_artifact_owner",
+    "foundation.effects.return_nonland_creature",
+    "foundation.effects.return_nonland_enchantment",
+    "foundation.effects.return_nonland_planeswalker",
+    "foundation.effects.return_nonland_rejects_graveyard",
+    "foundation.effects.return_nonland_rejects_land",
+    "foundation.effects.return_nonland_rejects_land_creature",
+    "foundation.effects.return_nonland_then_surveil"
+  ],
+  "set_cases": [
+    "set.MKM.unauthorized-exit"
+  ]
+}

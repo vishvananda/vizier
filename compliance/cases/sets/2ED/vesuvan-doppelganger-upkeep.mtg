@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.2ED.vesuvan_doppelganger_upkeep";
+case = "Vesuvan Doppelganger targets during upkeep and may become a new blue copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Vesuvan Doppelganger", "choice", "color", "copy", "targeting", "trigger", "upkeep"];
+covers = ["503.1", "603.1", "603.2", "603.3", "603.3d", "608.2b", "608.2c", "707.2", "707.9a", "707.9c"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { blue: 2, colorless: 3 };
+  card "Aegis Turtle" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gaea's Anthem" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card "Vesuvan Doppelganger" as $vesuvan { owner = B; zone = hand; }
+  card "Vastwood Gorger" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  B cast $vesuvan;
+  B choose for $vesuvan choice 0 = $advance;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $vesuvan choice 0 = $target;
+  B pass priority;
+  A pass priority;
+  B choose for $vesuvan choice 0 = $vesuvan;
+}

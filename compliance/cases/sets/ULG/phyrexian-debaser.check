@@ -1,0 +1,15 @@
+legal;
+$expiry_debaser.zone = A.graveyard;
+$lethal_debaser.zone = A.graveyard;
+$live_debaser.zone = A.graveyard;
+$lethal_target.zone = B.graveyard;
+$expiry_target.power = 4;
+$expiry_target.toughness = 4;
+$live_target.power = 2;
+$live_target.toughness = 2;
+$flying_debaser.zone = battlefield;
+B.life = 18;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

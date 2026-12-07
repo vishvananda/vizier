@@ -1,0 +1,52 @@
+compliance = 5;
+id = "set.KTK.dragon-style-twins";
+case = "Dragon-Style Twins stacks its own noncreature-spell prowess on each instance, excludes creature and opposing spells, strikes twice, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Dragon-Style Twins", "prowess", "double-strike", "noncreature-spell", "until-end-of-turn"];
+covers = ["601.2", "603.2", "702.4a", "702.4b", "702.108a", "611.2a", "514.2"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 50; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "d150f456-c33a-4b19-ac73-b1d818d5db8f" as $twins {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "d150f456-c33a-4b19-ac73-b1d818d5db8f" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d150f456-c33a-4b19-ac73-b1d818d5db8f" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $opponent_shock { owner = B; controller = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A choose for $twins choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $enchantment hold;
+  A choose for $twins choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $artifact_creature;
+  A pass priority;
+  B cast $opponent_shock targeting A;
+  A attack [$twins, $other] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.combat.mentor_negative_power";
+case = "Mentor compares signed powers and can strengthen a negative-power attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "mentor", "trigger", "targeting", "counter", "boundary:recipient-root-order", "persistence:mentor-negative-power"];
+covers = ["508.1", "603.3d", "608.2b", "608.2h", "702.134a", "702.134b"];
+
+state {
+  mana A = { colorless: 2, blue: 2 };
+  card oracle "af422a4b-087c-4753-9288-c31fb3457740" as $mentor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f3878b8-61af-4276-b7ab-11b70e44eb62" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast oracle "b268fe15-2860-4730-865e-eed7f308fc45" as $shrink_mentor targeting $mentor;
+  A cast oracle "b268fe15-2860-4730-865e-eed7f308fc45" as $shrink_target targeting $target;
+  A attack [$mentor, $target] at B hold;
+  checkpoint;
+  A choose for $mentor choice 0 = $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

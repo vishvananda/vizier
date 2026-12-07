@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.combat.cast_with_x_unblockable";
+case = "Matterbending Mage can't be blocked after its controller casts Walking Ballista with X equal to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "variable-cost", "combat", "boundary:recipient-root-order", "persistence:cast-with-x"];
+covers = ["107.3a", "601.2i", "603.2", "611.2a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "94688e25-28cb-45aa-95ea-0d6f547cae57" as $mage { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b515bb0-f275-4400-8032-3173b799ab40" as $ballista { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ballista hold choosing { variable x = 0; };
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A attack [$mage] at B hold;
+  B block [$blocker -> $mage];
+}

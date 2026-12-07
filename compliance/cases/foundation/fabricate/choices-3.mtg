@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.fabricate.choices-3";
+case = "Fabricate 3 chooses all counters or all Servos during resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persistence:fabricate-choices-3", "fabricate", "entry", "counters", "servo"];
+covers = ["702.123a", "702.123b", "603.2", "608.2c", "400.7"];
+
+state {
+  mana A = { colorless: 8, black: 4 };
+  card oracle "dabbf796-3b88-499e-8839-06fa36fe01ac" as $counters { owner = A; zone = hand; }
+  card oracle "dabbf796-3b88-499e-8839-06fa36fe01ac" as $servos { owner = A; zone = hand; }
+}
+actions {
+  A cast $counters;
+  checkpoint;
+  A choose for $counters choice 0 = true;
+  A cast $servos;
+  checkpoint;
+  A choose for $servos choice 0 = false;
+}

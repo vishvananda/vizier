@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.combat.rover_blades_detached_single_strike_control";
+case = "A creature whose Rover Blades becomes a Vehicle deals normal combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Rover Blades", "double strike", "equipment", "equip", "vehicle", "crew"];
+covers = ["301.5c", "301.7", "702.4b", "702.6a", "702.122a"];
+
+state {
+  card "Rover Blades" as $equipped_rover { owner = A; controller = A; zone = battlefield; }
+  card "Rover Blades" as $crew_rover { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Glory Seeker" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Llanowar Elves" as $helper_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Merfolk of the Pearl Trident" as $helper_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $second_crew { owner = A; controller = A; zone = battlefield; }
+
+  mana A = { green: 4, red: 1, colorless: 5 };
+}
+
+actions {
+  A activate $equipped_rover ability printed 3 targeting $bearer;
+  A activate $equipped_rover ability printed 4 choosing { sacrifice = $second_crew; };
+  A attack [$bearer] at B;
+}

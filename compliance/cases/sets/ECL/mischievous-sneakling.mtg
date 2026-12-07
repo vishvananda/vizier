@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ECL.mischievous-sneakling";
+case = "Mischievous Sneakling can be cast from hand during the opponent's main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Mischievous Sneakling", "changeling", "flash", "opponent-turn"];
+covers = ["205.3m", "601.3", "702.8", "702.73a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 5, blue: 5, black: 5, red: 5, green: 5, colorless: 5 };
+  card "Mischievous Sneakling" as $sneakling {
+    owner = A; controller = A; zone = hand;
+  }
+}
+
+actions {
+  A cast $sneakling;
+}

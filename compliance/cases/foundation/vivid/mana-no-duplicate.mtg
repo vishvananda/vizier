@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.vivid.mana_no_duplicate";
+case = "Repeated green permanents still produce only one green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["vivid", "foundation"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+
+state {
+  mana A = { colorless: 0 };
+  card oracle "14fa0771-cf2b-4563-98b2-ff4ee24bce21" as $wu { owner = B; controller = A; zone = battlefield; }
+  card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $brg { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $duplicate { owner = A; controller = A; zone = battlefield; }
+  card oracle "0c23fefe-9891-4dd8-9bb1-eebdb3274e31" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32fc8fa7-7e0a-4d4e-85cf-2f98b3fc6ecf" as $payment { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A cast $payment;
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Kalakscion, Hunger Tyrant",
+  "oracle_id": "d85f5edb-60a8-4abd-82b0-f9a58f3d4185",
+  "collector_numbers": [
+    "93"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.DFT.kalakscion-hunger-tyrant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DFT.kalakscion-hunger-tyrant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 7,
+        "subtypes": "[\"Crocodile\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 2
+      }
+    }
+  ]
+}

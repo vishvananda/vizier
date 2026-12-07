@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Mass of Ghouls",
+  "oracle_id": "29646827-7b69-48c5-8273-4e66076e2384",
+  "collector_numbers": [
+    "156"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.mass-of-ghouls",
+    "set.FUT.mass-of-ghouls"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.mass-of-ghouls",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Warrior\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

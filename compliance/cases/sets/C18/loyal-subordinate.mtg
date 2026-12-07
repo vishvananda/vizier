@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.C18.loyal-subordinate";
+case = "Loyal Subordinate exact Oracle behavior with physical commander control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "lieutenant", "commander", "draw"];
+covers = ["207.2c", "603.4", "903.3"];
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Loyal Subordinate" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tuknir Deathlock" as $leader { owner = A; controller = A; zone = battlefield; commander = A; }
+  card "Phyrexian Walker" as $second { counters = {"-0/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Phyrexian Walker" as $blocker { counters = {"-0/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $remaining; card "Urza's Bauble" as $drawn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject, $second -> $subject];
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Expedition Envoy",
+  "oracle_id": "8bc7c769-33e0-4482-95fc-b344b772e174",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BFZ.expedition-envoy"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.expedition-envoy",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Ally\", \"Human\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

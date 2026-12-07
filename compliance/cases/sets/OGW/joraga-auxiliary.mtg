@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.OGW.joraga-auxiliary";
+case = "Joraga Auxiliary resolves its printed Support action";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "support", "counter", "targets"];
+covers = ["701.41a", "115.1", "601.2c", "608.2b", "122.1"];
+# Rule owners: compiler_support.rs and support_program.rs.
+# Shared execution: vizier-engine counter::plan_change_after via the existing MTG counter hook.
+# Native positive/negative proof: foundation.support.activated_repeat, foundation.support.reject_source.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+state {
+  card "Joraga Auxiliary" as $subject { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2, white: 2, colorless: 8 };
+  card "Armored Warhorse" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $subject ability printed 1 choosing { target_group 1 = [$first, $second]; };
+  A activate $subject ability printed 1 choosing { target_group 1 = [$first]; };
+}

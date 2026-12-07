@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Durkwood Boars",
+  "oracle_id": "8bb2ac6c-20aa-46dd-883f-b629855cabb0",
+  "collector_numbers": [
+    "289"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.4ED.durkwood-boars",
+    "set.5ED.durkwood-boars",
+    "set.LEG.durkwood-boars",
+    "set.S99.durkwood-boars"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5ED.durkwood-boars",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

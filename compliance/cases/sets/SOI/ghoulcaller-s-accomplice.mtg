@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.SOI.ghoulcaller-s-accomplice";
+case = "Ghoulcaller's Accomplice exiles itself at sorcery speed to make a Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Ghoulcaller's Accomplice", "graveyard", "sorcery-speed", "token"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3, black: 1 };
+  card "Ghoulcaller's Accomplice" as $accomplice { owner = A; controller = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $accomplice ability printed 1 creating $zombie;
+}

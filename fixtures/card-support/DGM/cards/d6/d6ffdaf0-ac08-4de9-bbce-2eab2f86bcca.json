@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Wind Drake",
+  "oracle_id": "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.6ED.wind-drake",
+    "set.6ED.wind-drake.flying",
+    "set.7ED.wind-drake",
+    "set.7ED.wind-drake.flying",
+    "set.8ED.wind-drake",
+    "set.8ED.wind-drake.flying",
+    "set.DGM.wind-drake",
+    "set.DGM.wind-drake.flying",
+    "set.KLD.wind-drake",
+    "set.KLD.wind-drake.flying",
+    "set.M10.wind-drake",
+    "set.M10.wind-drake.flying",
+    "set.M13.wind-drake",
+    "set.M13.wind-drake.flying",
+    "set.POR.wind-drake",
+    "set.POR.wind-drake.flying",
+    "set.S99.wind-drake",
+    "set.S99.wind-drake.flying",
+    "set.TMP.wind-drake",
+    "set.TMP.wind-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.wind-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DGM.wind-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

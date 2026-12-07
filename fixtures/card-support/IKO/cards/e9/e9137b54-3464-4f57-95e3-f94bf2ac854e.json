@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "name": "Brokkos, Apex of Forever",
+  "oracle_id": "e9137b54-3464-4f57-95e3-f94bf2ac854e",
+  "collector_numbers": [
+    "179",
+    "299",
+    "378"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.mutate_graveyard_permission",
+    "foundation.casting.mutate_graveyard_without_permission",
+    "foundation.casting.mutate_invalid_target",
+    "foundation.casting.mutate_no_entry",
+    "foundation.casting.mutate_normal_cast",
+    "foundation.casting.mutate_opponent_controller",
+    "foundation.casting.mutate_over",
+    "foundation.casting.mutate_reject_human",
+    "foundation.casting.mutate_reject_wrong_owner",
+    "foundation.casting.mutate_repeated",
+    "foundation.casting.mutate_separates",
+    "foundation.casting.mutate_under"
+  ],
+  "set_cases": [
+    "set.IKO.brokkos-apex-of-forever"
+  ]
+}

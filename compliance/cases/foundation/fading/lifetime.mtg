@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.fading.lifetime";
+case = "Fading two survives two upkeeps and is sacrificed on the following upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "fading", "upkeep", "counter"];
+covers = ["702.32a", "122.1", "603.2", "608.2c"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "34a160bc-5d7e-483c-b24c-ab30b7d313b0" as $subject { owner = A; controller = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw0 { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw1 { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw2 { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw0 { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw1 { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw2 { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw3 { owner = B; zone = library; }
+}
+actions {
+  A cast $subject;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

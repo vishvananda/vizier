@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.converge.discard_zero";
+case = "Target player chooses the converge discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+
+state { card oracle "06fc3eb1-7a48-42a0-8a5c-d61bd5aacfff" as $cascade { owner = A; zone = hand; }
+  card oracle "863cbd12-da20-456e-8698-06fba4d9bd5c" as $subject { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $kept { owner = B; zone = hand; }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A cast $cascade hold;
+  A pass priority; B pass priority;
+  A choose for $cascade choice 0 = $subject;
+  A choose for $subject choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+}

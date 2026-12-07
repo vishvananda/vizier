@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.combat.flying_protection_rejects_matching_flyer";
+case = "Protection bars a matching-color blocker that can block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "flying", "protection", "blocking"];
+covers = ["509.1b", "702.9b", "702.16f"];
+
+template {
+  subject @subject from "Voice of Truth";
+  parameters { color = white; blocker = "Suntail Hawk"; }
+}
+
+state {
+  card @subject as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card %{blocker} as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

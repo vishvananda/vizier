@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.RNA.sphinx-of-the-guildpact";
+case = "Sphinx has all colors, blocks a flyer, accepts colorless and multicolored spells and rejects a monocolored opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Sphinx of the Guildpact", "flying", "hexproof-from", "color"];
+covers = ["604.3", "613.1e", "702.9b", "702.11d", "702.11e"];
+
+state {
+  mana A = { red: 3, white: 1, colorless: 1 };
+  card "Sphinx of the Guildpact" as $sphinx { owner = B; controller = B; zone = battlefield; }
+  card "Razorfin Hunter" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $flyer { counters = {"+0/+1": 4}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Reality Hemorrhage" as $colorless targeting $sphinx;
+  A cast "Sacred Fire" as $multicolored targeting $sphinx;
+  A attack [$flyer] at B hold;
+  B block [$sphinx -> $flyer];
+  A activate $pinger ability printed 1 targeting $sphinx hold;
+  A cast "Chaoslace" as $red targeting $pinger;
+}

@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.USG.rune-of-protection-red-recheck-control";
+case = "Rune of Protection: Red rechecks source color while distinguishing another red source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Rune of Protection: Red", "choice", "color", "cycling", "damage", "prevention", "source"];
+covers = ["105.2", "115.1a", "120.3", "602.2b", "608.2c", "609.7", "609.7b", "615.9", "514.2", "615.1a", "615.7", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { colorless: 12 };
+  card "Jandor's Saddlebags" as $bag1 { owner = B; controller = B; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag2 { owner = B; controller = B; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag3 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $fuel1 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $fuel2 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $fuel3 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $fuel4 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $fuel5 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $fuel6 { owner = B; controller = B; zone = battlefield; }
+
+  card "Island" as $blue_land { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 2, blue: 1, red: 1 };
+  card "Rune of Protection: Red" as $rune { owner = A; controller = A; zone = battlefield; }
+  card "Rune of Protection: Red" as $cycler { owner = A; zone = hand; }
+  card "Orcish Vandal" as $chosen_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Sorcerer" as $other_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Orcish Vandal" as $same_color_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $chosen_source;
+  A cast "Thoughtlace" as $wrong_color targeting $chosen_source;
+  A pass priority;
+  B activate $chosen_source ability printed 1 choosing { sacrifice = $fuel1; target_group 1 = [A]; };
+  A pass priority;
+  B activate $bag1 ability printed 1 targeting $chosen_source;
+  A cast "Chaoslace" as $right_color targeting $chosen_source;
+  A pass priority;
+  B activate $same_color_source ability printed 1 choosing { sacrifice = $fuel6; target_group 1 = [A]; };
+  A pass priority;
+  B activate $chosen_source ability printed 1 choosing { sacrifice = $fuel2; target_group 1 = [B]; };
+  A pass priority;
+  B activate $bag2 ability printed 1 targeting $chosen_source;
+  A pass priority;
+  B activate $chosen_source ability printed 1 choosing { sacrifice = $fuel3; target_group 1 = [A]; };
+}

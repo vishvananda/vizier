@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Glamorous Grapplers",
+  "oracle_id": "9f2e03fb-45c0-442d-a716-a472373c72d0",
+  "collector_numbers": [
+    "536"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.MSC.glamorous-grapplers",
+    "set.MSC.glamorous-grapplers.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSC.glamorous-grapplers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Performer\", \"Villain\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MSC.glamorous-grapplers.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.combat.defender_rejects_attacker";
+case = "A creature with defender cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "defender", "illegal", "class-template"];
+covers = ["508.1c", "702.3a", "702.3b"];
+
+template {
+  subject @wall from "Wall of Earth";
+}
+
+state {
+  card @wall as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$wall] at B hold;
+}

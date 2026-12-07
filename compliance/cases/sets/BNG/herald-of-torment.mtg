@@ -1,0 +1,48 @@
+compliance = 3;
+id = "set.BNG.herald-of-torment";
+case = "Herald of Torment bestows a flying pump, then becomes a creature when its host dies and drains its controller at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Herald of Torment", "bestow", "aura", "flying", "power-toughness", "upkeep", "destroy"];
+covers = ["303.4", "603.2", "702.9a", "702.103a", "702.103f", "611.2a", "613.4c"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 8, colorless: 11, green: 6 };
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Herald of Torment" as $bestowed { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $detached_host { owner = A; controller = A; zone = battlefield; }
+  card "Herald of Torment" as $detached { owner = A; zone = hand; }
+  card "Herald of Torment" as $normal { owner = A; zone = hand; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Herald of Torment" as $upkeep_herald { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bestowed choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$host];
+  };
+  A cast $detached choosing { mode_group 1 = [mode 2]; target_group 1 = [$detached_host]; };
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $detached_host;
+  A cast "Lure" as $lure targeting $host;
+  A cast "Lure" as $normal_lure targeting $normal;
+  A cast "Lure" as $detached_lure targeting $detached;
+  A attack [$host] at B hold;
+  B block [];
+  B attack [] at A;
+  B cast "Bilbo's Deadly Slice" as $clear_flying_blocker targeting $upkeep_herald;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $bestowed choice 0 = ordered [1, 2, 3];
+  A attack [$normal, $detached, $host] at B hold;
+  B block [];
+}

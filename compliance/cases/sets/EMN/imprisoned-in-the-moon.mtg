@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.EMN.imprisoned-in-the-moon";
+case = "Imprisoned in the Moon replaces the enchanted creature with a colorless land and grants colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "aura", "type-change", "colorless", "mana", "ability-removal"];
+covers = ["303.4", "613.1", "613.1d", "106.1a", "605.1a"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card "Llanowar Elves" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Imprisoned in the Moon" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A activate $target ability printed 1;
+  A cast "Sol Ring" as $payoff;
+}

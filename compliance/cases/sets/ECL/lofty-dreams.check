@@ -1,0 +1,14 @@
+legal;
+$aura.zone = battlefield;
+$target.power = 3;
+$target.toughness = 3;
+$target.zone = battlefield;
+$target.controller = B;
+$target.tapped = false;
+$target.damage = 0;
+$blue_helper.zone = A.graveyard;
+$red_helper.zone = A.graveyard;
+$drawn_card.zone = A.hand;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+stack.objects = [];

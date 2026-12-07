@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Rotting Mastodon",
+  "oracle_id": "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KTK.rotting-mastodon"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.rotting-mastodon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Elephant\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 8
+      }
+    }
+  ]
+}

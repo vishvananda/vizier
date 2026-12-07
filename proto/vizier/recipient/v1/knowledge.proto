@@ -1,0 +1,87 @@
+syntax = "proto3";
+package vizier.recipient.v1;
+
+// One recipient's library and hand knowledge with its observation cursor.
+// Every fact is one this recipient was permitted: counts, remembered cards and
+// positions, undisclosed allowances and where undisclosed hand cards came
+// from. There are no hidden assignments, RNG, engine identities or journal.
+message KnowledgeCheckpoint {
+  uint32 schema_version = 1;
+  Cursor cursor = 2;
+  // One entry per participant, in ascending player order.
+  repeated PlayerKnowledge players = 3;
+  MemoryCompleteness memory = 4;
+  // The stream sequence memory accumulates from; zero unless accumulated.
+  uint64 accumulated_from = 5;
+}
+
+// How much remembered observation the knowledge holds beyond current rights.
+enum MemoryCompleteness {
+  MEMORY_COMPLETENESS_UNSPECIFIED = 0;
+  // Current rights only, as a fresh export mid-game produces.
+  MEMORY_COMPLETENESS_ABSENT = 1;
+  // Every batch after `accumulated_from`, without a gap.
+  MEMORY_COMPLETENESS_ACCUMULATED = 2;
+  // Every observation since the game started.
+  MEMORY_COMPLETENESS_COMPLETE = 3;
+}
+
+// The cursor's scope, head and last receipt, as `CursorRecord` holds them.
+message Cursor {
+  StreamScope scope = 1;
+  Position head = 2;
+  optional Position last = 3;
+}
+
+message StreamScope {
+  bytes session = 1;
+  uint32 recipient = 2;
+  bytes rules = 3;
+  bytes content = 4;
+  uint32 schema = 5;
+}
+
+message Position {
+  uint64 sequence = 1;
+  bytes digest = 2;
+}
+
+message PlayerKnowledge {
+  uint32 player = 1;
+  Zone library = 2;
+  Zone hand = 3;
+  // Undisclosed hand cards by origin, in ascending origin order.
+  repeated Origin hand_origins = 4;
+}
+
+// A stream-local location, never an engine region identity.
+message Location {
+  uint64 region = 1;
+  optional uint64 container = 2;
+}
+
+message Zone {
+  Location location = 1;
+  uint32 count = 2;
+  // Remembered copies by definition, in ascending definition order.
+  repeated Member minimum = 3;
+  // Known positions, counted from the top for libraries, ascending.
+  repeated Placed positions = 4;
+  uint32 withdrawn = 5;
+}
+
+message Member {
+  uint32 definition = 1;
+  uint32 count = 2;
+}
+
+message Placed {
+  uint32 position = 1;
+  uint32 definition = 2;
+}
+
+// Undisclosed cards from one library, or of unobserved origin when absent.
+message Origin {
+  optional Location library = 1;
+  uint32 count = 2;
+}

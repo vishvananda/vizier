@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.fasting";
+case = "Fasting accumulates hunger, may replace a draw for life, and is destroyed when a card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Fasting", "enchantment", "counter", "draw", "life-gain", "replacement", "upkeep"];
+covers = ["503.1", "504.1", "603.1", "603.2", "603.3", "614.1", "119.3"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Fasting" as $fasting {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  card "Reach Through Mists" as $draw_spell { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $fasting choice 0 = true;
+  A cast $draw_spell targeting A;
+  A pass priority;
+  B pass priority;
+}

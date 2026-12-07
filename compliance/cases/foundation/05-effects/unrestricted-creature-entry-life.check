@@ -1,0 +1,8 @@
+legal;
+$source.zone = battlefield;
+$artifact.zone = battlefield;
+$own_tokens.zone = A.graveyard;
+$opposing_tokens.zone = B.graveyard;
+A.life = %{20 + amount + amount};
+B.life = 20;
+stack.objects = [];

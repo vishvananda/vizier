@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.sunburst.five_colors";
+case = "Five distinct colors produce five creature counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "foundation:4"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card oracle "58eab745-9afa-4db7-9d8a-f5eb0b9dca6c" as $subject { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A cast $subject;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ONS.mistform-stalker";
+case = "Mistform Stalker replaces its Illusion subtype and gains +2/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Mistform Stalker", "activated-ability", "chosen-creature-type", "power-toughness", "flying", "duration"];
+covers = ["602.2b", "611.2a", "613.4c", "702.9"];
+
+definitions {
+  card @blocker { name = "Mistform Ground Blocker"; types = [creature]; power = 1; toughness = 4; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mistform Stalker" as $stalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, blue: 2 };
+}
+
+actions {
+  A activate $stalker ability printed 1;
+  A choose for $stalker choice 0 = Elf;
+  A activate $stalker ability printed 2;
+}

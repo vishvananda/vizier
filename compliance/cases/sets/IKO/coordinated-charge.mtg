@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.IKO.coordinated-charge";
+case = "Coordinated Charge pumps only the caster's creatures and cycles into a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Coordinated Charge", "pump", "cycling", "draw"];
+covers = ["601.2", "608.2c", "702.29"];
+
+state {
+  card "Coordinated Charge" as $spell { owner = A; zone = A.hand; }
+  card "Coordinated Charge" as $cycler { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  card "Balduvian Bears" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $late { owner = A; zone = A.hand; }
+  mana A = { colorless: 7, white: 1, green: 1 };
+}
+
+actions {
+  A cast $spell;
+  A activate $cycler ability printed 2;
+  A cast $late;
+}

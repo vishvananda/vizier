@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.equip_pump_attaches_generic_bonus";
+case = "A paid Equip activation attaches generic bonus Equipment to a controlled creature, which gets its printed stats plus the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equip", "attachment", "activated-ability", "continuous-effect", "payment", "power-toughness", "class-template"];
+covers = ["702.6a", "702.6b", "602.2b", "613.4c"];
+
+template {
+  subject @equipment from "Short Sword";
+  parameters {
+    power_change = 1; toughness_change = 1;
+    pool = { colorless: 1 };  # the equip cost, paid once
+  }
+}
+
+state {
+  card @equipment as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+}

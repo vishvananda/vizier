@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEM.moggcatcher";
+case = "Moggcatcher finds a Goblin permanent among cards that fail either predicate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "activated-ability", "search", "zone-move", "shuffle", "boundary:recipient-root-order"];
+covers = ["205.3m", "308.2", "602.2", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "4845dc21-7534-4896-b298-4d44cd7a3b27" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "50608184-90d3-43d2-a221-deb186c78323" as $permanent;
+    card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $instant;
+    card oracle "1782bfd7-7d8f-4ed2-9d45-ba9adb41e996" as $non_goblin;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = [$permanent];
+}

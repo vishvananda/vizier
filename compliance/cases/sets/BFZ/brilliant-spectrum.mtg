@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BFZ.brilliant-spectrum";
+case = "Brilliant Spectrum draws four before choosing two discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Brilliant Spectrum", "foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+state {
+  mana A = { blue: 1, black: 1, green: 1, red: 1 };
+  card "Brilliant Spectrum" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $old1 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $old2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $fourth; card "Urza's Bauble" as $third; card "Urza's Bauble" as $second; card "Urza's Bauble" as $first; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $old1;
+  A choose for $subject choice 0 = $old2;
+}

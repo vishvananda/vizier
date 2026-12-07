@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.repartee.counter_casts";
+case = "Lecturing Scornmage gets a counter whether its controller targets their own creature or an opponent’s";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "repartee", "cast", "target", "trigger"];
+covers = ["207.2c", "601.2c", "603.2", "603.3"];
+
+state {
+  mana A = { blue: 2, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Moss Monster" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $draw { owner = B; zone = library; }
+  card "Lecturing Scornmage" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast "Take into Custody" as $one targeting $target;
+  A cast "Strangle" as $two targeting $own;
+  A cast "Take into Custody" as $three targeting $subject;
+}

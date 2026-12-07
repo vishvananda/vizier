@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DTK.marang-river-skeleton";
+case = "Marang River Skeleton regenerates through destruction and turns face up with its megamorph counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Marang River Skeleton", "regeneration", "megamorph", "face-down"];
+covers = ["701.15a", "701.15b", "702.37", "708.2"];
+
+state {
+  card "Marang River Skeleton" as $regenerator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Marang River Skeleton" as $morph { owner = A; controller = A; zone = A.hand; }
+  mana A = { black: 12, colorless: 1 };
+}
+
+actions {
+  A activate $regenerator ability printed 1;
+  A cast "Murder" as $destroy targeting $regenerator;
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+}

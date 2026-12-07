@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.STH.spike-worker";
+case = "Spike Worker spends one of its two +1/+1 counters to put one on another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Spike Worker", "counter", "activated-ability", "target"];
+covers = ["122.1", "602.2b", "608.2c", "701.5"];
+
+state {
+  mana A = { colorless: 5, green: 1 };
+  card "Spike Worker" as $worker { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $patient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $worker;
+  A activate $worker ability printed 2 targeting $patient;
+}

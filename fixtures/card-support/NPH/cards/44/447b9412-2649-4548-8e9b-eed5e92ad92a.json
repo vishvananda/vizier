@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Spire Monitor",
+  "oracle_id": "447b9412-2649-4548-8e9b-eed5e92ad92a",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.NPH.spire-monitor",
+    "set.NPH.spire-monitor.flash",
+    "set.NPH.spire-monitor.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.spire-monitor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Drake\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.NPH.spire-monitor.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.NPH.spire-monitor.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

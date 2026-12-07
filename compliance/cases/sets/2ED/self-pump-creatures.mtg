@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.2ED.self_pump_creatures";
+case = "Unlimited self-pump creatures modify their own printed power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Frozen Shade", "Granite Gargoyle", "Shivan Dragon", "Wall of Fire", "Wall of Water", "activated-ability"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Wall of Water" as $wall {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Frozen Shade" as $shade {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Granite Gargoyle" as $gargoyle {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Shivan Dragon" as $dragon {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Wall of Fire" as $fire_wall {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Swamp" as $swamp {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_three {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $wall ability printed 2;
+  A activate $shade ability printed 1;
+  A activate $gargoyle ability printed 2;
+  A activate $dragon ability printed 2;
+  A activate $fire_wall ability printed 2;
+}

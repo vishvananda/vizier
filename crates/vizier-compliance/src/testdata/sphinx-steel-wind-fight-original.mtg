@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ARB.sphinx-of-the-steel-wind";
+case = "Sphinx of the Steel Wind gains life from first-strike damage and attacks untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Sphinx of the Steel Wind", "flying", "first-strike", "vigilance", "lifelink", "protection", "combat"];
+covers = ["302.6", "510.1", "510.2", "702.7a", "702.9a", "702.15a", "702.15b", "702.16a", "702.20a"];
+
+definitions {
+  card @duel { name = "Generic Protected Creature Duel"; types = [instant]; abilities { spell fight disjoint_target_creatures; } }
+  card @fighter_0 { name = "Generic Red Protection Fighter"; types = [creature]; subtypes = [elf]; colors = [red]; power = 7; toughness = 7; }
+  card @fighter_1 { name = "Generic Green Protection Fighter"; types = [creature]; subtypes = [elf]; colors = [green]; power = 7; toughness = 7; }
+
+}
+
+state {
+  card @duel as $first_duel { owner = A; zone = hand; }
+  card @duel as $second_duel { owner = A; zone = hand; }
+  card @fighter_0 as $fighter_0 { owner = B; controller = B; zone = battlefield; }
+  card @fighter_1 as $fighter_1 { owner = B; controller = B; zone = battlefield; }
+
+  player A { life = 15; }
+  player B { life = 20; }
+  card "Sphinx of the Steel Wind" as $sphinx {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ghirapur Osprey" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$sphinx] at B hold;
+  B block [$blocker -> $sphinx];
+  A cast $first_duel choosing { target_group 1 = [$sphinx]; target_group 2 = [$fighter_0]; };
+  A cast $second_duel choosing { target_group 1 = [$sphinx]; target_group 2 = [$fighter_1]; };
+}

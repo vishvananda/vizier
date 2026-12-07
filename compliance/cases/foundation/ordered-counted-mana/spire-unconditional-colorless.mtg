@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.ordered-counted-mana.spire-unconditional-colorless";
+case = "Spire of Industry has an unrestricted colorless mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-payment", "activation-legality"];
+covers = ["601.2g", "602.2b", "605.3b"];
+
+state {
+  card oracle "55a519b4-61cb-448a-875b-4d6dbe00580f" as $spire { owner = A; zone = battlefield; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $artifact { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $spire ability printed 1;
+}

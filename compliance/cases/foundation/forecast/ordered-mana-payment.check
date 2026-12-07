@@ -1,0 +1,10 @@
+legal;
+$subject.zone = A.hand;
+$wall.zone = A.graveyard;
+$temple.tapped = true;
+$a_draw.zone = A.hand;
+$b_draw.zone = B.hand;
+A.mana[0].kind = red;
+A.mana[0].amount = 2;
+A.mana[0].source = $wall;
+A.mana[1].amount = absent;

@@ -1,0 +1,645 @@
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use vizier_content_magic::{
+    AbilityDefId, CardDefId, ColorSet, FaceDefId, KeywordAbilityId, ProgramId, TokenDefId, TypeLine,
+};
+use vizier_core::{EventSeq, Hash256, ObjectId, PlayerId};
+
+use super::{
+    AbilityInstanceId, ActionOccurrenceId, CardComponentId, Color, CostComponentId,
+    DesignationOccurrenceId, EffectId, EffectKindId, FlowId, FormatRuleId, GameInstanceId, GameInt,
+    LastKnownId, ManaRestrictionId, ManaRiderId, ModeId, ObjectLineageId, ObjectLocation,
+    ObjectReference, OwnerBindingId, OwnerBindingKindId, PredicateId, RecordId, RecordSchemaId,
+    RegionContainerId, RegionId, RelationId, ReplacementClassId, RuleTag, SelectorId, TeamId,
+    Timestamp, TransactionId, TurnId, TypedValue, VariableId,
+};
+
+pub use vizier_engine::counter::CounterBag;
+
+pub type DesignationState<
+    I = DesignationOccurrenceId,
+    V = TypedValue,
+    S = RulesSource,
+    T = Timestamp,
+    D = Duration,
+> = vizier_engine::designation::DesignationState<I, V, S, T, D>;
+
+pub type DesignationSet = Vec<DesignationState>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ComponentOwner {
+    Player(PlayerId),
+    Binding(OwnerBindingId),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CardComponentState {
+    pub id: CardComponentId,
+    pub owner: ComponentOwner,
+    pub definition: CardDefId,
+    pub origin: ComponentOrigin,
+    pub current_object: Option<ObjectId>,
+    pub designations: DesignationSet,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ComponentOrigin {
+    Deck {
+        seat: super::SeatId,
+        slot: u32,
+    },
+    OutsideGame,
+    CreatedByRule {
+        event: EventSeq,
+    },
+    CarriedIntoRestart {
+        event: EventSeq,
+    },
+    /// A temporary card present at match setup, never campaign inventory.
+    Scenario {
+        slot: u32,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnerBindingState {
+    pub id: OwnerBindingId,
+    pub game: GameInstanceId,
+    pub kind: OwnerBindingKindId,
+    pub effective_owner: PlayerId,
+    pub source: RulesSource,
+    pub changed_at: EventSeq,
+    pub retired_at: Option<EventSeq>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ObjectState {
+    pub id: ObjectId,
+    pub game: GameInstanceId,
+    pub location: ObjectLocation,
+    pub representation: Representation,
+    pub role: ObjectRole,
+    pub counters: CounterBag,
+    pub keyword_counter_stamps: super::KeywordCounterStamps,
+    pub designations: DesignationSet,
+    pub provenance: ObjectProvenance,
+    pub created_at: Timestamp,
+    pub entered_location_at: Timestamp,
+}
+
+impl ObjectState {
+    /// A copied permanent spell becomes a token only after it leaves the stack.
+    #[must_use]
+    pub fn is_token(&self) -> bool {
+        !matches!(self.role, ObjectRole::Spell(_))
+            && self
+                .representation
+                .card_like()
+                .is_some_and(CardLikeRepresentation::is_token)
+    }
+
+    pub(crate) fn stored_integer(&self, slot: u16, default: GameInt) -> GameInt {
+        self.designations
+            .iter()
+            .rev()
+            .find_map(|designation| {
+                if designation.kind == super::CHOSEN_INTEGER_DESIGNATION
+                    && designation.slot == slot
+                    && let TypedValue::Integer(value) = designation.value
+                {
+                    Some(value)
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(default)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Representation {
+    CardLike(CardLikeRepresentation),
+    Ability {
+        instance: AbilityInstanceId,
+        definition: AbilityDefId,
+        source: ObjectReference,
+    },
+    InherentAbility(super::InherentAbilityState),
+    Emblem {
+        definition: CardDefId,
+        owner: PlayerId,
+        /// Absent for an emblem with which a variant starts the game.
+        source: Option<ObjectReference>,
+    },
+}
+
+impl Representation {
+    #[must_use]
+    pub const fn card_like(&self) -> Option<&CardLikeRepresentation> {
+        match self {
+            Self::CardLike(value) => Some(value),
+            Self::Ability { .. } | Self::InherentAbility(_) | Self::Emblem { .. } => None,
+        }
+    }
+}
+
+impl<O, C, T, E> CardLikeRepresentation<O, C, T, E> {
+    #[must_use]
+    pub fn top_component(&self) -> &Self {
+        match &self.substrate {
+            CardSubstrate::Components {
+                arrangement: ComponentArrangement::Mutated { parts, .. },
+                ..
+            } => parts.first().map_or(self, Self::top_component),
+            _ => self,
+        }
+    }
+
+    /// Token substrate, including a copy of a spell that resolves as a permanent.
+    /// Card copies awaiting a cast have no captured copiable spell values.
+    /// For an object that may still be on the stack, use `ObjectState::is_token`.
+    #[must_use]
+    pub fn is_token(&self) -> bool {
+        let top = self.top_component();
+        match top.substrate {
+            CardSubstrate::Token { .. } => true,
+            CardSubstrate::Virtual {
+                kind: VirtualObjectKind::SpellCopy,
+                ..
+            } => top.copy.is_some(),
+            CardSubstrate::Components { .. }
+            | CardSubstrate::Opaque { .. }
+            | CardSubstrate::Virtual {
+                kind: VirtualObjectKind::Conjured | VirtualObjectKind::RulesCreated,
+                ..
+            } => false,
+        }
+    }
+
+    #[must_use]
+    pub fn card_definition(&self) -> Option<CardDefId> {
+        match &self.substrate {
+            CardSubstrate::Components {
+                arrangement: ComponentArrangement::Mutated { parts, .. },
+                ..
+            } => parts.first().and_then(Self::card_definition),
+            CardSubstrate::Components { definition, .. }
+            | CardSubstrate::Virtual { definition, .. } => Some(*definition),
+            CardSubstrate::Token { .. } | CardSubstrate::Opaque { .. } => None,
+        }
+    }
+
+    #[must_use]
+    pub fn components(&self) -> &[C] {
+        match &self.substrate {
+            CardSubstrate::Components { components, .. } => components,
+            CardSubstrate::Token { .. }
+            | CardSubstrate::Virtual { .. }
+            | CardSubstrate::Opaque { .. } => &[],
+        }
+    }
+
+    #[must_use]
+    pub fn intrinsic_owner(&self) -> Option<PlayerId> {
+        match &self.substrate {
+            CardSubstrate::Token { owner, .. }
+            | CardSubstrate::Virtual { owner, .. }
+            | CardSubstrate::Opaque { owner } => Some(*owner),
+            CardSubstrate::Components {
+                arrangement: ComponentArrangement::Mutated { parts, .. },
+                ..
+            } => parts.iter().find_map(Self::intrinsic_owner),
+            CardSubstrate::Components { .. } => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CardLikeRepresentation<
+    O = ObjectReference,
+    C = CardComponentId,
+    T = Timestamp,
+    E = EventSeq,
+> {
+    pub substrate: CardSubstrate<O, C, E, T>,
+    pub face: FaceState,
+    pub copy: Option<Box<CopyState<O, T>>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CardSubstrate<O = ObjectReference, C = CardComponentId, E = EventSeq, T = Timestamp> {
+    /// Ephemeral cost-query witness for an observed face-down occurrence.
+    /// It has no printed identity or physical component and cannot be encoded
+    /// as a durable card. The containing face-down rule fixes its public face.
+    Opaque { owner: PlayerId },
+    Components {
+        definition: CardDefId,
+        /// Shared by every clone of the object and its snapshots: one
+        /// component for an ordinary card, written only by a merge.
+        components: Arc<Vec<C>>,
+        arrangement: ComponentArrangement<C, O, T, E>,
+    },
+    Token {
+        definition: TokenDefId,
+        owner: PlayerId,
+        created_by: O,
+        /// Front-face colors specified by the creating effect after text changes.
+        creation_colors: Option<ColorSet>,
+    },
+    Virtual {
+        definition: CardDefId,
+        owner: PlayerId,
+        kind: VirtualObjectKind,
+        created_by: E,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ComponentArrangement<C = CardComponentId, O = ObjectReference, T = Timestamp, E = EventSeq>
+{
+    Single {
+        component: C,
+    },
+    Merged {
+        top: C,
+    },
+    Melded {
+        result: CardDefId,
+    },
+    /// Ordered top-to-bottom components, retaining each face, copy and substrate.
+    Mutated {
+        parts: Arc<Vec<CardLikeRepresentation<O, C, T, E>>>,
+        mutations: u32,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VirtualObjectKind {
+    Conjured,
+    RulesCreated,
+    SpellCopy,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FaceState {
+    pub face: FaceDefId,
+    pub face_down: Option<RuleTag>,
+    pub orientation: FaceOrientation,
+    pub cast_method: Option<RuleTag>,
+    /// Public mana facts from an alternative face-down cast. Source and event
+    /// identities are deliberately not retained here.
+    pub mask_payment: Option<Vec<FaceDownCastMana>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FaceDownCastMana {
+    pub kind: ManaKind,
+    pub amount: GameInt,
+    pub snow: bool,
+    pub restrictions: Vec<ManaRestrictionId>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FaceOrientation {
+    Normal,
+    Transformed,
+    Flipped,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CopyState<O = ObjectReference, T = Timestamp> {
+    pub copiable: CopiableValues,
+    pub copied_from: O,
+    pub established_at: T,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CopiableValues {
+    /// Printed or copied mana cost; absent for ordinary tokens and face-down values.
+    /// Printed/copied cost; the meld result itself has no mana cost.
+    pub mana_cost: Option<vizier_content_magic::CostExprId>,
+    pub name: vizier_content_magic::CardNameId,
+    pub colors: ColorSet,
+    pub type_line: TypeLine,
+    pub abilities: vizier_content_magic::TypeList<AbilityDefId>,
+    pub keywords: vizier_content_magic::TypeList<KeywordAbilityId>,
+    pub power: Option<GameInt>,
+    pub toughness: Option<GameInt>,
+    pub loyalty: Option<GameInt>,
+    pub defense: Option<GameInt>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ObjectRole {
+    ZoneCard,
+    Permanent(PermanentState),
+    /// Stack-only payloads must not set the row size of every library card
+    /// and permanent. Boxes clone independently with the containing row.
+    Spell(Box<SpellState>),
+    StackAbility(Box<StackAbilityState>),
+    InherentAbility(super::InherentAbilityState),
+    Emblem {
+        controller: PlayerId,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PermanentState<R = ObjectReference, T = Timestamp, E = EventSeq, U = TurnId> {
+    pub base_controller: PlayerId,
+    pub controlled_since: T,
+    pub tapped: bool,
+    pub tap_state_epoch: T,
+    pub phased_out: bool,
+    pub damage: DamageState<R, E>,
+    pub battlefield_timestamp: T,
+    pub last_declared_attacker_turn: Option<U>,
+}
+
+impl PermanentState {
+    pub(crate) fn set_tapped(&mut self, tapped: bool, epoch: Timestamp) {
+        if self.tapped != tapped {
+            self.tapped = tapped;
+            self.tap_state_epoch = epoch;
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DamageState<R = ObjectReference, E = EventSeq> {
+    pub marked: GameInt,
+    pub deathtouch_sources: Vec<R>,
+    pub last_marked_at: Option<E>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpellState {
+    pub controller: PlayerId,
+    pub cast_from: ObjectLocation,
+    pub cast_via: CastMethod,
+    pub program: ProgramId,
+    pub choices: StackChoices,
+    pub cost: LockedCost,
+    pub payment: PaymentRecord,
+    pub cast_event: EventSeq,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CastMethod {
+    Normal,
+    Alternative(RuleTag),
+    Copy,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StackAbilityState {
+    /// Copies retain announcement facts but did not activate or trigger again.
+    pub is_copy: bool,
+    pub instance: AbilityInstanceId,
+    pub owner: PlayerId,
+    pub controller: PlayerId,
+    pub kind: StackAbilityKind,
+    pub definition: AbilityDefId,
+    pub source: ObjectReference,
+    pub captured: Vec<super::TypedValue>,
+    pub program: ProgramId,
+    pub choices: StackChoices,
+    pub activation_cost: Option<LockedCost>,
+    /// The tap that paid for an activation whose effect lasts while its source remains tapped.
+    pub source_tap_epoch: Option<Timestamp>,
+    /// The continuous control interval active when a source-bound ability was announced.
+    pub source_control_epoch: Option<Timestamp>,
+    pub payment: PaymentRecord,
+    pub created_by: EventSeq,
+}
+
+impl StackAbilityState {
+    /// Information follows the old incarnation; target choices deliberately do
+    /// not, because a departed target must fail its own legality check.
+    pub(crate) fn try_map_information_references<E>(
+        &mut self,
+        mut map: impl FnMut(&mut ObjectReference) -> Result<(), E>,
+    ) -> Result<(), E> {
+        map(&mut self.source)?;
+        // Paid activation selections retain the incarnation that paid the cost.
+        if self.activation_cost.is_some() {
+            for reference in &mut self.choices.ordered_objects {
+                map(reference)?;
+            }
+        }
+        for value in &mut self.captured {
+            if let super::TypedValue::Object(reference) = value {
+                map(reference)?;
+            }
+        }
+        // Additional-cost selections are information, not targets. Their old
+        // incarnation remains available to resolution after a zone change.
+        for reference in &mut self.choices.ordered_objects {
+            map(reference)?;
+        }
+        for payment in &mut self.payment.payments {
+            if let super::RulesSource::Object(reference) = &mut payment.source {
+                map(reference)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StackAbilityKind {
+    Activated,
+    Triggered { trigger: super::TriggerId },
+    ReflexiveTriggered { trigger: super::TriggerId },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SneakCostElection;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the announcement flags track independent elections"
+)]
+pub struct StackChoices {
+    /// The spell elected its CR 702.188 alternative cost and creature return.
+    pub web_slinging: bool,
+    /// Locked collect-evidence alternative cost and its graveyard subset.
+    pub collect_evidence: Option<(u16, Vec<ObjectReference>)>,
+    /// Ordered text copied onto this spell during casting (CR 702.47).
+    pub splices: Vec<super::SplicedText>,
+    pub gift: super::GiftPromise,
+    /// This spell's optional kicker cost was elected during announcement.
+    /// Caster of this spell in their own main phase; copies were never cast.
+    pub main_phase_caster: Option<vizier_core::PlayerId>,
+    /// CR 601.2: locked before the spell is put on the stack; copies were not cast.
+    pub cast_outside_sorcery_timing: crate::state::CastTiming,
+    pub times_kicked: u32,
+    /// Repeat counts keyed by the exact additional-cost ability elected at casting.
+    /// The historical wire field name is retained for replicate and squad alike.
+    pub replicate_payments: BTreeMap<vizier_content_magic::AbilityDefId, u32>,
+    /// Teamwork was elected; its total-power tap cost must be paid before commit.
+    pub teamwork_paid: crate::state::TeamworkPayment,
+    /// Bargain was elected; the additional sacrifice must be paid before casting commits.
+    pub bargained: super::BargainPayment,
+    /// This spell elected and paid its printed casualty additional cost.
+    pub casualty_paid: crate::state::CasualtyPayment,
+    /// CR 702.175: the spell elected and paid its offspring additional cost.
+    pub offspring: crate::state::OffspringCost,
+    /// Buyback was elected and must be paid before this spell is committed.
+    pub buyback_paid: bool,
+    /// This spell was announced using its evoke alternative cost.
+    pub evoked: bool,
+    /// The surge alternative cost was elected before this spell was counted.
+    pub surged: crate::state::SurgeCost,
+    /// CR 702.119: the emerge alternative cost was elected.
+    pub emerged: crate::state::EmergeCost,
+    /// Warp alternative cost elected during announcement (CR 702.185).
+    pub warped: super::WarpCost,
+    /// Blitz alternative cost elected during announcement (CR 702.152).
+    pub blitzed: crate::state::BlitzCost,
+    pub dashed: crate::state::DashCost,
+    /// The spell elected its conditional freerunning alternative mana cost.
+    pub freerunning: crate::state::FreerunningCost,
+    /// The spell elected its printed prowl alternative cost.
+    pub prowl: crate::state::ProwlCost,
+    pub spectacle: crate::state::SpectacleCost,
+    /// The spell's sneak alternative cost was elected.
+    pub sneak: Option<crate::state::SneakCostElection>,
+    /// Defender locked before the sneak cost removes its attacker from combat.
+    pub sneak_defender: Option<(super::DefenderRef, PlayerId)>,
+    pub modes: Vec<ModeId>,
+    /// A completed optional modal announcement that selected no modes.
+    /// This must be false whenever `modes` contains an elected mode.
+    pub empty_modes_selected: bool,
+    pub variables: BTreeMap<VariableId, GameInt>,
+    pub target_groups: Vec<TargetGroup>,
+    pub divisions: Vec<DivisionAssignment>,
+    pub ordered_objects: Vec<ObjectReference>,
+}
+
+impl StackChoices {
+    /// Whether mode announcement completed, including an explicit empty choice.
+    #[must_use]
+    pub fn modes_announced(&self) -> bool {
+        self.empty_modes_selected || !self.modes.is_empty()
+    }
+
+    pub fn targets(&self) -> impl Iterator<Item = &TargetRef> {
+        self.target_groups
+            .iter()
+            .flat_map(|group| group.targets.iter())
+    }
+}
+
+pub type TargetGroup = vizier_engine::target::TargetGroup<TargetRef>;
+pub use vizier_engine::target::DivisionAssignment;
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum TargetRef {
+    Object(ObjectId),
+    Player(PlayerId),
+    Team(TeamId),
+}
+
+/// Shared cost storage; import [`super::MagicCost`] for Magic constructors.
+pub type LockedCost<S = RulesSource> =
+    vizier_engine::cost::LockedCost<CostComponentKind, S, VariableId, GameInt>;
+
+pub type CostAlternative<S = RulesSource> =
+    vizier_engine::cost::CostAlternative<CostComponentKind, S>;
+pub type CostComponent<S = RulesSource> = vizier_engine::cost::CostComponent<CostComponentKind, S>;
+pub type CostAdjustment<S = RulesSource> = vizier_engine::cost::CostAdjustment<S>;
+pub type CostMinimum<S = RulesSource> = vizier_engine::cost::CostMinimum<S>;
+pub use vizier_engine::cost::CostStage;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CostComponentKind {
+    Mana(ManaRequirement),
+    NonMana(RuleTag),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManaRequirement {
+    Generic(GameInt),
+    Colored(Color, GameInt),
+    Hybrid(Color, Color, GameInt),
+    Colorless(GameInt),
+    Snow(GameInt),
+}
+
+pub type PaymentRecord<S = RulesSource, E = EventSeq> =
+    vizier_engine::payment_record::PaymentRecord<Payment<S, E>>;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Payment<S = RulesSource, E = EventSeq> {
+    pub requirement: CostComponentId,
+    pub source: S,
+    pub produced_by: E,
+    pub amount: GameInt,
+    pub riders: Vec<ManaRiderId>,
+    pub kind: ManaKind,
+    pub snow: bool,
+    pub restrictions: Vec<ManaRestrictionId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManaUnit {
+    pub kind: ManaKind,
+    pub amount: GameInt,
+    pub source: ObjectReference,
+    pub produced_by: EventSeq,
+    pub restrictions: Vec<ManaRestrictionId>,
+    pub cast_only: Option<ManaCastRestriction>,
+    pub riders: Vec<ManaRiderId>,
+    pub snow: bool,
+    pub expires: ManaExpiry,
+}
+
+/// A spending restriction fixed when the mana was produced.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManaCastRestriction<O = ObjectReference> {
+    /// The permitted spell's exact incarnation, if one existed at production.
+    pub spell: Option<O>,
+}
+
+impl<O> ManaCastRestriction<O> {
+    /// Maps the permitted spell when one is present.
+    ///
+    /// # Errors
+    /// Returns an error from `map` if the permitted spell cannot be mapped.
+    pub fn try_map<T, E>(
+        &self,
+        map: impl FnOnce(&O) -> Result<T, E>,
+    ) -> Result<ManaCastRestriction<T>, E> {
+        Ok(ManaCastRestriction {
+            spell: self.spell.as_ref().map(map).transpose()?,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ManaKind {
+    White,
+    Blue,
+    Black,
+    Red,
+    Green,
+    Colorless,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManaExpiry {
+    Step,
+    Phase,
+    Turn,
+    Never,
+}
+
+#[path = "entity_effect.rs"]
+mod effect;
+#[path = "entity_record.rs"]
+mod record;
+
+pub use effect::*;
+pub use record::*;

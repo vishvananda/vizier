@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.inspected_library_hand_ineligible";
+case = "Recruitment Officer cannot select the inspected creature above mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "ordering", "hidden-zone", "activation", "boundary:recipient-root-order", "persistence:inspected-library-hand-ineligible"];
+covers = ["602.2b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "97dfc025-afc2-42d8-a20a-f29d60754a2e" as $officer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $too_expensive;
+    card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $mana_value_three;
+  }
+}
+actions {
+  A activate $officer ability printed 1;
+  checkpoint;
+  A choose for $officer choice 0 = $too_expensive;
+}

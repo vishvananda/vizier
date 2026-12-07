@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.ordered-counted-mana.sacrifice-before-temple-refused";
+case = "Ashnod’s Altar can remove the fifth land before Temple activates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-payment", "activation-legality", "persistence:counted-mana-sacrifice-before-temple-refused"];
+covers = ["601.2g", "602.2b", "605.3b"];
+
+state {
+  mana A = { colorless: 0 };
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; zone = battlefield; }
+  card oracle "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df" as $temple { owner = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $dryad { owner = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = battlefield; tapped = true; }
+  card oracle "fcd4f816-2de1-4b30-82fb-cb87f45747ea" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  checkpoint;
+  A payment activate $altar sacrificing $dryad;
+  A payment activate $temple;
+  A payment commit;
+}

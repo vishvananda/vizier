@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.M19.bristling-boar";
+case = "Bristling Boar rejects two blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Bristling Boar", "can't-be-blocked-by-more-than-one"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bristling Boar" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Crab" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$boar] at B hold;
+  B block [$first -> $boar, $second -> $boar];
+}

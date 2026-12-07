@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.protection_detaches_matching_color_equipment";
+case = "Protection detaches Equipment when it gains the protected color while leaving it on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "color", "equipment", "attachment", "protection", "state-based-action"];
+covers = ["702.16d", "704.5n"];
+
+state {
+  card "Silver Knight" as $protected { owner = A; controller = A; zone = battlefield; }
+  card "Bonesplitter" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Bonesplitter" as $control_equipment { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3, red: 2 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $protected;
+  A activate $control_equipment ability printed 2 targeting $protected;
+  A cast "Chaoslace" as $setter targeting $equipment;
+  A cast "Utility Knife" as $entering_equipment;
+  A choose for $entering_equipment choice 0 = $protected;
+  A pass priority;
+  B pass priority;
+  A cast "Chaoslace" as $entry_setter targeting $entering_equipment;
+}

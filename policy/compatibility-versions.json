@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "boundaries": [
+    {
+      "id": "bot-simulation-observation",
+      "path": "crates/vizier-magic/src/game/analysis/simulation.rs",
+      "constant": "SIMULATION_SCHEMA_VERSION",
+      "baseline": 8,
+      "owner": "independent hypothetical execution contract in design/bot-minimax.md",
+      "decision": "Version observation, hypothesis and admitted semantic meanings together. V8 adds an explicit declared targeted-spell profile, shared spell/ability announcements, selected payment targets and a bounded public target closure for departed spells. Past spell and permanent references share one snapshot-local namespace with hypothesis-owned physical witnesses; no authoritative object, component, event, LKI, payment-program or continuation identities cross this boundary. V7 readers must reject the new facts. V8 retires the engine-local AutoPay action: bots select concrete mana sources and commit; omitted convenience actions remain explicit incomplete sets. Preserve V1 facts, V2 queries and the authoritative game protocol separately."
+    },
+    {
+      "id": "client-session-checkpoint",
+      "path": "crates/vizier-client-core/src/kernel.rs",
+      "constant": "SESSION_CHECKPOINT_VERSION",
+      "baseline": 1,
+      "owner": "client session persistence",
+      "decision": "Bump when retained client-session JSON changes incompatibly."
+    },
+    {
+      "id": "public-mtg-schema",
+      "path": "crates/vizier-client-protocol/src/public_mtg.rs",
+      "constant": "MTG_SCHEMA_VERSION",
+      "baseline": 27,
+      "owner": "public MTG command and projection protocol",
+      "decision": "Bump when public command, decision, or projection meaning changes incompatibly. Keep this equal to MTG_WIRE_SCHEMA_VERSION: the wire adapters stamp MagicViewSnapshot.schema_version with the wire version and this boundary validates that same field, so a wire bump is also a public bump."
+    },
+    {
+      "id": "compliance-input-schema",
+      "path": "crates/vizier-compliance/src/codec.rs",
+      "constant": "COMPLIANCE_SCHEMA_VERSION",
+      "baseline": 1,
+      "owner": "compliance input document",
+      "decision": "Bump when elaborated compliance input meaning changes incompatibly."
+    },
+    {
+      "id": "compliance-source-language",
+      "path": "crates/vizier-compliance/src/elaborate.rs",
+      "constant": "COMPLIANCE_LANGUAGE_VERSION",
+      "baseline": 1,
+      "owner": "human-authored compliance source grammar",
+      "decision": "Bump when accepted compliance source meaning changes incompatibly."
+    },
+    {
+      "id": "compliance-default-profile",
+      "path": "crates/vizier-compliance/src/elaborate.rs",
+      "constant": "DEFAULT_PROFILE_VERSION",
+      "baseline": 1,
+      "owner": "compliance source default elaboration",
+      "decision": "Bump and rename the profile when default elaboration or its negotiated source tuple changes."
+    },
+    {
+      "id": "compliance-template-source",
+      "path": "crates/vizier-compliance-core/src/template.rs",
+      "constant": "VERSION",
+      "baseline": 4,
+      "owner": "compliance template grammar in design/compliance-templates.md",
+      "decision": "The `compliance = N` header value that marks a template case, which expands to an ordinary case. Bump when template blocks, placeholders or instance expansion change meaning incompatibly; the runner's mtg_compliance.template declares the same value."
+    },
+    {
+      "id": "compliance-observation-language",
+      "path": "crates/vizier-compliance/src/observation_text.rs",
+      "constant": "OBSERVATION_LANGUAGE_VERSION",
+      "baseline": 1,
+      "owner": "typed compliance fact grammar",
+      "decision": "Bump when the public observation text grammar changes incompatibly."
+    },
+    {
+      "id": "cardpack-envelope",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "CARDPACK_ARTIFACT_VERSION",
+      "baseline": 85,
+      "owner": "cardpack envelope",
+      "decision": "Bump only when the cardpack envelope layout changes incompatibly."
+    },
+    {
+      "id": "cardpack-catalog-section",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "CATALOG_SECTION_VERSION",
+      "baseline": 84,
+      "owner": "cardpack catalog section",
+      "decision": "Bump only when catalog section bytes change incompatibly."
+    },
+    {
+      "id": "cardpack-coverage-section",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "COVERAGE_SECTION_VERSION",
+      "baseline": 84,
+      "owner": "cardpack coverage section",
+      "decision": "Bump only when coverage section bytes change incompatibly."
+    },
+    {
+      "id": "cardpack-manifest-section",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "MANIFEST_SECTION_VERSION",
+      "baseline": 84,
+      "owner": "cardpack manifest section",
+      "decision": "Bump only when manifest section bytes change incompatibly."
+    },
+    {
+      "id": "cardpack-ruleset-section",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "RULESET_SECTION_VERSION",
+      "baseline": 84,
+      "owner": "cardpack ruleset section",
+      "decision": "Bump only when ruleset section bytes change incompatibly."
+    },
+    {
+      "id": "evidence-manifest",
+      "path": "crates/vizier-content-magic-compiler/src/evidence.rs",
+      "constant": "EVIDENCE_VERSION",
+      "baseline": 0,
+      "owner": "card support evidence manifest",
+      "decision": "Bump when evidence records change meaning incompatibly. Magic publication reads v1 evidence. The v0 reader and historical rebuild path are retired."
+    },
+    {
+      "id": "oracle-source-snapshot",
+      "path": "crates/vizier-content-magic-compiler/src/scryfall.rs",
+      "constant": "SOURCE_SCHEMA_VERSION",
+      "baseline": 1,
+      "owner": "checked Oracle source inventory",
+      "decision": "Bump when the checked source inventory schema changes incompatibly."
+    },
+    {
+      "id": "mtg-projection-hash",
+      "path": "crates/vizier-magic-wire/src/wire/mod.rs",
+      "constant": "MTG_HASH_PROFILE",
+      "baseline": 2,
+      "owner": "public MTG projection commitment",
+      "decision": "Bump when viewer projection hash bytes change incompatibly."
+    },
+    {
+      "id": "mtg-wire-schema",
+      "path": "crates/vizier-magic-wire/src/wire/mod.rs",
+      "constant": "MTG_WIRE_SCHEMA_VERSION",
+      "baseline": 27,
+      "owner": "MTG wire adapters",
+      "decision": "Bump when MTG snapshot, replay, or projection wire meaning changes incompatibly. The legend-rule (704.5j) survivor choice is a retained-pinned-engine allocation: pinned engines keep their exact tuple, this engine rejects incompatible older checkpoints, and no upcaster is permitted."
+    },
+    {
+      "id": "mtg-event-codec",
+      "path": "crates/vizier-magic/src/state/topology.rs",
+      "constant": "MTG_EVENT_CODEC_VERSION",
+      "baseline": 28,
+      "owner": "committed MTG event codec",
+      "decision": "Bump when a committed event shape or tag changes incompatibly."
+    },
+    {
+      "id": "mtg-state-codec",
+      "path": "crates/vizier-magic/src/state/topology.rs",
+      "constant": "MTG_STATE_CODEC_VERSION",
+      "baseline": 33,
+      "owner": "persisted MTG state codec",
+      "decision": "Bump when persisted state shape or tag changes incompatibly. Derive snow provenance from scoped current characteristics or retained last-known information at mana production. Allocate overlapping mana requirements through one bounded capacitated residual allocator shared by payment, deficits and search, preserving original requirement IDs and kind AND snow restrictions. Retain exact prior engine/cardpack tuples, including any prior codec-45 build; never reinterpret old commands with the repaired production or allocator. Reject codec-44 checkpoints under codec 45. No upcaster and no recomputation of recorded snow=false. Preserve ManaUnit and Payment fields, event codec 32, hash profile 30 and old-header vectors. This is an unpublished boundary, not deployment or deletion approval. The legend-rule (704.5j) survivor choice is a retained-pinned-engine allocation: pinned engines keep their exact tuple, this engine rejects incompatible older checkpoints, and no upcaster is permitted."
+    },
+    {
+      "id": "mtg-state-hash",
+      "path": "crates/vizier-magic/src/state/topology.rs",
+      "constant": "MTG_STATE_HASH_PROFILE",
+      "baseline": 22,
+      "owner": "canonical MTG state commitment",
+      "decision": "Bump when canonical state hash traversal bytes change."
+    },
+    {
+      "id": "rules-continuation-ir",
+      "path": "crates/vizier-rules/src/model.rs",
+      "constant": "CONTINUATION_VERSION",
+      "baseline": 0,
+      "owner": "rules continuation IR",
+      "decision": "Bump when serialized suspension or continuation meaning changes incompatibly."
+    },
+    {
+      "id": "rules-program-ir",
+      "path": "crates/vizier-rules/src/model.rs",
+      "constant": "IR_VERSION",
+      "baseline": 0,
+      "owner": "Magic typed rules program IR",
+      "decision": "Bump when serialized Magic program operations change incompatibly. The shared verifier selects the expected version from the game action vocabulary."
+    },
+    {
+      "id": "ruleset-descriptor",
+      "path": "crates/vizier-rules/src/ruleset.rs",
+      "constant": "RULESET_VERSION",
+      "baseline": 0,
+      "owner": "frozen ruleset descriptor",
+      "decision": "Bump when ruleset descriptor registration meaning changes incompatibly."
+    },
+    {
+      "id": "recipient-knowledge-checkpoint",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_knowledge.rs",
+      "constant": "RECIPIENT_KNOWLEDGE_CODEC_VERSION",
+      "baseline": 1,
+      "owner": "recipient library and hand knowledge checkpoint in design/recipient-checkpoint-envelopes.md",
+      "decision": "Bump when knowledge checkpoint fields or their meanings change incompatibly. It carries permitted zone knowledge, hand lineage and the observation cursor only; readers reject every other version."
+    },
+    {
+      "id": "recipient-reference-graph",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_graph.rs",
+      "constant": "RECIPIENT_GRAPH_CODEC_VERSION",
+      "baseline": 1,
+      "owner": "recipient native reference graph message in design/recipient-checkpoint-envelopes.md",
+      "decision": "Bump when the graph message layout or the identity field a handle namespace travels in changes incompatibly. The message also carries the graph schema, which versions graph meanings; readers reject any codec version or graph schema other than their own and a graph pinned to another card pack."
+    },
+    {
+      "id": "recipient-reference-graph-semantics",
+      "path": "crates/vizier-magic/src/game/analysis/semantic_references.rs",
+      "constant": "RECIPIENT_GRAPH_SCHEMA_VERSION",
+      "baseline": 26,
+      "owner": "recipient graph meanings in design/recipient-checkpoint-envelopes.md",
+      "decision": "Bump when graph facts or their meanings change, including additive facts an older reader would omit. The portable graph carries this schema independently of its layout version; readers reject any schema other than their own."
+    },
+    {
+      "id": "recipient-player-view",
+      "path": "crates/vizier-client-protocol/src/player_view_contract.rs",
+      "constant": "PLAYER_VIEW_SCHEMA_VERSION",
+      "baseline": 1,
+      "owner": "recipient-scoped player view in design/player-view-unification.md",
+      "decision": "Bump when the plain player-view fields or meanings change incompatibly. This family binds UI facts, recipient graph, text recipes and decision parent to one match, recipient and projection; readers reject other schemas."
+    },
+    {
+      "id": "presented-recipient-player-view",
+      "path": "crates/vizier-client-protocol/src/player_view_contract.rs",
+      "constant": "PRESENTED_PLAYER_VIEW_SCHEMA_VERSION",
+      "baseline": 2,
+      "owner": "complete match-player export in design/player-view-unification.md",
+      "decision": "Bump when the presented view's match-pinned metadata or deck disclosure changes incompatibly. Readers require one validated recipient graph and reject missing presentation or deck context; older schemas are not silently filled from profile or private match data."
+    },
+    {
+      "id": "player-view-history-delivery",
+      "path": "crates/vizier-client-protocol/src/player_view_contract.rs",
+      "constant": "PLAYER_VIEW_HISTORY_CODEC_VERSION",
+      "baseline": 1,
+      "owner": "containing-view history delivery in design/player-view-history-reconstruction.md",
+      "decision": "Bump when history delivery layout, coverage or binding meaning changes incompatibly. Bind history to the containing PlayerView's recipient, epoch, cursor and actual delivery. Component codecs keep their own versions; a valid component alone does not authorize its inclusion."
+    },
+    {
+      "id": "recipient-rules-history",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_history.rs",
+      "constant": "RECIPIENT_HISTORY_CODEC_VERSION",
+      "baseline": 1,
+      "owner": "recipient primitive and compact-history codecs in design/player-view-history-reconstruction.md",
+      "decision": "Bump when primitive, checkpoint, coverage or anchor meanings change incompatibly. Keep recipient disclosures and unknown capabilities distinct from authoritative rules history. Authenticate the producer and containing-view scope before admitting a decoded component."
+    },
+    {
+      "id": "bot-feature-artifact",
+      "path": "crates/vizier-magic/src/bot_search/feature_artifact.rs",
+      "constant": "FEATURE_SCHEMA_VERSION",
+      "baseline": 2,
+      "owner": "trained feature pins in design/bot-learned-search.md",
+      "decision": "Bump for changes to token families, bucket boundaries, folding or feature semantics. Pin corpus and weights to schema, cardpack, format and legal pool; adding cards alone changes the cardpack pin. Register current schema 2 without relabelling older trained artifacts."
+    },
+    {
+      "id": "recipient-checkpoint-envelope",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_checkpoint.rs",
+      "constant": "RECIPIENT_CHECKPOINT_ENVELOPE_VERSION",
+      "baseline": 1,
+      "owner": "recipient checkpoint envelope header in design/recipient-checkpoint-envelopes.md",
+      "decision": "Bump when the envelope header, its capability set or how it carries families changes incompatibly. Families keep their own versions; the header names each family present with its version, and importers refuse absent or unsupported families before decoding any of them."
+    },
+    {
+      "id": "recipient-hidden-rights",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_checkpoint.rs",
+      "constant": "RECIPIENT_RIGHTS_CODEC_VERSION",
+      "baseline": 1,
+      "owner": "recipient hidden rights family in design/recipient-checkpoint-envelopes.md",
+      "decision": "Bump when the hidden rights family's fields or meanings change incompatibly. It carries only current rights to see hidden library and hand cards, never remembered observations; readers reject every other version."
+    },
+    {
+      "id": "recipient-search-request",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_search.rs",
+      "constant": "RECIPIENT_SEARCH_REQUEST_VERSION",
+      "baseline": 1,
+      "owner": "recipient search request in design/recipient-checkpoint-envelopes.md",
+      "decision": "Bump when the search request's fields or meanings change incompatibly. Legacy checkpoint roots supply decklists; player-view roots require that field empty and use their own validated disclosure. Prefix actions and limits reuse V8 messages, and results travel as a V8 search response, so a V8 action or response change also reaches this request."
+    },
+    {
+      "id": "recipient-payment-report",
+      "path": "crates/vizier-magic-wire/src/wire/recipient_payment.rs",
+      "constant": "RECIPIENT_PAYMENT_REPORT_VERSION",
+      "baseline": 1,
+      "owner": "client payment boundaries in design/player-view-cutover.md",
+      "decision": "Bump when payment result metadata changes meaning incompatibly. Decode legacy version-1 hypothesis forecasts; emit version 2 for cost-boundary results whose future-opportunity counts are unevaluated. Older decoders must reject cost-only results rather than treat those counts as zero facts. Saved matches and recipient WASM exports are unchanged."
+    },
+    {
+      "id": "cardpack-local-catalog-section",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "LOCAL_CATALOG_SECTION_VERSION",
+      "baseline": 203,
+      "owner": "local card identity in design/editor-card-authoring.md",
+      "decision": "Version local catalog bytes separately from the retained official-only catalog. Old readers reject local sections; official-only packs keep their legacy bytes and hashes."
+    },
+    {
+      "id": "cardpack-local-coverage-section",
+      "path": "crates/vizier-content-magic/src/artifact.rs",
+      "constant": "LOCAL_COVERAGE_SECTION_VERSION",
+      "baseline": 85,
+      "owner": "local validation evidence in design/editor-card-authoring.md",
+      "decision": "Version local identity and LocalValidated coverage separately from official promotion evidence. Old official-only coverage remains readable without asserting local promotion."
+    },
+    {
+      "id": "card-authoring-wasm-abi",
+      "path": "crates/vizier-card-authoring/src/lib.rs",
+      "constant": "AUTHORING_ABI_VERSION",
+      "baseline": 1,
+      "owner": "optional compiler buffers and protocol in design/editor-card-authoring.md",
+      "decision": "Bump for incompatible exports, buffer ownership, JSON meanings, refusal limits or prepare/compile lifecycle. No match mutation or hot reload is authorized by this ABI."
+    }
+  ]
+}

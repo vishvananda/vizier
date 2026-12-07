@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.bounded-recruitment.decline";
+case = "Bounded recruitment decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "subtype", "mana-value", "activated-ability", "shuffle"];
+covers = ["602.2b", "602.5a", "701.23a", "701.24a", "608.2c"];
+
+state {
+  card oracle "f60d03ae-f45f-45b2-a0f7-108acb0a45db" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "415e9484-0788-4c00-bb1f-19308511114b" as $chosen { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = [];
+}

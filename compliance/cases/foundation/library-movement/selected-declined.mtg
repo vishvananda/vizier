@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_movement.selected_declined";
+case = "Declining a library search leaves the library order unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "reveal", "shuffle", "reorder", "trigger", "optional"];
+covers = ["603.2", "608.2c", "701.23b", "701.24b"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  zone A.library bottom_to_top {
+    card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $match;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+  }
+}
+
+actions {
+  A cast oracle "035ee753-232f-4ba2-afbf-8d1eb162e6f8" as $source;
+  A cancel decision;
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.C14.freyalise-llanowar-s-fury";
+case = "Freyalise grants commander eligibility creates a mana Elf destroys both target kinds and counts green creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "commander", "loyalty", "draw", "token", "destroy"];
+covers = ["903.3a", "606.3", "606.4", "701.8a", "701.6a", "106.1"];
+
+state {
+  card "Freyalise, Llanowar's Fury" as $subject { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8}; }
+  mana A = { green: 6, blue: 6, colorless: 10 };
+  card "Grizzly Bears" as $green { owner = A; controller = A; zone = battlefield; }
+  card "Maraleaf Pixie" as $multi { owner = B; controller = A; zone = battlefield; }
+  card "Fugitive Wizard" as $blue { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Transguild Courier" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Bad Moon" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Elvish Visionary" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $remaining; card "Urza's Bauble" as $third; card "Urza's Bauble" as $second; card "Urza's Bauble" as $first; }
+}
+actions {
+  A activate $subject ability printed 3;
+  A cast "Boomerang" as $reset1 targeting $subject;
+  A cast $subject;
+  A activate $subject ability printed 2 targeting $artifact;
+  A cast "Boomerang" as $reset2 targeting $subject;
+  A cast $subject;
+  A activate $subject ability printed 2 targeting $enchantment;
+  A cast "Boomerang" as $reset3 targeting $subject;
+  A cast $subject;
+  A activate $subject ability printed 1;
+  A activate $created_token_1 ability printed 1;
+  A cast $spell;
+}

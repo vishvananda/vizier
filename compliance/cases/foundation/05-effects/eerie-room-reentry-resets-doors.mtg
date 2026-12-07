@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.eerie_room_reentry_resets_doors";
+case = "A Room that leaves and returns must unlock its other door again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "eerie", "room", "persistence:eerie-room-reentry-resets-doors"];
+covers = ["207.2c", "603.2", "700.11", "709.5"];
+state {
+  mana A = { white: 4, blue: 2, colorless: 6 };
+  card "Balemurk Leech" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Balemurk Leech" as $opponent_source { owner = A; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $counter_recipient { owner = A; controller = A; zone = battlefield; }
+  card "Grand Entryway // Elegant Rotunda" as $room { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $room ability printed 4;
+  A choose for $room choice 0 = [$counter_recipient];
+  A pass priority; B pass priority;
+  A activate $room ability printed 2;
+  A choose for $room choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Boomerang" as $bounce targeting $room;
+  A cast $room hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A choose for $room choice 0 = ordered [1, 2];
+  A choose for $room choice 0 = [$counter_recipient];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A activate $room ability printed 2;
+  A choose for $room choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

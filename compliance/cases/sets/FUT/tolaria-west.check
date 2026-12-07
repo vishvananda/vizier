@@ -1,0 +1,11 @@
+legal;
+$subject.zone = A.graveyard;
+$match.zone = A.hand;
+$other.zone = A.library;
+$entered.tapped = true;
+$source.tapped = true;
+$payment_source.tapped = true;
+$payment.zone = A.graveyard;
+A.life = 20;
+A.library.identity_epoch = 1;
+stack.objects = [];

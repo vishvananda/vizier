@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.activated_sacrifice_damage_rejects_foreign_controller";
+case = "An activation cannot sacrifice a permanent its player owns but does not control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "activation-cost", "damage", "class-template"];
+covers = ["602.2b", "701.21a"];
+
+template {
+  subject @source from "Barrage of Expendables";
+  parameters { pool = { red: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $foreign { owner = A; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $eligible { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B choosing { sacrifice = $foreign; };
+}

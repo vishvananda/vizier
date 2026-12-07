@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.effects.oracle_charge_drain_rejects_empty_source";
+case = "A tap and charge counter drain cannot be activated without its source counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "activated-ability", "cost", "life-loss"];
+covers = ["602.2b", "701.17a", "119.3", "122.1"];
+
+state {
+  card "Necrogen Censer" as $source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 targeting B;
+}

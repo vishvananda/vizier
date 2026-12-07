@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.NEO.akki-war-paint";
+case = "Akki War Paint grants +2/+1 to the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Akki War Paint", "aura", "artifact", "power-toughness"];
+covers = ["303.4", "613.4b"];
+
+# Recipient impact: Existing Aura type union and attached type-conditional pump.
+# Owner: attached continuous characteristics. foundation.auras.attached_type_conditional_benefits
+# and foundation.casting.enchant_artifact_or_creature_land are positive/refusal proof.
+# No new representation or serialized shape. Recipient support is unverified
+# on this base; these native fixtures do not establish PlayerView admission.
+state {
+  mana A = { red: 2 };
+  card "Akki War Paint" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Akki War Paint" as $artifact_aura { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Sliver Construct" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Sliver Construct" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $artifact_aura targeting $artifact;
+  A cast $aura targeting $target;
+}

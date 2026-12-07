@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SNC.glittermonger";
+case = "Glittermonger taps to create a Treasure that pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Glittermonger", "treasure", "artifact", "mana"];
+covers = ["111.10a", "602.2b", "605.3a", "701.21a"];
+
+state {
+  card "Glittermonger" as $monger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Charge Through" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $monger ability printed 1 creating $treasure;
+  A activate $treasure ability printed 1 producing green;
+  A cast $spell targeting $monger;
+  A pass priority;
+  B pass priority;
+}

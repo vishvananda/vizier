@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOM.ferrovore";
+case = "Ferrovore sacrifices an artifact to get +3/+0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Ferrovore", "activated-ability", "artifact", "sacrifice", "power-toughness", "this-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4", "701.20"];
+
+state {
+  mana A = { red: 1 };
+  card "Ferrovore" as $ferrovore {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Sol Ring" as $artifact {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $ferrovore ability printed 1 choosing { sacrifice = $artifact; };
+}

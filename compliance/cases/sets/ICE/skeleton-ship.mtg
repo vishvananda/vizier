@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.skeleton-ship";
+case = "Skeleton Ship puts a -1/-1 counter on a creature and is sacrificed when its Island is gone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Skeleton Ship", "activated-ability", "counter", "state-trigger", "sacrifice", "tap", "targeting"];
+covers = ["603.8", "608.2c", "613.4c", "701.17a", "122.1"];
+
+state {
+  card "Strip Mine" as $destroy { owner = B; controller = B; zone = battlefield; }
+  card "Skeleton Ship" as $ship {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $ship ability printed 2 targeting $victim hold;
+  A pass priority;
+  B activate $destroy ability printed 2 targeting $island;
+}

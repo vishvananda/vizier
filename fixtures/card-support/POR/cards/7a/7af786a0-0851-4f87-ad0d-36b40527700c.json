@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Skeletal Snake",
+  "oracle_id": "7af786a0-0851-4f87-ad0d-36b40527700c",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.skeletal-snake"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.skeletal-snake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Skeleton\", \"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

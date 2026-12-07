@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ODY.elephant-ambush";
+case = "Elephant Ambush creates its token from hand and again with flashback, then exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Elephant Ambush", "flashback", "token", "green", "Elephant"];
+covers = ["601.2", "701.6a", "702.34a"];
+
+state {
+  card "Elephant Ambush" as $spell { owner = A; zone = hand; }
+  mana A = { green: 4, colorless: 8 };
+}
+
+actions {
+  A cast $spell;
+  A cast $spell;
+}

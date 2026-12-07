@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.STX.study-break";
+case = "Study Break permits zero, one or two target creatures and learns for each cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "tap", "up-to-two", "optional-target", "learn"];
+covers = ["115.1a", "701.26a", "701.48a", "608.2c"];
+
+state {
+  card "Study Break" as $zero { owner = A; zone = hand; }
+  card "Study Break" as $single { owner = A; zone = hand; }
+  card "Study Break" as $one { owner = A; zone = hand; }
+  card "Grizzly Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $second { owner = A; controller = A; zone = battlefield; }
+  player A { outside_game = ["Shared Roots", "Inkling Summoning"]; }
+  card "Grizzly Bears" as $discard { owner = A; zone = hand; }
+  card "Grizzly Bears" as $draw { owner = A; zone = library; }
+  mana A = { white: 3, colorless: 3 };
+}
+actions {
+  A cast $one choosing { target_group 1 = [$first, $second]; };
+  A choose for $one choice 0 = true;
+  A choose for $one choice 0 = component "Shared Roots";
+  A cast $zero choosing { target_group 1 = []; };
+  A choose for $zero choice 0 = false;
+  A choose for $zero choice 0 = false;
+  A cast $single choosing { target_group 1 = [$third]; };
+  A choose for $single choice 0 = false;
+  A choose for $single choice 0 = true;
+  A choose for $single choice 0 = $discard;
+}

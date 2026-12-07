@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.UDS.covetous-dragon";
+case = "Covetous Dragons survive with artifacts and sacrifice after the last artifact leaves despite other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Covetous Dragon", "flying", "artifact", "sacrifice", "trigger"];
+covers = ["603.2", "603.6a", "608.2c", "701.26a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Covetous Dragon" as $dragon { owner = A; controller = A; zone = hand; }
+  card "Covetous Dragon" as $unsupported { owner = A; controller = A; zone = hand; }
+  card "Covetous Dragon" as $ready {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $first_artifact { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $last_artifact { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  card "Exploration" as $irrelevant { owner = A; controller = A; zone = battlefield; }
+  card "Talonrend" as $blocker { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4, colorless: 6 };
+}
+
+actions {
+  A cast $dragon hold;
+  A pass priority;
+  B pass priority;
+  A attack [$ready] at B hold;
+  B block [$blocker -> $ready];
+  A cast "Smelt" as $first_removal targeting $first_artifact;
+  A cast "Smelt" as $last_removal targeting $last_artifact;
+  A choose for $dragon choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Seething Song" as $mana;
+  A cast $unsupported;
+}

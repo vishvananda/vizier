@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Russet Wolves",
+  "oracle_id": "e788e9dd-449d-495b-adad-6d49e408b003",
+  "collector_numbers": [
+    "102"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DKA.russet-wolves"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.russet-wolves",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

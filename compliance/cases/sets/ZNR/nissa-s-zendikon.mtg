@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ZNR.nissa-s-zendikon";
+case = "Nissa's Zendikon animates a newly played land with reach and haste and returns it to its owner's hand when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Nissa's Zendikon", "aura", "land", "animation", "reach", "haste", "trigger"];
+covers = ["303.4", "305.2", "508.1a", "603.6c", "608.2c", "702.10", "702.17"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  mana A = { green: 6, colorless: 15, red: 1 };
+  card "Forest" as $land { owner = A; controller = A; zone = hand; }
+  card "Forest" as $witness { owner = A; controller = A; zone = battlefield; };
+}
+
+actions {
+  A play $land;
+  A cast "Nissa's Zendikon" as $zendikon targeting $land;
+  A cast "Nissa's Zendikon" as $witness_aura targeting $witness;
+  A attack [$land] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Volcanic Upheaval" as $destroy targeting $land;
+  A pass priority; B pass priority;
+}

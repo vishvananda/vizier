@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.MSH.wakandan-drone-flock";
+case = "Wakandan Drone Flock enters and puts one inspected card on the bottom with scry 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Wakandan Drone Flock", "flying", "enters", "trigger", "choice", "library", "scry"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.22a", "702.9a"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card "Wakandan Drone Flock" as $flock { owner = A; zone = hand; }
+  card "Wakandan Drone Flock" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $flock hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $flock choice 0 = ordered [$second];
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

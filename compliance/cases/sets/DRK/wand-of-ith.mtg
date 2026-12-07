@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DRK.wand-of-ith";
+case = "Wand of Ith offers one life for a random land and mana-value life for a random spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Wand of Ith", "activated-ability", "discard", "hand", "life", "random", "targeting"];
+covers = ["115.1a", "119.4", "602.2b", "608.2c", "701.9a", "701.9b"];
+
+state {
+  mana A = { colorless: 9 };
+  player B { life = 20; }
+  player C { life = 20; }
+  player D { life = 20; }
+  card "Wand of Ith" as $paid_land_wand {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wand of Ith" as $paid_spell_wand {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wand of Ith" as $declined_land_wand {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $paid_land { owner = B; controller = B; zone = hand; }
+  card "Grizzly Bears" as $paid_spell { owner = C; controller = C; zone = hand; }
+  card "Island" as $declined_land { owner = D; controller = D; zone = hand; }
+}
+
+actions {
+  A activate $paid_land_wand ability printed 1 targeting B;
+  B choose for $paid_land_wand choice 0 = $paid_land_wand;
+  A activate $paid_spell_wand ability printed 1 targeting C;
+  C choose for $paid_spell_wand choice 0 = $paid_spell_wand;
+  A activate $declined_land_wand ability printed 1 targeting D;
+  D cancel decision;
+}

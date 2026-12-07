@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.mana.convoke_tapped_helper_unavailable";
+case = "An already tapped creature cannot pay a convoke cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "convoke", "casting", "tapped"];
+covers = ["601.2h", "702.51"];
+
+
+state {
+  card oracle "f48d30ee-bba6-4449-8c50-caf0d7f06528" as $convoker { owner = A; controller = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $helper { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { colorless: 2 };
+}
+
+actions { A cast $convoker; }

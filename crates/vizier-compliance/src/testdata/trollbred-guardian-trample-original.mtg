@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.RNA.trollbred-guardian";
+case = "Trollbred Guardian adapts once and grants trample only to your countered creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "adapt", "trample", "counters"];
+covers = ["701.46a", "702.19b", "611.3b", "613.1f", "122.1", "602.2b", "608.2c"];
+
+definitions {
+  card @probe {
+    name = "Generic Trample Probe";
+    types = [instant];
+    abilities { spell deal_damage_each 1 creature without_keyword trample and_players; }
+  }
+}
+
+state {
+  card "Trollbred Guardian" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $ally { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Ancient Crab" as $plain { owner = A; controller = A; zone = battlefield; }
+  card "Ancient Crab" as $opponent { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Ancient Crab" as $wrong_counter { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast @probe as $before;
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+  A cast @probe as $after;
+}

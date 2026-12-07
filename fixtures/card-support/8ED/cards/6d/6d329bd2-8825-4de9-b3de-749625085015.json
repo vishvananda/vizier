@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Gluttonous Zombie",
+  "oracle_id": "6d329bd2-8825-4de9-b3de-749625085015",
+  "collector_numbers": [
+    "136",
+    "136★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_rejects_green_reach_blocker"
+  ],
+  "set_cases": [
+    "set.8ED.gluttonous-zombie",
+    "set.8ED.gluttonous-zombie.fear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.gluttonous-zombie",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.8ED.gluttonous-zombie.fear",
+      "template": "foundation.combat.fear_rejects_green_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

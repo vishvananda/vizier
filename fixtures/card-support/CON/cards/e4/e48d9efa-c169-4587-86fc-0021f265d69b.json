@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Darklit Gargoyle",
+  "oracle_id": "e48d9efa-c169-4587-86fc-0021f265d69b",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.CON.darklit-gargoyle",
+    "set.CON.darklit-gargoyle.activated-pump",
+    "set.CON.darklit-gargoyle.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CON.darklit-gargoyle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Gargoyle\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CON.darklit-gargoyle.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": -1
+      }
+    },
+    {
+      "case_id": "set.CON.darklit-gargoyle.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

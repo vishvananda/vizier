@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ALA.lush-growth";
+case = "Lush Growth changes an enchanted land into a Mountain, Forest, and Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Lush Growth", "aura", "land", "basic-land-types"];
+covers = ["303.4a", "305.7", "305.6"];
+# Recipient impact: typed attached selectors, characteristic counts, land subtype
+# replacement and permanent-set color alternatives. Owners: characteristic_count,
+# permanent_set, static_program_type_change and characteristics/land_types.
+# Native positive and negative foundation proof is linked by the support shard.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  mana A = { green: 3 };
+  card "Lush Growth" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Lush Growth" as $second_aura { owner = A; zone = A.hand; }
+  card "Lush Growth" as $third_aura { owner = A; zone = A.hand; }
+  card "Island" as $second_land { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $third_land { owner = A; controller = A; zone = battlefield; }
+  card "Woolly Thoctar" as $payment { owner = A; zone = A.hand; }
+  card "Island" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $land;
+  A cast $second_aura targeting $second_land;
+  A cast $third_aura targeting $third_land;
+  A cast $payment;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.NEM.rhox";
+case = "Rhox can bypass blockers or damage them normally, while regeneration taps and heals an untapped Rhox";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Rhox", "combat", "assign-as-unblocked", "regeneration", "replacement-effect"];
+covers = ["510.1c", "701.15a", "701.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Rhox" as $rhox {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn; damage = 1;
+  }
+  card "Rhox" as $normal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rhox" as $regenerator { owner = A; controller = A; zone = battlefield; damage = 1; }
+  card "Dwarven Trader" as $normal_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 3, colorless: 1, black: 2 };
+}
+
+actions {
+  A activate $regenerator ability printed 2;
+  A cast "Murder" as $destroy targeting $regenerator;
+  A attack [$rhox, $normal] at B hold;
+  B block [$blocker -> $rhox, $normal_blocker -> $normal];
+  A assign combat_damage from $rhox = [B: 5];
+  A assign combat_damage from $normal = [$normal_blocker: 5];
+}

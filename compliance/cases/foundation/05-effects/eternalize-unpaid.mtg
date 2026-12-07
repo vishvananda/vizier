@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.eternalize.unpaid";
+case = "Eternalize rejects unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "eternalize", "copy", "graveyard"];
+covers = ["702.129a", "602.2b", "707.2", "707.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "38bfc0bc-66a6-4d9e-9186-5ccaef773014" as $subject { owner = A; controller = A; zone = graveyard; }
+  mana A = { white: 1, colorless: 5 };
+}
+actions {
+  A activate $subject ability printed 2;
+}

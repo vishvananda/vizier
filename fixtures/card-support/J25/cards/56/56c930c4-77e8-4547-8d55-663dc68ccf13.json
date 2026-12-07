@@ -1,0 +1,77 @@
+{
+  "schema": 2,
+  "name": "Ixalli's Diviner",
+  "oracle_id": "56c930c4-77e8-4547-8d55-663dc68ccf13",
+  "collector_numbers": [
+    "675"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_explore_bin_template",
+    "foundation.effects.enters_explore_empty_template",
+    "foundation.effects.enters_explore_keep_template",
+    "foundation.effects.enters_explore_land_template",
+    "foundation.effects.explore_empty_library",
+    "foundation.effects.explore_land_to_hand",
+    "foundation.effects.explore_near_miss_draw",
+    "foundation.effects.explore_nonland_on_top",
+    "foundation.effects.explore_nonland_to_graveyard"
+  ],
+  "set_cases": [
+    "set.J25.ixalli-s-diviner",
+    "set.J25.ixalli-s-diviner.enters-explore",
+    "set.J25.ixalli-s-diviner.enters-explore-bin-template",
+    "set.J25.ixalli-s-diviner.enters-explore-empty-template",
+    "set.J25.ixalli-s-diviner.enters-explore-keep-template",
+    "set.XLN.ixalli-s-diviner",
+    "set.XLN.ixalli-s-diviner.enters-explore",
+    "set.XLN.ixalli-s-diviner.enters-explore-bin-template",
+    "set.XLN.ixalli-s-diviner.enters-explore-empty-template",
+    "set.XLN.ixalli-s-diviner.enters-explore-keep-template"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J25.ixalli-s-diviner",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 0,
+        "subtypes": "[\"Druid\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.J25.ixalli-s-diviner.enters-explore",
+      "template": "foundation.effects.enters_explore_land_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "power": 0,
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.J25.ixalli-s-diviner.enters-explore-bin-template",
+      "template": "foundation.effects.enters_explore_bin_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.J25.ixalli-s-diviner.enters-explore-empty-template",
+      "template": "foundation.effects.enters_explore_empty_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.J25.ixalli-s-diviner.enters-explore-keep-template",
+      "template": "foundation.effects.enters_explore_keep_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

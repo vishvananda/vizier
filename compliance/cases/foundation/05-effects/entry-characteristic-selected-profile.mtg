@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.entry_characteristic_selected_profile";
+case = "The selected entry profile supplies the entrant's power, toughness, and added subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "choice", "copiable-values", "enters-battlefield", "replacement-effect"];
+covers = ["707.2", "614.1c", "614.12"];
+
+template {
+  subject @profile from "Primal Clay";
+  parameters {
+    pool = { colorless: 4 }; choice = 3; power = 1; toughness = 6;
+    subtypes = ["Shapeshifter", "Wall"];
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @profile as $entrant { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $entrant;
+  A choose for $entrant choice 0 = %{choice};
+}

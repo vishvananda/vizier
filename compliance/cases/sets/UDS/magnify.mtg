@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.UDS.magnify";
+case = "Magnify gives all creatures +1/+1 through combat and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Magnify", "instant", "continuous-effect", "duration", "power-toughness", "turn-boundary"];
+covers = ["608.2c", "611.2c", "613.4c"];
+
+state {
+  card "Magnify" as $magnify { owner = A; zone = hand; }
+  card "Balduvian Bears" as $friendly {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $unblocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $opponent {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $magnify;
+  A attack [$friendly, $unblocked] at B hold;
+  B block [$opponent -> $friendly];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

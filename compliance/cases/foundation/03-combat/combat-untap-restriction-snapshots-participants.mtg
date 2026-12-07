@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.combat.combat_untap_restriction_snapshots_participants";
+case = "Each selected combatant skips its controller's next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "untap-step", "boundary:recipient-root-order"];
+covers = ["502.3", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, colorless: 1 };
+  card "Spore Cloud" as $cloud { owner = A; zone = A.hand; }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $idle_a { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Grizzly Bears" as $idle_b { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A cast $cloud;
+  B attack [] at A;
+  A attack [] at B;
+}

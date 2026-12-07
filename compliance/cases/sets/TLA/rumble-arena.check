@@ -1,0 +1,14 @@
+legal;
+$entered.zone = battlefield;
+$animation.zone = battlefield;
+$colorless_source.tapped = true;
+$red_source.tapped = true;
+A.library.objects = [$top, $bottom];
+$colorless_card.zone = A.graveyard;
+$red_card.zone = A.graveyard;
+$vigilant.power = 5;
+$vigilant.toughness = 6;
+$vigilant.damage = 0;
+$vigilant.tapped = false;
+B.life = 13;
+stack.objects = [];

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BLB.scrapshooter";
+case = "Scrapshooter's promise enables its entry destruction trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "gift", "casting"];
+covers = ["601.2b", "608.2c", "702.174"];
+
+state {
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scrapshooter" as $reacher { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 1 };
+  card "Scrapshooter" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = B; };
+  A choose for $subject choice 0 = ordered [1, 2];
+  A choose for $subject choice 0 = $target;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

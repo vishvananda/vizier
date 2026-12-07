@@ -1,0 +1,13 @@
+legal;
+$ferromancer.tapped = true;
+$player_source.tapped = true;
+$walker_source.tapped = true;
+$witness.zone = battlefield;
+$witness.counter["-1/-1"] = 1;
+$witness.power = 0;
+$witness.toughness = 2;
+$witness.damage = 0;
+B.life = 20;
+B.counter["poison"] = 1;
+$walker.counter["loyalty"] = 2;
+stack.objects = [];

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "Two-Headed Giant of Foriys",
+  "oracle_id": "38aa31bd-7145-43b9-9409-463d9ad6cd69",
+  "collector_numbers": [
+    180
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.additional_block_capacity_blocks_two_attackers",
+    "foundation.combat.ordinary_blocker_rejects_two_attackers",
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_damages_player_after_blocker_leaves",
+    "foundation.combat.trample_divides_through_multiple_blockers",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_requires_lethal_blocker_damage"
+  ],
+  "set_cases": [
+    "set.2ED.two_headed_giant_blocks_two_attackers"
+  ]
+}

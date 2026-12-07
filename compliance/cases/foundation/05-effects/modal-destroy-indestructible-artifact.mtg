@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.modal_destroy_indestructible_artifact";
+case = "Modal artifact destruction respects indestructibility";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "destroy", "artifact"];
+covers = ["115.1a", "601.2b", "601.2c", "608.2c", "701.8a"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "390290b3-77cc-4180-8e6c-9cb808f6ac7a" as $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+}

@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.RTR.common-bond";
+case = "Common Bond uses independent targets, permits the same creature twice and skips a departed target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Common Bond", "instant", "counter", "two targets"];
+covers = ["122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Common Bond" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Common Bond" as $shared { owner = A; zone = A.hand; }
+  card "Common Bond" as $partial { owner = A; zone = A.hand; }
+  mana A = { colorless: 4, green: 3, white: 3, black: 2 };
+}
+
+actions {
+  A cast $spell hold choosing {
+    target_group 1 = [$first];
+    target_group 2 = [$second];
+  };
+  A pass priority;
+  B pass priority;
+  A cast $shared hold choosing {
+    target_group 1 = [$first];
+    target_group 2 = [$first];
+  };
+  A pass priority;
+  B pass priority;
+  A cast $partial hold choosing {
+    target_group 1 = [$first];
+    target_group 2 = [$second];
+  };
+  A cast "Bilbo's Deadly Slice" as $removal targeting $first hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

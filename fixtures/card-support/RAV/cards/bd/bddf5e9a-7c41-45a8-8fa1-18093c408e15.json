@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Carven Caryatid",
+  "oracle_id": "bddf5e9a-7c41-45a8-8fa1-18093c408e15",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.RAV.carven-caryatid",
+    "set.RAV.carven-caryatid.defender",
+    "set.RAV.carven-caryatid.enters-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.carven-caryatid",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.RAV.carven-caryatid.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RAV.carven-caryatid.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ green: 2, colorless: 1 }"
+      }
+    }
+  ]
+}

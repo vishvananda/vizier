@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.attached-controller-graveyard-creature-count";
+case = "The enchanted object supplies the current controller for dynamic graveyard creature counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Generic Controller Graveyard Count Aura", "aura", "graveyard", "dynamic-power-toughness"];
+covers = ["303.4a", "611.3b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 10, white: 1, colorless: 3, blue: 2 };
+  card "Death's Approach" as $shifted_aura { owner = A; zone = A.hand; }
+  card "Death's Approach" as $removed_aura { owner = A; zone = A.hand; }
+  card "Colossapede" as $shifted { owner = B; controller = B; zone = battlefield; }
+  card "Colossapede" as $restored { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $dying { owner = B; controller = B; zone = battlefield; }
+  card "Death's Approach" as $double_aura_1 { owner = A; zone = A.hand; }
+  card "Death's Approach" as $double_aura_2 { owner = A; zone = A.hand; }
+  card "Colossapede" as $double { owner = B; controller = B; zone = battlefield; }
+  card "Death's Approach" as $aura { owner = A; zone = A.hand; }
+  card "Colossapede" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $b_grave_creature_1 { owner = B; zone = B.graveyard; }
+  card "Dwarven Trader" as $b_grave_creature_2 { owner = B; zone = B.graveyard; }
+  card "Urza's Bauble" as $b_grave_artifact { owner = B; zone = B.graveyard; }
+  card "Dwarven Trader" as $a_grave_creature { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A cast $shifted_aura targeting $shifted;
+  A cast $removed_aura targeting $restored;
+  A cast "Control Magic" as $theft targeting $shifted;
+  A cast "Demystify" as $remover targeting $removed_aura;
+  A cast $double_aura_1 targeting $double;
+  A cast $double_aura_2 targeting $double;
+  A cast "Bilbo's Deadly Slice" as $killer targeting $dying;
+}

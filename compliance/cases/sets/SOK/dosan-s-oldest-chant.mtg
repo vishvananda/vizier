@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOK.dosan-s-oldest-chant";
+case = "Dosan's Oldest Chant gains six life and draws the top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Dosan's Oldest Chant", "sorcery", "life", "draw"];
+covers = ["119.3", "121.1", "608.2c"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  card "Dosan's Oldest Chant" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Plains" as $drawn { owner = A; controller = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+}

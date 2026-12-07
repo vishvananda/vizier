@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Cave of Temptation",
+  "oracle_id": "75540897-53f6-433b-bd70-9851551df6ef",
+  "collector_numbers": [
+    "237"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.oracle_activated_haste_rejects_nonempty_stack",
+    "foundation.effects.oracle_activated_haste_rejects_opponent_turn",
+    "foundation.effects.target_counter_pair_all_depart",
+    "foundation.life.sacrifice_toughness_life",
+    "foundation.mana.tap_mana_any_color_pays_each_color",
+    "foundation.power_up.ordinary_repeat"
+  ],
+  "set_cases": [
+    "set.MH1.cave-of-temptation"
+  ]
+}

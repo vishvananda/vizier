@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.GRN.lava-coil";
+case = "Lava Coil deals 4 damage and exiles its target on immediate or later death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Lava Coil", "damage", "replacement-effect"];
+covers = ["115.1a", "120.3e", "608.2c", "611.2a", "614.1"];
+
+state {
+  card "Lava Coil" as $lethal { owner = A; zone = hand; }
+  card "Lava Coil" as $later { owner = A; zone = hand; }
+  card "Lava Coil" as $surviving { owner = A; zone = hand; }
+  card "Ageless Guardian" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $large { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $survivor { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3, colorless: 5, black: 4 };
+}
+
+actions {
+  A cast $lethal targeting $small;
+  A cast $later targeting $large;
+  A cast $surviving targeting $survivor;
+  A cast "Bilbo's Deadly Slice" as $kill targeting $large;
+  A cast "Bilbo's Deadly Slice" as $kill_other targeting $other;
+}

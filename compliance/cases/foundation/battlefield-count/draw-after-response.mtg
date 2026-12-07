@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.battlefield_count.draw_after_response";
+case = "Collective Unconscious counts creatures you control as it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "battlefield", "draw", "resolution"];
+covers = ["608.2h"];
+
+state {
+  mana A = { colorless: 4, green: 2 };
+  mana B = { blue: 1 };
+  card oracle "38abf769-e4ef-4b47-9c79-c8cda0b90f6c" as $spell { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $rescue { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rescued { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $remaining_creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent_creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $rescue targeting $rescued hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

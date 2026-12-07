@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Take Flight",
+  "oracle_id": "b4cf61e5-b2b7-4fb9-addf-db84dec49681",
+  "collector_numbers": [
+    "65"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_attack_draw_follows_host_controller",
+    "foundation.effects.attached_attack_grants_stack",
+    "foundation.effects.attached_flying_rejects_ground_blocker",
+    "foundation.effects.attached_pump_flying_attack_draw",
+    "foundation.effects.attached_pump_grant_source_leaves"
+  ],
+  "set_cases": [
+    "set.BRO.take-flight"
+  ]
+}

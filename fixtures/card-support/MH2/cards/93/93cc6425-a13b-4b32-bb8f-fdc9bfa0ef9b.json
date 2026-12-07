@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Extruder",
+  "oracle_id": "93cc6425-a13b-4b32-bb8f-fdc9bfa0ef9b",
+  "collector_numbers": [
+    "296"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_plus_one_counter",
+    "foundation.effects.artifact_sacrifice_damage_rejects_foreign_artifact",
+    "foundation.effects.artifact_sacrifice_damage_rejects_nonartifact",
+    "foundation.effects.oracle_creature_sacrifice_activation_rejects_opponents_permanent",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.UDS.extruder"
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.EOE.illvoi-galeblade";
+case = "Illvoi Galeblade flashes in, sacrifices itself to draw, and its flying copy is a legal Plummet target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Illvoi Galeblade", "flash", "flying", "sacrifice", "draw"];
+covers = ["601.3", "602.2b", "608.2c", "701.17a", "702.8", "702.9"];
+
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 1, green: 2, colorless: 4 };
+  card "Illvoi Galeblade" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plummet" as $plummet { owner = A; zone = hand; }
+  card "Illvoi Galeblade" as $galeblade { owner = A; controller = A; zone = hand; }
+  card "Tormod's Crypt" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $galeblade;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $galeblade ability printed 3;
+  B pass priority;
+  A cast $plummet targeting $flyer;
+}

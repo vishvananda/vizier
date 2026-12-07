@@ -1,0 +1,15 @@
+legal;
+A.life = 21;
+B.life = 20;
+$weaver.zone = battlefield;
+$other.zone = battlefield;
+$weaver.damage = 2;
+$other.damage = 2;
+$pyroclasm.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Saproling"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+stack.objects = [];
+battlefield.objects = [$weaver, $other, $created_token_1];

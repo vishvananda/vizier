@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.temporary_exile.land_near_miss_valid_control";
+case = "A legal opposing artifact can be exiled alongside the land near miss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-exile", "source-duration", "boundary:recipient-root-order"];
+covers = ["400.7", "603.3d", "610.3", "610.3a", "610.3b"];
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  card "Urza's Bauble" as $valid { owner = B; controller = B; zone = battlefield; }
+  card "Darksteel Citadel" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Banishing Light" as $prison;
+  A choose for $prison choice 0 = $valid;
+  A pass priority; B pass priority;
+}

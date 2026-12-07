@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.voice_of_duty_unrecolored_damage_control";
+case = "The same unmodified red Rolling Earthquake damages the flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Voice of Duty", "flying", "protection", "green", "damage", "aura", "attachment", "targeting"];
+covers = ["120.3", "303.4c", "702.9a", "702.16b", "702.16c", "702.16e", "704.5m"];
+
+state {
+  mana A = { green: 2, red: 5, colorless: 2 };
+  card "Voice of Duty" as $voice { owner = A; controller = A; zone = battlefield; }
+  card "Horned Turtle" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Flamespeaker's Will" as $matching_aura targeting $voice;
+  A cast "Lifelace" as $setter targeting $matching_aura;
+  A cast "Monstrous Rage" as $role_spell targeting $voice;
+  A cast "Rolling Earthquake" as $quake hold choosing { variable x = 1; };
+  A pass priority;
+  B pass priority;
+  A cast "Fault Line" as $ground_sweep choosing { variable x = 1; };
+}

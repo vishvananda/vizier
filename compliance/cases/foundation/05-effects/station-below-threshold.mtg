@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.station.below_threshold";
+case = "Station below the charge threshold grants neither the creature type nor keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "station", "charge counter"];
+covers = ["702.184a", "721.2a", "721.2b"];
+
+state {
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $ship { owner = A; controller = A; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $pilot { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $ship ability printed 1 choosing { sacrifice = $pilot; };
+}

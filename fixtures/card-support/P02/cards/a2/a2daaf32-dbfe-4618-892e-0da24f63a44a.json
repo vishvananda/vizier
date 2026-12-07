@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Angel of Mercy",
+  "oracle_id": "a2daaf32-dbfe-4618-892e-0da24f63a44a",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.P02.angel-of-mercy",
+    "set.P02.angel-of-mercy.enters-gain-life",
+    "set.P02.angel-of-mercy.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.angel-of-mercy",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.P02.angel-of-mercy.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ white: 1, colorless: 4 }"
+      }
+    },
+    {
+      "case_id": "set.P02.angel-of-mercy.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

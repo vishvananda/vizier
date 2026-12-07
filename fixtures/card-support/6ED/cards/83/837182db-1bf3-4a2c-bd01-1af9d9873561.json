@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Unsummon",
+  "oracle_id": "837182db-1bf3-4a2c-bd01-1af9d9873561",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_to_owner_hand",
+    "foundation.effects.move_target_to_owner_hand_rejects_land"
+  ],
+  "set_cases": [
+    "set.2ED.unsummon_returns_creature"
+  ]
+}

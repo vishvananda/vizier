@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M13.cower-in-fear";
+case = "Cower in Fear gives opposing creatures -1/-1 through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Cower in Fear", "instant", "opponent-controlled", "power", "toughness", "until-end-of-turn"];
+covers = ["601.2", "608.2c", "611.2c", "613.1", "613.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cower in Fear" as $spell { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $small { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $large { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $friendly { owner = B; controller = A; zone = battlefield; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+}

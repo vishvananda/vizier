@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Pillarfield Ox",
+  "oracle_id": "0f7c70c4-9795-4c76-8b27-043942a963c6",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CNS.pillarfield-ox",
+    "set.M13.pillarfield-ox",
+    "set.M14.pillarfield-ox",
+    "set.ZEN.pillarfield-ox"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.pillarfield-ox",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Ox\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

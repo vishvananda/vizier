@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.afflict_independent_instances";
+case = "Each printed Afflict instance triggers separately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "afflict", "life-loss"];
+covers = ["509.1h", "603.2", "603.3", "608.2", "702.130"];
+
+definitions {
+  card @subject { name = "Generic Afflict Combatant"; types = [creature]; power = 2; toughness = 3;
+    oracle_text = "Afflict 1\nAfflict 2"; }
+  card @prop { name = "Generic Harmless Combatant"; types = [artifact, creature]; power = 0; toughness = 20; }
+}
+
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @prop as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

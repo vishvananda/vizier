@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.USG.shivan-raptor";
+case = "Shivan Raptor attacks immediately, kills before return damage, and pays echo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Shivan Raptor", "first strike", "haste", "echo", "upkeep", "payment"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "702.7a", "702.7b", "702.10a", "702.30a"];
+
+# Recipient impact: composes existing keyword and compiler_echo.rs trigger/payment shapes.
+# Native echo proof: foundation.turn.echo_paid_preserves_source and foundation.turn.echo_declined_sacrifices_source. Recipient support is unverified on this base.
+state {
+  card "Shivan Raptor" as $attacker { owner = A; controller = A; zone = battlefield; }
+  card "Shivan Raptor" as $source { owner = B; controller = B; zone = battlefield; }
+  card "Alaborn Trooper" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { red: 1, colorless: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

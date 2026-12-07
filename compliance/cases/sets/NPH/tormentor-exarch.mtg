@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.NPH.tormentor-exarch";
+case = "Tormentor Exarch chooses each enter-the-battlefield mode and applies the chosen power and toughness change";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Tormentor Exarch", "enters", "choose-one", "+2/+0", "-0/-2", "until-end-of-turn"];
+covers = ["603.2", "603.3", "700.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tormentor Exarch" as $plus_exarch { owner = A; zone = hand; }
+  card "Tormentor Exarch" as $minus_exarch { owner = A; zone = hand; }
+  card "Balduvian Bears" as $plus_target { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $minus_target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 6 };
+}
+
+actions {
+  A cast $plus_exarch as $plus_spell;
+  A choose for $plus_exarch choice 0 = [1];
+  A choose for $plus_exarch choice 0 = $plus_target;
+  A pass priority;
+  B pass priority;
+  A cast $minus_exarch as $minus_spell;
+  A choose for $minus_exarch choice 0 = [2];
+  A choose for $minus_exarch choice 0 = $minus_target;
+  A pass priority;
+  B pass priority;
+}

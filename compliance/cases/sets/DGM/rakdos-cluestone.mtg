@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.DGM.rakdos-cluestone";
+case = "Rakdos Cluestone makes either color of mana and can be sacrificed to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Rakdos Cluestone", "artifact", "activated-ability", "mana", "choice", "tap", "sacrifice", "draw"];
+covers = ["106.1a", "118.3", "601.2h", "602.2b", "605.1a", "605.3a", "605.3b", "701.21a", "701.26a", "121.2"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rakdos Cluestone" as $black_draw_source { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Cluestone" as $red_draw_source { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Cluestone" as $black_spell_source { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Cluestone" as $red_spell_source { owner = A; controller = A; zone = battlefield; }
+  card "Rakdos Cluestone" as $draw_source { owner = A; controller = A; zone = battlefield; }
+  card "Muck Rats" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Expedite" as $cantrip { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $spell_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $ability_draw { owner = A; zone = library; }
+  mana A = { black: 0, red: 0 };
+}
+
+actions {
+  A activate $black_spell_source ability printed 1 producing black;
+  A cast $payment_spell;
+  A activate $red_spell_source ability printed 1 producing red;
+  A cast $cantrip targeting $payment_spell;
+  A activate $black_draw_source ability printed 1 producing black;
+  A activate $red_draw_source ability printed 1 producing red;
+  A activate $draw_source ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

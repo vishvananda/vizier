@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.colossus_of_sardia";
+case = "Colossus of Sardia can pay nine mana to untap during its upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Colossus of Sardia", "activated-ability", "trample", "untap", "upkeep"];
+covers = ["118.3", "602.1", "602.2b", "608.2c", "701.26b"];
+
+state {
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  card "Colossus of Sardia" as $colossus {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 9 };
+}
+
+actions {
+  A activate $colossus ability printed 3;
+}

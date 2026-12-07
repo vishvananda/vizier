@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.characteristic_count.controller_creatures";
+case = "The creature count follows the source's current controller as another creature leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "characteristic-defining-ability", "controller", "creature"];
+covers = ["208.2a", "604.3", "613.4a", "702.26b"];
+
+template {
+  subject @subject from "Scion of the Wild";
+  parameters { power = 2; toughness = 2; }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @subject as $subject { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $remaining { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $returning { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $phased { owner = A; controller = A; zone = battlefield; phased_out = true; }
+  card "Urza's Bauble" as $relic { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A cast "Unsummon" targeting $returning; }

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ARN.bird_maiden";
+case = "A ground creature cannot block Bird Maiden";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Bird Maiden", "combat", "flying", "illegal"];
+covers = ["509.1b", "702.9b"];
+
+state {
+  card "Bird Maiden" as $maiden {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$maiden] at B hold;
+  B block [$bear -> $maiden];
+}

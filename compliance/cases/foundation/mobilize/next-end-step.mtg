@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.mobilize.next_end_step";
+case = "Mobilize sacrifices all three created Warriors at the next end step and leaves an unrelated Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mobilize"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cdd1a043-bd47-4197-be26-e2f7d3f1d209" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

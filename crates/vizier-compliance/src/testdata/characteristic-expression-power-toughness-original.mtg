@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.effects.characteristic_expression_power_toughness";
+case = "A characteristic count composes with checked arithmetic before defining power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "characteristic-defining-ability", "continuous-effect", "opponent", "power", "toughness"];
+covers = ["102.2", "107.1", "208.2", "208.2a", "604.3", "604.3a", "611.3a", "613.4a"];
+
+definitions {
+  card @avenger {
+    name = "Generic Artifact Avenger";
+    types = [creature];
+    power = 0;
+    toughness = 0;
+    abilities {
+      static power_toughness_equal_to count opponents_artifacts plus 1;
+    }
+  }
+  card @relic { name = "Generic Counted Relic"; types = [artifact]; }
+}
+
+state {
+  card @avenger as $avenger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @relic as $own_relic { owner = A; controller = A; zone = battlefield; }
+  card @relic as $opposing_relic_one { owner = B; controller = B; zone = battlefield; }
+  card @relic as $opposing_relic_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$avenger] at B hold;
+}

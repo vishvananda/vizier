@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.blight.empty_hand";
+case = "Blight cost selects exactly one controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "blight"];
+covers = ["701.68", "602.2b", "608.2c", "122.1"];
+
+state {
+  card oracle "b7163800-41fc-410a-9650-50ae90842170" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $body { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $subject ability printed 1 choosing { sacrifice = $body; };
+}

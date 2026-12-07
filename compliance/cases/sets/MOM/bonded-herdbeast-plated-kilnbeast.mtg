@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.MOM.bonded-herdbeast-plated-kilnbeast";
+case = "Bonded Herdbeast pays red Phyrexian mana to transform into Plated Kilnbeast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Bonded Herdbeast", "activated-ability", "menace", "phyrexian-mana", "transform"];
+covers = ["602.2b", "701.27a", "712.8a", "702.111a"];
+
+state {
+  card "Bonded Herdbeast // Plated Kilnbeast" as $herdbeast {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 4, red: 1 };
+}
+
+actions { A activate $herdbeast ability printed 1; }

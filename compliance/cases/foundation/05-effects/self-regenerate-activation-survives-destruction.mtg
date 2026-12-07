@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.effects.self_regenerate_activation_survives_destruction";
+case = "A paid self-regeneration activation keeps its source on the battlefield, tapped, through a destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "destroy", "regeneration", "replacement-effect", "class-template"];
+covers = ["602.1", "602.2b", "701.8a", "701.15a", "701.15b"];
+
+template {
+  subject @regenerator from "Drowned";
+  parameters {
+    pool = { black: 1 };  # the activation cost, paid once
+    position = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card "Swamp" as $swamp_one { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_two { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $wastes { owner = A; controller = A; zone = battlefield; }
+  card @regenerator as $regenerator {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $regenerator ability printed %{position};
+  A cast "Murder" as $destroy targeting $regenerator;
+}

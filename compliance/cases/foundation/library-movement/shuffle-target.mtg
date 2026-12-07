@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_movement.shuffle_target";
+case = "Boggart Forager shuffles the announced player's library after paying its sacrifice cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "shuffle", "target-player", "boundary:recipient-root-order", "persistence:library-shuffle"];
+covers = ["115.1c", "602.2", "608.2b", "701.24a"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "cef9e0d3-5e28-4c5f-88fc-0d78af5a4db1" as $forager { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = B.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; zone = B.library; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $unchanged_bottom;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $unchanged_top;
+  }
+}
+
+actions {
+  A activate $forager ability printed 1 targeting B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

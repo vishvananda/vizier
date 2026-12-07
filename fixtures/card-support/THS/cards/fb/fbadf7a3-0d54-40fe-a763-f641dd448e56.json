@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Sedge Scorpion",
+  "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56",
+  "collector_numbers": [
+    "177"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.THS.sedge-scorpion",
+    "set.THS.sedge-scorpion.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.sedge-scorpion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Scorpion\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.THS.sedge-scorpion.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

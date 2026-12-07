@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOM.myr-propagator";
+case = "Myr Propagator pays three mana and taps to make an untapped copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "copy", "token", "activated-ability"];
+covers = ["602.2", "707.2", "701.6a"];
+
+state {
+  card oracle "d071e2fc-3be8-4168-afa9-ba34edad18b9" as $source {
+    owner = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $source ability printed 1 creating $copy;
+}

@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.adapt.existing_counter";
+case = "An existing plus one counter prevents adapt without preventing activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adapt", "foundation", "counters"];
+covers = ["701.46a", "122.1", "602.2b", "608.2c"];
+
+state {
+  card oracle "75132177-0881-4158-9d65-73f5ba9d4402" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  mana A = { blue: 2, colorless: 4 };
+}
+actions {
+  A activate $subject ability printed 1;
+}

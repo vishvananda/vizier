@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.UDS.flame-jet";
+case = "Flame Jet damages either player and a planeswalker, and cycles for a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Flame Jet", "damage", "player", "planeswalker", "cycling", "draw"];
+covers = ["115.1a", "120.3a", "601.2", "608.2c", "702.29a", "702.29b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 3, colorless: 5 };
+  player B { life = 20; }
+  card "Flame Jet" as $jet_walker { owner = A; controller = A; zone = hand; }
+  card "Flame Jet" as $jet_cycle { owner = A; controller = A; zone = hand; }
+  card "Flame Jet" as $jet_player { owner = A; controller = A; zone = hand; }
+  card "Flame Jet" as $jet_self { owner = A; controller = A; zone = hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 10}; owner = B; controller = B; zone = battlefield; }
+  card "Island" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $jet_walker as $walker_spell targeting $walker;
+  A activate $jet_cycle ability printed 2;
+  A cast $jet_player targeting B;
+  A cast $jet_self targeting A;
+}

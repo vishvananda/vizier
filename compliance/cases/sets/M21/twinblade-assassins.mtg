@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.M21.twinblade-assassins";
+case = "Twinblade Assassins draws at your end step after a creature dies this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Twinblade Assassins", "end-step", "conditional-trigger", "creature-died", "draw"];
+covers = ["603.2", "603.4", "514.2"];
+
+state {
+  mana A = { colorless: 2, black: 4 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Twinblade Assassins" as $assassins { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Twinblade Assassins" as $opposing_assassins { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $opposing_draw { owner = B; zone = library; }
+  card "Balduvian Bears" as $second_victim { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = A; zone = library; }
+  card "Forest" as $next { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $victim;
+  A cast "Bilbo's Deadly Slice" as $second_removal targeting $second_victim;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LRW.jace-beleren";
+case = "All three Jace Beleren loyalty abilities resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "planeswalker", "loyalty"];
+covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
+
+state {
+  card "Jace Beleren" as $subject { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 11}; }
+  mana A = { blue: 12, colorless: 12 };
+  zone A.library bottom_to_top { card "Urza's Bauble" as $a_library_0; card "Urza's Bauble" as $a_library_1; card "Urza's Bauble" as $a_library_2; card "Urza's Bauble" as $a_library_3; card "Urza's Bauble" as $a_library_4; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $b_library_0; card "Urza's Bauble" as $b_library_1; card "Urza's Bauble" as $b_library_2; card "Urza's Bauble" as $b_library_3; card "Urza's Bauble" as $b_library_4; card "Urza's Bauble" as $b_library_5; card "Urza's Bauble" as $b_library_6; card "Urza's Bauble" as $b_library_7; card "Urza's Bauble" as $b_library_8; card "Urza's Bauble" as $b_library_9; card "Urza's Bauble" as $b_library_10; card "Urza's Bauble" as $b_library_11; card "Urza's Bauble" as $b_library_12; card "Urza's Bauble" as $b_library_13; card "Urza's Bauble" as $b_library_14; card "Urza's Bauble" as $b_library_15; card "Urza's Bauble" as $b_library_16; card "Urza's Bauble" as $b_library_17; card "Urza's Bauble" as $b_library_18; card "Urza's Bauble" as $b_library_19; card "Urza's Bauble" as $b_library_20; card "Urza's Bauble" as $b_library_21; card "Urza's Bauble" as $b_library_22; card "Urza's Bauble" as $b_library_23; card "Urza's Bauble" as $b_library_24; }
+}
+actions {
+A activate $subject ability printed 3 targeting B;
+A cast "Disperse" as $recall1 targeting $subject;
+A cast $subject;
+A activate $subject ability printed 2 targeting B;
+A cast "Disperse" as $recall2 targeting $subject;
+A cast $subject;
+A activate $subject ability printed 1;
+}

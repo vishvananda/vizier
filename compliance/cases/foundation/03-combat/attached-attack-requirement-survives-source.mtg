@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.combat.attached_attack_requirement_survives_source";
+case = "Nettling Curse's attack requirement survives the Aura's removal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "attack-requirement", "combat", "illegal"];
+covers = ["508.1a", "508.1d", "603.2", "611.2"];
+
+template {
+  subject @host from "Alaborn Trooper";
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { black: 1, red: 1, colorless: 3, white: 1 };
+  card @host as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast "Nettling Curse" as $curse targeting $host hold;
+  B pass priority;
+  A pass priority;
+  B activate $curse ability printed 3 hold;
+  B pass priority;
+  A pass priority;
+  B cast "Demystify" as $remove targeting $curse;
+  B attack [] at A hold;
+}

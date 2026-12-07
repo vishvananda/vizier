@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BRO.argothian-sprite";
+case = "Argothian Sprite repeatedly gains two counters and allows a nonartifact blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Argothian Sprite", "activated-ability", "blocking", "artifact", "counter"];
+covers = ["509.1b", "602.2b", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Argothian Sprite" as $sprite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Argothian Sprite" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 14 };
+}
+
+actions {
+  A activate $sprite ability printed 2;
+  A activate $sprite ability printed 2;
+  A attack [$sprite] at B hold;
+  B block [$blocker -> $sprite];
+}

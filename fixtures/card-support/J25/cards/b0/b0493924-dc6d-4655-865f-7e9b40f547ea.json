@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "name": "Malcator's Watcher",
+  "oracle_id": "b0493924-dc6d-4655-865f-7e9b40f547ea",
+  "collector_numbers": [
+    "324"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.J25.malcator-s-watcher",
+    "set.J25.malcator-s-watcher.dies-draw",
+    "set.J25.malcator-s-watcher.flying",
+    "set.J25.malcator-s-watcher.vigilance",
+    "set.ONE.malcator-s-watcher",
+    "set.ONE.malcator-s-watcher.dies-draw",
+    "set.ONE.malcator-s-watcher.flying",
+    "set.ONE.malcator-s-watcher.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J25.malcator-s-watcher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Drone\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.J25.malcator-s-watcher.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.J25.malcator-s-watcher.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.J25.malcator-s-watcher.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.plot_library_no_eligible_card";
+case = "An optional plot selection finishes when the inspected cards are all lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "plot", "library"];
+covers = ["608.2d", "609.3", "702.170"];
+
+state {
+  mana A = { colorless: 3, green: 1, blue: 1 };
+  card oracle "41246140-4b44-40c4-b92b-501e49c50bf7" as $spell { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+  }
+}
+
+actions { A cast $spell; }

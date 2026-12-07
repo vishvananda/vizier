@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ULG.treacherous-link";
+case = "Treacherous Link redirects all damage to its enchanted creature to that creature's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Treacherous Link", "Aura", "attachment", "damage", "replacement", "redirection"];
+covers = ["303.4", "614.1", "614.9", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  card "Dutiful Servants" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Treacherous Link" as $aura { owner = A; zone = A.hand; }
+  card "Shock" as $damage { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A cast $damage targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

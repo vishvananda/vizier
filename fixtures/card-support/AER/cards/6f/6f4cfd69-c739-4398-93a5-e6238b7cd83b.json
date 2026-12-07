@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Prizefighter Construct",
+  "oracle_id": "6f4cfd69-c739-4398-93a5-e6238b7cd83b",
+  "collector_numbers": [
+    "172"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AER.prizefighter-construct"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.prizefighter-construct",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 6,
+        "subtypes": "[\"Construct\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Alpha Tyrranax",
+  "oracle_id": "8bed1349-4d0a-4544-ba66-c38e72cd2863",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOM.alpha-tyrranax"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.alpha-tyrranax",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Beast\", \"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

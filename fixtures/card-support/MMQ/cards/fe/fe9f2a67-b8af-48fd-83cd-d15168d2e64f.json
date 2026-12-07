@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Cho-Manno's Blessing",
+  "oracle_id": "fe9f2a67-b8af-48fd-83cd-d15168d2e64f",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_artifact_opponent_turn",
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.casting.flash_creature_upkeep",
+    "foundation.casting.flash_near_miss",
+    "foundation.effects.aura_chosen_protection_rejects_target",
+    "foundation.effects.aura_chosen_protection_white"
+  ],
+  "set_cases": [
+    "set.MMQ.cho-manno-s-blessing"
+  ]
+}

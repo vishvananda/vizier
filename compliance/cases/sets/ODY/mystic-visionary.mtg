@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ODY.mystic-visionary";
+case = "Mystic Visionary has flying at seven cards and lacks it at six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Mystic Visionary", "threshold", "flying", "continuous-effect"];
+covers = ["207.2c", "509.1b", "611.3a", "702.9b"];
+
+state {
+  card "Mystic Visionary" as $active { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mystic Visionary" as $inactive { owner = B; controller = B; zone = battlefield; }
+  card "Drag Under" as $a1 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a2 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a3 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a4 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a5 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a6 { owner = A; zone = graveyard; }
+  card "Drag Under" as $a7 { owner = A; zone = graveyard; }
+  card "Drag Under" as $b1 { owner = B; zone = graveyard; }
+  card "Drag Under" as $b2 { owner = B; zone = graveyard; }
+  card "Drag Under" as $b3 { owner = B; zone = graveyard; }
+  card "Drag Under" as $b4 { owner = B; zone = graveyard; }
+  card "Drag Under" as $b5 { owner = B; zone = graveyard; }
+  card "Drag Under" as $b6 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$active] at B hold;
+  B block [$inactive -> $active];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TDM.adorned-crocodile";
+case = "Adorned Crocodile creates its Zombie Druid when it dies and renews from the graveyard onto an opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Adorned Crocodile", "dies", "Zombie", "renew", "counter", "graveyard"];
+covers = ["603.6a", "111.1", "207.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 3, colorless: 1 };
+  card "Adorned Crocodile" as $dead { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $dead;
+  A activate $dead ability printed 2 targeting $target;
+}

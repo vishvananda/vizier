@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.IKO.sea-dasher-octopus";
+case = "Sea-Dasher Octopus mutates under an attacker and draws on combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:IKO", "Sea-Dasher Octopus", "flash", "mutate", "combat damage", "draw"];
+covers = ["601.3", "510.2", "603.2", "702.8", "702.140", "121.2"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Air Elemental" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sea-Dasher Octopus" as $octopus { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+}
+
+actions {
+  A attack [$host] at B hold;
+  A cast $octopus hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A pass priority;
+  B pass priority;
+  A choose for $octopus choice 0 = 2;
+  B block [];
+}

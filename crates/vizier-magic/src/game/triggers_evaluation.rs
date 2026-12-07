@@ -1,0 +1,853 @@
+//! Scoped inputs and evaluation for a resolving stack ability.
+
+use vizier_content_magic::attached_entry_power_damage_program;
+use vizier_content_magic::{AbilityDefinition, AbilityLinkRole, ProgramId};
+use vizier_rules::ValueType;
+
+use crate::game::EngineFault;
+use crate::game::evaluator::sequence::{Chunk, Mode, Stop};
+use crate::game::evaluator::{ProgramEffect, RuntimeValue, evaluate_verified};
+use crate::game::query::{AbilityTargetQueries, RulesQuery};
+use crate::state::{
+    ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, StackChoices, TargetRef,
+    TypedValue,
+};
+
+/// The program of a modal trigger is selected by its announced mode, while
+/// the stack record retains the trigger's base program for an unannounced
+/// ability. Mode choices are themselves authoritative stack state, so this
+/// remains stable across replay without duplicating the selected program.
+pub(in crate::game) fn selected_resolution_program(
+    definition: &AbilityDefinition,
+    ability: &StackAbilityState,
+    choices: &StackChoices,
+) -> ProgramId {
+    let announced_choices = if choices.modes.is_empty() {
+        &ability.choices
+    } else {
+        choices
+    };
+    announced_choices
+        .modes
+        .first()
+        .and_then(|selected| {
+            definition.mode_choice.as_ref().and_then(|choice| {
+                choice
+                    .modes
+                    .iter()
+                    .find(|mode| mode.ordinal == selected.0)
+                    .map(|mode| mode.program)
+            })
+        })
+        .unwrap_or(ability.program)
+}
+
+pub(in crate::game) fn new_stack_evaluation(
+    engine: RulesQuery<'_>,
+    ability: &StackAbilityState,
+) -> Result<crate::state::ProgramEvaluation, EngineFault> {
+    new_stack_evaluation_with_choices(engine, ability, &ability.choices)
+}
+
+pub(in crate::game) fn new_stack_evaluation_with_choices(
+    engine: RulesQuery<'_>,
+    ability: &StackAbilityState,
+    choices: &StackChoices,
+) -> Result<crate::state::ProgramEvaluation, EngineFault> {
+    let definition = engine
+        .pack
+        .catalog()
+        .ability(ability.definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let program_id = selected_resolution_program(definition, ability, choices);
+    let (program, report) = engine
+        .pack
+        .verified_program(program_id)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let parameters = stack_parameters(engine, program, definition, ability, choices, None)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    Ok(crate::state::ProgramEvaluation {
+        splice_ordinal: None,
+        mode_ordinal: None,
+        completed_mode_credit: 0,
+        clash_replenished_work: 0,
+        completed_vote: None,
+        entry_copy_answers: Vec::new(),
+        program: program_id,
+        continuation: crate::state::EvaluationContinuation::new(
+            program,
+            parameters,
+            report.register_count,
+            report.worst_case_work,
+        )
+        .map_err(|_| EngineFault::ProgramEvaluation)?,
+        requests: std::collections::VecDeque::new(),
+    })
+}
+
+pub(in crate::game) fn resume_stack_evaluation(
+    engine: RulesQuery<'_>,
+    ability: &StackAbilityState,
+    evaluation: &mut crate::state::ProgramEvaluation,
+    work: u64,
+) -> Result<crate::game::evaluator::sequence::Chunk, EngineFault> {
+    let definition = engine
+        .pack
+        .catalog()
+        .ability(ability.definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let (program, report) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if evaluation.program != selected_resolution_program(definition, ability, &ability.choices) {
+        return Err(EngineFault::AbilityProgram);
+    }
+    let mode = if super::super::schedule::returned_object_watcher(
+        engine.pack.catalog(),
+        definition,
+        program,
+    )
+    .is_some()
+    {
+        // Plan the move with its watcher so the watcher can capture the
+        // successful battlefield arrival.
+        if work < report.worst_case_work {
+            return Ok(Chunk {
+                effects: Vec::new(),
+                complete: false,
+                fizzled: false,
+                stop: Stop::Work {
+                    required: report.worst_case_work,
+                },
+            });
+        }
+        Mode::Drain
+    } else {
+        Mode::SliceUntilEffect { work }
+    };
+    let targets =
+        selected_mode_targets(definition, &ability.choices).unwrap_or(&definition.targets);
+    let mut chunk = evaluation
+        .continuation
+        .resume(
+            &AbilityTargetQueries {
+                observation: crate::game::query::TargetObservation::for_ability(
+                    definition,
+                    &ability.captured,
+                ),
+                query: engine,
+                ability: definition.id,
+                groups: targets,
+                choices: &ability.choices,
+                source_controller: ability.controller,
+                source: ability.source.clone(),
+                variables: Some(&ability.choices.variables),
+            },
+            engine.pack.ruleset(),
+            program,
+            mode,
+        )
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    crate::game::text_words::stack_program_effects(engine, ability, definition, &mut chunk.effects);
+    Ok(chunk)
+}
+
+#[path = "triggers_meld_inputs.rs"]
+pub(super) mod meld_inputs;
+
+use super::targets::selected_mode_targets;
+
+pub(in crate::game) fn conditional_stack_effects<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    ability: &StackAbilityState,
+    definition: &AbilityDefinition,
+    applies: bool,
+    program_override: Option<vizier_content_magic::ProgramId>,
+    payment_choices: &StackChoices,
+) -> Result<Vec<ProgramEffect>, EngineFault> {
+    let engine = engine.into();
+    let applies = applies && resolution_condition_holds(engine, ability, definition)?;
+    stack_effects(
+        engine,
+        ability,
+        definition,
+        applies,
+        program_override,
+        payment_choices,
+    )
+}
+
+pub(in crate::game) fn resolution_condition_holds(
+    engine: RulesQuery<'_>,
+    ability: &StackAbilityState,
+    definition: &AbilityDefinition,
+) -> Result<bool, EngineFault> {
+    if matches!(
+        ability.kind,
+        StackAbilityKind::Triggered { .. } | StackAbilityKind::ReflexiveTriggered { .. }
+    ) {
+        let trigger = definition
+            .trigger
+            .as_ref()
+            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        if !crate::game::trigger_condition::resolution_holds(engine, ability, trigger) {
+            return Ok(false);
+        }
+        // Cumulative upkeep checks that its source is on the battlefield at
+        // resolution (CR 702.24a). Printed counter-based payments can still
+        // consult last known information after their source leaves.
+        if engine
+            .pack
+            .catalog()
+            .registries
+            .mechanics
+            .get(definition.mechanic)
+            .is_some_and(|mechanic| {
+                matches!(
+                    mechanic.external_id.as_str(),
+                    "upkeep.cumulative_payment"
+                        | "upkeep.cumulative_life_payment"
+                        | "upkeep.cumulative_sacrifice_land_payment"
+                )
+            })
+            && !matches!(&ability.source, ObjectReference::Live(source)
+                if engine.object(*source).is_some_and(|row|
+                    matches!(&row.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)))
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+pub(in crate::game) fn stack_effects(
+    engine: RulesQuery<'_>,
+    ability: &StackAbilityState,
+    definition: &AbilityDefinition,
+    applies: bool,
+    program_override: Option<vizier_content_magic::ProgramId>,
+    payment_choices: &StackChoices,
+) -> Result<Vec<ProgramEffect>, EngineFault> {
+    if !applies
+        || (ability.captured.is_empty()
+            && (vizier_content_magic::discarded_card_exile::is_ability(
+                engine.pack.catalog(),
+                definition,
+            ) || vizier_content_magic::scheduled_exile_return::is_payload(
+                engine.pack.catalog(),
+                definition,
+            )))
+    {
+        return Ok(Vec::new());
+    }
+    let program_id = program_override
+        .unwrap_or_else(|| selected_resolution_program(definition, ability, payment_choices));
+    let (program, verification) = engine
+        .pack
+        .verified_program(program_id)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let parameters =
+        match stack_parameters(engine, program, definition, ability, payment_choices, None) {
+            Some(parameters) => parameters,
+            // An ability on the stack exists independently of its source and
+            // resolves for as much as it can. An Aura's ability whose attached
+            // object can no longer be determined has nothing to act on: the
+            // object it was attached to left the battlefield, which ended the
+            // attachment before the Aura's own last known information was
+            // recorded. That is a resolution that does nothing, not a malformed
+            // program. Rules invariants the parameters also check, an unknown
+            // controller among them, still fault.
+            None if resolves_without_attachment(engine, definition, ability) => {
+                return Ok(Vec::new());
+            }
+            None => return Err(EngineFault::ProgramEvaluation),
+        };
+    let mut effects = evaluate_stack_program(
+        engine,
+        ability,
+        definition,
+        program,
+        verification,
+        parameters,
+    )
+    .map_err(|_| EngineFault::ProgramEvaluation)?;
+    crate::game::text_words::stack_program_effects(engine, ability, definition, &mut effects);
+    Ok(effects)
+}
+
+pub(in crate::game) fn evaluate_stack_program(
+    engine: RulesQuery<'_>,
+    ability: &StackAbilityState,
+    definition: &AbilityDefinition,
+    program: &vizier_rules::Program,
+    verification: vizier_rules::VerificationReport,
+    parameters: Vec<RuntimeValue>,
+) -> Result<Vec<ProgramEffect>, crate::game::evaluator::EvaluationError> {
+    let targets =
+        selected_mode_targets(definition, &ability.choices).unwrap_or(&definition.targets);
+    evaluate_verified(
+        &AbilityTargetQueries {
+            observation: crate::game::query::TargetObservation::for_ability(
+                definition,
+                &ability.captured,
+            ),
+            query: engine,
+            ability: definition.id,
+            groups: targets,
+            choices: &ability.choices,
+            source_controller: ability.controller,
+            source: ability.source.clone(),
+            variables: Some(&ability.choices.variables),
+        },
+        engine.pack.ruleset(),
+        program,
+        verification,
+        parameters,
+    )
+}
+
+/// Whether this ability needs an attached object it cannot find.
+///
+/// Only the attachment is allowed to be missing. The controller must still
+/// be a real player, so a genuine state invariant keeps faulting.
+pub(in crate::game) fn resolves_without_attachment(
+    engine: RulesQuery<'_>,
+    definition: &AbilityDefinition,
+    ability: &StackAbilityState,
+) -> bool {
+    // These observers carry the relevant incarnation in their event payload.
+    if definition.trigger.as_ref().is_some_and(|trigger| {
+        trigger.captures.iter().any(|capture| {
+            matches!(
+                capture,
+                vizier_content_magic::TriggerCapture::ZoneChangeSuccessor
+                    | vizier_content_magic::TriggerCapture::StepAttachedObject
+            )
+        })
+    }) {
+        return false;
+    }
+    // Player-attachment observers retain the event's player in their capture.
+    // Their resolution does not need an attached object, including after the
+    // observing Aura has departed or changed attachments.
+    if definition.trigger.as_ref().is_some_and(|trigger| {
+        matches!(
+            trigger.subject,
+            vizier_content_magic::TriggerSubject::AttacksAttachedPlayer
+                | vizier_content_magic::TriggerSubject::AttacksAttachedOrSourcePlayer
+                | vizier_content_magic::TriggerSubject::PlayerAttacksSourceController
+        )
+    }) {
+        return false;
+    }
+    !vizier_content_magic::aura_reincarnation::valid_capture(definition, engine.pack.catalog())
+        && definition
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject)
+        && engine.player(ability.controller).is_some()
+        && crate::game::query::attached_object_for_reference(engine, &ability.source).is_none()
+}
+
+pub(in crate::game) fn stack_parameters(
+    engine: RulesQuery<'_>,
+    program: &vizier_rules::Program,
+    definition: &AbilityDefinition,
+    ability: &StackAbilityState,
+    payment_choices: &StackChoices,
+    random_outcome: Option<bool>,
+) -> Option<Vec<RuntimeValue>> {
+    engine.reference_object(&ability.source)?;
+    engine.player(ability.controller)?;
+    match ability.kind {
+        StackAbilityKind::Activated => activated_parameters(
+            engine,
+            program,
+            definition,
+            ability,
+            payment_choices,
+            random_outcome,
+        ),
+        StackAbilityKind::Triggered { .. }
+            if vizier_content_magic::damage_history_return::is_return_program(program) =>
+        {
+            // The damage receipts retain the source's incarnation while it phases out.
+            Some(vec![
+                RuntimeValue::Ability(definition.id),
+                RuntimeValue::Object(ability.source.clone()),
+            ])
+        }
+        StackAbilityKind::Triggered { .. } | StackAbilityKind::ReflexiveTriggered { .. } => {
+            triggered_parameters(
+                engine,
+                program,
+                definition,
+                ability,
+                payment_choices,
+                random_outcome,
+            )
+        }
+    }
+}
+
+fn triggered_parameters(
+    engine: RulesQuery<'_>,
+    program: &vizier_rules::Program,
+    definition: &AbilityDefinition,
+    ability: &StackAbilityState,
+    payment_choices: &StackChoices,
+    random_outcome: Option<bool>,
+) -> Option<Vec<RuntimeValue>> {
+    let mut targets = ability.choices.targets().cloned();
+    let mut players = ability.captured.iter().filter_map(|value| match value {
+        TypedValue::Player(player) => Some(*player),
+        _ => None,
+    });
+    let mut objects = ability.captured.iter().filter_map(|value| match value {
+        TypedValue::Object(object) => Some(object.clone()),
+        _ => None,
+    });
+    let mut definitions = definition.token_definitions.iter().copied();
+    let mut integers = ability
+        .captured
+        .iter()
+        .filter_map(|value| match value {
+            TypedValue::Integer(value) if definition.resolution_number_choice.is_none() => {
+                Some(value)
+            }
+            _ => None,
+        })
+        .chain(payment_choices.variables.values());
+    let uses_attached = definition
+        .traits
+        .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject);
+    let observed_attachment = definition.trigger.as_ref().is_some_and(|trigger| {
+        trigger.captures == [vizier_content_magic::TriggerCapture::StepAttachedObject]
+    });
+    let attached = if observed_attachment {
+        let [TypedValue::Player(_), TypedValue::Object(reference)] = ability.captured.as_slice()
+        else {
+            return None;
+        };
+        Some(engine.reference_object(reference)?.id)
+    } else if definition.trigger.as_ref().is_some_and(|trigger| {
+        trigger.subject == vizier_content_magic::TriggerSubject::DamageRecipientAttachedObject
+    }) {
+        crate::game::trigger_reference::damaged_attachment(engine, definition, ability)
+    } else {
+        uses_attached
+            .then(|| crate::game::query::attached_object_for_reference(engine, &ability.source))
+            .flatten()
+    };
+    if vizier_content_magic::combat_destruction_followup::is_destruction(program) {
+        // The first captured object binds the destruction target below.
+        // The object parameter receives the remaining, original combatant.
+        objects.next()?;
+    }
+    let linked_target = if definition
+        .link
+        .is_some_and(|link| link.role == AbilityLinkRole::Pair)
+        || vizier_content_magic::combat_destruction_followup::is_reward(
+            engine.pack.catalog(),
+            definition,
+        ) {
+        match ability.captured.iter().find_map(|value| match value {
+            TypedValue::Object(reference) => Some(reference),
+            _ => None,
+        }) {
+            Some(reference) => Some(RuntimeValue::Target(TargetRef::Object(
+                engine.reference_object(reference)?.id,
+            ))),
+            None => None,
+        }
+    } else {
+        None
+    };
+    let captured_player_target = definition
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| {
+            trigger.captures == [vizier_content_magic::TriggerCapture::AttackingPlayer]
+        })
+        .then(|| {
+            ability.captured.iter().find_map(|value| match value {
+                TypedValue::Player(player) => Some(TargetRef::Player(*player)),
+                TypedValue::Bool(_)
+                | TypedValue::Integer(_)
+                | TypedValue::Object(_)
+                | TypedValue::Component(_)
+                | TypedValue::AbilityDefinition(_)
+                | TypedValue::BasicLandType(_)
+                | TypedValue::CardDefinition(_)
+                | TypedValue::CardName(_)
+                | TypedValue::CreatureType(_)
+                | TypedValue::CardType(_)
+                | TypedValue::Color(_)
+                | TypedValue::KeywordAbility(_)
+                | TypedValue::Rule(_) => None,
+            })
+        })
+        .flatten();
+    let captured_object_set =
+        super::super::schedule::registered_turn::is_ability(engine.pack.catalog(), definition.id)
+            || *program == vizier_content_magic::captured_set_exile_program()
+            || *program == vizier_content_magic::captured_exile_set_return_to_battlefield_program()
+            || *program == vizier_content_magic::mobilize_program::sacrifice_program()
+            || *program == vizier_content_magic::damage_history_return::sacrifice_program()
+            || vizier_content_magic::aura_reanimation::return_for_sacrifice(
+                engine.pack.catalog(),
+                definition.id,
+            )
+            .is_some()
+            || vizier_content_magic::destroys_nonattackers_from_observed_group(
+                engine.pack.catalog(),
+                definition,
+            )
+            || vizier_content_magic::captured_set_sacrifice::is_ability(
+                engine.pack.catalog(),
+                definition,
+            );
+    let controller_parameter = crate::game::trigger_controller_binding::parameter(program);
+    let source_object_parameter = source_object_parameter(program);
+    let copy_attachment =
+        vizier_content_magic::artifact_name_group_program::minimum(program).is_some();
+    program
+        .parameters
+        .iter()
+        .map(|parameter| match parameter.value_type {
+            ValueType::Player => {
+                let player = if super::super::trigger_parameter_role::is_validated_target(
+                    program, *parameter,
+                ) {
+                    match targets.next()? {
+                        TargetRef::Player(player) => player,
+                        TargetRef::Object(_) | TargetRef::Team(_) => return None,
+                    }
+                } else if controller_parameter == Some(*parameter) {
+                    ability.controller
+                } else if definition.trigger.as_ref().is_some_and(|trigger| {
+                    matches!(
+                        trigger.captures.as_slice(),
+                        [vizier_content_magic::TriggerCapture::SpellCaster
+                            | vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
+                    )
+                }) {
+                    players.next()?
+                } else if definition.named_conjure_definition.is_some() {
+                    // Named Conjure's sole player operand owns the new card.
+                    // A combat trigger can independently capture the damaged player.
+                    ability.controller
+                } else {
+                    players.next().unwrap_or(ability.controller)
+                };
+                engine.player(player)?;
+                Some(RuntimeValue::Player(player))
+            }
+            ValueType::Object => {
+                let object = if attached_entry_power_damage_program::is_program(program) {
+                    attached
+                        .map(ObjectReference::Live)
+                        .or_else(|| objects.next())?
+                } else if source_object_parameter == Some(*parameter)
+                    || definition.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
+                    })
+                {
+                    ability.source.clone()
+                } else if observed_attachment {
+                    objects.next()?
+                } else if uses_attached
+                    && definition.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.subject == vizier_content_magic::TriggerSubject::AttachedObject
+                            && trigger.event == vizier_content_magic::TriggerEventKind::StepOrPhase
+                    })
+                {
+                    // Prefer the current attachment; a departed Aura can use
+                    // only the exact observed host's last-known information.
+                    attached
+                        .map(ObjectReference::Live)
+                        .or_else(|| objects.next())?
+                } else {
+                    objects.next().unwrap_or_else(|| ability.source.clone())
+                };
+                Some(RuntimeValue::Object(engine.information_reference(&object)?))
+            }
+            // Preserve the resolving definition's identity. Linked payloads use
+            // it to locate their own delayed follow-up; continuous-effect
+            // creation resolves the primary owner separately through
+            // `DefinitionCatalog::continuous_program_owner`.
+            ValueType::Ability => Some(RuntimeValue::Ability(definition.id)),
+            ValueType::Definition => definitions.next().map(RuntimeValue::TokenDefinition),
+            ValueType::Target
+                if source_object_parameter == Some(*parameter)
+                    || super::super::trigger_parameter_role::is_controlled_source(
+                        program, *parameter,
+                    ) =>
+            {
+                let source = match &ability.source {
+                    ObjectReference::Live(source) => *source,
+                    ObjectReference::LastKnown(id) => engine.last_known(*id)?.object.id,
+                };
+                Some(RuntimeValue::Target(TargetRef::Object(source)))
+            }
+            ValueType::Target => targets.next().map(RuntimeValue::Target).or_else(|| {
+                linked_target.clone().or_else(|| {
+                    captured_player_target
+                        .clone()
+                        .map(RuntimeValue::Target)
+                        .or_else(|| {
+                            attached
+                                .map(|object| RuntimeValue::Target(TargetRef::Object(object)))
+                                .or(match (uses_attached, &ability.source) {
+                                    (false, ObjectReference::Live(source)) => {
+                                        Some(RuntimeValue::Target(TargetRef::Object(*source)))
+                                    }
+                                    (false, ObjectReference::LastKnown(last_known)) => {
+                                        engine.last_known(*last_known).map(|state| {
+                                            RuntimeValue::Target(TargetRef::Object(state.object.id))
+                                        })
+                                    }
+                                    _ => None,
+                                })
+                        })
+                })
+            }),
+            ValueType::Int => integers.next().map(|value| RuntimeValue::Int(value.get())),
+            ValueType::ObjectSet if copy_attachment => {
+                // Only the Aura's current or last-known attachment determines
+                // the copy. The win check also runs with an empty collection.
+                let mut attachment = Vec::new();
+                if let Some(object) = attached {
+                    let mut reference = ObjectReference::Live(object);
+                    engine.resume_information_reference(&mut reference)?;
+                    attachment.push(engine.information_reference(&reference)?);
+                }
+                Some(RuntimeValue::ObjectSet(attachment))
+            }
+            ValueType::ObjectSet => Some(RuntimeValue::ObjectSet(scoped_object_set(
+                engine,
+                ability
+                    .captured
+                    .iter()
+                    .filter(|_| captured_object_set)
+                    .filter_map(|value| {
+                        if let TypedValue::Object(reference) = value {
+                            Some(reference)
+                        } else {
+                            None
+                        }
+                    })
+                    .chain(payment_choices.ordered_objects.iter()),
+            )?)),
+            ValueType::Bool => random_outcome.map(RuntimeValue::Bool),
+            _ => None,
+        })
+        .collect()
+}
+
+fn activated_parameters(
+    engine: RulesQuery<'_>,
+    program: &vizier_rules::Program,
+    definition: &AbilityDefinition,
+    ability: &StackAbilityState,
+    resolution_choices: &StackChoices,
+    random_outcome: Option<bool>,
+) -> Option<Vec<RuntimeValue>> {
+    if super::super::ninjutsu::is_ability(definition) {
+        return super::super::ninjutsu::parameters(engine, ability);
+    }
+    let mut targets = ability.choices.targets().cloned().peekable();
+    let mut integers = resolution_choices
+        .variables
+        .values()
+        .chain(ability.captured.iter().filter_map(|value| match value {
+            TypedValue::Integer(value) => Some(value),
+            _ => None,
+        }))
+        .chain(ability.choices.variables.values());
+    let mut definitions = definition.token_definitions.iter().copied();
+    let mut objects = ability
+        .captured
+        .iter()
+        .filter_map(|value| match value {
+            TypedValue::Object(object) => Some(object),
+            _ => None,
+        })
+        .chain(
+            ability
+                .choices
+                .ordered_objects
+                .iter()
+                .chain(resolution_choices.ordered_objects.iter()),
+        );
+    let uses_attached = definition
+        .traits
+        .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject);
+    let linked_pair = definition
+        .link
+        .is_some_and(|link| link.role == AbilityLinkRole::Pair);
+    let attached = uses_attached
+        .then(|| crate::game::query::attached_object_for_reference(engine, &ability.source))
+        .flatten();
+    let source_object_parameter = source_object_parameter(program);
+    program
+        .parameters
+        .iter()
+        .map(|parameter| match parameter.value_type {
+            ValueType::Player if linked_pair => {
+                engine.player(ability.controller)?;
+                Some(RuntimeValue::Player(ability.controller))
+            }
+            ValueType::Player => {
+                let player = if matches!(targets.peek(), Some(TargetRef::Player(_))) {
+                    let Some(TargetRef::Player(player)) = targets.next() else {
+                        unreachable!("peeked player target");
+                    };
+                    player
+                } else {
+                    ability.controller
+                };
+                engine.player(player)?;
+                Some(RuntimeValue::Player(player))
+            }
+            ValueType::Target if source_object_parameter == Some(*parameter) => {
+                let source = match &ability.source {
+                    ObjectReference::Live(source) => *source,
+                    ObjectReference::LastKnown(id) => engine.last_known(*id)?.object.id,
+                };
+                Some(RuntimeValue::Target(TargetRef::Object(source)))
+            }
+            ValueType::Target => targets.next().map(RuntimeValue::Target).or_else(|| {
+                if uses_attached {
+                    return attached.map(|object| RuntimeValue::Target(TargetRef::Object(object)));
+                }
+                match &ability.source {
+                    ObjectReference::Live(source) => {
+                        Some(RuntimeValue::Target(TargetRef::Object(*source)))
+                    }
+                    ObjectReference::LastKnown(last_known) => engine
+                        .last_known(*last_known)
+                        .map(|state| RuntimeValue::Target(TargetRef::Object(state.object.id))),
+                }
+            }),
+            ValueType::Object => {
+                let object = if source_object_parameter == Some(*parameter) {
+                    ability.source.clone()
+                } else {
+                    objects
+                        .next()
+                        .cloned()
+                        .unwrap_or_else(|| ability.source.clone())
+                };
+                Some(RuntimeValue::Object(engine.information_reference(&object)?))
+            }
+            ValueType::ObjectSet => Some(RuntimeValue::ObjectSet(meld_inputs::objects(
+                engine,
+                program,
+                &ability.choices,
+                resolution_choices,
+            )?)),
+            // See `triggered_parameters`: actions receive the definition that
+            // is actually resolving, and continuous effects find their owner
+            // from the catalog link group when they are committed.
+            ValueType::Ability => Some(RuntimeValue::Ability(definition.id)),
+            ValueType::Definition => definitions.next().map(RuntimeValue::TokenDefinition),
+            ValueType::Int => integers.next().map(|value| RuntimeValue::Int(value.get())),
+            ValueType::Bool => random_outcome.map(RuntimeValue::Bool),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Finds the object parameter bound to the resolving ability's source.
+/// Other object parameters may consume observed, paid, or chosen objects.
+fn source_object_parameter(program: &vizier_rules::Program) -> Option<vizier_rules::Register> {
+    if let Some(source) =
+        vizier_content_magic::random_missing_counter_placement::source_parameter(program)
+    {
+        return Some(source);
+    }
+    if let Some(source) = vizier_content_magic::duplicate_departed_counters_source(program) {
+        return Some(source);
+    }
+    if let Some(source) = vizier_content_magic::attachment_return_program::source_parameter(program)
+    {
+        return Some(source);
+    }
+    if let Some(source) =
+        vizier_content_magic::attached_controller_return::source_parameter(program)
+    {
+        return Some(source);
+    }
+    if let Some((source, _)) =
+        vizier_content_magic::attached_shared_type_return::parameters(program)
+    {
+        return Some(source);
+    }
+    if let Some((source, _)) = vizier_content_magic::attachment_counter_token::parameters(program) {
+        return Some(source);
+    }
+    if let Some(source) = program
+        .operations
+        .iter()
+        .find_map(|operation| match operation {
+            vizier_rules::Operation::Query {
+                kind:
+                    vizier_rules::QueryKind::ImmediateSuccessor
+                    | vizier_rules::QueryKind::AttachedObject,
+                inputs,
+                ..
+            } => inputs.first().copied(),
+            _ => None,
+        })
+    {
+        return Some(source);
+    }
+    if let Some(source) = program
+        .operations
+        .iter()
+        .find_map(|operation| match operation {
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ReturnCraftedSource,
+                inputs,
+                ..
+            } => inputs.first().copied(),
+            _ => None,
+        })
+    {
+        return Some(source);
+    }
+    if let Some(parameter) = crate::game::meld::source_parameter(program) {
+        return Some(parameter);
+    }
+    program
+        .captures
+        .iter()
+        .any(|capture| {
+            capture.tag == 0
+                && capture.kind == vizier_rules::CaptureKind::SourceAtCreation
+                && capture.value_type == ValueType::Object
+        })
+        .then(|| {
+            program
+                .operations
+                .iter()
+                .find_map(|operation| match operation {
+                    vizier_rules::Operation::Capture {
+                        capture_tag: 0,
+                        value,
+                    } if value.value_type == ValueType::Object => Some(*value),
+                    _ => None,
+                })
+        })
+        .flatten()
+}
+
+fn scoped_object_set<'a>(
+    query: RulesQuery<'_>,
+    objects: impl Iterator<Item = &'a ObjectReference>,
+) -> Option<Vec<ObjectReference>> {
+    objects
+        .map(|reference| query.reference_object(reference).map(|_| reference.clone()))
+        .collect()
+}

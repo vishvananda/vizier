@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.all_graveyard_creature_count_all_zones";
+case = "A characteristic creature count includes both graveyards, filters artifacts, updates after mill, and works in all zones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "characteristic-defining-ability", "graveyard", "mill"];
+covers = ["208.2a", "604.3", "613.4a", "701.13a"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card "Mortivore" as $battlefield { owner = A; controller = A; zone = battlefield; }
+  card "Mortivore" as $hand { owner = A; zone = hand; }
+  card "Mortivore" as $exile { owner = A; zone = exile; }
+  card "Mortivore" as $graveyard { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $own { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $other { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $excluded { owner = B; zone = graveyard; }
+  card "Sweet Oblivion" as $mill { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card "Dwarven Trader" as $bottom;
+    card "Dwarven Trader" as $first;
+    card "Urza's Bauble" as $second;
+    card "Dwarven Trader" as $third;
+    card "Urza's Bauble" as $fourth;
+  }
+}
+
+actions {
+  A cast $mill targeting B;
+}

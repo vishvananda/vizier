@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Plover Knights",
+  "oracle_id": "c4a99095-38cc-4fd3-b3da-c72a6ccceb25",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.LRW.plover-knights",
+    "set.LRW.plover-knights.first-strike",
+    "set.LRW.plover-knights.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.plover-knights",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Kithkin\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.LRW.plover-knights.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.LRW.plover-knights.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

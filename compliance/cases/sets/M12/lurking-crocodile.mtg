@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.M12.lurking-crocodile";
+case = "Lurking Crocodile enters normally before opponent damage and with one counter after it, and exercises islandwalk in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Lurking Crocodile", "bloodthirst", "entry-counters", "islandwalk"];
+covers = ["120.3", "614.12", "702.54a", "702.14b"];
+state {
+  mana A = { green: 8, colorless: 1, red: 1 };
+  card "Lurking Crocodile" as $early { owner = A; zone = hand; }
+  card "Lurking Crocodile" as $subject { owner = A; zone = hand; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawB { owner = B; zone = library; }
+  card "Urza's Bauble" as $drawA { owner = A; zone = library; }
+}
+actions {
+  A cast $early;
+  A cast "Shock" as $blast targeting B;
+  A cast $subject;
+  A cast "Lure" as $lure targeting $subject;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$subject] at B hold;
+  B block [];
+}

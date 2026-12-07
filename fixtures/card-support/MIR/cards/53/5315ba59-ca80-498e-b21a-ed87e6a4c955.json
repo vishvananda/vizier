@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Restless Dead",
+  "oracle_id": "5315ba59-ca80-498e-b21a-ed87e6a4c955",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.MIR.restless-dead",
+    "set.MIR.restless-dead.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.restless-dead",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MIR.restless-dead.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

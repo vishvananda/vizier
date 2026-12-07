@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.damage_death_rider_expires";
+case = "The replacement expires at cleanup before the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "replacement-effect", "oracle-parser"];
+covers = ["120.3e", "400.7", "608.2b", "608.2c", "611.2a", "614.1", "614.8"];
+
+state {
+  mana B = { red: 1 };
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B cast oracle "fe16f1ab-58b4-4452-abe4-cbd9addd348f" as $shot targeting $target;
+  B pass priority;
+  A pass priority;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill targeting $target;
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Searing Touch",
+  "oracle_id": "1cd9a3ba-a115-4e59-983d-605e4435f3a8",
+  "collector_numbers": [
+    "201"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.countered",
+    "foundation.buyback.mana_insufficient",
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.TMP.searing-touch"
+  ]
+}

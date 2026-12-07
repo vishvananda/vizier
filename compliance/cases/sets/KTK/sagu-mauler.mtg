@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.KTK.sagu-mauler";
+case = "Sagu Mauler morphs as a 2/2 and turns face up for its morph cost, tramples, and keeps face-down instances targetable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Sagu Mauler", "creature", "trample", "hexproof", "morph", "face down", "face up"];
+covers = ["702.11a", "702.19a", "702.37a"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 12, green: 1, blue: 1 };
+  card "Sagu Mauler" as $subject { owner = A; controller = A; zone = hand; }
+  card "Sagu Mauler" as $hidden { owner = A; controller = A; zone = hand; }
+  card "Sagu Mauler" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sagu Mauler" as $vulnerable { owner = A; controller = A; zone = hand; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A activate $hidden ability printed 2;
+  A activate $subject ability printed 2;
+  A activate $vulnerable ability printed 2;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 5];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $removal targeting $vulnerable;
+}

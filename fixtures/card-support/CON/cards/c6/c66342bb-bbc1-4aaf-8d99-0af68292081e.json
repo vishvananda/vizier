@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Kranioceros",
+  "oracle_id": "c66342bb-bbc1-4aaf-8d99-0af68292081e",
+  "collector_numbers": [
+    "67"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.CON.kranioceros",
+    "set.CON.kranioceros.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CON.kranioceros",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.SOI.weirding-wood";
+case = "Weirding Wood investigates on entry and grants its enchanted land two mana of one chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Weirding Wood", "aura", "investigate", "clue", "mana"];
+covers = ["303.4", "701.16", "106.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Weirding Wood" as $wood { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  player B { life = 20; }
+  mana A = { colorless: 4, green: 1 };
+}
+
+actions {
+  A cast $wood targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $land ability printed 2 producing green;
+  A activate $created_token_1 ability printed 1;
+  A cast "Nourish" as $green_spell;
+  A payment spend green from $land;
+  A payment spend green from $land;
+  A payment commit;
+}

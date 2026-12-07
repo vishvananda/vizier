@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Ossification",
+  "oracle_id": "e29bfd62-286f-4982-813f-7086573c333b",
+  "collector_numbers": [
+    "26",
+    "277"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.basic_land_aura_early_departure_does_not_exile",
+    "foundation.effects.basic_land_aura_exile_rejects_artifact",
+    "foundation.effects.basic_land_aura_exile_rejects_own",
+    "foundation.effects.basic_land_aura_exiles_opposing_creature",
+    "foundation.effects.basic_land_aura_exiles_opposing_walker",
+    "foundation.effects.enchant_basic_land_accepts_basic_without_subtype",
+    "foundation.effects.enchant_basic_land_rejects_nonbasic_subtyped_land",
+    "foundation.effects.enchant_basic_land_rejects_nonland",
+    "foundation.effects.enchant_basic_land_rejects_opponent"
+  ],
+  "set_cases": [
+    "set.ONE.ossification"
+  ]
+}

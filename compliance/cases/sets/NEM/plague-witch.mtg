@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.NEM.plague-witch";
+case = "Plague Witch discards a card to give a creature -1/-1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Plague Witch", "activated-ability", "spellshaper", "discard", "shrink", "until-end-of-turn"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Plague Witch" as $witch {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Giant Octopus" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $witch ability printed 1 hold choosing { discard = $discard; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+}

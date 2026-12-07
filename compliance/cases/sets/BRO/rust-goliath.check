@@ -1,0 +1,16 @@
+legal;
+$prototype.zone = battlefield;
+$prototype.power = 3;
+$prototype.toughness = 5;
+$prototype.colors = [green];
+$normal.zone = battlefield;
+$normal.power = 10;
+$normal.toughness = 10;
+$normal.colors = [];
+$prototype.card_types = ["Artifact", "Creature"];
+$normal.card_types = ["Artifact", "Creature"];
+$flyer.zone = B.graveyard;
+$small_blocker.zone = B.graveyard;
+$large_blocker.zone = B.graveyard;
+B.life = 9;
+$large_flyer.zone = B.graveyard;

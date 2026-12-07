@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.damage.no_battlefield_creature_sources";
+case = "Solar Blaze resolves on a battlefield with no creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage"];
+covers = ["120.2b", "608.2c"];
+
+state {
+  mana A = { colorless: 2, red: 1, white: 1 };
+  card oracle "424f3d53-47e7-4212-8267-53279ea8900a" as $spell { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

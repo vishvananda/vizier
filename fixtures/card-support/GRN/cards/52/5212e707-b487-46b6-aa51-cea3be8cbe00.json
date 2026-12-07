@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Flight of Equenauts",
+  "oracle_id": "5212e707-b487-46b6-aa51-cea3be8cbe00",
+  "collector_numbers": [
+    "11"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.GRN.flight-of-equenauts",
+    "set.GRN.flight-of-equenauts.convoke",
+    "set.GRN.flight-of-equenauts.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.flight-of-equenauts",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.GRN.flight-of-equenauts.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ white: 1, green: 6 }"
+      }
+    },
+    {
+      "case_id": "set.GRN.flight-of-equenauts.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

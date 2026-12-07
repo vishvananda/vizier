@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SNC.queza-augur-of-agonies";
+case = "Each of two cards drawn triggers a separate printed drain from Queza";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "draw", "life-gain", "life-loss", "target", "trigger"];
+covers = ["119.3", "121.2", "603.2", "603.3d"];
+
+state {
+  card "Queza, Augur of Agonies" as $queza { owner = A; zone = battlefield; }
+  card "Divination" as $draw { owner = A; zone = hand; }
+  card "Plains" as $first { owner = A; zone = A.library; }
+  card "Island" as $second { owner = A; zone = A.library; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $draw;
+  A choose for $queza choice 0 = ordered [1, 2];
+  A choose for $queza choice 0 = B;
+  A choose for $queza choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

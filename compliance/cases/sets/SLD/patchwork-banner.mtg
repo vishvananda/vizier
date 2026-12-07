@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SLD.patchwork-banner";
+case = "Patchwork Banner names a creature type, buffs only your matching creatures, and makes spendable mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Patchwork Banner", "enters-the-battlefield", "creature-type", "anthem", "mana-ability"];
+covers = ["608.2c", "611.2a", "613.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Patchwork Banner" as $banner { owner = A; controller = A; zone = A.hand; }
+  card "Elvish Warrior" as $ally_elf { owner = A; controller = A; zone = battlefield; }
+  card "Nimble Birdsticker" as $ally_goblin { owner = A; controller = A; zone = battlefield; }
+  card "Elvish Warrior" as $opponent_elf { owner = B; controller = B; zone = battlefield; }
+  card "Feed the Clan" as $payment { owner = A; zone = A.hand; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A cast $banner hold;
+  A pass priority;
+  B pass priority;
+  A choose for $banner choice 0 = Elf;
+  A activate $banner ability printed 3 producing green;
+  A cast $payment;
+}

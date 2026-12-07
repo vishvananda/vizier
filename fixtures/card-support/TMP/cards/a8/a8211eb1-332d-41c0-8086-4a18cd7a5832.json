@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Soltari Emissary",
+  "oracle_id": "a8211eb1-332d-41c0-8086-4a18cd7a5832",
+  "collector_numbers": [
+    "42"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.effects.activated_self_keyword_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TMP.soltari-emissary"
+  ]
+}

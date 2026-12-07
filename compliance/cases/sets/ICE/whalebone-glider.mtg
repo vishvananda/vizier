@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.whalebone-glider";
+case = "Whalebone Glider gives a power-three creature flying to block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Whalebone Glider", "activated-ability", "combat", "continuous-effect", "flying", "targeting"];
+covers = ["509.1b", "510.1c", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "702.9b"];
+
+state {
+  card "Dawn Gryff" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Whalebone Glider" as $glider {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $glider ability printed 1 targeting $target hold;
+  B block [$target -> $attacker];
+}

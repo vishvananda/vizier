@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.source-counter-sorcery.printed_main_phase";
+case = "A fully funded Savageborn Hydra adds a counter in its own main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "sorcery-speed"];
+covers = ["602.5", "307.5"];
+
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Savageborn Hydra" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = { "+1/+1": 2 }; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 3;
+  A payment spend red;
+  A payment spend colorless;
+  A payment commit;
+}

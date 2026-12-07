@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.evoke.trigger_waits";
+case = "Evoke sacrifice waits on the stack after its creature enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "evoke", "casting", "sacrifice"];
+covers = ["702.74a", "601.2b", "603.6a"];
+
+state {
+  card "Wispmare" as $subject { owner = A; controller = A; zone = hand; }
+  card "Seal of Strength" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $first_draw { owner = A; zone = library; }
+  card "Forest" as $second_draw { owner = A; zone = library; }
+  mana A = { white: 1, black: 1 };
+}
+actions { A cast $subject hold choosing { mode_group 1 = [mode 2]; }; A pass priority; B pass priority; A choose for $subject choice 0 = ordered [2, 1]; A choose for $subject choice 0 = $enchantment; A cast "Village Rites" as $rites hold choosing { sacrifice = $subject; }; A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority; }

@@ -1,0 +1,62 @@
+compliance = 3;
+id = "set.LEG.imprison";
+case = "Imprison counters a tapped activated ability, destroys itself when unpaid, and removes its enchanted blocker from combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Imprison", "aura", "activated-ability", "counter", "optional-payment", "combat", "unblocked"];
+covers = ["303.4", "506.4", "509.1h", "602.2", "603.2", "603.3", "608.2c", "701.5a", "701.21a"];
+
+# Proof: foundation.effects.attached_activation_filters
+# Proof: foundation.effects.attached_combat_attacker_declined
+# Proof: foundation.effects.attached_combat_attacker_paid
+# Proof: foundation.effects.attached_combat_other_blocker
+# Proof: foundation.effects.attached_payment_combat
+# Proof: foundation.effects.attached_payment_rejects_artifact
+# Shared owners: attached_trigger_programs, compiler_triggers/attached_payment_upkeep,
+# compiler_effects_attached_triggers, trigger_parameter_role, and turn's upkeep continuation.
+# Composes existing IR actions, attachment operands, modal and payment continuations;
+# no new serialized representation. Paired generic foundation cases assert both
+# recipients, view wire round trips, independent recipient roots, issued choices,
+# payments, source departure and resolution. Unified integration admission remains
+# unverified on this pre-cutover base; local recipient proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 3, colorless: 2 };
+  card "Soulmender" as $paid_creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Soulmender" as $declined_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Imprison" as $paid_aura { owner = A; zone = A.hand; }
+  card "Imprison" as $declined_aura { owner = A; zone = A.hand; }
+  card "Imprison" as $combat_aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $paid_aura targeting $paid_creature hold;
+  A pass priority; B pass priority;
+  A cast $declined_aura targeting $declined_creature hold;
+  A pass priority; B pass priority;
+  A cast $combat_aura targeting $blocker hold;
+  A pass priority; B pass priority;
+
+  A pass priority;
+  B activate $paid_creature ability printed 1 hold;
+  B pass priority; A pass priority;
+  A payment auto;
+
+  A activate $declined_creature ability printed 1 hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

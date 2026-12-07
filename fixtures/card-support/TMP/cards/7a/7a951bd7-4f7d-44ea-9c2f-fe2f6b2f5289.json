@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Salt Flats",
+  "oracle_id": "7a951bd7-4f7d-44ea-9c2f-fe2f6b2f5289",
+  "collector_numbers": [
+    "324"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.life.compound_damage_targets_controller",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.basic_land_pays_for_spell",
+    "foundation.mana.counted_colorless_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.TMP.salt-flats"
+  ]
+}

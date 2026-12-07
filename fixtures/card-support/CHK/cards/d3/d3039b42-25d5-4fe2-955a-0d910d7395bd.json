@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Orochi Sustainer",
+  "oracle_id": "d3039b42-25d5-4fe2-955a-0d910d7395bd",
+  "collector_numbers": [
+    "236"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.CHK.orochi-sustainer",
+    "set.CHK.orochi-sustainer.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.orochi-sustainer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Shaman\", \"Snake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CHK.orochi-sustainer.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

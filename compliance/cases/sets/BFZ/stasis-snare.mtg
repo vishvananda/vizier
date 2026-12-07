@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BFZ.stasis-snare";
+case = "Stasis Snare flashes in during an opponent's turn and returns its opponent's creature when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Stasis Snare", "flash", "opponent", "creature", "linked-exile"];
+covers = ["601.3", "603.2", "610.3", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = { white: 1 };
+  card "Stasis Snare" as $snare { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; tapped = true; }
+  card "Demystify" as $destroy { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A cast $snare hold;
+  A pass priority; B pass priority;
+  A choose for $snare choice 0 = $target;
+  B pass priority; A pass priority;
+  B cast $destroy targeting $snare hold;
+  B pass priority; A pass priority;
+}

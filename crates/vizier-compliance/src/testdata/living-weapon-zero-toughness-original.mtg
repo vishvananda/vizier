@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.living_weapon.zero_toughness";
+case = "A Germ with no Equipment toughness boost dies after attachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living weapon", "token", "equipment"];
+covers = ["702.92a", "603.6a", "608.2c", "704.5f"];
+
+definitions {
+  card @subject { name = "Generic Unboosted Living Equipment"; types = [artifact]; subtypes = [equipment]; oracle_text = "Living weapon"; }
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Rot Shambler" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+}

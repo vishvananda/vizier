@@ -1,0 +1,9 @@
+legal;
+$pilot.tapped = true;
+$ship.zone = battlefield;
+$ship.counter["charge"] = absent;
+$ship.counter["+1/+1"] = absent;
+$ship.card_types = ["Artifact"];
+$hexmage.zone = B.graveyard;
+$unrelated.counter["+1/+1"] = 1;
+stack.objects = [];

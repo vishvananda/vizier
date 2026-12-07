@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.subtype_sacrifice_target_pump_rejects_other";
+case = "A subtype target pump rejects a creature without the target subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "subtype", "targeting"];
+covers = ["602.2b", "115.1c"];
+
+state {
+  card "Hearthcage Giant" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Flamekin Brawler" as $choice { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Assailant" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target choosing { sacrifice = $choice; };
+}

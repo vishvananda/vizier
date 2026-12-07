@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.WTH.soul-shepherd";
+case = "Soul Shepherd exiles a creature card from its controller's graveyard to gain 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Soul Shepherd", "activated-ability", "creature", "exile", "graveyard", "life-gain"];
+covers = ["118.4", "119.1", "602.2b", "701.11a"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 1 };
+  card "Soul Shepherd" as $shepherd {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $food { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $shepherd ability printed 1 choosing { exile = $food; };
+}

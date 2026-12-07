@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.USG.lay-waste";
+case = "Lay Waste destroys a target land and cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Lay Waste", "destroy", "land", "cycling", "discard", "draw"];
+covers = ["701.7a", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { red: 1, colorless: 5 };
+  card "Maze of Ith" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Lay Waste" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Lay Waste" as $lay_waste targeting $target;
+  A activate $cycler ability printed 2;
+}

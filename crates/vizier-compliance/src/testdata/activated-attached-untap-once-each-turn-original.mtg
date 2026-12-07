@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.activated_attached_untap_once_each_turn";
+case = "A zero-cost Aura activation untaps its attached creature once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "attachment", "aura", "once-each-turn", "untap", "zero-cost"];
+covers = ["107.5", "303.4", "602.1", "602.2b", "602.5", "608.2c", "701.26b"];
+
+definitions {
+  card @aura {
+    name = "Generic Once-Each-Turn Untap Aura";
+    mana_cost = [colored green 1];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static attached_can_attack_as_though_haste card_type creature;
+      activated set_tapped attached false controller_turn once_each_turn {
+        mana_cost = [];
+      }
+    }
+  }
+  card @creature {
+    name = "Generic Attached Untap Creature";
+    types = [creature]; power = 2; toughness = 2;
+  }
+}
+
+state {
+  mana A = { green: 1 };
+  card @creature as $creature {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast @aura as $aura targeting $creature;
+  A activate $aura ability printed 3;
+}

@@ -1,0 +1,15 @@
+legal;
+$creature.zone = battlefield;
+$creature.counter["-1/-1"] = 3;
+$creature.damage = 0;
+$creature.power = -2;
+$creature.toughness = 2;
+B.life = 17;
+A.life = 20;
+$creature_blast.zone = A.graveyard;
+$player_blast.zone = A.graveyard;
+$walker.zone = battlefield;
+$walker.counter["loyalty"] = 2;
+$walker.counter["-1/-1"] = absent;
+$walker_blast.zone = A.graveyard;
+stack.objects = [];

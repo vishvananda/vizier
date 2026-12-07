@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_toughness_ends_with_source";
+case = "Removing an Aura restores ordinary power damage and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "typed-ir"];
+covers = ["303.4", "603.2", "608.2c", "611.2a", "613.1b"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $creature { counters = {"-0/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "e5741c85-cd09-4ccb-ab39-3f3a62f98939" as $aura targeting $blocker;
+  A cast oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $destroy targeting $aura;
+  A attack [$creature] at B hold;
+  B block [$blocker -> $creature];
+}

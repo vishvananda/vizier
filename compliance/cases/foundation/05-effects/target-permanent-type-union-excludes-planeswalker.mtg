@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.target_permanent_type_union_excludes_planeswalker";
+case = "Creeping Mold's three printed permanent types exclude a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "targeting", "illegal", "Creeping Mold", "planeswalker"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  card "Creeping Mold" as $spell { owner = A; zone = hand; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 2 };
+}
+
+actions {
+  A cast $spell targeting $walker;
+}

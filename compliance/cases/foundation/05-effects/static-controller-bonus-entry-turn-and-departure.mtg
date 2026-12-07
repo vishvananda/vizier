@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.static_controller_bonus_entry_turn_and_departure";
+case = "An Oracle static controller bonus includes new creatures, persists across turns and ends with its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "continuous-effect", "controller", "source-departure", "power-toughness"];
+covers = ["604.1", "611.3a", "611.3b", "611.3c", "613.4c", "704.5g"];
+
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  mana B = { white: 1, blue: 1, colorless: 1 };
+  card "Dictate of Heliod" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $early { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Barbary Apes" as $late { owner = A; zone = hand; }
+  card "Giant Octopus" as $opponent { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  card "Ornithopter" as $probe_draw { owner = B; zone = B.library; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A attack [$early] at B;
+  A cast $late;
+  B attack [$opponent] at A hold;
+  A block [$late -> $opponent];
+  B pass priority;
+  A pass priority;
+  B cast "Refocus" as $probe targeting $late;
+  B cast "Demystify" as $removal targeting $source;
+}

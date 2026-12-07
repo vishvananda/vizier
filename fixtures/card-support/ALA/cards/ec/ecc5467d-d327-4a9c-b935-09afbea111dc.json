@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Dreg Reaver",
+  "oracle_id": "ecc5467d-d327-4a9c-b935-09afbea111dc",
+  "collector_numbers": [
+    "73"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ALA.dreg-reaver"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.dreg-reaver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Beast\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

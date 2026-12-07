@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Border Guard",
+  "oracle_id": "1ef5003c-f540-4cdc-913f-7d5280ad9f62",
+  "collector_numbers": [
+    "9"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.border-guard",
+    "set.S99.border-guard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.border-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

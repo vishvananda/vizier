@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_search_finds_nothing";
+case = "One with Nature searches for a basic land and puts it onto the battlefield tapped after the enchanted creature deals combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "One with Nature", "aura", "combat damage", "optional", "search", "basic land", "tapped", "shuffle"];
+covers = ["303.4", "508.1", "510.1", "603.1", "603.2", "603.3", "701.19", "701.21"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "e48d3de9-a5e0-4a69-8377-9e3ad5fc5b77" as $aura { owner = A; controller = A; zone = A.hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $filler; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_b { owner = B; zone = library; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $aura targeting $enchanted;
+  A pass priority;
+  B pass priority;
+  A attack [$enchanted] at B;
+  A choose for $aura choice 0 = true;
+  A choose for $aura choice 0 = [];
+  A pass priority; B pass priority;
+}

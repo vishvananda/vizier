@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ONS.daru-healer";
+case = "Daru Healer prevents the next point to a player and creature this turn, then turns face up for {W}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Daru Healer", "prevention", "any-target", "this-turn", "morph", "face-down", "face-up"];
+covers = ["602.2b", "615.1a", "615.7", "702.37", "708.2"];
+
+state {
+  card "Daru Healer" as $face_down { owner = A; zone = hand; }
+  card "Daru Healer" as $player_healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Daru Healer" as $creature_healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dune Beetle" as $patient { owner = B; controller = B; zone = battlefield; }
+  card "Daru Healer" as $morph { owner = A; zone = hand; }
+  mana A = { colorless: 6, white: 1, red: 4 };
+}
+
+actions {
+  A activate $face_down ability printed 2;
+  A activate $player_healer ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $player_blast targeting B;
+  A activate $creature_healer ability printed 1 targeting $patient hold;
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $creature_blast targeting $patient;
+  A cast "Gut Shot" as $second_player_damage targeting B;
+  A cast "Gut Shot" as $second_creature_damage targeting $patient;
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+}

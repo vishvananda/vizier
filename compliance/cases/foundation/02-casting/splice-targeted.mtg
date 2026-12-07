@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.splice.targeted";
+case = "Multiple Arcane splice elections pay their combined costs and retain the cards in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "splice", "casting"];
+covers = ["601.2b", "601.2f", "608.2c", "702.47"];
+
+state {
+  mana A = { red: 1, green: 1, colorless: 2 };
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $host { owner = A; zone = hand; }
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $host2 { owner = A; zone = hand; }
+  card oracle "e65a8ab8-84a7-4fe2-b009-ceb87bec6b4e" as $draw { owner = A; zone = hand; }
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $life { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $one { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $two { owner = A; zone = library; }
+}
+actions {
+  A begin_cast $host;
+  A payment splice $draw;
+  A choose for $host choice 0 = B;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

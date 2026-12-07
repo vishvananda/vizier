@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ODY.volcanic-spray";
+case = "Volcanic Spray's normal cast and flashback each damage each player and each creature without flying, then exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Volcanic Spray", "sorcery", "damage", "without flying", "flashback"];
+covers = ["120.3a", "120.3e", "601.2", "608.2c", "702.9a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Volcanic Spray" as $spell { owner = A; zone = A.hand; }
+  card "Colossodon Yearling" as $a_ground { owner = A; controller = A; zone = battlefield; }
+  card "Azure Drake" as $a_flyer { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $b_ground { owner = B; controller = B; zone = battlefield; }
+  card "Azure Drake" as $b_flyer { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $spell;
+  A cast $spell;
+}

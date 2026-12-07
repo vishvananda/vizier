@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ARN.desert_nomads";
+case = "Desert Nomads prevents damage from a Desert";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Desert Nomads", "damage", "desertwalk", "prevention", "static-ability"];
+covers = ["120.3", "604.1", "611.3b", "615.1a", "702.14b"];
+
+state {
+  card "Desert Nomads" as $nomads {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Desert" as $desert {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$nomads] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B activate $desert ability printed 2 targeting $nomads;
+}

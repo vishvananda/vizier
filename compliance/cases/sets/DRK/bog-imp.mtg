@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DRK.bog-imp";
+case = "Bog Imp can be blocked by a creature with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "combat", "flying", "reach"];
+covers = ["509.1b", "702.9b", "702.17a", "702.17b"];
+
+state {
+  card "Bog Imp" as $bog_imp {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Giant Spider" as $spider {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$bog_imp] at B hold;
+  B block [$spider -> $bog_imp];
+}

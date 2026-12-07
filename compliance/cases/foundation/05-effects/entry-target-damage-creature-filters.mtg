@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.effects.entry_target_damage_creature_filters";
+case = "Printed entry damage selects creatures by flying and by who controls them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "damage", "targeting"];
+covers = ["115.1d", "120.3e", "603.3d", "603.6a", "704.5g"];
+
+state {
+  mana A = { colorless: 10, red: 4, green: 1 };
+  card oracle "3992369a-2158-4cf8-b7e5-be517b91c1f5" as $minotaur { owner = A; controller = A; zone = hand; }
+  card oracle "d57079ae-7760-4a81-895f-dc8990896ed7" as $moloch { owner = A; controller = A; zone = hand; }
+  card oracle "9635d79e-62ec-4d80-ae37-2793489cc13b" as $hellkite { owner = A; controller = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $minotaur hold;
+  A pass priority;
+  B pass priority;
+  A choose for $minotaur choice 0 = $flyer;
+  A pass priority;
+  B pass priority;
+  A cast $moloch hold;
+  A pass priority;
+  B pass priority;
+  A choose for $moloch choice 0 = $ally;
+  A pass priority;
+  B pass priority;
+  A cast $hellkite hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+  A choose for $hellkite choice 0 = $enemy;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.tapped-creature-tokens.spell-batches";
+case = "Shadow Summoning and a flashed-back Army create their full tapped batches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spell", "flashback", "create-token", "boundary:recipient-root-order", "persistence:tapped-creature-spell-batches"];
+covers = ["110.5b", "111.2", "608.2c", "702.34a"];
+
+state {
+  mana A = { black: 4, white: 1, colorless: 7 };
+  card oracle "b9225046-03aa-4729-89fa-32c049407229" as $shadow { owner = A; zone = hand; }
+  card oracle "75d667ec-86f4-4850-a3b6-e7a9fc7053b0" as $army { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $shadow;
+  A cast $army hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

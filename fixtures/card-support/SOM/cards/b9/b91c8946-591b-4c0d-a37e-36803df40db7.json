@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Darksteel Sentinel",
+  "oracle_id": "b91c8946-591b-4c0d-a37e-36803df40db7",
+  "collector_numbers": [
+    "152"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.indestructible_class_survives_lethal",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.SOM.darksteel-sentinel",
+    "set.SOM.darksteel-sentinel.flash",
+    "set.SOM.darksteel-sentinel.indestructible",
+    "set.SOM.darksteel-sentinel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.darksteel-sentinel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.SOM.darksteel-sentinel.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SOM.darksteel-sentinel.indestructible",
+      "template": "foundation.combat.indestructible_class_survives_lethal",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SOM.darksteel-sentinel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

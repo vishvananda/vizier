@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.station.triggered_striation_below_threshold";
+case = "Specimen Freighter below nine charge counters remains unable to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "station", "charge counter", "attack trigger", "mill"];
+covers = ["702.184a", "721.2a", "721.2b", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "fb84b94c-dc8c-4182-9b96-abd092b20981" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4aec7624-e406-45a4-b2b6-2e8d29f6268a" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mill_4;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mill_3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mill_2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mill_1;
+  }
+}
+
+actions {
+  A activate $ship ability printed 2 choosing { sacrifice = $pilot; };
+  A attack [$ship] at B;
+}

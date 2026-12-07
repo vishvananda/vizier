@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.turn.upkeep_first_willing_prevention_order";
+case = "Ordered prevention shields resume the chosen upkeep damage before destroying the source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "upkeep", "optional-payment", "boundary:recipient-root-order"];
+covers = ["118.11", "608.2c", "615.1a", "616.1", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  player B { life = 20; }
+  mana B = { white: 3 };
+  card "Heal" as $one { owner = B; zone = B.hand; }
+  card "Heal" as $two { owner = B; zone = B.hand; }
+  card "Heal" as $three { owner = B; zone = B.hand; }
+  card "Worms of the Earth" as $worms {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land_one { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $land_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B cast $one targeting B hold;
+  B pass priority;
+  A pass priority;
+  B cast $two targeting B hold;
+  B pass priority;
+  A pass priority;
+  B cast $three targeting B hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $worms choice 0 = [];
+  A cancel decision;
+  B choose for $worms choice 0 = 1;
+  B choose for $worms choice 0 = 1;
+}

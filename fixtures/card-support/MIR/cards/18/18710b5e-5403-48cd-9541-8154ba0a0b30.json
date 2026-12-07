@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Femeref Scouts",
+  "oracle_id": "18710b5e-5403-48cd-9541-8154ba0a0b30",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MIR.femeref-scouts"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.femeref-scouts",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

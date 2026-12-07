@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.umbra_armor_preserve_regeneration";
+case = "Choosing umbra armor preserves a regeneration shield for a later destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "umbra-armor", "replacement", "destroy"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $again { owner = A; zone = hand; }
+  mana A = { green: 1, white: 1, black: 6 };
+  card oracle "6ecc61ff-719a-405d-b02a-01607729d05c" as $host { owner = A; controller = A; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card oracle "354affb3-1be7-4a9e-91da-2989eb54f62d" as $armor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A activate $host ability printed 1;
+  A cast $remove targeting $host;
+  A choose for $remove choice 0 = $armor;
+  A cast $again targeting $host;
+}

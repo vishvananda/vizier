@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.AKH.compulsory-rest";
+case = "Compulsory Rest grants its enchanted creature a sacrifice ability that gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Compulsory Rest", "aura", "restriction", "granted-ability", "life"];
+covers = ["303.4a", "611.3b", "602.2b", "701.21a", "119.1"];
+
+state {
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2 };
+  mana B = { colorless: 2 };
+}
+
+actions {
+  A cast "Compulsory Rest" as $aura targeting $creature;
+  A pass priority;
+  B activate $creature ability printed 1;
+}

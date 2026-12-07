@@ -1,0 +1,692 @@
+{
+  "-4": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Insect Token",
+    "cost": "",
+    "type": "Token Creature — Insect",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Dragon Token",
+    "cost": "",
+    "type": "Token Creature — Dragon",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Centaur Token",
+    "cost": "",
+    "type": "Token Creature — Centaur",
+    "rules_text": ""
+  },
+  "0": {
+    "name": "Lay Waste",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land.\nCycling {2}"
+  },
+  "1": {
+    "name": "Gravel Slinger",
+    "cost": "3W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{T}: This creature deals 1 damage to target attacking or blocking creature.\nMorph {1}{W}"
+  },
+  "2": {
+    "name": "Crown of Vigor",
+    "cost": "1G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +1/+1.\nSacrifice this Aura: Enchanted creature and other creatures that share a creature type with it get +1/+1 until end of turn."
+  },
+  "3": {
+    "name": "Elvish Pathcutter",
+    "cost": "3G",
+    "type": "Creature — Elf Scout",
+    "rules_text": "{2}{G}: Target Elf creature gains forestwalk until end of turn."
+  },
+  "4": {
+    "name": "Nantuko Husk",
+    "cost": "2B",
+    "type": "Creature — Zombie Insect",
+    "rules_text": "Sacrifice a creature: This creature gets +2/+2 until end of turn."
+  },
+  "5": {
+    "name": "Mistform Stalker",
+    "cost": "1U",
+    "type": "Creature — Illusion",
+    "rules_text": "{1}: This creature becomes the creature type of your choice until end of turn.\n{2}{U}{U}: This creature gets +2/+2 and gains flying until end of turn."
+  },
+  "6": {
+    "name": "Wirewood Lodge",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{G}, {T}: Untap target Elf."
+  },
+  "7": {
+    "name": "Krosan Groundshaker",
+    "cost": "4GGG",
+    "type": "Creature — Beast",
+    "rules_text": "{G}: Target Beast creature gains trample until end of turn."
+  },
+  "8": {
+    "name": "Sandskin",
+    "cost": "2W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nPrevent all combat damage that would be dealt to and dealt by enchanted creature."
+  },
+  "9": {
+    "name": "Doomed Necromancer",
+    "cost": "2B",
+    "type": "Creature — Human Cleric Mercenary",
+    "rules_text": "{B}, {T}, Sacrifice this creature: Return target creature card from your graveyard to the battlefield."
+  },
+  "10": {
+    "name": "Hystrodon",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Trample\nWhenever this creature deals combat damage to a player, you may draw a card.\nMorph {1}{G}{G}"
+  },
+  "11": {
+    "name": "Grand Coliseum",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {C}.\n{T}: Add one mana of any color. This land deals 1 damage to you."
+  },
+  "12": {
+    "name": "Crowd Favorites",
+    "cost": "6W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{3}{W}: Tap target creature.\n{3}{W}: This creature gets +0/+5 until end of turn."
+  },
+  "13": {
+    "name": "Daru Lancer",
+    "cost": "4WW",
+    "type": "Creature — Human Soldier",
+    "rules_text": "First strike\nMorph {2}{W}{W}"
+  },
+  "14": {
+    "name": "Daru Encampment",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{W}, {T}: Target Soldier creature gets +1/+1 until end of turn."
+  },
+  "15": {
+    "name": "Exalted Angel",
+    "cost": "4WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nWhenever this creature deals damage, you gain that much life.\nMorph {2}{W}{W}"
+  },
+  "16": {
+    "name": "Essence Fracture",
+    "cost": "3UU",
+    "type": "Sorcery",
+    "rules_text": "Return two target creatures to their owners' hands.\nCycling {2}{U}"
+  },
+  "17": {
+    "name": "Barren Moor",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {B}.\nCycling {B}"
+  },
+  "18": {
+    "name": "Crown of Ascension",
+    "cost": "1U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has flying.\nSacrifice this Aura: Enchanted creature and other creatures that share a creature type with it gain flying until end of turn."
+  },
+  "19": {
+    "name": "Severed Legion",
+    "cost": "1BB",
+    "type": "Creature — Zombie",
+    "rules_text": "Fear"
+  },
+  "20": {
+    "name": "Boneknitter",
+    "cost": "1B",
+    "type": "Creature — Zombie Cleric",
+    "rules_text": "{1}{B}: Regenerate target Zombie.\nMorph {2}{B}"
+  },
+  "21": {
+    "name": "Starstorm",
+    "cost": "XRR",
+    "type": "Instant",
+    "rules_text": "Starstorm deals X damage to each creature.\nCycling {3}"
+  },
+  "22": {
+    "name": "Towering Baloth",
+    "cost": "6GG",
+    "type": "Creature — Beast",
+    "rules_text": "Morph {6}{G}"
+  },
+  "23": {
+    "name": "Centaur Glade",
+    "cost": "3GG",
+    "type": "Enchantment",
+    "rules_text": "{2}{G}{G}: Create a 3/3 green Centaur creature token."
+  },
+  "24": {
+    "name": "Forgotten Cave",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {R}.\nCycling {R}"
+  },
+  "25": {
+    "name": "Grinning Demon",
+    "cost": "2BB",
+    "type": "Creature — Demon",
+    "rules_text": "At the beginning of your upkeep, you lose 2 life.\nMorph {2}{B}{B}"
+  },
+  "26": {
+    "name": "Spitting Gourna",
+    "cost": "3GG",
+    "type": "Creature — Beast",
+    "rules_text": "Reach\nMorph {4}{G}"
+  },
+  "27": {
+    "name": "Clone",
+    "cost": "3U",
+    "type": "Creature — Shapeshifter",
+    "rules_text": "You may have this creature enter as a copy of any creature on the battlefield."
+  },
+  "28": {
+    "name": "Spined Basher",
+    "cost": "2B",
+    "type": "Creature — Zombie Beast",
+    "rules_text": "Morph {2}{B}"
+  },
+  "29": {
+    "name": "Steely Resolve",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "As this enchantment enters, choose a creature type.\nCreatures of the chosen type have shroud."
+  },
+  "30": {
+    "name": "Rorix Bladewing",
+    "cost": "3RRR",
+    "type": "Legendary Creature — Dragon",
+    "rules_text": "Flying, Haste"
+  },
+  "31": {
+    "name": "Whipcorder",
+    "cost": "WW",
+    "type": "Creature — Human Soldier Rebel",
+    "rules_text": "{W}, {T}: Tap target creature.\nMorph {W}"
+  },
+  "32": {
+    "name": "Wirewood Elf",
+    "cost": "1G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "{T}: Add {G}."
+  },
+  "33": {
+    "name": "Seaside Haven",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{W}{U}, {T}, Sacrifice a Bird: Draw a card."
+  },
+  "34": {
+    "name": "Goblin Piledriver",
+    "cost": "1R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Protection from blue\nWhenever this creature attacks, it gets +2/+0 until end of turn for each other attacking Goblin."
+  },
+  "35": {
+    "name": "Undead Gladiator",
+    "cost": "1BB",
+    "type": "Creature — Zombie Barbarian",
+    "rules_text": "{1}{B}, Discard a card: Return this card from your graveyard to your hand. Activate only during your upkeep.\nCycling {1}{B}"
+  },
+  "36": {
+    "name": "Mistform Shrieker",
+    "cost": "3UU",
+    "type": "Creature — Illusion",
+    "rules_text": "Flying\n{1}: This creature becomes the creature type of your choice until end of turn.\nMorph {3}{U}{U}"
+  },
+  "37": {
+    "name": "Glory Seeker",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": ""
+  },
+  "38": {
+    "name": "Swamp",
+    "cost": "",
+    "type": "Basic Land — Swamp",
+    "rules_text": "({T}: Add {B}.)"
+  },
+  "39": {
+    "name": "Mistform Dreamer",
+    "cost": "2U",
+    "type": "Creature — Illusion",
+    "rules_text": "Flying\n{1}: This creature becomes the creature type of your choice until end of turn."
+  },
+  "40": {
+    "name": "Annex",
+    "cost": "2UU",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nYou control enchanted land."
+  },
+  "41": {
+    "name": "Pacifism",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature can't attack or block."
+  },
+  "42": {
+    "name": "Daru Healer",
+    "cost": "2W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "{T}: Prevent the next 1 damage that would be dealt to any target this turn.\nMorph {W}"
+  },
+  "43": {
+    "name": "Goblin Taskmaster",
+    "cost": "R",
+    "type": "Creature — Goblin",
+    "rules_text": "{1}{R}: Target Goblin creature gets +1/+0 until end of turn.\nMorph {R}"
+  },
+  "44": {
+    "name": "Crown of Suspicion",
+    "cost": "1B",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +2/-1.\nSacrifice this Aura: Enchanted creature and other creatures that share a creature type with it get +2/-1 until end of turn."
+  },
+  "45": {
+    "name": "Charging Slateback",
+    "cost": "4R",
+    "type": "Creature — Beast",
+    "rules_text": "This creature can't block.\nMorph {4}{R}"
+  },
+  "46": {
+    "name": "Ascending Aven",
+    "cost": "2UU",
+    "type": "Creature — Bird Soldier",
+    "rules_text": "Flying\nThis creature can block only creatures with flying.\nMorph {2}{U}"
+  },
+  "47": {
+    "name": "Mistform Skyreaver",
+    "cost": "5UU",
+    "type": "Creature — Illusion",
+    "rules_text": "Flying\n{1}: This creature becomes the creature type of your choice until end of turn."
+  },
+  "48": {
+    "name": "Mobilization",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "Soldier creatures have vigilance.\n{2}{W}: Create a 1/1 white Soldier creature token."
+  },
+  "49": {
+    "name": "Gluttonous Zombie",
+    "cost": "4B",
+    "type": "Creature — Zombie",
+    "rules_text": "Fear"
+  },
+  "50": {
+    "name": "Dragon Roost",
+    "cost": "4RR",
+    "type": "Enchantment",
+    "rules_text": "{5}{R}{R}: Create a 5/5 red Dragon creature token with flying."
+  },
+  "51": {
+    "name": "Treespring Lorian",
+    "cost": "5G",
+    "type": "Creature — Beast",
+    "rules_text": "Morph {5}{G}"
+  },
+  "52": {
+    "name": "Krosan Colossus",
+    "cost": "6GGG",
+    "type": "Creature — Beast",
+    "rules_text": "Morph {6}{G}{G}"
+  },
+  "53": {
+    "name": "Symbiotic Beast",
+    "cost": "4GG",
+    "type": "Creature — Insect Beast",
+    "rules_text": "When this creature dies, create four 1/1 green Insect creature tokens."
+  },
+  "54": {
+    "name": "Slipstream Eel",
+    "cost": "5UU",
+    "type": "Creature — Fish Beast",
+    "rules_text": "This creature can't attack unless defending player controls an Island.\nCycling {1}{U}"
+  },
+  "55": {
+    "name": "Lonely Sandbar",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {U}.\nCycling {U}"
+  },
+  "56": {
+    "name": "Visara the Dreadful",
+    "cost": "3BBB",
+    "type": "Legendary Creature — Gorgon",
+    "rules_text": "Flying\n{T}: Destroy target creature. It can't be regenerated."
+  },
+  "57": {
+    "name": "Swat",
+    "cost": "1BB",
+    "type": "Instant",
+    "rules_text": "Destroy target creature with power 2 or less.\nCycling {2}"
+  },
+  "58": {
+    "name": "Cabal Archon",
+    "cost": "2B",
+    "type": "Creature — Human Cleric",
+    "rules_text": "{B}, Sacrifice a Cleric: Target player loses 2 life and you gain 2 life."
+  },
+  "59": {
+    "name": "Elvish Scrapper",
+    "cost": "G",
+    "type": "Creature — Elf",
+    "rules_text": "{G}, {T}, Sacrifice this creature: Destroy target artifact."
+  },
+  "60": {
+    "name": "Headhunter",
+    "cost": "1B",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Whenever this creature deals combat damage to a player, that player discards a card.\nMorph {B}"
+  },
+  "61": {
+    "name": "Barkhide Mauler",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Cycling {2}"
+  },
+  "62": {
+    "name": "Aphetto Alchemist",
+    "cost": "1U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{T}: Untap target artifact or creature.\nMorph {U}"
+  },
+  "63": {
+    "name": "Crown of Fury",
+    "cost": "1R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +1/+0 and has first strike.\nSacrifice this Aura: Enchanted creature and other creatures that share a creature type with it get +1/+0 and gain first strike until end of turn."
+  },
+  "64": {
+    "name": "Secluded Steppe",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {W}.\nCycling {W}"
+  },
+  "65": {
+    "name": "Aven Brigadier",
+    "cost": "3WWW",
+    "type": "Creature — Bird Soldier",
+    "rules_text": "Flying\nOther Bird creatures get +1/+1.\nOther Soldier creatures get +1/+1."
+  },
+  "66": {
+    "name": "Rummaging Wizard",
+    "cost": "3U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{2}{U}: Surveil 1."
+  },
+  "67": {
+    "name": "Symbiotic Wurm",
+    "cost": "5GGG",
+    "type": "Creature — Wurm",
+    "rules_text": "When this creature dies, create seven 1/1 green Insect creature tokens."
+  },
+  "68": {
+    "name": "Elven Riders",
+    "cost": "3GG",
+    "type": "Creature — Elf",
+    "rules_text": "This creature can't be blocked except by Walls and/or creatures with flying."
+  },
+  "69": {
+    "name": "Dive Bomber",
+    "cost": "3W",
+    "type": "Creature — Bird Soldier",
+    "rules_text": "Flying\n{T}, Sacrifice this creature: It deals 2 damage to target attacking or blocking creature."
+  },
+  "70": {
+    "name": "Goblin Sky Raider",
+    "cost": "2R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Flying"
+  },
+  "71": {
+    "name": "Tranquil Thicket",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {G}.\nCycling {G}"
+  },
+  "72": {
+    "name": "Battering Craghorn",
+    "cost": "2RR",
+    "type": "Creature — Goat Beast",
+    "rules_text": "First strike\nMorph {1}{R}{R}"
+  },
+  "73": {
+    "name": "Mountain",
+    "cost": "",
+    "type": "Basic Land — Mountain",
+    "rules_text": "({T}: Add {R}.)"
+  },
+  "74": {
+    "name": "Snarling Undorak",
+    "cost": "2GG",
+    "type": "Creature — Beast",
+    "rules_text": "{2}{G}: Target Beast creature gets +1/+1 until end of turn.\nMorph {1}{G}{G}"
+  },
+  "75": {
+    "name": "Shock",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Shock deals 2 damage to any target."
+  },
+  "76": {
+    "name": "Improvised Armor",
+    "cost": "3W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +2/+5.\nCycling {3}"
+  },
+  "77": {
+    "name": "Goblin Burrows",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}{R}, {T}: Target Goblin creature gets +2/+0 until end of turn."
+  },
+  "78": {
+    "name": "Akroma's Vengeance",
+    "cost": "4WW",
+    "type": "Sorcery",
+    "rules_text": "Destroy all artifacts, creatures, and enchantments.\nCycling {3}"
+  },
+  "79": {
+    "name": "Goblin Sledder",
+    "cost": "R",
+    "type": "Creature — Goblin",
+    "rules_text": "Sacrifice a Goblin: Target creature gets +1/+1 until end of turn."
+  },
+  "80": {
+    "name": "Taunting Elf",
+    "cost": "G",
+    "type": "Creature — Elf",
+    "rules_text": "All creatures able to block this creature do so."
+  },
+  "81": {
+    "name": "Wall of Mulch",
+    "cost": "1G",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\n{G}, Sacrifice a Wall: Draw a card."
+  },
+  "82": {
+    "name": "Accursed Centaur",
+    "cost": "B",
+    "type": "Creature — Zombie Centaur",
+    "rules_text": "When this creature enters, sacrifice a creature."
+  },
+  "83": {
+    "name": "Island",
+    "cost": "",
+    "type": "Basic Land — Island",
+    "rules_text": "({T}: Add {U}.)"
+  },
+  "84": {
+    "name": "Forest",
+    "cost": "",
+    "type": "Basic Land — Forest",
+    "rules_text": "({T}: Add {G}.)"
+  },
+  "85": {
+    "name": "Blistering Firecat",
+    "cost": "1RRR",
+    "type": "Creature — Elemental Cat",
+    "rules_text": "Trample, Haste\nAt the beginning of the end step, sacrifice this creature.\nMorph {R}{R}"
+  },
+  "86": {
+    "name": "Dwarven Blastminer",
+    "cost": "1R",
+    "type": "Creature — Dwarf",
+    "rules_text": "{2}{R}, {T}: Destroy target nonbasic land.\nMorph {R}"
+  },
+  "87": {
+    "name": "Shaleskin Bruiser",
+    "cost": "6R",
+    "type": "Creature — Beast",
+    "rules_text": "Trample\nWhenever this creature attacks, it gets +3/+0 until end of turn for each other attacking Beast."
+  },
+  "88": {
+    "name": "Ironfist Crusher",
+    "cost": "4W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "This creature can block any number of creatures.\nMorph {3}{W}"
+  },
+  "89": {
+    "name": "Mistform Mask",
+    "cost": "1U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\n{1}: Enchanted creature becomes the creature type of your choice until end of turn."
+  },
+  "90": {
+    "name": "Plains",
+    "cost": "",
+    "type": "Basic Land — Plains",
+    "rules_text": "({T}: Add {W}.)"
+  },
+  "91": {
+    "name": "Naturalize",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Destroy target artifact or enchantment."
+  },
+  "92": {
+    "name": "Skirk Prospector",
+    "cost": "R",
+    "type": "Creature — Goblin",
+    "rules_text": "Sacrifice a Goblin: Add {R}."
+  },
+  "93": {
+    "name": "Crafty Pathmage",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{T}: Target creature with power 2 or less can't be blocked this turn."
+  },
+  "94": {
+    "name": "Disruptive Pitmage",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{T}: Counter target spell unless its controller pays {1}.\nMorph {U}"
+  },
+  "95": {
+    "name": "Crude Rampart",
+    "cost": "3W",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\nMorph {4}{W}"
+  },
+  "96": {
+    "name": "Symbiotic Elf",
+    "cost": "3G",
+    "type": "Creature — Elf",
+    "rules_text": "When this creature dies, create two 1/1 green Insect creature tokens."
+  },
+  "97": {
+    "name": "Fever Charm",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Target creature gains haste until end of turn.\n• Target creature gets +2/+0 until end of turn.\n• Fever Charm deals 3 damage to target Wizard creature."
+  },
+  "98": {
+    "name": "Infest",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "All creatures get -2/-2 until end of turn."
+  },
+  "99": {
+    "name": "Nova Cleric",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "{2}{W}, {T}, Sacrifice this creature: Destroy all enchantments."
+  },
+  "100": {
+    "name": "Cover of Darkness",
+    "cost": "1B",
+    "type": "Enchantment",
+    "rules_text": "As this enchantment enters, choose a creature type.\nCreatures of the chosen type have fear."
+  },
+  "101": {
+    "name": "Searing Flesh",
+    "cost": "6R",
+    "type": "Sorcery",
+    "rules_text": "Searing Flesh deals 7 damage to target opponent or planeswalker."
+  },
+  "102": {
+    "name": "Elvish Warrior",
+    "cost": "GG",
+    "type": "Creature — Elf Warrior",
+    "rules_text": ""
+  },
+  "103": {
+    "name": "Dispersing Orb",
+    "cost": "3UU",
+    "type": "Enchantment",
+    "rules_text": "{3}{U}, Sacrifice a permanent: Return target permanent to its owner's hand."
+  },
+  "104": {
+    "name": "Mythic Proportions",
+    "cost": "4GGG",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +8/+8 and has trample."
+  },
+  "105": {
+    "name": "Lavamancer's Skill",
+    "cost": "1R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has \"{T}: This creature deals 1 damage to target creature.\"\nAs long as enchanted creature is a Wizard, it has \"{T}: This creature deals 2 damage to target creature.\""
+  },
+  "106": {
+    "name": "Anurid Murkdiver",
+    "cost": "4BB",
+    "type": "Creature — Zombie Frog Beast",
+    "rules_text": "Swampwalk"
+  },
+  "107": {
+    "name": "Sea's Claim",
+    "cost": "U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nEnchanted land is an Island."
+  },
+  "108": {
+    "name": "Ravenous Baloth",
+    "cost": "2GG",
+    "type": "Creature — Beast",
+    "rules_text": "Sacrifice a Beast: You gain 4 life."
+  },
+  "109": {
+    "name": "Mage's Guile",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Target creature gains shroud until end of turn.\nCycling {U}"
+  },
+  "110": {
+    "name": "Demystify",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Destroy target enchantment."
+  }
+}

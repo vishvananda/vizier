@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wu Light Cavalry",
+  "oracle_id": "c24da532-311b-4b83-82d2-7dc80409ba12",
+  "collector_numbers": [
+    "60"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.PTK.wu-light-cavalry",
+    "set.PTK.wu-light-cavalry.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wu-light-cavalry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.wu-light-cavalry.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

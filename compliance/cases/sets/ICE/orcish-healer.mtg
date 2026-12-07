@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ICE.orcish-healer";
+case = "Orcish Healer shields a colored creature, forbids regeneration, and destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Orcish Healer", "activated-ability", "destroy", "regeneration", "restriction", "targeting"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "611.2a", "701.8a", "701.15a", "701.15c"];
+
+state {
+  card "Orcish Healer" as $black_regenerator {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Orcish Healer" as $green_regenerator {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Orcish Healer" as $prohibitor {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $victim { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 4, red: 4, green: 2, colorless: 1 };
+}
+
+actions {
+  A activate $black_regenerator ability printed 2 targeting $victim;
+  A activate $green_regenerator ability printed 3 targeting $victim;
+  A activate $prohibitor ability printed 1 targeting $victim;
+  A cast "Murder" as $destroy targeting $victim;
+}

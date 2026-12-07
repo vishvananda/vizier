@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.commander.no_permission";
+case = "Legendary alone does not admit a planeswalker or artifact and ordinary creatures are not commanders";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "commander"];
+covers = ["903.3", "903.3a"];
+
+state {
+  card "Chandra, Novice Pyromancer" as $walker { owner = A; zone = hand; }
+  card "Predator, Flagship" as $artifact { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = A; zone = hand; }
+  card "Isamaru, Hound of Konda" as $legend { owner = A; zone = hand; }
+}
+actions {
+  A pass priority;
+}

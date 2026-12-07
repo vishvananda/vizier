@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MH1.on-thin-ice";
+case = "On Thin Ice enchants your snow land, exiles an opposing creature until it leaves, then returns that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "On Thin Ice", "snow", "aura", "exile", "until-leaves"];
+covers = ["603.6a", "610.3", "702.5a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "On Thin Ice" as $ice { owner = A; zone = hand; }
+  card "Snow-Covered Plains" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A cast $ice targeting $land;
+  A choose for $ice choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $destroy targeting $ice;
+  A pass priority;
+  B pass priority;
+}

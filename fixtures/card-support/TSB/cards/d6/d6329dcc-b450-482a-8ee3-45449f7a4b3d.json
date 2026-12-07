@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Uthden Troll",
+  "oracle_id": "d6329dcc-b450-482a-8ee3-45449f7a4b3d",
+  "collector_numbers": [
+    "71"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.regeneration_removes_attacker_from_combat",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.2ED.activated_regeneration"
+  ]
+}

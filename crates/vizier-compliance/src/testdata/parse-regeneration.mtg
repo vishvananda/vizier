@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.regeneration_replaces_destruction";
+case = "A regeneration shield replaces one destruction, taps the creature, and heals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "regeneration", "replacement-effect"];
+covers = ["701.8a", "701.15a", "701.15b"];
+
+definitions {
+  card @regenerator {
+    name = "Generic Regenerator";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+    abilities {
+      activated self_regenerate { mana_cost = [colored black 1]; }
+    }
+  }
+  card @destroy_creature {
+    name = "Generic Creature Destruction";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card @regenerator as $creature {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $creature ability printed 1;
+  A cast @destroy_creature as $destroy targeting $creature;
+}

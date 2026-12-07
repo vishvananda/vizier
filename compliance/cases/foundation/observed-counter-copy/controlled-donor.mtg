@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.observed-counter-copy.controlled-donor";
+case = "Host of the Hereafter copies the counters on a borrowed creature that dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "event-subject", "last-known-information"];
+covers = ["122.8", "400.7", "603.4", "603.10a", "608.2h"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "3431338b-928a-47f2-bc2f-f3c5d8eda8d0" as $host { owner = A; zone = battlefield; counters = {"+1/+1": 2, "charge": 6}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $donor { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 1, "charge": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $recipient { owner = A; zone = battlefield; counters = {"charge": 1}; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $donor hold;
+  A pass priority; B pass priority;
+  A choose for $host choice 0 = $recipient;
+  A pass priority; B pass priority;
+}

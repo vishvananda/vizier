@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ZNR.clearwater-pathway-murkwater-pathway";
+case = "Clearwater Pathway // Murkwater Pathway supplies its printed mana from either chosen face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Clearwater Pathway // Murkwater Pathway", "modal-dfc", "land", "mana"];
+covers = ["605.1a", "712.10", "712.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Clearwater Pathway // Murkwater Pathway" as $front { owner = A; controller = A; zone = battlefield; }
+  card "Clearwater Pathway // Murkwater Pathway" as $back { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A activate $front ability printed 1;
+  A cast "Seal of Removal" as $front_payment;
+  A play $back face back;
+  A activate $back ability printed 1;
+  A cast "Phyrexian Reclamation" as $back_payment;
+}

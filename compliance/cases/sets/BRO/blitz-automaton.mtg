@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.BRO.blitz-automaton";
+case = "Both sizes of Blitz Automaton retain haste and attack immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Blitz Automaton", "prototype", "casting"];
+covers = ["718.2", "718.3", "718.4", "702.160"];
+
+definitions {
+
+}
+
+state {
+  card "Blitz Automaton" as $prototype { owner = A; zone = hand; }
+  card "Blitz Automaton" as $normal { owner = A; zone = hand; }
+  mana A = { colorless: 9, red: 1 };
+}
+
+actions {
+  A cast $prototype face back;
+  A cast $normal;
+  A attack [$prototype, $normal] at B hold;
+  B block [];
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.JOU.dictate-of-heliod";
+case = "Dictate of Heliod is cast during an opponent's turn and boosts only its controller's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Dictate of Heliod", "flash", "continuous-effect", "controller"];
+covers = ["601.3", "611.3a", "611.3b", "613.4c", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 9 };
+  card "Dictate of Heliod" as $source { owner = A; zone = hand; }
+  card "Balduvian Bears" as $ally { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Thistledown Liege" as $late { owner = A; zone = hand; }
+}
+
+actions { A cast $source; B pass priority; A cast $late; }

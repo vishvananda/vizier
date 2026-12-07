@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.aura_enchant_land_attaches";
+case = "An Aura with enchant land attaches to a land and remains on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "land", "targeting"];
+covers = ["115.1a", "303.4", "303.4a", "608.3b", "704.5m"];
+
+state {
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast "Wild Growth" as $aura targeting $land;
+}

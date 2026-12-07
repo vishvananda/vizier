@@ -1,0 +1,11 @@
+legal;
+battlefield.objects = [$source, $created_token_1];
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = %{token_colors};
+$created_token_1.subtypes = %{token_subtypes};
+$created_token_1.power = %{token_power};
+$created_token_1.toughness = %{token_toughness};
+$created_token_1.tapped = false;
+stack.objects = [];

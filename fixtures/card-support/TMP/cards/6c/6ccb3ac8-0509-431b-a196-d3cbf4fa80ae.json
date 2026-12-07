@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Soltari Foot Soldier",
+  "oracle_id": "6ccb3ac8-0509-431b-a196-d3cbf4fa80ae",
+  "collector_numbers": [
+    "43"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.nonshadow_blocks_nonshadow",
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_flying_still_needs_flying_or_reach",
+    "foundation.combat.shadow_reach_blocks_shadow_flying",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.combat.shadow_rejects_reach_artifact"
+  ],
+  "set_cases": [
+    "set.TMP.soltari-foot-soldier"
+  ]
+}

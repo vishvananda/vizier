@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SCG.claws-of-wirewood";
+case = "Claws of Wirewood damages each flyer and each player, then cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Claws of Wirewood", "flying", "damage", "each player", "cycling"];
+covers = ["120.3a", "120.3e", "608.2c", "702.9a", "702.29a", "702.29b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Claws of Wirewood" as $spell { owner = A; controller = A; zone = hand; }
+  card "Claws of Wirewood" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Updraft Elemental" as $A_flyer { owner = A; controller = A; zone = battlefield; }
+  card "Updraft Elemental" as $B_flyer { owner = B; controller = B; zone = battlefield; }
+  card "Ageless Guardian" as $A_ground { owner = A; controller = A; zone = battlefield; }
+  card "Ageless Guardian" as $B_ground { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 5 };
+}
+
+actions {
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+  A activate $cycler ability printed 2;
+}

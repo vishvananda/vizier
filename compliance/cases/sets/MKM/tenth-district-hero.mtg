@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.MKM.tenth-district-hero";
+case = "tenth district hero proves its activated costs and every characteristic clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "collect-evidence", "activated-ability", "characteristics"];
+covers = ["701.59a", "701.59b", "602.2b", "611.2a", "613.1", "502.3", "702.10b", "702.20b"];
+
+# Uses the collect-evidence owner and typed characteristic contributions.
+# Recipient support is UNVERIFIED on this pre-handoff base.
+definitions {}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 6, black: 4, colorless: 12 };
+  card "Tenth District Hero" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tenth District Hero" as $first_stage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tenth District Hero" as $not_detective { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Tenth District Hero" as $self_test { owner = A; controller = A; zone = battlefield; }
+  card "Murder" as $destroy_self { owner = A; zone = hand; }
+  card "Balduvian Bears" as $two_self { owner = A; zone = graveyard; }
+  card "Barbarian Horde" as $four_self { owner = A; zone = graveyard; }
+  card "Murder" as $destroy { owner = A; zone = hand; }
+  card "Balduvian Bears" as $two_a { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $two_b { owner = A; zone = graveyard; }
+  card "Barbarian Horde" as $four_a { owner = A; zone = graveyard; }
+  card "Barbarian Horde" as $four_b { owner = A; zone = graveyard; }
+}
+actions {
+  A activate $not_detective ability printed 2 choosing { exile = $four_a; };
+  A activate $self_test ability printed 1 choosing { exile = $two_self; };
+  A activate $self_test ability printed 2 choosing { exile = $four_self; };
+  A cast $destroy_self targeting $self_test;
+  A activate $first_stage ability printed 1 choosing { exile = $two_a; };
+  A activate $hero ability printed 1 choosing { exile = $two_b; };
+  A activate $hero ability printed 2 choosing { exile = $four_b; };
+  A cast $destroy targeting $ally;
+  A attack [$first_stage, $hero] at B;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MSH.a-i-m-synthoids";
+case = "A.I.M. Synthoids enters and surveils two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "A.I.M. Synthoids", "enters", "trigger", "surveil", "artifact-creature"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.25a"];
+
+state {
+  card "A.I.M. Synthoids" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Mountain" as $kept;
+    card "Forest" as $first;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$first];
+}

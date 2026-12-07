@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.activated_taps_target";
+case = "An activated ability taps one targeted permanent of an allowed type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap", "targeting"];
+covers = ["107.5", "115.1a", "602.1", "602.2b", "608.2c", "701.26a"];
+
+definitions {
+  card @device {
+    name = "Generic Tapping Device";
+    types = [artifact];
+    abilities {
+      activated set_tapped target true card_types [artifact, creature, land] {
+        mana_cost = [generic 1];
+        taps_source = true;
+      }
+    }
+  }
+}
+
+state {
+  card @device as $device { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $device ability printed 1 targeting $target;
+}

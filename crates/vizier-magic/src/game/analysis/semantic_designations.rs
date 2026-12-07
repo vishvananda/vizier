@@ -1,0 +1,338 @@
+//! Known public stored-choice records. Arbitrary designation tags and event-count
+//! lifetimes remain unsupported, rather than copying private scalar/register data.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use std::convert::Infallible;
+
+use super::semantic_history::History;
+use super::{
+    SemanticCostSource, SemanticEvent, SemanticObjectReference, SemanticTimestamp, SemanticTurn,
+    SimulationError,
+};
+use crate::MagicEngine;
+use crate::state::{DesignationState, Duration, ObjectReference, TurnIdRef, TypedValue};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SemanticDesignationHandle(pub u64);
+
+pub type SemanticStoredValue = TypedValue<SemanticObjectReference, Infallible>;
+/// Unit game/flow fields mean the graph's explicitly selected active scope.
+pub type SemanticDuration =
+    Duration<SemanticObjectReference, SemanticTimestamp, SemanticEvent, SemanticTurn, (), ()>;
+pub type SemanticDesignation = DesignationState<
+    SemanticDesignationHandle,
+    SemanticStoredValue,
+    SemanticCostSource,
+    SemanticTimestamp,
+    SemanticDuration,
+>;
+
+/// A use belongs to the recorded graveyard incarnation, even when that
+/// incarnation is now one of the graph's public last-known witnesses.
+pub(super) fn graveyard_activation(value: &SemanticDesignation) -> bool {
+    value.kind == crate::game::activation::GRAVEYARD_ACTIVATION_MARKER
+        && value.slot == 0
+        && matches!(value.value, TypedValue::AbilityDefinition(_))
+        && matches!(value.source, SemanticCostSource::Object(_))
+        && matches!(
+            value.duration,
+            Duration::UntilEndOfTurn(_) | Duration::WhileSource(_)
+        )
+}
+
+pub(super) fn trigger_limit(value: &SemanticDesignation) -> bool {
+    value.kind == crate::game::trigger_once_each_turn::MARKER
+        && value.slot == 0
+        && matches!(value.value, TypedValue::AbilityDefinition(_))
+        && matches!(value.source, SemanticCostSource::Object(_))
+        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+}
+
+pub(super) fn validate(
+    engine: &MagicEngine,
+    values: &[DesignationState],
+) -> Result<(), SimulationError> {
+    if values.len() > 1024 {
+        return Err(SimulationError::WorkBudget);
+    }
+    crate::state::validate_designation_graph(&engine.state, engine.state.active_game_id(), values)
+        .map_err(|_| SimulationError::InvalidObservation)?;
+    crate::state::validate_designation_content(engine.pack.catalog(), values)
+        .map_err(|_| SimulationError::InvalidObservation)?;
+    if values
+        .iter()
+        .any(|value| value.kind == crate::game::attachment_information::INFORMATION)
+    {
+        crate::game::attachment_information::snapshots(values)
+            .map_err(|_| SimulationError::InvalidObservation)?;
+    }
+    for value in values {
+        use crate::game::phasing::{NEXT_TURN_PHASE_IN as PHASE_IN, PHASING_RULE};
+        use crate::state::{
+            BLOCKED_SINCE_UPKEEP_DESIGNATION as BLOCK_HISTORY,
+            BLOCKED_THIS_TURN_DESIGNATION as BLOCKED_THIS_TURN,
+            CHOSEN_BASIC_LAND_TYPE_DESIGNATION as LAND, CHOSEN_COLOR_DESIGNATION as COLOR,
+            CHOSEN_INTEGER_DESIGNATION as INTEGER, CHOSEN_PLAYER_DESIGNATION as PLAYER,
+            CLASS_LEVEL_DESIGNATION as CLASS, EXERTED_DESIGNATION as EXERTED,
+            LAST_AVAILABLE_INFORMATION_DESIGNATION as INFORMATION,
+            MONSTROUS_DESIGNATION as MONSTROUS, PREPARED_DESIGNATION as PREPARED,
+            PREPARED_SOURCE_DESIGNATION as PREPARED_SOURCE,
+        };
+        let preparation = value.slot == 0
+            && value.duration == Duration::Permanent
+            && value.source
+                == crate::state::RulesSource::Rule(crate::game::prepared::PREPARATION_RULE);
+        let supported = match &value.value {
+            TypedValue::BasicLandType(_) => value.kind == LAND,
+            TypedValue::Color(_) => value.kind == COLOR,
+            TypedValue::CreatureType(_) => {
+                value.kind == crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION
+                    || (value.kind == crate::game::prowl_history::ENTITLEMENT
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::prowl::RULE))
+            }
+            TypedValue::CardType(_) => value.kind == crate::state::CHOSEN_CARD_TYPE_DESIGNATION,
+            TypedValue::Integer(level) => {
+                (value.kind == crate::state::room_doors::ROOM_DOORS_DESIGNATION
+                    && (0..=3).contains(&level.get())
+                    && value.slot == 0
+                    && value.duration == Duration::Permanent
+                    && value.source
+                        == crate::state::RulesSource::Rule(crate::state::room_doors::ROOM_RULE))
+                    || value.kind == INTEGER
+                    || (value.kind == CLASS
+                        && u32::try_from(level.get()).is_ok()
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(716)))
+            }
+            TypedValue::Player(_) => {
+                value.kind == PLAYER
+                    || value.kind == BLOCK_HISTORY
+                    || (value.kind == EXERTED
+                        && value.slot == 0
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(701_043))
+                        && matches!(&value.duration, Duration::UntilNextStep { player, step: crate::state::StepKind::Upkeep, .. }
+                            if value.value == TypedValue::Player(*player)))
+                    || (value.kind == PHASE_IN
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source == crate::state::RulesSource::Rule(PHASING_RULE))
+            }
+            TypedValue::Bool(prepared) => {
+                if crate::state::commander::return_answer(value).is_some() {
+                    continue;
+                }
+                if crate::game::attachment_information::valid_record(value) {
+                    continue;
+                }
+                (value.kind == crate::state::initiative::DESIGNATION
+                    && *prepared
+                    && value.slot == 0
+                    && value.duration == Duration::Permanent
+                    && value.source
+                        == crate::state::RulesSource::Rule(crate::state::initiative::RULE))
+                    || (value.kind == crate::state::TRANSFORMED_AT_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::transform_guard::RULE))
+                    || (value.kind == crate::game::attack_eligibility::COULD_ATTACK
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(
+                                crate::game::attack_eligibility::DECLARE_ATTACKERS,
+                            ))
+                    || value.kind == BLOCKED_THIS_TURN
+                    || (value.kind == crate::game::combat_casting_restriction::ATTACKED_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfCombat(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(
+                                crate::game::combat_casting_restriction::RULE,
+                            ))
+                    || (value.kind == crate::state::enduring_story::DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::enduring_story::RULE))
+                    || (value.kind == crate::state::CITYS_BLESSING_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::ascend::RULE))
+                    || (value.kind == crate::state::SOLVED_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source == crate::state::RulesSource::Rule(crate::game::case::RULE))
+                    || (value.kind == crate::state::RIOT_HASTE_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(702_136)))
+                    || (value.kind == crate::state::RENOWNED_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(702_112)))
+                    || (value.kind == crate::state::MONARCH_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::monarch::RULE))
+                    || (value.kind == crate::state::SUSPECTED_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::WhileSource(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::suspect::RULE))
+                    || (value.kind == MONSTROUS
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(70137)))
+                    || (value.kind == crate::game::freerunning::ENTITLEMENT
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::freerunning::RULE))
+                    || (value.kind == crate::game::spectacle::ENTITLEMENT
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::spectacle::RULE))
+                    || (value.kind == crate::state::SADDLED_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::saddle::SADDLE_RULE))
+                    || (value.kind == PREPARED && *prepared && preparation)
+            }
+            TypedValue::Object(reference) => {
+                if crate::game::attachment_information::valid_record(value) {
+                    continue;
+                }
+                (value.kind == crate::state::craft::MATERIAL_DESIGNATION
+                    && value.duration == Duration::Permanent
+                    && value.source
+                        == crate::state::RulesSource::Rule(crate::state::RuleTag(702_167)))
+                    || (matches!(reference, ObjectReference::LastKnown(_))
+                        && (value.kind == INFORMATION
+                            || (value.kind == PREPARED_SOURCE && preparation)))
+            }
+            TypedValue::AbilityDefinition(_) => {
+                value.kind == crate::game::activation::ACTIVATION_MARKER
+                    || (value.kind == crate::game::activation::GRAVEYARD_ACTIVATION_MARKER
+                        && value.slot == 0
+                        && matches!(value.source, crate::state::RulesSource::Object(_))
+                        && matches!(
+                            value.duration,
+                            Duration::UntilEndOfTurn(_) | Duration::WhileSource(_)
+                        ))
+                    || (value.kind == crate::game::trigger_once_each_turn::MARKER
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && matches!(value.source, crate::state::RulesSource::Object(_)))
+                    || (value.kind == crate::game::craft_activated::USED
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && matches!(value.source, crate::state::RulesSource::Object(_)))
+            }
+            TypedValue::Component(_)
+            | TypedValue::CardDefinition(_)
+            | TypedValue::CardName(_)
+            | TypedValue::KeywordAbility(_)
+            | TypedValue::Rule(_) => false,
+        };
+        if !supported || matches!(value.duration, Duration::UntilEvent(_)) {
+            return Err(SimulationError::IncompleteKnowledge);
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn duration(
+    engine: &MagicEngine,
+    value: &Duration,
+    history: &mut History,
+    mut reference: impl FnMut(&ObjectReference) -> Result<SemanticObjectReference, SimulationError>,
+) -> Result<SemanticDuration, SimulationError> {
+    let scope = match value {
+        Duration::ForecastReveal { scope, .. }
+        | Duration::UntilEndOfTurn(scope)
+        | Duration::UntilEndOfCombat(scope) => Some(*scope),
+        Duration::UntilNextTurn {
+            game,
+            flow,
+            created_during,
+            ..
+        }
+        | Duration::UntilNextStep {
+            game,
+            flow,
+            created_during,
+            ..
+        } => Some(TurnIdRef {
+            game: *game,
+            flow: *flow,
+            turn: *created_during,
+        }),
+        Duration::Permanent
+        | Duration::UntilControllerUntap(_)
+        | Duration::WhileSource(_)
+        | Duration::MiracleReveal { .. }
+        | Duration::WhileSourceRemainsTapped { .. }
+        | Duration::UntilEvent(_)
+        | Duration::Uses(_) => None,
+    }
+    .map(|scope| {
+        if scope.game != engine.state.active_game_id() || scope.flow != engine.active_flow_id() {
+            return Err(SimulationError::IncompleteKnowledge);
+        }
+        Ok(TurnIdRef {
+            game: (),
+            flow: (),
+            turn: history.turn(scope.turn)?,
+        })
+    })
+    .transpose()?;
+    let epoch = match value {
+        Duration::WhileSourceRemainsTapped {
+            tap_state_epoch, ..
+        } => Some(history.timestamp(*tap_state_epoch)?),
+        Duration::Permanent
+        | Duration::UntilEndOfTurn(_)
+        | Duration::UntilEndOfCombat(_)
+        | Duration::UntilNextTurn { .. }
+        | Duration::UntilNextStep { .. }
+        | Duration::UntilControllerUntap(_)
+        | Duration::WhileSource(_)
+        | Duration::ForecastReveal { .. }
+        | Duration::MiracleReveal { .. }
+        | Duration::UntilEvent(_)
+        | Duration::Uses(_) => None,
+    };
+    value.try_map_references(
+        |source| reference(source),
+        |_| epoch.ok_or(SimulationError::InvalidObservation),
+        |_| Err(SimulationError::IncompleteKnowledge),
+        |_, _, _| scope.ok_or(SimulationError::InvalidObservation),
+    )
+}

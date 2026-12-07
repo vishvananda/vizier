@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Stalking Drone",
+  "oracle_id": "2659cc53-d20d-476f-bc64-4b35a4288d0e",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.devoid_colored_creature",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.ogw.devoid-pumps-expire",
+    "foundation.ogw.drone-rejects-colored-payment",
+    "foundation.ogw.drone-rejects-repeat",
+    "foundation.ogw.stalking-drone"
+  ],
+  "set_cases": [
+    "set.OGW.stalking-drone"
+  ]
+}

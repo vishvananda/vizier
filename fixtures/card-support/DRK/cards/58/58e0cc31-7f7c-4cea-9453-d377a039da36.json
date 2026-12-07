@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Psychic Allergy",
+  "oracle_id": "58e0cc31-7f7c-4cea-9453-d377a039da36",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.upkeep_attached_controller_payment_gains_life"
+  ],
+  "set_cases": [
+    "set.DRK.psychic-allergy",
+    "set.DRK.psychic_allergy_excludes_tokens",
+    "set.DRK.psychic_allergy_upkeep_paid",
+    "set.DRK.psychic_allergy_upkeep_unpayable"
+  ]
+}

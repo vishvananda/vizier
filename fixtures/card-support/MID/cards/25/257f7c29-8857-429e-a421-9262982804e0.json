@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Bounding Wolf",
+  "oracle_id": "257f7c29-8857-429e-a421-9262982804e0",
+  "collector_numbers": [
+    "170"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.MID.bounding-wolf",
+    "set.MID.bounding-wolf.flash",
+    "set.MID.bounding-wolf.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MID.bounding-wolf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MID.bounding-wolf.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MID.bounding-wolf.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entry-life-sequences.each-opponent";
+case = "Siege Rhino makes both opponents lose life and gains life once for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "multiplayer"];
+covers = ["603.3d", "608.2c"];
+
+state {
+  player C { life = 11; }
+  mana A = { colorless: 1, white: 1, black: 1, green: 1 };
+  card oracle "e1087ce2-e3c2-4ab1-bd08-1dc9ab70f12f" as $rhino { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rhino hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

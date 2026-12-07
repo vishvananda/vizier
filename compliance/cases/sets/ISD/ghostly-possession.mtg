@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ISD.ghostly-possession";
+case = "Ghostly Possession lets the enchanted creature fly past ground blockers and prevents damage to and from it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Ghostly Possession", "attachment", "aura", "flying", "combat", "damage", "prevention"];
+covers = ["303.4", "510.1a", "510.4", "615.1a", "615.7", "702.9a"];
+
+state {
+  mana A = { white: 1, green: 5, colorless: 4 };
+  card "Grizzly Bears" as $enchanted {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scion of Ugin" as $blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Staunch Shieldmate" as $ground_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Ghostly Possession" as $aura targeting $enchanted;
+  A cast "Lure" as $lure targeting $enchanted;
+  A attack [$enchanted] at B hold;
+  B block [$blocker -> $enchanted];
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.IKO.hampering-snare";
+case = "Hampering Snare weakens opposing creatures and cycles another copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Hampering Snare", "instant", "opponent-controlled", "power", "until-end-of-turn", "cycling", "discard", "draw"];
+covers = ["601.2", "608.2c", "611.2c", "613.1", "613.4", "702.29"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Hampering Snare" as $spell { owner = A; zone = A.hand; }
+  card "Hampering Snare" as $cycler { owner = A; zone = A.hand; }
+  card "Barony Vampire" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Barony Vampire" as $friendly { owner = B; controller = A; zone = battlefield; }
+  card "Barony Vampire" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 1, green: 3 };
+}
+
+actions {
+  A cast $spell;
+  A activate $cycler ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.combat.goad_group_cannot_block";
+case = "A chosen creature cannot block in the turn it is goaded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "goad", "combat", "blocking-restriction", "illegal"];
+covers = ["509.1b", "701.15"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card oracle "46f1618d-9c95-4a4b-9a20-7c378b811849" as $goad { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $subject {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $goad targeting $subject;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$subject -> $attacker];
+}

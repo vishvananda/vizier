@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.spend_as_permission_loss_keeps_locked_cost";
+case = "Losing an artifact during payment leaves the announced affinity cost locked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "mana", "payment", "affinity"];
+covers = ["601.2f", "601.2g", "601.2h", "605.3a", "609.4b", "611.3a", "702.41"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $petal { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card oracle "2b154d55-37dd-4e5f-aa99-d4bc547cdec0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_backfires_controller";
+case = "An Aura deals the damage received by its enchanted creature to that creature's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage", "trigger"];
+covers = ["303.4", "603.1", "603.2", "603.3", "120.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 5, red: 2 };
+  card "Dutiful Servants" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Binding Agony" as $aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A cast "Shock" as $damage targeting $host hold;
+  A pass priority; B pass priority;
+  A cast "Turn Against" as $control targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

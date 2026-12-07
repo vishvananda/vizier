@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RAV.boros-recruit";
+case = "Boros Recruit casts using either hybrid color and kills a blocker before return damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Boros Recruit", "hybrid-mana", "first-strike", "casting"];
+covers = ["107.4e", "601.2h", "702.7a"];
+
+state {
+  card "Boros Recruit" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elite Vanguard" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, white: 1 };
+  card "Boros Recruit" as $red_copy { owner = A; controller = A; zone = hand; }
+  card "Boros Recruit" as $white_copy { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $red_copy;
+  A cast $white_copy;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

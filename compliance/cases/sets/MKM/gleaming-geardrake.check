@@ -1,0 +1,9 @@
+legal;
+$source.zone = battlefield;
+$source.counter["+1/+1"] = 1;
+$source.power = 2;
+$source.toughness = 2;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+battlefield.objects = [$source];
+stack.objects = [];

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DRK.angry-mob";
+case = "Angry Mob counts opponents' Swamps only during its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Angry Mob", "characteristic-defining-ability", "power", "toughness", "turn"];
+covers = ["208.2", "208.2a", "604.3", "604.3a", "611.3a", "613.4a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  card "Angry Mob" as $mob_a {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Angry Mob" as $mob_b {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Angry Mob" as $mob_hand { owner = A; zone = hand; }
+  card "Swamp" as $swamp_a { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_b_one { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $swamp_b_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

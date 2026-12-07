@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.M21.kaervek-the-spiteful";
+case = "Each Kaervek weakens other creatures including the other instance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Kaervek, the Spiteful", "creature", "other", "power", "toughness"];
+covers = ["611.3", "613.1", "613.4"];
+
+definitions {
+  card @creature {
+    name = "Generic Kaervek Creature";
+    types = [creature];
+    power = 2;
+    toughness = 3;
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Kaervek, the Spiteful" as $kaervek { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kaervek, the Spiteful" as $second { owner = B; controller = B; zone = battlefield; }
+  card @creature as $friendly { owner = A; controller = A; zone = battlefield; }
+  card @creature as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+}

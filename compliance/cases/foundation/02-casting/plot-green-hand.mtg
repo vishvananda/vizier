@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.casting.plot_green_hand";
+case = "Plot pays its printed cost and exiles the card without using the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "plot"];
+covers = ["116.2", "702.170"];
+
+state {
+  card oracle "d2aa9649-8394-48ca-bee6-a044e5a86b38" as $subject { owner = A; zone = hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A activate $subject ability printed 3;
+}

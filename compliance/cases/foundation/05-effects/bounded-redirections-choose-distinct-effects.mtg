@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.bounded_redirections_choose_distinct_effects";
+case = "Each bounded redirection remains a separate offer when several come from the same creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "redirection", "boundary:recipient-root-order", "persistence:bounded-redirection-order"];
+covers = ["614.1a", "614.5", "616.1", "616.1f"];
+
+state {
+  card "Personal Incarnation" as $creature { owner = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $creature ability printed 1;
+  A activate $creature ability printed 1;
+  A activate $creature ability printed 1;
+  A cast "Lightning Bolt" as $bolt targeting $creature;
+  A choose for $creature choice 0 = 2;
+  checkpoint;
+  A choose for $creature choice 0 = 2;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.activated_self_pump";
+case = "A paid activated ability pumps its source until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "payment", "power-toughness"];
+covers = ["602.1", "602.2b", "605.3a", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Looming Shade" as $shade {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Swamp" as $swamp {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $shade ability printed 1;
+}

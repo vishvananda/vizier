@@ -1,0 +1,39 @@
+compliance = 3;
+id = "foundation.effects.enchant-color-alternatives-untap";
+case = "Both color alternatives constrain attachment and an untap restriction expires when its source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Generic Color Alternatives Aura", "aura", "color", "untap-restriction"];
+covers = ["303.4a", "701.21a", "502.3", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 6, white: 1 };
+  card "Controlled Instincts" as $departing { owner = A; zone = A.hand; }
+  card "Controlled Instincts" as $spell_untap { owner = A; zone = A.hand; }
+  card "Falkenrath Reaver" as $released { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $untapped { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Controlled Instincts" as $aura { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $changed { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A cast $departing targeting $released;
+  A cast $spell_untap targeting $untapped;
+  A cast "Twiddle" as $untapper targeting $untapped;
+  A choose for $untapper choice 0 = untap;
+  A cast "Demystify" as $remover targeting $departing;
+  A cast "Controlled Instincts" as $invalidated targeting $changed;
+  A cast "Prismatic Lace" as $painter targeting $changed;
+  A choose for $painter choice 0 = 2;
+  A choose for $painter choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

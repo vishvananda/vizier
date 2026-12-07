@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Winter's Chill",
+  "oracle_id": "ae78d498-11c7-427f-9d13-3f1b7096f803",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.combat_block_delays_destruction_and_excludes_walls",
+    "foundation.mana.snow_source_pays_snow_cost",
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.turn.upkeep_attached_controller_pays_any_amount_prevents_damage"
+  ],
+  "set_cases": [
+    "set.ICE.winter-s-chill"
+  ]
+}

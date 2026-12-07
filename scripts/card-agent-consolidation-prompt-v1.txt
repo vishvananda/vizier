@@ -1,0 +1,19 @@
+Consolidate the frozen optimistic batch in its designated worktree. Read the
+manifest before editing. Keep the candidate branches and their original commits.
+
+Complete merges for every selected candidate, including commits not reached
+after the first conflict. Resolve behavior, not just conflict markers. Compare
+overlapping helpers and mechanics, choose one production implementation, migrate
+callers and remove duplicates. Preserve tests and obligations from all packets.
+Stay within the union of the frozen grants. Request a new reviewed scope for a
+larger refactor; do not edit unrelated files or live lane worktrees.
+
+Run focused tests and required metadata generation. Commit a clean consolidated
+tree. Write a JSON report with target (full HEAD), manifest_digest, obligations
+(copied unchanged), resolutions (one explanation for each manifest overlap key),
+and remaining_duplication (empty only after removing the duplicate production
+paths). Explain canonical ownership and why both candidates' behavior survives.
+
+Use card-agent-optimistic.py seal for the handoff. Your report is a proposal:
+the trusted deterministic validator and fresh Astra reviewer must check the
+exact resulting tree. You cannot approve your own consolidation or publish main.

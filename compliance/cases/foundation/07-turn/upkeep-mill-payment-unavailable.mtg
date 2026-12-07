@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.turn.upkeep_mill_payment_unavailable";
+case = "A short library cannot pay an exact upkeep mill cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "mill", "sacrifice", "upkeep", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.13a", "701.17b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Deep Spawn" as $spawn { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Island" as $top;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

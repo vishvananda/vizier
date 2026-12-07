@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Enclave Cryptologist",
+  "oracle_id": "bc0fc535-357a-4d83-8d64-34337222cc4b",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.leveler.activated_band",
+    "foundation.leveler.bands",
+    "foundation.leveler.reject_ability_below_band",
+    "foundation.leveler.reject_end_step",
+    "foundation.leveler.reject_opponent_turn"
+  ],
+  "set_cases": [
+    "set.ROE.enclave-cryptologist"
+  ]
+}

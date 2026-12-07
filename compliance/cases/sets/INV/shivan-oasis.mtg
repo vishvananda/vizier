@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.INV.shivan-oasis";
+case = "Shivan Oasis enters tapped and pays for both red and green spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Shivan Oasis", "land", "enters-tapped", "mana", "red", "green"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c"];
+
+state {
+  card "Shivan Oasis" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Shivan Oasis" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Shivan Oasis" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0 };
+}
+
+actions {
+  A play $entered;
+  A activate $red_source ability printed 2 producing red;
+  A activate $green_source ability printed 2 producing green;
+  A cast "Scarwood Goblins" as $paid_spell;
+}

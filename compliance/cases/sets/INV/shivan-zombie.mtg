@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.INV.shivan-zombie";
+case = "Shivan Zombie prevents matching damage, sheds a matching Aura and excludes matching blockers from a blocking requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Shivan Zombie", "protection", "white", "damage", "aura", "blocking"];
+covers = ["120.3e", "615.1a", "702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1b", "509.1c", "704.5m"];
+
+state {
+  mana A = { green: 4, colorless: 3, red: 2, white: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Shivan Zombie" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Indomitable Ancients" as $matching_blocker { counters = {"+1/+0": 1, "+2/+0": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Walking Wall" as $able_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Centaur Courser" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Fault Line" as $spell hold choosing { variable x = 1; };
+  A cast "Purelace" as $damage_setter targeting $spell;
+  A cast "Lure" as $removed_lure targeting $subject;
+  A cast "Purelace" as $setter targeting $removed_lure;
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$able_blocker -> $subject];
+  A pass priority;
+  B pass priority;
+}

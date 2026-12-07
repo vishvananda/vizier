@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.effects.ally_counter_printed_variants";
+case = "Historical entry wording and larger or asymmetric counter identities stay typed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ally", "entry-trigger", "optional-counter", "persistence:ally-counter-printed-variants"];
+covers = ["122.1", "603.2", "603.6a", "608.2c", "608.2d"];
+# Reuses SourceOrMatching, shared ChangeObjectCounters and vizier-engine::counter.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+definitions {
+  card @source { name = "Generic Source Observer"; types = [creature]; subtypes = [human]; power = 1; toughness = 3; oracle_text = "Whenever this creature or another Elf you control enters the battlefield, you may put a +2/+2 counter on this creature."; }
+  card @second { name = "Generic Second Observer"; types = [creature]; subtypes = [human]; power = 1; toughness = 3; oracle_text = "Whenever this creature or another Ally you control enters, you may put a +1/+2 counter on this creature."; }
+  card @ally { name = "Generic Entering Ally"; types = [creature]; subtypes = [ally]; power = 1; toughness = 2; abilities { keyword flash; } }
+  card @elf { name = "Generic Entering Elf"; types = [creature]; subtypes = [elf]; power = 1; toughness = 2; }
+}
+
+state {
+  card @source as $source { owner = A; zone = battlefield; }
+  card @second as $second { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast @elf as $elf hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = $source;
+  A cast @ally as $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $second choice 0 = $second;
+}

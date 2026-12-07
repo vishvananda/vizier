@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Argothian Swine",
+  "oracle_id": "80e08ee2-4272-4783-9a0d-90079600b594",
+  "collector_numbers": [
+    "235"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.USG.argothian-swine",
+    "set.USG.argothian-swine.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.argothian-swine",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.USG.argothian-swine.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

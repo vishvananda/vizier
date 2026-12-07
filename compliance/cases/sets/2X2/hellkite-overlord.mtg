@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.2X2.hellkite-overlord";
+case = "Hellkite Overlord attacks immediately, tramples over a blocker, gets +1/+0 until end of turn, and regenerates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Hellkite Overlord", "activated-ability", "combat", "continuous-effect", "flying", "haste", "power-toughness", "regeneration", "trample", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "611.2a", "613.4c", "702.9a", "702.10a", "702.10b", "702.10c", "702.19a", "701.15a", "701.15b"];
+
+state {
+  card "Hellkite Overlord" as $regenerator {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  card "Hellkite Overlord" as $attacker {
+    owner = A; controller = A; zone = graveyard;
+  }
+  card "Bog Imp" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, black: 4, green: 1, colorless: 4 };
+}
+
+actions {
+  A activate $regenerator ability printed 3;
+  A cast "Murder" as $destroy targeting $regenerator;
+  A activate $regenerator ability printed 2;
+  A cast "Zombify" as $reanimation targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 7];
+}

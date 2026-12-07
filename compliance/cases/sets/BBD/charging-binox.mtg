@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.BBD.charging-binox";
+case = "Charging Binox is cast with assist and tramples over a small blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "assist", "casting", "payment"];
+covers = ["601.2g", "601.2h", "702.132a"];
+
+state {
+  player B { life = 20; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+  mana B = { colorless: 7 };
+  card "Charging Binox" as $subject { owner = A; zone = A.hand; }
+  card "Charging Binox" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $subject;
+  A payment assist B;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment contribute 7;
+  A payment auto;
+  A attack [$ready] at B hold;
+  B block [$blocker -> $ready];
+  A assign combat_damage from $ready = [$blocker: 2, B: 5];
+}

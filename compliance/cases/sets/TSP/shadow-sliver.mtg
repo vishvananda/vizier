@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TSP.shadow-sliver";
+case = "Shadow Sliver gives an opposing Sliver shadow, so a nonshadow creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Shadow Sliver", "sliver", "shadow", "combat"];
+covers = ["611.3b", "702.28a", "702.28b"];
+
+state {
+  card "Shadow Sliver" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Sliver Construct" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+}

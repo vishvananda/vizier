@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.casting.spell_cast_source_pump_near_misses";
+case = "Creature and artifact spells and opposing matching casts do not pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cast", "trigger", "power-toughness", "until-end-of-turn"];
+covers = ["601.2", "603.2", "603.3", "608.2c", "611.2a", "613.4c", "514.2"];
+
+state {
+  mana A = { white: 1, red: 1 };
+  card oracle "ad5f9a18-89a5-4bcb-9cd7-5399ffd252d3" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "ad5f9a18-89a5-4bcb-9cd7-5399ffd252d3" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact;
+  A cast oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $creature;
+  A cast oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $instant targeting B;
+}

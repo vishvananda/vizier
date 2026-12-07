@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Horned Troll",
+  "oracle_id": "6ecc61ff-719a-405d-b02a-01607729d05c",
+  "collector_numbers": [
+    "257",
+    "257★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.8ED.horned-troll",
+    "set.8ED.horned-troll.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.horned-troll",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Troll\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.8ED.horned-troll.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

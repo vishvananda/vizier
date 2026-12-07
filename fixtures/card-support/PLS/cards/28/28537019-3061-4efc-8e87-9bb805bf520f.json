@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Ancient Spider",
+  "oracle_id": "28537019-3061-4efc-8e87-9bb805bf520f",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.PLS.ancient-spider",
+    "set.PLS.ancient-spider.first-strike",
+    "set.PLS.ancient-spider.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLS.ancient-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 2,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.PLS.ancient-spider.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.PLS.ancient-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

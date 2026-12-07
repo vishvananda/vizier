@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.HML.aysen-bureaucrats";
+case = "Aysen Bureaucrats taps a creature at the two power limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Aysen Bureaucrats", "activated-ability", "tap", "target-restriction"];
+covers = ["602.1", "701.21a", "608.2b"];
+
+state {
+  card "Aysen Bureaucrats" as $bureaucrats {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $limit_creature { owner = B; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $larger_creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $bureaucrats ability printed 1 targeting $limit_creature;
+}

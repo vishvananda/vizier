@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.oracle_land_sacrifice_activation_rejects_opponents_permanent";
+case = "A parsed land sacrifice cost rejects an opponents permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "activated-ability", "sacrifice", "nonbasic-land"];
+covers = ["602.2b", "701.17a"];
+
+state {
+  card oracle "d3df7128-31dd-4d71-90be-87e2e9ff51b4" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "22e3cf1d-3559-4ce1-954c-8dc815342979" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, green: 4 };
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $sacrifice { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 choosing { sacrifice = $sacrifice; target_group 1 = [$target]; };
+}

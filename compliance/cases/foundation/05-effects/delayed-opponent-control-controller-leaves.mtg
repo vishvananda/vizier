@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.delayed_opponent_control_controller_leaves";
+case = "The delayed control transfer ends when its ability controller concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "delayed-trigger", "multiplayer", "control"];
+covers = ["104.3a", "603.7", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  card "Rainbow Vale" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1 producing red;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A concede;
+}

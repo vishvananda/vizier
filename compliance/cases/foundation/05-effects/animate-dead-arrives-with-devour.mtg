@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.animate_dead_arrives_with_devour";
+case = "The Aura waits for Devour, then attaches to the creature that actually entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:linked-aura-reanimation-entry", "foundation:5", "aura", "devour", "entry-replacement", "boundary:recipient-root-order"];
+covers = ["303.4", "400.7", "614.1c", "702.82a"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card "Animate Dead" as $aura { owner = A; zone = hand; }
+  card "Predator Dragon" as $dragon { owner = B; zone = graveyard; }
+  card "Grizzly Bears" as $food { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $foreign { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $dragon;
+  checkpoint;
+  A choose for $dragon choice 0 = [$food];
+}

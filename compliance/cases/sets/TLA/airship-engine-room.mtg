@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.TLA.airship-engine-room";
+case = "Airship Engine Room enters tapped, pays either mana color, and sacrifices itself to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Airship Engine Room", "land", "enters-tapped", "mana", "blue", "red", "sacrifice", "draw"];
+covers = ["106.1", "305.1", "602.2b", "605.1a", "608.2c", "614.1c", "614.12", "701.17a", "121.2"];
+
+
+state {
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Brute Force" as $proof { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Airship Engine Room" as $entered { owner = A; controller = A; zone = hand; }
+  card "Airship Engine Room" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Airship Engine Room" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Airship Engine Room" as $draw_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Reach Through Mists" as $payment { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $spell_drawn;
+    card "Urza's Bauble" as $ability_drawn;
+  }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A play $entered;
+  A activate $draw_source ability printed 3;
+  A pass priority;
+  B pass priority;
+  A activate $blue_source ability printed 2 producing blue;
+  A activate $red_source ability printed 2 producing red;
+  A cast $payment targeting A;
+  A cast $proof targeting $witness;
+  A pass priority;
+  B pass priority;
+}

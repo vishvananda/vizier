@@ -1,0 +1,1088 @@
+SimulationObservation {
+    profile: DeclaredTargetedSpellsV1,
+    cardpack_hash: Hash256(
+        [
+            204,
+            174,
+            209,
+            102,
+            101,
+            157,
+            153,
+            226,
+            163,
+            44,
+            90,
+            102,
+            84,
+            42,
+            190,
+            198,
+            179,
+            96,
+            221,
+            220,
+            188,
+            201,
+            80,
+            89,
+            255,
+            121,
+            214,
+            18,
+            81,
+            16,
+            81,
+            152,
+        ],
+    ),
+    viewer: PlayerId(
+        2,
+    ),
+    players: [
+        SimulationPlayer {
+            id: PlayerId(
+                1,
+            ),
+            opening_hand: OpeningHandState {
+                starting_size: 7,
+                free_mulligans: 0,
+                mulligans_taken: 0,
+                status: Kept,
+            },
+            life: 15,
+            lands_played: 0,
+            cards_drawn: 0,
+            spells_cast: 0,
+            attacks_declared: 0,
+            floating_mana: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ],
+            known_mana_order: None,
+        },
+        SimulationPlayer {
+            id: PlayerId(
+                2,
+            ),
+            opening_hand: OpeningHandState {
+                starting_size: 7,
+                free_mulligans: 0,
+                mulligans_taken: 0,
+                status: Kept,
+            },
+            life: 4,
+            lands_played: 1,
+            cards_drawn: 1,
+            spells_cast: 0,
+            attacks_declared: 0,
+            floating_mana: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ],
+            known_mana_order: Some(
+                [],
+            ),
+        },
+    ],
+    timing: SimulationTiming {
+        ordinal: 16,
+        active_player: PlayerId(
+            2,
+        ),
+        phase: PrecombatMain,
+        step: None,
+        priority_holder: Some(
+            PlayerId(
+                2,
+            ),
+        ),
+        passed: [],
+        stack_count: 0,
+        combat_active: false,
+    },
+    battlefield: [
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                1,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        1,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: Some(
+                    2,
+                ),
+                toughness: Some(
+                    2,
+                ),
+                counters: [],
+                colors: [
+                    Green,
+                ],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                2,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        4,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                3,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        4,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                4,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        4,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: false,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                5,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        4,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                6,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        4,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                7,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        5,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                8,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        5,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                9,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        5,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                10,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        5,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                11,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        6,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                12,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        6,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                13,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        6,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                14,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        6,
+                    ),
+                ),
+                owner: PlayerId(
+                    2,
+                ),
+                controller: PlayerId(
+                    2,
+                ),
+                tapped: false,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: None,
+                toughness: None,
+                counters: [],
+                colors: [],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                15,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        7,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: true,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: Some(
+                    3,
+                ),
+                toughness: Some(
+                    5,
+                ),
+                counters: [],
+                colors: [
+                    Green,
+                ],
+            },
+            controlled_since_turn_start: true,
+        },
+        SimulationPermanent {
+            handle: AnalysisHandle(
+                16,
+            ),
+            facts: AnalysisPermanentFacts {
+                identity: Card(
+                    DenseId(
+                        7,
+                    ),
+                ),
+                owner: PlayerId(
+                    1,
+                ),
+                controller: PlayerId(
+                    1,
+                ),
+                tapped: true,
+                phased_out: false,
+                face_down: false,
+                damage: 0,
+                power: Some(
+                    3,
+                ),
+                toughness: Some(
+                    5,
+                ),
+                counters: [],
+                colors: [
+                    Green,
+                ],
+            },
+            controlled_since_turn_start: true,
+        },
+    ],
+    combat: None,
+    stack: [],
+    past_permanents: [],
+    past_spells: [],
+    target_choice: None,
+    payment: None,
+    cleanup: None,
+    opening_bottom: None,
+    memory_basis: StandardMulliganOnly,
+    declared_decks: [
+        SimulationDecklist {
+            player: PlayerId(
+                1,
+            ),
+            definitions: [
+                DenseId(
+                    0,
+                ),
+                DenseId(
+                    0,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    7,
+                ),
+                DenseId(
+                    7,
+                ),
+                DenseId(
+                    9,
+                ),
+                DenseId(
+                    9,
+                ),
+            ],
+        },
+        SimulationDecklist {
+            player: PlayerId(
+                2,
+            ),
+            definitions: [
+                DenseId(
+                    0,
+                ),
+                DenseId(
+                    0,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    1,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    2,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    3,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    4,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    5,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    6,
+                ),
+                DenseId(
+                    7,
+                ),
+                DenseId(
+                    7,
+                ),
+                DenseId(
+                    9,
+                ),
+                DenseId(
+                    9,
+                ),
+            ],
+        },
+    ],
+    zones: [
+        SimulationZoneKnowledge {
+            kind: Library,
+            owner: Some(
+                PlayerId(
+                    1,
+                ),
+            ),
+            count: 26,
+            known: [],
+            positions: [],
+            allowed_unknown_owners: [
+                PlayerId(
+                    1,
+                ),
+            ],
+        },
+        SimulationZoneKnowledge {
+            kind: Library,
+            owner: Some(
+                PlayerId(
+                    2,
+                ),
+            ),
+            count: 25,
+            known: [],
+            positions: [],
+            allowed_unknown_owners: [
+                PlayerId(
+                    2,
+                ),
+            ],
+        },
+        SimulationZoneKnowledge {
+            kind: Hand,
+            owner: Some(
+                PlayerId(
+                    1,
+                ),
+            ),
+            count: 3,
+            known: [],
+            positions: [],
+            allowed_unknown_owners: [
+                PlayerId(
+                    1,
+                ),
+            ],
+        },
+        SimulationZoneKnowledge {
+            kind: Hand,
+            owner: Some(
+                PlayerId(
+                    2,
+                ),
+            ),
+            count: 4,
+            known: [
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        17,
+                    ),
+                    definition: DenseId(
+                        0,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        18,
+                    ),
+                    definition: DenseId(
+                        6,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        19,
+                    ),
+                    definition: DenseId(
+                        9,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        20,
+                    ),
+                    definition: DenseId(
+                        9,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+            ],
+            positions: [],
+            allowed_unknown_owners: [
+                PlayerId(
+                    2,
+                ),
+            ],
+        },
+        SimulationZoneKnowledge {
+            kind: Graveyard,
+            owner: Some(
+                PlayerId(
+                    1,
+                ),
+            ),
+            count: 3,
+            known: [
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        21,
+                    ),
+                    definition: DenseId(
+                        2,
+                    ),
+                    owner: PlayerId(
+                        1,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        22,
+                    ),
+                    definition: DenseId(
+                        2,
+                    ),
+                    owner: PlayerId(
+                        1,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        23,
+                    ),
+                    definition: DenseId(
+                        3,
+                    ),
+                    owner: PlayerId(
+                        1,
+                    ),
+                },
+            ],
+            positions: [
+                SimulationKnownPosition {
+                    index: 0,
+                    card: AnalysisHandle(
+                        23,
+                    ),
+                },
+                SimulationKnownPosition {
+                    index: 1,
+                    card: AnalysisHandle(
+                        21,
+                    ),
+                },
+                SimulationKnownPosition {
+                    index: 2,
+                    card: AnalysisHandle(
+                        22,
+                    ),
+                },
+            ],
+            allowed_unknown_owners: [],
+        },
+        SimulationZoneKnowledge {
+            kind: Graveyard,
+            owner: Some(
+                PlayerId(
+                    2,
+                ),
+            ),
+            count: 3,
+            known: [
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        24,
+                    ),
+                    definition: DenseId(
+                        2,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        25,
+                    ),
+                    definition: DenseId(
+                        3,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+                AnalysisKnownCard {
+                    handle: AnalysisHandle(
+                        26,
+                    ),
+                    definition: DenseId(
+                        7,
+                    ),
+                    owner: PlayerId(
+                        2,
+                    ),
+                },
+            ],
+            positions: [
+                SimulationKnownPosition {
+                    index: 0,
+                    card: AnalysisHandle(
+                        24,
+                    ),
+                },
+                SimulationKnownPosition {
+                    index: 1,
+                    card: AnalysisHandle(
+                        25,
+                    ),
+                },
+                SimulationKnownPosition {
+                    index: 2,
+                    card: AnalysisHandle(
+                        26,
+                    ),
+                },
+            ],
+            allowed_unknown_owners: [],
+        },
+        SimulationZoneKnowledge {
+            kind: Stack,
+            owner: None,
+            count: 0,
+            known: [],
+            positions: [],
+            allowed_unknown_owners: [],
+        },
+        SimulationZoneKnowledge {
+            kind: Exile,
+            owner: None,
+            count: 0,
+            known: [],
+            positions: [],
+            allowed_unknown_owners: [],
+        },
+    ],
+    ante: false,
+    knowledge: Complete,
+}

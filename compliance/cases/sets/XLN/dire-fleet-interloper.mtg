@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.XLN.dire-fleet-interloper";
+case = "Dire Fleet Interloper explores all reveal outcomes and menace prevents a lone forced blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Dire Fleet Interloper", "menace", "explore", "land", "choice", "counter"];
+covers = ["603.2", "701.44", "702.110a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, colorless: 9, green: 2 };
+  card "Dire Fleet Interloper" as $land_runner { owner = A; zone = hand; }
+  card "Dire Fleet Interloper" as $keep_runner { owner = A; zone = hand; }
+  card "Dire Fleet Interloper" as $bin_runner { owner = A; zone = hand; }
+  card "Dire Fleet Interloper" as $empty_runner { owner = A; zone = hand; }
+  card "Dire Fleet Interloper" as $combatant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Sol Ring" as $nonland;
+    card "Forest" as $land;
+  }
+}
+
+actions {
+  A cast $land_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $keep_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $keep_runner choice 0 = [];
+  A cast $bin_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $bin_runner choice 0 = [$nonland];
+  A cast $empty_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Lure" as $lure targeting $combatant;
+  A attack [$combatant] at B hold;
+  B block [];
+}

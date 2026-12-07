@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.counter_placement.fiendbonder_indestructible_after_frogify";
+case = "Fiendbonder's later indestructible counter protects a Frogified creature from Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "counters", "layers", "persistence:fiendbonder-indestructible-counter"];
+covers = ["113.6m", "122.1b", "307.5", "602.2b", "613.1f", "613.7c", "702.12b"];
+
+state {
+  card oracle "0a746c49-cc44-467a-85b7-3c498559aea7" as $subject { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "32249228-e300-4865-b977-5e1f285d02f2" as $wipe { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+  mana A = { colorless: 3, blue: 1, black: 3 };
+}
+
+actions {
+  A cast $wipe targeting $target;
+  A activate $subject ability printed 3 targeting $target hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $destroy targeting $target;
+}

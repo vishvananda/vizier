@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.FEM.tourach-s-chant-sees-upkeep-return-actor";
+case = "Tourach's Chant damages the player who returned a Forest with Safe Haven's upkeep ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:FEM", "damage", "entry", "forest", "linked", "trigger"];
+covers = ["110.2a", "603.1", "603.2", "603.3", "608.2c", "607.2a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 2 };
+  card "Tourach's Chant" as $chant { owner = B; controller = B; zone = battlefield; }
+  card "Safe Haven" as $haven { owner = A; controller = A; zone = battlefield; }
+  card "Dryad Arbor" as $arbor { owner = B; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A activate $haven ability printed 1 targeting $arbor;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $haven choice 0 = $haven;
+  A pass priority;
+  B pass priority;
+  A choose for $chant choice 0 = [];
+}

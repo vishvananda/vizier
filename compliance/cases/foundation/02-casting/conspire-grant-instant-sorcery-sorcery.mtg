@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.conspire_grant.instant_sorcery_sorcery";
+case = "Raiding Schemes gives a printed life-gain sorcery a conspire copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["conspire", "casting", "spell-copy"];
+covers = ["601.2b", "601.2h", "702.78a", "702.78b", "707.10"];
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "854cac11-9a22-4dea-8c1b-c49a4858a754" as $grant { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1 };
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "0f51ab3d-aae9-4d8d-a881-e8835dcd7866" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "0f51ab3d-aae9-4d8d-a881-e8835dcd7866" as $two { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject hold choosing { choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

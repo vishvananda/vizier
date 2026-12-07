@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.read_ahead.ordinary_number_near_miss";
+case = "Book of Mazarbul is an ordinary Saga that begins at chapter I";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "read-ahead", "saga", "boundary:recipient-root-order", "persistence:read-ahead-ordinary_number_near_miss"];
+covers = ["702.155", "714.2", "714.3", "714.4", "704.5s"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card "Book of Mazarbul" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  checkpoint;
+  A pass priority; B pass priority;
+}

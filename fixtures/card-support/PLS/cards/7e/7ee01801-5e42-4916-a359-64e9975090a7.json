@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Darigaaz's Charm",
+  "oracle_id": "7ee01801-5e42-4916-a359-64e9975090a7",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.modal_counter_return_partial_target",
+    "foundation.effects.own_graveyard_creature_return.returns_creature",
+    "foundation.effects.spell_damage_any_target_damages_player",
+    "foundation.effects.targeted_pump_spell_expires"
+  ],
+  "set_cases": [
+    "set.PLS.darigaaz-s-charm"
+  ]
+}

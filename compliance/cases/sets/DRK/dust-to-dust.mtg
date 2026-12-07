@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.dust-to-dust";
+case = "Dust to Dust exiles two target artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Dust to Dust", "exile", "artifact", "targeting"];
+covers = ["601.2", "608.2b", "701.11"];
+
+state {
+  card "Dust to Dust" as $spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A cast $spell as $spell_on_stack choosing {
+    target_group 1 = [$first, $second];
+  };
+}

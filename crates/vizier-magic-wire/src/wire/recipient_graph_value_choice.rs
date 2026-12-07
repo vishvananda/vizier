@@ -1,0 +1,345 @@
+//! Chooser-visible scalar stack decision in the recipient graph.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_core::PlayerId;
+use vizier_magic::{
+    AnalysisHandle, SemanticCounterAdjustmentProgress, SemanticPendingValueChoice,
+    SemanticScalarPlayerIteration, SemanticScalarQueryObservation, SemanticTimeTravelProgress,
+    SemanticValueChoiceSubject,
+};
+
+use super::{WireError, WireErrorKind, Wired, nonzero, proto};
+
+pub(super) fn encode(value: &SemanticPendingValueChoice) -> Wired<proto::PendingValueChoice> {
+    let (handle, subject) = match value.subject {
+        SemanticValueChoiceSubject::Spell(handle) => (
+            handle.0,
+            proto::pending_value_choice::Subject::Spell(handle.0),
+        ),
+        SemanticValueChoiceSubject::Ability(handle) => (
+            handle.0,
+            proto::pending_value_choice::Subject::Ability(handle.0),
+        ),
+    };
+    validate(handle, &value.candidates, &value.prior)?;
+    validate_observations(&value.historical_queries)?;
+    validate_iteration(value.player_iteration.as_ref())?;
+    validate_time_travel(value.time_travel.as_ref(), value)?;
+    validate_adjustments(value)?;
+    validate_called_coins(value)?;
+    Ok(proto::PendingValueChoice {
+        subject: Some(subject),
+        called_coin_wins: value.called_coin_wins,
+        command_player: value.command_player.0,
+        decision_player: value.decision_player.0,
+        candidates: value
+            .candidates
+            .iter()
+            .copied()
+            .map(super::super::decision_value::encode)
+            .collect(),
+        prior: value
+            .prior
+            .iter()
+            .copied()
+            .map(super::super::decision_value::encode)
+            .collect(),
+        committed_prefix: value.committed_prefix,
+        historical_queries: value
+            .historical_queries
+            .iter()
+            .map(|observation| proto::ScalarQueryObservation {
+                instruction: observation.instruction,
+                player: observation.player.0,
+                value: observation.value,
+            })
+            .collect(),
+        time_travel: value
+            .time_travel
+            .as_ref()
+            .map(|progress| proto::TimeTravelProgress {
+                repetition: u32::from(progress.repetition),
+                prior: progress.prior.clone(),
+            }),
+        counter_adjustments: value.counter_adjustments.as_ref().map(|progress| {
+            proto::CounterAdjustmentProgress {
+                current_kind: Some(vizier_protocol::vizier::mtg::v2::CounterKindId {
+                    value: progress.current_kind.0,
+                }),
+                add: progress.add.clone(),
+            }
+        }),
+        player_iteration: value.player_iteration.as_ref().map(|progress| {
+            proto::ScalarPlayerIteration {
+                players: progress.players.iter().map(|player| player.0).collect(),
+                index: progress.index,
+            }
+        }),
+    })
+}
+
+pub(super) fn decode(value: proto::PendingValueChoice) -> Wired<SemanticPendingValueChoice> {
+    let counter_adjustments = value
+        .counter_adjustments
+        .map(|progress| {
+            Ok(SemanticCounterAdjustmentProgress {
+                current_kind: crate::state::CounterKindId(
+                    progress
+                        .current_kind
+                        .ok_or_else(|| {
+                            WireError::new(
+                                WireErrorKind::MissingField,
+                                "graph.counter_adjustments.current_kind",
+                            )
+                        })?
+                        .value,
+                ),
+                add: progress.add,
+            })
+        })
+        .transpose()?;
+    let time_travel = value
+        .time_travel
+        .map(|p| {
+            Ok(SemanticTimeTravelProgress {
+                repetition: u16::try_from(p.repetition).map_err(|_| {
+                    WireError::new(WireErrorKind::InvalidDomain, "graph.time_travel.repetition")
+                })?,
+                prior: p.prior,
+            })
+        })
+        .transpose()?;
+    let player_iteration = value
+        .player_iteration
+        .map(|progress| SemanticScalarPlayerIteration {
+            players: progress.players.into_iter().map(PlayerId).collect(),
+            index: progress.index,
+        });
+    validate_iteration(player_iteration.as_ref())?;
+    let historical_queries = value
+        .historical_queries
+        .into_iter()
+        .map(|observation| SemanticScalarQueryObservation {
+            instruction: observation.instruction,
+            player: PlayerId(observation.player),
+            value: observation.value,
+        })
+        .collect::<Vec<_>>();
+    validate_observations(&historical_queries)?;
+    let candidates = value
+        .candidates
+        .into_iter()
+        .map(super::super::decision_value::decode)
+        .collect::<Wired<Vec<_>>>()?;
+    let prior = value
+        .prior
+        .into_iter()
+        .map(super::super::decision_value::decode)
+        .collect::<Wired<Vec<_>>>()?;
+    let subject = match value.subject {
+        Some(proto::pending_value_choice::Subject::Spell(handle)) => {
+            SemanticValueChoiceSubject::Spell(AnalysisHandle(handle))
+        }
+        Some(proto::pending_value_choice::Subject::Ability(handle)) => {
+            SemanticValueChoiceSubject::Ability(AnalysisHandle(handle))
+        }
+        None => {
+            return Err(WireError::new(
+                WireErrorKind::MissingField,
+                "graph.pending_value_choice.subject",
+            ));
+        }
+    };
+    let handle = match subject {
+        SemanticValueChoiceSubject::Spell(handle) | SemanticValueChoiceSubject::Ability(handle) => {
+            handle.0
+        }
+    };
+    validate(handle, &candidates, &prior)?;
+    let decoded = SemanticPendingValueChoice {
+        called_coin_wins: value.called_coin_wins,
+        subject,
+        command_player: PlayerId(value.command_player),
+        decision_player: PlayerId(value.decision_player),
+        candidates,
+        prior,
+        committed_prefix: value.committed_prefix,
+        historical_queries,
+        player_iteration,
+        time_travel,
+        counter_adjustments,
+    };
+    validate_time_travel(decoded.time_travel.as_ref(), &decoded)?;
+    validate_adjustments(&decoded)?;
+    validate_called_coins(&decoded)?;
+    Ok(decoded)
+}
+
+fn validate_time_travel(
+    progress: Option<&SemanticTimeTravelProgress>,
+    choice: &SemanticPendingValueChoice,
+) -> Wired<()> {
+    if progress
+        .is_some_and(|p| p.prior.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) * 2)
+        || progress.is_some()
+            && (choice.player_iteration.is_some()
+                || !choice.prior.is_empty()
+                || choice.committed_prefix
+                || !choice.historical_queries.is_empty())
+    {
+        return Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "graph.time_travel",
+        ));
+    }
+    Ok(())
+}
+
+fn validate_adjustments(value: &SemanticPendingValueChoice) -> Wired<()> {
+    use crate::state::DecisionValue;
+    if let Some(progress) = &value.counter_adjustments
+        && (!matches!(value.subject, SemanticValueChoiceSubject::Ability(_))
+            || progress.add.len() >= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+            || value.candidates.as_slice()
+                != [DecisionValue::Bool(false), DecisionValue::Bool(true)]
+            || !value.prior.is_empty()
+            || value.committed_prefix
+            || !value.historical_queries.is_empty()
+            || value.player_iteration.is_some()
+            || value.time_travel.is_some())
+    {
+        return Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "graph.counter_adjustments",
+        ));
+    }
+    Ok(())
+}
+
+fn validate_called_coins(value: &SemanticPendingValueChoice) -> Wired<()> {
+    use crate::state::DecisionValue;
+    if value.called_coin_wins.is_some()
+        && (!matches!(value.subject, SemanticValueChoiceSubject::Ability(_))
+            || value.candidates.as_slice()
+                != [DecisionValue::Bool(false), DecisionValue::Bool(true)]
+            || !value.prior.is_empty()
+            || value.committed_prefix
+            || !value.historical_queries.is_empty()
+            || value.player_iteration.is_some()
+            || value.time_travel.is_some()
+            || value.counter_adjustments.is_some())
+    {
+        return Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "graph.called_coin_wins",
+        ));
+    }
+    Ok(())
+}
+
+fn validate_iteration(progress: Option<&SemanticScalarPlayerIteration>) -> Wired<()> {
+    if let Some(progress) = progress {
+        if progress.players.is_empty()
+            || progress.players.len() > usize::from(u16::MAX)
+            || !usize::try_from(progress.index).is_ok_and(|index| index < progress.players.len())
+            || progress
+                .players
+                .iter()
+                .copied()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len()
+                != progress.players.len()
+        {
+            return Err(WireError::new(
+                WireErrorKind::InvalidDomain,
+                "graph.pending_value_choice.player_iteration",
+            ));
+        }
+        for player in &progress.players {
+            nonzero(u64::from(player.0), "graph.scalar_player_iteration.player")?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_observations(observations: &[SemanticScalarQueryObservation]) -> Wired<()> {
+    if observations.len() > 128
+        || observations
+            .windows(2)
+            .any(|pair| pair[0].instruction >= pair[1].instruction)
+    {
+        return Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "graph.pending_value_choice.historical_queries",
+        ));
+    }
+    for observation in observations {
+        nonzero(
+            u64::from(observation.player.0),
+            "graph.scalar_query_observation.player",
+        )?;
+    }
+    Ok(())
+}
+
+fn validate(
+    handle: u64,
+    candidates: &[vizier_magic::state::DecisionValue],
+    prior: &[vizier_magic::state::DecisionValue],
+) -> Wired<()> {
+    nonzero(handle, "graph.pending_value_choice.subject")?;
+    if prior.len() > 32
+        || candidates.is_empty()
+        || candidates.len() > usize::from(u16::MAX)
+        || candidates
+            .iter()
+            .any(|candidate| candidate.domain() != candidates[0].domain())
+    {
+        return Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "graph.pending_value_choice.candidates",
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn player_iteration_round_trips_and_rejects_malformed_wire_progress() {
+        let choice = SemanticPendingValueChoice {
+            called_coin_wins: None,
+            subject: SemanticValueChoiceSubject::Spell(AnalysisHandle(42)),
+            command_player: PlayerId(1),
+            decision_player: PlayerId(2),
+            candidates: vec![
+                vizier_magic::state::DecisionValue::Bool(false),
+                vizier_magic::state::DecisionValue::Bool(true),
+            ],
+            prior: vec![],
+            committed_prefix: false,
+            historical_queries: vec![],
+            time_travel: None,
+            counter_adjustments: None,
+            player_iteration: Some(SemanticScalarPlayerIteration {
+                players: vec![PlayerId(1), PlayerId(2)],
+                index: 1,
+            }),
+        };
+        let message = encode(&choice).unwrap();
+        assert_eq!(decode(message.clone()).unwrap(), choice);
+        for (players, index) in [
+            (vec![], 0),
+            (vec![1, 1], 1),
+            (vec![1, 0], 1),
+            (vec![1, 2], 2),
+            (vec![1, 2], u32::MAX),
+        ] {
+            let mut malformed = message.clone();
+            malformed.player_iteration = Some(proto::ScalarPlayerIteration { players, index });
+            assert!(decode(malformed).is_err());
+        }
+    }
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.THS.flamecast-wheel";
+case = "Flamecast Wheel sacrifices itself to deal three damage to a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Flamecast Wheel", "activated-ability", "mana", "tap", "sacrifice", "damage", "target-creature"];
+covers = ["115.1a", "120.3e", "602.2b", "608.2c", "701.17a"];
+
+state {
+  card "Flamecast Wheel" as $wheel { owner = A; controller = A; zone = battlefield; }
+  card "Gloom Pangolin" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 5 };
+}
+
+actions {
+  A activate $wheel ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

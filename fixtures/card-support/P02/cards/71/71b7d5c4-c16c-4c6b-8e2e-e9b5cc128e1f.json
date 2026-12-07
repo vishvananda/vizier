@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Talas Scout",
+  "oracle_id": "71b7d5c4-c16c-4c6b-8e2e-e9b5cc128e1f",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.P02.talas-scout",
+    "set.P02.talas-scout.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.talas-scout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Pirate\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.P02.talas-scout.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

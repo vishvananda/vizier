@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.M11.mighty-leap";
+case = "Mighty Leap grants flying and a boost that lets its target block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Mighty Leap", "instant", "combat", "continuous-effect", "flying", "power-toughness", "until-end-of-turn"];
+covers = ["115.1a", "304.1", "509.1b", "510.4", "601.2", "608.2c", "611.2a", "613.4c", "702.9a", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 1, colorless: 1 };
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Scion of Ugin" as $flyer { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast "Mighty Leap" as $leap targeting $target;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$target -> $flyer];
+}

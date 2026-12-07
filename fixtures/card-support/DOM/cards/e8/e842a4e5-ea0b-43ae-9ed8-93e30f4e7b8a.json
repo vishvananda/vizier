@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Short Sword",
+  "oracle_id": "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a",
+  "collector_numbers": [
+    "229"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.DOM.short-sword",
+    "set.DOM.short-sword.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.short-sword",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.DOM.short-sword.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 1 }",
+        "power_change": 1,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

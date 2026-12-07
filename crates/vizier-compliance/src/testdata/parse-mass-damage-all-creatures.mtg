@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.mass_damage_all_creatures";
+case = "Unfiltered mass damage hits every creature, applies lethal state-based actions, and damages players only when its scope includes them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "mass-effect", "state-based-action"];
+covers = ["120.3a", "120.3e", "608.2c", "704.5g"];
+
+definitions {
+  card @mass_damage {
+    name = "Generic Creature Mass Damage";
+    mana_cost = [colored red 1]; colors = [red]; types = [instant];
+    abilities { spell deal_damage_each 2 creature all; }
+  }
+  card @with_players {
+    name = "Generic Creature and Player Mass Damage";
+    mana_cost = [colored red 1]; colors = [red]; types = [instant];
+    abilities { spell deal_damage_each 1 creature all and_players; }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @mass_damage as $spell { owner = A; controller = A; zone = hand; }
+  card "Kraken Hatchling" as $A_creature { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Kraken Hatchling" as $B_creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Silent Observer" as $flyer { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $weak { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card @with_players as $player_spell { owner = A; controller = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+  A cast $player_spell;
+}

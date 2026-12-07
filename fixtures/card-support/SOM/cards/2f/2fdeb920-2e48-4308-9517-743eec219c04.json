@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Necrotic Ooze",
+  "oracle_id": "2fdeb920-2e48-4308-9517-743eec219c04",
+  "collector_numbers": [
+    "72"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.adapt.removed_before_resolution",
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.boast_independent_abilities",
+    "foundation.effects.boast_targeted_effects",
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.stack.random_counter_excludes_literal_creature_name",
+    "foundation.stack.random_counter_ignores_current_creature_name"
+  ],
+  "set_cases": [
+    "set.SOM.necrotic-ooze"
+  ]
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.STX.defend-the-campus";
+case = "Both modes respect power and controller filters, recheck targets, and the team boost expires after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Defend the Campus", "modal", "choose-one", "power-restriction", "until-end-of-turn"];
+covers = ["601.2b", "601.2c", "608.2b", "608.2c", "611.2a", "700.2", "514.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+  mana A = { white: 4, colorless: 12, green: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card "Defend the Campus" as $pump { owner = A; zone = hand; }
+  card "Defend the Campus" as $destroy { owner = A; zone = hand; }
+  card "Defend the Campus" as $destroy_larger { owner = A; zone = hand; }
+  card "Defend the Campus" as $recheck { owner = A; zone = hand; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $second_ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blessed Wine" as $draw { owner = B; zone = library; }
+  card "Colossapede" as $larger { owner = B; controller = B; zone = battlefield; }
+  card "Ferocious Zheng" as $shrinking { owner = B; controller = B; zone = battlefield; }
+  card "Barbary Apes" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Barbary Apes" as $opposing_small { owner = B; controller = B; zone = battlefield; }
+  card "Ferocious Zheng" as $exactly_four { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $pump choosing { mode_group 1 = [mode 1]; };
+  A cast $destroy choosing { mode_group 1 = [mode 2]; target_group 1 = [$exactly_four]; };
+  A cast $destroy_larger choosing { mode_group 1 = [mode 2]; target_group 1 = [$larger]; };
+  A cast $recheck hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$shrinking]; };
+  A cast "Shrink" as $shrink targeting $shrinking hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$ally, $second_ally] at B hold;
+  B block [$blocker -> $ally];
+  A play $land;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast "Blessed Wine" as $marker;
+}

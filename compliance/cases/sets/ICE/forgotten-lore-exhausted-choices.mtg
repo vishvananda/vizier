@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ICE.forgotten-lore-exhausted-choices";
+case = "Forgotten Lore offers another payment after the last distinct card is chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "choice", "graveyard", "payment", "repeat"];
+covers = ["608.2c", "609.3"];
+
+state {
+  mana A = { green: 1 };
+  card "Forest" as $forest { owner = A; zone = battlefield; }
+  card "Mountain" as $selected { owner = A; zone = graveyard; }
+  card "Island" as $other_player { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast "Forgotten Lore" as $lore choosing { target_group 1 = [B]; };
+  B choose for $lore choice 0 = $selected;
+  A payment auto;
+  A payment cancel;
+}

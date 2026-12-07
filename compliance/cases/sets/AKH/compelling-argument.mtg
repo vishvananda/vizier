@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.AKH.compelling-argument";
+case = "Compelling Argument mills exactly five from its target player and cycles for blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Compelling Argument", "targeted-spell", "mill", "library", "cycling", "discard", "draw"];
+covers = ["115.1a", "401.2", "601.2c", "608.2c", "701.13a", "602.2b", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { blue: 2, colorless: 1 };
+  card "Compelling Argument" as $spell { owner = A; controller = A; zone = hand; }
+  card "Compelling Argument" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Welding Jar" as $drawn { owner = A; zone = library; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $third;
+    card "Urza's Bauble" as $fourth;
+    card "Urza's Bauble" as $fifth;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; };
+  A activate $cycler ability printed 2;
+}

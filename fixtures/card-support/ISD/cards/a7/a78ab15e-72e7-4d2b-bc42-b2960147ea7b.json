@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "Darkthicket Wolf",
+  "oracle_id": "a78ab15e-72e7-4d2b-bc42-b2960147ea7b",
+  "collector_numbers": [
+    "175"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ISD.darkthicket-wolf",
+    "set.ISD.darkthicket-wolf.activated-pump",
+    "set.ISD.darkthicket-wolf.activated-pump-once-each-turn"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.darkthicket-wolf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ISD.darkthicket-wolf.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.ISD.darkthicket-wolf.activated-pump-once-each-turn",
+      "template": "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+      "bindings": {
+        "pool": "{ green: 2, colorless: 4 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

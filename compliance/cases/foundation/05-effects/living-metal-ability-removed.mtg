@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.living_metal.ability_removed";
+case = "Layer-six ability removal preserves the living-metal type contribution already applied in layer four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living-metal", "type-change", "controller-turn"];
+covers = ["702.161a", "613.1d"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $metal { owner = A; controller = A; zone = battlefield; face = back; }
+  card "Kasmina's Transmutation" as $remove { owner = A; zone = hand; }
+}
+actions {
+  A cast $remove targeting $metal;
+}

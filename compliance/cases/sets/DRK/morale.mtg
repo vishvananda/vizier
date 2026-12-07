@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DRK.morale";
+case = "Morale gives attacking creatures +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Morale", "attacking", "combat", "continuous-effect", "power-toughness"];
+covers = ["508.1", "608.2c", "611.2c", "613.4c"];
+
+state {
+  card "Morale" as $morale { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A cast $morale;
+}

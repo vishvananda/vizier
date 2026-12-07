@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.TSP.scarwood-treefolk";
+case = "Scarwood Treefolk enters the battlefield tapped when cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Scarwood Treefolk", "enters-tapped", "replacement-effect"];
+covers = ["614.1c"];
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  card "Scarwood Treefolk" as $treefolk {
+    owner = A; controller = A; zone = A.hand;
+  }
+}
+
+actions { A cast $treefolk; }

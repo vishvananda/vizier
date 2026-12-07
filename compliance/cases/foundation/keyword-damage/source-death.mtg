@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.keyword_damage.source_death";
+case = "Ryusei damages ground creatures after leaving the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "keyword-filter", "boundary:recipient-root-order", "persistence:keyword-damage-source-death"];
+covers = ["603.6c", "608.2c", "700.4"];
+
+state {
+  card oracle "5e99ba3b-dc2b-4c3c-84ce-228d4772cfee" as $dragon { owner = A; zone = battlefield; }
+  card oracle "8d02b297-97c4-4379-9862-0a462400f66f" as $altar { owner = A; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = B; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $reach { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $altar ability printed 1 producing green choosing { sacrifice = $dragon; };
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

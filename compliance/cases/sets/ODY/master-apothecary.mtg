@@ -1,0 +1,56 @@
+compliance = 3;
+id = "set.ODY.master-apothecary";
+case = "Master Apothecary taps Clerics to prevent two damage to a player, and an unused creature shield expires next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Master Apothecary", "activation", "damage", "prevention", "targeting"];
+covers = ["602.2", "608.2c", "609.7", "615.1a", "615.7"];
+
+state {
+  mana B = { red: 3 };
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  card "Master Apothecary" as $apothecary {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Soulmender" as $cleric {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Soulmender" as $cleric_two {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Armored Warhorse" as $recipient {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $red_source {
+    owner = B; controller = B; zone = battlefield; tapped = false;
+  }
+}
+
+actions {
+  A activate $apothecary ability printed 1 choosing {
+    target_group 1 = [A];
+    sacrifice = $cleric;
+  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Spark Spray" as $ping_1 targeting A;
+  A pass priority;
+  B cast "Spark Spray" as $ping_2 targeting A;
+  A pass priority;
+  B cast "Spark Spray" as $ping_3 targeting A;
+  A activate $apothecary ability printed 1 choosing {
+    target_group 1 = [$recipient];
+    sacrifice = $cleric_two;
+  };
+  A pass priority;
+  B pass priority;
+  B activate $red_source ability printed 1;
+  B cast "Spark Spray" as $ping_after_cleanup targeting $recipient;
+}

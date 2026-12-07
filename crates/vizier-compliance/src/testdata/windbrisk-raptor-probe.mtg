@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.SHM.windbrisk-raptor";
+case = "Windbrisk Raptor gives its controller's attacking creatures lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Windbrisk Raptor", "attacking", "lifelink"];
+covers = ["510.3", "702.15b"];
+
+definitions {
+  card @attacker { name = "Generic Attacking Creature"; types = [creature]; subtypes = [warrior]; power = 3; toughness = 3; }
+  card @blocker { name = "Generic Durable Blocker"; types = [creature]; power = 0; toughness = 5; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Windbrisk Raptor" as $raptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$raptor, $attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+}

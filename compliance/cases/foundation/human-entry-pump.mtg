@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.human-entry-pump";
+case = "A Human entering under its controller's control triggers a +1/+0 bonus through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "human", "enters-the-battlefield", "plus-one-power", "until-end-of-turn"];
+covers = ["603.2", "611.2a", "613.4"];
+
+state {
+  card "Inquisitive Puppet" as $maker { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Erkenbrand, Lord of Westfold" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $maker ability printed 2 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

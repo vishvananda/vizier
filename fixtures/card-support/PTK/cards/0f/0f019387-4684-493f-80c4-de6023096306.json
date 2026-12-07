@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Alert Shu Infantry",
+  "oracle_id": "0f019387-4684-493f-80c4-de6023096306",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.PTK.alert-shu-infantry",
+    "set.PTK.alert-shu-infantry.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.alert-shu-infantry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.alert-shu-infantry.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

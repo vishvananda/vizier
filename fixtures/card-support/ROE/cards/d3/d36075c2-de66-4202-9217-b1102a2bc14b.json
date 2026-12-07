@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "name": "Pelakka Wurm",
+  "oracle_id": "d36075c2-de66-4202-9217-b1102a2bc14b",
+  "collector_numbers": [
+    "204"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.ROE.pelakka-wurm",
+    "set.ROE.pelakka-wurm.dies-draw",
+    "set.ROE.pelakka-wurm.enters-gain-life",
+    "set.ROE.pelakka-wurm.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.pelakka-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.ROE.pelakka-wurm.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ROE.pelakka-wurm.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 7,
+        "pool": "{ green: 3, colorless: 4 }"
+      }
+    },
+    {
+      "case_id": "set.ROE.pelakka-wurm.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 7
+      }
+    }
+  ]
+}

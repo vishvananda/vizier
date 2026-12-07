@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.RIX.tilonalli-s-crown";
+case = "Tilonalli's Crown deals 1 damage on entry and grants its enchanted creature +3/+0 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Tilonalli's Crown", "aura", "attachment", "damage", "power-toughness", "trample", "trigger"];
+covers = ["303.4a", "510.4", "603.1", "603.2", "608.2h", "613.4c", "702.19a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Alaborn Trooper" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Tilonalli's Crown" as $aura targeting $creature;
+  A attack [$creature] at B hold;
+  B block [$blocker -> $creature];
+  A assign combat_damage from $creature = [$blocker: 1, B: 4];
+  A pass priority;
+  B pass priority;
+}

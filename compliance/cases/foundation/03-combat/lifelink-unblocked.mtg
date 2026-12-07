@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.combat.lifelink_unblocked";
+case = "An unblocked creature with lifelink gains its controller life equal to damage dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage", "lifelink"];
+covers = ["120.3a", "120.3f", "702.15a", "702.15b"];
+
+state {
+  card "Ajani's Sunstriker" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$attacker] at B;
+}

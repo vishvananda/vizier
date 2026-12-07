@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.combat_target_damage_rejects_player";
+case = "Combat-only damage rejects a target outside combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "illegal"];
+covers = ["115.1a", "302.6", "602.2b", "608.2c"];
+
+
+state {
+  card "Rotting Mastodon" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Heavy Ballista" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $idle { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A activate $source ability printed 1 targeting B;
+}

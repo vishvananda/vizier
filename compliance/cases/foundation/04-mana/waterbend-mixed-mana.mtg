@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.waterbend_mixed_mana";
+case = "waterbend-mixed-mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["waterbend", "payment", "foundation:4"];
+covers = ["701.67a", "701.67b", "602.2b", "608.2c"];
+
+state {
+  card oracle "8cf88fa8-2f47-4125-a59d-9c2b2d4765a7" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { blue: 1 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+}

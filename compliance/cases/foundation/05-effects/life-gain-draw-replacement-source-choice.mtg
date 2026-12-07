@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.life_gain_draw_replacement_source_choice";
+case = "The player chooses between two mandatory life-to-draw replacements and draws once per life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "life-gain", "replacement-effect", "boundary:recipient-root-order", "persistence:life-gain-replacement-order"];
+covers = ["121.1", "614.5", "616.1"];
+
+state {
+  player A { life = 7; }
+  card "Lich" as $first { owner = A; zone = battlefield; }
+  card "Lich" as $second { owner = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; zone = library; }
+  card "Island" as $island { owner = A; zone = library; }
+  card "Swamp" as $swamp { owner = A; zone = library; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast "Healing Salve" as $salve choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [A];
+  };
+  checkpoint;
+  A choose for $second choice 0 = true;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ARN.guardian_beast";
+case = "Guardian Beast prevents another player from gaining control of its controller's noncreature artifact while untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Guardian Beast", "artifact", "continuous-effect", "control", "static-ability"];
+covers = ["109.5", "604.1", "611.3b", "613.1b"];
+
+state {
+  mana B = { red: 2, colorless: 1 };
+  card "Guardian Beast" as $guardian {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+  }
+  card "Urza's Bauble" as $relic { owner = A; controller = A; zone = battlefield; }
+  card "Aladdin" as $thief {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions { B activate $thief ability printed 1 targeting $relic; }

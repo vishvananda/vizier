@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_tap_and_untap_restriction";
+case = "Dramatic Accusation taps its host and shuffles it into its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Dramatic Accusation", "aura", "attachment", "shuffle", "untap-step"];
+covers = ["303.4", "303.4a", "602.1", "602.2b", "603.1", "603.3", "701.3", "701.19"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 2 };
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $draw { owner = B; zone = library; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Dramatic Accusation" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

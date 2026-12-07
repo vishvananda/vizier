@@ -1,0 +1,42 @@
+compliance = 5;
+id = "foundation.storm.both_players_before_cast";
+case = "Storm counts both players earlier casts and excludes a later cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "storm", "spell-copy", "stack", "persistence:storm-both-players-before-cast"];
+covers = ["702.40a", "707.10"];
+
+state {
+  mana A = { colorless: 3, green: 1, white: 2 };
+  mana B = { colorless: 1, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "3a091f7b-efc9-4aaa-9da8-157ef8099a36" as $subject { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $first { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $opponent { owner = B; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $later { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $opponent hold;
+  B pass priority;
+  A pass priority;
+  A cast $subject hold;
+  A cast $later hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "It Doesn't Add Up",
+  "oracle_id": "dcfc8c59-d032-414d-9da6-125ebcb1366c",
+  "collector_numbers": [
+    "89",
+    "299"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.suspect_allows_two_blockers",
+    "foundation.effects.suspect_copy_is_not_suspected",
+    "foundation.effects.suspect_departure_resets",
+    "foundation.effects.suspect_no_longer_can_block",
+    "foundation.effects.suspect_no_longer_single_blocker",
+    "foundation.effects.suspect_returned_cannot_block"
+  ],
+  "set_cases": [
+    "set.MKM.it-doesn-t-add-up"
+  ]
+}

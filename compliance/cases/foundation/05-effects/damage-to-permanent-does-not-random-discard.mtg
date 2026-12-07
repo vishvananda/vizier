@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.damage_to_permanent_does_not_random_discard";
+case = "Damage dealt by the source to a permanent does not trigger random discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "discard", "negative-boundary", "trigger"];
+covers = ["120.3e", "603.2"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Hypnotic Specter" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bane Alley Blackguard" as $victim { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $retained { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A cast "Hermetic Study" as $study targeting $source;
+  A activate $source ability printed 1 targeting $victim;
+}

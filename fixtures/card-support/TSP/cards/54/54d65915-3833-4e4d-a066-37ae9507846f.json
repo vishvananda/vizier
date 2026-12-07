@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Venser's Sliver",
+  "oracle_id": "54d65915-3833-4e4d-a066-37ae9507846f",
+  "collector_numbers": [
+    "267"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.TSP.venser-s-sliver"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TSP.venser-s-sliver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Sliver\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

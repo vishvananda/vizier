@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.combat.training_companion_leaves";
+case = "Training survives loss of its stronger companion before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "combat", "trigger"];
+covers = ["508.1", "603.2", "608.2c", "702.149a", "702.149b"];
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+  mana A = { white: 1, black: 2, colorless: 2 };
+  card oracle "2cb96408-9195-4e41-ad9a-f8c74fbad083" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $first] at B hold;
+  A cast $removal targeting $first hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

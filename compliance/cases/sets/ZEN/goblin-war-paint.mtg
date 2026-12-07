@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ZEN.goblin-war-paint";
+case = "Goblin War Paint gives the enchanted creature +2/+2 and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Goblin War Paint", "attachment", "combat", "haste", "power-toughness"];
+covers = ["302.6", "303.4", "303.4a", "508.1c", "611.3b", "613.4c", "702.10"];
+
+state {
+  mana A = { red: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Grizzly Bears" as $runner;
+  A cast "Goblin War Paint" as $aura targeting $runner;
+  A attack [$runner] at B;
+}

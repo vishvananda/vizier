@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ONS.exalted-angel";
+case = "Exalted Angel suppresses its trigger face down, restores it with morph, and gains its controller life when blocking a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Exalted Angel", "flying", "damage", "life-gain", "morph", "face-down", "face-up"];
+covers = ["702.9", "603.2", "119.3", "702.37", "708.2", "701.12", "509.1b"];
+
+
+state {
+  mana A = { colorless: 14, white: 2, red: 2 };
+  card "Exalted Angel" as $face_down { owner = A; zone = hand; }
+  card "Exalted Angel" as $morph { owner = A; zone = hand; }
+  card "Exalted Angel" as $blocker { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rivals' Duel" as $masked_fight { owner = A; zone = hand; }
+  card "Rivals' Duel" as $revealed_fight { owner = A; zone = hand; }
+  card "Wall of Ice" as $fighter { owner = B; controller = B; zone = battlefield; }
+  card "Tormented Angel" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $face_down ability printed 3;
+  A activate $morph ability printed 3;
+  A cast $masked_fight choosing { target_group 1 = [$face_down]; target_group 2 = [$fighter]; };
+  A activate $morph ability printed 3;
+  A cast $revealed_fight choosing { target_group 1 = [$morph]; target_group 2 = [$fighter]; };
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

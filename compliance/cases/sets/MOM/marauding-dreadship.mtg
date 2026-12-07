@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.MOM.marauding-dreadship";
+case = "Marauding Dreadship resolves its complete printed Oracle behavior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Marauding Dreadship", "incubate"];
+covers = ["701.53a", "111.10i", "608.2c"];
+
+state {
+  card "Balduvian Bears" as $pilot { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, red: 1 };
+}
+
+actions {
+  A cast "Marauding Dreadship" as $ship;
+  A activate $ship ability printed 3 choosing { sacrifice = $pilot; };
+  A attack [$ship] at B;
+}

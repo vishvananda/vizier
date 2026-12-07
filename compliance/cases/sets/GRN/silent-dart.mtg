@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.GRN.silent-dart";
+case = "Silent Dart sacrifices itself to deal three damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Silent Dart", "activated-ability", "artifact", "damage", "sacrifice", "tap", "targeting"];
+covers = ["115.1a", "120.3a", "602.1", "602.2b", "608.2c", "701.17a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Silent Dart" as $dart { owner = A; controller = A; zone = battlefield; }
+  card "Colossapede" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $dart ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

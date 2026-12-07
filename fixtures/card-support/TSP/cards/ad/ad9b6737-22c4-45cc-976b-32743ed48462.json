@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Wipe Away",
+  "oracle_id": "ad9b6737-22c4-45cc-976b-32743ed48462",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.split_second_allows_mana_activation",
+    "foundation.effects.split_second_ends_on_resolution",
+    "foundation.effects.split_second_rejects_nonmana_activation",
+    "foundation.effects.split_second_rejects_spell",
+    "foundation.effects.targeted_permanent_bounce"
+  ],
+  "set_cases": [
+    "set.TSP.wipe-away"
+  ]
+}

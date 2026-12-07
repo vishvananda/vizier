@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.HOB.magnificent-end";
+case = "Magnificent End discounts a tapped creature by three, charges full price for an untapped creature and deals exactly 5 damage to each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "cost reduction", "tapped target", "damage"];
+covers = ["601.2f", "608.2b", "120.3a"];
+
+# Composes existing self-target cost reduction and targeted numeric damage.
+# Native evidence only: recipient support remains unverified.
+state {
+  mana A = { white: 2, colorless: 5 };
+  card "Magnificent End" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Magnificent End" as $full_price { owner = A; zone = A.hand; }
+  card "Catacomb Slug" as $untapped { owner = B; controller = B; zone = battlefield; }
+  card "Catacomb Slug" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$target]; };
+  A pass priority; B pass priority;
+  A cast $full_price hold choosing { target_group 1 = [$untapped]; };
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Sigiled Behemoth",
+  "oracle_id": "277ff122-2d6e-441e-9ec1-980cdb393982",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker"
+  ],
+  "set_cases": [
+    "set.ARB.sigiled-behemoth",
+    "set.ARB.sigiled-behemoth.exalted"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.sigiled-behemoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ARB.sigiled-behemoth.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    }
+  ]
+}

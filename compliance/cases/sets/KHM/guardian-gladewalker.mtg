@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KHM.guardian-gladewalker";
+case = "Guardian Gladewalker puts a +1/+1 counter on a target creature as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Guardian Gladewalker", "changeling", "enters-battlefield", "target", "counter"];
+covers = ["115.1d", "122.1", "603.2", "608.2b", "702.73a"];
+
+state {
+  mana A = { green: 2, colorless: 2 };
+  card "Guardian Gladewalker" as $guardian { owner = A; zone = hand; }
+  card "Guardian Gladewalker" as $self_guardian { owner = A; zone = hand; }
+  card "Balduvian Bears" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $guardian;
+  A choose for $guardian choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A cast $self_guardian;
+  A choose for $self_guardian choice 0 = $self_guardian;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.temporary_self_animation_source_leaves";
+case = "Temporary self-animation does not follow its source through a zone change";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "combat", "continuous-effect", "object-identity", "zone-change"];
+covers = ["400.7", "611.2c"];
+
+state {
+  card "Jade Statue" as $statue { owner = A; controller = A; zone = battlefield; }
+  card "Murder" as $destroy { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 3, black: 2 };
+}
+
+actions {
+  A attack [] at B hold;
+  A activate $statue ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A cast $destroy targeting $statue hold;
+  A pass priority;
+  B pass priority;
+}

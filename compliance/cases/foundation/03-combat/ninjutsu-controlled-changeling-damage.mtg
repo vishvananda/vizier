@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.combat.ninjutsu_controlled_changeling_damage";
+case = "Ingenious Infiltrator draws for a controlled changeling but not a Bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "ninja", "changeling", "combat", "trigger", "draw"];
+covers = ["603.2", "603.6", "702.73a", "510.1"];
+state {
+  card oracle "354defd2-f63f-4a48-9fd4-2526b3878a84" as $watcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $changeling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $untouched;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn;
+  }
+}
+actions {
+  A attack [$changeling, $bear] at B hold;
+  B block [];
+}

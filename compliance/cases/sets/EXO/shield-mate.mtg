@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.EXO.shield-mate";
+case = "Shield Mate's +0/+4 saves a creature from lethal damage until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Shield Mate", "activated-ability", "sacrifice", "power-toughness", "duration", "damage"];
+covers = ["120.3a", "514.2", "602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card "Shield Mate" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A cast "Lightning Bolt" as $blast targeting $target;
+  A pass priority;
+  B pass priority;
+}

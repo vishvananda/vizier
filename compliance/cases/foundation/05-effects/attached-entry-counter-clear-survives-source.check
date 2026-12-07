@@ -1,0 +1,13 @@
+legal;
+$aura.zone = A.graveyard;
+$host.zone = battlefield;
+$host.tapped = true;
+$host.counter["+1/+1"] = absent;
+$host.counter["charge"] = absent;
+$host.card_types = ["Artifact", "Creature"];
+$host.subtypes = ["Gargoyle"];
+$host.colors = [green];
+$host.power = 3;
+$host.toughness = 3;
+$host.name = "Darksteel Gargoyle";
+stack.objects = [];

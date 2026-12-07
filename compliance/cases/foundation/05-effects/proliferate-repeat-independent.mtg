@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.proliferate_repeat_independent";
+case = "Each repetition of proliferate makes a fresh selection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "proliferate", "counter", "choice", "variable-cost"];
+covers = ["701.34"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "afbc348a-7b27-4577-8c24-cd6d5b894dc1" as $spell { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = B; controller = B; zone = battlefield; counters = {"charge": 2}; }
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$first];
+  A choose for $spell choice 0 = [$second];
+}

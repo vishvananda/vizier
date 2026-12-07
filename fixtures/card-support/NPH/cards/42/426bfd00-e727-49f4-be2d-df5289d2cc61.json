@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Shriek Raptor",
+  "oracle_id": "426bfd00-e727-49f4-be2d-df5289d2cc61",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.infect_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.NPH.shriek-raptor",
+    "set.NPH.shriek-raptor.flying",
+    "set.NPH.shriek-raptor.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.shriek-raptor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.NPH.shriek-raptor.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.NPH.shriek-raptor.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

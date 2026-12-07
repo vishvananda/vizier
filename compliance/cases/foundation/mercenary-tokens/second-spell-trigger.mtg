@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mercenary-tokens.second-spell-trigger";
+case = "Brimstone Roundup creates its Mercenary before the second spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mercenary", "spell-cast", "boundary:recipient-root-order", "persistence:mercenary-second-spell"];
+covers = ["603.2", "603.3", "111.2"];
+
+state {
+  mana A = { white: 2 };
+  card oracle "e79deeee-c14d-496d-9b0b-475a6a24274c" as $roundup { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

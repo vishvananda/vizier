@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ARN.jihad_excludes_tokens_and_phased_permanents";
+case = "Jihad excludes tokens phased-out permanents wrong colors and the unchosen controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Jihad", "choice", "continuous-effect", "state-trigger"];
+covers = ["400.7", "603.8", "611.3b", "613.1b", "614.12", "702.26b"];
+
+state {
+  mana A = { white: 3, blue: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card "Scepter of Insight" as $ours { owner = A; controller = A; zone = battlefield; }
+  card "Scepter of Insight" as $phased { owner = B; controller = B; zone = battlefield; phased_out = true; }
+  card "Orcish Vandal" as $red { owner = B; controller = B; zone = battlefield; }
+  card "Raise the Alarm" as $maker { owner = B; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast $maker;
+  A cast "Thoughtlace" as $recolor targeting $created_token_1;
+  A cast "Jihad" as $jihad;
+  A choose for $jihad choice 0 = 2;
+  A choose for $jihad choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

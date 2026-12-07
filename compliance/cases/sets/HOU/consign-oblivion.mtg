@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.HOU.consign-oblivion";
+case = "Consign returns a nonland permanent and Oblivion discards two before exiling the aftermath card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Consign // Oblivion", "aftermath", "split", "return", "discard"];
+covers = ["702.127a", "709.3", "701.8a", "701.8b", "608.2c"];
+
+state {
+  card "Consign // Oblivion" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $discard_one { owner = B; zone = hand; }
+  card "Mountain" as $discard_two { owner = B; zone = hand; }
+  mana A = { blue: 1, black: 1, colorless: 5 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1]; target_group 1 = [$target]; };
+  A cast $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $subject choice 0 = [$discard_one, $discard_two];
+}

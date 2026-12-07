@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KLD.weldfast-monitor";
+case = "Weldfast Monitor pays red to gain menace and a single creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Weldfast Monitor", "activated-ability", "menace", "combat", "restriction"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "702.111a"];
+
+state {
+  mana A = { red: 1 };
+  card "Weldfast Monitor" as $monitor {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $monitor ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [$monitor] at B hold;
+  B block [$blocker -> $monitor];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.revealed_nonland_discard_modal";
+case = "A selected discard mode uses its own target group and leaves the opponent-chosen double-discard mode unexecuted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "discard", "reveal", "modal", "persistence:revealed-nonland-discard-modal"];
+covers = ["115.1a", "608.2c", "701.9a", "701.16a"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = B; zone = hand; }
+
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $chosen { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $own { owner = A; zone = hand; }
+}
+actions {
+  A cast oracle "1ea71ea2-65ca-4907-b857-dbd1ba8efacd" as $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  checkpoint;
+  A choose for $subject choice 0 = [$chosen];
+}

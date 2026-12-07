@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Rhox Oracle",
+  "oracle_id": "d26d1cce-3bcf-48d4-abce-8b12ca7b7432",
+  "collector_numbers": [
+    "198"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.M19.rhox-oracle",
+    "set.M19.rhox-oracle.enters-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.rhox-oracle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Monk\", \"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M19.rhox-oracle.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 4 }"
+      }
+    }
+  ]
+}

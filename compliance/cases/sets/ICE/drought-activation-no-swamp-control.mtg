@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ICE.drought-activation-no-swamp-control";
+case = "Drought refuses a black activation when no Swamp remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Drought", "cost-increase", "sacrifice", "spell", "activated-ability", "upkeep"];
+covers = ["118.8", "118.12", "601.2f", "601.2g", "601.2h", "602.2b", "603.1", "603.2", "603.3", "608.2c", "701.21a"];
+
+state {
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Drought" as $drought {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $swamp_one { owner = B; controller = B; zone = battlefield; }
+  card "Rathi Trapper" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dark Ritual" as $spell { owner = B; controller = B; zone = hand; }
+  mana B = { white: 2, black: 2 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B cast $spell choosing { sacrifice = $swamp_one; };
+  B activate $source ability printed 1 targeting $advance;
+}

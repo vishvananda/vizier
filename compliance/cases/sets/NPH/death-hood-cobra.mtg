@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.NPH.death-hood-cobra";
+case = "Death-Hood Cobra uses separate reach and deathtouch activations to block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Death-Hood Cobra", "activated-ability", "reach", "deathtouch", "combat"];
+covers = ["509.1b", "602.2b", "611.2a", "702.2b", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Death-Hood Cobra" as $cobra {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scion of Ugin" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 4 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $cobra ability printed 1 hold;
+  A activate $cobra ability printed 2 hold;
+  A block [$cobra -> $attacker];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

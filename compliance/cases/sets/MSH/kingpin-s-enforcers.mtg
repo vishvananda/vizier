@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MSH.kingpin-s-enforcers";
+case = "Kingpin's Enforcers gains life from combat and draws after sacrificing an artifact and a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Kingpin's Enforcers", "lifelink", "sacrifice", "artifact", "creature", "draw"];
+covers = ["702.15a", "602.2b", "608.2c", "701.21a", "121.2a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Kingpin's Enforcers" as $enforcers { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Welding Jar" as $undrawn;
+    card "Welding Jar" as $first_drawn;
+    card "Welding Jar" as $second_drawn;
+  }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A attack [$enforcers] at B;
+  A activate $enforcers ability printed 2 choosing { sacrifice = $artifact; };
+  A activate $enforcers ability printed 2 choosing { sacrifice = $creature; };
+}

@@ -1,0 +1,9 @@
+legal;
+B.life = 20;
+A.cards_drawn = 1;
+$draw_card.zone = A.hand;
+$attacker.zone = battlefield;
+$attacker.damage = 0;
+$blocker.zone = B.graveyard;
+$blow.zone = A.graveyard;
+stack.objects = [];

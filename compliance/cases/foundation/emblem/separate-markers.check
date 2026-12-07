@@ -1,0 +1,14 @@
+legal;
+$first_source.zone = A.graveyard;
+$second_source.zone = B.graveyard;
+$first.zone = B.hand;
+$second.zone = B.hand;
+$third.zone = B.hand;
+A.life = 16;
+B.life = 14;
+$created_emblem_1.owner = B;
+$created_emblem_1.controller = B;
+$created_emblem_2.owner = A;
+$created_emblem_2.controller = A;
+command.objects = [$created_emblem_1, $created_emblem_2];
+stack.objects = [];

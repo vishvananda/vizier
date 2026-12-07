@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.movement_results.redirected_destruction";
+case = "Fumigate counts destruction redirected to exile and skips indestructible creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "destruction", "movement-result", "boundary:recipient-root-order"];
+covers = ["608.2h", "614.1a", "701.8a", "702.12b"];
+
+state {
+  mana A = { colorless: 3, white: 2, red: 1 };
+  card oracle "b17ea905-0696-4e58-b564-557e87236e27" as $spell { owner = A; zone = hand; }
+  card oracle "fe16f1ab-58b4-4452-abe4-cbd9addd348f" as $replacement { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $destroyed { owner = B; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $protected { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $replacement targeting $destroyed;
+  A cast $spell;
+}

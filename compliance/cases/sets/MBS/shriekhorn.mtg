@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MBS.shriekhorn";
+case = "Shriekhorn enters with three charge counters and mills exactly two cards from a target player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Shriekhorn", "charge-counter", "activated-ability", "mill", "target-player"];
+covers = ["122.1", "602.2b", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Shriekhorn" as $horn { owner = A; zone = hand; }
+  card "Urza's Bauble" as $top_one { owner = B; zone = library; }
+  card "Urza's Bauble" as $top_two { owner = B; zone = library; }
+  card "Urza's Bauble" as $third { owner = B; zone = library; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $horn;
+  A activate $horn ability printed 2 targeting B;
+}

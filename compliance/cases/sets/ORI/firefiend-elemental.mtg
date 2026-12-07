@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.ORI.firefiend-elemental";
+case = "Firefiend Elemental demonstrates its printed keywords and renown";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "combat", "renown", "counter", "trigger"];
+covers = ["702.112a", "702.112b", "603.4"];
+
+
+state {
+  card "Firefiend Elemental" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = 1; }
+}
+
+actions {
+  A attack [$subject] at B;
+}

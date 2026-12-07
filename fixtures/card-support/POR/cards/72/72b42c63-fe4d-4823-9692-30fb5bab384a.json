@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Djinn of the Lamp",
+  "oracle_id": "72b42c63-fe4d-4823-9692-30fb5bab384a",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.POR.djinn-of-the-lamp",
+    "set.POR.djinn-of-the-lamp.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.djinn-of-the-lamp",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 5,
+        "subtypes": "[\"Djinn\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.POR.djinn-of-the-lamp.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

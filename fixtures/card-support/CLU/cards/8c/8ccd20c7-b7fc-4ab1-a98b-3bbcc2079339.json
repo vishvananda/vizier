@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Masked Blackguard",
+  "oracle_id": "8ccd20c7-b7fc-4ab1-a98b-3bbcc2079339",
+  "collector_numbers": [
+    "115"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.M21.masked-blackguard",
+    "set.M21.masked-blackguard.activated-pump",
+    "set.M21.masked-blackguard.flash"
+  ]
+}

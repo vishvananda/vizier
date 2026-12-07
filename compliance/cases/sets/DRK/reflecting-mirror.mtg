@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.reflecting-mirror";
+case = "Reflecting Mirror changes a spell targeting its controller to target another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Reflecting Mirror", "activated-ability", "spell", "target-change", "variable-cost"];
+covers = ["107.3", "115.1a", "602.2b", "608.2c", "707.10"];
+
+state {
+  card "Reflecting Mirror" as $mirror {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A activate $mirror ability printed 1 hold choosing {
+    target_group 1 = [$bolt];
+    variable x = 2;
+  };
+  A pass priority;
+  B pass priority;
+  A choose for $mirror choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

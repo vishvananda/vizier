@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BNG.stormcaller-of-keranos";
+case = "Stormcaller of Keranos attacks immediately and pays one blue to scry one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Stormcaller of Keranos", "activated-ability", "combat", "haste", "library", "scry"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "701.22a", "702.10a"];
+
+state {
+  card "Stormcaller of Keranos" as $stormcaller { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $first;
+  }
+  mana A = { green: 1, blue: 1 };
+}
+
+actions {
+  A attack [$stormcaller] at B hold;
+  A activate $stormcaller ability printed 2;
+  A choose for $stormcaller choice 0 = $first;
+}

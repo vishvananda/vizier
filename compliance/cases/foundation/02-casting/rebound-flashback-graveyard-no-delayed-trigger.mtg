@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.casting.rebound_flashback_graveyard_no_delayed_trigger";
+case = "Cast Through Time does not rebound a flashback spell from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "rebound", "delayed-trigger", "casting"];
+covers = ["702.88a", "603.7", "601.2", "608.2"];
+
+state {
+  card oracle "0a911cb2-caae-4378-bf09-1c5b0751dd35" as $grant { owner = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_draw { owner = B; zone = library; }
+  card oracle "19d19e32-af13-4bb3-925f-8ed54cce2fcb" as $subject { owner = A; zone = graveyard; }
+  mana A = { red: 1, white: 1 };
+}
+
+actions {
+  A cast $subject targeting B;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+
+}

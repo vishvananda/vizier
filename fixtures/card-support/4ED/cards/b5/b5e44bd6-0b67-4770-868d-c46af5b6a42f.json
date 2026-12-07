@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Zephyr Falcon",
+  "oracle_id": "b5e44bd6-0b67-4770-868d-c46af5b6a42f",
+  "collector_numbers": [
+    "116"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.4ED.zephyr-falcon",
+    "set.4ED.zephyr-falcon.flying",
+    "set.4ED.zephyr-falcon.vigilance",
+    "set.5ED.zephyr-falcon",
+    "set.5ED.zephyr-falcon.flying",
+    "set.5ED.zephyr-falcon.vigilance",
+    "set.LEG.zephyr-falcon",
+    "set.LEG.zephyr-falcon.flying",
+    "set.LEG.zephyr-falcon.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.4ED.zephyr-falcon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.4ED.zephyr-falcon.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.4ED.zephyr-falcon.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

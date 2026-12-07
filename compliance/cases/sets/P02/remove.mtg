@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.P02.remove";
+case = "Remove can be cast during an attack after its controller is attacked and returns a stolen attacker to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "casting-restriction", "attacking", "owner-hand"];
+covers = ["601.3b", "508.4", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { blue: 1 };
+  card "Amphin Cutthroat" as $attacker { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Remove" as $spell { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $spell as $cast targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+}

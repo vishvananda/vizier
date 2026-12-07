@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Brokers Confluence",
+  "oracle_id": "d9c6c9cc-2dbf-48ac-ad3a-c500e7074c62",
+  "collector_numbers": [
+    "68",
+    "168"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.repeat_modes.distinct_near_miss",
+    "foundation.effects.repeat_modes.independent_targets",
+    "foundation.effects.repeat_modes.mixed",
+    "foundation.effects.repeat_modes.printed_order",
+    "foundation.effects.repeat_modes.proliferate",
+    "foundation.effects.repeat_modes.reject_two"
+  ],
+  "set_cases": [
+    "set.NCC.brokers-confluence"
+  ]
+}

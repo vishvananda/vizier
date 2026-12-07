@@ -1,0 +1,10 @@
+legal;
+$creature.tapped = false;
+$creature.power = 6;
+$creature.toughness = 6;
+$creature.counter["+1/+1"] = 1;
+$bystander.tapped = true;
+$bystander.power = 3;
+$bystander.counter["+1/+1"] = absent;
+$spell.zone = A.graveyard;
+stack.objects = [];

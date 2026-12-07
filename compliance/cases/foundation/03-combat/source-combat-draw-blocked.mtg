@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.combat.source_combat_draw_blocked";
+case = "Combat damage to a creature does not trigger a player damage draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:combat-draw", "combat", "damage", "draw", "trigger"];
+covers = ["120.3a", "510.2", "603.2", "603.3", "121.2"];
+
+template {
+  subject @subject from "Stealer of Secrets";
+  parameters { blocker_damage = 2; }
+}
+
+state {
+  card @subject as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Ornithopter" as $draw2; card "Ornithopter" as $draw1; }
+  card "Ornithopter" as $opponent_draw { owner = B; zone = library; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions { A attack [$subject] at B hold; B block [$blocker -> $subject]; }

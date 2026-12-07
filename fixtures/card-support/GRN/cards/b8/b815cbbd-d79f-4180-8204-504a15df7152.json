@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Rubblebelt Boar",
+  "oracle_id": "b815cbbd-d79f-4180-8204-504a15df7152",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.GRN.rubblebelt-boar",
+    "set.GRN.rubblebelt-boar.enters-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.rubblebelt-boar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.GRN.rubblebelt-boar.enters-pump-target",
+      "template": "foundation.effects.enters_pump_target_template",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 3 }",
+        "power_change": 2,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

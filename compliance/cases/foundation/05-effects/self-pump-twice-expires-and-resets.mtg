@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.effects.self_pump_twice_expires_and_resets";
+case = "The twice-each-turn count is per instance and resets after cleanup removes the temporary pumps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "activation-limit", "power-toughness", "duration"];
+covers = ["514.2", "602.2b", "602.5d", "611.2a", "613.4c"];
+
+
+state {
+  mana A = { black: 4 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "da66f1db-0fde-4112-ae8e-0e63fc686835" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "da66f1db-0fde-4112-ae8e-0e63fc686835" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2;
+  A activate $source ability printed 2;
+  A activate $other ability printed 2;
+  A activate $other ability printed 2;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $swamp ability printed 1;
+  A activate $source ability printed 2;
+}

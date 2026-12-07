@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Balduvian Barbarians",
+  "oracle_id": "23720758-f572-45e3-9bec-f6d3b974d7f5",
+  "collector_numbers": [
+    "172"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.balduvian-barbarians",
+    "set.7ED.balduvian-barbarians",
+    "set.8ED.balduvian-barbarians",
+    "set.ICE.balduvian-barbarians"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.balduvian-barbarians",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Barbarian\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

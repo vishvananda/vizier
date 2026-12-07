@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Shrink",
+  "oracle_id": "252330b1-67cf-4d9e-a413-917ba61e731f",
+  "collector_numbers": [
+    "97a",
+    "97b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.5ED.shrink",
+    "set.5ED.shrink.spell-pump-target"
+  ]
+}

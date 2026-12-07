@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ROE.splinter-twin";
+case = "Splinter Twin creates a hasty copy of its enchanted creature and exiles it at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Splinter Twin", "aura", "copy", "haste", "delayed-exile"];
+covers = ["303.4", "707.2", "707.9", "702.10", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Alaborn Trooper" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast "Splinter Twin" as $twin targeting $creature;
+  A activate $creature ability printed 1 creating $token;
+  A attack [$token] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

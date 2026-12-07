@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Memory Guardian",
+  "oracle_id": "dac33359-0317-4b11-9078-fccfd2321e53",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.affinity.artifacts",
+    "foundation.affinity.excludes_other",
+    "foundation.affinity.preserves_colored_cost",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.DFT.memory-guardian"
+  ]
+}

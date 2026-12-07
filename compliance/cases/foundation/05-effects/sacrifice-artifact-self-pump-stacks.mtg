@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.sacrifice_artifact_self_pump_stacks";
+case = "Repeated sacrifice costs pump only their source by exactly +2/+0 per activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "activated-ability", "sacrifice", "power-toughness", "repeated-activation", "multiple-instances"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Rust Monster" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Rust Monster" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 choosing { sacrifice = $first; };
+  A activate $source ability printed 2 choosing { sacrifice = $second; };
+}

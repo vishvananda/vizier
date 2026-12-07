@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RNA.rafter-demon";
+case = "Rafter Demon demonstrates its printed spectacle and spell or entry effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "spectacle", "alternative-cost"];
+covers = ["702.137a", "601.2b", "601.2f", "119.4", "603.4"];
+
+state {
+  card "Onyx Goblet" as $loss { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 2, red: 2, colorless: 5 };
+  card "Rafter Demon" as $paid { owner = A; zone = hand; }
+  card "Rafter Demon" as $normal { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discarded { owner = B; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = B; zone = hand; }
+}
+actions {
+  A activate $loss ability printed 1 targeting B;
+  A cast $paid choosing { mode_group 1 = [mode 2]; };
+  B choose for $paid choice 0 = [$discarded];
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+}

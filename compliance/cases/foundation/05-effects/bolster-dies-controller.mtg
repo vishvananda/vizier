@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.bolster_dies_controller";
+case = "A dying bolster source uses its last battlefield controller and selects from that players surviving creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "bolster", "dies", "control", "choice"];
+covers = ["603.6c", "603.10", "701.39a", "122.1"];
+
+template {
+  subject @source from "Abzan Skycaptain";
+  parameters { count = 2; }
+}
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card "Murder" as $removal { owner = A; zone = hand; }
+  card @source as $subject { owner = B; controller = A; zone = battlefield; }
+  card "Mist Leopard" as $ally { owner = B; controller = A; zone = battlefield; }
+  card "Mist Leopard" as $opponent { owner = A; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $removal targeting $subject;
+  A choose for $subject choice 0 = $ally;
+}

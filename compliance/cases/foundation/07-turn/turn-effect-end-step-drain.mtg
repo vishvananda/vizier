@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.turn.turn_effect_end_step_drain";
+case = "Dogged Pursuit drains every opponent and gives its controller life at their end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "step-trigger", "persistence:turn-effect-end-step-drain"];
+covers = ["119.3", "513.1", "603.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "987f8c13-0164-4536-b505-d9fa799222fb" as $pursuit { owner = A; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

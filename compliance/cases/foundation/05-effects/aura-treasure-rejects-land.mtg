@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.aura_treasure_rejects_land";
+case = "A nonland enchant restriction rejects lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules", "attachment"];
+covers = ["303.4", "601.2c"];
+
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  mana B = { colorless: 1 };
+  card oracle "0a5e6223-ca31-4605-9c33-9ce492aaf556" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $subject { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $subject;
+}

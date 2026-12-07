@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Deadly Recluse",
+  "oracle_id": "6b941291-1802-4ced-9869-39fa43825550",
+  "collector_numbers": [
+    "142"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.2X2.deadly-recluse",
+    "set.2X2.deadly-recluse.deathtouch",
+    "set.2X2.deadly-recluse.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.2X2.deadly-recluse",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.2X2.deadly-recluse.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.2X2.deadly-recluse.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

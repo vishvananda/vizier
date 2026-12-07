@@ -1,0 +1,45 @@
+compliance = 4;
+id = "foundation.effects.distinct-sacrifice-types";
+case = "A permanent fills one sacrifice slot even when it has multiple types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sacrifice", "choice", "persistence:distinct-sacrifice-types"];
+covers = ["701.49", "608.2c", "609.3", "701.9a", "701.21a"];
+
+template {
+  subject @subject from "Dungeon Map";
+}
+
+state {
+  mana A = { colorless: 8, red: 2 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Dungeon Map" as $second_map { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Relic" as $discard { owner = A; zone = hand; }
+  card "Darksteel Relic" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Relic" as $extra { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $hybrid { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 hold;
+  A cast "Shatter" as $shatter_one targeting $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A activate $second_map ability printed 2 hold;
+  A cast "Shatter" as $shatter_two targeting $second_map hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $second_map choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $entered_dungeon_1 choice 0 = [$discard];
+  A choose for $entered_dungeon_1 choice 0 = [$first];
+  checkpoint;
+  A choose for $entered_dungeon_1 choice 0 = [$hybrid];
+  checkpoint;
+  A choose for $entered_dungeon_1 choice 0 = [$land];
+}

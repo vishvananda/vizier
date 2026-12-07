@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.effects.enters_pump_target_template";
+case = "Entering creature gives one chosen creature +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "target", "power-toughness", "class-template"];
+covers = ["115.1a", "603.6a", "608.2c", "611.2a", "613.4c"];
+
+template {
+  subject @source from "Kinsbaile Skirmisher";
+  parameters {
+    power_change = 1; toughness_change = 1;
+    pool = { white: 1, colorless: 1 };  # the subject's printed cost
+  }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 18}; }
+
+  mana A = %{pool};
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

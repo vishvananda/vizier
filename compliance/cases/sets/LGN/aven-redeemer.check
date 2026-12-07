@@ -1,0 +1,14 @@
+legal;
+A.life = 17;
+B.life = 19;
+$patient.zone = B.graveyard;
+$creature_redeemer.tapped = true;
+$expiring_redeemer.tapped = true;
+$redeemer.tapped = false;
+$redeemer.zone = battlefield;
+$unblocked_attacker.zone = battlefield;
+$flying_attacker.zone = A.graveyard;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

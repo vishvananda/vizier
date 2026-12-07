@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.auras.permanent_lock_creature_walker_rejects_artifact";
+case = "Permanent restraint refuses a type outside its union";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "restriction", "parsed-oracle"];
+covers = ["303.4a", "508.1c", "509.1b", "602.1", "605.1a", "606.3", "611.3b"];
+# Review: existing enchant union, attached combat prohibition and activation lock.
+# Compiler owners: magic_selection_enchant_union.rs and attached restriction parsing.
+# No representation changes. Paired union-target and named refusal cases exercise
+# attachment, resolution, attack, block, mana and loyalty activation boundaries.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, white: 2 };
+  card oracle "376ee366-e082-402f-b4db-6592fcfcacd2" as $target { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "8f674382-78b5-462c-9a7f-c5f613c317d4" as $aura targeting $target;
+}

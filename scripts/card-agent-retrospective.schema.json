@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vizier.fyi/schemas/card-agent-retrospective-v1.json",
+  "title": "Card agent workflow retrospective",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "schema_version",
+    "review_id",
+    "start_commit",
+    "end_commit",
+    "sets",
+    "measurements",
+    "findings"
+  ],
+  "properties": {
+    "contract": { "const": "card-agent-retrospective-v1" },
+    "schema_version": { "const": 1 },
+    "review_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "start_commit": { "$ref": "#/$defs/commit" },
+    "end_commit": { "$ref": "#/$defs/commit" },
+    "sets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z0-9]{3}$" }
+    },
+    "measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card_counts",
+        "failed_checks",
+        "manual_interventions",
+        "merge_repairs",
+        "repeated_checks",
+        "route_counts",
+        "timing_reports",
+        "throughput"
+      ],
+      "properties": {
+        "card_counts": { "type": "object" },
+        "failed_checks": { "type": "array" },
+        "manual_interventions": { "type": "array" },
+        "merge_repairs": { "type": "array" },
+        "repeated_checks": { "type": "array" },
+        "route_counts": { "type": "object" },
+        "timing_reports": { "type": "array", "items": { "type": "string" } },
+        "throughput": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verified_cards",
+            "elapsed_seconds",
+            "manual_intervention_seconds",
+            "scope"
+          ],
+          "properties": {
+            "verified_cards": { "type": "integer", "minimum": 1 },
+            "elapsed_seconds": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+            "manual_intervention_seconds": { "type": ["number", "null"], "minimum": 0 },
+            "scope": { "const": "queue-start-to-green-delivery-v1" },
+            "timing_limitations": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S" }
+          },
+          "if": { "anyOf": [
+            { "properties": { "elapsed_seconds": { "type": "null" } } },
+            { "properties": { "manual_intervention_seconds": { "type": "null" } } }
+          ] },
+          "then": { "required": ["timing_limitations"] }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/finding" }
+    }
+  },
+  "$defs": {
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "media_type", "path", "sha256"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "media_type": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "class",
+        "summary",
+        "decision",
+        "reason",
+        "owner",
+        "evidence"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+        "class": {
+          "enum": [
+            "build-validation-waste",
+            "engine-structure",
+            "job-grouping",
+            "merge-repair",
+            "missed-reuse",
+            "prompt-helper-failure",
+            "shared-owner-contention"
+          ]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["accepted", "follow-up", "pending", "rejected"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "adopted_version": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence" }
+        }
+      }
+    }
+  }
+}

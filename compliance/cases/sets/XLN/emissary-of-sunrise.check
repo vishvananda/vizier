@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 0;
+$land.zone = A.hand;
+$land_runner.power = 2;
+$land_runner.toughness = 1;
+$keep_runner.counter["+1/+1"] = 1;
+$bin_runner.counter["+1/+1"] = 1;
+$empty_runner.counter["+1/+1"] = 1;
+$nonland.zone = A.graveyard;
+$first_striker.zone = battlefield;
+$blocker.zone = B.graveyard;
+stack.objects = [];

@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 2;
+$drawn_one.zone = A.hand;
+$drawn_two.zone = A.hand;
+$mana_egg.zone = A.graveyard;
+$life_egg.zone = A.graveyard;
+$blue_payment.zone = battlefield;
+A.life = 23;
+stack.objects = [];
+B.life = 20;
+B.cards_drawn = 0;
+$reserve.zone = A.library;

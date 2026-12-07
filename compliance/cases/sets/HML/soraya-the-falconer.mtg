@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.HML.soraya-the-falconer";
+case = "Soraya pumps all Birds and grants banding for shared blocks and damage assignment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Soraya the Falconer", "Bird", "banding", "until-end-of-turn"];
+covers = ["302.6", "508.1e", "602.2b", "611.2a", "702.22c", "702.22d"];
+
+state {
+  card "Soraya the Falconer" as $soraya {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Whippoorwill" as $bird {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $partner {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Whippoorwill" as $opposing_bird { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, white: 1 };
+}
+
+actions {
+  A activate $soraya ability printed 2 targeting $bird;
+  A attack [$bird, $partner] at B band [$bird, $partner] hold;
+  B block [$blocker -> $partner];
+  A assign combat_damage from $blocker = [$bird: 1, $partner: 1];
+}

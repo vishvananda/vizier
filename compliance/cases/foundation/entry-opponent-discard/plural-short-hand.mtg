@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.entry_opponent_discard.plural_short_hand";
+case = "Mind Rot asks for as many cards as the target player has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "discard", "each-opponent"];
+covers = ["101.4", "603.6a", "608.2c", "701.9a"];
+
+state {
+  mana A = { colorless: 2, black: 1 };
+  card "Mind Rot" as $subject { owner = A; zone = hand; }
+  card "Dwarven Trader" as $b { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject targeting B;
+  B choose for $subject choice 0 = [$b];
+}

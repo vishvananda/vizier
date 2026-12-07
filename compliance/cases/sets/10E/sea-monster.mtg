@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.10E.sea-monster";
+case = "Sea Monster cannot attack a player without an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Sea Monster", "attack", "restriction", "Island", "defending-player"];
+covers = ["508.1c", "604.1", "611.3a", "611.3b"];
+
+state {
+  card "Sea Monster" as $sea_monster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$sea_monster] at B hold;
+}

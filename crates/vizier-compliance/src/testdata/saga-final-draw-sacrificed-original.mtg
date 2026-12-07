@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.saga_final_draw_sacrificed";
+case = "A final drawing chapter sacrifices its Saga after resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "saga", "lore", "transform"];
+covers = ["603.2", "701.10", "712.14", "714.2", "714.3", "714.4"];
+
+definitions {
+  card @saga { name = "Generic Drawing Chronicle"; types = [enchantment]; subtypes = [saga]; oracle_text = "I, II — You gain 1 life.\nIII — Draw a card."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  card @saga as $saga { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; }
+  card "Generic Chronicle Filler" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,8 @@
+The editor's complete card packet, applied to this worktree, is reviewed and
+finished in place, with every semantic, architectural, evidence, lint and
+focused-test issue the reviewer found fixed within the packet's grant. The goal
+is met when the final cumulative patch passes case-check, its focused tests,
+check, the exit gates after that check, and the authority audit, and
+result-check has accepted the completed result that replaces the editor's
+candidate. It is also met when the reviewer has run abandon and clean and
+result-check has accepted a needs_review or needs_foundation result.

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Recover",
+  "oracle_id": "f4361602-63da-430b-adbb-36d74e987aa6",
+  "collector_numbers": [
+    "172"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cantrip_illegal_target_skips_draw",
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand",
+    "foundation.heroic.draw"
+  ],
+  "set_cases": [
+    "set.INV.recover"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Spiked Baloth",
+  "oracle_id": "e873b9c2-1346-4f36-aa48-da58112792db",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.M13.spiked-baloth",
+    "set.M13.spiked-baloth.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.spiked-baloth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M13.spiked-baloth.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

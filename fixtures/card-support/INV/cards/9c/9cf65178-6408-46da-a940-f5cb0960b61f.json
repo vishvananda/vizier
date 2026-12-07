@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Trench Wurm",
+  "oracle_id": "9cf65178-6408-46da-a940-f5cb0960b61f",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.oracle_activated_shrink_rejects_insufficient_mana",
+    "foundation.effects.oracle_activated_shrink_rejects_retap",
+    "foundation.effects.oracle_activated_shrink_rejects_wrong_colors",
+    "foundation.effects.oracle_nonbasic_activation_rejects_basic"
+  ],
+  "set_cases": [
+    "set.INV.trench-wurm"
+  ]
+}

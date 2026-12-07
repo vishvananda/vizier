@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DFT.greenbelt-guardian";
+case = "Greenbelt Guardian grants trample repeatedly to another creature and itself and tracks exhaust separately on each instance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "activated-ability", "exhaust", "trample", "counters", "targeting", "duration"];
+covers = ["602.2", "608.2c", "611.2a", "702.19a", "702.177a", "122.1"];
+
+state {
+  card "Greenbelt Guardian" as $guardian { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Greenbelt Guardian" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 6, green: 4 };
+}
+
+actions {
+  A activate $guardian ability printed 1 targeting $attacker;
+  A activate $guardian ability printed 1 targeting $guardian;
+  A activate $guardian ability printed 2;
+  A activate $other ability printed 2;
+  A attack [$attacker, $guardian] at B hold;
+  B block [$blocker -> $attacker, $second -> $guardian];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 1];
+  A assign combat_damage from $guardian = [$second: 1, B: 4];
+}

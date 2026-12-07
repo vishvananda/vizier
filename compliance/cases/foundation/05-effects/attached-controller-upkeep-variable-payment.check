@@ -1,0 +1,9 @@
+legal;
+A.life = 20;
+B.life = %{20 - damage};
+$aura.zone = battlefield;
+$host.controller = B;
+$first.tapped = %{sources_tapped};
+$second.tapped = %{sources_tapped};
+$third.tapped = %{sources_tapped};
+stack.objects = [];

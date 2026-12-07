@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Ghost Ship",
+  "oracle_id": "09de1136-8a8f-4539-92a2-611dcdd0790b",
+  "collector_numbers": [
+    "75"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.4ED.ghost-ship",
+    "set.4ED.ghost-ship.activated-regenerate",
+    "set.4ED.ghost-ship.flying",
+    "set.DRK.ghost-ship",
+    "set.DRK.ghost-ship.activated-regenerate",
+    "set.DRK.ghost-ship.flying",
+    "set.TSB.ghost-ship",
+    "set.TSB.ghost-ship.activated-regenerate",
+    "set.TSB.ghost-ship.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.4ED.ghost-ship",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.4ED.ghost-ship.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ blue: 3 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.4ED.ghost-ship.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

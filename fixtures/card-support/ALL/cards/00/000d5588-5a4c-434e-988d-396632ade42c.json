@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Storm Crow",
+  "oracle_id": "000d5588-5a4c-434e-988d-396632ade42c",
+  "collector_numbers": [
+    "36a",
+    "36b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.6ED.storm-crow",
+    "set.6ED.storm-crow.flying",
+    "set.7ED.storm-crow",
+    "set.7ED.storm-crow.flying",
+    "set.8ED.storm-crow",
+    "set.8ED.storm-crow.flying",
+    "set.ALL.storm-crow",
+    "set.ALL.storm-crow.flying",
+    "set.POR.storm-crow",
+    "set.POR.storm-crow.flying",
+    "set.S99.storm-crow",
+    "set.S99.storm-crow.flying",
+    "set.SLD.storm-crow",
+    "set.SLD.storm-crow.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.storm-crow",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ALL.storm-crow.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

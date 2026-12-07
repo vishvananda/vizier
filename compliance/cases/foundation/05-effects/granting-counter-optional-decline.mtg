@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.granting_counter_optional_decline";
+case = "Archery Training adds an Arrow counter at upkeep and its enchanted creature uses that counter to damage an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Archery Training", "Aura", "upkeep", "optional trigger", "Arrow counter", "granted ability", "attacking creature", "damage"];
+covers = ["115.1a", "503.1", "603.1", "603.2", "603.3", "602.2b", "608.2c", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Archery Training" as $archery { owner = A; controller = A; zone = hand; }
+  mana A = { white: 1 };
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Amphin Cutthroat" as $carrier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $archery targeting $carrier;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $archery choice 0 = [];
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $carrier ability printed 1 targeting $attacker;
+}

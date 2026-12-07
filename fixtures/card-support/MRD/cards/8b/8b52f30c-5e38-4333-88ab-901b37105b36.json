@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Copper Myr",
+  "oracle_id": "8b52f30c-5e38-4333-88ab-901b37105b36",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.MRD.copper-myr",
+    "set.MRD.copper-myr.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.copper-myr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MRD.copper-myr.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

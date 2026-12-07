@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.2ED.gauntlet_of_might";
+case = "Gauntlet of Might buffs every red creature and adds Mountain mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Gauntlet of Might", "artifact", "continuous-effect", "land", "mana", "red", "trigger"];
+covers = ["106.12", "106.12a", "604.1", "605.1b", "605.3b", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Gauntlet of Might" as $gauntlet {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Capital Guard" as $red_a { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Capital Guard" as $red_b { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Giant Octopus" as $blue { counters = {"-1/-1": 2}; owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 0 };
+}
+
+actions {
+  A cast "Defiant Khenra" as $spell;
+}

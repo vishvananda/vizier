@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.combat.redundant_defender_rejects_attacker";
+case = "An intrinsic defender with another defender ability still cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "defender", "aura", "illegal"];
+covers = ["303.4", "508.1c", "702.3a", "702.3b", "702.3c"];
+
+state {
+  mana A = { white: 1 };
+  card "Wall of Earth" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Guard Duty" as $guard_duty { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $guard_duty targeting $wall;
+  A attack [$wall] at B hold;
+}

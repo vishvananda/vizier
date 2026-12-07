@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.C16.ash-barrens";
+case = "Ash Barrens makes colorless mana for a spell and basic landcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Ash Barrens", "mana", "basic-landcycling", "search"];
+covers = ["106.1", "106.4", "605.1a", "605.3a", "701.23", "701.24", "702.29"];
+
+state {
+  mana A = { white: 1 };
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Ash Barrens" as $barrens { owner = A; controller = A; zone = battlefield; }
+  card "Ash Barrens" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Forest" as $pay_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Mountain" as $mountain { owner = A; zone = library; }
+}
+
+actions {
+  A activate $barrens ability printed 1;
+  A cast "Spatial Contortion" as $proof targeting $witness;
+  A activate $pay_land ability printed 1;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+}

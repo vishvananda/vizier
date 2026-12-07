@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.2ED.living_artifact";
+case = "Living Artifact stores controller damage and spends vitality for life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Living Artifact", "attachment", "aura", "choice", "counter", "damage", "life", "trigger", "upkeep"];
+covers = ["120.3a", "122.1", "303.4", "303.4a", "503.1", "603.1", "603.2", "603.3", "608.2c", "608.3b"];
+
+
+state {
+  player A { life = 20; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  mana A = { green: 1, red: 1 };
+}
+
+actions {
+  A cast "Living Artifact" as $living targeting $artifact;
+  A cast "Shock" as $shock targeting A;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $living choice 0 = $living;
+  A pass priority;
+  B pass priority;
+}

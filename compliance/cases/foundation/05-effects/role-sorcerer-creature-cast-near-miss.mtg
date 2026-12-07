@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.role.sorcerer_creature_cast_near_miss";
+case = "Splashy Spellcaster creates an attached Sorcerer Role when an instant is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-sorcerer", "scry"];
+covers = ["111.10", "303.4", "603.2", "603.3", "608.2c", "701.22a", "704.5y"];
+state {
+  mana A = { white: 1 };
+  card oracle "21486218-70ec-4c60-9844-8f7c80912333" as $caster { owner = A; controller = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+actions {
+  A cast oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $spell;
+
+  A pass priority;
+  B pass priority;
+}

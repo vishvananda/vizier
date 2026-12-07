@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.turn.entry_untap_cascade_does_not_tap";
+case = "Skyline Cascade leaves its target untapped but stops the target's next regular untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "untap-step", "enters-triggered-ability", "boundary:recipient-root-order", "land", "mana-ability", "persistence:entry-untap-no-tap"];
+covers = ["305.1", "502.3", "603.3d", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "79301ae1-8c9c-4723-be21-dc27e1646f35" as $cascade { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A play $cascade;
+  A choose for $cascade choice 0 = $elf;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+  B activate $elf ability printed 1;
+  A attack [] at B;
+  B attack [] at A;
+}

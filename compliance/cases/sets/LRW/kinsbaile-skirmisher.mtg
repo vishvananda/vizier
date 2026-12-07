@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LRW.kinsbaile-skirmisher";
+case = "Kinsbaile Skirmisher gives a target creature +1/+1 when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Kinsbaile Skirmisher", "entry-trigger", "target", "power-toughness"];
+covers = ["115.1a", "603.6a", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Indomitable Ancients" as $target { counters = {"+0/+1": 10}; owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Kinsbaile Skirmisher" as $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

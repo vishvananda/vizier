@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.M15.belligerent-sliver";
+case = "Belligerent Sliver's menace permits a Sliver to be blocked by two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Belligerent Sliver", "Sliver", "menace"];
+
+definitions {
+  card @witness { name = "Menace Scope Witness"; types = [instant]; abilities { spell deal_damage_each 1 creature without_keyword menace and_players; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Belligerent Sliver" as $belligerent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinneret Sliver" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $blocker_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $blocker_two { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $blocker_three { owner = B; controller = B; zone = battlefield; }
+  card "Seagraf Skaab" as $outsider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinneret Sliver" as $enemy { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @witness as $witness;
+  A attack [$belligerent, $attacker, $outsider] at B hold;
+  B block [$blocker_one -> $attacker, $blocker_two -> $attacker, $blocker_three -> $outsider];
+}

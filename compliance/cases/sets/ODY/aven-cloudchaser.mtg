@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ODY.aven-cloudchaser";
+case = "Aven Cloudchaser flies and destroys its chosen enchantment on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Aven Cloudchaser", "flying", "entry-trigger", "destroy", "enchantment"];
+covers = ["603.6a", "608.2c", "701.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, white: 1 };
+  card "Aven Cloudchaser" as $aven { owner = A; controller = A; zone = hand; }
+  card "Seal of Fire" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aven;
+  A choose for $aven choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

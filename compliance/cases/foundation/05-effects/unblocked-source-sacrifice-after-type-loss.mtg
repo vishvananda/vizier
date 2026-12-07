@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.unblocked_source_sacrifice_after_type_loss";
+case = "Mindstab Thrull's pending unblocked trigger sacrifices it after it becomes an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attack", "type-change", "sacrifice", "discard"];
+covers = ["506.4", "509.1h", "603.2", "608.2c", "701.8a", "701.17a"];
+
+state {
+  card "Mindstab Thrull" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $spare { owner = A; controller = A; zone = battlefield; }
+  card "One with the Stars" as $animation { owner = A; zone = hand; }
+  card "Song of the Dryads" as $song { owner = A; zone = hand; }
+  card "Living Lands" as $lands { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first { owner = B; zone = hand; }
+  card "Urza's Bauble" as $second { owner = B; zone = hand; }
+  card "Urza's Bauble" as $third { owner = B; zone = hand; }
+  card "Enchantment Alteration" as $alteration { owner = B; zone = hand; }
+  mana A = { blue: 1, green: 2, colorless: 8 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $animation targeting $spare;
+  A cast $lands;
+  A cast $song targeting $spare;
+  A attack [$source] at B hold;
+  B block [];
+  A pass priority;
+  B cast $alteration targeting $animation hold;
+  B pass priority; A pass priority;
+  B choose for $alteration choice 0 = $source;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $source;
+  B choose for $source choice 0 = [$first, $second, $third];
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.2ED.drain_power";
+case = "Drain Power forces each available land mana ability and transfers all unspent mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Drain Power", "choice", "land", "mana", "resolution"];
+covers = ["106.4", "605.1a", "605.3b", "608.2c"];
+
+state {
+  card "Drain Power" as $drain { owner = A; controller = A; zone = hand; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Volcanic Island" as $volcanic {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Merfolk of the Pearl Trident" as $blue_proof { owner = A; controller = A; zone = hand; }
+  card "Dwarven Lieutenant" as $red_proof { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $drain targeting B;
+  B choose for $volcanic choice 2 = activate;
+  B choose for $island choice 1 = activate;
+  A cast $blue_proof;
+  A cast $red_proof;
+}

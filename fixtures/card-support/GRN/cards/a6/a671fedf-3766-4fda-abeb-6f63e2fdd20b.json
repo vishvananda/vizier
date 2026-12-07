@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Devkarin Dissident",
+  "oracle_id": "a671fedf-3766-4fda-abeb-6f63e2fdd20b",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.GRN.devkarin-dissident",
+    "set.GRN.devkarin-dissident.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.devkarin-dissident",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.GRN.devkarin-dissident.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 4 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

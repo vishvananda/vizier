@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GRN.mephitic-vapors";
+case = "Mephitic Vapors weakens creatures on both sides, preserves other permanents, and surveils two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Mephitic Vapors", "all-creatures", "minus-one-minus-one", "until-end-of-turn", "surveil"];
+covers = ["608.2c", "611.2a", "613.1", "613.4c", "701.25a"];
+
+state {
+  mana A = { black: 3 };
+  card "Mephitic Vapors" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Armored Warhorse" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Island" as $discarded;
+    card "Forest" as $kept;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = ordered [$discarded];
+}

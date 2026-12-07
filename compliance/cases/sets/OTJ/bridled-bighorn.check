@@ -1,0 +1,14 @@
+legal;
+$helper.tapped = false;
+$second_helper.tapped = false;
+$saddled.tapped = false;
+$unsaddled.tapped = false;
+$created_token_1.name = "Sheep Token";
+$created_token_1.controller = A;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Sheep"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+stack.objects = [];
+battlefield.objects = [$saddled, $unsaddled, $helper, $second_helper, $created_token_1];

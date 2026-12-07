@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ORI.aspiring-aeronaut";
+case = "Aspiring Aeronaut creates its colorless flying Thopter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Aspiring Aeronaut", "flying", "enters", "create-token", "Thopter", "artifact"];
+covers = ["111.1", "111.3", "603.6a", "608.2c", "702.9"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Aspiring Aeronaut" as $aeronaut { owner = B; controller = B; zone = hand; }
+  card "Ornithopter" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = A; zone = library; }
+  mana B = { blue: 1, colorless: 4, green: 1 };
+}
+
+actions {
+  B cast $aeronaut;
+  B cast "Plummet" as $source_probe targeting $aeronaut;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A attack [$flyer] at B hold;
+  B block [$created_token_1 -> $flyer];
+}

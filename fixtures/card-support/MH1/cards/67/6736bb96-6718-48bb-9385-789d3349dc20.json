@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "On Thin Ice",
+  "oracle_id": "6736bb96-6718-48bb-9385-789d3349dc20",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.auras.linked-aura-leaves-before-trigger",
+    "foundation.auras.linked-aura-reject-friendly",
+    "foundation.combat.snow_land_block_restriction_allows_without_snow",
+    "foundation.effects.chosen_x_snow_lands_allows_zero",
+    "foundation.mana.ordinary_source_rejects_snow_cost",
+    "foundation.mana.snow_source_pays_snow_cost"
+  ],
+  "set_cases": [
+    "set.MH1.on-thin-ice"
+  ]
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.counter_layer.refresh_after_ability_removal";
+case = "Refreshing trample counters survives removing one after Frogify";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["renew", "activated-ability", "counters", "layers", "persistence:keyword-counter-refresh-and-remove-one"];
+covers = ["207.2c", "113.6m", "122.1b", "602.2b", "307.5", "613.1f", "613.7c"];
+
+state {
+  card oracle "0a427652-9745-4802-8c8f-5ae29a29b496" as $subject { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 6, green: 3, blue: 1 };
+  card oracle "0a427652-9745-4802-8c8f-5ae29a29b496" as $repeat { owner = A; zone = graveyard; }
+  card oracle "a55bdb73-e17a-414d-b27f-dc53af2f345c" as $hauler { owner = A; zone = hand; }
+  card oracle "32249228-e300-4865-b977-5e1f285d02f2" as $wipe { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+  A cast $wipe targeting $target;
+  A activate $repeat ability printed 2 targeting $target;
+  A cast $hauler hold;
+  A pass priority; B pass priority;
+  A choose for $hauler choice 0 = $target;
+  A pass priority; B pass priority;
+  A choose for $hauler choice 0 = true;
+  A choose for $hauler choice 0 = false;
+  checkpoint;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A assign combat_damage from $target = [$blocker: 1, B: 3];
+}

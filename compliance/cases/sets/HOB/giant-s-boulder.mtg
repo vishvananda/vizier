@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.HOB.giant-s-boulder";
+case = "Giant's Boulder scries two, filters mana, then taps and sacrifices to destroy a permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "enters", "scry", "artifact", "activated-ability"];
+covers = ["603.2", "603.6a", "701.22a", "602.2b", "608.2c", "106.1", "701.17a", "701.8a"];
+
+state {
+  mana A = { colorless: 9 };
+  card "Giant's Boulder" as $subject { owner = A; zone = hand; }
+  card "Giant's Boulder" as $destroy_source { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Reach Through Mists" as $payment { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [];
+  A choose for $subject choice 0 = ordered [$second, $first];
+  A activate $subject ability printed 2 producing blue;
+  A cast $payment hold;
+  A pass priority;
+  B pass priority;
+  A activate $destroy_source ability printed 3 choosing { sacrifice = $destroy_source; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+}

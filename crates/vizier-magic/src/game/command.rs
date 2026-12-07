@@ -1,0 +1,1542 @@
+use std::collections::VecDeque;
+#[path = "command_outcome.rs"]
+mod outcome;
+pub(crate) use super::counter_kind::PLUS_ONE_PLUS_ONE_COUNTER;
+use super::counter_kind::{
+    MINUS_ONE_MINUS_ONE_COUNTER, MINUS_TWO_MINUS_TWO_COUNTER, MINUS_ZERO_MINUS_ONE_COUNTER,
+    MINUS_ZERO_MINUS_TWO_COUNTER, PLUS_ONE_PLUS_TWO_COUNTER, PLUS_ONE_PLUS_ZERO_COUNTER,
+    PLUS_TWO_PLUS_TWO_COUNTER, PLUS_TWO_PLUS_ZERO_COUNTER, PLUS_ZERO_PLUS_ONE_COUNTER,
+    PLUS_ZERO_PLUS_TWO_COUNTER,
+};
+use super::life_gain_prohibition::allowed_at_boundary as life_gain_allowed;
+use super::{
+    BoundaryObservedTrigger, BoundaryTurnStart, BoundaryWork, CommandRejection, EngineFault,
+    MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome, MagicSubmission,
+    ManaAbilityActivation, PendingWork, StoredOutcome,
+};
+use crate::state::{
+    BoundaryStage, CauseRef, CharacteristicEffectOperation, CharacteristicRules, CommittedBatch,
+    CommittedEvent, CommittedResult, EffectKindId, EventProvenance, EventTransaction,
+    MagicEventKind, MagicState, MatchStatus, ObjectRole, PowerToughnessDelta, RulesSource,
+    VisibilityScope, ZoneChangeContext, ZoneChangeRequest, apply_committed_batch_production,
+    ensure_event_proposal_resolved, propose_zone_changes,
+};
+pub(super) use outcome::{faulted, rejected, same_transaction};
+use vizier_core::{ActorId, CheckedI64, ClientCommandId, EventSeq, PlayerId, StateRevision};
+#[path = "command_accept.rs"]
+mod accept;
+#[path = "command_damage_toxic.rs"]
+mod damage_toxic;
+#[path = "command_draw.rs"]
+mod draw;
+#[path = "command_prepared.rs"]
+mod prepared;
+#[path = "command_zone_changes.rs"]
+mod zone_changes;
+use zone_changes::{stage_zone_changes, stage_zone_changes_with_attachment};
+#[path = "command_trigger_modes.rs"]
+mod trigger_modes;
+#[path = "command_zone_triggers.rs"]
+mod zone_triggers;
+use draw::stage_draw;
+#[path = "command_random_regions.rs"]
+mod random_regions;
+use random_regions::stage_random_discard;
+use zone_triggers::{collect_boundary_zone_triggers, collect_state_based_counter_removals};
+#[path = "command_boundary.rs"]
+mod boundary_work;
+pub(in crate::game) use boundary_work::event_apply;
+#[path = "command_commit.rs"]
+mod commit;
+pub(super) use commit::BoundaryPreparation;
+#[path = "command_initial.rs"]
+mod initial;
+pub(super) use crate::state::{
+    ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, ResolutionMutation as InitialMutation,
+};
+pub(in crate::game) use initial::conditional_zone_move_successor;
+#[path = "command_resolution_pause.rs"]
+mod resolution_pause;
+pub(super) use resolution_pause::{ResolutionAnswers, ResolutionDecision};
+#[path = "command_supertype.rs"]
+mod supertype;
+#[cfg(test)]
+use boundary_work::advance_state_based_slice;
+use boundary_work::{
+    BoundaryAdvance, BoundaryProgress, BoundaryTransactionPlan, MAXIMUM_BOUNDARY_WORK_BUDGET,
+    advance_boundary_work, pending_work, run_state_based_transaction,
+};
+pub(super) use initial::initial_mutations;
+use initial::stage_initial_mutations;
+
+pub(super) const MAXIMUM_EVENT_TRANSACTION_ENTRIES: usize = 1_000_000;
+
+pub(super) fn validate_boundary_work(engine: &MagicEngine) -> Result<(), EngineFault> {
+    boundary_work::validate_boundary_work(engine)
+}
+
+#[derive(Clone, Default)]
+pub(super) struct BoundaryPlan {
+    /// Source costs whose checked order must precede the remaining payment.
+    pub payment_prefix: Vec<InitialMutation>,
+    pub before: Vec<MagicEventKind>,
+    pub before_zone_change_batches: Vec<Vec<ZoneChangeRequest>>,
+    pub middle: Vec<MagicEventKind>,
+    pub middle_zone_change_batches: Vec<Vec<ZoneChangeRequest>>,
+    pub post_middle: Vec<MagicEventKind>,
+    pub conditional_zone_moves: Vec<ConditionalZoneMovePlan>,
+    pub library_edits: Vec<crate::state::LibraryEdit>,
+    pub draws: Vec<super::draw::DrawInstruction>,
+    /// Rare draw-replacement paths that must interleave kept draws, payments,
+    /// and denied-card moves instead of grouping all draws before all moves.
+    pub ordered_draws: Vec<InitialMutation>,
+    pub random_discards: Vec<super::random_discard::RandomDiscardInstruction>,
+    pub zone_change_batches: Vec<Vec<ZoneChangeRequest>>,
+    pub post_zone_change_library_edits: Vec<crate::state::LibraryEdit>,
+    pub after: Vec<MagicEventKind>,
+    pub mana_activations: Vec<ManaActivationObservation>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(super) struct ManaActivationObservation {
+    pub address: crate::state::FlowAddress,
+    pub player: PlayerId,
+    pub activation: ManaAbilityActivation,
+}
+
+#[derive(Clone, Default)]
+pub(super) struct InitialPlan {
+    pub(super) mutations: Vec<InitialMutation>,
+    pub(super) mana_activations: Vec<ManaActivationObservation>,
+}
+
+impl InitialPlan {
+    fn events(mutations: Vec<MagicEventKind>) -> Self {
+        Self {
+            mutations: vec![InitialMutation::Events(mutations)],
+            mana_activations: Vec::new(),
+        }
+    }
+}
+
+include!("command_effect_kinds.rs");
+
+pub(super) const fn basic_land_type_effect_operation(
+    land_type: vizier_content_magic::BasicLandType,
+) -> EffectKindId {
+    match land_type {
+        vizier_content_magic::BasicLandType::Plains => SET_PLAINS_LAND_TYPE_EFFECT,
+        vizier_content_magic::BasicLandType::Island => SET_ISLAND_LAND_TYPE_EFFECT,
+        vizier_content_magic::BasicLandType::Swamp => SET_SWAMP_LAND_TYPE_EFFECT,
+        vizier_content_magic::BasicLandType::Mountain => SET_MOUNTAIN_LAND_TYPE_EFFECT,
+        vizier_content_magic::BasicLandType::Forest => SET_FOREST_LAND_TYPE_EFFECT,
+    }
+}
+
+include!("command_counter_rules.rs");
+
+pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRules {
+    let mut rules = CharacteristicRules::default();
+    rules.daybound = pack.bound_keywords[0];
+    rules.land_type = pack.land_type();
+    register_counter_rules(&mut rules);
+    super::licid::register(&mut rules);
+    super::aura_reincarnation::register(&mut rules);
+    rules
+        .register_effect_operation(
+            PUMP_EFFECT,
+            CharacteristicEffectOperation::AddPowerToughness {
+                target_capture: 0,
+                power_capture: 1,
+                toughness_capture: 2,
+            },
+        )
+        .expect("unique built-in effect operation");
+    rules
+        .register_effect_operation(
+            SET_BASE_POWER_TOUGHNESS_EFFECT,
+            CharacteristicEffectOperation::SetPowerToughness {
+                target_capture: 0,
+                power_capture: Some(1),
+                toughness_capture: Some(2),
+            },
+        )
+        .expect("unique base power/toughness effect operation");
+    rules
+        .register_effect_operation(
+            SET_BASE_POWER_EFFECT,
+            CharacteristicEffectOperation::SetPowerToughness {
+                target_capture: 0,
+                power_capture: Some(1),
+                toughness_capture: None,
+            },
+        )
+        .expect("unique base-power effect operation");
+    register_base_toughness_rule(&mut rules);
+    rules
+        .register_effect_operation(
+            SUBSTITUTE_BASIC_LAND_TEXT_EFFECT,
+            CharacteristicEffectOperation::SubstituteBasicLandType {
+                target_capture: 0,
+                from_capture: 1,
+                to_capture: 2,
+            },
+        )
+        .expect("unique basic-land text substitution operation");
+    rules
+        .register_effect_operation(
+            SUBSTITUTE_COLOR_TEXT_EFFECT,
+            CharacteristicEffectOperation::SubstituteColor {
+                target_capture: 0,
+                from_capture: 1,
+                to_capture: 2,
+            },
+        )
+        .expect("unique color text substitution operation");
+    rules
+        .register_effect_operation(
+            CHANGE_CAPTURED_CARD_TYPES_EFFECT,
+            CharacteristicEffectOperation::ChangeCapturedCardTypes {
+                target_capture: 0,
+                card_types_capture: 1,
+                type_change_capture: 2,
+                subtype_capture: 3,
+            },
+        )
+        .expect("unique captured card-type operation");
+    rules
+        .register_effect_operation(
+            super::lingering_static::SET_POWER_TOUGHNESS_TO_MANA_VALUE_EFFECT,
+            crate::state::CharacteristicEffectOperation::SetPowerToughnessToManaValue,
+        )
+        .expect("unique mana-value power/toughness operation");
+    rules
+        .register_effect_operation(
+            SET_COLORS_EFFECT,
+            CharacteristicEffectOperation::SetColors {
+                target_capture: 0,
+                color_captures: [1, 2, 3, 4, 5],
+            },
+        )
+        .expect("unique chosen colors operation");
+    rules
+        .register_effect_operation(
+            SET_COLOR_EFFECT,
+            CharacteristicEffectOperation::SetColor {
+                target_capture: 0,
+                color_capture: 1,
+            },
+        )
+        .expect("unique built-in effect operation");
+    rules
+        .register_effect_operation(
+            GRANT_KEYWORD_EFFECT,
+            CharacteristicEffectOperation::GrantKeyword {
+                target_capture: 0,
+                keyword_capture: 1,
+            },
+        )
+        .expect("unique built-in effect operation");
+    rules
+        .register_effect_operation(
+            REMOVE_KEYWORD_EFFECT,
+            CharacteristicEffectOperation::RemoveKeyword { keyword_capture: 0 },
+        )
+        .expect("unique built-in effect operation");
+    supertype::register(&mut rules);
+    rules
+        .register_effect_operation(
+            GRANTED_ABILITY_INSTANCE_EFFECT,
+            CharacteristicEffectOperation::GrantAbilityInstance {
+                target_capture: 0,
+                ability_capture: 1,
+            },
+        )
+        .expect("unique built-in effect operation");
+    rules
+        .register_effect_operation(
+            GRANTED_ABILITY_EFFECT,
+            CharacteristicEffectOperation::GrantAbility {
+                target_capture: 0,
+                ability_capture: 1,
+            },
+        )
+        .expect("unique built-in effect operation");
+    rules
+        .register_effect_operation(
+            LAND_TYPE_LANDWALK_EFFECT,
+            CharacteristicEffectOperation::GrantLandTypeLandwalk {
+                target_capture: 0,
+                land_type_capture: 1,
+                snow: false,
+            },
+        )
+        .expect("unique chosen-landwalk effect operation");
+    rules
+        .register_effect_operation(
+            SNOW_LAND_TYPE_LANDWALK_EFFECT,
+            CharacteristicEffectOperation::GrantLandTypeLandwalk {
+                target_capture: 0,
+                land_type_capture: 1,
+                snow: true,
+            },
+        )
+        .expect("unique chosen-snow-landwalk effect operation");
+    rules
+        .register_effect_operation(
+            SET_CONTROLLER_EFFECT,
+            CharacteristicEffectOperation::SetController {
+                target_capture: 0,
+                controller_capture: 1,
+            },
+        )
+        .expect("unique controller effect operation");
+    for land_type in vizier_content_magic::BasicLandType::ALL {
+        let Some(subtype) = pack
+            .catalog()
+            .registries
+            .subtypes
+            .id_for(land_type.oracle_name())
+        else {
+            continue;
+        };
+        let Some(card) = pack.id_for_name(land_type.oracle_name()) else {
+            continue;
+        };
+        let Some(mana_ability) = pack
+            .mana_ability_definitions(card)
+            .first()
+            .map(|ability| ability.id)
+        else {
+            continue;
+        };
+        rules
+            .register_basic_land_type(land_type, subtype, mana_ability)
+            .expect("unique basic-land type registration");
+        rules
+            .register_effect_operation(
+                basic_land_type_effect_operation(land_type),
+                CharacteristicEffectOperation::SetBasicLandType {
+                    target_capture: 0,
+                    subtype,
+                    mana_ability,
+                },
+            )
+            .expect("unique source-bounded basic-land type effect");
+    }
+    super::face_down_cast::register_face_down_profile(pack, &mut rules);
+    rules
+}
+
+impl MagicEngine {
+    #[must_use]
+    pub fn state(&self) -> &crate::state::MagicState {
+        &self.state
+    }
+
+    #[must_use]
+    pub fn batches(&self) -> &[CommittedBatch] {
+        &self.batches
+    }
+
+    pub fn submit(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+        self.submit_completed_tracked(meta, command).outcome
+    }
+
+    /// Run the ordinary synchronous submission while retaining its receipt owner.
+    #[doc(hidden)]
+    pub fn submit_completed_tracked(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicSubmission {
+        let mut submission = self.submit_tracked(meta, command);
+        while matches!(submission.outcome, MagicOutcome::WorkYield(_)) {
+            let Some(resumed) = self.resume_work_tracked() else {
+                submission.outcome = faulted(EngineFault::DecisionRouting);
+                return submission;
+            };
+            submission = resumed;
+        }
+        submission
+    }
+
+    #[doc(hidden)]
+    pub fn set_work_budget(&mut self, work_budget: u32) -> Result<(), EngineFault> {
+        if work_budget == 0 || work_budget > MAXIMUM_BOUNDARY_WORK_BUDGET {
+            return Err(EngineFault::ZeroStateBasedWorkBudget);
+        }
+        if self.boundary_work.is_some() {
+            return Err(EngineFault::DecisionRouting);
+        }
+        self.work_budget = work_budget;
+        Ok(())
+    }
+
+    /// The receipt-owning command, including work executing a recorded answer.
+    #[must_use]
+    #[doc(hidden)]
+    pub fn pending_work_meta(&self) -> Option<MagicCommandMeta> {
+        self.pending_work_receipt().map(|stored| stored.meta)
+    }
+
+    #[doc(hidden)]
+    pub fn resume_work_tracked(&mut self) -> Option<MagicSubmission> {
+        let meta = self.pending_work_meta()?;
+        let (_, outcome) = self.resume_work_untracked()?;
+        let key = (meta.actor, meta.command_id);
+        let stored = self
+            .idempotency
+            .get_mut(&key)
+            .expect("yielded command has an idempotency record");
+        stored.outcome = outcome.clone();
+        self.adopt_opened_decision(key);
+        Some(MagicSubmission {
+            outcome,
+            replayed: false,
+            receipt_identity: key,
+        })
+    }
+
+    pub(super) fn resume_work_untracked(&mut self) -> Option<(MagicCommandMeta, MagicOutcome)> {
+        let work = self.boundary_work.take()?;
+        let meta = work.meta;
+        let outcome = self.resume_boundary_work(work);
+        Some((meta, outcome))
+    }
+    #[doc = "# Panics\nPanics if yielded work has no owning command metadata."]
+    pub fn submit_tracked(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicSubmission {
+        let key = self.resume_key(meta, &command);
+        let replayed = self.idempotency.get(&key).is_some_and(|stored| {
+            stored.meta == meta && stored.command == command || stored.has_resume(meta, &command)
+        });
+        let _fences = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::in_flight::UnhashedFences::enter);
+        let _verification = (self.execution_mode == crate::ExecutionMode::Checked)
+            .then(crate::state::MemoVerification::enter);
+        let _span = crate::state::profile::span("submit_once");
+        let outcome = self.submit_once(meta, command);
+        let receipt_identity = match &outcome {
+            MagicOutcome::Committed(batch) => (batch.actor, batch.command),
+            MagicOutcome::WorkYield(_) => {
+                let owner = self.pending_work_meta().expect("yielded command owns work");
+                (owner.actor, owner.command_id)
+            }
+            MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_) => (meta.actor, meta.command_id),
+            _ => key,
+        };
+        MagicSubmission {
+            outcome,
+            replayed,
+            receipt_identity,
+        }
+    }
+
+    fn submit_once(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+        if matches!(command, MagicCommand::ChooseValue { .. }) {
+            return super::value_choice::resume(self, meta, command);
+        }
+        if super::entry_values::handles(self, &command) {
+            return super::entry_values::resume(self, meta, command);
+        }
+        if super::resolution_evaluation::devour::handles(self, &command) {
+            return super::resolution_evaluation::devour::resume(self, meta, command);
+        }
+        if super::entry_exile::handles(self, &command) {
+            return super::entry_exile::resume(self, meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseTriggerOrder { .. }) {
+            return super::trigger_order::resume(self, meta, command);
+        }
+        if matches!(
+            command,
+            MagicCommand::ChooseObjectGroup { .. } | MagicCommand::DecisionCancellation { .. }
+        ) && super::resolution_object_payment::is_pending(self)
+        {
+            return super::resolution_object_payment::resume(self, meta, command);
+        }
+        if matches!(command, MagicCommand::DecisionCancellation { .. })
+            && super::any_player_sacrifice_damage::is_pending(self)
+        {
+            return super::any_player_sacrifice_damage::resume(self, meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseModes { .. })
+            || matches!(command, MagicCommand::DecisionCancellation { .. })
+                && self.in_flight.as_ref().is_some_and(|in_flight| {
+                    matches!(
+                        in_flight.stage,
+                        super::in_flight::InFlightStage::Modes { .. }
+                    )
+                })
+        {
+            return self.resume_modes(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseVariables { .. })
+            || matches!(command, MagicCommand::DecisionCancellation { .. })
+                && self.in_flight.as_ref().is_some_and(|in_flight| {
+                    matches!(
+                        in_flight.stage,
+                        super::in_flight::InFlightStage::Variables { .. }
+                    )
+                })
+        {
+            return self.resume_variables(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseObject { .. })
+            || matches!(command, MagicCommand::DecisionCancellation { .. })
+                && self.in_flight.as_ref().is_some_and(|in_flight| {
+                    matches!(
+                        in_flight.stage,
+                        super::in_flight::InFlightStage::ObjectChoice { .. }
+                    )
+                })
+        {
+            return self.resume_object_choice(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseTappedState { .. })
+            || matches!(command, MagicCommand::DecisionCancellation { .. })
+                && self.in_flight.as_ref().is_some_and(|in_flight| {
+                    matches!(
+                        in_flight.stage,
+                        super::in_flight::InFlightStage::TapStateChoice { .. }
+                    )
+                })
+        {
+            return self.resume_tap_state_choice(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseBasicLandType { .. }) {
+            return super::entry_values::resume(self, meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseTextWordSubstitution { .. }) {
+            return self.resume_text_word_choice(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseTargets { .. })
+            && self.in_flight.as_ref().is_some_and(|in_flight| {
+                matches!(
+                    in_flight.stage,
+                    super::in_flight::InFlightStage::PlayerChoice { .. }
+                )
+            })
+        {
+            return self.resume_player_choice(meta, command);
+        }
+        if matches!(command, MagicCommand::DecisionCancellation { .. })
+            && self.in_flight.as_ref().is_some_and(super::gift::pending)
+        {
+            return super::gift::cancel(self, meta, command);
+        }
+        if matches!(
+            command,
+            MagicCommand::ChooseTargets { .. } | MagicCommand::DecisionCancellation { .. }
+        ) {
+            return self.resume_target(meta, command);
+        }
+        if matches!(command, MagicCommand::ChoosePayment { .. }) {
+            return self.resume_payment(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseManaAbility { .. }) {
+            if super::payment::resolution_mana::active(self) {
+                return super::payment::resolution_mana::resume(self, meta, command);
+            }
+            return super::forced_mana_transfer::resume(self, meta, &command);
+        }
+        if matches!(command, MagicCommand::ChooseDamageInterception { .. }) {
+            return self.resume_damage_order(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseReplacement { .. }) {
+            return super::skip_replacement::resume(self, meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseObjectGroup { .. }) {
+            return self.resume_object_group(meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseVenture { .. }) {
+            return super::resolution_evaluation::resume_venture(self, meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseProliferate { .. }) {
+            return super::resolution_evaluation::resume_proliferate(self, meta, command);
+        }
+        if matches!(command, MagicCommand::ChooseComponent { .. }) {
+            if super::resolution_evaluation::learn::pending(self) {
+                return super::resolution_evaluation::learn::resume(self, meta, &command);
+            }
+            return super::outside_game_replacement::resume(self, meta, &command);
+        }
+        if matches!(command, MagicCommand::ChooseDiscardPlacement { .. }) {
+            return super::discard_replacement::resume(self, meta, command);
+        }
+        self.submit_action(meta, command)
+    }
+
+    fn submit_action(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+        let key = (meta.actor, meta.command_id);
+        if let Some(stored) = self.idempotency.get(&key) {
+            return stored
+                .replay(&meta, &command)
+                .cloned()
+                .unwrap_or_else(|_| rejected(CommandRejection::CommandIdPayloadMismatch));
+        }
+        let outcome = match self.validate_meta(meta) {
+            Err(code) => rejected(code),
+            Ok(())
+                if matches!(self.state.status, MatchStatus::Ended { .. })
+                    || matches!(
+                        self.active_game().status,
+                        crate::state::GameInstanceStatus::Complete { .. }
+                    ) =>
+            {
+                rejected(CommandRejection::GameEnded)
+            }
+            Ok(()) if matches!(command, MagicCommand::Concede) => {
+                let outcome = super::concession::submit(self, meta);
+                if self.boundary_work.is_some()
+                    && matches!(
+                        outcome,
+                        MagicOutcome::Rejected(CommandRejection::DecisionPending)
+                    )
+                {
+                    // A prior transaction owns execution. This request has not
+                    // been admitted; retry it through revision validation after
+                    // that transaction finishes, including any game handoff.
+                    return outcome;
+                }
+                outcome
+            }
+            Ok(())
+                if self.in_flight.is_some()
+                    || self.boundary_work.is_some()
+                    || !matches!(
+                        self.active_game().execution,
+                        crate::state::ExecutionState::Ready
+                    ) =>
+            {
+                rejected(CommandRejection::DecisionPending)
+            }
+            Ok(()) => self.execute(meta, &command),
+        };
+        self.idempotency.insert(
+            key,
+            StoredOutcome {
+                meta,
+                command,
+                resumes: Vec::new(),
+                outcome: outcome.clone(),
+            },
+        );
+        outcome
+    }
+
+    pub(super) fn execute(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: &MagicCommand,
+    ) -> MagicOutcome {
+        match command {
+            MagicCommand::ChooseStartingPlayer { on_play } => {
+                super::opening_start::choose(self, meta, *on_play)
+            }
+            MagicCommand::KeepOpeningHand => super::mulligan::declare(self, meta, false),
+            MagicCommand::Mulligan => super::mulligan::declare(self, meta, true),
+            MagicCommand::Concede => super::concession::submit(self, meta),
+            MagicCommand::PlayLand { object } => self.play_land(meta, *object),
+            MagicCommand::PlayBackFace { object } => self.play_back_face(meta, *object),
+            MagicCommand::ActivateManaAbility { activation } => {
+                self.activate_mana_ability(meta, *activation)
+            }
+            MagicCommand::ActivateManaAbilityWithTriggeredMana {
+                activation,
+                accepted,
+            } => self.activate_mana_ability_with_triggered_mana(meta, *activation, accepted),
+            MagicCommand::ActivateAbility { activation } => {
+                if super::plot::is_plot_action(self, *activation) {
+                    super::plot::execute(self, meta, *activation)
+                } else if super::suspend::is_suspend_action(self, *activation) {
+                    super::suspend::execute(self, meta, activation.source)
+                } else if super::manifest::is_face_up_action(self, *activation) {
+                    super::manifest::turn_face_up(self, meta, activation.source)
+                } else if super::morph::is_morph_action(self, *activation) {
+                    super::morph::execute(self, meta, activation.source)
+                } else if super::blitz::ability(self, activation.source)
+                    .is_some_and(|ability| ability.ordinal == activation.ability_ordinal)
+                    || super::dash::ability(self, activation.source)
+                        .is_some_and(|ability| ability.ordinal == activation.ability_ordinal)
+                    || super::warp::ability(self, activation.source)
+                        .is_some_and(|ability| ability.ordinal == activation.ability_ordinal)
+                {
+                    rejected(CommandRejection::UnknownAbility)
+                } else if super::attached_restriction_ignore::ability(self, *activation).is_some() {
+                    super::attached_restriction_ignore::begin(self, meta, *activation)
+                } else if super::foretell::is_action(self, *activation) {
+                    super::foretell::execute(self, meta, activation.source)
+                } else {
+                    self.begin_activation(meta, *activation)
+                }
+            }
+            MagicCommand::TakeSpecialAction { effect } => {
+                if super::life_paid_mana::permission(self.rules_query(), *effect).is_some() {
+                    super::life_paid_mana::activate(self, meta, *effect)
+                } else {
+                    self.begin_effect_payment_special_action(meta, *effect)
+                }
+            }
+            MagicCommand::CastSpell { object } => self.begin_cast(meta, *object),
+            MagicCommand::ChooseModes { .. }
+            | MagicCommand::ChooseTriggerOrder { .. }
+            | MagicCommand::ChooseVariables { .. }
+            | MagicCommand::ChooseTargets { .. }
+            | MagicCommand::ChooseObject { .. }
+            | MagicCommand::ChooseTappedState { .. }
+            | MagicCommand::ChooseBasicLandType { .. }
+            | MagicCommand::ChooseTextWordSubstitution { .. }
+            | MagicCommand::ChooseManaAbility { .. }
+            | MagicCommand::ChooseDamageInterception { .. }
+            | MagicCommand::ChooseReplacement { .. }
+            | MagicCommand::ChooseObjectGroup { .. }
+            | MagicCommand::ChooseProliferate { .. }
+            | MagicCommand::ChooseVenture { .. }
+            | MagicCommand::ChooseComponent { .. }
+            | MagicCommand::ChooseDiscardPlacement { .. }
+            | MagicCommand::DecisionCancellation { .. }
+            | MagicCommand::ChooseValue { .. }
+            | MagicCommand::ChoosePayment { .. } => faulted(EngineFault::DecisionRouting),
+            MagicCommand::DeclareAttackers {
+                attacker_defenders,
+                attackers,
+                defender,
+                bands,
+            } => self.declare_attackers(meta, attackers, *defender, bands, attacker_defenders),
+            MagicCommand::DeclareBlockers { blocks } => self.declare_blockers(meta, blocks),
+            MagicCommand::AssignCombatDamage { assignments } => {
+                self.assign_combat_damage(meta, assignments)
+            }
+            MagicCommand::PassPriority => self.pass_priority(meta),
+        }
+    }
+
+    pub(super) fn validate_meta(&self, meta: MagicCommandMeta) -> Result<(), CommandRejection> {
+        if meta.match_id != self.match_id() {
+            return Err(CommandRejection::WrongMatch);
+        }
+        if meta.base_revision != self.state.revision {
+            return Err(CommandRejection::StaleRevision);
+        }
+        // The rules engine validates the subject. Hosts authenticate the actor
+        // against the current decision authority before submitting commands.
+        if self.decision_authority(meta.player).is_none() {
+            return Err(CommandRejection::UnknownPlayer);
+        }
+        if meta.actor.0 == 0 {
+            return Err(CommandRejection::InvalidActor);
+        }
+        Ok(())
+    }
+
+    pub(super) fn resume_key(
+        &self,
+        meta: MagicCommandMeta,
+        command: &MagicCommand,
+    ) -> (ActorId, ClientCommandId) {
+        if let Some(in_flight) = &self.in_flight
+            && in_flight.matches_resume_meta(meta)
+            && in_flight.decision_player == meta.player
+        {
+            return (in_flight.meta.actor, in_flight.meta.command_id);
+        }
+        self.idempotency
+            .iter()
+            .find_map(|(key, stored)| (stored.has_resume(meta, command)).then_some(*key))
+            .unwrap_or((meta.actor, meta.command_id))
+    }
+
+    pub(super) fn commit(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        mutations: Vec<MagicEventKind>,
+    ) -> MagicOutcome {
+        let _span = crate::state::profile::span("commit");
+        let mutations = super::face_down_cast::events_with_reveals(self, mutations);
+        self.invalidate_changed_commit_hash();
+        let base_revision = self.state.revision;
+        let progress = match run_state_based_transaction(
+            &mut self.state,
+            crate::game::query_environment::RulesEnvironment::new(
+                &self.pack,
+                &self.characteristic_rules,
+                self.cost_query_regions.as_deref(),
+            ),
+            BoundaryTransactionPlan {
+                meta,
+                source,
+                initial_prefixes: Vec::new(),
+                initial: InitialPlan::events(mutations),
+                priority_holder: None,
+                work_budget: self.work_budget,
+                execution_mode: self.execution_mode,
+            },
+        ) {
+            Ok(progress) => progress,
+            Err(error) => return faulted(error),
+        };
+        self.finish_boundary_progress(meta, base_revision, progress)
+    }
+
+    pub(super) fn commit_with_state_based(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        mutations: Vec<MagicEventKind>,
+        priority_holder: PlayerId,
+    ) -> MagicOutcome {
+        let _span = crate::state::profile::span("commit_with_state_based");
+        let mutations = super::face_down_cast::events_with_reveals(self, mutations);
+        self.invalidate_changed_commit_hash();
+        let base_revision = self.state.revision;
+        let progress = match run_state_based_transaction(
+            &mut self.state,
+            crate::game::query_environment::RulesEnvironment::new(
+                &self.pack,
+                &self.characteristic_rules,
+                self.cost_query_regions.as_deref(),
+            ),
+            BoundaryTransactionPlan {
+                meta,
+                source,
+                initial_prefixes: Vec::new(),
+                initial: InitialPlan::events(mutations),
+                priority_holder: Some(priority_holder),
+                work_budget: self.work_budget,
+                execution_mode: self.execution_mode,
+            },
+        ) {
+            Ok(progress) => progress,
+            Err(error) => return faulted(error),
+        };
+        self.finish_boundary_progress(meta, base_revision, progress)
+    }
+
+    pub(super) fn commit_turn_start_with_state_based(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        plan: TurnStartPlan,
+        active_player: PlayerId,
+    ) -> MagicOutcome {
+        let (initial_prefixes, mutations) = plan.into_staging(active_player);
+        self.invalidate_changed_commit_hash();
+        let base_revision = self.state.revision;
+        let progress = match run_state_based_transaction(
+            &mut self.state,
+            crate::game::query_environment::RulesEnvironment::new(
+                &self.pack,
+                &self.characteristic_rules,
+                self.cost_query_regions.as_deref(),
+            ),
+            BoundaryTransactionPlan {
+                meta,
+                source,
+                initial_prefixes,
+                initial: InitialPlan {
+                    mutations,
+                    mana_activations: Vec::new(),
+                },
+                priority_holder: Some(active_player),
+                work_budget: self.work_budget,
+                execution_mode: self.execution_mode,
+            },
+        ) {
+            Ok(progress) => progress,
+            Err(error) => return faulted(error),
+        };
+        self.finish_boundary_progress(meta, base_revision, progress)
+    }
+
+    fn finish_boundary_progress(
+        &mut self,
+        meta: MagicCommandMeta,
+        base_revision: StateRevision,
+        progress: BoundaryProgress,
+    ) -> MagicOutcome {
+        match progress {
+            BoundaryProgress::Complete(events) => self.accept_events(meta, base_revision, events),
+            BoundaryProgress::Yielded(work) => {
+                let pending = pending_work(&work);
+                self.boundary_work = Some(*work);
+                MagicOutcome::WorkYield(pending)
+            }
+            BoundaryProgress::LegendChoice(work, group) => {
+                boundary_work::commit_state_based_choice(self, *work, &group)
+            }
+        }
+    }
+
+    pub(in crate::game) fn resume_boundary_work(&mut self, mut work: BoundaryWork) -> MagicOutcome {
+        if work.stage == BoundaryStage::Evaluation {
+            return super::resolution_evaluation::resume_work(self, work);
+        }
+        let meta = work.meta;
+        self.invalidate_changed_commit_hash();
+        let base_revision = self.state.revision;
+        if work.stage == BoundaryStage::SubgameReturn
+            && let Err(error) = boundary_work::stage_subgame_return(self, &mut work)
+        {
+            return faulted(error);
+        }
+        match advance_boundary_work(&mut work, self.query_environment(), self.execution_mode) {
+            Err(error) => faulted(error),
+            Ok(BoundaryAdvance::Yielded) => {
+                let pending = pending_work(&work);
+                self.boundary_work = Some(work);
+                MagicOutcome::WorkYield(pending)
+            }
+            Ok(BoundaryAdvance::Complete(events)) => {
+                self.state = work.working_state;
+                crate::state::forget_derived(&self.state);
+                self.accept_events(meta, base_revision, events)
+            }
+            Ok(BoundaryAdvance::LegendChoice(group)) => {
+                boundary_work::commit_state_based_choice(self, work, &group)
+            }
+        }
+    }
+
+    fn begin_pending_trigger_target(&mut self, meta: MagicCommandMeta) {
+        if self.in_flight.is_some() {
+            return;
+        }
+        let Some((object, controller, groups)) =
+            self.stack_objects().into_iter().rev().find_map(|object| {
+                let ability = self.state.objects().get(object).and_then(|object| {
+                    let ObjectRole::StackAbility(ability) = &object.role else {
+                        return None;
+                    };
+                    Some(ability)
+                })?;
+                let subject = super::in_flight::InFlightSubject::ResolutionAbility(object);
+                self.is_pending_trigger_target(subject).then(|| {
+                    (
+                        object,
+                        ability.controller,
+                        self.legal_target_groups_for_subject(subject),
+                    )
+                })
+            })
+        else {
+            return;
+        };
+        if !super::actions::target_groups_have_completion(&groups) {
+            return;
+        }
+        let subject = super::in_flight::InFlightSubject::ResolutionAbility(object);
+        let controller_groups = self.target_groups_with_chooser(
+            subject,
+            &crate::state::StackChoices::default(),
+            &groups,
+            vizier_content_magic::TargetChooser::AbilityController,
+            None,
+        );
+        // Trigger targets use the same split-authority ordering as activated
+        // targets: the ability controller announces their groups first, then
+        // an opponent chooses the remaining groups. The command that opened
+        // this boundary may have been a priority pass by another player, so its
+        // origin stays in `meta` while target authority is derived separately.
+        if controller_groups.is_empty() {
+            let _ = self.suspend_for_opponent_target_groups(
+                meta,
+                subject,
+                crate::state::StackChoices::default(),
+            );
+        } else {
+            self.in_flight = super::in_flight::InFlightAction::for_trigger_targets(
+                &self.state,
+                meta,
+                object,
+                controller,
+                controller_groups,
+            )
+            .ok();
+        }
+    }
+
+    /// Replays committed semantic events through the production reducer.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a non-contiguous revision or any state/hash
+    /// mismatch.
+    pub fn production_replay(
+        state: crate::state::MagicState,
+        batches: &[CommittedBatch],
+    ) -> Result<crate::state::MagicState, super::ReplayError> {
+        Self::production_replay_inner(state, batches, None)
+    }
+
+    /// Replays an untrusted journal with its frozen cardpack.
+    ///
+    /// # Errors
+    /// Returns an error for incompatible content or invalid event history.
+    pub fn production_replay_with_pack(
+        state: crate::state::MagicState,
+        batches: &[CommittedBatch],
+        pack: &crate::CardPack,
+    ) -> Result<crate::state::MagicState, super::ReplayError> {
+        crate::state::validate_pinned_content(&state, pack).map_err(|_| {
+            super::ReplayError::EventApply(crate::state::EventApplyError::Precondition)
+        })?;
+        Self::production_replay_inner(state, batches, Some(pack.catalog()))
+    }
+
+    fn production_replay_inner(
+        mut state: crate::state::MagicState,
+        batches: &[CommittedBatch],
+        catalog: Option<&vizier_content_magic::DefinitionCatalog>,
+    ) -> Result<crate::state::MagicState, super::ReplayError> {
+        // Building the incremental tree traverses the whole state, so it pays
+        // for itself only across several batches. A replay of one batch
+        // compares the canonical hash that batch recorded instead.
+        let mut state_hash = (batches.len() > 1).then(|| {
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            crate::state::profile::record_incremental_hash_initialization();
+            crate::state::IncrementalStateHash::from_state(&state)
+        });
+        for batch in batches {
+            if state.revision != batch.base_revision {
+                return Err(super::ReplayError::NonContiguousRevision);
+            }
+            if batch.base_revision.0.checked_add(1).map(StateRevision) != Some(batch.revision)
+                || batch.events.first().map(|event| event.sequence) != Some(batch.first_event)
+                || batch.events.first().map(|event| event.provenance.cause)
+                    != Some(CauseRef::Command(batch.command))
+                || batch.actor.0 == 0
+                || batch.result != CommittedResult::Applied
+                || batch
+                    .events
+                    .iter()
+                    .any(|event| event.provenance.transaction != state.next_transaction)
+            {
+                return Err(super::ReplayError::InconsistentBatch);
+            }
+            match catalog {
+                Some(catalog) => {
+                    crate::state::apply_committed_batch_pinned(&mut state, &batch.events, catalog)
+                }
+                None => apply_committed_batch_production(&mut state, &batch.events),
+            }
+            .map_err(super::ReplayError::EventApply)?;
+            let root = match &mut state_hash {
+                Some(state_hash) => {
+                    state_hash.refresh_after_batch(&state, &batch.events);
+                    #[cfg(any(test, feature = "runtime-profiling"))]
+                    crate::state::profile::record_incremental_hash_batch_update();
+                    state_hash.root()
+                }
+                None => state.canonical_hash(),
+            };
+            if state.revision != batch.revision
+                || state.event_chain_hash != batch.event_chain_hash
+                || root != batch.state_hash
+            {
+                return Err(super::ReplayError::HashMismatch);
+            }
+        }
+        // The complete reference comparison anchors the incremental root once
+        // per replay rather than once per batch. A section the refresh missed
+        // either reaches a later batch's recorded hash above or survives into
+        // this comparison, so the replay still rejects it; only a second full
+        // hash of every intermediate state is gone.
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        if let Some(state_hash) = &state_hash {
+            crate::state::profile::record_incremental_hash_reference_check();
+            if state.canonical_hash() != state_hash.root() {
+                return Err(super::ReplayError::HashMismatch);
+            }
+        }
+        Ok(state)
+    }
+}
+
+pub(super) struct TurnStartPlan {
+    pub(super) before: Vec<MagicEventKind>,
+    pub(super) cleanup: Vec<ZoneChangeRequest>,
+    pub(super) after_cleanup: Vec<MagicEventKind>,
+    pub(super) untap_expirations: Vec<MagicEventKind>,
+    pub(super) phasing: Vec<MagicEventKind>,
+    pub(super) after: Vec<MagicEventKind>,
+}
+
+struct StagedInitial {
+    events: Vec<CommittedEvent>,
+    turn_start: Option<(PlayerId, CheckedI64)>,
+    priority_holder: Option<PlayerId>,
+}
+
+pub(in crate::game) struct BoundaryContext<'a> {
+    pub(in crate::game) pack: &'a crate::CardPack,
+    pub(in crate::game) rules: &'a CharacteristicRules,
+    pub(in crate::game) queries: crate::game::query_environment::RulesEnvironment<'a>,
+    pub(in crate::game) observed_triggers: &'a mut Vec<super::triggers::ObservedTrigger>,
+    pub(in crate::game) source: RulesSource,
+    pub(in crate::game) deferred_life_losses: Option<Vec<super::spectacle::LifeLoss>>,
+    pub(in crate::game) control_changes: Option<super::control_continuity::Pending>,
+}
+
+fn observe_life_change_event(
+    state: &MagicState,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+) -> Result<(), EngineFault> {
+    let MagicEventKind::LifeChanged {
+        game,
+        player,
+        before,
+        after,
+    } = &event.kind
+    else {
+        return Ok(());
+    };
+    boundary_work::observe_life_change(
+        state,
+        context,
+        *game,
+        *player,
+        *before,
+        *after,
+        event.sequence,
+    )
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct StateBasedContinuation {
+    parent: EventSeq,
+    observed_through: Option<EventSeq>,
+    completed_iterations: u64,
+}
+
+#[cfg(test)]
+type StateBasedProgress = vizier_engine::state_based::StateBasedProgress<StateBasedContinuation>;
+
+pub(super) fn boundary_event(
+    state: &MagicState,
+    source: RulesSource,
+    cause: CauseRef,
+    parent: Option<EventSeq>,
+    mut kind: MagicEventKind,
+) -> CommittedEvent {
+    // Completion is planned with the other state-based mutations. Bind its
+    // event identity after preceding mutations and their consequences commit.
+    if let MagicEventKind::GameInstanceStatusChanged {
+        after:
+            crate::state::GameInstanceStatus::Complete { event, .. }
+            | crate::state::GameInstanceStatus::Retired { event },
+        ..
+    } = &mut kind
+    {
+        *event = state.next_event;
+    }
+    let visibility = match &kind {
+        MagicEventKind::RegionShuffled(_)
+        | MagicEventKind::RegionReordered(_)
+        | MagicEventKind::RegionRandomSelection(_)
+        | MagicEventKind::ObjectCoinFlip(_)
+        | MagicEventKind::CalledCoinFlip(_) => VisibilityScope::Private,
+        MagicEventKind::ObjectKnowledgeGranted { viewer, .. } => {
+            VisibilityScope::Players(vec![*viewer])
+        }
+        MagicEventKind::FaceStateChanged { after, .. } if after.face_down.is_some() => {
+            VisibilityScope::Private
+        }
+        _ => VisibilityScope::Public,
+    };
+    CommittedEvent {
+        sequence: state.next_event,
+        provenance: EventProvenance {
+            source,
+            cause,
+            parent,
+            transaction: state.next_transaction,
+        },
+        visibility,
+        kind,
+    }
+}
+
+fn ensure_boundary_proposal_resolved(
+    transaction: &EventTransaction<'_>,
+    context: &BoundaryContext<'_>,
+    kind: &MagicEventKind,
+) -> Result<(), EngineFault> {
+    let state = transaction.state();
+    let consumed =
+        super::damage_interception_policy::inapplicable_proposals(state, context.queries, kind)?;
+    if transaction.validates_indexes() {
+        crate::state::ensure_event_proposal_resolved_checked(transaction.state(), kind, &consumed)
+    } else {
+        ensure_event_proposal_resolved(transaction.state(), kind, &consumed)
+    }
+    .map_err(|_| EngineFault::Proposal)
+}
+
+pub(in crate::game) fn stage_boundary_events(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<EventSeq>,
+    kinds: Vec<MagicEventKind>,
+) -> Result<Vec<CommittedEvent>, EngineFault> {
+    stage_boundary_events_with_buffer(transaction, context, cause, parent, kinds, Vec::new(), None)
+}
+
+/// Appends to an owned prefix. On failure the caller discards this command's
+/// events; the transaction still owns recovery of all staged state changes.
+fn stage_boundary_events_with_buffer(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<EventSeq>,
+    kinds: Vec<MagicEventKind>,
+    mut events: Vec<CommittedEvent>,
+    mut completed_cast: Option<vizier_core::ObjectId>,
+) -> Result<Vec<CommittedEvent>, EngineFault> {
+    if kinds.is_empty() {
+        return Err(EngineFault::EmptyEventTransaction);
+    }
+    // A prepared event group can contain later writes to the same permanent.
+    // Hold observer writes until that group has staged every original event.
+    let owns_control_changes = context.control_changes.is_none();
+    if owns_control_changes {
+        context.control_changes = Some(super::control_continuity::Pending::new());
+    }
+    let combat_games = super::combat_membership::affected_games(transaction.state(), &kinds);
+    let departures = super::player_departure::departures(&kinds);
+    if events.capacity() == 0 {
+        events.reserve_exact(kinds.len());
+    } else {
+        events.reserve(kinds.len());
+    }
+    let mut next_parent = parent;
+    let mut next_cause = cause;
+    let mut remaining = VecDeque::from(kinds);
+    let mut state_based_removals = Vec::new();
+    while let Some(mut kind) = super::day_night_abilities::next_boundary_event(
+        transaction.state(),
+        context.pack,
+        &mut remaining,
+    ) {
+        if !life_gain_allowed(transaction.state(), context.queries, &kind)? {
+            continue;
+        }
+        let event_source = context.source.clone();
+        let phasing_markers = match &kind {
+            MagicEventKind::ZoneChanged(batch)
+            | MagicEventKind::CardsDrawn { cards: batch, .. } => {
+                super::phasing::source_departure_markers(transaction.state(), batch)
+            }
+            _ => Vec::new(),
+        };
+        let span_proposal = crate::state::profile::span("stage_proposal");
+        ensure_boundary_proposal_resolved(transaction, context, &kind)?;
+        drop(span_proposal);
+        if let MagicEventKind::DamageDealt(damage) = &mut kind {
+            super::damage_life_loss::record(context.queries.query(transaction.state()), damage)?;
+        }
+        if let MagicEventKind::ObjectCreated { object, .. } = &mut kind {
+            super::conjured_card::seal_creation(object, transaction.state().next_event);
+        }
+        let event = boundary_event(
+            transaction.state(),
+            event_source,
+            next_cause,
+            next_parent,
+            kind,
+        );
+        let mut departure_limits =
+            zone_triggers::snapshot_departure_limits(transaction, context, &event)?;
+        let span_apply = crate::state::profile::span("stage_apply");
+        let mut controller_retirements =
+            boundary_work::stage_with_controller_change_watch(transaction, context, &event)?;
+        drop(span_apply);
+        let damage_parent = controller_retirements
+            .last()
+            .map_or(event.sequence, |last| last.sequence);
+        controller_retirements.extend(damage_toxic::stage(
+            transaction,
+            context,
+            &event,
+            damage_parent,
+        )?);
+        let _span_observe = crate::state::profile::span("stage_observe");
+        if let MagicEventKind::DamageDealt(damage) = &event.kind {
+            boundary_work::observe_damage(transaction.state(), context, damage, event.sequence)?;
+        }
+        if let MagicEventKind::RegenerationShieldUsed { before, .. } = &event.kind {
+            super::regeneration_reflexive::observe(
+                context.queries.query(transaction.state()),
+                before,
+                event.sequence,
+                context.observed_triggers,
+            )?;
+        }
+        observe_life_change_event(transaction.state(), context, &event)?;
+        let inherent = inherent_events(transaction.state(), context, &event)?;
+        for mutation in inherent.into_iter().rev() {
+            remaining.push_front(mutation);
+        }
+        let tap_removals =
+            boundary_work::observe_permanent_tap(transaction.state(), context, &event)?;
+        boundary_work::observe_land_play(transaction.state(), context, &event)?;
+        boundary_work::observe_becomes_target(transaction.state(), context, &event)?;
+        let mut release_parent = Some(
+            controller_retirements
+                .last()
+                .map_or(event.sequence, |last| last.sequence),
+        );
+        let mut release_cause = CauseRef::Event(release_parent.expect("staged event sequence"));
+        let mut release_events = controller_retirements;
+        stage_release_removals(
+            transaction,
+            context,
+            &mut release_cause,
+            &mut release_parent,
+            tap_removals,
+            &mut release_events,
+        )?;
+        for mutation in super::phasing::release_mutations(transaction.state(), &phasing_markers)? {
+            ensure_boundary_proposal_resolved(transaction, context, &mutation)?;
+            let release = boundary_event(
+                transaction.state(),
+                RulesSource::Rule(super::phasing::PHASING_RULE),
+                release_cause,
+                release_parent,
+                mutation,
+            );
+            let controller_retirements =
+                boundary_work::stage_with_controller_change_watch(transaction, context, &release)?;
+            let release_removals =
+                boundary_work::observe_permanent_tap(transaction.state(), context, &release)?;
+            release_parent = Some(
+                controller_retirements
+                    .last()
+                    .map_or(release.sequence, |last| last.sequence),
+            );
+            release_cause = CauseRef::Event(release_parent.expect("staged release sequence"));
+            release_events.push(release);
+            release_events.extend(controller_retirements);
+            stage_release_removals(
+                transaction,
+                context,
+                &mut release_cause,
+                &mut release_parent,
+                release_removals,
+                &mut release_events,
+            )?;
+        }
+        let zone_removals = collect_boundary_zone_triggers(
+            transaction,
+            context,
+            &event,
+            &mut state_based_removals,
+            &mut departure_limits,
+        )?;
+        stage_release_removals(
+            transaction,
+            context,
+            &mut release_cause,
+            &mut release_parent,
+            zone_removals,
+            &mut release_events,
+        )?;
+        if let MagicEventKind::ZoneChanged(batch)
+        | MagicEventKind::CardsDrawn { cards: batch, .. } = &event.kind
+        {
+            super::trigger_reference::update_observed(context.observed_triggers, batch);
+        }
+        next_parent = release_parent;
+        next_cause = release_cause;
+        let gains = match &event.kind {
+            MagicEventKind::DamageDealt(damage) => {
+                super::damage_life_gain::gain_events(transaction.state(), context.queries, damage)?
+            }
+            _ => Vec::new(),
+        };
+        // Record history after the event's consequences have updated state.
+        let history = super::turn_history::record(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            &event.kind,
+        )?;
+        let cast_usage = if let MagicEventKind::ZoneChanged(batch) = &event.kind
+            && let Some(card) = completed_cast.take()
+        {
+            super::cast_origin::recorded_cast(transaction.state(), context.queries, batch, card)?
+        } else {
+            None
+        };
+        events.push(event);
+        events.extend(release_events);
+        for marker in history {
+            let (event, retirements, last) =
+                stage_history_marker(transaction, context, next_cause, next_parent, marker)?;
+            next_parent = Some(last);
+            next_cause = CauseRef::Event(last);
+            events.push(event);
+            events.extend(retirements);
+        }
+        for gain in gains.into_iter().rev() {
+            remaining.push_front(gain);
+        }
+        if let Some(usage) = cast_usage {
+            remaining.push_front(usage);
+        }
+        if remaining.is_empty() {
+            remaining.extend(super::day_night::synchronize(
+                transaction.state(),
+                context.pack,
+                context.rules,
+            )?);
+        }
+    }
+    let departure_events = boundary_work::stage_player_departures(
+        transaction,
+        context,
+        next_cause,
+        next_parent,
+        &departures,
+    )?;
+    if let Some(last) = departure_events.last() {
+        next_parent = Some(last.sequence);
+        next_cause = CauseRef::Event(last.sequence);
+    }
+    events.extend(departure_events);
+    events.extend(boundary_work::stage_combat_membership(
+        transaction,
+        context,
+        next_cause,
+        next_parent,
+        &combat_games,
+    )?);
+    if owns_control_changes {
+        boundary_work::flush_control_changes_after_events(
+            transaction,
+            context,
+            next_cause,
+            next_parent,
+            &mut events,
+        )?;
+    }
+    collect_state_based_counter_removals(transaction, context, state_based_removals)?;
+    Ok(events)
+}
+
+/// Stages an observation's removals after the release chain and advances the
+/// chain past them.
+fn stage_release_removals(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    release_cause: &mut CauseRef,
+    release_parent: &mut Option<EventSeq>,
+    removals: Vec<MagicEventKind>,
+    release_events: &mut Vec<CommittedEvent>,
+) -> Result<(), EngineFault> {
+    let cleanup = boundary_work::stage_observation_removals(
+        transaction,
+        context,
+        *release_cause,
+        *release_parent,
+        removals,
+    )?;
+    if let Some(last) = cleanup.last() {
+        *release_parent = Some(last.sequence);
+        *release_cause = CauseRef::Event(last.sequence);
+    }
+    release_events.extend(cleanup);
+    Ok(())
+}
+
+fn inherent_events(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    event: &CommittedEvent,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut inherent = super::speed::after_event(state, context.pack, context.rules, event)?;
+    inherent.extend(super::monarch::after_event(
+        state,
+        context.pack,
+        context.rules,
+        event,
+        &inherent,
+    )?);
+    inherent.extend(super::initiative::after_event(
+        state,
+        context.pack,
+        context.rules,
+        event,
+        &inherent,
+    )?);
+    Ok(inherent)
+}
+
+fn stage_history_marker(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<EventSeq>,
+    marker: MagicEventKind,
+) -> Result<(CommittedEvent, Vec<CommittedEvent>, EventSeq), EngineFault> {
+    let event = boundary_event(
+        transaction.state(),
+        RulesSource::Rule(super::turn_history::RULES_HISTORY),
+        cause,
+        parent,
+        marker,
+    );
+    let retirements =
+        boundary_work::stage_with_controller_change_watch(transaction, context, &event)?;
+    let last = retirements
+        .last()
+        .map_or(event.sequence, |value| value.sequence);
+    Ok((event, retirements, last))
+}
+
+#[cfg(test)]
+pub(crate) use crate::game::dungeon::tests as dungeon_tests;
+#[cfg(test)]
+#[path = "command_tests.rs"]
+mod tests;
+
+#[cfg(test)]
+pub(crate) fn stage_dungeon_test_events(
+    engine: &mut MagicEngine,
+    mutations: Vec<MagicEventKind>,
+) -> Vec<CommittedEvent> {
+    let pack = engine.pack.clone();
+    let rules = engine.characteristic_rules.clone();
+    let mut observed = Vec::new();
+    let mut context = crate::game::command::BoundaryContext {
+        pack: &pack,
+        rules: &rules,
+        queries: crate::game::query_environment::RulesEnvironment::new(&pack, &rules, None),
+        observed_triggers: &mut observed,
+        source: RulesSource::Rule(crate::state::RuleTag(70149)),
+        deferred_life_losses: None,
+        control_changes: None,
+    };
+    let mut transaction = EventTransaction::new(&mut engine.state, 256);
+    let events = crate::game::command::stage_boundary_events(
+        &mut transaction,
+        &mut context,
+        CauseRef::Command(ClientCommandId(1)),
+        None,
+        mutations,
+    )
+    .unwrap();
+    assert!(
+        observed.is_empty(),
+        "room triggers are queued before the SBA scan"
+    );
+    transaction.commit().unwrap();
+    events
+}

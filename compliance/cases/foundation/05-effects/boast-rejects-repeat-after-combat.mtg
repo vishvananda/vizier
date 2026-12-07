@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.boast_rejects_repeat_after_combat";
+case = "Finishing combat does not renew an already used boast ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boast", "activation-limit", "attack-history"];
+covers = ["702.142a", "508.1", "602.5"];
+
+state {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_three { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay_four { owner = A; controller = A; zone = battlefield; }
+  card oracle "d0d4ab83-8b9b-49cd-86b8-720abd0550f4" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A activate $subject ability printed 1 hold;
+  A pass priority; B pass priority;
+  B block [];
+  A activate $subject ability printed 1;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.escalate.subset";
+case = "Both selected printed modes resolve after the additional cost is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+
+state {
+  card oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $subject { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $good { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bad { owner = B; controller = B; zone = battlefield; }
+
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2, mode 1]; target_group 1 = [$good]; target_group 2 = [$bad];  };
+}

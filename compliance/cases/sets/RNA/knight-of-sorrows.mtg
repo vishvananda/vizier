@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.RNA.knight-of-sorrows";
+case = "Knight of Sorrows blocks two attackers and leaves an Afterlife Spirit when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Knight of Sorrows", "additional blocker", "Afterlife", "token", "flying"];
+
+state {
+  mana A = { red: 2, colorless: 2, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Giant Octopus" as $attacker_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Knight of Sorrows" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Knight of Sorrows" as $doomed_knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Murder" as $removal targeting $doomed_knight hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$attacker_one, $attacker_two] at B hold;
+  B block [$knight -> $attacker_one, $knight -> $attacker_two];
+  A cast "Fault Line" as $flying_witness choosing { variable x = 1; };
+}

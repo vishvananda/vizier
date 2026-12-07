@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.CLB.pseudodragon-familiar";
+case = "Pseudodragon Familiar grants a target creature flying through combat and loses it at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Pseudodragon Familiar", "flying", "activated-ability", "mana", "target", "duration", "blocking"];
+covers = ["115.1a", "506.4", "509.1", "602.1", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pseudodragon Familiar" as $familiar { owner = B; controller = B; zone = battlefield; }
+  card "Ageless Guardian" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Updraft Elemental" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $draw { owner = B; zone = library; }
+  mana B = { colorless: 6, blue: 1, red: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $familiar ability printed 2 targeting $target hold;
+  B block [$target -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast "Fault Line" as $damage choosing { variable x = 4; };
+}

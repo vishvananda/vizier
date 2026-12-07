@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Quakestrider Ceratops",
+  "oracle_id": "e56629ba-82d4-470f-9a6b-40c29d835af2",
+  "collector_numbers": [
+    "110"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FDN.quakestrider-ceratops"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.quakestrider-ceratops",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 12,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 8
+      }
+    }
+  ]
+}

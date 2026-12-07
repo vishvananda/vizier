@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ARN.city_in_a_bottle";
+case = "City in a Bottle sacrifices another permanent originally printed in Arabian Nights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "City in a Bottle", "artifact", "original-expansion", "sacrifice", "state-trigger"];
+covers = ["603.8", "701.17a"];
+
+state {
+  card "Flying Men" as $arabian {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "City in a Bottle" as $city { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+
+actions { A cast $city; }

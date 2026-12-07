@@ -1,0 +1,201 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 101,
+    "evidence_manifest": 1
+  },
+  "card_count": 5,
+  "status_counts": {
+    "parsed": 1,
+    "unsupported": 4
+  },
+  "cards": [
+    {
+      "name": "Angelic Guardian",
+      "oracle_id": "2f959c67-2b0b-4ba8-a8aa-90c25a3806ec",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Angler Turtle",
+      "oracle_id": "a09da13e-f8a3-410e-941a-9912d2cfe7de",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Immortal Phoenix",
+      "oracle_id": "1d8bd391-b133-4c8b-95ad-7f7ab99137c7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Rampaging Brontodon",
+      "oracle_id": "bfea2229-a1ca-40c1-aaad-5f97add3f079",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vengeant Vampire",
+      "oracle_id": "e9f4d669-d915-4984-bd3c-12202c366e9b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast operands",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 4395,
+      "blocked_cards": [
+        {
+          "name": "Angelic Guardian",
+          "oracle_id": "2f959c67-2b0b-4ba8-a8aa-90c25a3806ec"
+        },
+        {
+          "name": "Angler Turtle",
+          "oracle_id": "a09da13e-f8a3-410e-941a-9912d2cfe7de"
+        },
+        {
+          "name": "Immortal Phoenix",
+          "oracle_id": "1d8bd391-b133-4c8b-95ad-7f7ab99137c7"
+        },
+        {
+          "name": "Vengeant Vampire",
+          "oracle_id": "e9f4d669-d915-4984-bd3c-12202c366e9b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Angelic Guardian",
+          "oracle_id": "2f959c67-2b0b-4ba8-a8aa-90c25a3806ec"
+        },
+        {
+          "name": "Angler Turtle",
+          "oracle_id": "a09da13e-f8a3-410e-941a-9912d2cfe7de"
+        },
+        {
+          "name": "Immortal Phoenix",
+          "oracle_id": "1d8bd391-b133-4c8b-95ad-7f7ab99137c7"
+        },
+        {
+          "name": "Vengeant Vampire",
+          "oracle_id": "e9f4d669-d915-4984-bd3c-12202c366e9b"
+        }
+      ]
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "ability_clauses": [
+        "unsupported oracle ast operands"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4401,
+      "blocked_cards": [
+        {
+          "name": "Angelic Guardian",
+          "oracle_id": "2f959c67-2b0b-4ba8-a8aa-90c25a3806ec",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Angler Turtle",
+          "oracle_id": "a09da13e-f8a3-410e-941a-9912d2cfe7de",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Immortal Phoenix",
+          "oracle_id": "1d8bd391-b133-4c8b-95ad-7f7ab99137c7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vengeant Vampire",
+          "oracle_id": "e9f4d669-d915-4984-bd3c-12202c366e9b",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Angelic Guardian",
+          "oracle_id": "2f959c67-2b0b-4ba8-a8aa-90c25a3806ec"
+        },
+        {
+          "name": "Angler Turtle",
+          "oracle_id": "a09da13e-f8a3-410e-941a-9912d2cfe7de"
+        },
+        {
+          "name": "Immortal Phoenix",
+          "oracle_id": "1d8bd391-b133-4c8b-95ad-7f7ab99137c7"
+        },
+        {
+          "name": "Vengeant Vampire",
+          "oracle_id": "e9f4d669-d915-4984-bd3c-12202c366e9b"
+        }
+      ]
+    }
+  ]
+}

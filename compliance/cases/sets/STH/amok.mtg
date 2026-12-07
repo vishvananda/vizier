@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.STH.amok";
+case = "Amok discards a random card to put a +1/+1 counter on target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Amok", "activated-ability", "discard", "random", "counter", "targeting"];
+covers = ["602.2b", "608.2c", "701.8a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Amok" as $amok { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = A; zone = hand; }
+  card "Urza's Bauble" as $second { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $amok ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DIS.demon-s-jester";
+case = "Demon Jester blocks a flyer with its empty-hand bonus and loses that bonus on drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Demon's Jester" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Azure Drake" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Archivist" as $draw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; controller = A; zone = library; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $draw ability printed 1;
+}

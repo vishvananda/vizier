@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.life-exchange.two-players";
+case = "Soul Conduit exchanges two other players and stops the whole exchange if one target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "target-revalidation", "multiplayer"];
+covers = ["608.2b", "701.12a", "701.12c"];
+
+state {
+  player B { life = 13; }
+  player C { life = 7; }
+  mana A = { colorless: 12 };
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $first { owner = A; zone = battlefield; }
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $second { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $first ability printed 1 hold choosing { target_group 1 = [B, C]; };
+  A pass priority; B pass priority; C pass priority;
+  A activate $second ability printed 1 hold choosing { target_group 1 = [B, C]; };
+  C concede;
+  A pass priority; B pass priority;
+}

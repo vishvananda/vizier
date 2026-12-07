@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.BOK.crawling-filth";
+case = "Fear permits a black blocker and Soulshift 5 returns a five-mana Spirit while another copy declines the return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Crawling Filth", "fear", "soulshift", "death-trigger", "optional", "graveyard", "mana-value"];
+covers = ["508.1a", "509.1b", "603.1", "603.2", "603.3", "608.2c", "608.2d", "702.36a", "702.36b", "702.46a"];
+
+state {
+  mana A = { black: 4, colorless: 2 };
+  card "Crawling Filth" as $filth {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Disowned Ancestor" as $black_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crawling Filth" as $declining { owner = A; controller = A; zone = battlefield; }
+  card "Yargle, Glutton of Urborg" as $declined_target { owner = A; zone = A.graveyard; }
+  card "Yargle, Glutton of Urborg" as $eligible { owner = A; zone = A.graveyard; }
+  card "Kindercatch" as $too_large { owner = A; zone = A.graveyard; }
+  card "Eager Cadet" as $wrong_type { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A attack [$filth] at B hold;
+  B block [$black_blocker -> $filth];
+  A cast "Murder" as $destroy targeting $filth;
+  A choose for $filth choice 0 = $eligible;
+  A pass priority;
+  B pass priority;
+  A choose for $filth choice 0 = $filth;
+  A cast "Murder" as $second_destroy targeting $declining;
+  A choose for $declining choice 0 = $declined_target;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

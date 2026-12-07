@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Bastion Enforcer",
+  "oracle_id": "87449f64-9500-4967-a073-cde19824e087",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AER.bastion-enforcer",
+    "set.M20.bastion-enforcer"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.bastion-enforcer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Dwarf\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

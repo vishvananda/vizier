@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.rounded_counts.attack_mill_rounds_up";
+case = "Fleet Swallower rounds up the announced player's library when it attacks the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "count-objects", "integer-division", "boundary:recipient-root-order"];
+covers = ["107.1a", "603.3d", "608.2h", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "52d349e7-4bd2-468a-ab26-df8cd262f6f6" as $swallower { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a5;
+  }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3;
+  }
+}
+
+actions {
+  A attack [$swallower] at B hold;
+  A choose for $swallower choice 0 = A;
+  A pass priority; B pass priority;
+}

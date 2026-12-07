@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.effects.attached_modal_rejects_creature";
+case = "Quiet Disrepair destroys its enchanted artifact or gains its controller two life at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "Quiet Disrepair", "aura", "artifact", "enchantment", "choice", "upkeep", "destruction", "life-gain"];
+covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "700.2", "701.7", "119.3"];
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $wrong { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 1, green: 1 };
+  mana B = { colorless: 1, green: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_mana1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_mana2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "3754dce0-3e97-406f-8807-a4942a222c41" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  card oracle "311666bf-705b-4f78-a0b3-0d5bf46db205" as $destroy_aura { owner = A; zone = A.hand; }
+  card oracle "311666bf-705b-4f78-a0b3-0d5bf46db205" as $life_aura { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast $destroy_aura targeting $wrong;
+}

@@ -1,0 +1,63 @@
+compliance = 3;
+id = "set.DFT.mutant-surveyor";
+case = "Mutant Surveyor draws from its graveyard after reaching max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "start-your-engines", "max-speed", "graveyard", "draw"];
+covers = ["702.179", "702.178", "702.179", "121.2a"];
+# Review: Repeated typed temporary pumps compose with speed and the graveyard self grant. Positive/negative proof: foundation.max_speed.graveyard_at_four and foundation.max_speed.graveyard_below_four; combat damage proves both pumps and the final characteristics prove expiration.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+
+  mana A = { colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Thran Dynamo" as $mana { owner = A; controller = A; zone = battlefield; }
+  card "Mutant Surveyor" as $starter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mutant Surveyor" as $survey { owner = A; controller = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $reserve1;
+    card "Urza's Bauble" as $reserve2;
+    card "Urza's Bauble" as $reserve3;
+    card "Urza's Bauble" as $reserve4;
+    card "Urza's Bauble" as $reserve5;
+    card "Urza's Bauble" as $reserve6;
+    card "Urza's Bauble" as $reserve7;
+    card "Urza's Bauble" as $reserve8;
+    card "Urza's Bauble" as $drawn;
+    card "Urza's Bauble" as $turn_draw;
+  }
+}
+
+actions {
+  A activate $starter ability printed 2;
+  A activate $starter ability printed 2;
+  A attack [$starter] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $mana ability printed 1;
+  A activate $survey ability printed 3;
+  A pass priority; B pass priority;
+}

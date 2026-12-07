@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Veteran's Voice",
+  "oracle_id": "68d25ba4-d710-4090-bceb-5cfbd6bb63a1",
+  "collector_numbers": [
+    "84a",
+    "84b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_packet_veteran_s_voice",
+    "foundation.effects.aura_packet_veteran_s_voice_expires",
+    "foundation.effects.aura_packet_veteran_s_voice_reattachment_keeps_paid_exclusion",
+    "foundation.effects.aura_packet_veteran_s_voice_rejects_opponent_enchant",
+    "foundation.effects.aura_packet_veteran_s_voice_rejects_self",
+    "foundation.effects.aura_packet_veteran_s_voice_rejects_tapped"
+  ],
+  "set_cases": [
+    "set.ALL.veteran-s-voice"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "drops": {
+    "dd18b7c0538f": {
+      "510.1c": "Charging Griffin and Hungry Spriggan: combat damage assignment is separate from the attack-pump unit. The generated pump case checks resolved stats and cleanup directly; flying checks block legality and trample checks damage after a blocker leaves.",
+      "702.19a": "Hungry Spriggan: trample is a separate unit. Its generated case proves the specific blocked-attacker rule 702.19d instead of the hand case's umbrella 702.19a citation."
+    },
+    "29936e1ecd9b": {
+      "509.1c": "Iron-Barb Hellion: the hand case also checks an attached all-able blocking requirement. Generated haste cases prove the immediate attack and the cant-block case rejects a prohibited block; neither claims the separate requirement-maximization interaction."
+    },
+    "b5a9c84cf623": {
+      "106.1b": "Adventurer's Inn: the separate mana template proves colorless payment under 106.3 and 106.4, without claiming the definition of colorless mana. Entry life gain does not produce mana.",
+      "120.3": "Adventurer's Inn, Dismal Backwater, Fisk Tower and Foot Headquarters cite damage results, but their printed entry triggers gain life without damage. The entry template checks life-total adjustment under 119.3 instead.",
+      "305.2": "Dismal Backwater, Fisk Tower and Foot Headquarters: the generated entry cases play one land, but do not attempt a second land play to prove the turn limit. That limit is separate from entry life gain.",
+      "305.4": "Adventurer's Inn: the template plays the land and resolves its entry trigger, without a separate assertion that the play itself uses no stack. Land-play timing is separate from the life-gain unit.",
+      "601.2a": "Dismal Backwater, Fisk Tower and Foot Headquarters: generated mana cases pay separate matching generic consumers rather than the hand case's combined two-color spell. They claim mana-payment rules, without a separate casting-procedure citation. Entry life gain plays a land."
+    },
+    "682e7f1cfcd3": {
+      "702.9": "Flying is a separate unit: its generated attacker case covers 702.9a and 702.9b (rejecting a ground blocker), rather than the hand case's flying-blocker combat outcome. The two-color mana template does not test blocking."
+    },
+    "7d2e48a2e3f0": {
+      "702.7a": "Grey Havens Navigator: flash is a separate unit. Its generated flash case proves casting on the opponent's turn under 601.3 and 702.8 rather than the hand case's 702.7a citation. The entry-scry template claims only the entry trigger and library ordering."
+    },
+    "1bab68659769": {
+      "508.1": "Deathbloom Gardener: the generated deathtouch case checks lethal damage under 702.2a and 704.5h; it does not reproduce the hand case attack declaration sequence. Combat declaration is separate from any-color mana.",
+      "509.1": "Deathbloom Gardener: the generated deathtouch case checks lethal damage rather than the hand case blocker declaration sequence. Blocking is a separate combat unit.",
+      "510.1": "Deathbloom Gardener: the generated deathtouch case checks the deathtouch destruction outcome under 702.2a and 704.5h, rather than the hand case combat damage step. Combat sequencing is separate from mana production.",
+      "601.2a": "Dawnhart Rejuvenator, Oasis Gardener and Centaur Nurturer: generated entry life-gain cases put the subject onto the battlefield and check 603.2 and 120.3; they do not cast the subject from hand. The mana template casts matching generic consumers to prove payment.",
+      "605.1b": "Leyline Prowler prints an activated mana ability (605.1a), not a triggered mana ability (605.1b). The generated mana case tests the printed activated unit; no triggered mana rule is claimed.",
+      "702.15": "Leyline Prowler: its generated lifelink case covers the specific life-gain rule 702.15b instead of the hand case broad 702.15 citation. Lifelink is a separate unit from mana production.",
+      "702.2": "Leyline Prowler: its generated deathtouch case covers 702.2a and 704.5h instead of the hand case broad 702.2 citation. Deathtouch is a separate unit from mana production.",
+      "702.9": "Lotus Guardian: its generated flying attacker case covers 702.9a and 702.9b by rejecting a ground blocker; it does not reproduce the hand case flying-blocker outcome. Flying blocking is separate from the mana unit."
+    },
+    "d7326ab0a191": {
+      "106.1": "Land mana production is a separate unit. Its generated mana-payment case cites 106.1a, 106.3 and 106.4 rather than the hand cases broad mana rule; cycling only pays mana.",
+      "106.1b": "Blasted Landscape: the generated mana case proves colorless payment under 106.3 and 106.4, without separately claiming the definition of colorless mana. Mana production is separate from cycling.",
+      "107.5": "The hand land cases cite the tap symbol; generated mana cases exercise tapping through payment under 605.1a and 605.3a/b. Cycling does not tap its source.",
+      "305.4": "The hand land cases cite the rule that playing a land is a special action, not a spell. Generated entry cases prove 305.1 and the tapped-entry replacement, without an explicit no-stack assertion. Land play is separate from cycling.",
+      "305.6": "Typed dual lands have intrinsic mana abilities from basic land types. The generated cases assert their printed subtypes and tapped entry but do not exercise both intrinsic mana choices; that is separate from cycling.",
+      "701.21a": "Canyon Slough and Festering Thicket cite the tap action. Their generated entry case asserts the entry replacement under 614.1c and 614.12 rather than a separate tap action; cycling pays mana and discards.",
+      "702.29": "The generated cycling case claims the precise activation, discard and draw rules 702.29a and 702.29b instead of the hand dual-land cases umbrella cycling citation.",
+      "702.29d": "Angel of the God-Pharaoh: the hand case cites the once-only rule for triggers on cycling or discarding, but places no such trigger. Generated cases prove ordinary cycling and flying; they do not claim this absent trigger interaction."
+    },
+    "b8e26c20b7e7": {
+      "613.4b": "Chorus of Woe, Righteous Charge, Desperate Charge and Ethereal Guidance add to printed stats; they do not set base power/toughness. Generated cases check addition under 613.4c rather than claiming the separate setting layer.",
+      "702.29": "Coordinated Charge cycling is a separate unit, proved by its generated cycling case under 702.29a and 702.29b rather than the hand case umbrella citation."
+    },
+    "850b5d875275": {
+      "302.6": "Battlefield Percher: its generated pump case activates an ability without a tap cost; it does not test summoning sickness or attacking on the entry turn. That timing rule is separate from the flying-only blocking restriction.",
+      "509.1a": "Hoverguard Observer, Cloud Sprite, Belbe's Percher and Cloud Djinn: generated cases prove flying and the blocking restriction under 702.9b and 509.1b, rather than separately claiming the hand cases general blocker declaration rule."
+    },
+    "725e31f318ec": {
+      "509.1c": "Charging Slateback: blocking restriction is a separate unit. Its generated cant-block case rejects the prohibited block under 509.1b rather than the hand case 509.1c citation; Morph tests casting and revealing.",
+      "702.7": "Ainok Tracker: first strike is a separate unit. Its generated first-strike case proves the first-strike damage step under 702.7b rather than the hand case umbrella citation; Morph does not exercise combat.",
+      "702.9": "Sage-Eye Harrier and Sootfeather Flock: flying is a separate unit. Their generated flying cases reject ground blockers under 702.9a and 702.9b rather than the hand cases flying-blocker combat outcome and umbrella citation."
+    },
+    "0e3817cfbe9e": {
+      "118.1": "Grand Coliseum: the damaging mana ability deals damage as an effect, not a life payment. The generated case checks life loss under 120.3a and mana payment under 118.3 instead of claiming the general cost definition.",
+      "120.3e": "Brushland and Karplusan Forest have no infect. The generated case proves ordinary player damage under 120.3a; infect damage resulting in poison is a different unit.",
+      "305.4": "Grand Coliseum: the entry case checks tapped entry when played, without separately proving that playing a land does not use the stack. This is separate from mana controller damage.",
+      "305.6": "Brushland, Karplusan Forest and Grand Coliseum print mana abilities without basic land types. The generated cases exercise their explicit mana abilities rather than claiming intrinsic mana from basic land types.",
+      "603.1": "Brushland and Karplusan Forest print activated mana abilities, with damage in their resolution program. No triggered ability is present to test this trigger definition.",
+      "603.2": "Brushland and Karplusan Forest deal damage during mana ability resolution, not from a triggered ability; the generated case checks that immediate damage and an empty stack.",
+      "603.3": "Brushland and Karplusan Forest put no damage trigger on the stack. The generated case checks immediate mana resolution instead of claiming trigger placement."
+    },
+    "78ec30f00b29": {
+      "115.1a": "Playful Shove and Ember Shot: any-target damage is a separate unit. The draw template targets a creature as context and checks the controller draw, without enumerating player and planeswalker damage targets.",
+      "120.3a": "Playful Shove and Ember Shot: damage results belong to the separate primary damage effect. The draw template asserts library-to-hand movement and draw count, without asserting damage or player life.",
+      "611.2a": "The pump cantrips: the temporary stat modification is a separate primary effect. The draw template checks drawing and cancellation when the only target leaves, without asserting the pump duration.",
+      "613.4c": "The pump cantrips: additive power/toughness layering is separate from the controller draw. The draw template intentionally makes no assertion about its targeting prop's stats."
+    },
+    "44314ec62191": {
+      "702.110a": "Dire Fleet Interloper: menace is a separate unit. Its generated case rejects a lone blocker under 509.1b and 702.111a; the hand case cites 702.110a and also uses a blocking requirement. Entry explore does not test blocking."
+    },
+    "d07467d03b72": {
+      "602": "Cursed Ronin: its separate activated-pump template covers the activation under 602.1 and 602.2b, rather than the hand case's umbrella 602 citation. Bushido itself is triggered, not activated.",
+      "702.7": "Kitsune Blademaster: the separate first-strike template covers 702.7a and 702.7b with a lethal-attacker scenario, rather than the hand case's umbrella 702.7 citation.",
+      "702.9": "Araba Mothrider and Mothrider Samurai: the separate flying template rejects a ground block under 702.9a and 702.9b rather than retaining the hand cases' umbrella 702.9 citation and flying-on-flying combat scenario."
+    }
+  }
+}

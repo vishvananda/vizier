@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.AFR.prosperous-innkeeper";
+case = "Prosperous Innkeeper makes spendable Treasure and each observer gains life only for another controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Prosperous Innkeeper", "enters-the-battlefield", "another-creature", "life-gain", "treasure"];
+covers = ["111.1", "111.2", "111.3", "111.10a", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Prosperous Innkeeper" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prosperous Innkeeper" as $innkeeper { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $payment { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  mana A = { green: 4, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $innkeeper;
+  A choose for $innkeeper choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast $payment targeting A;
+  A cast $drawn;
+  A pass priority;
+  B cast "Ambush Viper" as $opponent;
+  A cast "Ambush Viper" as $first;
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Ambush Viper" as $second;
+  A choose for $second choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

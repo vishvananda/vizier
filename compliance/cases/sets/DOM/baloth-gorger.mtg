@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DOM.baloth-gorger";
+case = "Baloth Gorger applies its optional four-mana kicker to entry counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "kicker", "entry-counters"];
+covers = ["601.2b", "601.2f", "614.1c", "702.33"];
+
+state {
+  card "Baloth Gorger" as $plain { owner = A; zone = hand; }
+  card "Baloth Gorger" as $kicked { owner = A; zone = hand; }
+  mana A = { colorless: 8, green: 4 };
+}
+
+actions {
+  A cast $plain hold;
+  A pass priority; B pass priority;
+  A cast $kicked hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+}

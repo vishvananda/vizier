@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.destroy_then_surveil_indestructible";
+case = "The caster surveils after a legal indestructible target survives destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "destroy", "surveil", "class-template"];
+covers = ["608.2b", "608.2c", "701.25a", "702.12b"];
+
+template {
+  subject @removal from "Hour of Defeat";
+  parameters { pool = { black: 1, colorless: 3 }; }
+}
+
+state {
+  card @removal as $removal { owner = A; zone = hand; }
+  card "Darksteel Myr" as $target { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Forest" as $top; }
+  zone B.library bottom_to_top { card "Island" as $other; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $removal targeting $target;
+  A choose for $removal choice 0 = ordered [$top];
+}

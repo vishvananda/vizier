@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Nausea",
+  "oracle_id": "2b8abae2-dd15-41ee-81ae-6a463723b43e",
+  "collector_numbers": [
+    "67"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.EXO.nausea"
+  ]
+}

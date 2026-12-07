@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.combat.protection_rejects_matching_color_blocker";
+case = "Protection from a color prevents creatures of that color from blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "blocking", "color", "illegal", "protection"];
+covers = ["509.1b", "702.16a", "702.16f"];
+
+definitions {
+  card @attacker {
+    name = "Generic Red-Protected Attacker";
+    colors = [green];
+    types = [creature];
+    power = 2;
+    toughness = 2;
+    abilities { static protection_from color red; }
+  }
+  card @blocker {
+    name = "Generic Red Blocker";
+    colors = [red];
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+}
+
+state {
+  card @attacker as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @blocker as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

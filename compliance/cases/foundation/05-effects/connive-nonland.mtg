@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.connive_nonland";
+case = "Connive draws before its controller discards a nonland card and puts a counter on the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "connive", "draw", "discard", "counter"];
+covers = ["701.50a"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "b2f43df5-ec64-4375-b67f-b198732ab0b1" as $spell { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$creature]; variable x = 1; };
+  A choose for $spell choice 0 = $drawn;
+  A choose for $spell choice 0 = [];
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "The Lady of the Mountain",
+  "oracle_id": "3ef03975-0f46-43aa-b461-bd3b6f5d4613",
+  "collector_numbers": [
+    "263"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.the-lady-of-the-mountain"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.the-lady-of-the-mountain",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 5,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 5
+      }
+    }
+  ]
+}

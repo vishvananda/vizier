@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.casting.escape_creature";
+case = "Escape uses its multicolor cost and puts a creature on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "escape"];
+covers = ["601.2", "702.138a", "702.138b"];
+
+state {
+  card "Bloodbraid Challenger" as $subject { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $f1 { owner = A; zone = graveyard; }
+  card "Ornithopter" as $f2 { owner = A; zone = graveyard; }
+  card "Welding Jar" as $f3 { owner = A; zone = graveyard; }
+  card "Forest" as $land { owner = A; zone = A.library; }
+  mana A = { colorless: 3, red: 1, green: 1 };
+}
+
+actions {
+  A cast $subject choosing { exile = $f1; exile = $f2; exile = $f3; };
+}

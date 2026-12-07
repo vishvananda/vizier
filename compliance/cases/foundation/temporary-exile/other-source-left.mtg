@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.temporary_exile.other_source_left";
+case = "Leaving a different instance of the same enchantment does not return a captive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-exile", "source-duration", "boundary:recipient-root-order"];
+covers = ["400.7", "603.3d", "610.3", "610.3a", "610.3b"];
+
+state {
+  mana A = { colorless: 3, white: 1, green: 1 };
+  card "Balduvian Bears" as $victim { owner = A; controller = B; zone = battlefield; }
+  card "Banishing Light" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Banishing Light" as $prison;
+  A choose for $prison choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast "Naturalize" as $removal targeting $other;
+}

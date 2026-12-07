@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.converge_consumers.draw_discard";
+case = "Discard is mandatory even with zero colors and may use the existing hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:converge-consumers-draw-discard", "foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+state {
+  mana A = { blue: 1, black: 1, green: 1, colorless: 1 };
+  card oracle "88ed66fc-7068-44a7-b00f-3be22fb500cb" as $subject { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bottom; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fourth; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first; }
+}
+actions {
+  A cast $subject;
+  checkpoint;
+  A choose for $subject choice 0 = $old1;
+  A choose for $subject choice 0 = $old2;
+}

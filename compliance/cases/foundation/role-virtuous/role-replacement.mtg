@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.role_virtuous.role_replacement";
+case = "A second Virtuous Role replaces its controller prior Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-virtuous", "parsed-oracle"];
+covers = ["111.10", "303.4", "613.4c", "704.5y"];
+
+state {
+  mana A = { green: 1, white: 1, colorless: 2, blue: 1, red: 1 };
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Ellivere of the Wild Court" as $source { owner = A; zone = hand; }
+  card "Armored Warhorse" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast "Flight" as $aura targeting $host;
+  A cast $source;
+  A choose for $source choice 0 = $host;
+  A pass priority; B pass priority;
+  A cast "Expedite" as $haste targeting $source;
+  A attack [$source] at B hold;
+  A choose for $source choice 0 = $host;
+  A pass priority; B pass priority;
+}

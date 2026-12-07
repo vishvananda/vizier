@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.activated_untaps_target_land";
+case = "An activated ability untaps one targeted land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "untap", "targeting"];
+covers = ["107.5", "115.1a", "302.6", "602.1", "602.2b", "602.5a", "608.2c", "701.26b"];
+
+state {
+  card "Ley Druid" as $druid {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $target {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  A activate $druid ability printed 1 targeting $target;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.fixed_token_owners.token_cannot_block";
+case = "Harried Spearguard's Rat retains its printed blocking restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "combat", "persistence:token-cannot-block"];
+covers = ["111.2", "509.1b", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { red: 1 };
+  card oracle "e3542d0f-fcee-4df7-aa95-b55138caa2ab" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $removal { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $removal targeting $source hold;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  checkpoint;
+  B attack [$attacker] at A hold;
+  A block [$created_token_1 -> $attacker];
+}

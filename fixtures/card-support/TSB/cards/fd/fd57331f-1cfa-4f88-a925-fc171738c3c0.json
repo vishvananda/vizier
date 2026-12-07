@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "War Barge",
+  "oracle_id": "fd57331f-1cfa-4f88-a925-fc171738c3c0",
+  "collector_numbers": [
+    "116"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.landwalk_rejects_matching_land_blocker",
+    "foundation.effects.delayed_destroy_ignores_zone_changed_target",
+    "foundation.effects.grant_islandwalk_and_destroy_source_when_target_dies"
+  ],
+  "set_cases": [
+    "set.DRK.war-barge"
+  ]
+}

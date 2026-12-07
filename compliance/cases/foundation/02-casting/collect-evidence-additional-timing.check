@@ -1,0 +1,10 @@
+legal;
+$first.zone = exile;
+$second.zone = exile;
+$zero.zone = exile;
+$subject.zone = stack;
+$target.zone = battlefield;
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.controller = A;
+battlefield.objects = [$observer, $opposing, $target, $created_token_1];
+stack.objects = [$subject];

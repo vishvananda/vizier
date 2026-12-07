@@ -1,0 +1,14 @@
+compliance = 3;
+id = "foundation.effects.changeling_near_miss";
+case = "A Shapeshifter without changeling has only its printed creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "changeling", "near-miss"];
+covers = ["205.3m", "702.73a"];
+
+state {
+  card "Clone" as $ordinary { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A pass priority; }

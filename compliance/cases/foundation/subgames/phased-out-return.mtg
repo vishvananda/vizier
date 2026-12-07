@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.subgames.phased_out_return";
+case = "Phased-out child cards return to the parent library with their phasing state discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 3;
+tags = ["foundation:7", "subgame", "outside-game", "persistence:subgame-phased-return"];
+covers = ["729.5", "702.26"];
+
+state {
+  player A { life = 21; }
+  player B { life = 19; }
+  card "Shahrazad" as $spell { owner = A; zone = hand; }
+  card "Black Lotus" as $mana { owner = A; zone = library; }
+  card "Oubliette" as $oubliette { owner = A; zone = library; }
+  card "Ornithopter" as $creature { owner = A; zone = library; }
+  card "Forest" as $a1 { owner = A; zone = library; }
+  card "Forest" as $a2 { owner = A; zone = library; }
+  card "Forest" as $a3 { owner = A; zone = library; }
+  card "Forest" as $a4 { owner = A; zone = library; }
+  card "Island" as $b1 { owner = B; zone = library; }
+  card "Island" as $b2 { owner = B; zone = library; }
+  card "Island" as $b3 { owner = B; zone = library; }
+  card "Island" as $b4 { owner = B; zone = library; }
+  card "Island" as $b5 { owner = B; zone = library; }
+  card "Island" as $b6 { owner = B; zone = library; }
+  card "Island" as $b7 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  A keep opening_hand;
+  B keep opening_hand;
+  A pass priority;
+  B pass priority;
+  A cast $mana;
+  A activate $mana ability printed 1 producing black;
+  A cast $creature;
+  A cast $oubliette;
+  A choose for $oubliette choice 0 = $creature;
+  checkpoint;
+  A concede;
+}

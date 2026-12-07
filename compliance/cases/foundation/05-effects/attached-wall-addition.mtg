@@ -1,0 +1,14 @@
+compliance = 3;
+id = "foundation.effects.attached-wall-addition";
+case = "A Wall addition retains prior creature subtypes and other card types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "type-change"];
+covers = ["613.1d", "205.1b"];state {
+  mana A = { blue: 1, colorless: 2 };
+  card "Rabbit Battery" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Deep Freeze" as $aura targeting $target;
+}

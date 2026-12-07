@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.SNC.celebrity-fencer";
+case = "Celebrity Fencer observes only other controlled creature entries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "alliance", "entry-trigger"];
+covers = ["207.2c", "603.2", "603.6a", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 5, colorless: 2 };
+  card "Celebrity Fencer" as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A cast "Devoted Hero" as $first hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Omega Myr" as $second hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

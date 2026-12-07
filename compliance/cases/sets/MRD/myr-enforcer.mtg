@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.MRD.myr-enforcer";
+case = "Myr Enforcer costs three less with three controlled artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Myr Enforcer", "affinity", "artifact", "cost-reduction"];
+covers = ["601.2f", "601.2h", "702.41"];
+
+state {
+  card "Myr Enforcer" as $enforcer { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $third { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions { A cast $enforcer; }

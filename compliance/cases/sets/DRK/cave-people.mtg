@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.DRK.cave-people";
+case = "Cave People pumps on attack and grants mountainwalk until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Cave People", "activated-ability", "combat", "mountainwalk", "trigger", "power", "toughness"];
+covers = ["508.1", "509.1b", "602.1", "602.2b", "603.1", "603.2", "611.2a", "613.4c", "702.14a", "702.14b"];
+
+state {
+  card "Cave People" as $activated {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Cave People" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 3 };
+}
+
+actions {
+  A activate $activated ability printed 2 targeting $walker;
+  A attack [$attacker, $walker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+}

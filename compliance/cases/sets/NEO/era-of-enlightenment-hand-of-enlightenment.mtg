@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.NEO.era-of-enlightenment-hand-of-enlightenment";
+case = "Era of Enlightenment resolves each Saga chapter and returns transformed as Hand of Enlightenment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Era of Enlightenment", "Hand of Enlightenment", "saga", "scry", "life", "transform", "first-strike"];
+covers = ["714.2", "714.3", "714.4", "701.10", "712.14", "702.7a"];
+
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  card oracle "a6d646e8-0d84-489b-a46a-3bd5b1141864" as $chapter_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "a6d646e8-0d84-489b-a46a-3bd5b1141864" as $chapter_two { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card oracle "a6d646e8-0d84-489b-a46a-3bd5b1141864" as $chapter_three { owner = B; controller = A; zone = battlefield; counters = {"lore": 2}; controlled_since = before_current_turn; }
+  card oracle "a6d646e8-0d84-489b-a46a-3bd5b1141864" as $entry { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $next;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+  mana A = { colorless: 1, white: 1, red: 1 };
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $chapter_one choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $chapter_one choice 0 = $top;
+  A choose for $chapter_one choice 0 = [];
+  A cast $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $entry choice 0 = [];
+  A choose for $entry choice 0 = $bottom;
+  A cast oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $haste targeting $chapter_three;
+  A attack [$chapter_three] at B hold;
+  B block [$victim -> $chapter_three];
+}

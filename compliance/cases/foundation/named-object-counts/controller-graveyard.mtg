@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.named_object_counts.controller_graveyard";
+case = "Galvanic Bombardment counts only cards with its name in its caster's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "graveyard", "name"];
+covers = ["608.2h"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $spell { owner = A; zone = hand; }
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $first { owner = A; zone = A.graveyard; }
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $second { owner = A; zone = A.graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other_instant { owner = A; zone = A.graveyard; }
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $opponent_copy { owner = B; zone = B.graveyard; }
+  card oracle "745be03c-69dc-4239-a5e7-38587b56eac0" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

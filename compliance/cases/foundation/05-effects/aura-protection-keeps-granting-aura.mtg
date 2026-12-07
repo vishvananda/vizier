@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.aura_protection_keeps_granting_aura";
+case = "Protection keeps its granting Aura and removes a second Aura of the protected color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "protection", "class-template"];
+covers = ["303.4", "611.3b", "702.16c", "704.5m"];
+
+template {
+  subject @ward from "Flickering Ward";
+  parameters { pool = { white: 1, blue: 2 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @ward as $ward { owner = A; zone = hand; }
+  card "Grizzly Bears" as $host { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Flight" as $other_aura targeting $host;
+  A cast $ward targeting $host;
+  A choose for $ward choice 0 = 2;
+  A cast "Thoughtlace" as $recolor targeting $ward;
+}

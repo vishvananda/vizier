@@ -1,0 +1,12 @@
+legal;
+A.life = 22;
+B.life = 10;
+B.cards_drawn = 7;
+$draw7.zone = B.graveyard;
+$reserve.zone = B.library;
+$fodder.zone = A.graveyard;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+$third.zone = battlefield;
+$third.counter["loyalty"] = 4;
+stack.objects = [];

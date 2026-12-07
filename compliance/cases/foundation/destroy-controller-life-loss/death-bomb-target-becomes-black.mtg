@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.destroy-controller-life-loss.death-bomb-target-becomes-black";
+case = "Death Bomb's sacrifice is paid when its target becomes black and neither effect resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "destroy", "target-revalidation", "color", "life-loss"];
+covers = ["601.2h", "608.2b", "701.21a"];
+
+state {
+  card oracle "e323d468-def5-4090-af5b-19481289168f" as $bomb { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $payment { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; }
+  card oracle "fb80aaba-352a-4b58-8db2-1e02d542819c" as $lace { owner = B; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = { black: 1 };
+}
+
+actions {
+  A cast $bomb hold choosing { sacrifice = $payment; target_group 1 = [$bear]; };
+  A pass priority;
+  B cast $lace targeting $bear;
+}

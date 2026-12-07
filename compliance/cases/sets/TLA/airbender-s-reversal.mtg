@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLA.airbender-s-reversal";
+case = "Reversal airbends a controlled creature and independently destroys an attacking creature in its other mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  card oracle "e77923b9-7c72-4cc3-96dd-084908593a98" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "64e3791b-de99-4eed-af49-cbec218c28aa" as $airbend { owner = A; zone = hand; }
+  card oracle "64e3791b-de99-4eed-af49-cbec218c28aa" as $destroy { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 2 };
+}
+actions {
+  A cast $airbend choosing { mode_group 1 = [mode 2]; target_group 1 = [$subject]; };
+  A attack [$attacker] at B hold;
+  A cast $destroy choosing { mode_group 1 = [mode 1]; target_group 1 = [$attacker]; };
+}

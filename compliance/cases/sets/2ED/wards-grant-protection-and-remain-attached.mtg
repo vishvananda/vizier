@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.2ED.wards_grant_protection_and_remain_attached";
+case = "The five Unlimited Wards grant their colors of protection and remain attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Black Ward", "Blue Ward", "Green Ward", "Red Ward", "White Ward", "attachment", "aura", "damage", "protection"];
+covers = ["101.1", "303.4c", "604.1", "611.3b", "615.1a", "702.16a", "702.16c", "702.16e", "704.5m"];
+
+state {
+  card "Grizzly Bears" as $black_target { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $blue_target { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $green_target { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $red_target { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $white_target { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 6, blue: 1, black: 1 };
+  card "Pestilence" as $pestilence { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Black Ward" as $black_ward targeting $black_target;
+  A cast "Blue Ward" as $blue_ward targeting $blue_target;
+  A cast "Green Ward" as $green_ward targeting $green_target;
+  A cast "Red Ward" as $red_ward targeting $red_target;
+  A cast "White Ward" as $white_ward targeting $white_target;
+  A cast "Prismatic Lace" as $painter targeting $pestilence;
+  A choose for $painter choice 0 = 1;
+  A choose for $painter choice 0 = true;
+  A choose for $painter choice 0 = 2;
+  A choose for $painter choice 0 = true;
+  A choose for $painter choice 0 = 3;
+  A choose for $painter choice 0 = true;
+  A choose for $painter choice 0 = 4;
+  A choose for $painter choice 0 = true;
+  A choose for $painter choice 0 = 5;
+  A activate $pestilence ability printed 2;
+}

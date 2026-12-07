@@ -1,0 +1,14 @@
+legal;
+$friendly.zone = battlefield;
+$friendly.power = 1;
+$friendly.toughness = 2;
+$opposing.zone = battlefield;
+$opposing.power = 1;
+$opposing.toughness = 2;
+$artifact.zone = battlefield;
+$discarded.zone = A.graveyard;
+$kept.zone = A.library;
+$bottom.zone = A.library;
+A.library.objects = [$bottom, $kept];
+$spell.zone = A.graveyard;
+stack.objects = [];

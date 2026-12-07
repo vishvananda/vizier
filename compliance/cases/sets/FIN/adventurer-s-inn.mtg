@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIN.adventurer-s-inn";
+case = "Adventurer's Inn gains 2 life on entry and pays for a colorless spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Adventurer's Inn", "land", "entry-trigger", "life-gain", "colorless", "mana"];
+covers = ["106.1b", "106.3", "120.3", "305.4", "603.1", "603.6a", "605.1a", "605.3a", "605.3b"];
+
+
+state {
+  mana A = { green: 5, blue: 1 };
+  player A { life = 18; }
+  player B { life = 20; }
+  card oracle "232bd88c-ecdb-43dd-b34a-d381cb3bedf2" as $entered { owner = A; controller = A; zone = A.hand; }
+  card oracle "232bd88c-ecdb-43dd-b34a-d381cb3bedf2" as $source { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tap_entered targeting $entered;
+  A choose for $tap_entered choice 0 = tap;
+  A activate $source ability printed 2;
+  A cast oracle "25a73cfc-a40d-47ea-a7b1-61c7b62a9e6c" as $consumer;
+  A pass priority;
+  B pass priority;
+}

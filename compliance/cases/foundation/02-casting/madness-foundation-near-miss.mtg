@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.madness.near_miss";
+case = "A card without madness is discarded into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["madness", "discard", "casting", "persistence:madness-foundation-near-miss"];
+covers = ["601.2", "701.9a", "702.35a"];
+
+state {
+  card oracle "cd30a128-4b23-476e-8066-2272fdc395d9" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $spare { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mad { owner = A; zone = hand; }
+  mana A = { black: 6 };
+}
+actions {
+  A activate $source ability printed 1 targeting A;
+  checkpoint;
+  A choose for $source choice 0 = $mad;
+  A pass priority;
+}

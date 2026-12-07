@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.northern_paladin_destroys_black_permanent";
+case = "Northern Paladin destroys a target black permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Northern Paladin", "activated-ability", "color", "destroy"];
+covers = ["107.5", "115.1a", "302.6", "602.1", "602.2b", "602.5a", "608.2c", "701.8a"];
+
+state {
+  card "Northern Paladin" as $paladin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plains" as $plains_one { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_two { owner = A; controller = A; zone = battlefield; }
+  card "Scathe Zombies" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $paladin ability printed 1 targeting $target;
+}

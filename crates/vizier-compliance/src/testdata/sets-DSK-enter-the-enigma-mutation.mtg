@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.DSK.enter-the-enigma";
+case = "Enter the Enigma lets an attacker with a blocking requirement get through and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Enter the Enigma", "sorcery", "unblockable", "combat", "draw"];
+covers = ["508.1m", "509.1b", "608.2c", "611.2a", "121.1"];
+
+definitions {
+  card @attacker { name = "Generic Enter the Enigma Attacker"; types = [creature]; power = 2; toughness = 2; }
+  card @blocker { name = "Generic Enter the Enigma Blocker"; types = [creature]; power = 2; toughness = 2; }
+  card @lure {
+    name = "Generic Blocking Requirement Aura";
+    mana_cost = [colored green 1];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static must_be_blocked_by_all_able where attached_creature;
+    }
+  }
+  card @library_card { name = "Generic Enter the Enigma Library Card"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  mana A = { blue: 1, green: 1 };
+  card "Enter the Enigma" as $spell { owner = A; controller = A; zone = hand; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @library_card as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell targeting $attacker;
+  A cast @lure as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+}

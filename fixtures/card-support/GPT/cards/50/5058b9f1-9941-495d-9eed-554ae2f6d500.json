@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Lionheart Maverick",
+  "oracle_id": "5058b9f1-9941-495d-9eed-554ae2f6d500",
+  "collector_numbers": [
+    "11"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.GPT.lionheart-maverick",
+    "set.GPT.lionheart-maverick.activated-pump",
+    "set.GPT.lionheart-maverick.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GPT.lionheart-maverick",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.GPT.lionheart-maverick.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 4 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.GPT.lionheart-maverick.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

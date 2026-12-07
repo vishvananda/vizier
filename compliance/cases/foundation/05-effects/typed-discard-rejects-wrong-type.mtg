@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.typed_discard_rejects_wrong_type";
+case = "typed discard rejects wrong type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules"];
+covers = ["303.4", "603.2", "701.21a", "701.17a"];
+
+state {
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $one { owner = B; zone = B.hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $two { owner = B; zone = B.hand; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "c50354fc-7dfe-4ea7-87dd-488ca6213344" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A cast $aura targeting $target; A pass priority; B activate $target ability printed 1 choosing { discard = $one; discard = $two; }; }

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.RNA.syndicate-messenger";
+case = "Syndicate Messenger creates its afterlife Spirits and proves its printed keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Syndicate Messenger", "afterlife", "parsed-oracle"];
+covers = ["702.135a", "702.135b", "603.10a", "111.2"];
+
+state {
+  mana A = { red: 4, colorless: 3, black: 2 };
+  card "Syndicate Messenger" as $subject { owner = A; zone = battlefield; }
+  card "Syndicate Messenger" as $survivor { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast "Fault Line" as $flying_test choosing { variable x = 1; };
+  A cast "Murder" as $removal targeting $subject;
+  A cast "Fault Line" as $witness choosing { variable x = 1; };
+}

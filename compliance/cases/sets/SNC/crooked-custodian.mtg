@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.SNC.crooked-custodian";
+case = "Crooked Custodian enters the battlefield tapped when cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Crooked Custodian", "enters-tapped", "replacement-effect"];
+covers = ["614.1c"];
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  card "Crooked Custodian" as $custodian {
+    owner = A; controller = A; zone = A.hand;
+  }
+}
+
+actions { A cast $custodian; }

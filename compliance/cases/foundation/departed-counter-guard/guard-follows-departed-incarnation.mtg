@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.departed-counter-guard.guard-follows-departed-incarnation";
+case = "Iron Apprentice copies its departed charge counters after the card returns to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "intervening-if", "last-known-information"];
+covers = ["122.8", "400.7", "603.4", "603.10a", "608.2h"];
+
+state {
+  mana A = { colorless: 2, black: 2, green: 1 };
+  card oracle "cd0c8db0-67ee-483b-8298-455cce35fef7" as $donor { owner = A; zone = battlefield; counters = {"charge": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $recipient { owner = A; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = A; zone = hand; }
+  card oracle "7a4ddb8f-08ad-4bf9-82f6-72b073dd859a" as $revive { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $donor hold;
+  A pass priority; B pass priority;
+  A choose for $donor choice 0 = $recipient;
+  A cast $revive targeting $donor hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

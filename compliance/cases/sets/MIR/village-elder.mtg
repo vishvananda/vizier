@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MIR.village-elder";
+case = "Village Elder sacrifices a Forest to regenerate an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Village Elder", "activated-ability", "tap", "Forest", "sacrifice", "targeting", "regeneration"];
+covers = ["602.2b", "701.17a", "701.15a", "701.15b"];
+
+state {
+  card "Village Elder" as $elder {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; damage = 1; }
+  card "Balduvian Bears" as $unshielded { owner = A; controller = A; zone = battlefield; damage = 1; }
+  mana A = { green: 1, colorless: 2, black: 4 };
+}
+
+actions {
+  A activate $elder ability printed 1 choosing {
+    sacrifice = $forest;
+    target_group 1 = [$target];
+  };
+  A cast "Murder" as $destroy targeting $target;
+  A cast "Murder" as $unshielded_destroy targeting $unshielded;
+}

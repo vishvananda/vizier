@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DRK.worms-of-the-earth";
+case = "Worms of the Earth sacrifices two lands to avoid its upkeep damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Worms of the Earth", "land", "restriction", "upkeep", "sacrifice", "damage", "destroy"];
+covers = ["305.1", "305.6", "603.1", "603.2", "603.3", "701.17a", "701.18"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Worms of the Earth" as $worms {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land_one { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $land_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $worms choice 0 = [$land_one, $land_two];
+  A cancel decision;
+}

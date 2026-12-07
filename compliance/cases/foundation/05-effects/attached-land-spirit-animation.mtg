@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.auras.attached_land_animation";
+case = "A newly entered colored land becomes a red hasty Spirit while retaining its land subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "typed-rules"];
+covers = ["303.4", "611.3b", "613.1", "614.1a", "608.2c"];
+
+state {
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Prismatic Lace" as $paint targeting $land;
+  A choose for $paint choice 0 = 5;
+  A choose for $paint choice 0 = false;
+  A cast "Crackling Emergence" as $aura targeting $land;
+  A attack [$land] at B;
+}

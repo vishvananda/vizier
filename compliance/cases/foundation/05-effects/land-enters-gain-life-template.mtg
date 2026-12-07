@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.land_enters_gain_life_template";
+case = "Playing a land gains its controller its printed fixed life amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "entry-trigger", "life-gain", "class-template"];
+covers = ["119.3", "305.1", "603.1", "603.2", "603.6a"];
+
+template {
+  subject @source from "Swiftwater Cliffs";
+  parameters {
+    amount = 1;
+  }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @source as $source { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $source;
+  A pass priority;
+  B pass priority;
+}

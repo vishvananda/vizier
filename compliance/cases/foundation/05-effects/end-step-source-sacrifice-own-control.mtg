@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.end_step_source_sacrifice_own_control";
+case = "Voodoo Doll waits for its own controller's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "trigger", "sacrifice", "source"];
+covers = ["603.2", "603.3", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ball Lightning" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Voodoo Doll" as $witness { owner = A; controller = A; zone = battlefield; counters = {"pin": 2}; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

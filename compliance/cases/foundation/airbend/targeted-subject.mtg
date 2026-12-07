@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.airbend.targeted_subject";
+case = "Optional airbend captures the targeted other controlled creature and excludes self and foreign creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["airbend", "boundary:exile-cast-permission", "persistence:airbend-targeted-subject"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  mana A = { green: 4 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $saved { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $declined { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card oracle "ff92fa60-f0fe-496e-8155-d9d6f5af651b" as $monk { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $first targeting $saved;
+  A choose for $monk choice 0 = true;
+  checkpoint;
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $second targeting $declined;
+  A choose for $monk choice 0 = false;
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $foreign targeting $opponent;
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $self targeting $monk;
+}

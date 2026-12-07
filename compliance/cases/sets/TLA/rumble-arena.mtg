@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.TLA.rumble-arena";
+case = "Rumble Arena scries, spends both mana abilities, and attacks untapped when animated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Rumble Arena", "land", "vigilance", "scry", "mana", "colorless"];
+covers = ["106.1", "305.1", "401.2", "508.1f", "603.2", "605.1a", "608.2c", "701.22a", "702.20b"];
+
+# Recipient impact: composes existing entry-scry, mana and vigilance shapes.
+# Owners: compiler_scry_entry.rs, compiler_activated_extended.rs and combat keywords.
+# Native proof: this case; foundation.effects.land_entry_scry_one_keep and
+# foundation.effects.land_entry_scry_other_land_near_miss cover choice and trigger refusal.
+# Recipient support is unverified on this base; native proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, colorless: 4 };
+  card "Rumble Arena" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Rumble Arena" as $colorless_source { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card "Rumble Arena" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card "Rumble Arena" as $vigilant { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card "Yoked Ox" as $protected { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = ordered [$top];
+  A cast "Living Terrain" as $animation targeting $vigilant hold;
+  A pass priority; B pass priority;
+  A activate $colorless_source ability printed 3;
+  A cast "Spatial Contortion" as $colorless_card targeting $protected hold;
+  A payment spend colorless from $colorless_source;
+  A payment spend colorless;
+  A payment commit;
+  A activate $red_source ability printed 4 producing red;
+  A cast "Shock" as $red_card targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$vigilant] at B;
+}

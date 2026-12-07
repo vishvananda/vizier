@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.library_search_is_not_a_draw";
+case = "A land found by a search enters hand without triggering Fasting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "library-search", "boundary:recipient-root-order"];
+covers = ["121.5", "603.2"];
+
+state {
+  mana A = { green: 1 };
+  card "Fasting" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Lay of the Land" as $search { owner = A; zone = hand; }
+  card "Forest" as $found { owner = A; zone = library; }
+}
+
+actions {
+  A cast $search;
+  A choose for $search choice 0 = $found;
+}

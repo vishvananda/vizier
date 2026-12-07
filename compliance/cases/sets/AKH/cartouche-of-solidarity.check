@@ -1,0 +1,17 @@
+legal;
+$attacker.power = 3;
+$attacker.toughness = 3;
+$attacker.zone = battlefield;
+$cartouche.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$blocker.zone = B.graveyard;
+$created_token_1.name = "Warrior Token";
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Warrior"];
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.tapped = false;
+B.life = 19;
+stack.objects = [];

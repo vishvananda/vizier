@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Anchovy & Banana Pizza",
+  "oracle_id": "5f4834c7-cd63-420b-8492-ef127ffd4f45",
+  "collector_numbers": [
+    "57"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.destroy_creature_indestructible",
+    "foundation.effects.destroy_creature_instant",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.destroy_creature_rejects_hand",
+    "foundation.effects.destroy_creature_rejects_noncreature",
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_creature_target_leaves"
+  ],
+  "set_cases": [
+    "set.TMT.anchovy-banana-pizza"
+  ]
+}

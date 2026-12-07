@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.target_face_up_exile.blade_banish_rechecks_power";
+case = "Blade Banish rechecks a target whose power dropped below four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-face-up-exile", "targeting", "exile", "zone-change"];
+covers = ["115.1a", "208.1", "608.2b"];
+
+state {
+  mana A = { colorless: 3, white: 1 };
+  mana B = { black: 1 };
+  card oracle "d8838e16-96ca-4f73-ad61-7e98a76c4baf" as $spell { owner = A; zone = hand; }
+  card oracle "77eafe49-b9c5-461d-89c5-cec217dd2974" as $response { owner = B; zone = hand; }
+  card oracle "3191c6ca-4d25-4ba3-bfe1-4aeab1295573" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target hold;
+  A pass priority;
+  B cast $response targeting $target hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

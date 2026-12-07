@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Nessian Courser",
+  "oracle_id": "e876d1fc-3acd-41a3-a34b-2bfa83204393",
+  "collector_numbers": [
+    "165"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FUT.nessian-courser",
+    "set.THS.nessian-courser"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.nessian-courser",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Centaur\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

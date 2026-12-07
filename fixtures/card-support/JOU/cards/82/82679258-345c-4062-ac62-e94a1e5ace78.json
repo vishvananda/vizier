@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Golden Hind",
+  "oracle_id": "82679258-345c-4062-ac62-e94a1e5ace78",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.JOU.golden-hind",
+    "set.JOU.golden-hind.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.golden-hind",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Elk\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.JOU.golden-hind.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

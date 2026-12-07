@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.EVE.syphon-life";
+case = "Syphon Life retraces twice, drains an opponent, then targets its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Syphon Life", "Retrace", "life loss", "life gain"];
+covers = ["119.3", "601.2", "608.2c", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6 };
+  card "Syphon Life" as $spell { owner = A; zone = graveyard; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+  card "Maze of Ith" as $second_land { owner = A; zone = hand; }
+  player A { life = 15; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; discard = $land; };
+  A cast $spell choosing { target_group 1 = [A]; discard = $second_land; };
+}

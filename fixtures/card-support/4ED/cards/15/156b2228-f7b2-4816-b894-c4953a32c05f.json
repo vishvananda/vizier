@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Power Surge",
+  "oracle_id": "156b2228-f7b2-4816-b894-c4953a32c05f",
+  "collector_numbers": [
+    "216"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.upkeep_turn_start_land_damage_prevention",
+    "foundation.turn.upkeep_turn_start_land_damage_source_leaves",
+    "foundation.turn.upkeep_turn_start_untapped_land_damage",
+    "foundation.turn.upkeep_turn_start_untapped_land_damage_zero"
+  ],
+  "set_cases": [
+    "set.2ED.power_surge"
+  ]
+}

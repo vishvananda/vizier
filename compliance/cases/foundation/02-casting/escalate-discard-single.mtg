@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.escalate.discard_single";
+case = "A printed Escalate spell with one chosen mode requires no additional payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+
+state {
+  card oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $subject { owner = A; zone = hand; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1]; target_group 1 = [$target]; };
+}

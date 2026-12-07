@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.flurry_damage_life";
+case = "The second spell damages opponents and gains its controller life once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "flurry", "cast", "trigger"];
+covers = ["207.2c", "601.2", "603.2", "608.2c"];
+
+state {
+  card "Cori Mountain Stalwart" as $subject { owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+actions {
+  A cast "Urza's Bauble" as $first;
+  A cast "Urza's Bauble" as $second;
+  A cast "Urza's Bauble" as $third;
+}

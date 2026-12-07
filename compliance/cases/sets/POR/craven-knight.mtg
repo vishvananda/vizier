@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.POR.craven-knight";
+case = "Craven Knight cannot block an otherwise legal attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Craven Knight", "combat", "blocking", "restriction"];
+covers = ["509.1b", "509.1i"];
+
+state {
+  card "Craven Knight" as $knight {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$knight -> $attacker];
+}

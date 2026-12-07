@@ -1,0 +1,28 @@
+Review the exact paused failed lineage in retirement-snapshot.json. This is a
+permanent park-only disposition, not a repair plan or implementation task.
+Read retirement-context.guidance, the selected assignment, admitted manifest,
+retained compatibility decision, rejecting review, terminal editor feedback,
+claims, memberships and consumed budgets. Do not edit files or run builds.
+
+Return one JSON object with exactly:
+{"decision":"park|refused","summary":"reason, at most 2000 characters",
+ "snapshot_digest":"exact retirement-context snapshot_digest",
+ "claims":[],"evidence":["retirement-context","retirement-snapshot"]}
+
+For park, claims must account for EVERY snapshot claim, in its existing sorted
+order, with exactly claim_key, owner, disposition and reason. Copy claim_key
+unchanged and owner from job_id. Use disposition retain-oracle for every
+claim_kind oracle; use release for every other claim. Each reason must be
+nonempty and at most 1000 characters. Explain full-lineage retirement, not only
+the currently conflicting keys. The Oracle tombstone prevents this failed card
+from silently entering a new attempt. No claim can transfer to a new owner.
+
+For refused, claims must be empty. A refusal leaves the paused lineage and all
+claims unchanged. Refuse when the supplied evidence cannot support permanent
+retirement of the entire incomplete, unpublished lineage.
+
+Never authorize a new assignment, retry, candidate, successful delivery,
+compatibility waiver, budget refund or source change. Historical candidates,
+manifests, receipts, attempts and memberships remain retained. A format-only
+correction cannot change park/refused, snapshot binding or substantive claim
+ownership/disposition. Correcting explanatory wording does not grant authority.

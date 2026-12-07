@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Rhox War Monk",
+  "oracle_id": "5c05c350-1b11-4dda-9de6-01c7e0f07ffc",
+  "collector_numbers": [
+    "188"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.ALA.rhox-war-monk",
+    "set.ALA.rhox-war-monk.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.rhox-war-monk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green, white]",
+        "power": 3,
+        "subtypes": "[\"Monk\", \"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ALA.rhox-war-monk.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

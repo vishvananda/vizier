@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MKM.urgent-necropsy";
+case = "Mandatory evidence pays the summed mana value of all four permanent targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Urgent Necropsy", "collect-evidence", "additional-cost"];
+covers = ["601.2c", "601.2f", "601.2h", "701.59a", "701.59b"];
+
+state {
+  card "Urgent Necropsy" as $subject { owner = A; zone = hand; }
+  card "Guardian Idol" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Sea Spirit" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Ghitu War Cry" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Sarkhan Vol" as $walker { counters = {"loyalty": 3}; owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $evidence { owner = A; zone = graveyard; }
+  card "Ulamog's Crusher" as $second_evidence { owner = A; zone = graveyard; }
+  mana A = { colorless: 2, black: 1, green: 1 };
+}
+actions {
+  A cast $subject choosing { target_group 1 = [$artifact]; target_group 2 = [$creature]; target_group 3 = [$enchantment]; target_group 4 = [$walker]; sacrifice = $evidence; sacrifice = $second_evidence; };
+}

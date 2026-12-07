@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Ruby Leech",
+  "oracle_id": "ec6195a0-2701-40a4-882f-eb563668791a",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.mana.controller_colored_spell_tax_accepts_colored_payment",
+    "foundation.mana.controller_colored_spell_tax_rejects_generic_payment",
+    "foundation.mana.static_spell_cost_increase",
+    "foundation.mana.static_spell_cost_increase_filters_color",
+    "foundation.mana.static_spell_cost_increase_rejects_insufficient"
+  ],
+  "set_cases": [
+    "set.INV.ruby-leech"
+  ]
+}

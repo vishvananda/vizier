@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.THS.boon-satyr";
+case = "Boon Satyr can be bestowed as a flash Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Boon Satyr", "flash", "bestow", "Aura", "power-toughness"];
+covers = ["303.4", "702.8a", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f", "613.4"];
+
+state {
+  card "Balduvian Bears" as $lost { owner = A; controller = A; zone = battlefield; }
+  card "Boon Satyr" as $normal { owner = B; zone = hand; }
+  card "Boon Satyr" as $detached { owner = B; zone = hand; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; }
+  mana B = { green: 30, colorless: 2, black: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $normal choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B cast $detached choosing { mode_group 1 = [mode 2]; target_group 1 = [$lost]; };
+  A pass priority;
+  B cast "Dark Banishing" as $removal targeting $lost;
+
+  A pass priority;
+  B cast "Boon Satyr" as $satyr choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+}

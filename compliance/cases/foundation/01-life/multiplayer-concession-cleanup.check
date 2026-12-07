@@ -1,0 +1,15 @@
+legal;
+result.ended = false;
+B.participation = conceded;
+A.participation = playing;
+C.participation = playing;
+turn.active_player = A;
+priority.holder = C;
+priority.started_with = C;
+priority.passed = [];
+battlefield.objects = [];
+B.hand.objects = [];
+B.library.objects = [];
+ante.objects = [$ante];
+exile.objects = [$foreign];
+$foreign.owner = A;

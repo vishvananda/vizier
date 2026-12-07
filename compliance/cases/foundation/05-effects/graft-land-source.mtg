@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.graft_land_source";
+case = "Graft works on noncreatures and moves counters from a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graft", "parsed-oracle", "counters"];
+covers = ["702.58a", "122.5", "603.2", "608.2d"];
+state {
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  card oracle "92acb789-0e42-465c-ac16-40fefec48805" as $source { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 3, "charge": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $receiver { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $receiver;
+  A choose for $source choice 0 = $source;
+}

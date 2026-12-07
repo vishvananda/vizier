@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Hussar Patrol",
+  "oracle_id": "bd73581c-c4bd-46cb-8004-75aeafa24288",
+  "collector_numbers": [
+    "169"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.RTR.hussar-patrol",
+    "set.RTR.hussar-patrol.flash",
+    "set.RTR.hussar-patrol.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.hussar-patrol",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.hussar-patrol.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.hussar-patrol.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.entry_mode_pump_and_keyword";
+case = "Adaptive Sporesinger's chosen mode grants its target +2/+2 and vigilance for combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "modal", "power-toughness", "vigilance", "boundary:recipient-root-order"];
+covers = ["603.3c", "603.3d", "611.2a", "700.2", "702.20b"];
+
+state {
+  mana A = { colorless: 2, green: 1 };
+  card oracle "f6311b7a-7482-4b13-9f8f-13e80c98e98e" as $sporesinger { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $sporesinger;
+  A choose for $sporesinger choice 0 = 1;
+  A choose for $sporesinger choice 0 = $attacker;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+}

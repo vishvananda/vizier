@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.casting.source_graveyard_exile_library";
+case = "A source's replacement applies to milling it from a library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "source-graveyard-exile", "graveyard", "boundary:recipient-root-order"];
+covers = ["614.1a", "614.8"];
+
+definitions {
+  card @mill { name = "Generic Mill One"; types = [sorcery]; oracle_text = "Target player mills a card."; }
+}
+
+state {
+  card "Generic Banished One" as $subject { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast @mill as $mill targeting A;
+}

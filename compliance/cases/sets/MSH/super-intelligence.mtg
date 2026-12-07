@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MSH.super-intelligence";
+case = "Super Intelligence draws for the enchanted creature's controller at the beginning of that player's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Super Intelligence", "Aura", "upkeep", "attached controller", "trigger", "draw"];
+covers = ["303.4", "503.1", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card "Super Intelligence" as $intelligence { owner = A; controller = A; zone = A.hand; }
+  card "Amphin Cutthroat" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $intelligence targeting $host;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

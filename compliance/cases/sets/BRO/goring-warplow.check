@@ -1,0 +1,13 @@
+legal;
+$prototype.zone = battlefield;
+$prototype.power = 1;
+$prototype.toughness = 1;
+$prototype.colors = [black];
+$normal.zone = battlefield;
+$normal.power = 5;
+$normal.toughness = 4;
+$normal.colors = [];
+$prototype.card_types = ["Artifact", "Creature"];
+$normal.card_types = ["Artifact", "Creature"];
+$small_victim.zone = B.graveyard;
+$large_victim.zone = B.graveyard;

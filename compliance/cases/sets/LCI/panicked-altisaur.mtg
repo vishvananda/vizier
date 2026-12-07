@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.LCI.panicked-altisaur";
+case = "Panicked Altisaur's reach coexists with a tap ability that deals 2 to each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Panicked Altisaur", "activated-ability", "blocking", "combat", "damage", "mass-effect", "reach", "tap"];
+covers = ["702.17a", "602.1", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card "Panicked Altisaur" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Panicked Altisaur" as $altisaur {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Serra Angel" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+  A pass priority;
+  B activate $altisaur ability printed 2;
+  A pass priority;
+  B pass priority;
+}

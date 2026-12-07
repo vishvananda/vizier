@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Lava Tubes",
+  "oracle_id": "2ffb2647-60bb-4916-b919-cbcf18e5e424",
+  "collector_numbers": [
+    "358"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_land_type_counter",
+    "foundation.mana.dual_land_pays_either_color",
+    "foundation.turn.static_untap_restriction",
+    "foundation.turn.upkeep_removes_source_counter_gains_life"
+  ],
+  "set_cases": [
+    "set.ICE.lava-tubes"
+  ]
+}

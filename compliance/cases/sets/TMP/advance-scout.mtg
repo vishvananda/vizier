@@ -1,0 +1,56 @@
+compliance = 3;
+id = "set.TMP.advance-scout";
+case = "Advance Scout grants another attacker first strike and its temporary grant expires while its intrinsic first strike remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Advance Scout", "first strike", "activated-ability", "target", "until-end-of-turn", "combat"];
+covers = ["602.2b", "608.2c", "611.2a", "510.4", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $island1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island2 { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $late_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $late_small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Advance Scout" as $scout {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbary Apes" as $target_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $scout_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $scout ability printed 2 targeting $target;
+  A pass priority;
+  B pass priority;
+  A attack [$target, $scout] at B hold;
+  B block [$target_blocker -> $target, $scout_blocker -> $scout];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast "Twiddle" as $untap_target targeting $target;
+  B choose for $untap_target choice 0 = untap;
+  A pass priority;
+  B cast "Twiddle" as $untap_scout targeting $scout;
+  B choose for $untap_scout choice 0 = untap;
+  B attack [$late_attacker, $late_small] at A hold;
+  A block [$target -> $late_attacker, $scout -> $late_small];
+}

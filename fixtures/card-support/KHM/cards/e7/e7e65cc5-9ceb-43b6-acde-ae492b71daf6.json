@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Gnottvold Recluse",
+  "oracle_id": "e7e65cc5-9ceb-43b6-acde-ae492b71daf6",
+  "collector_numbers": [
+    "172"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.KHM.gnottvold-recluse",
+    "set.KHM.gnottvold-recluse.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KHM.gnottvold-recluse",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.KHM.gnottvold-recluse.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

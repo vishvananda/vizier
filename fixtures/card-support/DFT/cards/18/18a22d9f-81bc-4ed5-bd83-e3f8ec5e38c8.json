@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Air Response Unit",
+  "oracle_id": "18a22d9f-81bc-4ed5-bd83-e3f8ec5e38c8",
+  "collector_numbers": [
+    "1",
+    "292"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.air-response-unit-rejects-ground-blocker",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.crew_combined_power",
+    "foundation.effects.crew_rejects_insufficient_power",
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.effects.crew_single_power"
+  ],
+  "set_cases": [
+    "set.DFT.air-response-unit"
+  ]
+}

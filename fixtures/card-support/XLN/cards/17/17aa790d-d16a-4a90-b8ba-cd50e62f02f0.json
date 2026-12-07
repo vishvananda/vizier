@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Headwater Sentries",
+  "oracle_id": "17aa790d-d16a-4a90-b8ba-cd50e62f02f0",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.headwater-sentries"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.headwater-sentries",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Merfolk\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

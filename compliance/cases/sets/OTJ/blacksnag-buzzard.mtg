@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.OTJ.blacksnag-buzzard";
+case = "Blacksnag Buzzard enters without a counter before a death, plots, gains a counter after a death, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "flying", "morbid", "plot"];
+covers = ["614.12", "700.4", "702.9a", "702.170"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw_extra { owner = B; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Suntail Hawk" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Blacksnag Buzzard" as $early { owner = A; zone = hand; }
+  card "Blacksnag Buzzard" as $subject { owner = A; zone = hand; }
+  mana A = { black: 7, colorless: 1 };
+}
+
+actions {
+  A cast $early;
+  A activate $subject ability printed 3;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A cast $subject;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

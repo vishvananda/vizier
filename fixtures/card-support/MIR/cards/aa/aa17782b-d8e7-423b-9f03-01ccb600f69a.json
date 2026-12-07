@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Windreaper Falcon",
+  "oracle_id": "aa17782b-d8e7-423b-9f03-01ccb600f69a",
+  "collector_numbers": [
+    "289"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_blue_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.MIR.windreaper-falcon"
+  ]
+}

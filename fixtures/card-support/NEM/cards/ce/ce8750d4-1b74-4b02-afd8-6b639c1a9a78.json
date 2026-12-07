@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Carrion Wall",
+  "oracle_id": "ce8750d4-1b74-4b02-afd8-6b639c1a9a78",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.NEM.carrion-wall",
+    "set.NEM.carrion-wall.activated-regenerate",
+    "set.NEM.carrion-wall.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NEM.carrion-wall",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.NEM.carrion-wall.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.NEM.carrion-wall.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

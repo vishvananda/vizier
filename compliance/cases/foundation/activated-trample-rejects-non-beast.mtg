@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.activated-trample-rejects-non-beast";
+case = "A Beast-only activated trample ability cannot target a non-Beast creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activated-ability", "illegal", "target", "Beast", "trample"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  card "Krosan Groundshaker" as $groundshaker {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $non_beast {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { green: 1 };
+}
+
+actions { A activate $groundshaker ability printed 1 targeting $non_beast; }

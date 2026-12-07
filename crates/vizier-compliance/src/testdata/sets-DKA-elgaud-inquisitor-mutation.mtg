@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DKA.elgaud-inquisitor";
+case = "Elgaud Inquisitor's lifelink gains life from lethal combat damage and its death creates a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Elgaud Inquisitor", "lifelink", "combat", "dies", "token"];
+covers = ["702.15", "603.2", "700.4", "111.10"];
+
+definitions {
+  card @crusher { name = "Inquisitor Combat Crusher"; types = [creature]; subtypes = [ogre]; power = 3; toughness = 3; }
+}
+
+state {
+  card "Elgaud Inquisitor" as $inquisitor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @crusher as $crusher { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$inquisitor] at B hold;
+  B block [$crusher -> $inquisitor];
+}

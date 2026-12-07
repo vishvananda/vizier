@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Fairgrounds Patrol",
+  "oracle_id": "8b0689b5-7c68-46b3-a72a-4f97ef1d0a15",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.graveyard_token_activation_flying",
+    "foundation.effects.graveyard_token_activation_rejects_end_step",
+    "foundation.effects.graveyard_token_activation_rejects_nonempty_stack",
+    "foundation.effects.graveyard_token_activation_sorcery_only"
+  ],
+  "set_cases": [
+    "set.MH2.fairgrounds-patrol"
+  ]
+}

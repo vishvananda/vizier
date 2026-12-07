@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.effects.returned_creature_sacrificed_when_source_leaves";
+case = "A creature kept only while its returner is controlled is sacrificed when that returner leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "control", "delayed-trigger", "destroy", "graveyard", "object-identity", "sacrifice", "zone-change"];
+covers = ["108.4", "400.7", "603.7b", "608.2c", "701.17a", "701.8a"];
+
+state {
+  card "Seraph" as $seraph {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aven Envoy" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Terror" as $terror { owner = B; zone = hand; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana B = { black: 2 };
+}
+
+actions {
+  A attack [$seraph] at B hold;
+  B block [$victim -> $seraph];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B cast $terror targeting $seraph;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

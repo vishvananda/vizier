@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Greater Basilisk",
+  "oracle_id": "6e42e7dc-acd9-4125-a90d-75fd8da204b3",
+  "collector_numbers": [
+    "180"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.M11.greater-basilisk",
+    "set.M11.greater-basilisk.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.greater-basilisk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Basilisk\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.M11.greater-basilisk.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.LEG.mountain-stronghold";
+case = "Mountain Stronghold grants bands with other legendary creatures to red legends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Mountain Stronghold", "bands-with-other", "legendary", "combat", "static-ability"];
+covers = ["508.1e", "611.3b", "702.22c"];
+
+definitions {}
+
+state {
+  card "Mountain Stronghold" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Barktooth Warbeard" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "The Lady of the Mountain" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$first, $second] at B band [$first, $second] hold;
+  B block [];
+}

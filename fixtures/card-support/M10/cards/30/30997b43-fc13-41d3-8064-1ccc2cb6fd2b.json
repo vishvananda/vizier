@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Raging Goblin",
+  "oracle_id": "30997b43-fc13-41d3-8064-1ccc2cb6fd2b",
+  "collector_numbers": [
+    "153"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.10E.raging-goblin",
+    "set.10E.raging-goblin.haste",
+    "set.6ED.raging-goblin",
+    "set.6ED.raging-goblin.haste",
+    "set.7ED.raging-goblin",
+    "set.7ED.raging-goblin.haste",
+    "set.8ED.raging-goblin",
+    "set.8ED.raging-goblin.haste",
+    "set.EXO.raging-goblin",
+    "set.EXO.raging-goblin.haste",
+    "set.M10.raging-goblin",
+    "set.M10.raging-goblin.haste",
+    "set.P02.raging-goblin",
+    "set.P02.raging-goblin.haste",
+    "set.POR.raging-goblin",
+    "set.POR.raging-goblin.haste",
+    "set.S99.raging-goblin",
+    "set.S99.raging-goblin.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.raging-goblin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Berserker\", \"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M10.raging-goblin.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

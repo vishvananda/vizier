@@ -1,0 +1,15 @@
+legal;
+$shield.zone = A.graveyard;
+$shield2.zone = A.graveyard;
+$attacker.zone = battlefield;
+$attacker.power = 1;
+$attacker.damage = 1;
+$attacker.toughness = 2;
+
+$blocker.zone = B.graveyard;
+$target.zone = A.hand;
+stack.objects = [];
+$foreign.zone = B.hand;
+$opponent_probe.power = 1;
+$opponent_probe.toughness = 1;
+$remaining_shield.zone = battlefield;

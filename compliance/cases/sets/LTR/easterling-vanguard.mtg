@@ -1,0 +1,12 @@
+compliance = 3;
+id = "set.LTR.easterling-vanguard";
+case = "Easterling Vanguard amasses Orcs when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Easterling Vanguard", "death", "amass", "trigger"];
+covers = ["603.2", "603.6c", "701.47a", "701.47b"];
+
+state { mana A = { black: 2, colorless: 1 }; card "Easterling Vanguard" as $vanguard { owner = A; controller = A; zone = battlefield; } }
+
+actions { A cast "Murder" as $destroy targeting $vanguard; }

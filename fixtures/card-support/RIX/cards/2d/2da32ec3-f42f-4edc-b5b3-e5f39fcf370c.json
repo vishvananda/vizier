@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Orazca Frillback",
+  "oracle_id": "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c",
+  "collector_numbers": [
+    "140"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.JMP.orazca-frillback",
+    "set.RIX.orazca-frillback"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.orazca-frillback",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

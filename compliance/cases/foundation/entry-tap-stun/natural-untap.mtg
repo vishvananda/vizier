@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entry-tap-stun.natural-untap";
+case = "The natural untap removes stun and leaves the creature tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "stun", "counter", "targeting"];
+covers = ["122.1d", "603.2", "603.6a", "608.2b", "608.2c", "701.21a"];
+
+state {
+  card oracle "74224cce-c2ce-4456-8a97-3abbbb199385" as $source { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $target { owner = B; controller = B; zone = battlefield; tapped = true; counters = {"stun": 1}; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $other { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $own { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = B; zone = library; }
+}
+actions {
+  A attack [$own] at B;
+  B attack [$other] at A;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AER.bastion-inventor";
+case = "Bastion Inventor uses artifact assistance and its complete printed behavior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "improvise", "casting"];
+covers = ["601.2g", "601.2h", "702.126"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card "Bastion Inventor" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1 };
+  card "Urza's Bauble" as $helper1 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $helper2 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $helper3 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $helper4 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $helper5 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B cast "Murder" as $removal targeting $subject;
+}

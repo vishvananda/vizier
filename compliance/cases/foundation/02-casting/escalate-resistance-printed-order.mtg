@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.escalate.resistance_printed_order";
+case = "Printed first mode destroys the artifact creature before the third mode can protect it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost", "boundary:recipient-root-order", "persistence:escalate-printed-order"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+state {
+  mana A = { green: 3, colorless: 1 };
+  card oracle "bffdfe7b-f17a-41b6-a460-80280fe497d4" as $subject { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $dual { owner = B; controller = B; zone = battlefield; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $enchantment { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 3, mode 2, mode 1]; target_group 1 = [$dual]; target_group 2 = [$enchantment]; target_group 3 = [$dual]; };
+  A payment spend colorless;
+  A payment spend green;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  checkpoint;
+  A pass priority; B pass priority;
+}

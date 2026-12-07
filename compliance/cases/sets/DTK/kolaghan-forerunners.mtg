@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DTK.kolaghan-forerunners";
+case = "Kolaghan Forerunners dash gains haste, tramples through a blocker, and returns at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Kolaghan Forerunners", "trample", "dash", "haste", "characteristic-defining-ability"];
+covers = ["208.2", "208.2a", "302.6", "508.1", "702.19a", "702.109a", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kolaghan Forerunners" as $forerunners { owner = A; zone = hand; }
+  card "Dwarven Trader" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 2, red: 1 };
+}
+
+actions {
+  A cast $forerunners choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  A attack [$forerunners] at B hold;
+  B block [$blocker -> $forerunners];
+  A assign combat_damage from $forerunners = [$blocker: 1, B: 1];
+  B attack [] at A;
+
+}

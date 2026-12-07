@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.OTJ.reach-for-the-sky";
+case = "Reach for the Sky flashes in on an opponent's turn, grants power and reach, and draws when its Aura is put in a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Reach for the Sky", "flash", "Aura", "reach", "draw"];
+covers = ["303.4", "603.6c", "608.2c", "611.3b", "702.5", "702.8", "702.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Reach for the Sky" as $aura { owner = A; controller = A; zone = hand; }
+  card "Reach for the Sky" as $aura2 { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $doomed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scion of Ugin" as $probe_flyer { counters = {"+0/+2": 1, "-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Djinn of the Lamp" as $killer_flyer { counters = {"-0/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Island" as $draw; }
+  mana A = { colorless: 6, green: 2 };
+}
+
+actions {
+  A cast $aura targeting $target hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $aura2 targeting $doomed hold;
+  A pass priority;
+  B pass priority;
+  B attack [$probe_flyer, $killer_flyer] at A hold;
+  A block [$target -> $probe_flyer, $doomed -> $killer_flyer];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

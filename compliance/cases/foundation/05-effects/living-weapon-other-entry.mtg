@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.living_weapon.other_entry";
+case = "Living weapon does not trigger when another Equipment enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living weapon", "token", "equipment"];
+covers = ["702.92a", "603.6a", "608.2c", "704.5f"];
+
+state {
+  card oracle "5cfdfcac-57fb-4507-a97a-cccbac2d1327" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "16e555f2-5aa8-4100-a036-eed48db0e84a" as $other { owner = A; zone = hand; }
+}
+actions {
+  A cast $other;
+}

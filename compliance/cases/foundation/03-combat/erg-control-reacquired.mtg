@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.combat.erg_control_reacquired";
+case = "Reacquiring the trigger source before resolution prevents the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "end-step", "control", "boundary:recipient-root-order", "persistence:erg-control-reacquired"];
+covers = ["603.3a", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card "Erg Raiders" as $raiders { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Old Man of the Sea" as $stealer {
+    owner = C; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Unsummon" as $bounce { owner = A; zone = hand; }
+  card "Island" as $island { owner = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority;
+  C activate $stealer ability printed 2 targeting $raiders hold;
+  C pass priority; A pass priority; B pass priority;
+  A cast $bounce targeting $stealer hold;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

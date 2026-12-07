@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.GTC.murder-investigation";
+case = "Murder Investigation creates one white Soldier for each point of the enchanted creature's power when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Murder Investigation", "Aura", "dies", "power", "Soldier", "token"];
+covers = ["303.4a", "603.2", "603.7", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 3, black: 2, colorless: 1 };
+  card "Murder Investigation" as $investigation { owner = A; zone = hand; }
+  card "Giant Octopus" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $investigation targeting $host hold;
+  A pass priority; B pass priority;
+  A cast "Murder" as $destroy targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.turn.upkeep_active_player_damage";
+case = "A permanent damages the active player at the beginning of every upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "artifact", "damage", "trigger", "upkeep"];
+covers = ["120.3a", "503.1", "503.1a", "603.1", "603.2", "603.3", "608.2h"];
+
+definitions {
+  card @tablet {
+    name = "Generic Every-Upkeep Tablet";
+    types = [artifact];
+    abilities {
+      trigger upkeep active_player effect deal_damage 1;
+    }
+  }
+}
+
+state {
+  card @tablet as $tablet {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crimson Kobolds" as $a_advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Crimson Kobolds" as $b_advance {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $b_draw_card { owner = B; zone = library; }
+  card "Mountain" as $a_draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$a_advance] at B;
+  B attack [$b_advance] at A;
+  A attack [$a_advance] at B;
+}

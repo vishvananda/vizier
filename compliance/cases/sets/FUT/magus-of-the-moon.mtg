@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.FUT.magus-of-the-moon";
+case = "Magus of the Moon makes every nonbasic land a Mountain and leaves basic lands alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Magus of the Moon", "basic-land-type", "continuous-effect", "static-ability"];
+covers = ["305.6", "305.7", "604.1", "611.3a", "611.3b", "613.1d"];
+
+
+state {
+  mana A = { red: 0 };
+  card "Magus of the Moon" as $magus {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Tropical Island" as $nonbasic { owner = B; controller = B; zone = battlefield; }
+  card "Tropical Island" as $mana_land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Expedite" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $proof targeting $magus;
+}

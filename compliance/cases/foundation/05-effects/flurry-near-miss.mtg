@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.flurry_near_miss";
+case = "First spells and an opponents second spell do not trigger flurry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "flurry", "cast", "trigger"];
+covers = ["207.2c", "601.2", "603.2", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card "Indomitable Ancients" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Duelist" as $subject { owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+actions {
+  A cast "Gut Shot" as $first targeting $target;
+  A pass priority;
+  B cast "Gut Shot" as $opponent_first targeting $target;
+  A pass priority;
+  B cast "Gut Shot" as $opponent_second targeting $target;
+}

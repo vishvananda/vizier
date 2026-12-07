@@ -1,0 +1,122 @@
+//! Magic binds incarnations and counter events; the shared kernel owns the move.
+use super::{EngineFault, MagicEngine};
+use crate::state::{CounterKindId, MagicEventKind, ObjectReference, ObjectRole, TargetRef};
+use vizier_engine::counter_move::{CounterMoveHooks, move_counters};
+
+struct Hooks<'a> {
+    engine: &'a MagicEngine,
+    source: TargetRef,
+    destination: ObjectReference,
+    counter: CounterKindId,
+    mutations: &'a mut Vec<MagicEventKind>,
+}
+impl CounterMoveHooks for Hooks<'_> {
+    type Error = EngineFault;
+    fn subjects_available(&self) -> bool {
+        let (TargetRef::Object(source), ObjectReference::Live(destination)) =
+            (&self.source, &self.destination)
+        else {
+            return false;
+        };
+        source != destination && [*source, *destination].iter().all(|id| {
+            self.engine.rules_query().object(*id).is_some_and(|object| matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out))
+        })
+    }
+    fn available_counters(&self) -> i64 {
+        let TargetRef::Object(source) = self.source else {
+            return 0;
+        };
+        self.mutations
+            .iter()
+            .rev()
+            .find_map(|event| match event {
+                MagicEventKind::ObjectCounterChanged {
+                    object,
+                    kind: changed,
+                    after,
+                    ..
+                } if *object == source && *changed == self.counter => Some(after.get()),
+                _ => None,
+            })
+            .unwrap_or_else(|| {
+                self.engine
+                    .rules_query()
+                    .object(source)
+                    .and_then(|object| object.counters.get(&self.counter))
+                    .map_or(0, |count| count.get())
+            })
+    }
+    fn remove(&mut self, amount: i64) -> Result<i64, EngineFault> {
+        let before = self.available_counters();
+        let TargetRef::Object(source) = self.source else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        super::source_counter::change_kind(
+            self.engine.rules_query(),
+            &ObjectReference::Live(source),
+            self.counter,
+            -amount,
+            self.mutations,
+        )?;
+        Ok(before - self.available_counters())
+    }
+    fn place(&mut self, amount: i64) -> Result<(), EngineFault> {
+        super::source_counter::change_kind(
+            self.engine.rules_query(),
+            &self.destination,
+            self.counter,
+            amount,
+            self.mutations,
+        )
+    }
+}
+
+pub(super) fn plan(
+    engine: &MagicEngine,
+    action: &super::evaluator::CoreActionEffect,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let super::evaluator::CoreActionEffect::TransferCounters {
+        source,
+        destination,
+        counter,
+        count,
+    } = action
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    let mut hooks = Hooks {
+        engine,
+        source: source.clone(),
+        destination: destination.clone(),
+        counter: *counter,
+        mutations,
+    };
+    move_counters(&mut hooks, *count)
+}
+
+pub(super) fn available(engine: &MagicEngine, ability: &crate::state::StackAbilityState) -> bool {
+    let ObjectReference::Live(source) = ability.source else {
+        return false;
+    };
+    let Some(crate::state::TypedValue::Object(destination)) = ability.captured.first() else {
+        return false;
+    };
+    let Some((counter, count)) = engine
+        .pack
+        .catalog()
+        .program(ability.program)
+        .and_then(vizier_content_magic::decode_counter_move)
+    else {
+        return false;
+    };
+    let mut mutations = Vec::new();
+    let hooks = Hooks {
+        engine,
+        source: TargetRef::Object(source),
+        destination: destination.clone(),
+        counter: super::source_counter::kind_id(counter),
+        mutations: &mut mutations,
+    };
+    hooks.subjects_available() && hooks.available_counters() >= i64::from(count)
+}

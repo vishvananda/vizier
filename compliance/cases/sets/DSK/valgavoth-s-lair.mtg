@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DSK.valgavoth-s-lair";
+case = "Valgavoth's Lair enters tapped, records a color, produces it, and has hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Valgavoth's Lair", "enchantment", "land", "hexproof", "enters-tapped", "chosen-color", "mana", "targeting"];
+covers = ["106.1a", "106.3", "107.5", "115.1a", "305.4", "305.6", "305.7", "602.2b", "605.1a", "605.3a", "605.3b", "608.2c", "614.12", "702.11b"];
+
+state {
+  mana A = { blue: 1, colorless: 0 };
+  card "Exploration" as $extra_lands { owner = A; controller = A; zone = battlefield; }
+  card "Valgavoth's Lair" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Valgavoth's Lair" as $source { owner = A; controller = A; zone = A.hand; }
+  card "Devoted Hero" as $payment { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $entered;
+  A choose for $entered choice 0 = 1;
+  A play $source;
+  A choose for $source choice 0 = 1;
+  A cast "Twiddle" as $untap_source targeting $source;
+  A choose for $untap_source choice 0 = untap;
+  A activate $source ability printed 4;
+  A cast $payment;
+}

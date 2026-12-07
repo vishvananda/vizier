@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOM.carrion-call";
+case = "Carrion Call creates exactly two green 1/1 Phyrexian Insects whose damage shrinks a creature and poisons a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Carrion Call", "instant", "token", "green", "Phyrexian", "Insect", "infect"];
+covers = ["111.10", "111.10a", "702.90a"];
+
+state {
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Aegis Turtle" as $blocker { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4 };
+}
+
+actions {
+  B pass priority;
+  A cast "Carrion Call" as $spell;
+  B pass priority;
+  A pass priority;
+  A attack [$created_token_1, $created_token_2] at B hold;
+  B block [$blocker -> $created_token_1];
+}

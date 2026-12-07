@@ -1,0 +1,73 @@
+{
+  "schema": 2,
+  "name": "Wild Aesthir",
+  "oracle_id": "dbdf076c-18ce-45e3-8f70-0a32391ea4b6",
+  "collector_numbers": [
+    "21a",
+    "21b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ALL.wild-aesthir",
+    "set.ALL.wild-aesthir.activated-pump",
+    "set.ALL.wild-aesthir.activated-pump-once-each-turn",
+    "set.ALL.wild-aesthir.first-strike",
+    "set.ALL.wild-aesthir.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.wild-aesthir",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALL.wild-aesthir.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 2 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.ALL.wild-aesthir.activated-pump-once-each-turn",
+      "template": "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+      "bindings": {
+        "pool": "{ white: 4 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 2,
+        "toughness": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.ALL.wild-aesthir.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALL.wild-aesthir.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

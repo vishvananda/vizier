@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Consecrate Land",
+  "oracle_id": "4627691c-4ed4-4add-9cc3-2e019be2f9fd",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_land_attaches",
+    "foundation.effects.static_attached_aura_exclusion_cleans_existing",
+    "foundation.effects.static_attached_aura_exclusion_ends_with_source",
+    "foundation.effects.static_attached_aura_exclusion_rejects_other",
+    "foundation.effects.static_attached_indestructible_lethal_damage",
+    "foundation.effects.static_attached_indestructible_mass",
+    "foundation.effects.static_attached_indestructible_targeted",
+    "foundation.effects.static_attached_indestructible_zero_toughness"
+  ],
+  "set_cases": [
+    "set.2ED.consecrate_land"
+  ]
+}

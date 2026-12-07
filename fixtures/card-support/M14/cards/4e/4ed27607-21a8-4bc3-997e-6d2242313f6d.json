@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "name": "Coral Merfolk",
+  "oracle_id": "4ed27607-21a8-4bc3-997e-6d2242313f6d",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.coral-merfolk",
+    "set.M10.coral-merfolk",
+    "set.M12.coral-merfolk",
+    "set.M14.coral-merfolk",
+    "set.M20.coral-merfolk",
+    "set.USG.coral-merfolk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.coral-merfolk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Merfolk\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

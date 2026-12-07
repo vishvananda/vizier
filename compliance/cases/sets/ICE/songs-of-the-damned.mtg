@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.songs-of-the-damned";
+case = "Songs of the Damned adds one black mana per creature card in its caster's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Songs of the Damned", "graveyard", "mana"];
+covers = ["106.1a", "106.3", "106.4", "608.2c"];
+
+
+state {
+  card "Dwarven Trader" as $creature_one { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $creature_two { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $creature_three { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $artifact { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $opposing_creature { owner = B; zone = graveyard; }
+  card "Songs of the Damned" as $songs { owner = A; zone = hand; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $songs;
+  A cast "Dread Shade" as $followup;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.combat.attached_combat_trigger_survives_departure";
+case = "An attached creature's combat trigger makes its controller lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "combat", "trigger", "life-loss"];
+covers = ["603.2", "603.3", "508.1", "119.3"];
+
+state {
+  mana B = { black: 3, red: 1, colorless: 2 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Devoted Hero" as $host { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  B cast "Contaminated Bond" as $curse targeting $host hold;
+  B pass priority;
+  A pass priority;
+  B attack [$host] at A hold;
+  B cast "Bilbo's Deadly Slice" as $remove targeting $host;
+  B pass priority;
+  A pass priority;
+}

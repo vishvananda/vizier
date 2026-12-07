@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.attached_characteristic_override_removes_static";
+case = "Ability removal stops a creature static anthem from applying in a later layer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "ability-removal", "type-change", "layers"];
+covers = ["303.4", "611.3b", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card "Kongming, \"Sleeping Dragon\"" as $lord { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Kasmina's Transmutation" as $aura targeting $lord;
+}

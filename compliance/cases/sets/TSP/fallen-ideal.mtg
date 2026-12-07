@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TSP.fallen-ideal";
+case = "Fallen Ideal grants flying and a sacrifice pump, then returns from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Fallen Ideal", "Aura", "flying", "sacrifice", "trigger"];
+covers = ["303.4", "702.9", "602.2b", "603.2", "701.17"];
+
+# Review: Existing attached-characteristic/granted-ability and source-aura-graveyard-return programs in the compiler, Magic continuous effects and zone triggers. Positive/negative proof: foundation.effects.aura_graveyard_return_host_dies, foundation.effects.aura_graveyard_return_owner and foundation.effects.aura_graveyard_return_near_misses. Stacking and expiration are checked in threshold_aura_packet_tests.
+# Recipient impact: composes existing typed shapes; recipient support remains unverified on this base.
+
+state {
+  mana A = { colorless: 5, black: 2, green: 1 };
+  card "Fallen Ideal" as $aura { owner = A; controller = A; zone = hand; }
+  card "Fallen Ideal" as $trigger_aura { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $trigger_host { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Plummet" as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A cast $trigger_aura targeting $trigger_host;
+  A activate $creature ability printed 1 hold creating $pump choosing { sacrifice = $sacrifice; };
+  A pass priority;
+  B pass priority;
+  A cast "Plummet" as $destroy_spell targeting $trigger_host;
+}

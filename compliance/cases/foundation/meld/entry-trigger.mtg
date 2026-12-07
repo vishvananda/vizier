@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.meld.entry_trigger";
+case = "The real meld result enters and triggers its printed ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["meld", "boundary:recipient-root-order", "persistence:printed-meld-entry"];
+covers = ["701.42", "603.6a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "852edc00-9d98-427c-9869-7d0c8c121118" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c29ae09-cc93-4a2a-b432-3c78ae01c1ed" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $partner;
+  checkpoint;
+  A pass priority; B pass priority;
+}

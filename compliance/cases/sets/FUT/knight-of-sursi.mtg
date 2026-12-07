@@ -1,0 +1,66 @@
+compliance = 3;
+id = "set.FUT.knight-of-sursi";
+case = "Knight of Sursi suspends for three upkeeps, casts on the last counter, and attacks with haste, flying and flanking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Knight of Sursi", "flying", "flanking", "suspend", "haste"];
+covers = ["702.25", "702.9", "702.62"];
+
+
+state {
+  card "Forest" as $lure_mana_1 { owner = A; zone = battlefield; }
+  card "Forest" as $lure_mana_2 { owner = A; zone = battlefield; }
+  card "Forest" as $lure_mana_3 { owner = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Knight of Sursi" as $sursi { owner = A; controller = A; zone = hand; }
+  card "Forest" as $a_draw_1 { owner = A; zone = library; }
+  card "Forest" as $b_draw_1 { owner = B; zone = library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = library; }
+  card "Forest" as $a_draw_3 { owner = A; zone = library; }
+  card "Forest" as $b_draw_3 { owner = B; zone = library; }
+  card "Bog Imp" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Dune Beetle" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $sursi ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $sursi choice 0 = $sursi;
+  A pass priority;
+  B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Lure" as $lure targeting $sursi;
+  A attack [$sursi] at B hold;
+  B block [$flyer -> $sursi];
+  A pass priority;
+  B pass priority;
+}

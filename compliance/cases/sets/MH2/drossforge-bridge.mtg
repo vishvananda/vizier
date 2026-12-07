@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.drossforge-bridge";
+case = "Drossforge Bridge resists destruction and produces its printed mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Drossforge Bridge", "indestructible", "artifact", "land", "mana"];
+covers = ["305.4", "605.1a", "701.8b", "702.12b"];
+
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card oracle "44b83535-fdbf-4307-bf53-ca20470a768d" as $entered { owner = A; controller = A; zone = A.hand; }
+  card oracle "44b83535-fdbf-4307-bf53-ca20470a768d" as $resist { owner = A; controller = A; zone = battlefield; }
+  card oracle "44b83535-fdbf-4307-bf53-ca20470a768d" as $mana_0 { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card oracle "44b83535-fdbf-4307-bf53-ca20470a768d" as $mana_1 { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A cast oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $destroy targeting $resist;
+  A activate $mana_0 ability printed 3 producing black;
+  A cast oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $spell_0;
+  A activate $mana_1 ability printed 3 producing red;
+  A cast oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_1;
+}

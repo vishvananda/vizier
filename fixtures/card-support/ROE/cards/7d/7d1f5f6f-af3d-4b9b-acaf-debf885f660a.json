@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Jwari Scuttler",
+  "oracle_id": "7d1f5f6f-af3d-4b9b-acaf-debf885f660a",
+  "collector_numbers": [
+    "73"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ROE.jwari-scuttler"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.jwari-scuttler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Crab\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

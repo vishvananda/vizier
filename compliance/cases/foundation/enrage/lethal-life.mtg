@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.enrage.lethal_life";
+case = "Lethal combat damage still queues and resolves the source life trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:enrage", "parsed-oracle", "damage", "trigger"];
+covers = ["207.2c", "120.8", "603.2", "603.3"];
+
+state {
+  card oracle "f5ef25fb-545e-41b7-8fed-d3cfff3d8668" as $subject { owner = B; controller = B; zone = battlefield; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$subject -> $attacker];
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Revered Dead",
+  "oracle_id": "96a57ce0-f1ab-4af7-8c18-8e35aad11780",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.PLC.revered-dead",
+    "set.PLC.revered-dead.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLC.revered-dead",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Soldier\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PLC.revered-dead.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

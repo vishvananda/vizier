@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.NEM.predator-flagship";
+case = "Predator, Flagship grants flying for combat blocks, destroys a flying creature, and loses its grant at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Predator, Flagship", "activated-ability", "flying", "destroy"];
+covers = ["602.2b", "608.2c", "611.2a", "702.9a", "701.8a"];
+
+state {
+  card "Mountain" as $fault_payment_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $fault_payment_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $fault_payment_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $fault_payment_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $fault_payment_5 { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Predator, Flagship" as $grant_ship { owner = B; controller = B; zone = battlefield; }
+  card "Predator, Flagship" as $destroy_ship { owner = A; controller = A; zone = battlefield; }
+  card "Aven Envoy" as $attacker { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Barbarian Horde" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Scion of Ugin" as $victim { counters = {"-1/-1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 5 };
+  mana B = { colorless: 2 };
+}
+
+actions {
+  A activate $destroy_ship ability printed 2 targeting $victim;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $grant_ship ability printed 1 targeting $blocker hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B activate $fault_payment_1 ability printed 1;
+  B activate $fault_payment_2 ability printed 1;
+  B activate $fault_payment_3 ability printed 1;
+  B activate $fault_payment_4 ability printed 1;
+  B activate $fault_payment_5 ability printed 1;
+  B cast "Fault Line" as $damage choosing { variable x = 3; };
+}

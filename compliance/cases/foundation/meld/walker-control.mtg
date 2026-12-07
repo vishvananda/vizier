@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.meld.printed_walker_unprotected_control";
+case = "The same Shock can target the planeswalker without the Ward";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:meld-walker-control", "meld", "boundary:recipient-root-order"];
+covers = ["701.42", "603.2", "601.2"];
+state {
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $walker { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 6}; }
+  card oracle "a89ad91e-2bc2-45f4-b32c-fb2b67a2019e" as $ward { owner = A; zone = hand; }
+  card oracle "7cb29569-48e1-4782-9906-fad155ebfafe" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  checkpoint;
+  A cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock targeting $walker;
+}

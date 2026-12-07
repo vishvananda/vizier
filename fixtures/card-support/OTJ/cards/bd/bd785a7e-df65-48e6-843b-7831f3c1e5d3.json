@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Voracious Varmint",
+  "oracle_id": "bd785a7e-df65-48e6-843b-7831f3c1e5d3",
+  "collector_numbers": [
+    "188"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact_or_enchantment_accepts_both",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_creature",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_land",
+    "foundation.effects.sacrifice_exiles_target_player_graveyard",
+    "foundation.exert.vigilance"
+  ],
+  "set_cases": [
+    "set.OTJ.voracious-varmint"
+  ]
+}

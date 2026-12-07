@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.connive_nonland";
+case = "Connive draws before its controller discards a nonland card and puts a counter on the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "connive", "draw", "discard", "counter"];
+covers = ["701.50a"];
+
+definitions {
+  card @spell {
+    name = "Generic Connive Spell";
+    mana_cost = [colored blue 1]; colors = [blue]; types = [instant];
+    oracle_text = "Target creature connives.";
+  }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @spell as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+}
+
+actions {
+  A cast $spell targeting $creature;
+  A choose for $spell choice 0 = $drawn;
+}

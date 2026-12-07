@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Rat",
+  "oracle_id": "5ea4d1d7-219b-4842-99ea-291842baca0d",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-rat",
+    "set.PTK.zodiac-rat.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-rat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Rat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-rat.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

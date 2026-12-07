@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.M15.unmake-the-graves";
+case = "Unmake the Graves convokes black and generic costs and may return two, one, or zero creature cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Unmake the Graves", "instant", "convoke", "graveyard", "return-to-hand", "target", "creature"];
+covers = ["400.7", "601.2", "608.2c", "702.51"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Unmake the Graves" as $unmake_two { owner = A; controller = A; zone = A.hand; }
+  card "Unmake the Graves" as $unmake_one { owner = B; controller = B; zone = B.hand; }
+  card "Unmake the Graves" as $unmake_zero { owner = B; controller = B; zone = B.hand; }
+  card "Runeclaw Bear" as $first { owner = A; controller = A; zone = A.graveyard; }
+  card "Runeclaw Bear" as $second { owner = A; controller = A; zone = A.graveyard; }
+  card "Runeclaw Bear" as $third { owner = B; zone = B.graveyard; }
+  card "Muck Rats" as $convoke_one { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Runeclaw Bear" as $convoke_two { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { colorless: 3 };
+  mana B = { black: 10 };
+}
+
+actions {
+  A cast $unmake_two choosing { target_group 1 = [$first, $second]; };
+  A pass priority;
+  B cast $unmake_one choosing { target_group 1 = [$third]; };
+  A pass priority;
+  B cast $unmake_zero choosing { target_group 1 = []; };
+}

@@ -1,0 +1,17 @@
+legal;
+$created_token_1.name = "Angel Token";
+$created_token_1.controller = A;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Angel"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$one.tapped = false;
+$two.tapped = false;
+$blocker.zone = B.graveyard;
+$unsaddled.zone = battlefield;
+$unsaddled.damage = 0;
+A.life = 28;
+B.life = 11;
+stack.objects = [];
+battlefield.objects = [$subject, $unsaddled, $one, $two, $created_token_1];

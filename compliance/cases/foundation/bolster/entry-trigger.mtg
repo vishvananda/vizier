@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.bolster.entry_trigger";
+case = "Triggered bolster uses the same controller choice and counter action";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "bolster", "trigger", "choice"];
+covers = ["701.39a", "603.1", "122.1", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 4 };
+  card oracle "747ee321-f2dc-4d27-90cd-c4e610086958" as $subject { owner = A; zone = hand; }
+  card oracle "8f80a7be-3da3-4e84-82a8-dd5d4b2c3f32" as $ally { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $ally;
+}

@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.CHK.kami-of-lunacy";
+case = "Kami of Lunacy returns a Spirit card at soulshift's mana value limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kami of Lunacy", "flying", "soulshift", "Spirit", "mana value"];
+covers = ["702.9a", "702.46a", "603.3d", "608.2d"];
+
+# Recipient impact: composes existing supported typed shapes; no new representation.
+# Shared owners: compiler_triggers/soulshift.rs; shared source-death capture and optional target zone move.
+# Native proof (positive and negative):
+#   foundation.combat.flying_rejects_ground_blocker
+#   foundation.effects.soulshift_declines
+#   foundation.effects.soulshift_exile_is_not_death
+#   foundation.effects.soulshift_inclusive
+#   foundation.effects.soulshift_rejects_nonspirit
+#   foundation.effects.soulshift_rejects_opponent_graveyard
+#   foundation.effects.soulshift_rejects_too_large
+#   foundation.effects.soulshift_target_leaves_before_resolution
+# Recipient support is unverified on this base; native evidence is not PlayerView admission.
+
+definitions {}
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card "Kami of Lunacy" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Kami of Lunacy" as $declining { owner = A; controller = A; zone = battlefield; }
+  card "Banshee of the Dread Choir" as $declined_card { owner = A; zone = A.graveyard; }
+  card "Banshee of the Dread Choir" as $spirit { owner = A; zone = A.graveyard; }
+  card "Kami of the Palace Fields" as $too_expensive { owner = A; zone = A.graveyard; }
+  card "Bonebreaker Giant" as $wrong_type { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast "Go for the Throat" as $removal targeting $subject;
+  A choose for $subject choice 0 = $spirit;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $subject;
+  A cast "Go for the Throat" as $second_removal targeting $declining;
+  A choose for $declining choice 0 = $declined_card;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

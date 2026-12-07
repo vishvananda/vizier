@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.modular_entry_0";
+case = "Modular 0 enters with exactly its printed number of plus-one counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modular", "parsed-oracle", "boundary:recipient-root-order", "counters", "death-trigger"];
+covers = ["702.43a", "603.10a", "608.2b", "608.2d", "122.1a"];
+
+definitions {
+  card @source { name = "Generic Modular Host"; types = [artifact, creature]; power = 0; toughness = 0; mana_cost = [generic 1]; oracle_text = "Modular 0"; }
+  card @target { name = "Generic Modular Receiver"; types = [artifact, creature]; power = 2; toughness = 2; }
+  card @destroy { name = "Generic Modular Removal"; types = [instant]; oracle_text = "Destroy target creature."; }
+  card @exile { name = "Generic Modular Exile"; types = [instant]; oracle_text = "Exile target creature."; }
+  card @bounce { name = "Generic Modular Bounce"; types = [instant]; oracle_text = "Return target creature to its owner's hand."; }
+}
+state {
+  card @source as $source { owner = A; zone = hand; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  mana A = { colorless: 1 };
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $source;
+}

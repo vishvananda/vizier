@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ZEN.savage-silhouette";
+case = "Savage Silhouette grants +2/+2 and regenerates its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Savage Silhouette", "Aura", "regeneration"];
+covers = ["303.4", "611.3", "602.2", "701.15"];
+
+# Review: Existing attached-characteristic and granted-ability programs in compiler_continuous_effect/regeneration.rs and vizier-magic regeneration. Positive/one-shot proof: foundation.effects.regeneration_replaces_destruction and foundation.effects.regeneration_shields_are_one_shot.
+# Recipient impact: composes existing typed shapes; recipient support remains unverified on this base.
+
+definitions {}
+
+state {
+  mana A = { black: 1, green: 2, colorless: 4 };
+  card "Savage Silhouette" as $aura { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; damage = 1; }
+  card "Go for the Throat" as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A activate $creature ability printed 1;
+  A cast "Go for the Throat" as $destroy_spell targeting $creature;
+}

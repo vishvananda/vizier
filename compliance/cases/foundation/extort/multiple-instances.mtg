@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.extort.multiple_instances";
+case = "Two printed extort sources each allow exactly one separate hybrid payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "extort", "cast", "life", "optional-payment", "persistence:extort-multiple-instances"];
+covers = ["119.3", "603.2", "603.3", "608.2c", "702.101a"];
+
+
+state {
+  card oracle "06b1fd96-a3ad-4ebd-9ea4-b3cfb4c9c43d" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $spell { owner = A; zone = hand; }
+  card oracle "8f5c52d2-0583-4c94-a043-15b2118877fa" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 1 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A payment auto;
+  checkpoint;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+}

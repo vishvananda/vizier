@@ -1,0 +1,23 @@
+legal;
+$artisan.zone = battlefield;
+$artisan.power = 1;
+$artisan.toughness = 4;
+$reacher.zone = battlefield;
+$flyer.zone = battlefield;
+
+$artisan.counter["+1/+1"] = 1;
+$servos.zone = battlefield;
+$servos.counter["+1/+1"] = absent;
+$servos.power = 0;
+$servos.toughness = 3;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Servo Token";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Servo"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$artisan, $reacher, $flyer, $servos, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Dross Ripper",
+  "oracle_id": "bf3b7489-e9d6-4b3c-9fb8-3bb727584db9",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.MBS.dross-ripper",
+    "set.MBS.dross-ripper.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.dross-ripper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Dog\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MBS.dross-ripper.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 2 }",
+        "position": 1,
+        "power": 3,
+        "power_change": 1,
+        "toughness": 3,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

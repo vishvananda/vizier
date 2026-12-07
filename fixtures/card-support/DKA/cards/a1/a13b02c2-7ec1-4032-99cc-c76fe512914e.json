@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Hollowhenge Beast",
+  "oracle_id": "a13b02c2-7ec1-4032-99cc-c76fe512914e",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DKA.hollowhenge-beast"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.hollowhenge-beast",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

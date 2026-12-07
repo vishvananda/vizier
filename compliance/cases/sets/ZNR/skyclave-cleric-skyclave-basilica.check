@@ -1,0 +1,13 @@
+legal;
+$cleric.zone = battlefield;
+$cleric.power = 1;
+$cleric.toughness = 3;
+$land.zone = battlefield;
+$land.name = "Skyclave Basilica";
+$land.card_types = ["Land"];
+A.life = 22;
+$land.tapped = true;
+$untap_spell.zone = A.graveyard;
+$white_spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];

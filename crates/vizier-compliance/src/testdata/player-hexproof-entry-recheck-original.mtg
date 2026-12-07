@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.player-hexproof.resolution-recheck";
+case = "A ward entering in response makes an opposing player target illegal at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "player-hexproof", "targeting"];
+covers = ["702.11c", "115.1a", "115.1b", "608.2b"];
+definitions {
+  card @ward { name = "Generic Player Ward"; types = [creature]; power = 2; toughness = 3; oracle_text = "Flash\nYou have hexproof."; }
+}
+state {
+  mana B = { green: 1 };
+  card @ward as $ward { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+actions {
+  B cast "Hornet Sting" as $bolt targeting A hold;
+  B pass priority;
+  A cast $ward;
+}

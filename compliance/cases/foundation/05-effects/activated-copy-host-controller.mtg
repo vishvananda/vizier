@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.effects.activated_copy_host_controller";
+case = "Dual Casting copies a spell its enchanted creature controller controls and lets that player choose new targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "copy", "targeting", "activated"];
+covers = ["303.4a", "602.2", "707.10", "707.10c"];
+
+state {
+  mana A = { red: 4, blue: 1, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $victim { owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast oracle "4d22b01b-63dd-4698-a221-0acaefb2000b" as $aura targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell targeting B hold;
+  B activate $host ability printed 1 targeting $spell hold;
+  B pass priority;
+  A pass priority;
+  B choose for $host choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

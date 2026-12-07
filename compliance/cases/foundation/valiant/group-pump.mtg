@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.valiant.group_pump";
+case = "group pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "valiant", "targeting", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "115.1"];
+
+
+state {
+  mana A = { blue: 2 };
+  card oracle "523d075d-b577-4f24-8c14-9a76761a2eaf" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "523d075d-b577-4f24-8c14-9a76761a2eaf" as $ally { owner = B; controller = A; zone = battlefield; }
+  card oracle "523d075d-b577-4f24-8c14-9a76761a2eaf" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $other { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $first targeting $subject;
+  A cast oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $second targeting $subject;
+}

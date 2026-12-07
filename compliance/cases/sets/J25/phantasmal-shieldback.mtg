@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.J25.phantasmal-shieldback";
+case = "Spell and ability targeting sacrifice Shieldbacks and draw for their controller, including a borrowed one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Phantasmal Shieldback", "target-trigger", "sacrifice", "dies-trigger", "draw"];
+covers = ["115.1", "603.2", "603.3", "608.2b", "701.17a", "701.18a"];
+
+state {
+  mana A = { green: 1 };
+  card "Phantasmal Shieldback" as $shieldback { owner = A; controller = A; zone = battlefield; }
+  card "Phantasmal Shieldback" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card "Phantasmal Shieldback" as $untargeted { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scorching Spear" as $owner_top { owner = B; zone = library; }
+  card "Scorching Spear" as $second_draw { owner = A; zone = library; }
+  card "Scorching Spear" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Giant Growth" as $spell targeting $shieldback;
+  A activate $pinger ability printed 1 targeting $borrowed;
+}

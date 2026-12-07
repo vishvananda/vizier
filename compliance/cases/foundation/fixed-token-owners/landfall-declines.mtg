@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.fixed_token_owners.landfall_declines";
+case = "Emeria Angel's controller can decline its Bird after a land enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "landfall", "optional", "persistence:landfall-optional-fixed-token"];
+covers = ["305.1", "603.2", "603.3a", "608.2d"];
+
+state {
+  card oracle "ea6616e4-db8d-4905-80f8-cb0162906850" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = [];
+}

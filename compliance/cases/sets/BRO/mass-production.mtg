@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.BRO.mass-production";
+case = "Mass Production creates four 1/1 colorless Soldier artifact creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Mass Production", "create-token", "artifact"];
+covers = ["111.1", "111.2", "111.4", "608.2c"];
+
+state {}
+
+actions {
+  A cast "Mass Production" as $spell;
+}

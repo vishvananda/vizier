@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.poison_target_controller";
+case = "Destroying a generic flying creature poisons its controller, not its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "poison", "counter", "controller", "destroy"];
+covers = ["115.1a", "122.1", "701.7a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dawn Gryff" as $flier { owner = B; controller = A; zone = battlefield; }
+  mana A = { green: 3 };
+}
+
+actions { A cast "Pistus Strike" as $strike targeting $flier; }

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MRD.nuisance-engine";
+case = "Nuisance Engine creates a colorless 0/1 Pest artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Nuisance Engine", "activated-ability", "artifact", "create-token", "tap", "token"];
+covers = ["111.1", "111.2", "111.3", "602.2b", "608.2c", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Nuisance Engine" as $engine { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $engine ability printed 1 creating $pest;
+  A pass priority;
+  B pass priority;
+}

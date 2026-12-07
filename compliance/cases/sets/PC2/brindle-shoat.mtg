@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.PC2.brindle-shoat";
+case = "When an opponent-owned Brindle Shoat dies its last controller creates a 3/3 green Boar";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PC2", "Brindle Shoat", "dies", "create token", "Boar"];
+covers = ["111.1", "111.3", "603.1", "603.6c", "608.2c"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card "Brindle Shoat" as $subject { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Murder" as $destroy targeting $subject;
+}

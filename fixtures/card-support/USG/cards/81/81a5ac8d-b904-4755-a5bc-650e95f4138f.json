@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Pegasus Charger",
+  "oracle_id": "81a5ac8d-b904-4755-a5bc-650e95f4138f",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.USG.pegasus-charger",
+    "set.USG.pegasus-charger.first-strike",
+    "set.USG.pegasus-charger.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.pegasus-charger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Pegasus\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.USG.pegasus-charger.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.USG.pegasus-charger.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

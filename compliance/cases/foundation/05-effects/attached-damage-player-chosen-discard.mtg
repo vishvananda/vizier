@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_player_chosen_discard";
+case = "The damaged player chooses two cards regardless of Aura or creature controller and discards as many as possible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "damage", "trigger", "discard", "persistence:attached-damage-player-discard"];
+covers = ["303.4", "603.2", "608.2c", "400.7", "701.7", "701.15"];
+
+state {
+  mana A = { blue: 1, black: 1, red: 1, colorless: 3, white: 3 };
+  card "Elder Mastery" as $aura { owner = A; zone = A.hand; }
+  card "Fledgling Mawcor" as $source { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fledgling Mawcor" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $first { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $second { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $short { owner = B; zone = B.hand; }
+}
+actions {
+  A cast $aura targeting $source;
+  A activate $other ability printed 2 targeting B;
+  A pass priority;
+  B activate $source ability printed 2 targeting $other;
+  A cast "Burst of Energy" as $reset1 targeting $source;
+  A pass priority;
+  B activate $source ability printed 2 targeting A;
+  checkpoint;
+  A choose for $aura choice 0 = [$first, $second];
+  A cast "Burst of Energy" as $reset2 targeting $source;
+  A pass priority;
+  B activate $source ability printed 2 targeting B;
+  checkpoint;
+  B choose for $aura choice 0 = [$short];
+  A cast "Burst of Energy" as $reset3 targeting $source;
+  A pass priority;
+  B activate $source ability printed 2 targeting B;
+}

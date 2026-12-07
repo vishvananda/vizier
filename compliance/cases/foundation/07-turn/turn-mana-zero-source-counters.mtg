@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.turn.turn_mana_zero_source_counters";
+case = "Gardenize produces zero mana with only time counters on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "step-trigger", "mana", "persistence:turn-mana-zero-source-counters"];
+covers = ["122.1", "505.1", "603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e74a2a4c-ca3c-49e8-9b0f-b4d1bb91fb54" as $garden { owner = A; zone = battlefield; counters = { "time": 2 }; }
+}
+actions {
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

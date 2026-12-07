@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.RAV.fists-of-ironwood";
+case = "Fists of Ironwood creates two Saprolings and grants trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Fists of Ironwood", "aura", "trample", "token", "enters"];
+covers = ["303.4a", "603.2", "611.2a", "701.6a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card "Balduvian Bears" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fists of Ironwood" as $aura { owner = A; zone = hand; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $bearer;
+  A attack [$bearer] at B hold;
+  B block [$blocker -> $bearer];
+  A assign combat_damage from $bearer = [$blocker: 1, B: 1];
+}

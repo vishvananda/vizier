@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M11.roc-egg";
+case = "Roc Egg blocks a lethal attack and creates a flying Bird when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Roc Egg", "defender", "dies", "Bird", "flying"];
+covers = ["702.3", "603.2", "111.1", "702.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Roc Egg" as $egg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Barbarian Horde" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$egg -> $attacker];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

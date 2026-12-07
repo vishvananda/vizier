@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.activated_combat_source_prevention";
+case = "Lady Evangela prevents the target's outgoing damage in both combat damage steps while allowing incoming combat damage and noncombat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "combat", "prevention"];
+covers = ["602.2b", "608.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Lady Evangela" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spikeshot Elder" as $target { counters = {"+1/+1": 1, "+0/+2": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Horned Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 2, black: 1, red: 2, colorless: 2 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A activate $target ability printed 1 targeting B;
+  A cast "Double Cleave" as $grant targeting $target;
+  A attack [$target, $other] at B hold;
+  B block [$blocker -> $target];
+}

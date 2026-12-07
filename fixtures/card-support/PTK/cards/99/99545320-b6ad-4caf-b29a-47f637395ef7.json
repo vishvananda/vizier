@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Trained Jackal",
+  "oracle_id": "99545320-b6ad-4caf-b29a-47f637395ef7",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.trained-jackal"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.trained-jackal",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Jackal\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

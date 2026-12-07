@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Panther Warriors",
+  "oracle_id": "ef7788af-8edc-46df-a5b6-895c734ea423",
+  "collector_numbers": [
+    "180"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.panther-warriors",
+    "set.POR.panther-warriors",
+    "set.VIS.panther-warriors"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.panther-warriors",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Cat\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+compliance = 3;
+id = "foundation.auras.controlled-artifact-reject-nonartifact";
+case = "Controlled artifact Aura: controlled-artifact-reject-nonartifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "ward", "linked-exile"];
+covers = ["303.4", "603.2", "610.3", "702.21a"];
+# Existing typed attachment and granted-trigger owners; recipient support unverified.
+state { mana A = { white: 1 }; card "Urza's Bauble" as $eligible { owner = A; controller = A; zone = battlefield; } card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; } }
+actions { A cast "Hardlight Containment" as $aura targeting $target; }

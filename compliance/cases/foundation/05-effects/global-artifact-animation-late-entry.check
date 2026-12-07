@@ -1,0 +1,13 @@
+legal;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+$entrant.card_types = ["Artifact", "Creature"];
+$entrant.power = 2;
+$entrant.toughness = 2;
+$entrant.tapped = true;
+$original.power = 3;
+$original.toughness = 3;
+$original.tapped = true;
+B.life = 20;
+B.library.objects = [$would_draw];
+stack.objects = [];

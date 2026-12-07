@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.BNG.chromanticore";
+case = "Chromanticore and its bestowed host both fly, first strike, trample, gain life and remain untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Chromanticore", "bestow", "flying", "first strike", "vigilance", "trample", "lifelink"];
+covers = ["702.103", "702.7", "702.9", "702.15", "702.19", "702.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 2 };
+  card "Armored Warhorse" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloud Djinn" as $blocker { counters = {"+1/+1": 2, "-0/-1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloud Djinn" as $own_blocker { counters = {"+1/+1": 2, "-0/-1": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Chromanticore" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Chromanticore" as $bestow { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $bestow choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; };
+  A attack [$target, $creature] at B hold;
+  B block [$blocker -> $target, $own_blocker -> $creature];
+  A assign combat_damage from $target = [$blocker: 2, B: 4];
+  A assign combat_damage from $creature = [$own_blocker: 2, B: 2];
+}

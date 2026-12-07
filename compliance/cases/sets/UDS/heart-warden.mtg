@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.UDS.heart-warden";
+case = "Heart Warden taps for green and sacrifices itself to draw after paying two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Heart Warden", "activated-ability", "mana", "green", "tap", "sacrifice", "draw"];
+covers = ["106.1a", "118.3", "602.2b", "605.1a", "605.3a", "605.3b", "701.17a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Heart Warden" as $tap_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Charge Through" as $payment { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $spell_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $warden_draw { owner = A; zone = library; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $tap_source ability printed 1;
+  A cast $payment targeting $tap_source;
+  A pass priority;
+  B pass priority;
+  A activate $tap_source ability printed 2;
+  A pass priority;
+  B pass priority;
+}

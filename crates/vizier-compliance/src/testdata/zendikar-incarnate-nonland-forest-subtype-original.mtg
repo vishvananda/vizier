@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ORI.zendikar-incarnate";
+case = "Zendikar Incarnate recalculates power when a controlled land leaves and keeps its fixed toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Zendikar Incarnate", "land-count", "power"];
+covers = ["208.2a", "604.3a", "613.4a"];
+
+definitions {
+  card @decoy { name = "Generic Incarnate Nonland Forest"; types = [artifact]; subtypes = [Forest]; }
+}
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card "Zendikar Incarnate" as $incarnate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = A; zone = battlefield; }
+  card "Mountain" as $opponent_land { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $nonbasic { owner = B; controller = A; zone = battlefield; }
+  card @decoy as $decoy { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $hand_land { owner = A; zone = A.hand; }
+  card "Forest" as $grave_land { owner = A; zone = A.graveyard; }
+  card "Zendikar Incarnate" as $hand_incarnate { owner = A; zone = A.hand; }
+  card "Zendikar Incarnate" as $grave_incarnate { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast "Volcanic Upheaval" as $removal targeting $forest;
+}

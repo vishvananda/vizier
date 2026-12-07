@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.effects.eliminate_impossible_controller_scope";
+case = "Eliminate clears only opposing suspected creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "persistence:eliminate-impossible-controller", "boundary:recipient-root-order", "suspect", "investigate", "combat"];
+covers = ["701.16a", "701.60a", "701.60b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, blue: 2, red: 1, colorless: 10 };
+  card oracle "4d1885d1-212e-47ae-865f-e6dc4148ddf2" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d1885d1-212e-47ae-865f-e6dc4148ddf2" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "020503f5-0915-4cd5-a617-1c7bde045e10" as $mark { owner = A; zone = hand; }
+  card oracle "c78d4cec-6764-4cce-96d2-a2d85a57b218" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A activate $own ability printed 1;
+  A cast $bolt targeting A hold;
+  A cast $mark hold choosing { target_group 1 = [$bolt]; target_group 2 = [$enemy]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $spell;
+  checkpoint;
+  A activate $own ability printed 1 hold;
+  checkpoint;
+  A payment spend black;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.LEG.greater-realm-of-preservation";
+case = "Greater Realm of Preservation chooses either a black or red damage source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Greater Realm of Preservation", "choice", "color", "damage", "prevention", "source"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "609.7", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { red: 1, colorless: 4 };
+  mana A = { white: 1, colorless: 1 };
+  card "Greater Realm of Preservation" as $realm {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Nightfire Giant" as $black_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Prodigal Pyromancer" as $red_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A activate $realm ability printed 1;
+  A choose for $realm choice 0 = $black_source;
+  B activate $black_source ability printed 2 targeting A;
+  B activate $red_source ability printed 1 targeting A;
+}

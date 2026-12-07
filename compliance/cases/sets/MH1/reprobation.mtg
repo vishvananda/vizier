@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MH1.reprobation";
+case = "Reprobation removes the enchanted creature's abilities and types while keeping its supertype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Reprobation", "aura", "characteristic-changing"];
+covers = ["303.4", "613.1d", "613.1f", "613.1g"];
+
+state {
+  card "Sundial, Dawn Tyrant" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, blue: 2, colorless: 1 };
+}
+
+actions {
+  A cast "Prismatic Lace" as $paint targeting $subject;
+  A choose for $paint choice 0 = 5;
+  A choose for $paint choice 0 = false;
+  A cast "Flight" as $flying targeting $subject;
+  A cast "Reprobation" as $aura targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

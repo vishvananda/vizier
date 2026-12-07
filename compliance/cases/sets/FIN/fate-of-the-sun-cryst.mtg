@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FIN.fate-of-the-sun-cryst";
+case = "Fate of the Sun-Cryst discounts a tapped creature by two and destroys untapped creatures and tapped noncreature permanents at full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "cost reduction", "tapped target", "destroy"];
+covers = ["601.2f", "608.2b", "701.7a"];
+
+# Composes existing self-target cost reduction and constrained destruction.
+# Native evidence only: recipient support remains unverified.
+
+state {
+  mana A = { white: 3, colorless: 10 };
+  card "Fate of the Sun-Cryst" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Fate of the Sun-Cryst" as $full_price { owner = A; zone = A.hand; }
+  card "Fate of the Sun-Cryst" as $noncreature { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $untapped { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$target]; };
+  A pass priority; B pass priority;
+  A cast $full_price hold choosing { target_group 1 = [$untapped]; };
+  A pass priority; B pass priority;
+  A cast $noncreature hold choosing { target_group 1 = [$artifact]; };
+  A pass priority; B pass priority;
+}

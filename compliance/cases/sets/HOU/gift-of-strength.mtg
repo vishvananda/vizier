@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.HOU.gift-of-strength";
+case = "Gift of Strength grants reach and combat stats until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Gift of Strength", "instant", "power-toughness", "reach", "duration", "flying"];
+covers = ["115.1a", "509.1b", "608.2c", "611.2a", "613.4c", "702.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Dwarven Trader" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rustwing Falcon" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A cast "Gift of Strength" as $spell targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  A block [$blocker -> $flyer];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

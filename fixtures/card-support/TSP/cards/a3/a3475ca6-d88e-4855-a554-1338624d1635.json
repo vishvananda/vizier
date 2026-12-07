@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Sudden Death",
+  "oracle_id": "a3475ca6-d88e-4855-a554-1338624d1635",
+  "collector_numbers": [
+    "134"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cantrip_continuous_effects_expire",
+    "foundation.effects.split_second_allows_mana_activation",
+    "foundation.effects.split_second_ends_on_resolution",
+    "foundation.effects.split_second_rejects_nonmana_activation",
+    "foundation.effects.split_second_rejects_spell"
+  ],
+  "set_cases": [
+    "set.TSP.sudden-death"
+  ]
+}

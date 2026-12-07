@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.10E.doomed-necromancer";
+case = "Doomed Necromancer pays black, taps and sacrifices itself to return a creature card from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Doomed Necromancer", "activated-ability", "mana", "tap", "sacrifice", "graveyard", "return-to-battlefield"];
+covers = ["602.1", "602.2b", "608.2c", "701.17a"];
+
+state {
+  mana A = { black: 1 };
+  card "Doomed Necromancer" as $necromancer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $necromancer ability printed 1 targeting $target;
+}

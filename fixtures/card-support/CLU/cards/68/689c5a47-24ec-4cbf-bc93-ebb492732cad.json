@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Daggerclaw Imp",
+  "oracle_id": "689c5a47-24ec-4cbf-bc93-ebb492732cad",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.CLU.daggerclaw-imp",
+    "set.CLU.daggerclaw-imp.cant-block",
+    "set.CLU.daggerclaw-imp.flying",
+    "set.GPT.daggerclaw-imp",
+    "set.GPT.daggerclaw-imp.cant-block",
+    "set.GPT.daggerclaw-imp.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CLU.daggerclaw-imp",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Imp\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CLU.daggerclaw-imp.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CLU.daggerclaw-imp.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

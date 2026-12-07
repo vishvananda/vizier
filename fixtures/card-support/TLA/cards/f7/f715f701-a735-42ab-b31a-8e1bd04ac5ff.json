@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Serpent's Pass",
+  "oracle_id": "f715f701-a735-42ab-b31a-8e1bd04ac5ff",
+  "collector_numbers": [
+    "279"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.mana.any_color_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.TLA.serpent-s-pass"
+  ]
+}

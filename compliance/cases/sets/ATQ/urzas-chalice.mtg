@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ATQ.urzas_chalice";
+case = "Urza's Chalice gains life after its controller pays for an artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Urza's Chalice", "artifact", "cast", "life", "optional-payment", "trigger"];
+covers = ["118.12", "119.3", "601.2", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Urza's Chalice" as $chalice { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast "Urza's Bauble" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

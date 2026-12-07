@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ONS.steely-resolve";
+case = "Steely Resolve chooses a creature type and makes creatures of that type untargetable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Steely Resolve", "creature-type", "shroud", "targeting"];
+covers = ["614.1c", "611.3b", "613.1f", "702.18a"];
+
+definitions {
+  card @elf { name = "Steely Resolve Elf"; types = [creature]; subtypes = [Elf]; power = 2; toughness = 2; }
+  card @human { name = "Steely Resolve Human"; types = [creature]; subtypes = [Human]; power = 2; toughness = 2; }
+  card @target_spell { name = "Steely Resolve Target Spell"; types = [instant]; oracle_text = "Target creature gets +1/+1 until end of turn."; }
+}
+
+state {
+  card "Steely Resolve" as $resolve { owner = A; controller = A; zone = A.hand; }
+  card @elf as $elf { owner = B; controller = B; zone = battlefield; }
+  card @human as $human { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $resolve;
+  A choose for $resolve choice 0 = Elf;
+  A cast @target_spell as $human_spell targeting $human;
+  A cast @target_spell as $elf_spell targeting $elf;
+}

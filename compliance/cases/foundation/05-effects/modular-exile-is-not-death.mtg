@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.modular_exile_is_not_death";
+case = "Modular does not trigger when its source leaves without dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modular", "parsed-oracle", "boundary:recipient-root-order", "counters", "death-trigger"];
+covers = ["702.43a", "603.10a", "608.2b", "608.2d", "122.1a"];
+
+state {
+  mana A = { black: 3, blue: 1, colorless: 5 };
+  card oracle "ac1003b4-1f7c-4801-9dd3-5cb7d9881af8" as $source { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 5, "charge": 7}; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+}
+actions {
+  A cast oracle "1be3eea4-eaff-469c-9689-abadac1e848c" as $removal targeting $source;
+}

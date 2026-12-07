@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entry-target-drain.target-controller";
+case = "Bloodhunter Bat may make its controller lose and then gain life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "targeting"];
+covers = ["603.3d", "608.2b", "608.2c"];
+
+state {
+  player A { life = 2; }
+  mana A = { colorless: 3, black: 1 };
+  card oracle "7e3e09a2-b45c-4897-ba10-02628cca3f4c" as $drain { owner = A; zone = hand; }
+  card oracle "95e94dea-5ac0-4d6f-adec-ca147aee861f" as $pridemate { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $drain hold;
+  A pass priority; B pass priority;
+  A choose for $drain choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

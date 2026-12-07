@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.OGW.submerged-boneyard";
+case = "Submerged Boneyard enters tapped and pays for both blue and black spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Submerged Boneyard", "land", "enters-tapped", "mana", "blue", "black"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c"];
+
+state {
+  card "Submerged Boneyard" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Submerged Boneyard" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Submerged Boneyard" as $black_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0 };
+}
+
+actions {
+  A play $entered;
+  A activate $blue_source ability printed 2 producing blue;
+  A activate $black_source ability printed 2 producing black;
+  A cast "Vodalian Zombie" as $paid_spell;
+}

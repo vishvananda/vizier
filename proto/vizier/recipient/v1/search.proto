@@ -1,0 +1,60 @@
+syntax = "proto3";
+package vizier.recipient.v1;
+
+import "vizier/analysis/v8/simulation.proto";
+
+// A search over the worlds of the loaded recipient root. Actions and limits
+// reuse the V8 messages, and the reply is a V8 SearchResponse. A legacy
+// checkpoint root requires decklists; a player-view root forbids this field
+// and uses only the disclosure already validated in that view.
+message SearchRequest {
+  uint32 schema_version = 1;
+  // The epoch of the checkpoint this search expects.
+  uint64 root_epoch = 2;
+  // Legacy checkpoint root only: one unordered inventory per participant,
+  // in ascending player order. Must be empty for a player-view root.
+  repeated vizier.analysis.v8.Decklist decklists = 3;
+  // Public actions taken since the checkpoint, replayed in every world.
+  repeated vizier.analysis.v8.SimulationAction prefix = 4;
+  bytes seed = 5;
+  uint32 worlds = 6;
+  vizier.analysis.v8.SearchLimits limits = 7;
+  // A player who must win by the end of a turn, as a puzzle requires.
+  optional Objective objective = 8;
+}
+
+// Past `last_turn` the search counts the game as lost for `player`.
+message Objective {
+  uint32 player = 1;
+  uint64 last_turn = 2;
+}
+
+// A bounded client payment recommendation over a loaded recipient checkpoint
+// and the request's announcement prefix. This is not a game-state certificate.
+message PaymentPlanResponse {
+  // Version 1 is a legacy hypothesis forecast. Version 2 also supports an
+  // exact cost boundary with unevaluated future-opportunity counts. Older
+  // clients reject version 2 instead of treating those counts as zero facts.
+  uint32 schema_version = 1;
+  uint64 root_epoch = 2;
+  // Empty when no supported recommendation completed. Otherwise explicit mana
+  // sources followed by one commit; never a cast, target or opponent action.
+  repeated vizier.analysis.v8.SimulationAction steps = 3;
+  sint64 life_after = 4;
+  // Evaluated only for TRIGGER_FORECAST. Absent/zero at COST_BOUNDARY means
+  // unevaluated, not that no future spells or abilities are affordable.
+  uint32 affordable_opportunities = 5;
+  uint32 offered_opportunities = 6;
+  bool assumes_no_responses = 7;
+  uint32 candidates = 8;
+  uint32 nodes = 9;
+  bool truncated = 10;
+  bool changed_from_announcement = 11;
+  // Absent on older replies, which always used a hypothesis forecast.
+  PaymentOutcomeScope outcome_scope = 12;
+}
+
+enum PaymentOutcomeScope {
+  TRIGGER_FORECAST = 0;
+  COST_BOUNDARY = 1;
+}

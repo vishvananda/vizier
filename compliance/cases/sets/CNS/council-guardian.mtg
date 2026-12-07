@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.CNS.council-guardian";
+case = "Tied blue and red votes grant both protections permanently while green damage still applies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "will-of-the-council", "voting"];
+covers = ["207.2c", "701.32", "608.2c"];
+
+state {
+  card "Azure Drake" as $blue_fighter { owner = B; controller = B; zone = battlefield; }
+  card "Yavimaya Ancients" as $green_fighter { owner = B; controller = B; zone = battlefield; }
+  card "Council Guardian" as $subject { owner = A; zone = hand; }
+  mana A = { white: 6, red: 2, green: 2, colorless: 8 };
+
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = 2;
+  B choose for $subject choice 0 = 4;
+  A cast "Curse of the Werefox" as $blue targeting $subject hold;
+  A pass priority; B pass priority;
+  A choose for $blue choice 0 = $blue_fighter;
+  A pass priority; B pass priority;
+  A cast "Earthquake" as $red choosing { variable x = 2; };
+  A cast "Curse of the Werefox" as $green targeting $subject hold;
+  A pass priority; B pass priority;
+  A choose for $green choice 0 = $green_fighter;
+  A pass priority; B pass priority;
+
+}

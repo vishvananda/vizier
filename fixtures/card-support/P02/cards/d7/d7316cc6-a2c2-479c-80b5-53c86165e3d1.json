@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Plated Wurm",
+  "oracle_id": "d7316cc6-a2c2-479c-80b5-53c86165e3d1",
+  "collector_numbers": [
+    "141"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.plated-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.plated-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

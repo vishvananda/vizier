@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.effects.attached_characteristics_sources_leave";
+case = "Type, color, base values, abilities and control restore independently after each source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect", "characteristics"];
+covers = ["303.4", "400.7", "611.3b", "613.1d", "613.1f", "613.4b"];
+
+definitions {
+  card @mutation { name = "Generic Mutation Aura"; mana_cost = [colored blue 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types."; }
+  card @freeze { name = "Generic Freeze Aura"; mana_cost = [colored blue 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature has base power and toughness 0/4, has defender, loses all other abilities, and is a blue Wall in addition to its other colors and types."; }
+  card @domination { name = "Generic Domination Aura"; mana_cost = [colored blue 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nYou control enchanted creature.\nEnchanted creature gets -3/-0 and loses all abilities."; }
+  card @target { name = "Generic Mana Characteristic Subject"; colors = [green]; types = [artifact, creature, enchantment]; subtypes = [human, wizard]; power = 4; toughness = 5; oracle_text = "{T}: Add {G}."; }
+  card @pay { name = "Generic Green Payment"; mana_cost = [colored green 1]; types = [artifact]; }
+}
+
+state {
+  mana A = { blue: 3, white: 6 };
+  card @target as $mutated { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @target as $frozen { owner = B; controller = B; zone = battlefield; }
+  card @target as $dominated { owner = B; controller = B; zone = battlefield; }
+  card @target as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @mutation as $mutation targeting $mutated;
+  A cast @freeze as $freeze targeting $frozen;
+  A cast @domination as $domination targeting $dominated;
+  A cast "Disenchant" as $destroy_mutation targeting $mutation;
+  A cast "Disenchant" as $destroy_freeze targeting $freeze;
+  A cast "Disenchant" as $destroy_domination targeting $domination;
+  A activate $mutated ability printed 1;
+  A cast @pay as $pay;
+}

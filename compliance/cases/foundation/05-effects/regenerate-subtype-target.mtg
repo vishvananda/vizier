@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.regenerate_subtype_target";
+case = "Subtype regeneration accepts an opposing Zombie and clears damage when replacing destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "regeneration", "targeting", "subtype"];
+covers = ["115.1a", "602.2b", "701.8a", "701.15a", "701.15b"];
+
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy_card { owner = A; zone = hand; }
+  card oracle "34b2f465-0b15-428a-a1c2-bcd41af07d01" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "19b25d09-563f-4159-9ce0-c0343564bd3b" as $zombie { owner = B; controller = B; zone = battlefield; damage = 1; }
+  mana A = { black: 4, colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $zombie;
+  A cast $destroy_card as $destroy targeting $zombie;
+}

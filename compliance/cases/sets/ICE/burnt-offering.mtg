@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ICE.burnt-offering";
+case = "Burnt Offering sacrifices a creature and spends its mana value in black and red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Burnt Offering", "instant", "additional-cost", "sacrifice", "mana", "choice"];
+covers = ["106.1a", "106.3", "106.4", "202.3", "601.2b", "601.2f", "601.2h", "608.2c", "701.21a"];
+
+state {
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Burnt Offering" as $offering { owner = A; controller = A; zone = hand; }
+  card "Nessian Courser" as $fodder { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 0, colorless: 4 };
+}
+
+actions {
+  A cast $offering choosing { sacrifice = $fodder; };
+  A choose for $offering choice 0 = 1;
+  A cast "Barktooth Warbeard" as $consumer;
+}

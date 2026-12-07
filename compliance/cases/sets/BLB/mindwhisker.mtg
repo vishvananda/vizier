@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.BLB.mindwhisker";
+case = "Mindwhisker surveils its seventh graveyard card to enable the opposing-creature power reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Mindwhisker", "upkeep", "surveil", "threshold", "opponents"];
+covers = ["503.1", "603.2", "608.2c", "701.25a", "702.64a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Mindwhisker" as $mindwhisker { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $grave1 { owner = A; zone = A.graveyard; }
+  card "Island" as $grave2 { owner = A; zone = A.graveyard; }
+  card "Swamp" as $grave3 { owner = A; zone = A.graveyard; }
+  card "Mountain" as $grave4 { owner = A; zone = A.graveyard; }
+  card "Plains" as $grave5 { owner = A; zone = A.graveyard; }
+  card "Forest" as $grave6 { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Forest" as $top;
+  }
+  card "Mountain" as $untouched { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $mindwhisker choice 0 = ordered [$top];
+}

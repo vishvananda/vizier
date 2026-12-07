@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Charge",
+  "oracle_id": "36b5022d-fa62-46ea-97ab-23c0f60f62a5",
+  "collector_numbers": [
+    "10"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_controlled_expires",
+    "foundation.effects.spell_pump_controlled_snapshot"
+  ],
+  "set_cases": [
+    "set.DOM.charge",
+    "set.DOM.charge.spell-pump-controlled",
+    "set.DOM.charge.spell-pump-controlled-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.charge",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[white]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DOM.charge.spell-pump-controlled",
+      "template": "foundation.effects.spell_pump_controlled_snapshot",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "power_change": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.DOM.charge.spell-pump-controlled-expires",
+      "template": "foundation.effects.spell_pump_controlled_expires",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "power_change": 1,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

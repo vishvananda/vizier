@@ -1,0 +1,13 @@
+legal;
+$payment.zone = A.hand;
+$subject.zone = battlefield;
+stack.objects = [];
+A.life = 23;
+$created_token_1.name = "Spider Token";
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Spider"];
+$created_token_2.power = 2;
+$created_token_2.toughness = 1;
+battlefield.objects = [$subject, $flyer, $created_token_1, $created_token_2];

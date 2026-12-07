@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ICE.baton-of-morale";
+case = "Baton of Morale gives a target creature banding until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Baton of Morale", "activated-ability", "banding", "combat", "continuous-effect", "payment", "targeting"];
+covers = ["115.1a", "508.1e", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "702.22c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card "Baton of Morale" as $baton {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $companion {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mons's Goblin Raiders" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player B { life = 20; }
+}
+
+actions {
+  A activate $baton ability printed 1 targeting $target;
+  A attack [$target, $companion] at B band [$target, $companion] hold;
+  B block [$blocker -> $target];
+  A assign combat_damage from $blocker = [$target: 0, $companion: 1];
+}

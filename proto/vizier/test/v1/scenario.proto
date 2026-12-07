@@ -1,0 +1,235 @@
+syntax = "proto3";
+
+package vizier.test.v1;
+
+import "vizier/core/v1/core.proto";
+import "vizier/protocol/v1/protocol.proto";
+
+message ProtocolTranscript {
+  string name = 1;
+  repeated ProtocolMessage messages = 2;
+}
+
+message ProtocolMessage {
+  string label = 1;
+  oneof direction {
+    vizier.protocol.v1.ClientEnvelope client = 2;
+    vizier.protocol.v1.ServerEnvelope server = 3;
+    TransportClosed closed = 4;
+  }
+}
+
+message TransportClosed {
+  string reason = 1;
+}
+
+message ScenarioHeader {
+  string name = 1;
+  string ruleset = 2;
+  repeated string tags = 3;
+}
+
+message ResendCommand {
+  vizier.core.v1.ClientCommandId command_id = 1;
+}
+
+message ReplayAssertions {
+  bool production_replay = 1;
+  bool audit_replay = 2;
+  bool snapshot_round_trip = 3;
+}
+
+message MagicScenario {
+  ScenarioHeader header = 1;
+  MagicTestSetup setup = 2;
+  repeated MagicScenarioStep steps = 3;
+  ReplayAssertions replay = 4;
+}
+
+message MagicTestSetup {
+  vizier.core.v1.MatchId match_id = 1;
+  repeated MagicTestDeck players = 2;
+  uint32 opening_hand = 3;
+  sint64 starting_life = 4;
+  bool complete_match = 5;
+}
+
+message MagicTestDeck {
+  vizier.core.v1.PlayerId player = 1;
+  // Bottom-to-top Oracle IDs, resolved through the pinned fixture cardpack.
+  repeated string oracle_ids = 2;
+}
+
+message MagicScenarioStep {
+  string label = 1;
+  oneof input {
+    MagicCommandInput command = 2;
+    ResendCommand resend = 4;
+  }
+  MagicExpectedTransition expected = 5;
+  bool checkpoint_before_input = 6;
+  bool disconnect_after_input = 7;
+}
+
+message MagicCommandInput {
+  vizier.core.v1.ClientCommandId command_id = 1;
+  vizier.core.v1.PlayerId player = 2;
+  MagicTestCommand command = 3;
+}
+
+message MagicTestCommand {
+  oneof kind {
+    MagicObjectSelector play_land = 1;
+    MagicManaAbilitySelector activate_mana_ability = 2;
+    MagicObjectSelector cast_spell = 3;
+    MagicPlayerTarget choose_player_target = 4;
+    MagicEmpty pass_priority = 5;
+    MagicEmpty keep_opening_hand = 6;
+    MagicAttackDeclaration declare_attackers = 7;
+    MagicBlockDeclaration declare_blockers = 8;
+    // Pays the pending payment automatically: floating mana first, the
+    // least flexible first, then sources.
+    MagicEmpty auto_pay = 9;
+  }
+}
+
+message MagicManaAbilitySelector {
+  string oracle_id = 1;
+  uint32 ability_ordinal = 2;
+}
+
+message MagicEmpty {}
+message MagicObjectSelector { string oracle_id = 1; }
+message MagicPlayerTarget { vizier.core.v1.PlayerId player = 1; }
+
+message MagicAttackDeclaration {
+  repeated string attacker_oracle_ids = 1;
+  vizier.core.v1.PlayerId defender = 2;
+}
+
+message MagicBlockDeclaration { repeated MagicBlock blocks = 1; }
+
+message MagicBlock {
+  string blocker_oracle_id = 1;
+  string attacker_oracle_id = 2;
+}
+
+message MagicExpectedTransition {
+  vizier.core.v1.TransitionKind kind = 1;
+  optional MagicCommandRejection rejection = 2;
+  optional bool decision_pending = 3;
+  optional MagicStateAssertions state = 5;
+  repeated MagicViewerAssertions viewers = 6;
+}
+
+enum MagicCommandRejection {
+  MAGIC_COMMAND_REJECTION_UNSPECIFIED = 0;
+  MAGIC_COMMAND_REJECTION_ATTACK_DECLARATION_UNAVAILABLE = 1;
+  MAGIC_COMMAND_REJECTION_BLOCK_DECLARATION_UNAVAILABLE = 2;
+  reserved 3;
+  MAGIC_COMMAND_REJECTION_CANNOT_CAST_LAND = 4;
+  MAGIC_COMMAND_REJECTION_CANNOT_PAY = 5;
+  MAGIC_COMMAND_REJECTION_COMBAT_DAMAGE_ASSIGNMENT_UNAVAILABLE = 6;
+  reserved 7;
+  MAGIC_COMMAND_REJECTION_COMBAT_DAMAGE_OVERFLOW = 8;
+  MAGIC_COMMAND_REJECTION_COMBAT_DAMAGE_TOTAL = 9;
+  MAGIC_COMMAND_REJECTION_COMMAND_ID_PAYLOAD_MISMATCH = 10;
+  MAGIC_COMMAND_REJECTION_DECISION_PENDING = 11;
+  MAGIC_COMMAND_REJECTION_DUPLICATE_COMBAT_DAMAGE_RECIPIENT = 12;
+  MAGIC_COMMAND_REJECTION_GAME_ENDED = 13;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_ATTACKER = 14;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_BLOCKER = 15;
+  reserved 16;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_COMBAT_DAMAGE_ASSIGNMENT = 17;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_COMBAT_DAMAGE_RECIPIENT = 18;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_DEFENDER = 19;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_PAYMENT_DECISION = 20;
+  MAGIC_COMMAND_REJECTION_ILLEGAL_TARGET_DECISION = 21;
+  MAGIC_COMMAND_REJECTION_INCOMPLETE_COMBAT_DAMAGE_ASSIGNMENT = 22;
+  MAGIC_COMMAND_REJECTION_INVALID_ACTOR = 23;
+  MAGIC_COMMAND_REJECTION_INVALID_IN_FLIGHT_CAST = 24;
+  MAGIC_COMMAND_REJECTION_LAND_LIMIT = 25;
+  MAGIC_COMMAND_REJECTION_LAND_TIMING = 26;
+  MAGIC_COMMAND_REJECTION_MANA_SOURCE_UNAVAILABLE = 27;
+  MAGIC_COMMAND_REJECTION_NO_LEGAL_TARGETS = 28;
+  MAGIC_COMMAND_REJECTION_NO_PENDING_COMMAND = 29;
+  MAGIC_COMMAND_REJECTION_NO_PENDING_DECISION = 30;
+  MAGIC_COMMAND_REJECTION_NO_PRIORITY = 31;
+  MAGIC_COMMAND_REJECTION_NOT_CARD = 32;
+  MAGIC_COMMAND_REJECTION_NOT_DEFENDING_PLAYER = 33;
+  MAGIC_COMMAND_REJECTION_NOT_IN_HAND = 34;
+  MAGIC_COMMAND_REJECTION_NOT_LAND = 35;
+  MAGIC_COMMAND_REJECTION_NOT_MANA_LAND = 36;
+  MAGIC_COMMAND_REJECTION_OPENING_HAND_ALREADY_KEPT = 37;
+  MAGIC_COMMAND_REJECTION_OPENING_HAND_CLOSED = 38;
+  MAGIC_COMMAND_REJECTION_PRIORITY_UNAVAILABLE = 39;
+  MAGIC_COMMAND_REJECTION_SORCERY_TIMING = 40;
+  MAGIC_COMMAND_REJECTION_STALE_REVISION = 41;
+  MAGIC_COMMAND_REJECTION_TARGET_CONTEXT_CHANGED = 42;
+  MAGIC_COMMAND_REJECTION_UNKNOWN_OBJECT = 43;
+  MAGIC_COMMAND_REJECTION_UNKNOWN_PAYMENT_SOURCE = 44;
+  MAGIC_COMMAND_REJECTION_UNKNOWN_PLAYER = 45;
+  MAGIC_COMMAND_REJECTION_WRONG_MATCH = 46;
+}
+
+message MagicStateAssertions {
+  optional uint64 revision = 1;
+  optional uint64 next_event = 2;
+  optional uint32 active_player = 3;
+  optional uint32 priority_player = 4;
+  optional uint32 stack_size = 5;
+  repeated MagicPlayerAssertions players = 6;
+  repeated OracleZoneAssertion zones = 7;
+  optional bool game_ended = 8;
+  optional MagicEndReason end_reason = 9;
+  repeated uint32 winners = 10;
+}
+
+enum MagicEndReason {
+  MAGIC_END_REASON_UNSPECIFIED = 0;
+  MAGIC_END_REASON_LIFE_TOTAL = 1;
+  MAGIC_END_REASON_EMPTY_LIBRARY = 2;
+}
+
+message MagicPlayerAssertions {
+  uint32 player = 1;
+  optional sint64 life = 2;
+  optional uint32 library_size = 3;
+  optional uint32 hand_size = 4;
+  optional uint32 graveyard_size = 5;
+}
+
+message OracleZoneAssertion {
+  string oracle_id = 1;
+  MagicZone zone = 2;
+  optional uint32 player = 3;
+  uint32 count = 4;
+}
+
+enum MagicZone {
+  MAGIC_ZONE_UNSPECIFIED = 0;
+  MAGIC_ZONE_LIBRARY = 1;
+  MAGIC_ZONE_HAND = 2;
+  MAGIC_ZONE_GRAVEYARD = 3;
+  MAGIC_ZONE_BATTLEFIELD = 4;
+  MAGIC_ZONE_STACK = 5;
+  MAGIC_ZONE_EXILE = 6;
+  MAGIC_ZONE_COMMAND = 7;
+  MAGIC_ZONE_ANTE = 8;
+}
+
+message MagicViewerAssertions {
+  uint32 viewer = 1;
+  repeated MagicVisiblePlayerAssertions players = 2;
+  repeated string battlefield_oracle_ids = 3;
+  optional bool has_decision = 4;
+  optional bool game_ended = 5;
+  repeated uint32 winners = 6;
+}
+
+message MagicVisiblePlayerAssertions {
+  uint32 player = 1;
+  optional sint64 life = 2;
+  optional uint32 hand_size = 3;
+  repeated string visible_hand_oracle_ids = 4;
+}

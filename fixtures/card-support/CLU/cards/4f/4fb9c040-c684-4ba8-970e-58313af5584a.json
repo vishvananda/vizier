@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Wildwood Patrol",
+  "oracle_id": "4fb9c040-c684-4ba8-970e-58313af5584a",
+  "collector_numbers": [
+    "180"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.CLU.wildwood-patrol",
+    "set.CLU.wildwood-patrol.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CLU.wildwood-patrol",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Centaur\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CLU.wildwood-patrol.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

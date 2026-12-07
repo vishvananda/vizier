@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Cobblebrute",
+  "oracle_id": "6d4ed1f2-0918-444c-95ef-d58beb5aa216",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ORI.cobblebrute",
+    "set.RTR.cobblebrute"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.cobblebrute",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

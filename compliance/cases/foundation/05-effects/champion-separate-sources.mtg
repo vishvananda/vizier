@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.champion_separate_sources";
+case = "Independent champions return only their own linked card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "champion", "linked-exile", "trigger"];
+covers = ["702.72a", "702.72b", "607.2k", "603.6c"];
+state {
+  mana A = { colorless: 6, red: 2, blue: 1 };
+  card "Changeling Berserker" as $subject { owner = A; controller = A; zone = A.hand; }
+  card "Devoted Hero" as $fodder { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Changeling Berserker" as $other { owner = A; zone = A.hand; }
+  card "Devoted Hero" as $other_fodder { owner = A; zone = battlefield; }
+  card "Unsummon" as $bounce { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $fodder;
+  A cast $other;
+  A choose for $other choice 0 = $other_fodder;
+  A cast $bounce targeting $subject;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.read_ahead.final_entry";
+case = "Starting at chapter IV skips all earlier chapters and sacrifices after resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "read-ahead", "saga", "boundary:recipient-root-order", "persistence:read-ahead-final_entry"];
+covers = ["702.155", "714.2", "714.3", "714.4", "704.5s"];
+
+definitions {
+  card @subject { name = "Generic Forward Chronicle"; types = [enchantment]; subtypes = [Saga]; oracle_text = "Read ahead\nI — You gain 1 life.\nII — You gain 2 life.\nIII — You gain 4 life.\nIV — You gain 8 life."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 4;
+  A pass priority; B pass priority;
+}

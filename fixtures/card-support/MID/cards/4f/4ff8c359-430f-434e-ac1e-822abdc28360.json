@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Spellrune Painter // Spellrune Howler",
+  "oracle_id": "4ff8c359-430f-434e-ac1e-822abdc28360",
+  "collector_numbers": [
+    "160",
+    "295"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.spell_cast_source_pump_before_resolution",
+    "foundation.casting.spell_cast_source_pump_cleanup",
+    "foundation.casting.spell_cast_source_pump_near_misses",
+    "foundation.casting.spell_cast_source_pump_variants",
+    "foundation.effects.day_night_entry_at_night",
+    "foundation.effects.day_night_night_1_spells",
+    "foundation.effects.day_night_night_2_spells",
+    "foundation.effects.day_night_opponent_spell",
+    "foundation.effects.day_night_zero_spells"
+  ],
+  "set_cases": [
+    "set.MID.spellrune-painter-spellrune-howler"
+  ]
+}

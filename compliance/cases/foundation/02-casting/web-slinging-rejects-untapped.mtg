@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.web_slinging.rejects_untapped";
+case = "An untapped creature cannot pay web-slinging";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "web-slinging", "casting"];
+covers = ["702.188a", "601.2b", "601.2h"];
+
+state {
+  card "Valiant Guard" as $eligible { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { white: 1 };
+  card "Spider-Man, Web-Slinger" as $subject { owner = A; zone = hand; }
+  card "Ageless Guardian" as $payment { owner = A; controller = A; zone = battlefield;  }
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 7021882]; sacrifice = $payment; };
+}

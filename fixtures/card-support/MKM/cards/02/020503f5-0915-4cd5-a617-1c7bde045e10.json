@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Reasonable Doubt",
+  "oracle_id": "020503f5-0915-4cd5-a617-1c7bde045e10",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.suspect_blocking_after_ability_loss",
+    "foundation.effects.suspect_blocking_before_ability_loss",
+    "foundation.effects.suspect_cannot_block",
+    "foundation.effects.suspect_no_longer_can_block",
+    "foundation.effects.suspect_no_longer_single_blocker",
+    "foundation.effects.suspect_rejects_single_blocker",
+    "foundation.effects.suspect_untouched_can_block",
+    "foundation.effects.suspect_zero_targets"
+  ],
+  "set_cases": [
+    "set.MKM.reasonable-doubt"
+  ]
+}

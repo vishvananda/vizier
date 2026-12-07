@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Blinding Mage",
+  "oracle_id": "53a1faa1-ca67-4027-bee8-0f7c4584d62b",
+  "collector_numbers": [
+    "5"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.M10.blinding-mage",
+    "set.M10.blinding-mage.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.blinding-mage",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M10.blinding-mage.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

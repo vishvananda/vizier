@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Knight of the Tusk",
+  "oracle_id": "524d81fb-33f5-4e77-ae41-477b91e67be4",
+  "collector_numbers": [
+    "18"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.JMP.knight-of-the-tusk",
+    "set.JMP.knight-of-the-tusk.vigilance",
+    "set.M19.knight-of-the-tusk",
+    "set.M19.knight-of-the-tusk.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.knight-of-the-tusk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.M19.knight-of-the-tusk.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

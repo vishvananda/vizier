@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Reach Through Mists",
+  "oracle_id": "c81ca8ff-92f3-481e-82f7-0673b6c74ea0",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_a_card.activated",
+    "foundation.draw_a_card.all_targets_illegal",
+    "foundation.draw_a_card.departed_entry_source",
+    "foundation.draw_a_card.entry",
+    "foundation.draw_a_card.entry_other_mode",
+    "foundation.draw_a_card.food",
+    "foundation.draw_a_card.spell",
+    "foundation.draw_a_card.two",
+    "foundation.draw_a_card.unselected",
+    "foundation.effects.spell_draw_untargeted"
+  ],
+  "set_cases": [
+    "set.CHK.reach-through-mists",
+    "set.CHK.reach-through-mists.draw-a-card"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.reach-through-mists",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[blue]",
+        "subtypes": "[\"Arcane\"]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.CHK.reach-through-mists.draw-a-card",
+      "template": "foundation.effects.spell_draw_untargeted",
+      "bindings": {
+        "pool": "{ blue: 1 }"
+      }
+    }
+  ]
+}

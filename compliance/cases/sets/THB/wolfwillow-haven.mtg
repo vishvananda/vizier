@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.THB.wolfwillow-haven";
+case = "Wolfwillow Haven adds green for the enchanted land's controller and makes a Wolf for its controller on their turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Wolfwillow Haven", "aura", "mana", "triggered-ability", "activated-ability", "sacrifice", "token", "turn-restriction"];
+covers = ["107.5", "118.3", "605.1a", "605.3a", "602.2b", "608.2c", "701.17a", "701.21a", "707.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 7 };
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Wolfwillow Haven" as $haven targeting $land;
+  A pass priority;
+  B activate $land ability printed 1;
+  B cast "Naturalize" as $spent_mana targeting $artifact;
+  A activate $haven ability printed 3 creating $wolf;
+  A pass priority;
+  B pass priority;
+}

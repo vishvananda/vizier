@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.SHM.rage-reflection";
+case = "Rage Reflection gives your attackers double strike but not the opponent's blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Rage Reflection", "continuous-effect", "combat", "double-strike"];
+covers = ["510.4", "611.3b", "702.4a", "702.4b"];
+
+state {
+  player B { life = 20; }
+  card "Rage Reflection" as $reflection {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $blocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $unblocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$blocked, $unblocked] at B hold;
+  B block [$blocker -> $blocked];
+}

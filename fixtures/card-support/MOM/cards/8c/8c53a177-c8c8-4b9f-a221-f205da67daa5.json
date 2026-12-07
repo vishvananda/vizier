@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Ramosian Greatsword",
+  "oracle_id": "8c53a177-c8c8-4b9f-a221-f205da67daa5",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost"
+  ],
+  "set_cases": [
+    "set.MOM.ramosian-greatsword"
+  ]
+}

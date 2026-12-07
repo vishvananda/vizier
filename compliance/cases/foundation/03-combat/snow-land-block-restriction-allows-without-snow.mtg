@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.combat.snow_land_block_restriction_allows_without_snow";
+case = "A snow-land block restriction permits a threshold-power blocker without a snow land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking-restriction", "snow", "static-ability"];
+covers = ["509.1b", "604.1", "611.3a", "611.3b"];
+
+state {
+  card "Arctic Foxes" as $foxes {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$foxes] at B hold;
+  B block [$blocker -> $foxes];
+}

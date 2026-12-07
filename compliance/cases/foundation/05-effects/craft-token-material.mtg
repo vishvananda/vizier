@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.craft.token_material";
+case = "A token pays craft but is not an exiled card used for colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+
+state {
+  mana A = { colorless: 7, red: 1, white: 1 };
+  card oracle "c69742bf-f0f5-4216-a602-c21f9c5a6501" as $host { owner = A; controller = A; zone = battlefield;  }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; zone = graveyard; }
+  card oracle "f211d21f-7d78-4435-a592-a6896023af3b" as $maker { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $maker ability printed 2 creating $token;
+  A activate $host ability printed 2 choosing { exile = $white; exile = $token; };
+}

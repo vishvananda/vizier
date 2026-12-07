@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.activated_destroy_tapped_creature_fizzles";
+case = "An activated destroy ability has no effect after its target untaps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "destroy", "fizzle", "targeting"];
+covers = ["608.2b"];
+
+state {
+  card oracle "9ed6f28f-a3db-48c5-9ab0-b90a7fba5f57" as $assassin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $untapper {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $assassin ability printed 1 targeting $target hold;
+  A pass priority;
+  B activate $untapper ability printed 1 targeting $target;
+}

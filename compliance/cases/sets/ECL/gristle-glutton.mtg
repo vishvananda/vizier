@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ECL.gristle-glutton";
+case = "Printed blight cost pays before the activated effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "blight"];
+covers = ["701.68", "602.2b", "608.2c", "122.1"];
+
+state {
+  card "Gristle Glutton" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $body { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Great-Horn Krushok" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $prop { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+actions {
+  A activate $subject ability printed 1 choosing { sacrifice = $body; };
+  A choose for $subject choice 0 = $discard;
+}

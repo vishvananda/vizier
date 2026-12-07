@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.temporary_exile.nonland_types";
+case = "Temporary exile admits creatures artifacts enchantments and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-exile", "source-duration", "boundary:recipient-root-order"];
+covers = ["400.7", "603.3d", "610.3", "610.3a", "610.3b"];
+
+state {
+  mana A = { colorless: 8, white: 4 };
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Glorious Anthem" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Banishing Light" as $prison_creature;
+  A choose for $prison_creature choice 0 = $creature;
+  A pass priority;
+  B pass priority;
+  A cast "Banishing Light" as $prison_artifact;
+  A choose for $prison_artifact choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A cast "Banishing Light" as $prison_enchantment;
+  A choose for $prison_enchantment choice 0 = $enchantment;
+  A pass priority;
+  B pass priority;
+  A cast "Banishing Light" as $prison_walker;
+  A choose for $prison_walker choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+}

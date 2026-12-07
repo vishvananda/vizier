@@ -1,0 +1,443 @@
+syntax = "proto3";
+
+package vizier.mtg.v2;
+
+import "vizier/core/v1/core.proto";
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/mtg/v2/state.proto";
+
+message ObjectCreated {
+  ObjectState object = 1;
+  RegionPlacement placement = 2;
+}
+
+message ManaChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  repeated ManaUnit before = 3;
+  repeated ManaUnit after = 4;
+}
+
+message IntegerChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  sint64 before = 3;
+  sint64 after = 4;
+}
+
+message TurnUsageChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  PlayerTurnUsage before = 3;
+  PlayerTurnUsage after = 4;
+}
+
+message RulesHistoryChanged {
+  GameInstanceId game = 1;
+  RulesHistory before = 2;
+  RulesHistory after = 3;
+}
+
+message FailedDrawAttemptsChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  uint32 before = 3;
+  uint32 after = 4;
+}
+
+message ParticipationChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  PlayerParticipation before = 3;
+  PlayerParticipation after = 4;
+}
+
+message TeamParticipationChanged {
+  GameInstanceId game = 1;
+  TeamId team = 2;
+  TeamParticipation before = 3;
+  TeamParticipation after = 4;
+}
+
+message DesignationList { repeated Designation values = 1; }
+
+message DayNightChanged {
+  GameInstanceId game = 1;
+  DayNight before = 2;
+  DayNight after = 3;
+}
+
+message OpeningHandChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  OpeningHandState before = 3;
+  OpeningHandState after = 4;
+}
+message PlayerDesignationsChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  DesignationList before = 3;
+  DesignationList after = 4;
+}
+
+message RoomDoorsUnlocked {
+  GameInstanceId game = 1;
+  vizier.core.v1.ObjectId room = 2;
+  vizier.core.v1.PlayerId player = 3;
+  DesignationList before = 4;
+  DesignationList after = 5;
+}
+
+message ObjectDesignationsChanged {
+  vizier.core.v1.ObjectId object = 1;
+  DesignationList before = 2;
+  DesignationList after = 3;
+}
+
+message PermanentChanged {
+  vizier.core.v1.ObjectId object = 1;
+  PermanentState before = 2;
+  PermanentState after = 3;
+  vizier.core.v1.PlayerId tapped_by = 4;
+}
+
+message CopyStateChanged {
+  vizier.core.v1.ObjectId object = 1;
+  CopyState before = 2;
+  CopyState after = 3;
+}
+
+message FaceStateChanged {
+  vizier.core.v1.ObjectId object = 1;
+  FaceState before = 2;
+  FaceState after = 3;
+}
+
+message StackChoicesChanged {
+  vizier.core.v1.ObjectId object = 1;
+  StackChoices before = 2;
+  StackChoices after = 3;
+}
+
+message DamageChanged {
+  vizier.core.v1.ObjectId object = 1;
+  DamageState before = 2;
+  DamageState after = 3;
+}
+
+message ObjectCounterChanged {
+  vizier.core.v1.ObjectId object = 1;
+  CounterKindId kind = 2;
+  sint64 before = 3;
+  sint64 after = 4;
+}
+
+message PlayerCounterChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  CounterKindId kind = 3;
+  sint64 before = 4;
+  sint64 after = 5;
+}
+
+message TeamCounterChanged {
+  GameInstanceId game = 1;
+  TeamId team = 2;
+  CounterKindId kind = 3;
+  sint64 before = 4;
+  sint64 after = 5;
+}
+
+message ComponentOwnerChanged {
+  CardComponentId component = 1;
+  ComponentOwner before = 2;
+  ComponentOwner after = 3;
+}
+
+message EffectRemoved { EntityId effect = 1; EffectState before = 2; }
+message EffectChanged { EntityId effect = 1; EffectState before = 2; EffectState after = 3; }
+message RelationRemoved { EntityId relation = 1; RelationState before = 2; }
+
+message FlowValueChanged {
+  GameInstanceId game = 1;
+  EntityId flow = 2;
+  oneof values {
+    PriorityValues priority = 10;
+    TurnValues turn = 11;
+    CombatValues combat = 12;
+    TriggerValues pending_triggers = 13;
+    ObjectOptionValues stack_resolving = 14;
+    FlowStatusValues status = 15;
+  }
+}
+
+message PriorityValues { PriorityState before = 1; PriorityState after = 2; }
+message TurnValues { TurnMachineState before = 1; TurnMachineState after = 2; }
+message CombatValues { optional CombatState before = 1; optional CombatState after = 2; }
+message TriggerList { repeated PendingTrigger values = 1; }
+message TriggerValues { TriggerList before = 1; TriggerList after = 2; }
+message ObjectOption { optional vizier.core.v1.ObjectId value = 1; }
+message ObjectOptionValues {
+  ObjectOption before = 1;
+  ObjectOption after = 2;
+  optional uint64 observed_start = 3;
+  optional uint32 observed_draw_floor = 4;
+}
+message FlowStatusValues { FlowStatus before = 1; FlowStatus after = 2; }
+
+message ExecutionChanged {
+  GameInstanceId game = 1;
+  ExecutionState before = 2;
+  ExecutionState after = 3;
+}
+
+message SchedulerChanged { FlowScheduler before = 1; FlowScheduler after = 2; }
+message GameInstanceStatusChanged {
+  GameInstanceId game = 1;
+  GameInstanceStatus before = 2;
+  GameInstanceStatus after = 3;
+}
+message MatchStatusChanged { MatchStatus before = 1; MatchStatus after = 2; }
+
+message CardsDrawn {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  ZoneChangeBatch cards = 3;
+}
+
+message RandomDraw {
+  vizier.core.v1.RngState.Algorithm algorithm = 1;
+  uint64 domain = 2;
+  uint64 result = 3;
+  uint64 before_position_low = 4;
+  uint64 before_position_high = 5;
+  uint64 after_position_low = 6;
+  uint64 after_position_high = 7;
+}
+
+message RegionShuffled {
+  GameInstanceId game = 1;
+  RegionId region = 2;
+  repeated vizier.core.v1.ObjectId before = 3;
+  repeated vizier.core.v1.ObjectId after = 4;
+  uint64 before_identity_epoch = 5;
+  uint64 after_identity_epoch = 6;
+  RngSnapshot rng_before = 7;
+  RngSnapshot rng_after = 8;
+  repeated RandomDraw draws = 9;
+  repeated vizier.core.v1.ObjectId excluded = 10;
+}
+
+message RegionReordered {
+  GameInstanceId game = 1;
+  RegionId region = 2;
+  repeated vizier.core.v1.ObjectId before = 3;
+  repeated vizier.core.v1.ObjectId after = 4;
+  repeated vizier.core.v1.ObjectId affected = 5;
+  uint64 before_identity_epoch = 6;
+  uint64 after_identity_epoch = 7;
+}
+
+message RegionRandomSelection {
+  GameInstanceId game = 1;
+  RegionId region = 2;
+  repeated vizier.core.v1.ObjectId candidates = 3;
+  repeated vizier.core.v1.ObjectId selected = 4;
+  RngSnapshot rng_before = 5;
+  RngSnapshot rng_after = 6;
+  repeated RandomDraw draws = 7;
+}
+
+message RandomOutcome {
+  GameInstanceId game = 1;
+  RngSnapshot rng_before = 2;
+  RngSnapshot rng_after = 3;
+  RandomDraw draw = 4;
+}
+
+message ObjectCoinFlip {
+  RandomOutcome random = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId object = 3;
+  uint32 ordinal = 4;
+  // Called coins use their own ordinal and have no object binding.
+  optional CalledCoinResult called = 5;
+}
+
+message CalledCoinResult {
+  bool call_heads = 1;
+  uint64 ordinal = 2;
+}
+
+enum CardObservation {
+  CARD_OBSERVATION_UNSPECIFIED = 0;
+  CARD_OBSERVATION_LOOKED = 1;
+  CARD_OBSERVATION_REVEALED = 2;
+}
+
+message ObjectKnowledgeGranted {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId viewer = 2;
+  repeated ObjectKnowledgeGrant grants = 3;
+  CardObservation observation = 4;
+}
+
+message ObjectsMerged {
+  vizier.core.v1.ObjectId target = 1;
+  bool over = 2;
+  ZoneChangeBatch spell = 3;
+}
+
+message RoomFullyUnlocked { GameInstanceId game = 1; vizier.core.v1.ObjectId room = 2; vizier.core.v1.PlayerId player = 3; }
+
+message CardsLookedAt {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  uint64 count = 3;
+}
+
+message Surveilled {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  uint64 requested = 3;
+  uint64 looked = 4;
+}
+
+message EvidenceCollected {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  ReflexiveCollection reflexive = 3;
+}
+
+message ReflexiveCollection {
+  ObjectReference source = 1;
+  AbilityDefinitionId ability = 2;
+}
+
+message MagicEventKind {
+  oneof kind {
+    ZoneChangeBatch zone_changed = 1;
+    ObjectCreated object_created = 2;
+    ManaChanged mana_changed = 4;
+    IntegerChanged life_changed = 5;
+    TurnUsageChanged turn_usage_changed = 6;
+    ParticipationChanged participation_changed = 7;
+    PermanentChanged permanent_changed = 8;
+    DamageChanged damage_changed = 9;
+    ObjectCounterChanged object_counter_changed = 10;
+    PlayerCounterChanged player_counter_changed = 11;
+    TeamCounterChanged team_counter_changed = 12;
+    EffectState effect_created = 13;
+    EffectRemoved effect_removed = 14;
+    RelationState relation_created = 15;
+    RelationRemoved relation_removed = 16;
+    FlowValueChanged flow_changed = 17;
+    ExecutionChanged execution_changed = 18;
+    SchedulerChanged scheduler_changed = 19;
+    MatchStatusChanged match_status_changed = 20;
+    PlayerDesignationsChanged player_designations_changed = 21;
+    DamageEvent damage_dealt = 22;
+    CardsDrawn cards_drawn = 23;
+    TeamParticipationChanged team_participation_changed = 24;
+    RegionShuffled region_shuffled = 25;
+    FailedDrawAttemptsChanged failed_draw_attempts_changed = 26;
+    ComponentOwnerChanged component_owner_changed = 27;
+    EffectChanged effect_changed = 28;
+    RegionRandomSelection region_random_selection = 32;
+    ObjectKnowledgeGranted object_knowledge_granted = 33;
+    CopyStateChanged copy_state_changed = 34;
+    StackChoicesChanged stack_choices_changed = 35;
+    RegionReordered region_reordered = 36;
+    FaceStateChanged face_state_changed = 37;
+    RandomOutcome random_outcome = 38;
+    ObjectDesignationsChanged object_designations_changed = 39;
+    GameInstanceState game_instance_created = 40;
+    GameInstanceStatusChanged game_instance_status_changed = 41;
+    OpeningHandChanged opening_hand_changed = 42;
+    LastKnownState object_information_captured = 43;
+    RulesHistoryChanged rules_history_changed = 44;
+    SpeedChanged speed_changed = 45;
+    ObjectState inherent_ability_removed = 46;
+    DayNightChanged day_night_changed = 47;
+    ObjectsMerged objects_merged = 48;
+    DungeonProgressChanged dungeon_progress_changed = 49;
+    EvidenceCollected evidence_collected = 50;
+    RoomFullyUnlocked room_fully_unlocked = 51;
+    Surveilled surveilled = 52;
+    CardsLookedAt cards_looked_at = 53;
+    EffectRemoved regeneration_shield_used = 54;
+    ObjectCoinFlip object_coin_flip = 55;
+    RoomDoorsUnlocked room_doors_unlocked = 56;
+  }
+  reserved 29 to 31;
+}
+
+message CommittedEvent {
+  vizier.core.v1.EventSeq sequence = 1;
+  EventProvenance provenance = 2;
+  VisibilityScope visibility = 3;
+  MagicEventKind kind = 4;
+}
+
+enum CommittedResult {
+  COMMITTED_RESULT_UNSPECIFIED = 0;
+  COMMITTED_RESULT_APPLIED = 1;
+}
+
+message PlayerCommandOrigin {}
+message SystemCommandOrigin {}
+
+message PriorityPolicyCommandOrigin {
+  uint64 profile_revision = 1;
+  optional uint64 yield_id = 2;
+}
+
+message CommandOrigin {
+  oneof kind {
+    PlayerCommandOrigin player = 1;
+    SystemCommandOrigin system = 2;
+    PriorityPolicyCommandOrigin priority_policy = 3;
+  }
+}
+
+message CommittedBatch {
+  vizier.core.v1.StateRevision base_revision = 1;
+  vizier.core.v1.StateRevision revision = 2;
+  repeated CommittedEvent events = 3;
+  vizier.core.v1.Hash256 event_chain_hash = 4;
+  vizier.core.v1.Hash256 state_hash = 5;
+  vizier.core.v1.ClientCommandId command = 6;
+  vizier.core.v1.ActorId actor = 7;
+  vizier.core.v1.EventSeq first_event = 8;
+  CommittedResult result = 9;
+  CommandOrigin origin = 10;
+}
+
+message ReplayLog {
+  MatchHeader header = 1;
+  MagicStateSnapshot initial_state = 2;
+  repeated CommittedBatch batches = 3;
+  ReplayFooter footer = 4;
+  reserved 5 to 7;
+}
+
+message ReplayFooter {
+  vizier.core.v1.StateRevision revision = 1;
+  vizier.core.v1.EventSeq next_event = 2;
+  vizier.core.v1.Hash256 event_chain_hash = 3;
+  vizier.core.v1.Hash256 state_hash = 4;
+}
+
+message SpeedChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  PlayerSpeed before = 3;
+  PlayerSpeed after = 4;
+}
+
+message DungeonProgressChanged {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  DungeonProgress before = 3;
+  DungeonProgress after = 4;
+}

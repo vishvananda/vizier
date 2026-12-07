@@ -1,0 +1,14 @@
+legal;
+A.life = 10;
+B.life = 9;
+A.participation = playing;
+B.participation = playing;
+$b1.owner = B;
+$b1.zone = B.library;
+$parent_ante.owner = A;
+$parent_ante.zone = ante;
+ante.objects = [$parent_ante];
+A.library.objects = [];
+$spell.zone = A.graveyard;
+stack.objects = [];
+result.ended = false;

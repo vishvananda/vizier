@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ULG.defender-of-law";
+case = "Defender of Law flashes in and prevents red combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Defender of Law", "flash", "protection", "red"];
+covers = ["509.1b", "702.8", "702.16a", "702.16f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 1, colorless: 2 };
+  card "Defender of Law" as $defender { owner = A; controller = A; zone = hand; }
+  card "Defiant Khenra" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$blocker] at A hold;
+  B pass priority;
+  A cast $defender hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$defender -> $blocker];
+}

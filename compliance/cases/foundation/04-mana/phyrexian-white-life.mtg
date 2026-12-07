@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.mana.phyrexian_white_life";
+case = "Porcelain Legionnaire's Phyrexian symbol is paid with two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "phyrexian-mana", "life"];
+covers = ["107.4f", "601.2h"];
+
+state {
+  player A { life = 20; }
+  mana A = { colorless: 2, white: 0 };
+}
+
+actions { A cast oracle "66442396-f804-47f3-8daa-0d43d8cfb482" as $subject; }

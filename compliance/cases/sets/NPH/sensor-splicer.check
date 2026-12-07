@@ -1,0 +1,13 @@
+legal;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Phyrexian", "Golem"];
+$created_token_1.colors = [];
+$created_token_1.tapped = false;
+$old_golem.tapped = false;
+$non_golem.tapped = true;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+battlefield.objects = [$sensor, $old_golem, $non_golem, $created_token_1];
+stack.objects = [];

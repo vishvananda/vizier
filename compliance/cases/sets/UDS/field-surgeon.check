@@ -1,0 +1,18 @@
+legal;
+$other_target.zone = battlefield;
+$other_target.damage = 0;
+$fourth.zone = A.graveyard;
+$surgeon.zone = battlefield;
+$surgeon.tapped = true;
+$cost.tapped = true;
+$second_cost.tapped = true;
+$target.zone = B.graveyard;
+$unprotected.zone = A.graveyard;
+$expiry.zone = battlefield;
+$expiry.damage = 2;
+$draw.zone = B.hand;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+$third.zone = A.graveyard;
+$last.zone = B.graveyard;
+battlefield.objects = [$surgeon, $cost, $second_cost, $expiry, $other_target];

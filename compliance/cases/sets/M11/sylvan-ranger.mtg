@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.M11.sylvan-ranger";
+case = "Sylvan Ranger optionally recruits and reveals one basic land, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Sylvan Ranger", "search", "reveal", "shuffle"];
+covers = ["603.2", "608.2d", "701.19a", "701.19b", "701.20a"];
+
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card "Tropical Island" as $nonbasic;
+    card "Urza's Bauble" as $nonland;
+    card "Snow-Covered Island" as $snow;
+    card "Forest" as $basic;
+  }
+  card "Sylvan Ranger" as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $source;
+  A choose for $source choice 0 = $basic;
+}

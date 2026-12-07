@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.adamant.entry_wrong_color";
+case = "Adamant entry-wrong-color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adamant", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "603.4", "614.12"];
+
+
+state {
+  card oracle "30393cb0-f461-4899-8aae-609bc8378f36" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 3, white: 1 };
+
+}
+actions {
+  A cast $subject;
+}

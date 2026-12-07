@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 2;
+B.cards_drawn = 0;
+A.life = 7;
+B.life = 24;
+$lich.zone = battlefield;
+$first.zone = A.hand;
+$milled.zone = A.graveyard;
+$last.zone = A.hand;
+$dredge.zone = A.hand;
+$truce.zone = A.graveyard;
+stack.objects = [];

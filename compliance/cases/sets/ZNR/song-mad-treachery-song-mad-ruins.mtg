@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ZNR.song-mad-treachery-song-mad-ruins";
+case = "Song-Mad Treachery steals and untaps a creature for a hasty attack, expires at cleanup, while Song-Mad Ruins enters tapped and makes red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Song-Mad Treachery", "Song-Mad Ruins", "modal-dfc", "control", "untap", "haste", "mana"];
+covers = ["712.10", "712.11", "611.2a", "701.5", "702.10", "106.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, red: 1, blue: 1 };
+  card "Song-Mad Treachery // Song-Mad Ruins" as $treachery { owner = A; zone = hand; }
+  card "Song-Mad Treachery // Song-Mad Ruins" as $ruins { owner = A; zone = battlefield; face = back; tapped = true; }
+  card "Song-Mad Treachery // Song-Mad Ruins" as $entering { owner = A; zone = hand; }
+  card "Prodigal Sorcerer" as $target { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Island" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A play $entering face back;
+  A cast "Twiddle" as $untap_land targeting $ruins;
+  A choose for $untap_land choice 0 = untap;
+  A activate $ruins ability printed 2;
+  A cast $treachery targeting $target;
+  A pass priority; B pass priority;
+  A attack [$target] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

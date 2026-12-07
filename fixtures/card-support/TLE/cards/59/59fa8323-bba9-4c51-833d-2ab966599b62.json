@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Flying Dolphin-Fish",
+  "oracle_id": "59fa8323-bba9-4c51-833d-2ab966599b62",
+  "collector_numbers": [
+    "223"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.TLE.flying-dolphin-fish",
+    "set.TLE.flying-dolphin-fish.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.flying-dolphin-fish",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Fish\", \"Whale\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TLE.flying-dolphin-fish.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

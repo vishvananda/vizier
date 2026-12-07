@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.clockwork_beast_enters";
+case = "Clockwork Beast enters with seven +1/+0 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Clockwork Beast", "counter", "enters-battlefield", "replacement-effect"];
+covers = ["122.1", "122.1a", "614.1c", "614.12"];
+
+definitions {}
+
+state {
+  card "Clockwork Beast" as $clockwork { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A cast $clockwork;
+}

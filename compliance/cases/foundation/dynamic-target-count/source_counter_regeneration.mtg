@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.dynamic_target_count.source_counter_regeneration";
+case = "Vile Requiem destroys two creatures through a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:dynamic-target-count", "target-group"];
+covers = ["601.2c", "602.2b", "701.8a", "701.19a"];
+
+state {
+  mana A = { colorless: 1, black: 1, white: 1 };
+  card oracle "a72213e7-16f0-4fbe-91d3-750ca51a4336" as $requiem { owner = A; zone = battlefield; counters = {"verse": 2}; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $ward targeting $first;
+  A activate $requiem ability printed 2 choosing { target_group 1 = [$first, $second]; };
+}

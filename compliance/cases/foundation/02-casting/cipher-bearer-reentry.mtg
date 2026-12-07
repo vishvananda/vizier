@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.casting.cipher_bearer_reentry";
+case = "A returned bearer is a new object and does not retain cipher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cipher", "casting"];
+covers = ["702.99a", "702.99b", "702.99c", "601.2", "603.3", "608.2"];
+
+state {
+  mana A = { blue: 2, red: 1, colorless: 3 };
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw0; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "649d983a-e861-4893-8ae8-fb0a22cfad0a" as $subject { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $bearer;
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $blink targeting $bearer;
+  A cast $bearer;
+  A attack [$bearer] at B;
+}

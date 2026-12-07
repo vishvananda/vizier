@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MID.firmament-sage";
+case = "Firmament Sage establishes day on entry and draws on both real transitions only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "day-night-entry"];
+covers = ["614.1c", "614.12", "730.1", "730.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Firmament Sage" as $subject { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $b0 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $unread { owner = B; zone = library; }
+  card "Urza's Bauble" as $a0 { owner = A; zone = library; }
+  mana B = { colorless: 3, black: 2, white: 2 };
+}
+actions {
+  A pass priority;
+  B cast "Live or Die" as $return choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B cast "Healing Salve" as $spell_one choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B cast "Healing Salve" as $spell_two choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

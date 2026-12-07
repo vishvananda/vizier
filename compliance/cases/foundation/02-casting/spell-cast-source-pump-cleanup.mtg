@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.casting.spell_cast_source_pump_cleanup";
+case = "Both power and toughness boosts expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cast", "trigger", "power-toughness", "until-end-of-turn"];
+covers = ["601.2", "603.2", "603.3", "608.2c", "611.2a", "613.4c", "514.2"];
+
+state {
+  mana B = { red: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "ad5f9a18-89a5-4bcb-9cd7-5399ffd252d3" as $subject { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B cast oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $instant targeting A;
+  B pass priority; A pass priority;
+}

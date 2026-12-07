@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.source-pump.tap-boosts";
+case = "Tap costs boost only their own source with both symmetric and toughness-only changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "power-toughness", "until-end-of-turn"];
+covers = ["107.4", "302.6", "602.1", "611.2a", "613.4c", "514.2"];
+
+state {
+  card oracle "f0ab6ca6-098a-416a-89b2-9a93c9d0e60b" as $both { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9123086e-ae67-46c5-aed5-6366e2fe5a8c" as $tough { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $neighbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $both ability printed 1;
+  A activate $tough ability printed 1;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.casting.mask_face_down_cast_can_be_declined";
+case = "The player may decline a face-down cast with one eligible card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "boundary:recipient-root-order", "face-down", "variable-cost"];
+covers = ["107.3a", "608.2d", "708.2a"];
+
+state {
+  card "Illusionary Mask" as $mask { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $free { owner = A; controller = A; zone = hand; }
+  card "Fugitive Wizard" as $costly { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A activate $mask ability printed 1 choosing { variable x = 0; };
+  A cancel decision;
+}

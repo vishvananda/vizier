@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.effects.runesword_damage_after_animation";
+case = "Runesword exiles an animated planeswalker damaged as a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Runesword", "combat", "damage", "type-change", "exile"];
+covers = ["120.3c", "120.3e", "509.1b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "964c2003-cef0-4ac7-9f66-4e20893c8e50" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $victim { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card oracle "f4bdc551-c2eb-4a34-a3e3-b4a017c925af" as $coating { owner = A; controller = A; zone = battlefield; }
+  card oracle "02628058-c9d8-4265-afd1-3fb697ec89f7" as $ensoul { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  mana A = { blue: 1, red: 1, colorless: 5 };
+}
+
+actions {
+  A activate $coating ability printed 1 targeting $victim;
+  A cast $ensoul targeting $victim;
+  A attack [$attacker -> $victim] at B hold;
+  A activate $sword ability printed 1 targeting $attacker hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shatter targeting $victim;
+}

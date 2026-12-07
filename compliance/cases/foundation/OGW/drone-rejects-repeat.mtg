@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.ogw.drone-rejects-repeat";
+case = "Separate copies pump successfully but one copy cannot activate twice in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "devoid", "colorless-mana", "once-per-turn", "until-end-of-turn"];
+covers = ["602.2b", "602.5", "611.2a", "613.4c", "702.114a"];
+
+state {
+  card "Stalking Drone" as $drone { owner = A; controller = A; zone = battlefield; }
+  card "Stalking Drone" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $drone ability printed 2;
+  A activate $other ability printed 2;
+  A activate $drone ability printed 2;
+}

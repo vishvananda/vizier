@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.artifact_creature_animation_replaces_creature_subtypes";
+case = "Named artifact-creature animation replaces creature subtypes and preserves other types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "artifact", "kindred", "type-change"];
+covers = ["205.1b", "613.1d", "613.4b"];
+
+definitions {
+  card @animator {
+    name = "Generic Kindred Animator";
+    types = [artifact, kindred];
+    subtypes = ["Eldrazi", "Treasure"];
+    oracle_text = "{4}: This artifact becomes a 4/4 Golem artifact creature until end of turn.";
+  }
+}
+
+state {
+  card @animator as $animator { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $animator ability printed 1;
+}

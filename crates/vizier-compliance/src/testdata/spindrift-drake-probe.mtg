@@ -1,0 +1,59 @@
+compliance = 3;
+id = "set.STH.spindrift-drake";
+case = "Spindrift Drake survives its upkeep by paying blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Spindrift Drake", "flying", "payment", "sacrifice", "trigger", "upkeep"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.9a"];
+
+definitions {
+  card @lure {
+    name = "Spindrift Drake Flying Proof";
+    mana_cost = [colored green 1];
+    types = [enchantment]; subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static must_be_blocked_by_all_able where attached_creature;
+    }
+  }
+  card @advance {
+    name = "Spindrift Drake Upkeep Advance Creature";
+    types = [creature]; power = 0; toughness = 2;
+  }
+  card @ground { name = "Spindrift Drake Ground Control"; types = [creature]; power = 1; toughness = 3; }
+}
+
+state {
+  card @advance as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Spindrift Drake" as $drake {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $draw_card { owner = B; zone = library; }
+  card @ground as $ground { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast @lure as $lure targeting $drake;
+  A pass priority;
+  B pass priority;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B attack [$drake] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

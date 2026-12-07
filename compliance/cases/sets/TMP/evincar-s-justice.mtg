@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TMP.evincar-s-justice";
+case = "Evincar's Justice damages each creature and player with buyback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Evincar's Justice", "buyback", "damage", "each"];
+covers = ["601.2b", "601.2f", "608.2b", "702.27"];
+
+state {
+  card "Evincar's Justice" as $spell { owner = A; zone = hand; }
+  card "Armored Warhorse" as $a_creature { owner = A; zone = battlefield; }
+  card "Armored Warhorse" as $b_creature { owner = B; zone = battlefield; }
+  card "Sanctuary Cat" as $a_fragile { owner = A; zone = battlefield; }
+  card "Sanctuary Cat" as $b_fragile { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 3}; owner = B; zone = battlefield; }
+  mana A = { black: 2, green: 5 };
+}
+
+actions {
+  A cast $spell choosing { choice 0 = true; };
+  A pass priority;
+  B pass priority;
+}

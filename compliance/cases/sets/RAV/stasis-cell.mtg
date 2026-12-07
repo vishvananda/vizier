@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.RAV.stasis-cell";
+case = "Stasis Cell keeps its reattached creature tapped through its controller's untap step while the former target untaps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Stasis Cell", "Aura", "doesn't untap", "reattach", "duration"];
+covers = ["303.4", "502.2", "701.3", "602.2b", "611.3b"];
+
+# Recipient impact: Composes Aura attachment and static untap restrictions. Reattachment transfers the restriction across controllers before each affected untap boundary.
+# Recipient support is unverified on the unified integration base; native proof is not admission.
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { blue: 9 };
+  card "Stasis Cell" as $cell { owner = B; controller = B; zone = B.hand; }
+  card "Balduvian Bears" as $former_host { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $a1; card "Urza's Bauble" as $a2; card "Urza's Bauble" as $a3; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $b1; card "Urza's Bauble" as $b2; card "Urza's Bauble" as $b3; }
+}
+
+actions {
+  B cast $cell targeting $former_host hold;
+  B pass priority;
+  A pass priority;
+  B activate $cell ability printed 3 targeting $host;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+}

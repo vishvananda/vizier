@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.PCY.living-terrain";
+case = "Living Terrain makes the enchanted land a green 5/6 Treefolk creature while it remains a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Living Terrain", "aura", "land", "creature", "Treefolk"];
+covers = ["303.4a", "305.7", "613.1d", "613.4a", "613.4c"];
+# Recipient impact: typed attached selectors, characteristic counts, land subtype
+# replacement and permanent-set color alternatives. Owners: characteristic_count,
+# permanent_set, static_program_type_change and characteristics/land_types.
+# Native positive and negative foundation proof is linked by the support shard.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  mana A = { green: 2, colorless: 2 };
+  card "Living Terrain" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fog" as $payment { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $land;
+  A cast $payment;
+}

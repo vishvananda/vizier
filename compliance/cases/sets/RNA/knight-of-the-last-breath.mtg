@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.RNA.knight-of-the-last-breath";
+case = "Knight of the Last Breath pays three mana and sacrifices another nontoken creature to create a flying Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "afterlife", "activated-ability", "sacrifice", "token"];
+covers = ["602.2b", "701.17a", "111.2"];
+state {
+  mana A = { colorless: 4, red: 1 };
+  card oracle "67791323-bf21-4c72-bf57-32197d3d5775" as $knight { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cost { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $knight ability printed 1 choosing { sacrifice = $cost; };
+  A cast oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $witness choosing { variable x = 1; };
+}

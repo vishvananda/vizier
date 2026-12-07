@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.SNC.waterfront-district";
+case = "Waterfront District enters tapped, makes blue or black mana, and sacrifices itself to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Waterfront District", "land", "enters-tapped", "mana", "blue", "black", "tap", "sacrifice", "draw"];
+covers = ["305.1", "614.1c", "602.2b", "608.2c", "701.17a", "106.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, blue: 1, black: 1 };
+  card "Waterfront District" as $entering { owner = A; controller = A; zone = hand; }
+  card "Waterfront District" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Waterfront District" as $black_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Waterfront District" as $draw_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Reach Through Mists" as $blue_spell { owner = A; zone = hand; }
+  card "Devoted Hero" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Nighthaze" as $black_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $ability_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $blue_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $black_draw { owner = A; zone = library; }
+}
+
+actions {
+  A play $entering;
+  A activate $black_source ability printed 2 producing black;
+  A cast $black_spell targeting $target;
+  A payment spend black from $black_source;
+  A payment commit;
+  A attack [] at B;
+  A activate $draw_source ability printed 3 hold creating $draw_activation;
+  A payment spend blue;
+  A payment spend black;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A activate $blue_source ability printed 2 producing blue;
+  A cast $blue_spell hold;
+  A payment spend blue from $blue_source;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

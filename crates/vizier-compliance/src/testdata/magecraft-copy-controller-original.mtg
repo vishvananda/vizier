@@ -1,0 +1,53 @@
+compliance = 3;
+id = "foundation.magecraft.copy_controller";
+case = "Magecraft follows the copier and source controller, not the original caster or owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "magecraft", "cast", "copy", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "707.10"];
+
+definitions {
+  card @instant { name = "Generic Magecraft Instant"; types = [instant];
+    abilities { spell deal_damage target 1; }
+  }
+  card @copy { name = "Generic Magecraft Copier"; types = [instant];
+    abilities { spell copy_target_spell; }
+  }
+  card @filler { name = "Generic Magecraft Library Card"; types = [artifact]; }
+  card @subject { name = "Generic Magecraft Counter Subject"; types = [creature];
+    power = 2; toughness = 7;
+    oracle_text = "Magecraft — Whenever you cast or copy an instant or sorcery spell, put a +1/+1 counter on this creature.";
+  }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @subject as $subject { owner = A; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card @filler as $bottom;
+    card @filler as $draw4;
+    card @filler as $draw3;
+    card @filler as $draw2;
+    card @filler as $draw1;
+    card @filler as $top;
+  }
+}
+
+actions {
+  A cast @instant as $spell targeting B hold;
+  A pass priority;
+  B cast @copy as $copy targeting $spell hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $copy choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

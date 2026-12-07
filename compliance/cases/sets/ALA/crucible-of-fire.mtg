@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ALA.crucible-of-fire";
+case = "Crucible of Fire gives +3/+3 to Dragons its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Crucible of Fire", "continuous-effect", "Dragon", "subtype", "controller", "power-toughness"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Crucible of Fire" as $crucible { owner = A; controller = A; zone = battlefield; }
+  card "Woodland Changeling" as $friendly_dragon { owner = A; controller = A; zone = battlefield; }
+  card "Woodland Changeling" as $tapped_dragon { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Woodland Changeling" as $opposing_dragon { owner = B; controller = B; zone = battlefield; }
+  card "Goblin Hero" as $outsider { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

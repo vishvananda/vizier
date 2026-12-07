@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.KHM.axgard-cavalry";
+case = "Axgard Cavalry gives a newly cast creature haste to attack and use a tap ability, then the grant expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Axgard Cavalry", "activated-ability", "haste", "target", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "611.2a", "613.4c", "702.10a"];
+
+state {
+  player B { life = 20; }
+  mana A = { blue: 2, colorless: 3 };
+  card "Bane Alley Blackguard" as $advance { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Axgard Cavalry" as $cavalry {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Fledgling Mawcor" as $target;
+  A activate $cavalry ability printed 1 targeting $target;
+  A activate $target ability printed 2 targeting B;
+  A cast "Twiddle" as $untapper targeting $target;
+  A choose for $untapper choice 0 = untap;
+  A attack [$target] at B;
+  B attack [$advance] at A;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_return_entry_counter";
+case = "Unholy Indenture returns the enchanted creature under its controller's control with a +1/+1 counter after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:M20", "Unholy Indenture", "aura", "death-trigger", "return", "counter"];
+covers = ["303.4", "603.6c", "608.2c", "700.4", "122.1"];
+
+# Recipient impact: new typed Aura return action and delayed host capture; canonical owners
+# are delayed_aura_return, return_with_counter and return_target_and_auras.
+# Local paired recipient proof: vizier-compliance::attached_return_packet_tests.
+# Product admission remains unverified without an exact integration report.
+definitions {
+  card @subject { name = "Generic Return Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nWhen enchanted creature dies, return that card to the battlefield under your control with a +1/+1 counter on it."; }
+  card @host { name = "Generic Returned Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @destroy { name = "Generic Creature Destruction"; types = [instant]; oracle_text = "Destroy target creature."; }
+}
+
+state {
+  card @host as $host { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast @subject as $indenture targeting $host;
+  A cast @destroy as $destroy targeting $host;
+}

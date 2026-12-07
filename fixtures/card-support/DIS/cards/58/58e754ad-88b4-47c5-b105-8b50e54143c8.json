@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Utvara Scalper",
+  "oracle_id": "58e754ad-88b4-47c5-b105-8b50e54143c8",
+  "collector_numbers": [
+    "76"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.CLU.utvara-scalper",
+    "set.CLU.utvara-scalper.attacks-each-combat",
+    "set.CLU.utvara-scalper.flying",
+    "set.DIS.utvara-scalper",
+    "set.DIS.utvara-scalper.attacks-each-combat",
+    "set.DIS.utvara-scalper.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DIS.utvara-scalper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Goblin\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DIS.utvara-scalper.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DIS.utvara-scalper.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

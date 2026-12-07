@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.SOI.press-for-answers";
+case = "Press for Answers taps and freezes its target and clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "tap", "untap-step"];
+covers = ["502.3", "608.2b", "608.2c", "611.2a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Press for Answers" as $spell { owner = A; zone = A.hand; }
+  mana A = { colorless: 3, blue: 1 };
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Balduvian Bears" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $a1; card "Urza's Bauble" as $a2; card "Urza's Bauble" as $a3; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $b1; card "Urza's Bauble" as $b2; card "Urza's Bauble" as $b3; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A activate $created_token_1 ability printed 1;
+  A attack [] at B;
+  B attack [] at A;
+}

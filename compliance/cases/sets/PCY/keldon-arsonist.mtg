@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.PCY.keldon-arsonist";
+case = "Keldon Arsonist sacrifices exactly two lands to destroy a target land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Keldon Arsonist", "activated-ability", "sacrifice", "two-lands", "destroy", "target-land"];
+covers = ["115.1a", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  mana A = { green: 1 };
+  card "Keldon Arsonist" as $arsonist { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $sacrificed_one { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $sacrificed_two { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $remaining_land { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $target_land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $arsonist ability printed 1 choosing {
+    target_group 1 = [$target_land];
+    sacrifice = $sacrificed_one;
+    sacrifice = $sacrificed_two;
+  };
+  A pass priority;
+  B pass priority;
+}

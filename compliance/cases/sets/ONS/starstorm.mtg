@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ONS.starstorm";
+case = "Starstorm deals the chosen X damage to every creature and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Starstorm", "X", "damage", "each creature", "cycling", "draw"];
+covers = ["107.3", "107.3a", "120.3a", "601.2b", "608.2c", "702.29a", "702.29b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 6 };
+  card "Starstorm" as $storm { owner = A; controller = A; zone = hand; }
+  card "Starstorm" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Colossapede" as $large { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $medium { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $storm as $spell choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  A activate $cycler ability printed 2;
+}

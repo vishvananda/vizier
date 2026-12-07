@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BFZ.ruinous-path";
+case = "Ruinous Path resolves its printed instruction normally and with Awaken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "awaken", "Ruinous Path"];
+covers = ["702.113a", "702.113b", "601.2b", "601.2c", "608.2b", "608.2c"];state {
+  card "Ruinous Path" as $normal { owner = A; zone = hand; }
+  card "Ruinous Path" as $awaken { owner = A; zone = hand; }
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Jace, Ingenious Mind-Mage" as $walker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 4, colorless: 6, green: 1 };
+}
+actions {
+  A cast "Lush Growth" as $land_aura targeting $land;
+  A cast $normal choosing { mode_group 1 = [mode 1]; target_group 1 = [$host]; };
+  A cast $awaken choosing { mode_group 1 = [mode 2]; target_group 1 = [$walker]; target_group 2 = [$land]; };
+  A attack [$land] at B;
+}

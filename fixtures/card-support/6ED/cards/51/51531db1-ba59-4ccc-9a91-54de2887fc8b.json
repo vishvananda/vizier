@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Longbow Archer",
+  "oracle_id": "51531db1-ba59-4ccc-9a91-54de2887fc8b",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.6ED.longbow-archer",
+    "set.6ED.longbow-archer.first-strike",
+    "set.6ED.longbow-archer.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.longbow-archer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Archer\", \"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.6ED.longbow-archer.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.6ED.longbow-archer.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

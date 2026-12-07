@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Oreskos Swiftclaw",
+  "oracle_id": "014d00fc-434a-4b06-84b2-afd930677d61",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.JOU.oreskos-swiftclaw",
+    "set.M15.oreskos-swiftclaw",
+    "set.M19.oreskos-swiftclaw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.oreskos-swiftclaw",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Cat\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.KHM.jaspera-sentinel";
+case = "Jaspera Sentinel taps with another creature to make mana and blocks a flyer with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Existing owners: vizier-content-magic-compiler Oracle lowering; vizier-magic mana abilities/additional costs/combat.
+# Composition proof: set.KHM.jaspera-sentinel; boundary proof: foundation.costs.tap_creature_mana_rejects_source.
+# No representation or continuation changes; recipient support remains unverified.
+# Native evidence does not establish PlayerView admission.
+tags = ["set:KHM", "reach", "mana-ability", "tap-additional-cost", "any-color"];
+covers = ["605.1a", "702.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  player B { life = 20; }
+  card "Jaspera Sentinel" as $mana_sentinel { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jaspera Sentinel" as $block_sentinel { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Growth" as $growth { owner = A; zone = hand; }
+  card "Bog Imp" as $flyer { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $tap_creature { owner = A; zone = battlefield; }
+}
+actions {
+  A activate $mana_sentinel ability printed 2 producing green choosing { sacrifice = $tap_creature; };
+  A cast $growth targeting $tap_creature;
+  B attack [$flyer] at A hold;
+  A block [$block_sentinel -> $flyer];
+}

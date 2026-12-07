@@ -1,0 +1,16 @@
+legal;
+$artifact.zone = B.graveyard;
+$invalid_destroy.zone = A.graveyard;
+$first.zone = B.graveyard;
+$second.zone = B.graveyard;
+$third.tapped = true;
+$untouched.tapped = false;
+$zero.zone = A.graveyard;
+$one.zone = A.graveyard;
+$partial.zone = A.graveyard;
+$fizzled.zone = A.graveyard;
+$created_token_1.name = "Clue Token";
+$created_token_2.name = "Clue Token";
+$created_token_3.name = "Clue Token";
+battlefield.objects = [$third, $untouched, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

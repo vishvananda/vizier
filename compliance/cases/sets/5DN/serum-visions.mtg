@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.5DN.serum-visions";
+case = "Serum Visions draws first, then scries two from the remaining library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Serum Visions", "choice", "draw", "hidden-zone", "library", "scry"];
+covers = ["121.2", "608.2c", "701.22a"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+    card "Swamp" as $drawn;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast "Serum Visions" as $visions;
+  A choose for $visions choice 0 = ordered [$second];
+}

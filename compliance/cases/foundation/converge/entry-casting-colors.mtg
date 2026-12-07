@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.converge.entry_casting_colors";
+case = "Entry counters count the distinct colors spent to cast the source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "converge", "mana-payment", "counters"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+template {
+  subject @subject from "Tajuru Stalwart";
+  parameters { pool = { white: 1, green: 1, colorless: 1 }; counter = "+1/+1"; count = 2; x = 1; }
+}
+
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject choosing {
+    variable x = %{x?};
+  };
+}

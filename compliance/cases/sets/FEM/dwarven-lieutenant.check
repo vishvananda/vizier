@@ -1,0 +1,15 @@
+legal;
+B.life = 16;
+$attacker.zone = battlefield;
+$attacker.power = 2;
+$attacker.toughness = 2;
+$attacker.tapped = true;
+$opponent.zone = B.graveyard;
+$lieutenant.zone = battlefield;
+$lieutenant.power = 1;
+$lieutenant.toughness = 2;
+$lieutenant.tapped = false;
+turn.number = 2;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

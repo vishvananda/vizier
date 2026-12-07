@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Hitchclaw Recluse",
+  "oracle_id": "241ec1fc-cc50-468e-8ee3-f95a82a3e07b",
+  "collector_numbers": [
+    "181"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.GRN.hitchclaw-recluse",
+    "set.GRN.hitchclaw-recluse.reach",
+    "set.ORI.hitchclaw-recluse",
+    "set.ORI.hitchclaw-recluse.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.hitchclaw-recluse",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ORI.hitchclaw-recluse.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

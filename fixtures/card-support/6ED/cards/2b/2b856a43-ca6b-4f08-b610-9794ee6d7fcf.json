@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Regal Unicorn",
+  "oracle_id": "2b856a43-ca6b-4f08-b610-9794ee6d7fcf",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.regal-unicorn",
+    "set.POR.regal-unicorn"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.regal-unicorn",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Unicorn\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

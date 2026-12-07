@@ -1,0 +1,12 @@
+legal;
+$entrant.zone = battlefield;
+A.life = 23;
+$reacher.zone = battlefield;
+B.life = 20;
+combat.present = false;
+battlefield.objects = [$entrant, $flyer, $reacher];
+$cycler.zone = A.graveyard;
+$forest.zone = A.hand;
+$other.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

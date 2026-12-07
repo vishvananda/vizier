@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Deer-Dog",
+  "oracle_id": "76c7a339-015b-4074-8e10-14d52b784f9b",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.TLE.deer-dog",
+    "set.TLE.deer-dog.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.deer-dog",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Dog\", \"Elk\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TLE.deer-dog.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

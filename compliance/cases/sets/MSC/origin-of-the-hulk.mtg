@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.MSC.origin-of-the-hulk";
+case = "Origin of the Hulk advances after the draw step, resolves its three chapters, and sacrifices after chapter III";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Origin of the Hulk", "saga", "lore-counter", "citizen", "plus-one-plus-one", "trample"];
+covers = ["714.2", "714.3", "714.4", "704.5s", "122.1", "611.3"];
+
+state {
+  card "Origin of the Hulk" as $fresh { owner = A; zone = A.hand; }
+  card "Sanctuary Cat" as $chapter_two_target { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 1, colorless: 4 };
+  zone A.library bottom_to_top { card "Urza's Bauble" as $proliferate_draw; card "Urza's Bauble" as $draw; }
+  card "Sanctuary Cat" as $chapter_three_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $trample_probe_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Origin of the Hulk" as $chapter_three { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; controlled_since = before_current_turn; }
+  card "Steady Progress" as $proliferate { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $blocker1 { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $chapter_three choice 0 = $chapter_three_target;
+  A pass priority;
+  B pass priority;
+  A cast $fresh;
+  A pass priority;
+  B pass priority;
+  A cast $proliferate;
+  A choose for $proliferate choice 0 = [$fresh];
+  A choose for $fresh choice 0 = $chapter_two_target;
+  A pass priority;
+  B pass priority;
+  A attack [$chapter_three_target, $trample_probe_target] at B hold;
+  B block [$blocker1 -> $chapter_three_target, $blocker2 -> $trample_probe_target];
+  A assign combat_damage from $chapter_three_target = [$blocker1: 1, B: 3];
+}

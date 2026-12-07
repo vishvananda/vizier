@@ -1,0 +1,12 @@
+legal;
+$patrol.zone = exile;
+$thopter.zone = battlefield;
+$thopter.power = 1;
+$thopter.toughness = 1;
+$thopter.colors = [];
+$thopter.card_types = ["Artifact", "Creature"];
+$thopter.subtypes = ["Thopter"];
+stack.objects = [];
+$thopter.damage = 0;
+$thopter.controller = A;
+battlefield.objects = [$thopter];

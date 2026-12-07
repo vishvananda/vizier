@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TLA.saber-tooth-moose-lion";
+case = "Saber-Tooth Moose-Lion reaches a flyer and optionally Forestcycles for a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Saber-Tooth Moose-Lion", "reach", "forestcycling", "search", "shuffle"];
+covers = ["509.1b", "702.9b", "702.17a", "702.17b", "702.17c", "602.2b", "702.29d", "701.23a", "701.24a"];
+
+state {
+  mana A = { colorless: 4 };
+  card "Saber-Tooth Moose-Lion" as $reacher {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Suntail Hawk" as $flyer { counters = {"+0/+1": 19}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Saber-Tooth Moose-Lion" as $declining_cycler { owner = A; controller = A; zone = hand; }
+  card "Saber-Tooth Moose-Lion" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Mountain" as $other_land { owner = A; zone = library; }
+}
+
+actions {
+  A activate $declining_cycler ability printed 2;
+  A choose for $declining_cycler choice 0 = [];
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

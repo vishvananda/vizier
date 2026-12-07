@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.WOE.two-headed-hunter-twice-the-rage";
+case = "Twice the Rage grants temporary double strike and permits casting the Hunter from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Two-Headed Hunter", "adventure", "double-strike", "exile"];
+covers = ["510.4", "601.2c", "611.2a", "702.4a", "715.3", "715.4", "715.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Two-Headed Hunter // Twice the Rage" as $hunter { owner = A; zone = hand; }
+  card "Steadfast Sentinel" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ageless Guardian" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jibbirik Omnivore" as $next_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  mana A = { red: 3, colorless: 4 };
+}
+
+actions {
+  A cast $hunter hold choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$ally];
+  };
+  A pass priority;
+  B pass priority;
+  A cast $hunter;
+  A attack [$ally] at B hold;
+  B block [$blocker -> $ally];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$next_attacker] at A hold;
+  A block [$ally -> $next_attacker];
+}

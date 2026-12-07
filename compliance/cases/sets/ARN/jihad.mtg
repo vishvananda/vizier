@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ARN.jihad";
+case = "Jihad chooses a color and opponent and buffs white creatures for every player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Jihad", "choice", "continuous-effect", "state-trigger"];
+covers = ["603.8", "611.3b", "613.1e", "613.4c", "614.12"];
+
+state {
+  card "Scepter of Insight" as $match { owner = B; controller = B; zone = battlefield; }
+  card "Sanctuary Cat" as $ours { owner = A; controller = A; zone = battlefield; }
+  card "Sanctuary Cat" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card "Falkenrath Reaver" as $red { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Jihad" as $jihad;
+  A choose for $jihad choice 0 = 2;
+  A choose for $jihad choice 0 = B;
+}

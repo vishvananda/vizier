@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Imperial Outrider",
+  "oracle_id": "76cd10a0-36af-4f56-87c1-f72dee07b27c",
+  "collector_numbers": [
+    "307"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M20.imperial-outrider"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.imperial-outrider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

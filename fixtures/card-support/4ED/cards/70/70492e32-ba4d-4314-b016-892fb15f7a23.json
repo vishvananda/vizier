@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Creature Bond",
+  "oracle_id": "70492e32-ba4d-4314-b016-892fb15f7a23",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_death_ignores_other_creature",
+    "foundation.effects.attached_death_negative_toughness_deals_zero",
+    "foundation.effects.attached_death_uses_lki_toughness_and_controller"
+  ],
+  "set_cases": [
+    "set.2ED.creature_bond"
+  ]
+}

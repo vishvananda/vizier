@@ -1,0 +1,13 @@
+legal;
+$partner.zone = battlefield;
+$partner.name = %{result};
+$partner.owner = A;
+$partner.controller = A;
+$partner.tapped = false;
+$decoy.zone = battlefield;
+$decoy.name = %{partner};
+$decoy.owner = B;
+$decoy.controller = B;
+battlefield.objects = [$partner, $decoy];
+exile.objects = [];
+stack.objects = [];

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Summit Prowler",
+  "oracle_id": "c63a9a3d-13df-4a94-a8e1-18071c351a8d",
+  "collector_numbers": [
+    "121"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DTK.summit-prowler",
+    "set.KTK.summit-prowler"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.summit-prowler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Yeti\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+legal;
+A.cards_drawn = 1;
+$draw_card.zone = A.hand;
+$creature.zone = battlefield;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

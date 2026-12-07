@@ -1,0 +1,1739 @@
+//! Evaluate between reducer-staged effects and retain the cursor across decisions.
+
+use vizier_core::{ObjectId, PlayerId};
+
+use super::command::{
+    BoundaryPlan, BoundaryPreparation, InitialPlan, ResolutionAnswers, ResolutionDecision, faulted,
+    initial_mutations,
+};
+use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
+use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::state::{
+    CauseRef, CommittedEvent, MagicEventKind, MagicState, ObjectReference, ProgramEvaluation,
+    RulesSource,
+};
+
+#[path = "resolution_evaluation_exile_play.rs"]
+pub(in crate::game) mod exile_play;
+
+#[path = "resolution_evaluation_adamant.rs"]
+mod adamant;
+#[cfg(test)]
+pub(super) use adamant::assert_guarded_scry_uses_the_cursor;
+#[path = "resolution_evaluation_admission.rs"]
+mod admission;
+#[cfg(test)]
+pub(super) use admission::hand_discard::tests::revealed_discard_admission_refuses_an_unowned_tail_or_count;
+#[cfg(test)]
+pub(super) use admission::optional_hand_discard::tests::optional_private_nonland_hand_discard_is_admitted_only_for_its_aura_trigger;
+#[path = "resolution_evaluation_attached_choice_prefix.rs"]
+mod attached_choice_prefix;
+#[path = "resolution_evaluation_attacking_copy.rs"]
+pub(in crate::game) mod attacking_copy;
+#[path = "resolution_evaluation_basic_land_search.rs"]
+mod basic_land_search;
+#[path = "resolution_evaluation_choice.rs"]
+mod choice;
+#[path = "resolution_evaluation_clash.rs"]
+pub(in crate::game) mod clash;
+#[path = "resolution_evaluation_clash_work.rs"]
+pub(in crate::game) mod clash_work;
+#[path = "resolution_evaluation_copy_card.rs"]
+pub(in crate::game) mod copy_card;
+#[path = "resolution_evaluation_counter_adjustment.rs"]
+pub(in crate::game) mod counter_adjustment;
+#[path = "resolution_evaluation_counter_distribution.rs"]
+pub(in crate::game) mod counter_distribution;
+#[path = "resolution_evaluation_kinship_prefix.rs"]
+mod kinship_prefix;
+#[path = "resolution_evaluation_object_selection.rs"]
+pub(in crate::game) mod object_selection;
+#[path = "resolution_evaluation_optional_equipment.rs"]
+pub(in crate::game) mod optional_equipment;
+#[path = "resolution_evaluation_public_library_piles.rs"]
+pub(in crate::game) mod public_library_piles;
+#[path = "resolution_evaluation_recruit.rs"]
+mod recruit;
+#[path = "resolution_evaluation_region_card_move.rs"]
+pub(in crate::game) mod region_card_move;
+#[path = "resolution_evaluation_requirements.rs"]
+mod requirements;
+#[path = "resolution_evaluation_selected_exile.rs"]
+mod selected_exile;
+#[path = "resolution_evaluation_selection_prefix.rs"]
+pub(in crate::game) mod selection_prefix;
+#[path = "resolution_evaluation_simultaneous_sacrifice.rs"]
+pub(in crate::game) mod simultaneous_sacrifice;
+#[path = "resolution_evaluation_voting.rs"]
+pub(in crate::game) mod voting;
+#[path = "resolution_evaluation_voting_payoff.rs"]
+pub(in crate::game) mod voting_payoff;
+pub(crate) use admission::{verify_invocations, verify_invocations_from};
+pub(in crate::game) use region_card_move::{
+    pending as pending_region_card_move, pending_private_hand as pending_private_hand_card_move,
+};
+#[path = "resolution_evaluation_connive.rs"]
+mod connive;
+#[path = "resolution_evaluation_connive_prefix.rs"]
+mod connive_prefix;
+pub(in crate::game) use connive_prefix::{
+    rebuild_discard as rebuild_connive_prefix, rebuild_subset as rebuild_phase_out_prefix,
+    recover as recover_connive_prefix,
+};
+#[path = "resolution_evaluation_chosen_movement.rs"]
+mod chosen_movement;
+#[cfg(test)]
+pub(in crate::game) use chosen_movement::tests::exercise_chosen_movement;
+#[path = "resolution_evaluation_cipher.rs"]
+pub(in crate::game) mod cipher;
+#[path = "resolution_evaluation_context.rs"]
+mod context;
+#[path = "resolution_evaluation_prefix_evidence.rs"]
+mod prefix_evidence;
+#[cfg(test)]
+#[path = "resolution_evaluation_prefix_evidence_tests.rs"]
+mod prefix_evidence_tests;
+#[path = "resolution_evaluation_prefix.rs"]
+mod reconstruction;
+#[path = "resolution_evaluation_target_tap_prefix.rs"]
+mod target_tap_prefix;
+pub(in crate::game) use reconstruction::{
+    committed_prefix_operation, read_only_operation, rebuild_scalar_prefix, recover_scalar_prefix,
+};
+#[path = "resolution_evaluation_time_travel.rs"]
+mod time_travel;
+pub(super) use context::all_spell_targets_illegal;
+pub(super) use context::{
+    rebuild_crafted_attack, rebuild_crafted_attack_offer, rebuild_milled_selection,
+};
+pub(in crate::game) use time_travel::{
+    rebuild as rebuild_time_travel_prefix, recover as recover_time_travel_prefix,
+};
+#[path = "resolution_evaluation_coordinated_land_selection.rs"]
+mod coordinated_land_selection;
+#[path = "resolution_evaluation_coordinated_prefix.rs"]
+mod coordinated_prefix;
+#[cfg(test)]
+pub(in crate::game) use coordinated_prefix::rebuild as rebuild_coordinated_group_prefix;
+
+#[path = "resolution_evaluation_damage.rs"]
+mod damage;
+pub(in crate::game) use damage::rebuild_first_spell_request as rebuild_first_spell_damage;
+#[path = "resolution_evaluation_departure.rs"]
+mod departure;
+#[cfg(test)]
+#[path = "resolution_evaluation_destroy_surveil_tests.rs"]
+mod destroy_surveil_tests;
+#[path = "resolution_evaluation_destruction.rs"]
+pub(in crate::game) mod destruction;
+#[path = "resolution_evaluation_discover.rs"]
+mod discover;
+#[path = "resolution_evaluation_discover_cast.rs"]
+mod discover_cast;
+#[path = "resolution_evaluation_distinct_power.rs"]
+mod distinct_power;
+pub(in crate::game) use discover_cast::{
+    attach as retain_discover_cast, player as discover_cast_player, public as public_discover_cast,
+};
+#[path = "resolution_evaluation_discover_prefix.rs"]
+mod discover_prefix;
+pub(in crate::game) use discover::{
+    evaluation as discover_evaluation, instruction as discover_instruction,
+    rebuild_direct as rebuild_discover_direct, resume as resume_discover,
+    resume_cast as resume_discover_cast,
+};
+#[path = "resolution_evaluation_discard.rs"]
+mod discard;
+#[path = "resolution_evaluation_hand_discard.rs"]
+mod hand_discard;
+pub(super) use hand_discard::{begin_after_hand_discard, has_hand_discard_tail};
+#[path = "resolution_evaluation_cast_payment_prefix.rs"]
+mod cast_payment_prefix;
+#[path = "resolution_evaluation_discard_followup_prefix.rs"]
+mod discard_followup_prefix;
+#[path = "resolution_evaluation_discard_prefix.rs"]
+mod discard_prefix;
+#[path = "resolution_evaluation_teamwork_discard_prefix.rs"]
+mod teamwork_discard_prefix;
+pub(in crate::game) use discard::valid_spell_placement as valid_discard_spell_placement;
+pub(in crate::game) use discard_prefix::rebuild as rebuild_discard_placement_prefix;
+pub(in crate::game) use request_prefix::rebuild_revealed_hand_request;
+#[path = "resolution_evaluation_modal_discard_prefix.rs"]
+mod modal_discard_prefix;
+#[path = "resolution_evaluation_modal_prefix.rs"]
+mod modal_prefix;
+#[path = "resolution_evaluation_ordered_observation.rs"]
+pub(in crate::game) mod ordered_observation;
+#[path = "resolution_evaluation_relocation_prefix.rs"]
+mod relocation_prefix;
+#[path = "resolution_evaluation_request_prefix.rs"]
+mod request_prefix;
+pub(in crate::game) use proliferate_prefix::rebuild_at_mode as rebuild_proliferate_at_mode;
+pub(in crate::game) use request_prefix::rebuild_cloak_subset;
+pub(in crate::game) use request_prefix::rebuild_library_choice_at_mode;
+#[path = "resolution_evaluation_resource_payment.rs"]
+pub(in crate::game) mod resource_payment;
+pub(in crate::game) use request_prefix::equivalent as equivalent_region_card_pending;
+pub(in crate::game) use request_prefix::{
+    rebuild_clash as rebuild_clash_prefix, rebuild_discard as rebuild_discard_prefix,
+    rebuild_draw as rebuild_draw_prefix,
+    rebuild_public_library_piles as rebuild_public_library_piles_prefix,
+    rebuild_random_hand_life as rebuild_random_hand_life_prefix,
+    rebuild_vote as rebuild_voting_prefix,
+};
+#[path = "resolution_evaluation_bounded_draws.rs"]
+pub(in crate::game) mod bounded_draws;
+#[path = "resolution_evaluation_draw.rs"]
+mod draw;
+#[path = "resolution_evaluation_draw_history.rs"]
+mod draw_history;
+#[cfg(test)]
+pub(in crate::game) use draw_history::tests::entry_draw_is_admitted_to_the_cursor_and_keeps_the_cast_predecessor;
+pub(in crate::game) use resource_payment::draw_cast;
+#[path = "resolution_evaluation_entry_devour.rs"]
+pub(in crate::game) mod devour;
+#[path = "resolution_evaluation_entry.rs"]
+mod entry;
+#[path = "resolution_evaluation_entry_copy.rs"]
+pub(in crate::game) mod entry_copy;
+#[path = "resolution_evaluation_entry_integer.rs"]
+pub(in crate::game) mod entry_integer;
+#[path = "resolution_evaluation_sequential_entry.rs"]
+pub(in crate::game) mod sequential_entry;
+#[cfg(test)]
+pub(in crate::game) use entry_integer::tests::{
+    effect_entry_pending, frozen_entries_share_the_integer_declaration,
+};
+pub(in crate::game) use entry_integer::{
+    pending as entry_integer_pending, resume as resume_entry_integer,
+    resume_defender_selection as resume_entry_defender_selection,
+    variable as entry_integer_variable,
+};
+#[path = "resolution_evaluation_explore.rs"]
+mod explore;
+#[path = "resolution_evaluation_learn.rs"]
+pub(in crate::game) mod learn;
+#[path = "resolution_evaluation_library_top.rs"]
+mod library_top;
+#[path = "resolution_evaluation_modal.rs"]
+pub(in crate::game) mod modal;
+#[path = "resolution_evaluation_modal_counter_payment.rs"]
+pub(in crate::game) mod modal_counter_payment;
+#[path = "resolution_evaluation_splice.rs"]
+mod splice;
+pub(in crate::game) use modal::{all_modal_targets_illegal, mode_choices};
+#[path = "resolution_evaluation_called_coins.rs"]
+pub(in crate::game) mod called_coins;
+#[path = "resolution_evaluation_library_mill.rs"]
+pub(in crate::game) mod library_mill;
+#[path = "resolution_evaluation_object_coins.rs"]
+pub(in crate::game) mod object_coins;
+#[path = "resolution_evaluation_object_group.rs"]
+mod object_group;
+#[path = "resolution_evaluation_proliferate_prefix.rs"]
+mod proliferate_prefix;
+pub(in crate::game) use proliferate_prefix::{
+    rebuild as rebuild_proliferate_prefix, rebuild_populate as rebuild_populate_prefix,
+    rebuild_venture as rebuild_venture_prefix,
+};
+#[path = "resolution_evaluation_blight_prefix.rs"]
+mod blight_prefix;
+#[path = "resolution_evaluation_phase_out.rs"]
+mod phase_out;
+pub(in crate::game) use blight_prefix::rebuild as rebuild_blight_prefix;
+#[path = "resolution_evaluation_blight.rs"]
+mod blight;
+#[path = "resolution_evaluation_cloak_subset.rs"]
+pub(in crate::game) mod cloak_subset;
+#[path = "resolution_evaluation_populate.rs"]
+mod populate;
+#[path = "resolution_evaluation_proliferate.rs"]
+mod proliferate;
+#[path = "resolution_evaluation_random_hand_life.rs"]
+mod random_hand_life;
+#[path = "resolution_evaluation_request.rs"]
+mod request;
+#[path = "resolution_evaluation_scry.rs"]
+mod scry;
+#[path = "resolution_evaluation_shuffle_hands.rs"]
+mod shuffle_hands;
+#[path = "resolution_evaluation_source_choice.rs"]
+mod source_choice;
+#[path = "resolution_evaluation_top_destination.rs"]
+mod top_destination;
+#[cfg(test)]
+pub(super) use top_destination::tests::return_precedes_surveil_and_subset_choices_resume_without_repeating_it;
+
+pub(in crate::game) use resource_payment::venture;
+#[cfg(test)]
+pub(super) use source_choice::source_choices_include_referred_departed_incarnations_without_unrelated_history;
+pub(in crate::game) use venture::resume as resume_venture;
+#[path = "resolution_evaluation_value_choice.rs"]
+mod value_choice;
+#[path = "resolution_evaluation_waterbend.rs"]
+pub(in crate::game) mod waterbend;
+pub(in crate::game) use request_prefix::rebuild_waterbend as rebuild_waterbend_prefix;
+#[path = "resolution_evaluation_work.rs"]
+mod work;
+
+#[cfg(test)]
+#[path = "resolution_tap_state_draw_tests.rs"]
+mod tap_state_draw_tests;
+
+#[cfg(test)]
+#[path = "resolution_evaluation_catalog_tests.rs"]
+mod catalog_tests;
+#[cfg(test)]
+#[path = "resolution_evaluation_destroy_rider_tests.rs"]
+mod destroy_rider_tests;
+#[cfg(test)]
+#[path = "resolution_evaluation_scry_entry_tests.rs"]
+mod scry_entry_tests;
+#[cfg(test)]
+#[path = "resolution_evaluation_surveil_composed_tests.rs"]
+pub(super) mod surveil_composed_tests;
+
+pub(in crate::game) use basic_land_search::current_choice as basic_land_search_choice;
+pub(super) use basic_land_search::pending as pending_basic_land_search;
+#[cfg(test)]
+pub(super) fn populate_requests_for_test(
+    effects: &[crate::game::evaluator::ProgramEffect],
+) -> Option<std::collections::VecDeque<crate::state::EvaluationRequest>> {
+    request::evaluated_requests(effects, vizier_core::PlayerId(2))
+}
+
+pub(super) use blight::{current_candidates as blight_candidates, resume as resume_blight};
+pub(super) use choice::pending_outcome;
+pub(in crate::game) use coordinated_land_selection::receipts::public as public_coordinated_tap_receipt;
+pub(super) use coordinated_land_selection::validate_choice as validate_coordinated_land_selection;
+pub(super) use damage::resume as resume_damage;
+pub(super) use departure::concede;
+pub(in crate::game) use discard::visible_hand_objects as evaluated_hand_inspection;
+pub(super) use discard::{
+    current_candidates as discard_candidates, resume as resume_discard, resume_placement,
+};
+pub(super) use draw::{rebuild_remaining_draws, replacement_effect, resume as resume_draw};
+pub(super) use entry::{
+    begin, begin_after_counter_payment, begin_after_object_choice, begin_after_payment,
+    begin_after_spell_mode, begin_spell, clear_completed_cursor, is_resolving,
+};
+pub(super) use explore::{current_choice as explore_choice, pending as pending_explore};
+pub(super) use library_top::{
+    current_choice as library_top_choice, pending as pending_library_top,
+};
+pub(in crate::game) use object_group::rebuild as rebuild_object_group_prefix;
+pub(in crate::game) use object_group::sorts_candidate_handles;
+pub(super) use object_group::{pending as pending_object_group, resume as resume_object_group};
+pub(super) use phase_out::stage_matches as phase_out_stage_matches;
+pub(super) use populate::{current_candidates as populate_candidates, resume as resume_populate};
+pub(super) use proliferate::resume as resume_proliferate;
+pub(super) use random_hand_life::{
+    current_candidates as random_hand_life_candidates, resume as resume_random_hand_life,
+};
+pub(super) use scry::current_choice as scry_choice;
+pub(super) use scry::pending as pending_scry;
+pub(super) use scry::valid_cursor as valid_library_subset_cursor;
+pub(in crate::game) use scry::visible_library_objects as evaluated_library_inspection;
+pub(in crate::game) use shuffle_hands::rebuild_miracle as rebuild_hand_shuffle_miracle;
+pub(in crate::game) use source_choice::source_reference;
+pub(super) use source_choice::{
+    current_candidates as source_candidates, prompt as source_choice_prompt,
+    resume as resume_source,
+};
+pub(super) use value_choice::resume as resume_value;
+pub(super) use work::{resume as resume_work, validate as validate_work};
+
+pub(in crate::game) use entry_integer::{
+    finish_values as finish_entry_values, prepared_value_stage as prepared_entry_value_stage,
+    public_history as public_entry_history, value_declarations as entry_value_declarations,
+};
+
+pub(in crate::game) fn initial_evaluation(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    context::Context::load(engine.rules_query(), object)?.new_evaluation(engine.rules_query())
+}
+
+pub(super) fn is_blessing_branch(program: &vizier_rules::Program) -> bool {
+    matches!(
+        program.operations.first(),
+        Some(vizier_rules::Operation::Query {
+            kind: vizier_rules::QueryKind::PlayerHasCitysBlessing,
+            ..
+        })
+    )
+}
+
+pub(super) fn handles(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Capability};
+    if is_blessing_branch(program) {
+        return true;
+    }
+    if let Some(exile_play) = vizier_rules::top_exile_play(program) {
+        return matches!(
+            exile_play,
+            vizier_rules::TopExilePlay::DuringResolution { .. }
+        );
+    }
+    if vizier_content_magic::delayed_aura_return::is_primary(program)
+        || shuffle_hands::owns(program)
+        || vizier_content_magic::library_mill_walk::matches_program(program)
+        || vizier_rules::milled_creature_action::decode(program).is_some()
+    {
+        return true;
+    }
+    if program.operations.iter().any(|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::Select {
+                selector: vizier_rules::SelectorKind::ObjectsDealtDamage,
+                ..
+            } | vizier_rules::Operation::ProposeEventWithResult {
+                kind: vizier_rules::ProposalKind::ZoneMove
+                    | vizier_rules::ProposalKind::DestroyObjects,
+                ..
+            }
+        )
+    }) {
+        return true;
+    }
+    // Pure draw/life sequences preserve printed order through the cursor.
+    // Programs with additional capabilities retain their specialized owners.
+    if (program.required_capabilities.len() == 2
+        && program
+            .required_capabilities
+            .contains(&Capability::DrawProposal)
+        && program
+            .required_capabilities
+            .contains(&Capability::LifeChangeProposal))
+        || requirements::has_ordered_player_proposals(program)
+    {
+        return true;
+    }
+    if vizier_content_magic::attached_destroy_damage_program::decode(program, false).is_some()
+        || vizier_content_magic::paid_creature_damage_draw::decode(program).is_some()
+    {
+        return true;
+    }
+    if ordered_object_effects(program) {
+        return true;
+    }
+    if draw_history::requires_staging(program) {
+        return true;
+    }
+    // A later power query and draw must observe the counters actually placed,
+    // including replacements, before evaluating their condition.
+    if program
+        .required_capabilities
+        .contains(&Capability::CounterChangeProposal)
+        && program
+            .required_capabilities
+            .contains(&Capability::DrawProposal)
+    {
+        return true;
+    }
+    if super::counter_unless_paid_sequence::has_tail(program)
+        || vizier_content_magic::inspected_top_reorder::decode(program).is_some()
+        || vizier_content_magic::inspected_library_hand::decode(program).is_some()
+    {
+        return false;
+    }
+    if vizier_content_magic::source_count_condition::decode_source_count_branch(program).is_some() {
+        return true;
+    }
+    if program
+        .required_capabilities
+        .contains(&Capability::CoreAction(
+            ActionKind::RevealHandDiscardByChooser,
+        ))
+    {
+        return false;
+    }
+    if program
+        .captures
+        .iter()
+        .any(|capture| capture.tag == vizier_rules::DAMAGE_SOURCE_CAPTURE)
+    {
+        return true;
+    }
+    // A resource quantity may read the power changed by a preceding counter proposal.
+    if program
+        .required_capabilities
+        .contains(&Capability::CounterChangeProposal)
+        && program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::AddResource))
+    {
+        return true;
+    }
+    if adamant::handles(program)
+        || distinct_power::requires_staging(program)
+        || entry_integer::handles(program)
+    {
+        return true;
+    }
+    if matches!(
+        program.operations.first(),
+        Some(vizier_rules::Operation::Query {
+            kind: vizier_rules::QueryKind::GiftWasPromised,
+            ..
+        })
+    ) {
+        return true;
+    }
+    // A preceding counter or destruction changes the environment in which
+    // the draw's replacements apply. Stage it through the instruction cursor
+    // before asking for the draw, rather than planning the whole spell at once.
+    if program
+        .required_capabilities
+        .contains(&Capability::DrawProposal)
+        && [
+            ActionKind::DestroyObject,
+            ActionKind::DestroyObjects,
+            ActionKind::CounterStackObject,
+        ]
+        .into_iter()
+        .any(|kind| {
+            program
+                .required_capabilities
+                .contains(&Capability::CoreAction(kind))
+        })
+    {
+        return true;
+    }
+    if program
+        .required_capabilities
+        .contains(&Capability::CoreAction(ActionKind::CreateContinuousEffect))
+        && program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::ReorderRegionTop))
+    {
+        return true;
+    }
+    if program
+        .required_capabilities
+        .contains(&Capability::CreateTokenProposal)
+        && program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::ReorderRegionTop))
+    {
+        return true;
+    }
+    if vizier_content_magic::attached_counter_threshold::decode(program).is_some()
+        || vizier_content_magic::ordered_counter_doubling::decode(program).is_some()
+    {
+        return true;
+    }
+    if [ActionKind::DestroyObject, ActionKind::SacrificeObject]
+        .into_iter()
+        .any(|kind| {
+            program
+                .required_capabilities
+                .contains(&Capability::CoreAction(kind))
+        })
+        && program.operations.windows(2).any(|adjacent| {
+            matches!(
+                adjacent,
+                [
+                    vizier_rules::Operation::ProposeEvent {
+                        kind: vizier_rules::ProposalKind::CounterChange,
+                        ..
+                    },
+                    vizier_rules::Operation::Query {
+                        kind: vizier_rules::QueryKind::ObjectCounterCount,
+                        ..
+                    },
+                ]
+            )
+        })
+    {
+        return true;
+    }
+    if value_choice::program_chooses(&program.operations) {
+        return true;
+    }
+    (program.required_capabilities.iter().any(|capability| matches!(capability,
+        Capability::CoreAction(vizier_rules::ActionKind::CounterStackObject | vizier_rules::ActionKind::DestroyObject | vizier_rules::ActionKind::RelocateObject)))
+
+        && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::InspectLibraryTop))
+        && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::ReorderRegionTop)))
+        || ((program.kind == vizier_rules::ProgramKind::TriggerResolution
+        || program.required_capabilities.contains(&Capability::DrawProposal)
+        || program.required_capabilities.contains(&Capability::DamageProposal))
+        && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::ReorderRegionTop)))
+        || (program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::DestroyObject))
+            && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::ReorderRegionTop)))
+        || program.required_capabilities.iter().any(|capability| {
+        matches!(capability, Capability::CoreAction(kind) if requirements::uses_evaluator(*kind))
+    }) || requirements::has_coordinated_sequence(program)
+        || vizier_content_magic::cloak_program::decode(program).is_some_and(|instruction|instruction.procedure==vizier_rules::CloakProcedure::DisguiseSubset)
+}
+
+// Each mutation can change what a later effect sees, including which
+// replacements apply and whether the original recipient still exists.
+fn ordered_object_effects(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Capability, Operation, ProposalKind, SelectorKind};
+    let bounded_targets = matches!(
+        program.operations.first(),
+        Some(Operation::Select {
+            selector: SelectorKind::LegalTargets,
+            ..
+        })
+    );
+    program.required_capabilities.iter().all(|capability| {
+        matches!(
+            capability,
+            Capability::TargetValidation
+                | Capability::CounterChangeProposal
+                | Capability::CoreAction(ActionKind::DestroyObject | ActionKind::SetObjectTapped)
+        ) || (bounded_targets
+            && matches!(
+                capability,
+                Capability::CandidateSelection
+                    | Capability::DrawProposal
+                    | Capability::LifeChangeProposal
+                    | Capability::CoreAction(ActionKind::DestroyObjects)
+            ))
+    }) && program
+        .operations
+        .iter()
+        .filter(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CounterChange,
+                    ..
+                } | Operation::ApplyAction {
+                    kind: ActionKind::DestroyObject | ActionKind::SetObjectTapped,
+                    ..
+                }
+            ) || (bounded_targets
+                && matches!(
+                    operation,
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::Draw | ProposalKind::LifeChange,
+                        ..
+                    } | Operation::Simultaneous { .. }
+                        | Operation::ApplyAction {
+                            kind: ActionKind::DestroyObjects,
+                            ..
+                        }
+                ))
+        })
+        .nth(usize::from(!bounded_targets))
+        .is_some()
+}
+
+pub(super) fn supports_invocation(
+    definition: &vizier_content_magic::AbilityDefinition,
+    program: &vizier_rules::Program,
+) -> bool {
+    use vizier_rules::ActionKind;
+    (handles(program) || requirements::admits_draw(program) || destruction_program(program))
+        && definition.resolution_sacrifice.is_none()
+        && (definition.resolution_object_choice.is_none()
+            || crate::game::program_action::contains(&program.operations, ActionKind::MeldObjects)
+            || chosen_movement::supports(definition, program))
+        && definition.resolution_number_choice.is_none()
+        && definition.resolution_subgame.is_none()
+        && definition
+            .resolution_payment
+            .as_ref()
+            .is_none_or(|payment| {
+                payment.preparation_program.is_none() && payment.alternate_program.is_none()
+            })
+        && supports_actions(program)
+}
+
+fn destruction_program(program: &vizier_rules::Program) -> bool {
+    [
+        vizier_rules::ActionKind::DestroyObject,
+        vizier_rules::ActionKind::DestroyObjects,
+    ]
+    .iter()
+    .any(|kind| {
+        program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CoreAction(*kind))
+    })
+}
+
+fn supports_actions(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Capability};
+    (!program
+        .required_capabilities
+        .contains(&Capability::CoreAction(
+            ActionKind::OfferCraftedCreatureAttacking,
+        ))
+        || vizier_content_magic::crafted_attacker_program::matches(program))
+        && (!program
+            .required_capabilities
+            .contains(&Capability::CoreAction(
+                ActionKind::MillAllThenReturnEvenCreature,
+            ))
+            || vizier_rules::milled_creature_action::decode(program).is_some())
+        && (!program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::PublicLibraryPileChoice))
+            || vizier_content_magic::public_library_piles::decode(program).is_some())
+        && (!program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::MillUntilAndReanimate))
+            || vizier_content_magic::library_mill_walk::matches_program(program))
+        && (!program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::BoundedPlayerDraws))
+            || vizier_content_magic::bounded_player_draws::decode(program).is_some())
+        && vizier_content_magic::decode_object_stored_integer(program)
+            .is_ok_and(|value| value.is_none())
+        && [
+            ActionKind::MayDrawCards,
+            ActionKind::MayBecomeCopyOfTarget,
+            ActionKind::MayMoveObject,
+            ActionKind::MayAttachObject,
+            ActionKind::GraveyardAttachmentChoice,
+            ActionKind::ChooseAndDestroyOneObject,
+            ActionKind::PartitionDefendersAndRestrictBlocks,
+        ]
+        .into_iter()
+        .all(|kind| {
+            !program
+                .required_capabilities
+                .contains(&Capability::CoreAction(kind))
+        })
+}
+
+/// Optional color selection pauses before the trigger program is evaluated;
+/// accepting resumes its ordinary typed color choice and continuous effect.
+pub(super) fn supports_optional_color_invocation(
+    definition: &vizier_content_magic::AbilityDefinition,
+    program: &vizier_rules::Program,
+) -> bool {
+    if definition.resolution_sacrifice.is_some()
+        || definition.resolution_object_choice.is_some()
+        || definition.resolution_number_choice.is_some()
+        || definition.resolution_subgame.is_some()
+        || definition.resolution_payment.is_some()
+    {
+        return false;
+    }
+    program.kind == vizier_rules::ProgramKind::TriggerResolution
+        && program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::Choose {
+                    kind: vizier_rules::DecisionKind::Color,
+                    maximum: 1,
+                    ..
+                }
+            )
+        })
+        && program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::CreateContinuousEffect,
+                    ..
+                }
+            )
+        })
+        && program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::ProposeEvent {
+                    kind: vizier_rules::ProposalKind::RecordChosenValue,
+                    ..
+                }
+            )
+        })
+}
+
+pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<(), EngineFault> {
+    if cursor
+        .subject
+        .object_opt()
+        .is_some_and(|object| cipher::pending(engine, object))
+    {
+        return cipher::validate(engine, cursor);
+    }
+    if devour::pending(engine) {
+        return devour::validate(engine, cursor);
+    }
+    let Some(evaluation) = &cursor.evaluation else {
+        if let InFlightSubject::ResolutionAbility(object) = cursor.subject
+            && engine.rules_query().is_resolving_object(object)
+            && crate::game::resolution_object_choice::current_object_choice(engine, object)
+                .is_none()
+            && !super::target_hand_search::valid_direct_cursor(engine, cursor)
+            && context::Context::load(engine.rules_query(), object)
+                .ok()
+                .and_then(|context| engine.pack.verified_program(context.program()))
+                .is_some_and(|(program, _)| handles(program))
+        {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        return Ok(());
+    };
+    if !evaluation.entry_copy_answers.is_empty()
+        && !matches!(
+            evaluation.requests.front(),
+            Some(crate::state::EvaluationRequest::EntryInteger(_))
+        )
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let object = match cursor.subject {
+        InFlightSubject::ResolutionAbility(object) => object,
+        InFlightSubject::ResolutionSpell(object) => {
+            let request = evaluation.requests.front();
+            let supported = matches!(
+                request,
+                Some(crate::state::EvaluationRequest::EntryInteger(_))
+            ) || (matches!(cursor.stage, InFlightStage::ObjectChoice { .. })
+                && matches!(request, Some(crate::state::EvaluationRequest::Discard(request))
+                        if request.revealed_spell_types.is_some())
+                && discard::valid_revealed_spell_choice(engine, object, cursor))
+                || (matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. })
+                    && request.is_none()
+                    && discard::valid_spell_placement_cursor(engine, object, cursor));
+            if !supported {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+            object
+        }
+        InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+            if matches!(
+                evaluation.requests.front(),
+                Some(crate::state::EvaluationRequest::Discover(_))
+            ) || draw_cast::instruction(engine).is_some() =>
+        {
+            engine
+                .active_flow()
+                .stack
+                .live_resolving()
+                .ok_or(EngineFault::InvalidInFlightCursor)?
+        }
+        InFlightSubject::PlayLand(card) => exile_play::land_entry_parent(engine, cursor, card)
+            .ok_or(EngineFault::InvalidInFlightCursor)?,
+        _ => return Err(EngineFault::InvalidInFlightCursor),
+    };
+    if crate::game::tribute::applicable(engine, object)
+        && let Some(crate::state::EvaluationRequest::EntryInteger(request)) =
+            evaluation.requests.front()
+        && crate::game::tribute::is_spell_request(engine, object, request)
+    {
+        return entry_integer::validate(engine, cursor, request);
+    }
+    if let Some(crate::state::EvaluationRequest::EntryInteger(request)) =
+        evaluation.requests.front()
+        && crate::game::each_player_put_permanent::staged_request(engine, object)?.is_some()
+    {
+        return entry_integer::validate(engine, cursor, request);
+    }
+    let context = context::Context::load(engine.rules_query(), object)?;
+    if !modal::valid(engine.rules_query(), &context, evaluation)
+        || !engine.rules_query().is_resolving_object(object)
+        || evaluation.continuation.failed
+        || (evaluation.continuation.cursor.complete
+            && !matches!(evaluation.requests.front(), Some(crate::state::EvaluationRequest::EntryInteger(request)) if request.complete)
+            && !(matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. })
+                && shuffle_hands::discard_bonus(engine, evaluation).is_some()))
+        || !engine
+            .rules_query()
+            .evaluation_references_are_valid(&evaluation.continuation)
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    request::validate(engine, evaluation)?;
+    if ordered_observation::pending(engine, evaluation) {
+        let rebuilt = ordered_observation::rebuild(
+            engine,
+            object,
+            cursor.decision_player,
+            evaluation.mode_ordinal,
+        )?;
+        if !cursor.object_group_selections.is_empty()
+            || !ordered_observation::equivalent(engine, evaluation, &rebuilt)
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+    }
+    shuffle_hands::validate(engine, object, evaluation)?;
+    bounded_draws::validate(engine, cursor, evaluation)?;
+    if evaluation.completed_vote.is_some() {
+        voting_payoff::recover(engine, object, evaluation)?;
+    }
+    match evaluation.requests.front() {
+        Some(crate::state::EvaluationRequest::LearnLesson(player)) => {
+            learn::validate(engine, cursor, *player)?;
+        }
+        Some(crate::state::EvaluationRequest::ObjectSelection(request)) => {
+            object_selection::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::BoundedPlayerDraws(_)) => {}
+        Some(crate::state::EvaluationRequest::SimultaneousSacrifice(request)) => {
+            simultaneous_sacrifice::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::PublicLibraryPiles(_)) => {
+            public_library_piles::validate(engine, cursor)?;
+        }
+        Some(crate::state::EvaluationRequest::Vote(_)) => {
+            voting::validate(engine, cursor)?;
+        }
+        Some(crate::state::EvaluationRequest::Clash(_)) => {
+            clash::validate(engine, cursor)?;
+        }
+        Some(crate::state::EvaluationRequest::Discover(request)) => {
+            discover::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::EntryDevour(_)) => {
+            devour::validate(engine, cursor)?;
+        }
+        Some(crate::state::EvaluationRequest::EntryInteger(request)) => {
+            entry_integer::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::RegionCardMove(request)) => {
+            region_card_move::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::BasicLandSearch(request)) => {
+            basic_land_search::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::PerformBlight(request)) => {
+            blight::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::CloakSubset(player)) => {
+            cloak_subset::validate(engine, cursor, *player)?;
+        }
+        Some(crate::state::EvaluationRequest::Populate(request)) => {
+            populate::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::ResourcePayment(request)) => {
+            resource_payment::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::Venture(request)) => {
+            venture::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::Proliferate(request)) => {
+            proliferate::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::LibraryTopChoice(request)) => {
+            library_top::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::Scry(request)) => {
+            if explore::is_explore(engine, evaluation) {
+                explore::validate(engine, cursor, request)?;
+            } else {
+                scry::validate(engine, cursor, request)?;
+            }
+        }
+        Some(crate::state::EvaluationRequest::CounterPayment(request)) => {
+            modal_counter_payment::validate(engine, cursor, evaluation, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::Waterbend(request)) => {
+            waterbend::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::AdjustExistingCounters(request)) => {
+            counter_adjustment::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::ValueChoice(request)) => {
+            value_choice::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::CounterDistribution(request)) => {
+            counter_distribution::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::AttackingCopies(request)) => {
+            attacking_copy::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::Damage(request)) => {
+            damage::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::DrawCast(request)) => {
+            draw_cast::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::MiracleReveal { card, .. }) => {
+            crate::game::miracle::draw::validate(engine, cursor, *card)?;
+        }
+        Some(crate::state::EvaluationRequest::Draw(request)) => {
+            draw::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::Discard(request)) => {
+            discard::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::ConniveDiscard(request)) => {
+            discard::validate(
+                engine,
+                cursor,
+                crate::state::DiscardInstruction {
+                    player: request.player,
+                    chooser: request.player,
+                    count: request.count,
+                    only_if_drawn: false,
+                    revealed_spell_types: None,
+                },
+            )?;
+        }
+        Some(crate::state::EvaluationRequest::ConniveCounter(request)) => {
+            connive::validate_counter(*request)?;
+        }
+        Some(crate::state::EvaluationRequest::PhaseOutSubset(request)) => {
+            phase_out::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::CalledCoinSeries(request)) => {
+            called_coins::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::LibraryMillWalk(_)) => {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        Some(crate::state::EvaluationRequest::ObjectCoinFlips(_)) => {
+            destruction::validate_bound(engine, cursor)?;
+        }
+        Some(crate::state::EvaluationRequest::RandomHandLife(request)) => {
+            random_hand_life::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::SourceChoice(request)) => {
+            source_choice::validate(engine, cursor, *request)?;
+        }
+        Some(crate::state::EvaluationRequest::CoordinatedLandSelection(request)) => {
+            coordinated_land_selection::validate_instruction(engine, request)?;
+        }
+        None if matches!(cursor.stage, InFlightStage::ObjectChoice { .. }) => {
+            destruction::validate(engine, cursor)?;
+        }
+        None if matches!(
+            cursor.stage,
+            InFlightStage::ReplacementChoice {
+                proposal: crate::game::in_flight::RuleReplacementProposal::Destruction { .. },
+                ..
+            }
+        ) =>
+        {
+            destruction::validate_bound(engine, cursor)?;
+        }
+        None if matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. }) => {}
+        None => return Err(EngineFault::InvalidInFlightCursor),
+    }
+    let (program, report) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if !clash_work::valid(evaluation, program, report.worst_case_work) {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    evaluation
+        .continuation
+        .validate_for_program(program, report)
+        .map_err(|_| EngineFault::InvalidInFlightCursor)
+}
+
+pub(in crate::game) enum Prefix {
+    FinishInitial(InitialPlan),
+    FinishRequest(BoundaryPlan),
+    FinishDestruction {
+        plan: BoundaryPlan,
+        receipt: Option<destruction::Receipt>,
+    },
+    RefreshRequest(BoundaryPlan),
+    ResumeHandRestock,
+}
+
+pub(in crate::game) fn run(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    mut evaluation: ProgramEvaluation,
+    prefix: Option<Prefix>,
+) -> MagicOutcome {
+    if prefix.is_none()
+        && matches!(
+            evaluation.requests.front(),
+            Some(
+                crate::state::EvaluationRequest::EntryInteger(_)
+                    | crate::state::EvaluationRequest::EntryDevour(_)
+            )
+        )
+    {
+        match crate::game::each_player_put_permanent::staged_request(engine, object) {
+            Ok(Some(_)) => return sequential_entry::resume(engine, meta, object, evaluation),
+            Ok(None) => {}
+            Err(error) => return faulted(error),
+        }
+    }
+    let initial_remaining = match modal::remaining_work(engine.rules_query(), object, &evaluation) {
+        Ok(value) => value,
+        Err(error) => return faulted(error),
+    };
+    let initial_clash_replenished_work = evaluation.clash_replenished_work;
+    let preparation = Preparation {
+        state: engine.state.clone(),
+        cause: CauseRef::Command(meta.command_id),
+        available: u64::from(engine.work_budget),
+        cursor: (prefix.is_some() || !evaluation.requests.is_empty())
+            .then(|| engine.in_flight.clone())
+            .flatten(),
+    };
+    let prepared = prepare(engine, object, &mut evaluation, prefix, preparation);
+    let Prepared {
+        initial,
+        decision,
+        retain_answers,
+        yielded,
+        remaining_credit,
+    } = match prepared {
+        Ok(result) => result,
+        Err(error) => return faulted(error),
+    };
+    if yielded {
+        return work::begin(
+            engine,
+            meta,
+            object,
+            evaluation,
+            initial,
+            (initial_remaining, initial_clash_replenished_work),
+            remaining_credit,
+        );
+    }
+    let source = RulesSource::Object(ObjectReference::Live(object));
+    if let Some((player, stage)) = decision {
+        if initial.mutations.is_empty() {
+            return choice::continue_choice(engine, player, stage, evaluation, retain_answers);
+        }
+        let answers = engine
+            .in_flight
+            .as_ref()
+            .filter(|_| retain_answers)
+            .map(ResolutionAnswers::from_cursor)
+            .unwrap_or_default();
+        let outcome = engine.commit_resolution_pause_initial(
+            meta,
+            source,
+            initial,
+            ResolutionDecision {
+                subject: InFlightSubject::ResolutionAbility(object),
+                player,
+                stage,
+                mana_abilities: Vec::new(),
+                special_mana: Vec::new(),
+                evaluation: Some(evaluation),
+                answers,
+            },
+        );
+        choice::committed_outcome(engine, outcome)
+    } else {
+        // A paid trigger enters evaluation from a payment cursor that did not
+        // yet contain an interpreter continuation. Mark that cursor as the
+        // completed evaluation so commit clears it, and can restore it if the
+        // boundary fails.
+        if let Some(cursor) = engine.in_flight.as_mut()
+            && cursor.subject == InFlightSubject::ResolutionAbility(object)
+        {
+            cursor.evaluation = Some(evaluation);
+        }
+        engine.commit_prepared_initial(meta, source, initial, Some(engine.priority_starter()))
+    }
+}
+
+type Choice = (PlayerId, InFlightStage);
+
+pub(in crate::game) fn resolution_prefix(view: &MagicEngine, object: ObjectId) -> BoundaryPlan {
+    BoundaryPlan {
+        before: (!view.rules_query().is_resolving_object(object))
+            .then(|| crate::game::resolve::start_resolving(view, object))
+            .into_iter()
+            .collect(),
+        ..BoundaryPlan::default()
+    }
+}
+
+struct Prepared {
+    initial: InitialPlan,
+    decision: Option<Choice>,
+    retain_answers: bool,
+    yielded: bool,
+    remaining_credit: u64,
+}
+
+struct Preparation {
+    state: MagicState,
+    cause: CauseRef,
+    available: u64,
+    cursor: Option<InFlightAction>,
+}
+
+fn prepare(
+    engine: &mut MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    mut pending: Option<Prefix>,
+    preparation: Preparation,
+) -> Result<Prepared, EngineFault> {
+    let Preparation {
+        mut state,
+        mut cause,
+        mut available,
+        mut cursor,
+    } = preparation;
+    let mut initial = InitialPlan::default();
+    let mut retain_answers =
+        !evaluation.requests.is_empty() || matches!(pending, Some(Prefix::ResumeHandRestock));
+    loop {
+        let refreshing = matches!(pending, Some(Prefix::RefreshRequest(_)));
+        // The prefix has no part in the pending request's replacement chain.
+        // Stage it without that request's answers, then restore them for refresh.
+        let refreshed_cursor = if refreshing { cursor.take() } else { None };
+        let previous_information = state.last_known.len();
+        let previous_requests = evaluation.requests.len();
+        let before_work = evaluation
+            .continuation
+            .state
+            .remaining_work
+            .checked_add(evaluation.completed_mode_credit)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let before_coins = object_coins::charged(evaluation);
+        let before_mill = library_mill::charged(evaluation);
+        let before_replenished = evaluation.clash_replenished_work;
+        let step = engine.query_staged_state_with_cursor(state, cursor.take(), |view| {
+            if let Some(Prefix::FinishInitial(initial)) = pending.as_ref() {
+                let initial = initial.clone();
+                pending = None;
+                let (state, events) = view.preview_initial_mutations(
+                    &view.state,
+                    RulesSource::Object(ObjectReference::Live(object)),
+                    cause,
+                    initial.mutations.clone(),
+                )?;
+                movement_result::observe(view, evaluation, &events)?;
+                return Ok(Step {
+                    state,
+                    initial,
+                    events,
+                    decision: None,
+                    pending: None,
+                    complete: false,
+                    work_required: None,
+                });
+            }
+            match pending.take() {
+                Some(Prefix::FinishDestruction { plan, receipt }) => {
+                    destruction::finish(view, object, evaluation, cause, plan, receipt)
+                }
+                Some(Prefix::FinishRequest(plan) | Prefix::RefreshRequest(plan)) => {
+                    stage(view, object, cause, plan).map(|(state, initial, events)| Step {
+                        state,
+                        initial,
+                        events,
+                        decision: None,
+                        pending: None,
+                        complete: false,
+                        work_required: None,
+                    })
+                }
+                Some(Prefix::FinishInitial(_)) => unreachable!("initial prefix handled above"),
+                Some(Prefix::ResumeHandRestock) | None => {
+                    let context = context::Context::load(view.rules_query(), object)?;
+                    evaluate_step(view, object, &context, evaluation, cause, available, false)
+                }
+            }
+        })?;
+        let after_work = evaluation
+            .continuation
+            .state
+            .remaining_work
+            .checked_add(evaluation.completed_mode_credit)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let charged = clash_work::charged(
+            before_work,
+            before_replenished,
+            after_work,
+            evaluation.clash_replenished_work,
+        )
+        .ok_or(EngineFault::ProgramEvaluation)?;
+        available = available
+            .checked_sub(charged)
+            .and_then(|credit| {
+                credit.checked_sub(object_coins::charged(evaluation).saturating_sub(before_coins))
+            })
+            .and_then(|credit| {
+                credit.checked_sub(library_mill::charged(evaluation).saturating_sub(before_mill))
+            })
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        if !step.complete
+            && evaluation.requests.is_empty()
+            && evaluation.continuation.cursor.complete
+        {
+            let query = super::query::RulesQuery::new(
+                &step.state,
+                &engine.pack,
+                &engine.characteristic_rules,
+            );
+            let context = context::Context::load(query, object)?;
+            if let Some(next) = modal::next(query, &context, evaluation)? {
+                *evaluation = next;
+            }
+        }
+        // Successful zone transitions append immutable information. Rebind only
+        // after that epoch changes, before a decision or work slice can persist.
+        if step.state.last_known.len() != previous_information {
+            let query = engine.query_environment().query(&step.state);
+            evaluation
+                .continuation
+                .try_map_information_references(|reference| {
+                    query
+                        .resume_information_reference(reference)
+                        .ok_or(EngineFault::ProgramEvaluation)
+                })?;
+        }
+        if let Some(event) = step.events.last() {
+            cause = CauseRef::Event(event.sequence);
+        }
+        initial.mutations.extend(step.initial.mutations);
+        initial
+            .mana_activations
+            .extend(step.initial.mana_activations);
+        if evaluation.requests.len() < previous_requests {
+            // A post-request decision (such as where to discard the drawn
+            // card) must not inherit answers from the completed draw.
+            retain_answers = false;
+        }
+        if step.complete || step.decision.is_some() || step.work_required.is_some() {
+            if step.decision.is_some() {
+                resource_payment::refresh_departed_players(engine, step.state, object, evaluation);
+            }
+            return Ok(Prepared {
+                initial,
+                decision: step.decision,
+                retain_answers,
+                yielded: step.work_required.is_some(),
+                remaining_credit: available,
+            });
+        }
+        // Finishing a request consumes its choices even if replacement removed
+        // its entire event stream. Later instructions start with no answers.
+        if !refreshing {
+            retain_answers = false;
+        }
+        cursor = refreshed_cursor;
+        state = step.state;
+        pending = step.pending.map(Prefix::FinishRequest);
+    }
+}
+
+pub(in crate::game) struct Step {
+    pub(in crate::game) state: MagicState,
+    pub(in crate::game) initial: InitialPlan,
+    pub(in crate::game) events: Vec<CommittedEvent>,
+    pub(in crate::game) decision: Option<Choice>,
+    pub(in crate::game) pending: Option<BoundaryPlan>,
+    pub(in crate::game) complete: bool,
+    pub(in crate::game) work_required: Option<u64>,
+}
+
+fn stage_hand_or_cipher(
+    view: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    effects: &[super::evaluator::ProgramEffect],
+) -> Result<Option<Step>, EngineFault> {
+    if let [
+        super::evaluator::ProgramEffect::CoreAction(
+            super::evaluator::CoreActionEffect::MoveHandsToLibraries {
+                players,
+                mode: vizier_rules::HandLibraryTransfer::HandWithRestock,
+                maximum,
+            },
+        ),
+    ] = effects
+    {
+        return shuffle_hands::step(
+            view,
+            object,
+            evaluation,
+            cause,
+            players,
+            usize::from(*maximum),
+        )
+        .map(Some);
+    }
+    if let [
+        super::evaluator::ProgramEffect::CoreAction(
+            super::evaluator::CoreActionEffect::DiscardHands {
+                players,
+                restock_bonus: Some(bonus),
+            },
+        ),
+    ] = effects
+    {
+        let [player] = players.as_slice() else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        return shuffle_hands::discard_step(view, object, evaluation, cause, *player, *bonus)
+            .map(Some);
+    }
+    if matches!(effects, [super::evaluator::ProgramEffect::CipherEncode]) {
+        return cipher::step(view, object, evaluation, cause).map(Some);
+    }
+    Ok(None)
+}
+
+fn evaluate_step(
+    view: &MagicEngine,
+    object: ObjectId,
+    context: &context::Context<'_>,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    available: u64,
+    reconstructing_entry: bool,
+) -> Result<Step, EngineFault> {
+    if let Some(cursor) = &view.in_flight
+        && let InFlightStage::DiscardPlacementChoice { cards, .. } = &cursor.stage
+    {
+        if let Some(bonus) = shuffle_hands::discard_bonus(view, evaluation) {
+            let player = cursor.decision_player;
+            return shuffle_hands::discard_step(view, object, evaluation, cause, player, bonus);
+        }
+        return discard::refresh_placement(view, object, cause, cards, evaluation);
+    }
+    if object_coins::pending(evaluation).is_some() {
+        return object_coins::step(view, object, evaluation, cause, available);
+    }
+    if library_mill::pending(evaluation).is_some() {
+        return library_mill::step(view, object, context, evaluation, cause, available);
+    }
+    if !evaluation.requests.is_empty() {
+        let mut step = request::step(view, object, context, evaluation, cause)?;
+        if step.decision.is_some() {
+            shuffle_hands::persist(view, object, evaluation, cause, &mut step)?;
+        }
+        return Ok(step);
+    }
+    let before = evaluation.clone();
+    let mut chunk = context.resume(view.rules_query(), object, evaluation, available)?;
+    if let Some(step) = stage_hand_or_cipher(view, object, evaluation, cause, &chunk.effects)? {
+        return Ok(step);
+    }
+    if let super::evaluator::sequence::Stop::Work { required } = chunk.stop {
+        if !chunk.effects.is_empty() {
+            return Err(EngineFault::ProgramEvaluation);
+        }
+        return Ok(Step {
+            state: view.state.clone(),
+            initial: InitialPlan::default(),
+            events: Vec::new(),
+            decision: None,
+            pending: None,
+            complete: false,
+            work_required: Some(required),
+        });
+    }
+    // The resolution entry point checks selected targets before staging the
+    // first effect. A late fizzle cannot undo an exposed decision boundary.
+    if chunk.fizzled {
+        if evaluation.mode_ordinal.is_none()
+            && evaluation.splice_ordinal.is_none()
+            && !matches!(context, context::Context::Spell { spell, .. } if !spell.choices.splices.is_empty())
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        chunk.effects.clear();
+        chunk.complete = true;
+    }
+    if let [
+        super::evaluator::ProgramEffect::CoreAction(super::evaluator::CoreActionEffect::Explore {
+            explorer,
+        }),
+    ] = chunk.effects.as_slice()
+    {
+        return explore::step(view, object, evaluation, cause, explorer);
+    }
+    if let [
+        super::evaluator::ProgramEffect::CoreAction(
+            super::evaluator::CoreActionEffect::ObjectSetZoneChange {
+                objects,
+                procedure:
+                    super::evaluator::ObjectSetZoneChange::ExileAndReturnAtNextEndStep { ability },
+            },
+        ),
+    ] = chunk.effects.as_slice()
+    {
+        let mut step = selected_exile::stage_selected_and_schedule(
+            view, object, evaluation, objects, *ability, cause,
+        )?;
+        step.complete =
+            chunk.complete && modal::next(view.rules_query(), context, evaluation)?.is_none();
+        return Ok(step);
+    }
+    if let Some(step) = destruction::step(view, object, evaluation, before, cause, &chunk.effects)?
+    {
+        return Ok(step);
+    }
+    let binding_movement = movement_result::plan(view, &mut chunk.effects)?;
+    if matches!(context, context::Context::Spell { .. })
+        && let Some(payment) =
+            modal_counter_payment::evaluated_request(view, evaluation, &chunk.effects)
+    {
+        evaluation
+            .requests
+            .push_back(crate::state::EvaluationRequest::CounterPayment(payment));
+        return request::step(view, object, context, evaluation, cause);
+    }
+    if let [super::evaluator::ProgramEffect::StartCalledCoinSeries { ability }] =
+        chunk.effects.as_slice()
+    {
+        let request = called_coins::instruction(view, object, evaluation, *ability)?;
+        evaluation
+            .requests
+            .push_back(crate::state::EvaluationRequest::CalledCoinSeries(request));
+        return called_coins::step(view, object, cause, request);
+    }
+    if let [
+        super::evaluator::ProgramEffect::SampleUncalledCoinsPerObject {
+            objects,
+            regeneration_allowed,
+        },
+    ] = chunk.effects.as_slice()
+    {
+        object_coins::terminal(view, evaluation)?;
+        evaluation
+            .requests
+            .push_back(crate::state::EvaluationRequest::ObjectCoinFlips(
+                object_coins::instruction(objects, context.controller(), *regeneration_allowed)?,
+            ));
+        return Ok(Step {
+            state: view.state.clone(),
+            initial: InitialPlan::default(),
+            events: Vec::new(),
+            decision: None,
+            pending: None,
+            complete: false,
+            work_required: None,
+        });
+    }
+    if let Some(step) = library_mill::begin(view, context.controller(), evaluation, &chunk.effects)?
+    {
+        return Ok(step);
+    }
+    if crate::game::crafted_attack_selection::open(
+        view,
+        object,
+        context.controller(),
+        evaluation,
+        &chunk.effects,
+    )? {
+        return request::step(view, object, context, evaluation, cause);
+    }
+    if let Some(step) = crate::game::milled_card_selection::begin(
+        view,
+        object,
+        context.controller(),
+        evaluation,
+        cause,
+        &chunk.effects,
+    )? {
+        return Ok(step);
+    }
+    if let Some(requests) = request::evaluated_requests(&chunk.effects, context.controller()) {
+        evaluation.requests = requests;
+        request::validate(view, evaluation)?;
+        if !evaluation.requests.is_empty() {
+            return request::step(view, object, context, evaluation, cause);
+        }
+        chunk.effects.clear();
+    }
+    if chunk.complete && modal::next(view.rules_query(), context, evaluation)?.is_some() {
+        chunk.complete = false;
+    }
+    let plan = context.plan_evaluation(
+        view,
+        object,
+        evaluation,
+        chunk.effects.clone(),
+        chunk.complete,
+    )?;
+    if matches!(
+        entry_copy::freeze(
+            view,
+            initial_mutations(plan.clone()),
+            chunk.complete,
+            &chunk.effects,
+            &evaluation.entry_copy_answers,
+        )?,
+        entry_copy::FrozenEntry::Suspended(..)
+    ) {
+        // The resolving marker commits before the entry prompt. Plan future
+        // entries in that state so their timestamps follow the public prefix.
+        let prefix = resolution_prefix(view, object);
+        let commits_prefix = !prefix.before.is_empty();
+        let (state, _, _) = stage_prepared(view, object, cause, prefix)?;
+        let mut entry_view = view.clone();
+        entry_view.state = state;
+        // Opening an entry decision commits a command boundary even when an
+        // earlier instruction already installed the resolving marker. A dry
+        // reconstruction starts after that boundary and must not reserve it again.
+        if commits_prefix || !reconstructing_entry {
+            entry_view.state.next_timestamp = crate::state::Timestamp(
+                entry_view
+                    .state
+                    .next_timestamp
+                    .0
+                    .checked_add(1)
+                    .ok_or(EngineFault::InvalidResolutionEffect)?,
+            );
+        }
+        let entry_plan = context.plan_evaluation(
+            &entry_view,
+            object,
+            evaluation,
+            chunk.effects.clone(),
+            chunk.complete,
+        )?;
+        let entry_copy::FrozenEntry::Suspended(request, copy) = entry_copy::freeze(
+            &entry_view,
+            initial_mutations(entry_plan),
+            chunk.complete,
+            &chunk.effects,
+            &evaluation.entry_copy_answers,
+        )?
+        else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        evaluation.requests.push_back(request);
+        if let Some(offer) = copy {
+            return entry_copy::step(view, object, cause, offer);
+        }
+        return request::step(view, object, context, evaluation, cause);
+    }
+    if !evaluation.entry_copy_answers.is_empty() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let (state, initial, events) = stage(view, object, cause, plan)?;
+    if binding_movement {
+        movement_result::observe(view, evaluation, &events)?;
+    }
+    sacrifice_receipt::observe(view, evaluation, &chunk.effects, &events)?;
+    Ok(Step {
+        state,
+        initial,
+        events,
+        decision: None,
+        pending: None,
+        complete: chunk.complete,
+        work_required: None,
+    })
+}
+
+#[path = "resolution_evaluation_movement_result.rs"]
+mod movement_result;
+#[path = "resolution_evaluation_sacrifice_receipt.rs"]
+mod sacrifice_receipt;
+
+fn stage(
+    view: &MagicEngine,
+    object: ObjectId,
+    cause: CauseRef,
+    plan: BoundaryPlan,
+) -> Result<(MagicState, InitialPlan, Vec<CommittedEvent>), EngineFault> {
+    let BoundaryPreparation::Ready(plan) = view.prepare_boundary_plan(plan)? else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    stage_prepared(view, object, cause, *plan)
+}
+
+pub(in crate::game) fn stage_prepared(
+    view: &MagicEngine,
+    object: ObjectId,
+    cause: CauseRef,
+    plan: BoundaryPlan,
+) -> Result<(MagicState, InitialPlan, Vec<CommittedEvent>), EngineFault> {
+    let initial = initial_mutations(plan);
+    let (state, events) = view.preview_initial_mutations(
+        &view.state,
+        RulesSource::Object(ObjectReference::Live(object)),
+        cause,
+        initial.mutations.clone(),
+    )?;
+    Ok((state, initial, events))
+}
+
+fn observe_draw(
+    view: &MagicEngine,
+    step: &mut Step,
+    player: PlayerId,
+    mask: u8,
+) -> Result<(), EngineFault> {
+    let drawn = step
+        .events
+        .iter()
+        .filter_map(|event| match &event.kind {
+            MagicEventKind::CardsDrawn {
+                player: recipient,
+                cards,
+                ..
+            } if *recipient == player => Some(cards),
+            _ => None,
+        })
+        .flat_map(|cards| &cards.transitions)
+        .flat_map(|transition| &transition.successors)
+        .map(|successor| successor.object.id)
+        .collect::<Vec<_>>();
+    let card = match drawn.as_slice() {
+        [] => return Ok(()),
+        [card] => *card,
+        _ => return Err(EngineFault::InvalidResolutionEffect),
+    };
+    if super::draw::card_types_allowed(
+        &step.state,
+        &view.pack,
+        &view.characteristic_rules,
+        card,
+        mask,
+    )? {
+        return Ok(());
+    }
+    let query = view.query_environment().query(&step.state);
+    if let Some(source) = super::discard_replacement::discard_source(query, player)? {
+        step.decision = Some((
+            player,
+            InFlightStage::DiscardPlacementChoice {
+                source: Some(source),
+                cards: vec![card],
+            },
+        ));
+    } else {
+        let request = super::discard_replacement::request(query, &ObjectReference::Live(card))?
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        step.pending = Some(BoundaryPlan {
+            zone_change_batches: vec![vec![request]],
+            ..BoundaryPlan::default()
+        });
+    }
+    Ok(())
+}
+
+pub(in crate::game) fn pending_resource_payment(engine: &MagicEngine) -> bool {
+    resource_payment::pending(engine)
+}
+
+pub(in crate::game) use resource_payment::{
+    choice_with_history as resource_payment_choice, ordinal as resource_payment_ordinal,
+    rebuild as rebuild_resource_payment,
+};
+
+pub(in crate::game) fn freeze_entry_plan(
+    view: &MagicEngine,
+    initial: InitialPlan,
+    complete: bool,
+) -> Result<Result<InitialPlan, crate::state::EvaluationRequest>, EngineFault> {
+    let initial = match entry_integer::freeze_initial(view, initial, complete)? {
+        Ok(initial) => initial,
+        Err(request) => return Ok(Err(crate::state::EvaluationRequest::EntryInteger(request))),
+    };
+    devour::freeze_initial(view, initial, complete)
+        .map(|result| result.map_err(crate::state::EvaluationRequest::EntryDevour))
+}
+
+pub(in crate::game) use request_prefix::rebuild_library_choice as rebuild_library_choice_prefix;
+
+#[path = "resolution_evaluation_converge_discard_prefix.rs"]
+mod converge_discard_prefix;

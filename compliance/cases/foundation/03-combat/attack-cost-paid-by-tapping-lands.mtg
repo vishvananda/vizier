@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.combat.attack_cost_paid_by_tapping_lands";
+case = "An attack's mana cost is paid as attackers are declared, by tapping lands for mana during the declaration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attack-restriction", "mana", "payment", "static-ability"];
+covers = ["508.1g", "508.1h", "508.1i", "508.1j", "605.3a"];
+
+state {
+  card "Brainwash" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plains" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $third { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $attacker;
+  A attack [$attacker] at B;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ZNR.kazandu-nectarpot";
+case = "Kazandu Nectarpot gains one life when its controller plays a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Kazandu Nectarpot", "landfall", "life-gain"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2h"];
+
+state {
+  player A { life = 20; }
+  card "Kazandu Nectarpot" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.JUD.hapless-researcher";
+case = "Hapless Researcher sacrifices itself, draws a card, then discards a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Hapless Researcher", "activated-ability", "sacrifice", "draw", "discard", "ordering"];
+covers = ["121.2", "602.2b", "608.2c", "701.9a", "701.17a"];
+
+state {
+  card "Hapless Researcher" as $researcher { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Maze of Ith" as $next;
+    card "Urza's Bauble" as $drawn;
+  }
+}
+
+actions {
+  A activate $researcher ability printed 1;
+  A choose for $researcher choice 0 = $drawn;
+}

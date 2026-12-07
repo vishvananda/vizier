@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vizier.fyi/schemas/card-agent-rebase-analysis-v1.json",
+  "title": "Dark rebase analysis against a workflow retrospective",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "schema_version",
+    "review_id",
+    "review_end_commit",
+    "rebase_base_commit",
+    "dark_base_commit",
+    "dark_head_commit",
+    "rebased_commit",
+    "measurements",
+    "finding_outcomes",
+    "evidence"
+  ],
+  "properties": {
+    "contract": { "const": "card-agent-rebase-analysis-v1" },
+    "schema_version": { "const": 1 },
+    "review_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "review_end_commit": { "$ref": "#/$defs/commit" },
+    "rebase_base_commit": { "$ref": "#/$defs/commit" },
+    "dark_base_commit": { "$ref": "#/$defs/commit" },
+    "dark_head_commit": { "$ref": "#/$defs/commit" },
+    "rebased_commit": { "$ref": "#/$defs/commit" },
+    "measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "absorbed_candidates",
+        "gate_elapsed_seconds",
+        "gate_instructions_retired",
+        "gate_maximum_resident_kib",
+        "gate_status",
+        "gate_system_seconds",
+        "gate_user_seconds",
+        "manual_repair_seconds",
+        "manual_repairs",
+        "stale_dependencies",
+        "textual_conflicts"
+      ],
+      "properties": {
+        "absorbed_candidates": { "type": "integer", "minimum": 0 },
+        "gate_elapsed_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "gate_instructions_retired": { "type": ["integer", "null"], "minimum": 0 },
+        "gate_maximum_resident_kib": { "type": "integer", "minimum": 0 },
+        "gate_status": { "const": "passed" },
+        "gate_system_seconds": { "type": "number", "minimum": 0 },
+        "gate_user_seconds": { "type": "number", "minimum": 0 },
+        "manual_repair_seconds": { "type": ["number", "null"], "minimum": 0 },
+        "timing_limitations": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "manual_repairs": { "type": "integer", "minimum": 0 },
+        "stale_dependencies": { "type": "integer", "minimum": 0 },
+        "textual_conflicts": { "type": "integer", "minimum": 0 }
+      },
+      "allOf": [{
+        "if": { "anyOf": [
+          { "properties": { "gate_instructions_retired": { "type": "null" } } },
+          { "properties": { "manual_repair_seconds": { "type": "null" } } }
+        ] },
+        "then": { "required": ["timing_limitations"] }
+      }]
+    },
+    "finding_outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["finding_id", "outcome", "reason"],
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+          },
+          "outcome": { "enum": ["changed", "confirmed", "not-observed"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/evidence" }
+    }
+  },
+  "$defs": {
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "media_type", "path", "sha256"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "media_type": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

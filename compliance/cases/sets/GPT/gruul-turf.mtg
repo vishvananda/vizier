@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GPT.gruul-turf";
+case = "Gruul Turf enters tapped, returns a land you control to its owner's hand, and pays for a red-green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Gruul Turf", "land", "enters-tapped", "trigger", "return", "owner", "mana", "red", "green"];
+covers = ["106.1", "305.4", "305.6", "603.2", "603.3", "605.1a", "608.2c", "701.8a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Gruul Turf" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Gruul Turf" as $mana_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Maze of Ith" as $return_target { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = $return_target;
+  A activate $mana_source ability printed 3;
+  A cast "Colossal Might" as $paid_spell targeting $witness;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.observed_filter_tapped_lands";
+case = "Cartographer's Survey puts the chosen lands onto the battlefield tapped from its observed set";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "random", "boundary:recipient-root-order", "persistence:observed-filter-tapped-lands"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+  }
+}
+
+actions {
+  A cast oracle "e05029b4-552d-4691-a5c4-885284fb1636" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$island, $forest];
+}

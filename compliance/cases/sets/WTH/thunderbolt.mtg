@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.WTH.thunderbolt";
+case = "Thunderbolt deals 3 to a player or planeswalker and 4 to a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Thunderbolt", "damage", "flying", "instant", "modal", "targeting"];
+covers = ["601.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Thunderbolt" as $bolt_player { owner = A; zone = A.hand; }
+  card "Thunderbolt" as $bolt_walker { owner = A; zone = A.hand; }
+  card "Thunderbolt" as $bolt_flyer { owner = A; zone = A.hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Serra Angel" as $flyer { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3, colorless: 3 };
+}
+
+actions {
+  A cast $bolt_player as $player_spell choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [B];
+  };
+  A cast $bolt_walker as $walker_spell choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$walker];
+  };
+  A cast $bolt_flyer as $flyer_spell choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$flyer];
+  };
+}

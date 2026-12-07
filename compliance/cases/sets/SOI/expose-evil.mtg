@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.SOI.expose-evil";
+case = "Expose Evil allows zero, one and two targets and investigates each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Expose Evil", "tap", "up to two", "targeting", "investigate"];
+covers = ["608.2c", "701.21a", "701.16a"];
+
+state {
+  card "Expose Evil" as $spell { owner = A; zone = hand; }
+  card "Balduvian Bears" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Bonebreaker Giant" as $third { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 3 };
+  card "Expose Evil" as $zero { owner = A; zone = hand; }
+  card "Expose Evil" as $one { owner = A; zone = hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $zero choosing { target_group 1 = []; };
+  A cast $one targeting $first;
+  A cast $spell choosing { target_group 1 = [$first, $second]; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Fervent Paincaster",
+  "oracle_id": "1d569df1-23cf-4e01-8ef9-a1a8b815f11e",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_damage_target_player_or_planeswalker_activated",
+    "foundation.effects.parsed_player_or_planeswalker_damage_rejects_creature",
+    "foundation.exert.activation_cost",
+    "foundation.exert.one_untap",
+    "foundation.exert.untap_and_repeat"
+  ],
+  "set_cases": [
+    "set.HOU.fervent-paincaster"
+  ]
+}

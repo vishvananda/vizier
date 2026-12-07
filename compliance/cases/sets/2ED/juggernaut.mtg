@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.juggernaut";
+case = "Juggernaut attacks and accepts a non-Wall blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Juggernaut", "attack-requirement", "blocking", "static-ability", "wall"];
+covers = ["508.1d", "509.1b", "604.1", "611.3b", "704.5g"];
+
+state {
+  card "Juggernaut" as $juggernaut {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$juggernaut] at B hold;
+  B block [$blocker -> $juggernaut];
+}

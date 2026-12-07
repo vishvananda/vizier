@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LGN.akroma-s-devoted";
+case = "Akroma's Devoted gives every Cleric vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Akroma's Devoted", "cleric", "vigilance"];
+covers = ["611.3b", "613.1f", "702.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Island" as $draw { owner = B; zone = library; }
+  card "Akroma's Devoted" as $devoted { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cabal Evangel" as $cleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Capital Guard" as $noncleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$cleric, $noncleric] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$devoted] at A hold;
+  A block [];
+}

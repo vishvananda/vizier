@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Phyrexian Walker",
+  "oracle_id": "7af75024-6c9b-4844-aeb6-81de25464822",
+  "collector_numbers": [
+    "152"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.VIS.phyrexian-walker"
+  ],
+  "instances": [
+    {
+      "case_id": "set.VIS.phyrexian-walker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 0,
+        "subtypes": "[\"Construct\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

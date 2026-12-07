@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.M11.knight-exemplar";
+case = "Knight Exemplar grants other controlled Knights a bonus and indestructible until it leaves, and has first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Knight Exemplar", "knight", "other", "first-strike", "indestructible"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c", "702.7", "702.12"];
+
+state {
+  mana A = { colorless: 4, black: 8, red: 1 };
+  card "Knight Exemplar" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Headless Horseman" as $ally_knight { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Capital Guard" as $non_knight { owner = A; controller = A; zone = battlefield; }
+  card "Headless Horseman" as $opponent_knight { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Headless Horseman" as $healthy_knight { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $ally_knight;
+  A cast "Lightning Bolt" as $damage targeting $ally_knight;
+  A cast "Bilbo's Deadly Slice" as $non_knight_removal targeting $non_knight;
+  A cast "Bilbo's Deadly Slice" as $opponent_removal targeting $opponent_knight;
+  A attack [$source, $ally_knight] at B hold;
+  B block [$blocker -> $source];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $source_removal targeting $source;
+}

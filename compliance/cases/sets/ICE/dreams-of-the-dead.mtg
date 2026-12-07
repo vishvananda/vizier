@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ICE.dreams-of-the-dead";
+case = "Dreams of the Dead returns a white creature from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Dreams of the Dead", "activated-ability", "graveyard", "targeting", "zone-change"];
+covers = ["602.1", "602.2b", "608.2c", "609.3", "701.4", "701.13"];
+
+state {
+  card "Dreams of the Dead" as $dreams {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "White Knight" as $creature { owner = A; zone = graveyard; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions { A activate $dreams ability printed 1 targeting $creature; }

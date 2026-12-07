@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.meld.owned_partner_choice";
+case = "Meld uses the owned partner when an opponent controls a same-name permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "meld", "boundary:recipient-root-order"];
+covers = ["603.4", "701.42", "712.4a"];
+
+template {
+  subject @front from "Graf Rats";
+  parameters { before_trigger = precombat_main; partner = "Midnight Scavengers"; result = "Chittering Host"; }
+}
+
+state {
+  turn { number = 2; active = A; phase = %{before_trigger}; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @front as $front { owner = A; controller = A; zone = battlefield; }
+  card %{partner} as $partner { owner = A; controller = A; zone = battlefield; }
+  card %{partner} as $decoy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $partner;
+  A pass priority; B pass priority;
+}

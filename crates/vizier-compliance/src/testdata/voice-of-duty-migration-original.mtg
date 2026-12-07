@@ -1,0 +1,48 @@
+compliance = 3;
+id = "set.UDS.voice-of-duty";
+case = "Voice of Duty prevents green damage, excludes matching Auras, allows colorless Auras, and flying avoids a ground-only sweep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Voice of Duty", "flying", "protection", "green", "damage", "aura", "attachment", "targeting"];
+covers = ["120.3", "303.4c", "702.9a", "702.16b", "702.16c", "702.16e", "704.5m"];
+
+definitions {
+  card @aura {
+    name = "Generic Colorless Aura";
+    colors = [];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static modify_power_toughness 1 1 where attached_creature;
+    }
+  }
+  card @green_damage {
+    name = "Generic Green Damage";
+    colors = [green];
+    types = [instant];
+    abilities { spell deal_damage_each 1 creature without_keyword reach and_players; }
+  }
+  card @ground_creature {
+    name = "Generic Ground Creature";
+    colors = [];
+    types = [creature];
+    power = 1;
+    toughness = 4;
+  }
+}
+
+state {
+  mana A = { green: 1, red: 2, colorless: 1 };
+  card "Voice of Duty" as $voice { owner = A; controller = A; zone = battlefield; }
+  card @ground_creature as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @aura as $matching_aura targeting $voice;
+  A cast "Lifelace" as $setter targeting $matching_aura;
+  A cast @aura as $colorless_aura targeting $voice;
+  A cast @green_damage as $green_damage;
+  A cast "Fault Line" as $ground_sweep choosing { variable x = 1; };
+}

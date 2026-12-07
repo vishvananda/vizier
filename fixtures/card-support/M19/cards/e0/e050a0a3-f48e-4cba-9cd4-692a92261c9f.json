@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Hostile Minotaur",
+  "oracle_id": "e050a0a3-f48e-4cba-9cd4-692a92261c9f",
+  "collector_numbers": [
+    "147"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.M19.hostile-minotaur",
+    "set.M19.hostile-minotaur.haste",
+    "set.M20.hostile-minotaur",
+    "set.M20.hostile-minotaur.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.hostile-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M19.hostile-minotaur.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

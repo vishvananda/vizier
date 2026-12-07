@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Anvilwrought Raptor",
+  "oracle_id": "d87ebd8c-ad2c-45c9-8c97-f046aeda861c",
+  "collector_numbers": [
+    "211"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.THS.anvilwrought-raptor",
+    "set.THS.anvilwrought-raptor.first-strike",
+    "set.THS.anvilwrought-raptor.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.anvilwrought-raptor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.THS.anvilwrought-raptor.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.THS.anvilwrought-raptor.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

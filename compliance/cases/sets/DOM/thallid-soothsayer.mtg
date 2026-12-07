@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DOM.thallid-soothsayer";
+case = "Thallid Soothsayer sacrifices a creature as an activation cost to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Thallid Soothsayer", "sacrifice", "activation-cost", "draw"];
+covers = ["602.2b", "701.17a", "121.1"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { black: 2 };
+  card "Thallid Soothsayer" as $soothsayer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $offering { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $soothsayer ability printed 1 choosing { sacrifice = $offering; };
+}

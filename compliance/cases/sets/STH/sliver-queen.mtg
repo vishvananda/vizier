@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.STH.sliver-queen";
+case = "Sliver Queen repeatedly pays two mana without tapping to create two colorless 1/1 Slivers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Sliver Queen", "activated-ability", "token", "colorless"];
+covers = ["602.2b", "608.2c", "111.4", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sliver Queen" as $queen { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $queen ability printed 1;
+  A activate $queen ability printed 1;
+  A pass priority;
+  B pass priority;
+}

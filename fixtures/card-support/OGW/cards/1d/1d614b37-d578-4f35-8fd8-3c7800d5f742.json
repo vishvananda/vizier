@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Canopy Gorger",
+  "oracle_id": "1d614b37-d578-4f35-8fd8-3c7800d5f742",
+  "collector_numbers": [
+    "129"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.OGW.canopy-gorger"
+  ],
+  "instances": [
+    {
+      "case_id": "set.OGW.canopy-gorger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

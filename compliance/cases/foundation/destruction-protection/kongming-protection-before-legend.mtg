@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.destruction-protection.kongming-protection-before-legend";
+case = "The legend decision retains the earlier shield selected when both Kongmings change the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "legend-rule", "regeneration", "replacement", "state-based", "boundary:recipient-root-order", "persistence:protection-before-legend"];
+covers = ["101.4", "614.8", "616.1e", "701.19a", "704.5g", "704.5j"];
+
+state {
+  mana A = { colorless: 2, white: 1, red: 1 };
+  mana B = { colorless: 3, blue: 1 };
+  card oracle "0df0503b-25e7-499b-a703-a867f2da790c" as $revolt { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "21e9e1a9-5d6d-473e-adab-6a1e8e2b0ebd" as $ours { owner = A; zone = battlefield; }
+  card oracle "21e9e1a9-5d6d-473e-adab-6a1e8e2b0ebd" as $theirs { owner = B; zone = battlefield; }
+  card oracle "da2f0d16-3cb4-492d-8535-52a31dbae95e" as $pyramids { owner = A; zone = battlefield; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $ward targeting $forest;
+  A activate $pyramids ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$forest];
+  };
+  A cast $shock targeting $forest;
+  A pass priority;
+  B cast $ray targeting $ours hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A choose for $pyramids choice 0 = 2;
+  checkpoint;
+  B choose for $ours choice 0 = $theirs;
+}

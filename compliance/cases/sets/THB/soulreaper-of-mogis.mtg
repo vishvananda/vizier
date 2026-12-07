@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.THB.soulreaper-of-mogis";
+case = "Soulreaper of Mogis sacrifices a creature to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Soulreaper of Mogis", "activated-ability", "sacrifice", "draw"];
+covers = ["602.2b", "608.2c", "701.17a", "701.7a"];
+
+state {
+  card "Soulreaper of Mogis" as $soulreaper { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A activate $soulreaper ability printed 1 choosing { sacrifice = $sacrifice; };
+}

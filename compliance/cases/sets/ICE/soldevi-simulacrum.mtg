@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.soldevi-simulacrum";
+case = "Soldevi Simulacrum pays cumulative upkeep and pumps itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Soldevi Simulacrum", "activated-ability", "counter", "cumulative-upkeep", "power-toughness", "upkeep"];
+covers = ["118.12", "122.1", "503.1", "602.1", "602.2b", "603.1", "603.2", "603.3", "608.2c", "611.2a", "702.24"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card "Soldevi Simulacrum" as $simulacrum {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A activate $simulacrum ability printed 2;
+}

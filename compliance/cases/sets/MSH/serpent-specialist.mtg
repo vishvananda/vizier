@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MSH.serpent-specialist";
+case = "Serpent Specialist pays its power-up cost and demonstrates deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "power-up", "activated-ability", "deathtouch"];
+covers = ["602.2b", "702.193a", "702.193b", "702.2"];
+
+state {
+  card "Serpent Specialist" as $fresh { owner = A; controller = A; zone = hand; }
+  card "Serpent Specialist" as $older { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 8 };
+  card "Clockwork Avian" as $guard { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1, "+0/+1": 5}; }
+}
+
+actions {
+  A activate $older ability printed 2;
+  A cast $fresh;
+  A activate $fresh ability printed 2;
+  A attack [$older] at B hold;
+  B block [$guard -> $older];
+}

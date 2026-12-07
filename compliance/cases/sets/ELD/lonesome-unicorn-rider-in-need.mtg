@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.lonesome-unicorn-rider-in-need";
+case = "Rider in Need creates a vigilant Knight, exiles, and permits casting Lonesome Unicorn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Lonesome Unicorn // Rider in Need", "adventure", "create-token", "vigilance"];
+covers = ["111.1", "111.2", "508.1f", "608.2c", "702.20a", "715.3", "715.4", "715.5"];
+
+
+state {
+  mana A = { white: 2, colorless: 6 };
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $token_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $unicorn_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8f6cc1f-b7e4-470d-8d48-ef848d7c1116" as $adventure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $adventure choosing { mode_group 1 = [mode 2]; };
+  A activate $token_haste ability printed 1 targeting $created_token_1;
+  A cast $adventure;
+  A activate $unicorn_haste ability printed 1 targeting $adventure;
+  A attack [$adventure, $created_token_1] at B;
+}

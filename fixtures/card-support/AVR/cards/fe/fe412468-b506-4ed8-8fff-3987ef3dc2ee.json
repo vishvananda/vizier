@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Nettle Swine",
+  "oracle_id": "fe412468-b506-4ed8-8fff-3987ef3dc2ee",
+  "collector_numbers": [
+    "186"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AVR.nettle-swine"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.nettle-swine",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

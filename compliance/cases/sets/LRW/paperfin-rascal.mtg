@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.LRW.paperfin-rascal";
+case = "Paperfin Rascal wins an entry clash but gets no counter for a tie or a loss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Paperfin Rascal", "clash", "library", "counter"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+
+state {
+  mana A = { blue: 9 };
+  card oracle "bdec1d22-2f89-424b-b48f-46c9158943af" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "bdec1d22-2f89-424b-b48f-46c9158943af" as $tied { owner = A; controller = A; zone = hand; }
+  card oracle "bdec1d22-2f89-424b-b48f-46c9158943af" as $lost { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $a_bottom;
+    card oracle "b87a2d20-4e9f-4256-9d24-80c38515119e" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $b_bottom;
+    card oracle "3a940dfa-a026-4969-8981-ef90cdfbe9ef" as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$a_top];
+  B choose for $subject choice 0 = [$b_top];
+  A cast $tied hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $tied choice 0 = [];
+  B choose for $tied choice 0 = [$b_bottom];
+  A cast $lost hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $lost choice 0 = [];
+  B choose for $lost choice 0 = [];
+}

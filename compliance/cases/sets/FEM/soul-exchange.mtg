@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.FEM.soul-exchange";
+case = "Soul Exchange exiles a Thrull and returns a creature with a +2/+2 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Soul Exchange", "additional-cost", "exile", "graveyard", "counter"];
+covers = ["118.1", "601.2", "608.2c", "701.11", "701.17a"];
+
+state {
+  card "Soul Exchange" as $exchange { owner = A; controller = A; zone = hand; }
+  card "Soul Exchange" as $plain_exchange { owner = A; controller = A; zone = hand; }
+  card "Blood Pet" as $thrull {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $return { owner = A; controller = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $nonthrull { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $plain_return { owner = A; controller = A; zone = A.graveyard; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast $exchange choosing {
+    target_group 1 = [$return];
+    sacrifice = $thrull;
+  };
+  A cast $plain_exchange choosing {
+    target_group 1 = [$plain_return];
+    sacrifice = $nonthrull;
+  };
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.enchant_basic_land_rejects_nonland";
+case = "Enchant basic land rejects a basic permanent that is no longer a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "oracle-parser", "attachment"];
+covers = ["303.4", "601.2c", "611.3a"];
+
+state {
+  card "Living Lands" as $animation { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $valid { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, white: 2 };
+}
+
+actions {
+  A cast "Darksteel Mutation" as $mutation targeting $host;
+  A cast "Ossification" as $aura targeting $host;
+}

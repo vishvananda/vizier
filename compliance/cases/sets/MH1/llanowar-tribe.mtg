@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MH1.llanowar-tribe";
+case = "Llanowar Tribe adds three green mana that pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Llanowar Tribe", "activated-ability", "mana", "tap"];
+covers = ["106.1a", "605.1a", "605.3a", "701.21a"];
+
+
+state {
+  mana A = {};
+  card "Llanowar Tribe" as $tribe {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $tribe ability printed 1;
+  A cast "Leatherback Baloth" as $spell hold;
+  A payment spend green;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M12.dark-favor";
+case = "Dark Favor costs its controller one life when it enters and gives only its opposing enchanted creature +3/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Dark Favor", "aura", "enchant-creature", "enters", "life-loss", "power", "toughness"];
+covers = ["303.4", "603.2", "608.2c", "119.3", "613.4c"];
+
+definitions {}
+
+state {
+  mana A = { black: 1, green: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Dark Favor" as $favor { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $late { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $favor as $aura targeting $creature;
+  A cast $late;
+}

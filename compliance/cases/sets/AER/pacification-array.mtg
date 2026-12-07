@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.AER.pacification-array";
+case = "Pacification Array pays two mana and taps to tap a target artifact and a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Pacification Array", "activated-ability", "tap", "targeting"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "701.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pacification Array" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Voltaic Key" as $untapper { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $artifact;
+  A activate $untapper ability printed 1 targeting $source;
+  A activate $source ability printed 1 targeting $creature;
+}

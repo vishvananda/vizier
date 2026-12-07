@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.CON.scepter-of-fugue";
+case = "Scepter of Fugue discards on its controller's turn but cannot activate on an opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Scepter of Fugue", "activation", "discard", "turn-restriction"];
+covers = ["602.2b", "602.5", "701.8a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 2 };
+  mana B = { black: 2 };
+  card "Scepter of Fugue" as $scepter {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Scepter of Fugue" as $other_scepter {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $discard {
+    owner = B; controller = B; zone = B.hand;
+  }
+}
+
+actions {
+  A activate $scepter ability printed 1 targeting B;
+  B choose for $scepter choice 0 = $discard;
+  A pass priority;
+  B activate $other_scepter ability printed 1 targeting A;
+}

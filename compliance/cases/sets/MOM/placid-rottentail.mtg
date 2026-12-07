@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MOM.placid-rottentail";
+case = "Placid Rottentail keeps attacking vigilance and can add counters from its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Placid Rottentail", "vigilance", "graveyard", "sorcery", "counter", "target"];
+covers = ["302.6", "702.20", "602.5", "122.1"];
+
+# Composes existing vigilance and graveyard counter shapes; recipient support unverified.
+# Existing ChangeObjectCounters and graveyard source-exile activation owners are reused.
+# Negative foundation: graveyard_counter_sorcery_rejects_end_step / graveyard_counter_sorcery_rejects_opponent_turn.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Placid Rottentail" as $rottentail { owner = A; controller = A; zone = A.graveyard; }
+  card "Eager Cadet" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Placid Rottentail" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2, green: 1 };
+}
+
+actions {
+  A activate $rottentail ability printed 2 targeting $target;
+  A attack [$attacker] at B;
+}

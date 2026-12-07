@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.land_enters_damage_opponent";
+case = "Tapped land entry targets an opponent of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["land", "entry-trigger", "damage"];
+covers = ["603.6a", "603.3d", "120.3a", "608.2c"];
+
+state {
+  card oracle "36508a8a-d1a4-400e-bfda-09436bc4d5d4" as $source { owner = A; controller = A; zone = A.hand; }
+}
+actions {
+  A play $source;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

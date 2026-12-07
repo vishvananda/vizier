@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.ordered_object_effects.altar_of_shadows_destroys_target";
+case = "Altar of Shadows destroys the target and adds a charge counter to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "destruction", "counters"];
+covers = ["122.1", "608.2c", "701.8a"];
+
+state {
+  card oracle "4b34a324-d939-453a-97e3-a21c584a0c74" as $altar { owner = A; zone = battlefield; counters = { "charge": 2 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  mana A = { colorless: 7 };
+}
+actions {
+  A activate $altar ability printed 2 targeting $bears;
+}

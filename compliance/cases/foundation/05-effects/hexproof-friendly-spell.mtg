@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.hexproof_friendly_spell";
+case = "Hexproof allows its controller's targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof", "targeting", "legal"];
+covers = ["115.1a", "702.11b"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Taoist Hermit" as $hexproof { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $hexproof;
+}

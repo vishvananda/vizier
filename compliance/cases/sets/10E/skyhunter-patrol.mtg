@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.10E.skyhunter-patrol";
+case = "Skyhunter Patrol uses flying and first strike against flying and reach blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Skyhunter Patrol", "flying", "first-strike", "combat"];
+covers = ["509.1b", "510.4", "702.7a", "702.7b", "702.9a", "702.9b", "702.11a"];
+
+state {
+  card "Skyhunter Patrol" as $patrol_flying {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Skyhunter Patrol" as $patrol_reach {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Willow Faerie" as $flying_blocker { counters = {"+2/+0": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Cloudcrown Oak" as $reach_blocker { counters = {"-0/-2": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$patrol_flying, $patrol_reach] at B hold;
+  B block [$flying_blocker -> $patrol_flying, $reach_blocker -> $patrol_reach];
+}

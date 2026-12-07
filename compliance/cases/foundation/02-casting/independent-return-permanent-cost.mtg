@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.independent_return_permanent_cost";
+case = "Fear of Isolation returns a borrowed permanent to its owner as a casting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "additional-cost", "boundary:recipient-root-order", "persistence:independent-return-permanent-cost"];
+covers = ["118.8", "601.2b", "601.2h"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "0ee28549-5909-4372-8376-34010b7b6654" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $borrowed { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $control { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject hold choosing { return = [$borrowed]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

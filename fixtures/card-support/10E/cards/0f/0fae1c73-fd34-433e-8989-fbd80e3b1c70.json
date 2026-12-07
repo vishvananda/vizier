@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Pincher Beetles",
+  "oracle_id": "0fae1c73-fd34-433e-8989-fbd80e3b1c70",
+  "collector_numbers": [
+    "285",
+    "285★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.10E.pincher-beetles",
+    "set.10E.pincher-beetles.shroud",
+    "set.TMP.pincher-beetles",
+    "set.TMP.pincher-beetles.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.pincher-beetles",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.10E.pincher-beetles.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.move_successors.token_and_draw";
+case = "Blur draws after a Soldier token leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "movement-result", "boundary:recipient-root-order"];
+covers = ["111.8", "400.7j", "608.2c"];
+
+state {
+  mana A = { colorless: 3, white: 1, blue: 1 };
+  card oracle "00b36996-43c6-42a5-892c-c7c8864cf973" as $spell { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $soldiers { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn;
+  }
+}
+
+actions {
+  A cast $soldiers;
+  A cast $spell targeting $created_token_1;
+}

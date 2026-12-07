@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.regeneration-riders.matopi-lethal-damage-shield";
+case = "Matopi Golem's counter triggers after its shield replaces lethal damage destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "regeneration", "replacement", "state-based", "boundary:recipient-root-order", "persistence:regeneration-shield-trigger"];
+covers = ["603.3", "603.7a", "608.2c", "614.8", "701.19a", "704.5g"];
+
+state {
+  mana A = { colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "0308b9f2-11da-41d0-8d18-18e8c0c600ab" as $golem { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $golem ability printed 1;
+  A pass priority;
+  B cast $bolt targeting $golem hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

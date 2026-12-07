@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Nezumi Cutthroat",
+  "oracle_id": "a323a3af-8a74-433c-8994-707a09ef3a0c",
+  "collector_numbers": [
+    "128"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_rejects_green_reach_blocker",
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.CHK.nezumi-cutthroat",
+    "set.CHK.nezumi-cutthroat.cant-block",
+    "set.CHK.nezumi-cutthroat.fear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.nezumi-cutthroat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Rat\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CHK.nezumi-cutthroat.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CHK.nezumi-cutthroat.fear",
+      "template": "foundation.combat.fear_rejects_green_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ORI.rhox-maulers";
+case = "Rhox Maulers demonstrates its printed keywords and renown";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "combat", "renown", "counter", "trigger"];
+covers = ["702.112a", "702.112b", "603.4"];
+
+state {
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Rhox Maulers" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 1, B: 3];
+  A pass priority; B pass priority;
+}

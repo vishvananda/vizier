@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.40K.heralds-of-tzeentch";
+case = "Heralds of Tzeentch skips equal-cost cards, bottoms the exile set, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Heralds of Tzeentch", "cascade", "flying"];
+covers = ["601.2", "603.3", "608.2", "702.9a", "702.85a", "702.85b", "702.85c"];
+
+state {
+  card "Heralds of Tzeentch" as $defender { owner = B; controller = B; zone = battlefield; }
+  card "Talonrend" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Heralds of Tzeentch" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 2, colorless: 4 };
+  zone A.library bottom_to_top {
+    card "Llanowar Elves" as $untouched;
+    card "Balduvian Bears" as $hit;
+    card "Air Elemental" as $equal;
+    card "Ulamog's Crusher" as $expensive;
+    card "Mountain" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Opt" as $probe;
+  A choose for $probe choice 0 = ordered [];
+  A attack [$flyer] at B hold;
+  B block [$defender -> $flyer];
+}

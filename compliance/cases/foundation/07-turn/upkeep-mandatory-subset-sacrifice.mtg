@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.turn.upkeep_mandatory_subset_sacrifice";
+case = "An upkeep payment sacrifices exactly two Swamps chosen by the ability controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "persistence:upkeep-payment", "upkeep", "sacrifice", "payment"];
+covers = ["503.1", "603.3", "608.2d", "701.21a"];
+
+template {
+  subject @subject from "Infernal Denizen";
+  parameters { land = "Swamp"; }
+}
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card @subject as $source { owner = A; controller = A; zone = battlefield; }
+  card %{land} as $first { owner = A; controller = A; zone = battlefield; }
+  card %{land} as $retained { owner = A; controller = A; zone = battlefield; }
+  card %{land} as $last { owner = B; controller = A; zone = battlefield; }
+  card %{land} as $opposing { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = [$first, $last];
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.FEM.necrite";
+case = "Necrite sacrifices itself after an unblocked attack to destroy a defending creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Necrite", "combat", "destroy", "sacrifice", "targeting", "trigger"];
+covers = ["508.1", "509.1", "603.1", "603.2", "603.3", "608.2c", "701.8a", "701.17a"];
+
+state {
+  card "Necrite" as $necrite {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$necrite] at B hold;
+  B block [];
+  A choose for $necrite choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $necrite choice 0 = $necrite;
+}

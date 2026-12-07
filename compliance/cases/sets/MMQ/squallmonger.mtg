@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MMQ.squallmonger";
+case = "An opponent activates Squallmonger's ability to damage flyers and both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Squallmonger", "activated-ability", "any-player-may-activate", "mass-damage", "flying-filter"];
+covers = ["120.3a", "120.3e", "602.2a", "602.2b", "608.2c", "702.9a"];
+
+state {
+  mana A = { green: 2 };
+  card "Squallmonger" as $monger {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Bog Imp" as $a_flyer { owner = A; controller = A; zone = battlefield; }
+  card "Bog Imp" as $b_flyer { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $ground { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $monger ability printed 1;
+}

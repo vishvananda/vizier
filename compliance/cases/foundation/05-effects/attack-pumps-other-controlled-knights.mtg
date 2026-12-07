@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.attack_pumps_other_controlled_knights";
+case = "Belle of the Brawl pumps the other Knights its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "attack-trigger", "power-toughness", "subtype", "persistence:attack-trigger"];
+covers = ["508.1m", "603.2", "611.2a", "611.2c"];
+
+state {
+  card oracle "6bc4a078-4d30-452d-9e33-ff09f943903e" as $belle { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa7cd6e6-35a6-4c18-9d66-dc2a95206401" as $ally { owner = B; controller = A; zone = battlefield; }
+  card oracle "aa7cd6e6-35a6-4c18-9d66-dc2a95206401" as $opponent { owner = B; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $nonknight { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$belle] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

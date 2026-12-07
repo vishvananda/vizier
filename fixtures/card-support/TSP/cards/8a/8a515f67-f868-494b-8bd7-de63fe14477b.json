@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Plunder",
+  "oracle_id": "8a515f67-f868-494b-8bd7-de63fe14477b",
+  "collector_numbers": [
+    "174"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.suspend_blue_spell",
+    "foundation.casting.suspend_last_counter_cast",
+    "foundation.casting.suspend_last_counter_decline",
+    "foundation.effects.destroy_artifact_or_land",
+    "foundation.effects.destroy_artifact_or_land_rejects_creature"
+  ],
+  "set_cases": [
+    "set.TSP.plunder"
+  ]
+}

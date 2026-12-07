@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.GTC.towering-thunderfist";
+case = "Towering Thunderfist gains vigilance from its white activation and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Towering Thunderfist", "activated-ability", "combat", "continuous-effect", "until-end-of-turn", "vigilance"];
+covers = ["302.6", "508.1f", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "702.20b", "702.20c"];
+
+state {
+  card "Towering Thunderfist" as $thunderfist {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $thunderfist ability printed 1;
+  A attack [$thunderfist] at B;
+}

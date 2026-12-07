@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.FEM.homarid";
+case = "Homarid grows a tide counter at upkeep, changes size at exact counts, and clears four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Homarid", "counter", "power-toughness", "state-trigger", "upkeep"];
+covers = ["122.1", "503.1", "603.1", "603.2", "603.3", "611.3a", "613.4c", "701.26"];
+
+state {
+  turn {
+    number = 2; active = B; phase = ending; step = end; upcoming = [A, B];
+  }
+  card "Homarid" as $upkeep_homarid {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Homarid" as $entered_homarid { owner = A; controller = A; zone = A.hand; }
+  card "Island" as $a_library { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $entered_homarid;
+  A pass priority;
+  B pass priority;
+}

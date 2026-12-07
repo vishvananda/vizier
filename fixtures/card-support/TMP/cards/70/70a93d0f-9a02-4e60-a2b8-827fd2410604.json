@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Chill",
+  "oracle_id": "70a93d0f-9a02-4e60-a2b8-827fd2410604",
+  "collector_numbers": [
+    "56"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.static_spell_cost_increase",
+    "foundation.mana.static_spell_cost_increase_filters_color",
+    "foundation.mana.static_spell_cost_increase_rejects_insufficient"
+  ],
+  "set_cases": [
+    "set.TMP.chill",
+    "set.TMP.chill-fully-paid"
+  ]
+}

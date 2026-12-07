@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.kinship.near_miss";
+case = "Generic Kinship Observer: kinship near-miss and you gain 4 life.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:kinship-near-miss", "kinship", "upkeep", "library", "reveal"];
+covers = ["207.2c", "503.1", "603.2", "608.2c", "701.16a"];
+definitions {
+  card @subject { name = "Generic Kinship near-miss Observer"; types = [creature]; subtypes = [wizard, equipment]; power = 2; toughness = 3; oracle_text = "Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, you gain 4 life."; }
+  card @top { name = "Generic Kinship near-miss Top"; types = [artifact]; subtypes = [equipment]; power = 1; toughness = 1; }
+  card @filler { name = "Generic Kinship near-miss Filler"; types = [artifact]; }
+}
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @top as $top { owner = A; zone = library; }
+  card @filler as $discard { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card @filler as $bottom; card @filler as $b3; card @filler as $b2; card @filler as $b1; }
+}
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+}

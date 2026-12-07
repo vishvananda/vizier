@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TDM.molten-exhale";
+case = "Molten Exhale gains flash by beholding and damages creatures and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Molten Exhale", "behold"];
+covers = ["701.4", "601.2b", "601.2f", "601.2h"];
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Molten Exhale" as $creature_spell { owner = A; zone = hand; }
+  card "Molten Exhale" as $walker_spell { owner = A; zone = hand; }
+  card "Shivan Dragon" as $dragon_hand { owner = A; zone = hand; }
+  card "Shivan Dragon" as $dragon_permanent { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Ancient Crab" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Jace, Ingenious Mind-Mage" as $walker { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $creature_spell choosing { target_group 1 = [$target]; sacrifice = $dragon_hand; };
+  B pass priority;
+  A cast $walker_spell choosing { target_group 1 = [$walker]; sacrifice = $dragon_permanent; };
+}

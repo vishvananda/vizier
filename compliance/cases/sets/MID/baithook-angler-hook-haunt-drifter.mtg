@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MID.baithook-angler-hook-haunt-drifter";
+case = "Baithook Angler casts normally, disturbs into a spirit, exiles on death and its back flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "disturb", "flying", "exile"];
+covers = ["601.2b", "702.146a", "702.9b", "712.8"];
+
+state {
+  card "Baithook Angler // Hook-Haunt Drifter" as $subject { owner = A; zone = hand; }
+  card "Mistral Charger" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { blue: 4, colorless: 1, black: 2 };
+}
+actions {
+  A cast $subject;
+  A cast "Bilbo's Deadly Slice" as $first_sever targeting $subject;
+  A cast $subject face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

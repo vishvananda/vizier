@@ -1,0 +1,13 @@
+legal;
+A.cards_drawn = 4;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.hand;
+$fourth.zone = A.hand;
+$kept.zone = A.library;
+$legacy.zone = A.graveyard;
+$wolf.zone = battlefield;
+$wolf.controller = B;
+$wolf.power = 2;
+$wolf.counter["+1/+1"] = 1;
+stack.objects = [];

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Crystal Slipper",
+  "oracle_id": "8c2d2888-38be-41f9-aaf2-8337e87d2aed",
+  "collector_numbers": [
+    "119"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.m12-crimson-mage",
+    "foundation.mana.summoning_sick_creature_cannot_pay"
+  ],
+  "set_cases": [
+    "set.ELD.crystal-slipper"
+  ]
+}

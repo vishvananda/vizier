@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Tattered Drake",
+  "oracle_id": "1199a252-3c7c-4ae4-b063-dc132bfbea2f",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.RAV.tattered-drake",
+    "set.RAV.tattered-drake.activated-regenerate",
+    "set.RAV.tattered-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.tattered-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.RAV.tattered-drake.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.RAV.tattered-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

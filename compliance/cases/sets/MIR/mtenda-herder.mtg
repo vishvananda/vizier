@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MIR.mtenda-herder";
+case = "Mtenda Herder weakens nonflanking blockers only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "combat", "flanking", "trigger", "until-end-of-turn"];
+covers = ["509.1", "603.2", "608.2", "611.2a", "613.4c", "702.25"];
+
+state {
+  card "Mtenda Herder" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Benalish Cavalry" as $immune { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $ordinary { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mtenda Herder" as $defensive_flanker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject, $ordinary] at B hold;
+  B block [$blocker -> $subject, $immune -> $subject, $defensive_flanker -> $ordinary];
+  A pass priority; B pass priority;
+}

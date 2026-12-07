@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Pardic Wanderer",
+  "oracle_id": "82ff4500-b118-4ce7-9f7c-92661328b242",
+  "collector_numbers": [
+    "226"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.DOM.pardic-wanderer",
+    "set.DOM.pardic-wanderer.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.pardic-wanderer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 5,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.effects.attachment_group_return_illegal_aura";
+case = "Mantle of the Ancients returns targeted Aura and Equipment cards from its controller's graveyard attached to its enchanted creature and scales that creature's power and toughness by attached Auras and Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "parsed-oracle", "attachment"];
+covers = ["303.4", "603.2", "608.2c", "613.1", "400.7"];
+
+template {
+  subject @subject from "Mantle of the Ancients";
+  parameters { pool = { white: 2, black: 2, colorless: 4 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $mantle { owner = A; zone = A.hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Lifelink" as $returning_aura { owner = A; controller = A; zone = graveyard; }
+  card "Wild Growth" as $illegal { owner = A; zone = graveyard; }
+  card "Swiftfoot Boots" as $returning_equipment { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A cast $mantle targeting $host;
+  A choose for $mantle choice 0 = [$illegal, $returning_equipment];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.chaos_orb";
+case = "Chaos Orb deterministically destroys up to one chosen permanent and itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Chaos Orb", "activated-ability", "choice", "destroy", "physical-action-replacement"];
+covers = ["101.2", "602.1", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Chaos Orb" as $orb { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $orb ability printed 1;
+  A choose for $orb choice 0 = $target;
+}

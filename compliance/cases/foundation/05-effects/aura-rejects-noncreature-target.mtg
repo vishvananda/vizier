@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.aura_rejects_noncreature_target";
+case = "An Aura with enchant creature cannot target a noncreature permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "illegal", "targeting", "class-template"];
+covers = ["303.4", "303.4a", "601.2c"];
+
+template {
+  subject @aura from "Holy Strength";
+  parameters { pool = { white: 1 }; }
+}
+
+state {
+  card @aura as $aura { owner = A; controller = A; zone = hand; }
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $aura targeting $land;
+}

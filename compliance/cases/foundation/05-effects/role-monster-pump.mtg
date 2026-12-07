@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.role.monster_pump";
+case = "A temporary pump and Monster body apply to the same subject";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "646a2371-54c0-4492-ac2f-20f109d6108c" as $rage targeting $subject;
+}

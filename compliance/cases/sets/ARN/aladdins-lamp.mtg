@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ARN.aladdins_lamp";
+case = "Aladdin's Lamp replaces the next draw with a choice from the top X cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Aladdin's Lamp", "activated-ability", "choice", "draw", "library", "replacement", "variable-cost"];
+covers = ["107.3", "107.3a", "614.1a", "616.1", "701.20d"];
+
+state {
+  card "Aladdin's Lamp" as $lamp {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $chosen;
+  }
+  card "Reach Through Mists" as $draw { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A activate $lamp ability printed 1 choosing { variable x = 2; };
+  A cast $draw targeting A;
+  A choose for $draw choice 0 = [$chosen];
+}

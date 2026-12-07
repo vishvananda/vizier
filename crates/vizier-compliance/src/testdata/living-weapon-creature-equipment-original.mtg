@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.living_weapon.creature_equipment";
+case = "Living weapon creates a Germ but a creature Equipment cannot attach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living weapon", "token", "equipment"];
+covers = ["702.92a", "603.6a", "608.2c", "704.5f"];
+
+definitions {
+  card @subject { name = "Generic Living Equipment"; types = [artifact, creature]; subtypes = [equipment]; power = 2; toughness = 2; oracle_text = "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1."; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card "Rot Shambler" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+}

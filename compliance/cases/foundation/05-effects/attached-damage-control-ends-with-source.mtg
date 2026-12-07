@@ -1,0 +1,41 @@
+compliance = 4;
+id = "foundation.effects.attached_damage_control_ends_with_source";
+case = "All damage-based control effects expire when their Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "typed-ir"];
+covers = ["303.4", "603.2", "608.2c", "611.2a", "613.1b"];
+
+template {
+  subject @aura from "Charisma";
+  parameters { pool = { blue: 3 }; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card "Jandor's Saddlebags" as $untap { owner = A; zone = battlefield; }
+  card "Sol Ring" as $ring { owner = A; zone = battlefield; }
+  card "Wastes" as $wastes { owner = A; zone = battlefield; }
+  card "Plains" as $plains { owner = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $creature { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Dune Beetle" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A pass priority;
+  B activate $creature ability printed 1 targeting $first;
+  A activate $ring ability printed 1;
+  A activate $wastes ability printed 1;
+  A activate $untap ability printed 1 targeting $creature;
+  A pass priority;
+  B activate $creature ability printed 1 targeting $second;
+  A activate $plains ability printed 1;
+  A cast "Demystify" as $destroy targeting $aura;
+}

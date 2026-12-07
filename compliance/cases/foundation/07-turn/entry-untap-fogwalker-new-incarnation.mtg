@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.turn.entry_untap_fogwalker_new_incarnation";
+case = "Fogwalker's untap restriction expires with the old creature incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "untap-step", "enters-triggered-ability", "boundary:recipient-root-order", "object-identity", "persistence:entry-untap-incarnation"];
+covers = ["400.7", "502.3", "603.3d", "603.6a", "611.2a", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 3, green: 1 };
+  card oracle "c597cfae-3f92-4d31-8bc1-5a2da995f1bf" as $fogwalker { owner = A; zone = hand; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $icy { owner = A; controller = A; zone = battlefield; }
+  card oracle "f9ca35e1-24c5-46f4-a666-0dfe2c920e8b" as $subject { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $fogwalker hold;
+  A pass priority; B pass priority;
+  A choose for $fogwalker choice 0 = $subject;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bounce targeting $subject hold;
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast $subject hold;
+  B pass priority; A pass priority;
+  A activate $icy ability printed 1 targeting $subject;
+  checkpoint;
+  A attack [] at B;
+  B attack [] at A;
+}

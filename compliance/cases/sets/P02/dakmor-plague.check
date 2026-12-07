@@ -1,0 +1,15 @@
+legal;
+A.life = 17;
+B.life = 17;
+$a_creature.damage = 3;
+$b_creature.damage = 3;
+$a_creature.zone = battlefield;
+$b_creature.zone = battlefield;
+$flyer.damage = 3;
+$flyer.zone = battlefield;
+$fragile.zone = A.graveyard;
+$artifact.damage = 0;
+$artifact.zone = battlefield;
+$plague.zone = A.graveyard;
+$aura.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Pus Kami",
+  "oracle_id": "9b2471d4-2821-4220-becc-94bebfdc456f",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.constrained_destroy_rejects_black_creature",
+    "foundation.effects.soulshift_declines",
+    "foundation.effects.soulshift_inclusive",
+    "foundation.effects.soulshift_noncreature_spirit",
+    "foundation.effects.soulshift_rejects_nonspirit",
+    "foundation.effects.soulshift_rejects_opponent_graveyard",
+    "foundation.effects.soulshift_rejects_too_large",
+    "foundation.effects.soulshift_target_leaves_before_resolution"
+  ],
+  "set_cases": [
+    "set.BOK.pus-kami"
+  ]
+}

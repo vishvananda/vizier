@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.converge.tokens_colorless";
+case = "A free cast with no colors spent creates no converge tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+
+state { card oracle "06fc3eb1-7a48-42a0-8a5c-d61bd5aacfff" as $cascade { owner = A; zone = hand; }
+  card oracle "1f514b02-7827-4087-a6b7-bd6a3f520a64" as $subject { owner = A; zone = library; }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A cast $cascade hold;
+  A pass priority; B pass priority;
+  A choose for $cascade choice 0 = $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

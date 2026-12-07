@@ -1,0 +1,17 @@
+legal;
+$drake.zone = battlefield;
+$drake.power = 2;
+$drake.toughness = 2;
+$drake.card_types = ["Creature"];
+$drake.subtypes = ["Drake"];
+$drake.colors = [red];
+$expired_drake.zone = battlefield;
+$expired_drake.power = 1;
+$expired_drake.toughness = 2;
+$mana.tapped = true;
+$a_draw.zone = A.hand;
+$b_draw.zone = B.hand;
+turn.active_player = A;
+A.life = 20;
+B.life = 16;
+stack.objects = [];

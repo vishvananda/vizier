@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.casting.discover_graveyard_rejects_end_step";
+case = "A graveyard discover activation retains its sorcery timing restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "discover", "graveyard", "sorcery"];
+covers = ["701.57", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5 };
+  card oracle "56f5ed8d-ef53-4766-9ef3-1e24a10e267b" as $subject { owner = A; zone = A.graveyard; }
+}
+actions {
+  A activate $subject ability printed 2;
+}

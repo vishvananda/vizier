@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.2ED.sirens_call";
+case = "Siren's Call requires attacks and destroys a tapped nonattacker at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Siren's Call", "attack-requirement", "delayed-trigger", "destruction"];
+covers = ["508.1d", "513.1", "603.2b", "603.7b", "603.7d", "701.8"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Siren's Call" as $call { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $tapped_nonattacker {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $call;
+  B attack [$attacker] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

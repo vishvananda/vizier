@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.read_ahead.grouped_entry";
+case = "Starting The Weatherseed Treaty at chapter II skips its search and creates its printed token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "read-ahead", "saga", "boundary:recipient-root-order", "persistence:read-ahead-grouped_entry"];
+covers = ["702.155", "714.2", "714.3", "714.4", "704.5s"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card "The Weatherseed Treaty" as $subject { owner = A; zone = hand; }
+  card "Forest" as $basic { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 2;
+  A pass priority; B pass priority;
+}

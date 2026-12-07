@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "name": "Darkling Stalker",
+  "oracle_id": "0103b2f2-05dd-40af-954d-303c144edb04",
+  "collector_numbers": [
+    "119"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.TMP.darkling-stalker",
+    "set.TMP.darkling-stalker.activated-pump",
+    "set.TMP.darkling-stalker.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.darkling-stalker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Shade\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.TMP.darkling-stalker.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.TMP.darkling-stalker.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

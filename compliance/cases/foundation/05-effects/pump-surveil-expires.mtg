@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.pump_surveil_expires";
+case = "Repeated targeted pump-surveil spells stack and expire after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "surveil", "composed-effect", "choice"];
+covers = ["608.2b", "608.2c", "701.25a", "121.2", "611.2a", "514.2"];
+
+state {
+  mana A = { blue: 2 };
+  card "Garruk's Gorehorn" as $target { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Island" as $fourth;
+    card "Mountain" as $third;
+    card "Forest" as $second;
+    card "Plains" as $first;
+  }
+  zone B.library bottom_to_top { card "Plains" as $opponent; }
+}
+actions {
+  A cast "Dazzling Lights" as $one targeting $target;
+  A choose for $one choice 0 = ordered [$first, $second];
+  A cast "Dazzling Lights" as $two targeting $target;
+  A choose for $two choice 0 = ordered [];
+  A choose for $two choice 0 = ordered [$fourth, $third];
+  A attack [$target] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

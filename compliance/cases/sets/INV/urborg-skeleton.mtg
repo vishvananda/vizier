@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.INV.urborg-skeleton";
+case = "Urborg Skeleton pays kicker for a counter and regenerates from destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Urborg Skeleton", "kicker", "regeneration", "plus-one-plus-one-counters"];
+covers = ["702.33a", "702.33b", "701.15a", "701.15b"];
+
+state {
+  card "Urborg Skeleton" as $plain { owner = A; controller = A; zone = hand; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urborg Skeleton" as $skeleton { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4, black: 5 };
+}
+
+actions {
+  A cast $plain hold choosing { choice 0 = false; };
+  A pass priority; B pass priority;
+  A cast $skeleton choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+  A activate $skeleton ability printed 2;
+  A cast "Murder" as $kill targeting $skeleton;
+}

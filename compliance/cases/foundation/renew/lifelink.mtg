@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.renew.lifelink";
+case = "Renew places functional lifelink counters on another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["renew", "activated-ability", "counters"];
+covers = ["207.2c", "113.6m", "122.1b", "602.2b", "307.5"];
+
+state {
+  card oracle "2844d274-cb60-46c1-a73b-e763c633e496" as $subject { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+  A attack [$target] at B;
+}

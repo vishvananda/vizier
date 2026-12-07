@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.controlled_creature_pump_locks_count";
+case = "A count pump counts only its controller creatures at resolution and does not update afterward";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura-packet"];
+covers = ["602.2b", "611.2c", "611.3b", "608.2c"];
+
+definitions {
+  card @source { name = "Generic Count Pump Land"; types = [land]; oracle_text = "{1}, {T}: Target creature gets +1/+1 until end of turn for each creature you control. Activate only as a sorcery."; }
+  card @ally { name = "Generic Counted Creature"; types = [creature]; power = 1; toughness = 1; }
+  card @target { name = "Generic Opposing Target"; types = [creature]; power = 5; toughness = 5; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card @source as $source { owner = B; controller = A; zone = battlefield; }
+  card @ally as $first { owner = A; controller = A; zone = battlefield; }
+  card @ally as $second { owner = A; controller = A; zone = battlefield; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, black: 2 };
+}
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A cast "Murder" as $destroy targeting $second;
+}

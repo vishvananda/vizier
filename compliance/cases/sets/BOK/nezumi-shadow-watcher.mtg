@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.BOK.nezumi-shadow-watcher";
+case = "Nezumi Shadow-Watcher sacrifices itself to destroy a target Ninja";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Nezumi Shadow-Watcher", "activated-ability", "sacrifice", "destroy", "Ninja", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  card "Nezumi Shadow-Watcher" as $watcher { owner = A; controller = A; zone = battlefield; }
+  card "Fang of Shigeki" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Retainer" as $untouched { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $watcher ability printed 1 targeting $target;
+}

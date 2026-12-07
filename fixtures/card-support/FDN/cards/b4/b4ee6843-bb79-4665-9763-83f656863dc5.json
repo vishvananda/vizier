@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Stab",
+  "oracle_id": "b4ee6843-bb79-4665-9763-83f656863dc5",
+  "collector_numbers": [
+    "71"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.FDN.stab",
+    "set.FDN.stab.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.stab",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.FDN.stab.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "power_change": -2,
+        "toughness_change": -2
+      }
+    }
+  ]
+}

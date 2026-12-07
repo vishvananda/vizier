@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Thornhide Wolves",
+  "oracle_id": "c5c221e6-dafe-4661-b920-3faed9551802",
+  "collector_numbers": [
+    "232"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M19.thornhide-wolves",
+    "set.SOI.thornhide-wolves"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.thornhide-wolves",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

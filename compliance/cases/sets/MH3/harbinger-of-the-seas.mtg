@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MH3.harbinger-of-the-seas";
+case = "Harbinger of the Seas makes every nonbasic land an Island and leaves basic lands alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Harbinger of the Seas", "basic-land-type", "continuous-effect", "static-ability"];
+covers = ["305.6", "305.7", "604.1", "611.3a", "611.3b", "613.1d"];
+
+state {
+  mana A = { blue: 0 };
+  card "Harbinger of the Seas" as $harbinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Taiga" as $nonbasic { owner = B; controller = B; zone = battlefield; }
+  card "Taiga" as $mana_land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card "Reach Through Mists" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $proof targeting A;
+}

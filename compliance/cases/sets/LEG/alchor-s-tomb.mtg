@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.LEG.alchor-s-tomb";
+case = "Alchor's Tomb permanently changes a controlled permanent to a chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Alchor's Tomb", "artifact", "activated-ability", "choice", "color", "continuous-effect", "targeting"];
+covers = ["602.2b", "608.2c", "611.3a", "613.4c"];
+
+state {
+  card "Alchor's Tomb" as $tomb {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Capital Guard" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $tomb ability printed 1 choosing {
+    target_group 1 = [$target];
+    choice 1 = color blue;
+  };
+  A choose for $tomb choice 0 = 2;
+}

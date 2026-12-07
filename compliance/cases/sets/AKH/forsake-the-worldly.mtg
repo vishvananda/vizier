@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AKH.forsake-the-worldly";
+case = "Forsake the Worldly exiles artifacts and enchantments and cycles to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Forsake the Worldly", "exile", "cycling", "discard", "draw", "type-union"];
+covers = ["601.2c", "602.2b", "608.2c", "701.11a", "701.21a", "702.29a", "702.29b", "121.1"];
+
+
+state {
+  mana A = { white: 2, colorless: 6 };
+  card "Forsake the Worldly" as $artifact_spell { owner = A; zone = A.hand; }
+  card "Forsake the Worldly" as $enchantment_spell { owner = A; zone = A.hand; }
+  card "Forsake the Worldly" as $cycling_card { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $artifact_spell targeting $artifact;
+  A cast $enchantment_spell targeting $enchantment;
+  A activate $cycling_card ability printed 2;
+}

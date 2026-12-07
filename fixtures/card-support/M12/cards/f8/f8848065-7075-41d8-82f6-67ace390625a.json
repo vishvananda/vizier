@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Peregrine Griffin",
+  "oracle_id": "f8848065-7075-41d8-82f6-67ace390625a",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M12.peregrine-griffin",
+    "set.M12.peregrine-griffin.first-strike",
+    "set.M12.peregrine-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.peregrine-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.M12.peregrine-griffin.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M12.peregrine-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

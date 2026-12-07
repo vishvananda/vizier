@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.hexproof_from_colored_multicolor_legal_control";
+case = "The same paid Void Rend can destroy a creature without blue hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof-from", "targeting"];
+covers = ["115.1a", "115.1c", "702.11d", "702.11e"];
+
+state {
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "713f16db-95ec-479e-a48c-7a69f7668d7f" as $hostile { owner = B; zone = hand; }
+  mana B = { white: 1, blue: 1, black: 1 };
+}
+actions {
+  A pass priority;
+  B cast $hostile targeting $subject;
+}

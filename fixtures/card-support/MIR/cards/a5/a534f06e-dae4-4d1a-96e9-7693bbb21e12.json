@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Zhalfirin Knight",
+  "oracle_id": "a534f06e-dae4-4d1a-96e9-7693bbb21e12",
+  "collector_numbers": [
+    "50"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.effects.activated_self_keyword_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.MIR.zhalfirin-knight"
+  ]
+}

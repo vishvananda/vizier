@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Clockwork Beast",
+  "oracle_id": "eb97c8db-ac6c-476c-b14d-87785e9c82f0",
+  "collector_numbers": [
+    "356"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.participation_removes_source_counter",
+    "foundation.combat.participation_trigger_source_departs",
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.bounded_source_counter_choice_endpoints",
+    "foundation.effects.bounded_source_counter_rejects_wrong_step",
+    "foundation.effects.bounded_source_counter_source_departs",
+    "foundation.effects.entry_plus_one_plus_zero_counters",
+    "foundation.mana.bounded_x_counter_activation_payment",
+    "foundation.mana.bounded_x_counter_activation_rejects_unaffordable"
+  ],
+  "set_cases": [
+    "set.2ED.clockwork_beast_activation",
+    "set.2ED.clockwork_beast_enters"
+  ]
+}

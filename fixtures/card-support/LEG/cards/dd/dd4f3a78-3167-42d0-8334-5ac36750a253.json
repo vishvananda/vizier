@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Hunding Gjornersen",
+  "oracle_id": "dd4f3a78-3167-42d0-8334-5ac36750a253",
+  "collector_numbers": [
+    "231"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.rampage_counts_blockers_beyond_first",
+    "foundation.combat.rampage_expires_at_end_of_turn",
+    "foundation.combat.rampage_one_blocker_no_pump",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.hunding-gjornersen",
+    "set.LEG.hunding-gjornersen.rampage"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.hunding-gjornersen",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 5,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.LEG.hunding-gjornersen.rampage",
+      "template": "foundation.combat.rampage_counts_blockers_beyond_first",
+      "bindings": {
+        "power": 5,
+        "rampage": 1,
+        "toughness": 4
+      }
+    }
+  ]
+}

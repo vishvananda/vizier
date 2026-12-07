@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Misshapen Fiend",
+  "oracle_id": "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf",
+  "collector_numbers": [
+    "147"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.MMQ.misshapen-fiend",
+    "set.MMQ.misshapen-fiend.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.misshapen-fiend",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Horror\", \"Mercenary\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MMQ.misshapen-fiend.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

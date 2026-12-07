@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.aura_chosen_protection_black";
+case = "Chosen black protection survives sacrifice on a foreign recipient";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules", "attachment"];
+covers = ["303.4", "614.12", "602.2b", "608.2c", "608.2h", "702.16e"];
+
+# Recipient impact: adds chosen-color protection and attached shared-type selection.
+# Owners: chosen_color_protection, attached_type_grant, compiler_activated_cost,
+# static_program and kinship. Positive/negative cases in this aura-* family
+# exercise cost, source-departure, locked recipients and expiration boundaries.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  mana A = { colorless: 3, red: 2, white: 1, black: 1 };
+  card "Floating Shield" as $aura { owner = A; controller = A; zone = hand; }
+  card "Catacomb Slug" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Catacomb Slug" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $source;
+  A choose for $aura choice 0 = 3;
+  A activate $aura ability printed 4 targeting $target;
+  A cast "Fault Line" as $probe hold choosing { variable x = 1; };
+  A cast "Deathlace" as $color targeting $probe;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.BRO.tocasia-s-dig-site";
+case = "Tocasia's Dig Site produces colorless mana for a spell and another instance surveils";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Tocasia's Dig Site", "land", "mana", "colorless", "activated-ability", "surveil", "untap"];
+covers = ["305.2", "605.1a", "106.4", "701.25a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Tocasia's Dig Site" as $mana_site {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Tocasia's Dig Site" as $surveil_site {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Spatial Contortion" as $payment { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $surveilled;
+    card "Island" as $drawn;
+  }
+  mana A = { green: 3, white: 1, blue: 1 };
+}
+
+actions {
+  A activate $mana_site ability printed 1;
+  A cast $payment targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A activate $surveil_site ability printed 2;
+  A choose for $surveil_site choice 0 = $surveilled;
+}

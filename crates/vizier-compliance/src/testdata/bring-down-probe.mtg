@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.BBD.bring-down";
+case = "Assisted and unassisted Bring Down destroy creatures at and above the power-four boundary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "assist", "destroy", "power restriction"];
+covers = ["601.2g", "601.2h", "608.2b", "702.132a"];
+
+state {
+  mana A = { white: 2, colorless: 3 };
+  mana B = { colorless: 3 };
+  card "Bring Down" as $spell { owner = A; zone = A.hand; }
+  card "Bonebreaker Giant" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Bring Down" as $unassisted { owner = A; zone = hand; }
+  card "Colossapede" as $larger { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A payment assist B;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment contribute 3;
+  A payment auto;
+  A cast $unassisted targeting $larger;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.adapt.removed_before_resolution";
+case = "Necrotic Ooze adapts after removing its last counter with Spike Feeder's ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adapt", "foundation", "counters"];
+covers = ["701.46a", "122.1", "602.2b", "608.2c"];
+
+state {
+  card "Necrotic Ooze" as $subject { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Skitter Eel" as $adapt { owner = A; zone = graveyard; }
+  card "Spike Feeder" as $spike { owner = B; zone = graveyard; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 4 hold;
+  A activate $subject ability printed 3;
+  A pass priority;
+  B pass priority;
+}

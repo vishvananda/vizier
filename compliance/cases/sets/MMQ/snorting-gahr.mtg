@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MMQ.snorting-gahr";
+case = "Snorting Gahr gets +2/+2 until end of turn when it becomes blocked, then the bonus expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Snorting Gahr", "becomes-blocked", "power-toughness", "duration"];
+covers = ["509.1", "603.2", "611.2a", "613.4c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Snorting Gahr" as $gahr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$gahr] at B hold;
+  B block [$blocker -> $gahr];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+}

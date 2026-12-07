@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "job_id": "drk-parsed-creatures-v1",
+  "base_ref": "HEAD",
+  "set_code": "DRK",
+  "job_kind": "parsed-consumer",
+  "route": "A",
+  "delivery_scope": "card-local",
+  "cards": [
+    {
+      "name": "Squire",
+      "oracle_id": "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1",
+      "case_id": "set.DRK.squire",
+      "case_path": "compliance/cases/sets/DRK/squire.mtg",
+      "proof": "Declare Squire as an attacker and prove the defending player loses exactly 1 life."
+    },
+    {
+      "name": "Goblin Hero",
+      "oracle_id": "ee969637-a20e-4163-97c0-9fd5cb17b741",
+      "case_id": "set.DRK.goblin_hero",
+      "case_path": "compliance/cases/sets/DRK/goblin-hero.mtg",
+      "proof": "Declare Goblin Hero as an attacker and prove the defending player loses exactly 2 life."
+    },
+    {
+      "name": "Scarwood Goblins",
+      "oracle_id": "5314e57b-107c-4478-9cdb-51d1732f9468",
+      "case_id": "set.DRK.scarwood_goblins",
+      "case_path": "compliance/cases/sets/DRK/scarwood-goblins.mtg",
+      "proof": "Declare Scarwood Goblins as an attacker and prove the defending player loses exactly 2 life."
+    },
+    {
+      "name": "Bog Imp",
+      "oracle_id": "45b94e3c-a905-435b-aee5-bec9239fd24c",
+      "case_id": "set.DRK.bog_imp",
+      "case_path": "compliance/cases/sets/DRK/bog-imp.mtg",
+      "proof": "Prove a ground creature without flying or reach cannot legally block Bog Imp."
+    }
+  ],
+  "examples": [
+    "compliance/cases/sets/2ED/vanilla-creatures-attack.mtg",
+    "compliance/cases/sets/2ED/vanilla-creatures-attack.check",
+    "compliance/cases/sets/2ED/flying-creatures-attack.mtg",
+    "compliance/cases/sets/2ED/flying-creatures-attack.check",
+    "compliance/cases/sets/ARN/bird-maiden.mtg",
+    "compliance/cases/sets/ARN/bird-maiden.check"
+  ]
+}

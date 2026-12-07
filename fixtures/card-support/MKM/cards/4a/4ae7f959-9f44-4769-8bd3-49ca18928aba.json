@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Rubblebelt Braggart",
+  "oracle_id": "4ae7f959-9f44-4769-8bd3-49ca18928aba",
+  "collector_numbers": [
+    "143"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.suspect_already_suspected_no_trigger",
+    "foundation.effects.suspect_attack_accepted",
+    "foundation.effects.suspect_attack_declined",
+    "foundation.effects.suspect_cannot_block",
+    "foundation.effects.suspect_copy_is_not_suspected",
+    "foundation.effects.suspect_intervening_condition_rechecked",
+    "foundation.effects.suspect_rejects_single_blocker"
+  ],
+  "set_cases": [
+    "set.MKM.rubblebelt-braggart"
+  ]
+}

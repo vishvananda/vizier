@@ -1,0 +1,12 @@
+legal;
+$source.tapped = true;
+$declining.tapped = true;
+$target.zone = battlefield;
+$target.controller = A;
+$target.tapped = false;
+$remaining.zone = A.library;
+$expensive.zone = A.library;
+$other.zone = A.library;
+$foreign.zone = B.library;
+A.library.identity_epoch = 2;
+stack.objects = [];

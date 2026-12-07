@@ -1,0 +1,10 @@
+legal;
+$entrant.zone = battlefield;
+$payment.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];
+B.life = 18;
+$blocker.zone = B.graveyard;
+$ready.zone = battlefield;
+$ready.tapped = false;
+battlefield.objects = [$ready, $entrant];

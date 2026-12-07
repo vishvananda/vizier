@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.AER.implement-of-combustion";
+case = "Implement of Combustion sacrifices itself to damage a player and a planeswalker, drawing for each death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Implement of Combustion", "artifact", "activated-ability", "sacrifice", "damage", "artifact-death", "draw"];
+covers = ["602.2b", "603.2", "608.2c", "701.17a", "701.21a"];
+
+# Review: Existing typed activated damage, source sacrifice and artifact-death draw compose unchanged. Proof: foundation.effects.fixed_damage_target_player_or_planeswalker_activated; foundation.artifact-death-draw.sacrifice, foundation.artifact-death-draw.exile and foundation.artifact-death-draw.last-controller.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2 };
+  card "Implement of Combustion" as $implement { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Implement of Combustion" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $second_drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $implement ability printed 1 hold creating $activation choosing { sacrifice = $implement; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 1 hold creating $second_activation choosing { sacrifice = $second; target_group 1 = [$walker]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

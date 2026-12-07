@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.flip_keyword_state";
+case = "A keyword state trigger flips the source and its new static ability grants flight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "flip", "layout"];
+covers = ["710.1", "710.2", "603.8"];
+
+state {
+  mana A = { white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Student of Elements // Tobita, Master of Winds" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Levitation" as $grant { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A cast "Demystify" as $destroy targeting $grant;
+  A attack [$ally] at B hold;
+  B block [$blocker -> $ally];
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Hulk, Bruce Banner",
+  "oracle_id": "1f14d336-71ef-4e3f-b8e0-42585af8db40",
+  "collector_numbers": [
+    "850"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.MSC.hulk-bruce-banner",
+    "set.MSC.hulk-bruce-banner.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSC.hulk-bruce-banner",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 7,
+        "subtypes": "[\"Berserker\", \"Gamma\", \"Hero\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MSC.hulk-bruce-banner.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+legal;
+$target.power = 4;
+$target.toughness = 4;
+$spell.zone = A.graveyard;
+$cycler.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];
+$expired.zone = battlefield;
+$expired.power = 2;
+$expired.toughness = 2;
+$later_spell.zone = B.graveyard;

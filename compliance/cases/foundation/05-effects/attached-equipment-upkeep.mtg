@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.effects.attached_equipment_upkeep";
+case = "Artificer's Hex destroys a creature attached to its enchanted Equipment and leaves unattached Equipment alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "Artificer's Hex", "aura", "equipment", "attachment", "upkeep", "destruction"];
+covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 1 };
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $empty_equipment { owner = A; controller = A; zone = battlefield; }
+  card oracle "d14d9f44-9cff-4a11-be86-0cea5fe9b551" as $aura { owner = A; zone = A.hand; }
+  card oracle "d14d9f44-9cff-4a11-be86-0cea5fe9b551" as $empty_aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature hold;
+  A pass priority; B pass priority;
+  A cast $aura targeting $equipment hold;
+  A pass priority; B pass priority;
+  A cast $empty_aura targeting $empty_equipment hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

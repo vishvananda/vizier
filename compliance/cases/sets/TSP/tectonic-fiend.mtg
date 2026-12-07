@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.TSP.tectonic-fiend";
+case = "Tectonic Fiend pays echo, attacks while able, and permits omission of a tapped copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Tectonic Fiend", "echo", "combat", "attack-requirement"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.30a", "508.1a", "508.1d", "604.1", "611.3b"];
+
+state {
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Tectonic Fiend" as $echo {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana B = { red: 2, colorless: 4 };
+
+  card "Tectonic Fiend" as $attacker {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B attack [$echo] at A hold;
+}

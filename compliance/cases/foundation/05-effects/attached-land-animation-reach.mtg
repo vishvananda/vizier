@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.effects.attached_land_animation_reach";
+case = "A land animated by an Aura with reach can block a flyer while retaining its other characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "animation", "reach"];
+covers = ["303.4", "509.1b", "613.1", "702.17"];
+state {
+  mana B = { blue: 2, green: 2, white: 1, colorless: 6 };
+  card oracle "1b8c4cbe-b2fc-4d52-9382-1e03c40003be" as $aura { owner = B; zone = hand; }
+  card oracle "1b8c4cbe-b2fc-4d52-9382-1e03c40003be" as $removed { owner = B; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $destroy { owner = B; zone = hand; }
+  card oracle "d4a3c9a5-3c91-4135-a19d-98eb5bcf5e00" as $lace1 { owner = B; zone = hand; }
+  card oracle "d4a3c9a5-3c91-4135-a19d-98eb5bcf5e00" as $lace2 { owner = B; zone = hand; }
+
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $restored { owner = A; controller = A; zone = battlefield; }
+  card oracle "f8219a99-1620-40aa-a257-fc3dfb239d51" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  B cast $lace1 targeting $land;
+  B choose for $lace1 choice 0 = 2;
+  B choose for $lace1 choice 0 = false;
+  B cast $lace2 targeting $restored;
+  B choose for $lace2 choice 0 = 2;
+  B choose for $lace2 choice 0 = false;
+  B cast $aura targeting $land;
+  B cast $removed targeting $restored;
+  B cast $destroy targeting $removed;
+  B attack [$flyer] at A hold;
+  A block [$land -> $flyer];
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.mana.assist_sources";
+case = "The assistant activates their own mana abilities before the caster's mana sources pay the remainder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "assist", "casting", "payment"];
+covers = ["601.2g", "601.2h", "702.132a"];
+
+
+state {
+  mana A = {};
+  mana B = {};
+  card "Fan Favorite" as $subject { owner = A; zone = A.hand; }
+  card "Swamp" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island2 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island3 { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+  A payment assist B;
+  B payment activate $island1;
+  B payment activate $island2;
+  B payment activate $island3;
+  B payment contribute 3;
+  A payment activate $forest;
+  A payment commit;
+}

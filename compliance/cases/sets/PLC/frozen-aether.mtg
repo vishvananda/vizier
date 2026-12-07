@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.PLC.frozen-aether";
+case = "Opposing selected permanent types enter tapped; own and other types do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "enters-tapped", "replacement-effect"];
+covers = ["614.1c", "614.12", "611.3b"];
+
+state {
+  mana B = { red: 2 };
+
+  card "Frozen Aether" as $rule { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $their_creature { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $their_artifact { owner = B; controller = B; zone = hand; }
+  card "Seal of Fire" as $their_enchantment { owner = B; controller = B; zone = hand; }
+  card "Forest" as $their_land { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  B cast "Dwarven Trader" as $their_creature_spell;
+  B cast "Urza's Bauble" as $their_artifact_spell;
+  B cast "Seal of Fire" as $their_enchantment_spell;
+  B play $their_land;
+}

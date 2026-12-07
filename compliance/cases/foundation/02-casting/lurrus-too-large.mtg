@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.casting.lurrus_permanent_value_limit";
+case = "Payable mana cannot make a mana value three permanent eligible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["casting", "graveyard", "companion"];
+covers = ["601.2", "601.3"];
+
+state {
+  card oracle "3bc757c1-3adb-4321-8832-8e1cc9e687f7" as $lurrus { owner = A; zone = battlefield; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $large { owner = A; zone = graveyard; }
+  mana A = { colorless: 2, green: 1 };
+}
+
+actions {
+  A cast $large;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.THB.setessan-training";
+case = "Setessan Training draws on entry, gives +1/+0 and trample, and enchants a creature its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Setessan Training", "aura", "attachment", "draw", "power", "trample"];
+covers = ["303.4", "603.2", "603.6a", "608.2c", "611.3b", "613.4c", "702.19a", "702.19b"];
+
+definitions {
+  card @bear { name = "Generic Setessan Bear"; types = [creature]; power = 2; toughness = 2; }
+  card @blocker { name = "Generic Setessan Blocker"; types = [creature]; power = 1; toughness = 1; }
+}
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card @bear as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Setessan Training" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $aura targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+  A assign combat_damage from $bear = [$blocker: 1, B: 2];
+  A pass priority; B pass priority;
+}

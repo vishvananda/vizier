@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.2ED.animate_dead_reanimates";
+case = "Animate Dead returns and weakens a creature card from either graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Animate Dead", "attachment", "aura", "graveyard", "zone-change"];
+covers = ["303.4", "400.7", "603.6a", "611.3b", "613.4c"];
+
+state {
+  card "Grizzly Bears" as $bears { owner = B; zone = graveyard; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Animate Dead" as $animate targeting $bears;
+}

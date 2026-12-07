@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.granted_keyword_sacrifice_expires";
+case = "The granted keyword expires even when the sacrificed Aura removed the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "sacrifice", "duration"];
+covers = ["303.4", "602.2b", "608.2h", "611.2a", "611.2c", "701.17a"];
+
+definitions {
+  card @elf { name = "Generic Elf"; types = [creature]; subtypes = [Elf, Warrior]; power = 2; toughness = 3; }
+  card @other { name = "Generic Goblin"; types = [creature]; subtypes = [Goblin]; power = 2; toughness = 3; }
+  card @ground { name = "Generic Ground Test"; types = [instant]; oracle_text = "Generic Ground Test deals 3 damage to target creature without flying."; }
+}
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Lunarch Mantle" as $aura { owner = A; zone = hand; }
+  card @elf as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @other as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $payment { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, white: 1 };
+}
+actions {
+  A cast $aura targeting $host;
+  A activate $host ability printed 1 choosing { sacrifice = $aura; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast @ground as $ground targeting $host;
+}

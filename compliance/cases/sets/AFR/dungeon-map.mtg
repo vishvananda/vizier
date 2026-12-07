@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.AFR.dungeon-map";
+case = "Dungeon Map spends its colorless mana and ventures at sorcery speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Dungeon Map", "artifact", "mana", "colorless", "tap", "venture", "sorcery-speed"];
+covers = ["602.2b", "605.1a", "701.49", "307.5"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, white: 1, blue: 1 };
+  card "Dungeon Map" as $mana_map { owner = A; controller = A; zone = battlefield; }
+  card "Dungeon Map" as $venture_map { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $mana_map ability printed 1;
+  A activate $venture_map ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $venture_map choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority;
+  B pass priority;
+  A cast $payment targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+}

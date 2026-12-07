@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.regeneration_prohibition_blocks_lethal_damage";
+case = "A regeneration prohibition lets lethal spell damage destroy a shielded creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "damage", "regeneration", "restriction", "until-end-of-turn"];
+covers = ["115.1c", "602.2b", "608.2c", "611.2a", "701.8a", "701.15c", "704.5g"];
+
+
+state {
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $damage { owner = A; zone = hand; }
+  card oracle "cc87a268-253b-4377-bdc5-474940de8878" as $jackal { owner = A; controller = A; zone = battlefield; }
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $victim { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2, black: 1 };
+}
+
+actions {
+  A activate $victim ability printed 1;
+  A activate $jackal ability printed 1 targeting $victim;
+  A cast $damage targeting $victim;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ALL.false-demise";
+case = "False Demise returns its enchanted creature to the battlefield under its controller's control when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "False Demise", "aura", "death trigger", "return to battlefield", "control"];
+covers = ["303.4", "603.2", "400.7", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "False Demise" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; controller = A; zone = A.hand; }
+  mana A = { blue: 1, black: 2, colorless: 3 };
+}
+
+actions {
+  A cast $aura targeting $host;
+  A cast $destroy targeting $host;
+}

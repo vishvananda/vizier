@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.LTR.swarming-of-moria";
+case = "Swarming of Moria creates a Treasure and a two-counter Orc Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Swarming of Moria", "treasure", "token", "amass", "orc"];
+covers = ["111.10a", "701.47a", "701.47b"];
+
+state { card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; } card oracle "c96402dc-1509-4136-bbfd-c86a85e3ee6f" as $swarming { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $swarming;
+  A activate $created_token_1 ability printed 1 producing red;
+  A cast $bolt targeting B;
+}

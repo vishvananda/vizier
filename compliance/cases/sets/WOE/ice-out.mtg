@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.WOE.ice-out";
+case = "Ice Out bargains away an artifact and counters a spell for two blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "bargain", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "603.2", "603.4", "702.166"];
+
+state {
+  mana A = { green: 1 };
+  mana B = { blue: 2 };
+  card "Chatter of the Squirrel" as $target { owner = A; zone = hand; }
+  card "Ice Out" as $subject { owner = B; zone = hand; }
+  card "Urza's Bauble" as $payment { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $target hold;
+  A pass priority;
+  B cast $subject choosing { target_group 1 = [$target]; choice 0 = true; sacrifice = $payment; };
+}

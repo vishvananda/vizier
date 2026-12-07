@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Devil Dinosaur",
+  "oracle_id": "08de884f-1930-43d6-8c23-04353a136b4e",
+  "collector_numbers": [
+    "719"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.hexproof_friendly_spell",
+    "foundation.effects.hexproof_near_miss",
+    "foundation.effects.static_subtype_buff"
+  ],
+  "set_cases": [
+    "set.MSC.devil-dinosaur"
+  ]
+}

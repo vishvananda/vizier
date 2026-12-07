@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Banehound",
+  "oracle_id": "63d846e2-4bef-4911-9508-273c75a4a040",
+  "collector_numbers": [
+    "77"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.WAR.banehound",
+    "set.WAR.banehound.haste",
+    "set.WAR.banehound.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WAR.banehound",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Dog\", \"Nightmare\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.WAR.banehound.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.WAR.banehound.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

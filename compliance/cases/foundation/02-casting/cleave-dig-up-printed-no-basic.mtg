@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.cleave.dig_up_printed_no_basic";
+case = "Dig Up for the ordinary cost can fail to find when its library has no basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cleave", "casting", "library-search"];
+covers = ["601.2b", "601.2f", "608.2c", "702.148a", "702.148b"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $nonbasic;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $nonland;
+  }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; };
+}

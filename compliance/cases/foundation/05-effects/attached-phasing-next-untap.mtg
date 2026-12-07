@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.attached_phasing_next_untap";
+case = "an attached phasing effect phases its enchanted creature out when its activated ability resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "phasing"];
+covers = ["303.4a", "608.2c", "702.26a", "702.26b"];
+
+state {
+ card "Armored Warhorse" as $draw { owner = B; zone = library; }
+  mana A = { blue: 3 };
+  card "Vanishing" as $vanishing { owner = A; controller = A; zone = hand; }
+  card "Armored Warhorse" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+ A cast $vanishing targeting $creature; A activate $vanishing ability printed 2; A attack [] at B; A pass priority; B pass priority; A pass priority; B pass priority; B pass priority; A pass priority;
+}

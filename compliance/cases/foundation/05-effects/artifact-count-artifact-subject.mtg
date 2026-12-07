@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.artifact_count.artifact_subject";
+case = "An artifact creature counts itself once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation",  "artifact-count",  "continuous",  "mana"];
+covers = ["205.2b",  "611.3a",  "613.4c",  "605.1a"];
+
+state {
+  card oracle "c0bc3704-9bf9-4039-b3f8-205c1e5eb6e9" as $subject {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

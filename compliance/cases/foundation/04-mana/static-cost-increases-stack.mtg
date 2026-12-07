@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.mana.static_cost_increases_stack";
+case = "Static spell cost increases from multiple players stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "cost-increase", "mana", "stacking", "static-ability"];
+covers = ["118.8", "601.2f", "601.2g", "601.2h", "604.1", "611.3b"];
+
+state {
+  card "Gloom" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Gloom" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 6 };
+}
+
+actions { A cast "Eager Cadet" as $spell; }

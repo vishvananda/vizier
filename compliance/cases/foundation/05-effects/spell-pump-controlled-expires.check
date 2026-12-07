@@ -1,0 +1,12 @@
+legal;
+$ally.power = 20;
+$ally.toughness = 20;
+$borrowed.power = 30;
+$borrowed.toughness = 30;
+$opponent.power = 20;
+$opponent.toughness = 20;
+$late.power = 3;
+$late.toughness = 2;
+B.life = %{80 - power_change};
+turn.number = 3;
+turn.active_player = B;

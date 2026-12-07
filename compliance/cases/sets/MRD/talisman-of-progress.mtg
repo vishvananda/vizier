@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MRD.talisman-of-progress";
+case = "Talisman of Progress produces colorless without damage and either printed color with damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "mana", "damage", "choice", "artifact"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "120.3a", "602.2", "605.1a", "605.3a", "605.3b"];
+
+state {
+  mana A = { white: 1 };
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Talisman of Progress" as $colorless_source { owner = B; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $colorless_spell { owner = A; zone = hand; }
+  card "Talisman of Progress" as $white_source { owner = B; controller = A; zone = battlefield; }
+  card "Gerrard's Battle Cry" as $white_spell { owner = A; zone = hand; }
+  card "Talisman of Progress" as $blue_source { owner = B; controller = A; zone = battlefield; }
+  card "Seal of Removal" as $blue_spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $colorless_source ability printed 1;
+  A cast $colorless_spell targeting $witness;
+  A activate $white_source ability printed 2 producing white;
+  A cast $white_spell;
+  A activate $blue_source ability printed 2 producing blue;
+  A cast $blue_spell;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MMQ.cho-manno-s-blessing";
+case = "Cho-Manno's Blessing flashes in on an opponent's turn and protects its creature from white without falling off";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cho-Manno's Blessing", "flash", "aura", "choose-color", "protection"];
+covers = ["303.4", "702.8", "608.2c", "702.16"];
+
+definitions {
+  card @white_damage { name = "Generic White Mass Damage"; types = [instant]; colors = [white]; abilities { spell deal_damage_each 1 creature without_keyword flying and_players; } }
+  card @bear { name = "Cho-Manno Blessing Test Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @white_spell {
+    name = "Cho-Manno Blessing White Destruction Spell";
+    mana_cost = [colored white 1];
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2 };
+  mana B = { white: 1 };
+  card "Cho-Manno's Blessing" as $blessing { owner = A; controller = A; zone = A.hand; }
+  card @bear as $bear { owner = A; controller = A; zone = battlefield; }
+  card @white_spell as $white_spell { owner = B; controller = B; zone = B.hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $blessing as $aura targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $blessing choice 0 = 1;
+  B cast @white_damage as $damage;
+}

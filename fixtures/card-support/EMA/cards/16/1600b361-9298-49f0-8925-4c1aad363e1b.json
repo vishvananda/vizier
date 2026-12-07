@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Keldon Champion",
+  "oracle_id": "1600b361-9298-49f0-8925-4c1aad363e1b",
+  "collector_numbers": [
+    "135"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.enters_damage_target_player_or_planeswalker",
+    "foundation.effects.enters_damage_target_player_or_planeswalker_near_miss",
+    "foundation.effects.enters_damage_target_player_or_planeswalker_rejects_creature",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.UDS.keldon-champion"
+  ]
+}

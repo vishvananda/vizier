@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.spree.subset_modes";
+case = "Spree supports any nonempty subset, including a zero cost mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spree", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.172a"];
+
+definitions {
+  card @subject { name = "Generic Three Mode Spree Subject"; mana_cost = [generic 1]; types = [instant]; oracle_text = "Spree\n+ {1} — You gain 2 life.\n+ {2} — You gain 3 life.\n+ {0} — You gain 4 life."; }
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 3, mode 1]; };
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.corpus-ev-satyr-hedonist";
+case = "Satyr Hedonist pays all three red options of Flame Javelin with no other available mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Satyr Hedonist", "Flame Javelin", "activated-ability", "mana", "sacrifice"];
+covers = ["106.4", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Satyr Hedonist" as $hedonist { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Flame Javelin" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $mountain ability printed 1;
+  A activate $hedonist ability printed 1;
+  A cast $spell targeting B;
+}

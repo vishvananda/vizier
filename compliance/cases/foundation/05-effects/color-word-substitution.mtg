@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.color_word_substitution";
+case = "A color-word substitution changes a current protection ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "color", "protection", "text-changing"];
+covers = ["608.2c", "612.1", "612.2", "702.16b"];
+
+state {
+  card "Sleight of Mind" as $change { owner = A; controller = A; zone = hand; }
+  card "Deathlace" as $deathlace { owner = A; controller = A; zone = hand; }
+  card "White Knight" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1, black: 1 };
+}
+
+actions {
+  A cast $change targeting $creature;
+  A choose for $change choice 0 = color_words black red;
+  A cast $deathlace targeting $creature;
+}

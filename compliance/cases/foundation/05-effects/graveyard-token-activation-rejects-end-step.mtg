@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.graveyard_token_activation_rejects_end_step";
+case = "A graveyard token activation cannot be used during the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "activation", "sorcery-speed", "token"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 1, white: 1 };
+  card oracle "c14bd133-ff17-48b3-a1c8-56c93d8c6e43" as $source { owner = A; controller = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $source ability printed 1;
+}

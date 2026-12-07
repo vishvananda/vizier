@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Backup Agent",
+  "oracle_id": "df9a3fe0-aca8-4adb-9ef6-45616025925b",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_target_counter_other",
+    "foundation.effects.entry_target_counter_rejects_artifact",
+    "foundation.effects.entry_target_counter_self"
+  ],
+  "set_cases": [
+    "set.SNC.backup-agent"
+  ]
+}

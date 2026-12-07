@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.TMP.soltari-priest";
+case = "Soltari Priest proves its printed abilities through damage, Aura removal and forced blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Soltari Priest", "protection", "red", "shadow", "blocking"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1b", "509.1c", "702.28a", "702.28b"];
+
+state {
+  mana A = { red: 4, green: 4, colorless: 3 };
+  card "Soltari Priest" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thalakos Sentry" as $red_blocker { counters = {"+1/+1": 4, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thalakos Sentry" as $able { counters = {"-1/-1": 1, "+0/+1": 9}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $ground { counters = {"+1/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Fault Line" as $red_damage choosing { variable x = 1; };
+  A cast "Lure" as $red_aura targeting $subject;
+  A cast "Chaoslace" as $red_setter targeting $red_aura;
+  A cast "Chaoslace" as $blocker_color targeting $red_blocker;
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$able -> $subject];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DRK.eater-of-the-dead";
+case = "Eater of the Dead exiles a creature card and untaps when tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Eater of the Dead", "activated-ability", "conditional", "exile", "graveyard", "tap", "untap", "targeting"];
+covers = ["400.7", "602.2b", "608.2c", "701.11a", "701.26b"];
+
+state {
+  card "Eater of the Dead" as $eater {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Eater of the Dead" as $untapped_eater {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $untapped_target { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $untapped_eater ability printed 1 targeting $untapped_target;
+  A activate $eater ability printed 1 targeting $target;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M19.ghastbark-twins";
+case = "Ghastbark Twins tramples excess damage and blocks two attackers in the same combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "trample", "blocking", "additional-block-capacity"];
+covers = ["509.1a", "510.1d", "702.19a", "702.19b", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Ghastbark Twins" as $tramper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ghastbark Twins" as $multi_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $first_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $second_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $tramplocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$tramper, $first_attacker, $second_attacker] at B hold;
+  B block [
+    $tramplocker -> $tramper,
+    $multi_blocker -> $first_attacker,
+    $multi_blocker -> $second_attacker
+  ];
+  A assign combat_damage from $tramper = [$tramplocker: 2, B: 5];
+  B assign combat_damage from $multi_blocker = [$first_attacker: 4, $second_attacker: 3];
+}

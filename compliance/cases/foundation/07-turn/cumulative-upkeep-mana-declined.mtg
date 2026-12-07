@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.turn.cumulative_upkeep_mana_declined";
+case = "Cumulative upkeep can be declined despite available mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "cumulative-upkeep", "age-counter", "mana-payment", "upkeep"];
+covers = ["118.12", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.24"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw_two { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw_two { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mana_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mana_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mana_three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

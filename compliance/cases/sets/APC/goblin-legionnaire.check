@@ -1,0 +1,17 @@
+legal;
+B.life = 18;
+A.life = 18;
+$damage_source.zone = A.graveyard;
+$prevention_source.zone = A.graveyard;
+$prevented_damage_source.zone = A.graveyard;
+$creature_damage_source.zone = A.graveyard;
+$creature_prevention_source.zone = A.graveyard;
+$prevented_creature_damage_source.zone = A.graveyard;
+$expiring_prevention_source.zone = A.graveyard;
+$unprotected.zone = B.graveyard;
+$protected.zone = battlefield;
+$later_blast.zone = B.graveyard;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

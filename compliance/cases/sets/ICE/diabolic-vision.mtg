@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ICE.diabolic-vision";
+case = "Diabolic Vision takes one of the top five cards and returns the rest in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Diabolic Vision", "choice", "hidden-zone", "library", "look", "ordering"];
+covers = ["401.2", "608.2c", "701.20d", "701.20e"];
+
+state {
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $untouched;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fifth;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fourth;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first;
+  }
+  card oracle "6b7b1a71-812d-4ff5-b38b-94d1cf634143" as $vision { owner = A; zone = hand; }
+  mana A = { blue: 1, black: 1 };
+}
+
+actions {
+  A cast $vision;
+  A choose for $vision choice 0 = [$third];
+  A choose for $vision choice 0 = ordered [$fifth, $first, $fourth, $second];
+}

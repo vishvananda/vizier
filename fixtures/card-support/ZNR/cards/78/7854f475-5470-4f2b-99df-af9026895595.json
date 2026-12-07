@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Joraga Visionary",
+  "oracle_id": "7854f475-5470-4f2b-99df-af9026895595",
+  "collector_numbers": [
+    "188"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.ZNR.joraga-visionary",
+    "set.ZNR.joraga-visionary.enters-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZNR.joraga-visionary",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Elf\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ZNR.joraga-visionary.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }"
+      }
+    }
+  ]
+}

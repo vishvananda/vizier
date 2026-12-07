@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ALA.lightning-talons";
+case = "Lightning Talons increases power and grants first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Lightning Talons", "Aura", "continuous-effect", "power", "first-strike"];
+covers = ["303.4", "611.3b", "613.4c", "702.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Lightning Talons" as $talons {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $talons targeting $bear;
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+}

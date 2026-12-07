@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MRD.goblin-dirigible";
+case = "Goblin Dirigible skips its natural untap and untaps when its controller pays four at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Goblin Dirigible", "flying", "untap-step", "upkeep", "optional-payment"];
+covers = ["502.2", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.26b", "702.9a", "702.9b"];
+
+state {
+  card "Grizzly Bears" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Goblin Dirigible" as $dirigible {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+  mana B = { colorless: 4 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

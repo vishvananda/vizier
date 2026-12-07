@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.earthbend_repeat_same_land";
+case = "Two earthbend instructions accumulate counters on the same land and then gain life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "earthbend"];
+covers = ["701.66a", "603.7", "613.1d", "613.1f", "613.4b", "122.1"];
+
+state {
+  mana A = { green: 1, colorless: 5, blue: 1 };
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Convincing Mirage" as $mirage targeting $land;
+  A choose for $mirage choice 0 = forest;
+  A cast "Cracked Earth Technique" as $spell choosing { target_group 1 = [$land]; target_group 2 = [$land]; };
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.PLS.mana-cylix";
+case = "Mana Cylix chooses each color and spends its mana on matching spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Mana Cylix", "activated-ability", "any-color", "mana", "mana-ability", "tap"];
+covers = ["602.2b", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Mana Cylix" as $white_source { owner = A; controller = A; zone = battlefield; }
+  card "Mana Cylix" as $blue_source { owner = A; controller = A; zone = battlefield; }
+  card "Mana Cylix" as $black_source { owner = A; controller = A; zone = battlefield; }
+  card "Mana Cylix" as $red_source { owner = A; controller = A; zone = battlefield; }
+  card "Mana Cylix" as $green_source { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 5 };
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Moss Monster" as $shrunken { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $white_source ability printed 1 producing white;
+  A cast "Healing Salve" as $white_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A activate $blue_source ability printed 1 producing blue;
+  A cast "Reach Through Mists" as $blue_spell;
+  A activate $black_source ability printed 1 producing black;
+  A cast "Darkblast" as $black_spell targeting $shrunken;
+  A activate $red_source ability printed 1 producing red;
+  A cast "Spark Spray" as $red_spell targeting B;
+  A activate $green_source ability printed 1 producing green;
+  A cast "Hornet Sting" as $green_spell targeting B;
+}

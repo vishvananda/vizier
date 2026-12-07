@@ -1,0 +1,15 @@
+legal;
+$fishes.zone = A.graveyard;
+$creature.tapped = true;
+$creature.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [blue];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Fish"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+stack.objects = [];
+$blocker.tapped = false;
+$created_token_1.tapped = false;
+$remove.zone = B.graveyard;

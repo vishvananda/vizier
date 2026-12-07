@@ -1,0 +1,1130 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-09-13",
+  "purpose": "Retained observations for the proposed card build and validation optimization; not a controlled cache comparison.",
+  "samples": [
+    {
+      "name": "older-ralph-gate",
+      "report_sha256": "4d02c4a6d9de652cf05af526e02fb017d0fc37739890f449242a776db8f81a3d",
+      "started_at": "2026-09-12T11:03:40.460992+00:00",
+      "git": {
+        "branch": "",
+        "commit": "b7a536cb5219d7007363843403a82fd03a66fe62"
+      },
+      "elapsed_seconds": 580.7063296530396,
+      "selected_test_count": 1934,
+      "failed_stage": null,
+      "failures": [],
+      "budget_failures": [
+        "repository took 50.10s; budget is 8.00s",
+        "rust-checks took 183.57s; budget is 28.00s",
+        "rust-tests took 207.11s; budget is 20.00s",
+        "compliance took 106.51s; budget is 5.00s",
+        "web took 30.36s; budget is 28.00s"
+      ],
+      "environment": {
+        "cpu_count": 32,
+        "machine": "x86_64",
+        "platform": "Linux-7.0.0-1005-gcp-x86_64-with-glibc2.43",
+        "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+        "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)"
+      },
+      "stages": [
+        {
+          "name": "toolchain",
+          "group": "repository",
+          "wall_seconds": 0.24242501892149448,
+          "user_cpu_seconds": 0.127774,
+          "system_cpu_seconds": 0.122404,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "build-cache",
+          "group": "repository",
+          "wall_seconds": 0.07705826126039028,
+          "user_cpu_seconds": 0.053902000000000005,
+          "system_cpu_seconds": 0.02423,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "verify-runner-self-test",
+          "group": "repository",
+          "wall_seconds": 35.0408402280882,
+          "user_cpu_seconds": 67.477234,
+          "system_cpu_seconds": 35.353775,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "dependency-policy",
+          "group": "repository",
+          "wall_seconds": 0.5530773028731346,
+          "user_cpu_seconds": 0.3804410000000047,
+          "system_cpu_seconds": 0.16749200000000286,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "service-boundaries",
+          "group": "repository",
+          "wall_seconds": 0.10803245846182108,
+          "user_cpu_seconds": 0.08562999999999477,
+          "system_cpu_seconds": 0.021905999999994208,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "card-scale-architecture",
+          "group": "repository",
+          "wall_seconds": 2.3976660342887044,
+          "user_cpu_seconds": 2.283001999999996,
+          "system_cpu_seconds": 0.11398100000000255,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "research-provenance",
+          "group": "repository",
+          "wall_seconds": 0.13331201020628214,
+          "user_cpu_seconds": 0.11484800000000916,
+          "system_cpu_seconds": 0.017975999999997327,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "unlimited-tracker",
+          "group": "rust-checks",
+          "wall_seconds": 11.72336660604924,
+          "user_cpu_seconds": 10.88588,
+          "system_cpu_seconds": 1.044944000000001,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "card-sets",
+          "group": "rust-checks",
+          "wall_seconds": 41.84561707917601,
+          "user_cpu_seconds": 37.52922799999999,
+          "system_cpu_seconds": 5.573746,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "cardpack",
+          "group": "repository",
+          "wall_seconds": 0.18232510704547167,
+          "user_cpu_seconds": 0.11442100000000721,
+          "system_cpu_seconds": 0.06988600000000389,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "unlimited-playtest-cardpack",
+          "group": "repository",
+          "wall_seconds": 0.450396116822958,
+          "user_cpu_seconds": 0.3918910000000011,
+          "system_cpu_seconds": 0.060293000000001484,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "supported-playtest-cardpack",
+          "group": "repository",
+          "wall_seconds": 0.7171325134113431,
+          "user_cpu_seconds": 0.6486349999999987,
+          "system_cpu_seconds": 0.07029399999999697,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "format",
+          "group": "repository",
+          "wall_seconds": 3.641952021047473,
+          "user_cpu_seconds": 6.671566999999996,
+          "system_cpu_seconds": 0.42029099999999886,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "structure",
+          "group": "repository",
+          "wall_seconds": 1.8955368241295218,
+          "user_cpu_seconds": 1.7981049999999925,
+          "system_cpu_seconds": 0.21791999999999945,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "clippy-all-features",
+          "group": "rust-checks",
+          "wall_seconds": 60.87217070441693,
+          "user_cpu_seconds": 338.36740599999996,
+          "system_cpu_seconds": 42.071479000000004,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-dependencies",
+          "group": "repository",
+          "wall_seconds": 4.661830943077803,
+          "user_cpu_seconds": 3.18990500000001,
+          "system_cpu_seconds": 1.6087519999999955,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-build",
+          "group": "web",
+          "wall_seconds": 3.699729774147272,
+          "user_cpu_seconds": 5.330258000000015,
+          "system_cpu_seconds": 0.4940339999999992,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "workspace-test-build",
+          "group": "rust-tests",
+          "wall_seconds": 119.82688527554274,
+          "user_cpu_seconds": 805.283482,
+          "system_cpu_seconds": 89.26358599999999,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "workspace-tests",
+          "group": "rust-tests",
+          "wall_seconds": 85.6007054047659,
+          "user_cpu_seconds": 430.863738,
+          "system_cpu_seconds": 5.849224000000021,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "browser-adapter",
+          "group": "rust-checks",
+          "wall_seconds": 51.083022674545646,
+          "user_cpu_seconds": 164.29020100000002,
+          "system_cpu_seconds": 17.352148999999997,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "compliance-release-adapter",
+          "group": "compliance",
+          "wall_seconds": 99.53872158378363,
+          "user_cpu_seconds": 681.036824,
+          "system_cpu_seconds": 31.322529000000003,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "protocol-minimal-check",
+          "group": "rust-checks",
+          "wall_seconds": 18.04335776064545,
+          "user_cpu_seconds": 56.39450399999987,
+          "system_cpu_seconds": 8.059956999999997,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "client-transcript-build",
+          "group": "rust-tests",
+          "wall_seconds": 1.637393882498145,
+          "user_cpu_seconds": 1.0668209999998908,
+          "system_cpu_seconds": 0.3530930000000012,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "client-transcript",
+          "group": "rust-tests",
+          "wall_seconds": 0.043439350090920925,
+          "user_cpu_seconds": 0.015397000000120897,
+          "system_cpu_seconds": 0.014905999999996311,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "conformance",
+          "group": "compliance",
+          "wall_seconds": 6.971112450584769,
+          "user_cpu_seconds": 31.29514599999993,
+          "system_cpu_seconds": 0.6606710000000078,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "wasm-release-artifact",
+          "group": "wasm",
+          "wall_seconds": 0.11894621700048447,
+          "user_cpu_seconds": 0.050054000000272936,
+          "system_cpu_seconds": 0.02359400000000278,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "wasm-abi",
+          "group": "wasm",
+          "wall_seconds": 2.7041178569197655,
+          "user_cpu_seconds": 0.13673999999991793,
+          "system_cpu_seconds": 0.11570599999998876,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "web-typecheck",
+          "group": "web",
+          "wall_seconds": 12.850351913832128,
+          "user_cpu_seconds": 20.209395999999742,
+          "system_cpu_seconds": 0.9810329999999965,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-unit-tests",
+          "group": "web",
+          "wall_seconds": 8.320518990978599,
+          "user_cpu_seconds": 59.30505000000039,
+          "system_cpu_seconds": 8.763689999999997,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "browser-tests",
+          "group": "web",
+          "wall_seconds": 5.48584621027112,
+          "user_cpu_seconds": 2.2992739999999685,
+          "system_cpu_seconds": 0.8273530000000164,
+          "result_code": 0,
+          "test_execution": true
+        }
+      ],
+      "slowest_tests": [
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::checkpoint_roundtrip_across_duration_boundaries",
+          "lane": null,
+          "elapsed_seconds": 8.595730351284146
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::tapped_interval_continuity",
+          "lane": null,
+          "elapsed_seconds": 7.661054622381926
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::source_departure_before_resolution",
+          "lane": null,
+          "elapsed_seconds": 5.936226136051118
+        },
+        {
+          "name": "rust-test:vizier_magic::game::tests::ice_packet::minion_covers_upkeep_payment_damage_and_pump_expiry",
+          "lane": null,
+          "elapsed_seconds": 5.766610234975815
+        },
+        {
+          "name": "rust-test:vizier_magic::game::tests::source_damage::source_sacrificing_copies_bind_their_own_source",
+          "lane": null,
+          "elapsed_seconds": 3.669526127167046
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::copied_source_identity_and_departure",
+          "lane": null,
+          "elapsed_seconds": 3.549569078721106
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::evaluation_tests::targets::evaluated_spell_keeps_target_identity_after_a_committed_choice_boundary",
+          "lane": null,
+          "elapsed_seconds": 3.520512486808002
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::effect_admission_hash_and_replay",
+          "lane": null,
+          "elapsed_seconds": 3.337902664206922
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::evaluation_tests::draw_chains::checked_applied_draw_replacements_survive_library_selection_and_clear_for_later_requests",
+          "lane": null,
+          "elapsed_seconds": 3.303760079666972
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::evaluation_tests::targets::evaluated_ability_keeps_target_identity_after_a_committed_choice_boundary",
+          "lane": null,
+          "elapsed_seconds": 3.17512683570385
+        }
+      ]
+    },
+    {
+      "name": "local-before-cache-handoff",
+      "report_sha256": "beb8e19853f1f345621af8e6d24c632f833bede373df9e9c0615abfa8b07e04b",
+      "started_at": "2026-09-13T02:00:42.579958+00:00",
+      "git": {
+        "branch": "",
+        "commit": "855d9674c1faec2171e2cb0e36abb4bdc31422e5"
+      },
+      "elapsed_seconds": 3109.64125455264,
+      "selected_test_count": 2546,
+      "failed_stage": null,
+      "failures": [
+        "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_rejects_cyclic_orphan_and_unwitnessed_public_history took 12.207s; limit is 10.000s",
+        "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::checkpoint_roundtrip_across_duration_boundaries took 13.488s; limit is 10.000s",
+        "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::tapped_interval_continuity took 12.649s; limit is 10.000s"
+      ],
+      "budget_failures": [
+        "repository took 51.23s; budget is 8.00s",
+        "rust-checks took 639.87s; budget is 28.00s",
+        "rust-tests took 972.23s; budget is 20.00s",
+        "compliance took 645.94s; budget is 5.00s",
+        "wasm took 602.57s; budget is 15.00s",
+        "web took 81.31s; budget is 28.00s",
+        "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_rejects_cyclic_orphan_and_unwitnessed_public_history took 12.207s; limit is 10.000s",
+        "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::checkpoint_roundtrip_across_duration_boundaries took 13.488s; limit is 10.000s",
+        "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::tapped_interval_continuity took 12.649s; limit is 10.000s"
+      ],
+      "environment": {
+        "cpu_count": 12,
+        "machine": "x86_64",
+        "platform": "macOS-26.3-x86_64-i386-64bit-Mach-O",
+        "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+        "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)"
+      },
+      "stages": [
+        {
+          "name": "toolchain",
+          "group": "repository",
+          "wall_seconds": 0.7962357779033482,
+          "user_cpu_seconds": 0.317183,
+          "system_cpu_seconds": 0.15498799999999996,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "build-cache",
+          "group": "repository",
+          "wall_seconds": 0.1941961240954697,
+          "user_cpu_seconds": 0.06660200000000005,
+          "system_cpu_seconds": 0.04781200000000002,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "verify-runner-self-test",
+          "group": "repository",
+          "wall_seconds": 15.085163083858788,
+          "user_cpu_seconds": 18.202409,
+          "system_cpu_seconds": 8.248859,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "dependency-policy",
+          "group": "repository",
+          "wall_seconds": 1.3449624250642955,
+          "user_cpu_seconds": 0.46637999999999735,
+          "system_cpu_seconds": 0.2610980000000005,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "service-boundaries",
+          "group": "repository",
+          "wall_seconds": 0.2774595031514764,
+          "user_cpu_seconds": 0.12956800000000257,
+          "system_cpu_seconds": 0.04537200000000041,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "card-scale-architecture",
+          "group": "repository",
+          "wall_seconds": 5.385193387046456,
+          "user_cpu_seconds": 3.069433,
+          "system_cpu_seconds": 0.5040499999999994,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "research-provenance",
+          "group": "repository",
+          "wall_seconds": 0.31178892496973276,
+          "user_cpu_seconds": 0.1587929999999993,
+          "system_cpu_seconds": 0.04250500000000024,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "unlimited-tracker",
+          "group": "rust-checks",
+          "wall_seconds": 23.893589486368,
+          "user_cpu_seconds": 12.347380999999999,
+          "system_cpu_seconds": 1.7847849999999994,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "card-sets",
+          "group": "rust-checks",
+          "wall_seconds": 101.83081294689327,
+          "user_cpu_seconds": 44.600114999999995,
+          "system_cpu_seconds": 8.458238999999999,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "cardpack",
+          "group": "repository",
+          "wall_seconds": 0.8649986432865262,
+          "user_cpu_seconds": 0.11538000000000181,
+          "system_cpu_seconds": 0.07641100000000023,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "unlimited-playtest-cardpack",
+          "group": "repository",
+          "wall_seconds": 1.4483545636758208,
+          "user_cpu_seconds": 0.4207060000000098,
+          "system_cpu_seconds": 0.10120500000000021,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "supported-playtest-cardpack",
+          "group": "repository",
+          "wall_seconds": 1.7929288558661938,
+          "user_cpu_seconds": 0.6438519999999954,
+          "system_cpu_seconds": 0.10593599999999981,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "format",
+          "group": "repository",
+          "wall_seconds": 10.058709440752864,
+          "user_cpu_seconds": 10.781420999999995,
+          "system_cpu_seconds": 1.0332180000000015,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "structure",
+          "group": "repository",
+          "wall_seconds": 5.050428838934749,
+          "user_cpu_seconds": 2.735551000000001,
+          "system_cpu_seconds": 0.624683000000001,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "clippy-all-features",
+          "group": "rust-checks",
+          "wall_seconds": 283.3860156019218,
+          "user_cpu_seconds": 561.191514,
+          "system_cpu_seconds": 70.98986,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-dependencies",
+          "group": "repository",
+          "wall_seconds": 8.61663928302005,
+          "user_cpu_seconds": 3.89851699999997,
+          "system_cpu_seconds": 3.8940939999999955,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-build",
+          "group": "web",
+          "wall_seconds": 11.039215341210365,
+          "user_cpu_seconds": 7.604298999999969,
+          "system_cpu_seconds": 0.8612030000000033,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "workspace-test-build",
+          "group": "rust-tests",
+          "wall_seconds": 491.0024700402282,
+          "user_cpu_seconds": 1021.6285070000001,
+          "system_cpu_seconds": 107.72645800000001,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "workspace-tests",
+          "group": "rust-tests",
+          "wall_seconds": 476.88329521007836,
+          "user_cpu_seconds": 512.1801099999998,
+          "system_cpu_seconds": 10.472004999999996,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "required-analysis-tests",
+          "group": "required-analysis",
+          "wall_seconds": 114.84981998987496,
+          "user_cpu_seconds": 135.9899479999999,
+          "system_cpu_seconds": 1.784480000000002,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "browser-adapter",
+          "group": "rust-checks",
+          "wall_seconds": 174.55348573578522,
+          "user_cpu_seconds": 313.5946700000004,
+          "system_cpu_seconds": 25.851574999999997,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "compliance-release-adapter",
+          "group": "compliance",
+          "wall_seconds": 616.3846880882047,
+          "user_cpu_seconds": 1518.9607620000002,
+          "system_cpu_seconds": 41.405044000000004,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "protocol-minimal-check",
+          "group": "rust-checks",
+          "wall_seconds": 56.204101921990514,
+          "user_cpu_seconds": 90.07501899999988,
+          "system_cpu_seconds": 10.895437000000015,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "client-transcript-build",
+          "group": "rust-tests",
+          "wall_seconds": 2.619690675288439,
+          "user_cpu_seconds": 2.0494559999997364,
+          "system_cpu_seconds": 0.5165349999999762,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "client-transcript",
+          "group": "rust-tests",
+          "wall_seconds": 1.7262503448873758,
+          "user_cpu_seconds": 0.02548899999965215,
+          "system_cpu_seconds": 0.04204099999998334,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "conformance",
+          "group": "compliance",
+          "wall_seconds": 29.557355985976756,
+          "user_cpu_seconds": 59.555664000000434,
+          "system_cpu_seconds": 2.9342300000000137,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "wasm-release-artifact",
+          "group": "wasm",
+          "wall_seconds": 1.249764848034829,
+          "user_cpu_seconds": 0.1419210000003659,
+          "system_cpu_seconds": 0.07346999999998616,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "wasm-abi",
+          "group": "wasm",
+          "wall_seconds": 0.908100247848779,
+          "user_cpu_seconds": 0.4087229999995543,
+          "system_cpu_seconds": 0.13741600000003018,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "web-typecheck",
+          "group": "web",
+          "wall_seconds": 27.340330666862428,
+          "user_cpu_seconds": 32.934878000000026,
+          "system_cpu_seconds": 1.9678220000000124,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "puzzle-runtime-wasm",
+          "group": "wasm",
+          "wall_seconds": 600.4135771710426,
+          "user_cpu_seconds": 1316.3184309999997,
+          "system_cpu_seconds": 48.083230999999955,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-unit-tests",
+          "group": "web",
+          "wall_seconds": 33.202155217994004,
+          "user_cpu_seconds": 78.32372699999996,
+          "system_cpu_seconds": 13.979915000000005,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "browser-tests",
+          "group": "web",
+          "wall_seconds": 9.732122678309679,
+          "user_cpu_seconds": 7.661781000000701,
+          "system_cpu_seconds": 4.154228000000046,
+          "result_code": 0,
+          "test_execution": true
+        }
+      ],
+      "slowest_tests": [
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::policy::simulation_prototype_policy_targeted_payment_can_finish_despite_excluded_cycles",
+          "lane": "required-analysis",
+          "elapsed_seconds": 60.11057729879394
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::roles::simulation_spell_recursive_past_roles_ignore_symmetric_permanent_allocation",
+          "lane": "required-analysis",
+          "elapsed_seconds": 20.636198000982404
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::recipient_graph::tests::random_game_graphs_round_trip_exactly",
+          "lane": "required-analysis",
+          "elapsed_seconds": 18.65450711781159
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::checkpoint_roundtrip_across_duration_boundaries",
+          "lane": "primary",
+          "elapsed_seconds": 13.48834514990449
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::checkpoint::tests::conditional_duration_tests::tapped_interval_continuity",
+          "lane": "primary",
+          "elapsed_seconds": 12.649480373132974
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_rejects_cyclic_orphan_and_unwitnessed_public_history",
+          "lane": "primary",
+          "elapsed_seconds": 12.206805826164782
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::combat::simulation_spell_departed_reference_handles_ignore_private_lki_and_event_history",
+          "lane": "required-analysis",
+          "elapsed_seconds": 11.881979373749346
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_counter_response_and_generic_joint_payment",
+          "lane": "primary",
+          "elapsed_seconds": 9.689336417242885
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::replanning::root_budget::simulation_captured_root_budget_stop_retains_a_scored_action",
+          "lane": "required-analysis",
+          "elapsed_seconds": 9.6745965317823
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_recursive_departed_counterspell_closure",
+          "lane": "required-analysis",
+          "elapsed_seconds": 9.268056152854115
+        }
+      ]
+    },
+    {
+      "name": "local-next-batch-final",
+      "report_sha256": "4607cfc2da8e7ea197e1d794d3358884f97f46b0198466ae51f5f9701ca93d2d",
+      "started_at": "2026-09-13T14:22:54.362038+00:00",
+      "git": {
+        "branch": "",
+        "commit": "60baeb6cc769111a13f3b558f4e495e0fe120655"
+      },
+      "elapsed_seconds": 988.6805856479332,
+      "selected_test_count": 2563,
+      "failed_stage": null,
+      "failures": [],
+      "budget_failures": [
+        "repository took 40.40s; budget is 8.00s",
+        "rust-checks took 181.17s; budget is 28.00s",
+        "rust-tests took 495.16s; budget is 20.00s",
+        "compliance took 111.01s; budget is 5.00s",
+        "web took 43.43s; budget is 28.00s"
+      ],
+      "environment": {
+        "cpu_count": 12,
+        "machine": "x86_64",
+        "platform": "macOS-26.3-x86_64-i386-64bit-Mach-O",
+        "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+        "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)"
+      },
+      "stages": [
+        {
+          "name": "toolchain",
+          "group": "repository",
+          "wall_seconds": 0.6535053318366408,
+          "user_cpu_seconds": 0.391166,
+          "system_cpu_seconds": 0.16845,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "build-cache",
+          "group": "repository",
+          "wall_seconds": 0.4769470728933811,
+          "user_cpu_seconds": 0.09352899999999997,
+          "system_cpu_seconds": 0.194469,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "verify-runner-self-test",
+          "group": "repository",
+          "wall_seconds": 18.673065917100757,
+          "user_cpu_seconds": 16.704836,
+          "system_cpu_seconds": 7.317014,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "dependency-policy",
+          "group": "repository",
+          "wall_seconds": 0.8953364090994,
+          "user_cpu_seconds": 0.48558399999999935,
+          "system_cpu_seconds": 0.24540599999999912,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "service-boundaries",
+          "group": "repository",
+          "wall_seconds": 0.21226951014250517,
+          "user_cpu_seconds": 0.13112500000000082,
+          "system_cpu_seconds": 0.04781700000000022,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "card-scale-architecture",
+          "group": "repository",
+          "wall_seconds": 4.050271151121706,
+          "user_cpu_seconds": 3.2039340000000003,
+          "system_cpu_seconds": 0.5352759999999996,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "research-provenance",
+          "group": "repository",
+          "wall_seconds": 0.1798375342041254,
+          "user_cpu_seconds": 0.12216000000000093,
+          "system_cpu_seconds": 0.03051800000000071,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "unlimited-tracker",
+          "group": "rust-checks",
+          "wall_seconds": 18.97435536282137,
+          "user_cpu_seconds": 13.071877999999998,
+          "system_cpu_seconds": 1.8412419999999994,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "card-sets",
+          "group": "rust-checks",
+          "wall_seconds": 83.19561839895323,
+          "user_cpu_seconds": 46.037065000000005,
+          "system_cpu_seconds": 8.352207000000002,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "cardpack",
+          "group": "repository",
+          "wall_seconds": 0.9600851046852767,
+          "user_cpu_seconds": 0.16906399999999167,
+          "system_cpu_seconds": 0.10691500000000076,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "unlimited-playtest-cardpack",
+          "group": "repository",
+          "wall_seconds": 1.2572115128859878,
+          "user_cpu_seconds": 0.43131200000000547,
+          "system_cpu_seconds": 0.10448499999999683,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "supported-playtest-cardpack",
+          "group": "repository",
+          "wall_seconds": 1.607307675294578,
+          "user_cpu_seconds": 0.707098000000002,
+          "system_cpu_seconds": 0.11078499999999991,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "format",
+          "group": "repository",
+          "wall_seconds": 7.735210724640638,
+          "user_cpu_seconds": 10.808432999999994,
+          "system_cpu_seconds": 0.7962380000000024,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "structure",
+          "group": "repository",
+          "wall_seconds": 3.432099621742964,
+          "user_cpu_seconds": 2.2364019999999982,
+          "system_cpu_seconds": 0.29445499999999925,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "clippy-all-features",
+          "group": "rust-checks",
+          "wall_seconds": 68.89831293700263,
+          "user_cpu_seconds": 128.38703700000002,
+          "system_cpu_seconds": 12.459693999999999,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-dependencies",
+          "group": "repository",
+          "wall_seconds": 0.2647242513485253,
+          "user_cpu_seconds": 0.13431099999999674,
+          "system_cpu_seconds": 0.04639900000000097,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-build",
+          "group": "web",
+          "wall_seconds": 5.050988911185414,
+          "user_cpu_seconds": 6.355110999999994,
+          "system_cpu_seconds": 0.7930160000000015,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "workspace-test-build",
+          "group": "rust-tests",
+          "wall_seconds": 183.4228074811399,
+          "user_cpu_seconds": 436.08302100000003,
+          "system_cpu_seconds": 44.756624,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "workspace-tests",
+          "group": "rust-tests",
+          "wall_seconds": 308.49889742583036,
+          "user_cpu_seconds": 359.878144,
+          "system_cpu_seconds": 6.643363999999991,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "required-analysis-tests",
+          "group": "required-analysis",
+          "wall_seconds": 115.14955312898383,
+          "user_cpu_seconds": 143.61564799999996,
+          "system_cpu_seconds": 2.170833000000002,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "browser-adapter",
+          "group": "rust-checks",
+          "wall_seconds": 9.607938361354172,
+          "user_cpu_seconds": 8.191187000000127,
+          "system_cpu_seconds": 1.5014129999999994,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "compliance-release-adapter",
+          "group": "compliance",
+          "wall_seconds": 96.37217341037467,
+          "user_cpu_seconds": 210.32691899999986,
+          "system_cpu_seconds": 5.306817000000009,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "protocol-minimal-check",
+          "group": "rust-checks",
+          "wall_seconds": 0.49371484527364373,
+          "user_cpu_seconds": 0.16053699999997662,
+          "system_cpu_seconds": 0.11623299999999404,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "client-transcript-build",
+          "group": "rust-tests",
+          "wall_seconds": 2.6277215792797506,
+          "user_cpu_seconds": 2.110844000000043,
+          "system_cpu_seconds": 0.5171890000000019,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "client-transcript",
+          "group": "rust-tests",
+          "wall_seconds": 0.6102762590162456,
+          "user_cpu_seconds": 0.020580000000109067,
+          "system_cpu_seconds": 0.025086999999999193,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "conformance",
+          "group": "compliance",
+          "wall_seconds": 14.634574207942933,
+          "user_cpu_seconds": 40.797631999999794,
+          "system_cpu_seconds": 1.9909729999999968,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "wasm-release-artifact",
+          "group": "wasm",
+          "wall_seconds": 0.20865848427638412,
+          "user_cpu_seconds": 0.08361899999999878,
+          "system_cpu_seconds": 0.03970999999999947,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "wasm-abi",
+          "group": "wasm",
+          "wall_seconds": 0.6459523867815733,
+          "user_cpu_seconds": 0.28480800000011186,
+          "system_cpu_seconds": 0.07536300000001006,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "web-typecheck",
+          "group": "web",
+          "wall_seconds": 6.3947410476394,
+          "user_cpu_seconds": 7.051926999999978,
+          "system_cpu_seconds": 0.6653969999999987,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "puzzle-runtime-wasm",
+          "group": "wasm",
+          "wall_seconds": 0.5160141382366419,
+          "user_cpu_seconds": 0.18487899999990987,
+          "system_cpu_seconds": 0.1343959999999953,
+          "result_code": 0,
+          "test_execution": false
+        },
+        {
+          "name": "web-unit-tests",
+          "group": "web",
+          "wall_seconds": 24.25079716090113,
+          "user_cpu_seconds": 68.78207600000019,
+          "system_cpu_seconds": 12.365735999999998,
+          "result_code": 0,
+          "test_execution": true
+        },
+        {
+          "name": "browser-tests",
+          "group": "web",
+          "wall_seconds": 7.737782403826714,
+          "user_cpu_seconds": 6.716168999999809,
+          "system_cpu_seconds": 3.4988600000000076,
+          "result_code": 0,
+          "test_execution": true
+        }
+      ],
+      "slowest_tests": [
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::policy::simulation_prototype_policy_targeted_payment_can_finish_despite_excluded_cycles",
+          "lane": "required-analysis",
+          "elapsed_seconds": 70.73813278181478
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::roles::simulation_spell_recursive_past_roles_ignore_symmetric_permanent_allocation",
+          "lane": "required-analysis",
+          "elapsed_seconds": 25.18526842724532
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_hidden_twins_preserve_pending_and_departed_public_facts",
+          "lane": "required-analysis",
+          "elapsed_seconds": 13.201319502666593
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_recursive_departed_counterspell_closure",
+          "lane": "required-analysis",
+          "elapsed_seconds": 12.507638203911483
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::combat::simulation_spell_departed_reference_handles_ignore_private_lki_and_event_history",
+          "lane": "required-analysis",
+          "elapsed_seconds": 12.428578511811793
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::recipient_graph::tests::random_game_graphs_round_trip_exactly",
+          "lane": "required-analysis",
+          "elapsed_seconds": 11.167501443997025
+        },
+        {
+          "name": "rust-test:vizier_magic_wire::wire::recipient_graph::tests::graph_decoding_rejects_identities_no_graph_produces",
+          "lane": "required-analysis",
+          "elapsed_seconds": 10.608322598040104
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::replanning::root_budget::simulation_captured_root_budget_stop_retains_a_scored_action",
+          "lane": "required-analysis",
+          "elapsed_seconds": 9.415323339402676
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_counter_response_and_generic_joint_payment",
+          "lane": "primary",
+          "elapsed_seconds": 7.910244347061962
+        },
+        {
+          "name": "rust-test:vizier_magic::game::analysis::simulation_tests::spells::policy::simulation_prototype_policy_prefers_opponent_targets_with_own_only_fallback",
+          "lane": "required-analysis",
+          "elapsed_seconds": 6.8570282980799675
+        }
+      ]
+    }
+  ],
+  "pipeline_observations": [
+    {
+      "batch": "712d14e95e389447d426e3d8",
+      "review_transport_wait_seconds": 1747.258395,
+      "review_seconds": 823.391,
+      "published_commit": "9734a90ca4481ff50a20cf28eb4740f24893d792"
+    },
+    {
+      "batch": "970d7ec8b87133d618d59e2b",
+      "cards": 16,
+      "integrator_request_to_submission_seconds": 14749.554329,
+      "coordinator_validation_seconds": 1282.244836,
+      "validation_to_review_start_seconds": 22.077447,
+      "cache_profiles_reused": [
+        "debug",
+        "release",
+        "verify-checks",
+        "verify-minimal",
+        "wasm32-unknown-unknown"
+      ],
+      "local_cargo_jobs": 4,
+      "local_rust_test_jobs": 2,
+      "coordinator_cargo_jobs": 8,
+      "coordinator_rust_test_jobs": 8
+    }
+  ]
+}

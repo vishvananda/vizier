@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.WTH.morinfen";
+case = "Morinfen pays one life for its first cumulative upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Morinfen", "cumulative-upkeep", "life-payment", "upkeep"];
+covers = ["118.12", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card "Morinfen" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

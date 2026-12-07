@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BFZ.infuse-with-the-elements";
+case = "Infuse with the Elements counts four actual colors, grants trample and expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Infuse with the Elements", "foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, blue: 1, black: 1, red: 1 };
+  card "Infuse with the Elements" as $subject { owner = A; zone = hand; }
+  card "Colossodon Yearling" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $retaliator { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+
+}
+actions {
+  A cast $subject targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 2, B: 4];
+  B attack [$retaliator] at A;
+  A attack [$attacker] at B hold;
+  B block [$second_blocker -> $attacker];
+}

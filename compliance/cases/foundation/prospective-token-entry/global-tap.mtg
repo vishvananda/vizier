@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.prospective_token_entry.global_tap";
+case = "A prospective token obeys a live battlefield entry restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "copy", "replacement"];
+covers = ["614.1c", "614.12", "707.5"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "2c24b7c3-7c90-4109-a4aa-d9cae6febf34" as $orb { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; tapped = false; }
+  card oracle "72e1a239-11a7-4dbe-b093-65d395e3ccc9" as $dance { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dance;
+  A choose for $dance choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+}

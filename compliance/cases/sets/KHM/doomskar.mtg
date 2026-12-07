@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.KHM.doomskar";
+case = "Doomskar destroys all creatures while leaving a noncreature permanent on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Doomskar", "foretell", "destroy", "creature"];
+covers = ["701.7a", "702.143a", "702.143b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Doomskar" as $subject { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Kalonian Tusker" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $plains_1 ability printed 1;
+  A activate $plains_2 ability printed 1;
+  A activate $plains_3 ability printed 1;
+  A cast $subject;
+}

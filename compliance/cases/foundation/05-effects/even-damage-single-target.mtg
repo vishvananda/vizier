@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.even_damage_single_target";
+case = "One target receives the full chosen-X damage without a surcharge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "targeting", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "120.3a", "601.2c", "608.2c"];
+
+state {
+  mana A = { red: 1, colorless: 3 };
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Fireball" as $spell choosing {
+    target_group 1 = [B];
+    variable x = 3;
+  };
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH1.ingenious-infiltrator";
+case = "A controlled Changeling counts as a Ninja for Ingenious Infiltrator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "foundation:3", "ninja", "changeling", "combat", "trigger", "draw"];
+covers = ["603.2", "603.6", "702.73a", "510.1"];
+state {
+  card oracle "354defd2-f63f-4a48-9fd4-2526b3878a84" as $watcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $changeling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $untouched;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn;
+  }
+}
+actions {
+  A attack [$changeling] at B hold;
+  B block [];
+}

@@ -1,0 +1,10 @@
+legal;
+$aura.zone = A.graveyard;
+$creature.zone = B.graveyard;
+$shock.zone = A.graveyard;
+stack.objects = [];
+$frozen.tapped = true;
+$ordinary.tapped = false;
+$untap_aura.zone = battlefield;
+turn.active_player = B;
+turn.step = upkeep;

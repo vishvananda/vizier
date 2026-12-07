@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.granted-attack-tokens.equipment-grants-treasure";
+case = "Diamond Pick-Axe grants its equipped creature the Treasure attack trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attack", "granted-ability", "treasure", "boundary:recipient-root-order", "persistence:attack-token-equipment-grant"];
+covers = ["508.3a", "603.3a", "111.10a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card oracle "542e7d60-3fc8-46e2-8786-f7c8b3d4c979" as $equipment { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $equipment ability printed 3 targeting $host;
+  A attack [$host] at B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

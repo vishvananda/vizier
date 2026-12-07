@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MIR.quirion-elves";
+case = "Quirion Elves chooses blue, independently adds fixed green, then adds the recorded blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { colorless: 1, green: 1, red: 1, blue: 1 };
+  card "Quirion Elves" as $source { owner = A; zone = A.hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  card "Yoked Ox" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = 2;
+  A cast "Expedite" as $haste targeting $source;
+  A activate $source ability printed 2;
+  A cast "Mending Touch" as $green targeting $source;
+  A cast "Twiddle" as $untap targeting $source;
+  A choose for $untap choice 0 = untap;
+  A activate $source ability printed 3;
+  A cast "Unsummon" as $payment targeting $target;
+}

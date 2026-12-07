@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.outlast.grant";
+case = "A controlled other Sliver receives the same outlast activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "outlast", "activated-ability"];
+covers = ["702.107a", "602.2b", "302.6", "307.5"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f9726123-f87b-41bb-9b6f-6d2fbcf0eae2" as $grant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $recipient ability printed 1;
+}

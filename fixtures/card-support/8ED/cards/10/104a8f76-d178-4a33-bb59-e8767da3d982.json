@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Tidal Kraken",
+  "oracle_id": "104a8f76-d178-4a33-bb59-e8767da3d982",
+  "collector_numbers": [
+    "108",
+    "108★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss"
+  ],
+  "set_cases": [
+    "set.8ED.tidal-kraken",
+    "set.8ED.tidal-kraken.cant-be-blocked",
+    "set.MMQ.tidal-kraken",
+    "set.MMQ.tidal-kraken.cant-be-blocked"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.tidal-kraken",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 6,
+        "subtypes": "[\"Kraken\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.8ED.tidal-kraken.cant-be-blocked",
+      "template": "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

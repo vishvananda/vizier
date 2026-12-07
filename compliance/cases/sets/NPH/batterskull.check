@@ -1,0 +1,17 @@
+legal;
+A.life = 25;
+B.life = 15;
+$living_weapon.zone = battlefield;
+$equipper.zone = A.hand;
+$carrier.power = 1;
+$carrier.toughness = 1;
+$carrier.tapped = false;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Phyrexian", "Germ"];
+$created_token_1.colors = [black];
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+stack.objects = [];

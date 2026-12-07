@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.NPH.spinebiter";
+case = "Spinebiter infects an opponent with poison while assigning damage through one blocker while declining the option against another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Spinebiter", "infect", "combat-damage", "assignment-permission", "blocked", "poison"];
+covers = ["510.1c", "510.4", "702.90a", "702.90b"];
+
+# Recipient impact: Composes existing infect and combat assignment permission.
+# Linked foundation.assign-as-unblocked cases cover permission and refusal;
+# this case covers accepted and declined assignment with infect simultaneously.
+# Recipient support is unverified; native evidence does not establish PlayerView
+# admission. No new representation or recipient mapping is introduced.
+
+state {
+  card "Spinebiter" as $spinebiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinebiter" as $declining { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloom Pangolin" as $damaged_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$spinebiter, $declining] at B hold;
+  B block [$blocker -> $spinebiter, $damaged_blocker -> $declining];
+  A assign combat_damage from $spinebiter = [B: 3];
+  A assign combat_damage from $declining = [$damaged_blocker: 3];
+}

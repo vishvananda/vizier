@@ -1,0 +1,11 @@
+legal;
+$colorless_core.tapped = true;
+$counter_core.tapped = true;
+$counter_core.counter["charge"] = 1;
+$any_core.tapped = true;
+$any_core.counter["charge"] = absent;
+$colorless_spell.zone = A.graveyard;
+$target.zone = B.graveyard;
+$red_spell.zone = A.graveyard;
+B.life = 19;
+stack.objects = [];

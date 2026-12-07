@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MIR.crypt-cobra";
+case = "Each unblocked Crypt Cobra poisons only the defender even when combat damage is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "poison", "combat", "trigger", "unblocked"];
+covers = ["122.1", "509.1h", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  player A { counters = {"poison": 1}; }
+  player B { counters = {"poison": 7}; }
+  player C { counters = {"poison": 5}; }
+  card "Crypt Cobra" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crypt Cobra" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crypt Cobra" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crypt Cobra" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Fog" as $fog { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $fog;
+  A attack [$first, $second, $blocked] at B hold;
+  B block [$blocker -> $blocked];
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

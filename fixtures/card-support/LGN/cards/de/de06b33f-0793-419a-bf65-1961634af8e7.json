@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "name": "Lowland Tracker",
+  "oracle_id": "de06b33f-0793-419a-bf65-1961634af8e7",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.first_striker_dies_to_the_blocker_it_spared",
+    "foundation.provoke.already_untapped",
+    "foundation.provoke.declined",
+    "foundation.provoke.multiple_instances",
+    "foundation.provoke.omission",
+    "foundation.provoke.retapped",
+    "foundation.provoke.target_left",
+    "foundation.provoke.unable",
+    "foundation.provoke.untap_and_block",
+    "foundation.provoke.without_keyword",
+    "foundation.provoke.wrong_attacker",
+    "foundation.provoke.wrong_controller"
+  ],
+  "set_cases": [
+    "set.LGN.lowland-tracker"
+  ]
+}

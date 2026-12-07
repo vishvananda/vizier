@@ -1,0 +1,160 @@
+//! Public capture shape for attacker and blocker observations.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::linked_combat_pair;
+use crate::state::TypedValue;
+use vizier_content_magic::{
+    AbilityDefinition, DefinitionCatalog, TriggerDefinition, TriggerEventKind, TriggerSubject,
+};
+
+pub(super) fn matches(
+    event: TriggerEventKind,
+    trigger: &TriggerDefinition,
+    ability: &AbilityDefinition,
+    catalog: &DefinitionCatalog,
+    values: &[TypedValue],
+) -> bool {
+    use TypedValue::{Integer, Object, Player};
+    if event == TriggerEventKind::AttackersDeclared
+        && vizier_content_magic::destroys_nonattackers_from_observed_group(catalog, ability)
+    {
+        let [Player(_), members @ ..] = values else {
+            return false;
+        };
+        return !members.is_empty()
+            && members.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+            && members.iter().enumerate().all(|(index, member)| {
+                matches!(member, Object(_)) && !members[..index].contains(member)
+            });
+    }
+    if event == TriggerEventKind::BecomesBlocked
+        && trigger.subject == TriggerSubject::AttachedObject
+        && trigger.additional_events.is_empty()
+        && trigger.captures.is_empty()
+        && ability
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject)
+    {
+        return matches!(values, [Object(_)]);
+    }
+    // The attached observer always records the public defender, even
+    // when this resolution program does not consume a player input.
+    if event == TriggerEventKind::AttackerUnblocked
+        && trigger.subject == TriggerSubject::AttachedObject
+        && trigger.additional_events.is_empty()
+        && trigger.captures.is_empty()
+        && ability
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject)
+        && let Some(program) = ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+    {
+        if vizier_content_magic::unblocked_assignment_and_discard::is_program(program)
+            || (vizier_content_magic::attached_combat_power_damage_program::observes_attached_attacker(
+                ability,
+            ) && vizier_content_magic::attached_combat_power_damage_program::decode(program)
+                .is_some())
+        {
+            return matches!(values, [Player(_), Object(_)]);
+        }
+        return matches!(values, [Player(_)]);
+    }
+    if matches!(
+        event,
+        TriggerEventKind::AttackersDeclared | TriggerEventKind::BecomesBlocking
+    ) && trigger.subject == TriggerSubject::AttachedObject
+        && ((trigger.event == TriggerEventKind::AttackersDeclared
+            && (trigger.additional_events.is_empty()
+                || trigger.additional_events == [TriggerEventKind::BecomesBlocking]))
+            || ((trigger.event == event || trigger.additional_events.contains(&event))
+                && trigger.object_filter.is_none()))
+        && trigger.captures.is_empty()
+        && ability
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject)
+        && ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some()
+    {
+        return matches!(values, [Object(_)]);
+    }
+    if event == TriggerEventKind::BecomesBlocking && linked_combat_pair(ability, catalog) {
+        return matches!(values, [Object(_)]);
+    }
+    if event == TriggerEventKind::AttackersDeclared
+        && trigger.subject == TriggerSubject::Source
+        && trigger.captures.is_empty()
+        && ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .and_then(vizier_content_magic::attachment_counter_token::parameters)
+            .is_some()
+    {
+        return matches!(values, [Object(_)]);
+    }
+    match trigger.subject {
+        TriggerSubject::LoneAttacker | TriggerSubject::AttackerAgainstController => {
+            event == TriggerEventKind::AttackersDeclared && matches!(values, [Object(_)])
+        }
+        TriggerSubject::AttachedCreatureDamage => {
+            event == TriggerEventKind::Damage
+                && matches!(values, [Player(_), Integer(n)] if n.get() > 0)
+        }
+        TriggerSubject::AttachedCreatureCombatDamage => {
+            event == TriggerEventKind::Damage && matches!(values, [Player(_)])
+        }
+        TriggerSubject::AttacksAttachedPlayer => {
+            event == TriggerEventKind::AttackersDeclared
+                && trigger.captures.as_slice()
+                    == [vizier_content_magic::TriggerCapture::DefendingPlayer]
+                && matches!(values, [Player(_)])
+        }
+        TriggerSubject::PlayerAttacksSourceController => {
+            event == TriggerEventKind::AttackersDeclared
+                && trigger.captures.as_slice()
+                    == [vizier_content_magic::TriggerCapture::AttackingPlayer]
+                && matches!(values, [Player(_)])
+        }
+        TriggerSubject::AttacksAttachedOrSourcePlayer => {
+            event == TriggerEventKind::AttackersDeclared && values.is_empty()
+        }
+        TriggerSubject::AttachedDamageRecipientObject
+        | TriggerSubject::AttachedCombatDamageRecipient
+        | TriggerSubject::DamagedAttachedObject
+        | TriggerSubject::AttachedObjectMatching
+        | TriggerSubject::DamageRecipientAttachedObject
+        | TriggerSubject::AttachedObjectCombatDamage
+        | TriggerSubject::EnchantedCreatureCombatDamage
+        | TriggerSubject::DamagedByAttachedSourceThisTurn
+        | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+        | TriggerSubject::ControlledEnchantedCreatureCombatDamage
+        | TriggerSubject::ControlledCreatureTokensCombatDamage
+        | TriggerSubject::Any
+        | TriggerSubject::EnteredTappedPermanent
+        | TriggerSubject::Source
+        | TriggerSubject::SourceOrMatching
+        | TriggerSubject::SourceCombatDamage
+        | TriggerSubject::TokenCreatedBySource
+        | TriggerSubject::AttachedObject
+        | TriggerSubject::DamagedBySourceThisTurn
+        | TriggerSubject::DamageRecipientSource
+        | TriggerSubject::DamageRecipientController
+        | TriggerSubject::SourceWithGreaterPowerAttacker
+        | TriggerSubject::SourceAttackingMostLifePlayer
+        | TriggerSubject::SourceWithTwoOtherAttackers
+        | TriggerSubject::CombatAttacker
+        | TriggerSubject::CombatBlocker => {
+            if trigger.captures.as_slice()
+                == [vizier_content_magic::TriggerCapture::DefendingPlayer]
+            {
+                matches!(values, [Player(_)])
+            } else {
+                values.is_empty()
+            }
+        }
+    }
+}

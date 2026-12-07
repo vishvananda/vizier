@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Benalish Infantry",
+  "oracle_id": "543af1f4-f93f-4c7f-a067-ad2db599a4ae",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.banding_bands_with_nonbander",
+    "foundation.effects.target_banding_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.WTH.benalish-infantry",
+    "set.WTH.benalish-infantry.banding"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WTH.benalish-infantry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.WTH.benalish-infantry.banding",
+      "template": "foundation.combat.banding_bands_with_nonbander",
+      "bindings": {}
+    }
+  ]
+}

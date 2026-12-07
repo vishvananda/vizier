@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.illusionary-forces";
+case = "Illusionary Forces flies and pays cumulative upkeep to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Illusionary Forces", "combat", "counter", "cumulative-upkeep", "flying", "upkeep"];
+covers = ["118.12", "503.1", "508.1m", "509.1b", "603.1", "603.2", "603.3", "608.2c", "702.9", "702.24"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card "Illusionary Forces" as $forces {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A attack [$forces] at B hold;
+  B block [];
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.HOB.great-ugly-looking-goblin-clap-snap";
+case = "Clap Snap amasses Goblins then the exiled creature grants the countered Army menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "counters"];
+covers = ["122.1", "611.3b", "613.1f"];
+
+state {
+  card "Great Ugly-Looking Goblin // Clap! Snap!" as $goblin { owner = A; zone = hand; }
+  card "Universal Automaton" as $army { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Arachnoid" as $blocker { counters = {"-1/-1": 2, "-0/-1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Arachnoid" as $blocker2 { counters = {"-1/-1": 2, "-0/-1": 2}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, red: 3, colorless: 6 };
+}
+
+actions {
+  A cast $goblin choosing { mode_group 1 = [mode 2]; };
+  A choose for $goblin choice 0 = $army;
+  A cast $goblin;
+  A cast "Geistflame" as $probe targeting $goblin;
+  A cast "Geistflame" as $hit1 targeting $blocker;
+  A cast "Geistflame" as $hit2 targeting $blocker2;
+  A attack [$army] at B hold;
+  B block [$blocker -> $army, $blocker2 -> $army];
+  A assign combat_damage from $army = [$blocker: 2, $blocker2: 1];
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.grapeshot_catapult";
+case = "Grapeshot Catapult damages a target creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Grapeshot Catapult", "activated-ability", "damage", "flying", "targeting"];
+covers = ["115.1c", "120.3e", "602.2b", "608.2c"];
+
+state {
+  card "Grapeshot Catapult" as $catapult {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $catapult ability printed 1 targeting $target;
+}

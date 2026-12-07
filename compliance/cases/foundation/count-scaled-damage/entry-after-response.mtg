@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.count_scaled_damage.entry_after_response";
+case = "Warfire Javelineer counts an instant cast in response to its entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "graveyard", "entry-trigger"];
+covers = ["113.7a", "608.2h", "709.4c"];
+
+state {
+  mana A = { colorless: 3, red: 1, blue: 1 };
+  card oracle "33a7a1e9-23b4-4cde-baf1-b1c0165c6729" as $source { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $return { owner = A; zone = hand; }
+  card oracle "8fe7436b-2467-486e-8a2d-7cbf21a65da9" as $split { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $opponent_sorcery { owner = B; zone = graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A cast $return targeting $source hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

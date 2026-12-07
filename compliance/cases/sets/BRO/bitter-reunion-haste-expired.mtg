@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.BRO.bitter-reunion-haste-expired";
+case = "A freshly cast creature loses Bitter Reunion haste after cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Bitter Reunion", "optional", "discard", "draw", "sacrifice", "haste", "cleanup"];
+covers = ["603.6a", "701.9a", "121.1", "611.2a", "611.2c", "702.10a", "514.2"];
+
+state {
+  card "Viridian Longbow" as $longbow { owner = A; controller = A; zone = battlefield; }
+  card "Jandor's Saddlebags" as $saddlebags { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bitter Reunion" as $reunion { owner = A; zone = hand; }
+  card "Bitter Reunion" as $declined { owner = A; zone = hand; }
+  card "Ageless Guardian" as $first { owner = A; zone = hand; }
+  card "Ageless Guardian" as $second { owner = A; zone = hand; }
+  card "Ageless Guardian" as $late { owner = A; zone = hand; }
+  card "Ageless Guardian" as $opponent { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $left; card "Urza's Bauble" as $draw1; card "Urza's Bauble" as $draw2; }
+  card "Urza's Bauble" as $next_draw { owner = B; zone = library; }
+  mana A = { red: 2, colorless: 12, white: 3 };
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A cast $declined;
+  A choose for $declined choice 0 = false;
+  A cast $reunion;
+  A choose for $reunion choice 0 = true;
+  A choose for $reunion choice 0 = $discard;
+  A activate $reunion ability printed 2;
+  A cast $late;
+  A activate $longbow ability printed 2 targeting $first;
+  A attack [$first, $second] at B;
+  A activate $saddlebags ability printed 1 targeting $first;
+  B attack [] at A;
+  B pass priority;
+  A activate $first ability printed 1 targeting B;
+}

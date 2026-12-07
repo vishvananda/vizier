@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.unpreventable_damage_after_redirection";
+case = "Choosing a redirection can make damage to a player unpreventable once it reaches a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "prevention", "redirection", "persistence:spell-damage-redirection"];
+covers = ["614.1a", "615.12", "616.1"];
+
+definitions {
+  card @shield {
+    name = "Generic Redirection Damage Shield";
+    types = [instant];
+    oracle_text = "Prevent the next 2 damage that would be dealt to any target this turn.";
+  }
+  card @redirect {
+    name = "Generic Redirection Creature";
+    types = [creature];
+    power = 1;
+    toughness = 5;
+    abilities {
+      static damage_interception outcome redirect_to_source source any recipient controller condition always;
+    }
+  }
+}
+
+state {
+  card @shield as $shield { owner = A; zone = hand; }
+  card @redirect as $selected { owner = B; zone = battlefield; }
+  card @redirect as $other { owner = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $shield targeting $selected;
+  A cast "Lava Burst" as $burst hold choosing { target_group 1 = [B]; variable x = 2; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $selected choice 0 = true;
+}

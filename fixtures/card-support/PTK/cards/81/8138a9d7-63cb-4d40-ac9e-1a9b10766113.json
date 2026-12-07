@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Straw Soldiers",
+  "oracle_id": "8138a9d7-63cb-4d40-ac9e-1a9b10766113",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.straw-soldiers"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.straw-soldiers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Scarecrow\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

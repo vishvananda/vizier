@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.THB.dreadful-apathy";
+case = "Dreadful Apathy exiles the enchanted creature for two generic and one white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Dreadful Apathy", "aura", "restriction", "activated-ability", "exile"];
+covers = ["303.4a", "611.3b", "602.2b", "608.2c", "701.12"];
+
+state {
+  card "Barbarian Horde" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 6 };
+}
+
+actions {
+  A cast "Dreadful Apathy" as $aura targeting $creature;
+  A activate $aura ability printed 3;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.zirda-hand-activation";
+case = "Zirda discounts Cycling from hand but it still costs one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "zirda", "activated-ability", "cost-reduction"];
+covers = ["602.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7b515c56-7b1e-42a8-82b0-1b30201fb162" as $zirda { owner = A; controller = A; zone = battlefield; }
+  card oracle "3c87ea85-ca29-45a7-b5b2-758c62898b0a" as $cycle { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $cycle ability printed 2;
+}

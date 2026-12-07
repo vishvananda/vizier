@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.discard_source_return_owner_hand";
+case = "Discard costs are paid for each stacked activation before a source returns to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "discard", "owner-hand"];
+covers = ["602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Skywing Aven" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Skywing Aven" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $second { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $unused { owner = A; zone = A.hand; }
+}
+actions {
+  A activate $source ability printed 2 hold choosing { discard = $first; };
+  A activate $source ability printed 2 hold choosing { discard = $second; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

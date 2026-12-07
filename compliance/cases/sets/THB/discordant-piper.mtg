@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.THB.discordant-piper";
+case = "Discordant Piper creates its 0/1 white Goat token for its last controller only when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Discordant Piper", "death-trigger", "create-token", "Goat"];
+covers = ["111.1", "603.6a", "608.2c", "701.7a"];
+
+state {
+  mana A = { colorless: 2, black: 4 };
+  card "Discordant Piper" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $bystander { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy_bystander targeting $bystander;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $source;
+  A pass priority;
+  B pass priority;
+}

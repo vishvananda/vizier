@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.C13.darksteel-mutation";
+case = "Darksteel Mutation replaces creature types, base stats, and abilities while preserving indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Darksteel Mutation", "attachment", "aura", "type-change", "ability-removal", "indestructible"];
+covers = ["303.4", "611.3b", "613.1d", "613.1f", "702.12b"];
+
+state {
+  card "Ashnod's Transmogrant" as $transmogrant { owner = A; controller = A; zone = battlefield; }
+  card "Ashnod's Transmogrant" as $other_transmogrant { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 2, black: 2 };
+  card "Nyxborn Colossus" as $target { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Squire" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Nyxborn Colossus" as $other { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $transmogrant ability printed 1 targeting $target;
+  A activate $other_transmogrant ability printed 1 targeting $other;
+  A cast "Darksteel Mutation" as $mutation targeting $target;
+  A cast $destroy targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

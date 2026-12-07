@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOC.expansion-algorithm";
+case = "Expansion Algorithm proliferates twice with independent choices when X is two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Expansion Algorithm", "proliferate", "variable-cost"];
+covers = ["701.34"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card "Expansion Algorithm" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  card "Urza's Bauble" as $second { owner = B; controller = B; zone = battlefield; counters = {"charge": 2}; }
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$first];
+  A choose for $spell choice 0 = [$second];
+}

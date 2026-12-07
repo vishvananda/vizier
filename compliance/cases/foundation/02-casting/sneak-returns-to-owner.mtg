@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.sneak.returns_to_owner";
+case = "Sneak returns a borrowed unblocked attacker to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "sneak", "casting", "combat"];
+covers = ["702.190a", "702.190b", "509.1h", "508.4"];
+
+state {
+  card oracle "306652a8-9a9c-4b33-96d7-b59234d148e9" as $subject { owner = A; zone = hand; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, white: 1 };
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $subject choosing { mode_group 1 = [mode 2]; sacrifice = $attacker; };
+}

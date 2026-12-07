@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ODY.crashing-centaur";
+case = "Crashing Centaur gains threshold shroud in response to removal and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Crashing Centaur", "discard", "trample", "shroud", "threshold"];
+covers = ["702.19", "702.18", "207.2c", "602.2b"];
+
+# Review: Existing compiler_threshold and compiler_activated temporary keyword programs and Magic combat/target evaluation. Positive/negative proof: foundation.effects.threshold_buff_seven and foundation.effects.threshold_buff_six_opponent_seven. This case proves threshold shroud at resolution and trample combat; threshold_aura_packet_tests checks cleanup.
+# Recipient impact: composes existing typed shapes; recipient support remains unverified on this base.
+
+state {
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 1, black: 2 };
+  card "Crashing Centaur" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Opt" as $discard { owner = A; zone = hand; }
+  card "Opt" as $yard1 { owner = A; zone = A.graveyard; }
+  card "Opt" as $yard2 { owner = A; zone = A.graveyard; }
+  card "Opt" as $yard3 { owner = A; zone = A.graveyard; }
+  card "Opt" as $yard4 { owner = A; zone = A.graveyard; }
+  card "Opt" as $yard5 { owner = A; zone = A.graveyard; }
+  card "Opt" as $yard6 { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $removal targeting $source hold;
+  A activate $source ability printed 1 hold creating $gain_trample choosing { discard = $discard; };
+  A pass priority;
+  B pass priority;
+  A pass priority; B pass priority;
+  A attack [$source] at B hold;
+  B block [$blocker -> $source];
+  A assign combat_damage from $source = [$blocker: 1, B: 4];
+}

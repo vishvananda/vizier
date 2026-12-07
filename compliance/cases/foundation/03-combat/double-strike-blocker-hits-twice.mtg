@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.combat.double_strike_blocker_hits_twice";
+case = "A double-strike blocker deals damage in both steps even when it dies in the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "double-strike"];
+covers = ["510.4", "702.4a", "702.4b"];
+
+state {
+  card "Sliver Construct" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Boros Swiftblade" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

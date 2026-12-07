@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Garruk's Companion",
+  "oracle_id": "32fc8fa7-7e0a-4d4e-85cf-2f98b3fc6ecf",
+  "collector_numbers": [
+    "176"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.M11.garruk-s-companion",
+    "set.M11.garruk-s-companion.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.garruk-s-companion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M11.garruk-s-companion.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

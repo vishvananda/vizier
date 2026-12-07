@@ -1,0 +1,73 @@
+{
+  "schema": 2,
+  "name": "Furnace Whelp",
+  "oracle_id": "8422f1e0-00ca-4ffb-a6b2-e2c9f96d7f23",
+  "collector_numbers": [
+    "537"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.10E.furnace-whelp",
+    "set.10E.furnace-whelp.activated-pump",
+    "set.10E.furnace-whelp.flying",
+    "set.5DN.furnace-whelp",
+    "set.5DN.furnace-whelp.activated-pump",
+    "set.5DN.furnace-whelp.flying",
+    "set.CMD.furnace-whelp",
+    "set.CMD.furnace-whelp.activated-pump",
+    "set.CMD.furnace-whelp.flying",
+    "set.GN3.furnace-whelp",
+    "set.GN3.furnace-whelp.activated-pump",
+    "set.GN3.furnace-whelp.flying",
+    "set.J22.furnace-whelp",
+    "set.J22.furnace-whelp.activated-pump",
+    "set.J22.furnace-whelp.flying",
+    "set.JMP.furnace-whelp",
+    "set.JMP.furnace-whelp.activated-pump",
+    "set.JMP.furnace-whelp.flying",
+    "set.M13.furnace-whelp",
+    "set.M13.furnace-whelp.activated-pump",
+    "set.M13.furnace-whelp.flying",
+    "set.M15.furnace-whelp",
+    "set.M15.furnace-whelp.activated-pump",
+    "set.M15.furnace-whelp.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J22.furnace-whelp",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.J22.furnace-whelp.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.J22.furnace-whelp.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

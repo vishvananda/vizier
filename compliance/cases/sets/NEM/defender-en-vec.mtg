@@ -1,0 +1,57 @@
+compliance = 3;
+id = "set.NEM.defender-en-vec";
+case = "Defender en-Vec enters with four counters, spends three on finite player and creature shields, loses unused prevention at cleanup, and fades on upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Defender en-Vec", "Fading", "activated-ability", "counter-cost", "damage-prevention"];
+covers = ["602.2b", "702.32a", "122.1", "615.1", "120.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 3, red: 3 };
+  card "Defender en-Vec" as $defender { owner = A; zone = hand; }
+  card "Defender en-Vec" as $empty { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Utopia Tree" as $patient { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lightning Bolt" as $burn { owner = A; zone = hand; }
+}
+actions {
+  A cast $defender;
+  A activate $defender ability printed 2 targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast $burn targeting B hold;
+  A pass priority;
+  B pass priority;
+  A activate $defender ability printed 2 targeting $patient hold;
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $creature_burn targeting $patient;
+  A cast "Spark Spray" as $ping targeting $patient;
+  A activate $defender ability printed 2 targeting A hold;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$attacker] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+}

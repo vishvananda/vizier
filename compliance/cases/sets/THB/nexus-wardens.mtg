@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.THB.nexus-wardens";
+case = "Nexus Wardens gains life for an enchantment entry and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Nexus Wardens", "constellation", "reach"];
+covers = ["207.2c", "603.2", "603.6a", "702.17b"];
+
+state {
+  mana B = { white: 1 };
+  player B { life = 20; }
+  card "Nexus Wardens" as $source { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 18}; owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast "Gift of Granite" as $entry targeting $source hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$source -> $flyer];
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Soltari Priest",
+  "oracle_id": "f8c9cb9f-3a37-4004-9cde-f51ca5579e1a",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.effects.protection_detaches_matching_color_equipment",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.TMP.soltari-priest"
+  ]
+}

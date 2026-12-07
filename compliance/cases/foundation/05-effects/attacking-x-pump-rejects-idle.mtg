@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.attacking_x_pump_rejects_idle";
+case = "A targeted X pump with a delayed cantrip rejects a nonattacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "X", "targeting", "attacking", "negative-boundary"];
+covers = ["107.3", "601.2c", "508.1", "603.7"];
+state { card oracle "1bc7d73b-0f54-4807-b13a-3def0c5e5616" as $pump { owner = A; zone = hand; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $idle { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 3 };
+}
+actions {
+  A cast $pump choosing {
+    target_group 1 = [$idle];
+    variable x = 3;
+  };
+}

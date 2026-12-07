@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.named_token_distinct_graveyard_types";
+case = "A reminder-defined token counts distinct card types across both graveyards and updates after creation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura-packet"];
+covers = ["208.2a", "604.3a", "613.4a", "707.2"];
+
+state {
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Memnite" as $mixed { owner = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $creature { owner = B; zone = B.graveyard; }
+  card "Shock" as $first { owner = A; zone = A.graveyard; }
+  card "Shock" as $second { owner = B; zone = B.graveyard; }
+  mana A = { green: 2, colorless: 3, black: 1 };
+}
+actions {
+  A cast "Tarmogoyf Nest" as $aura targeting $land;
+  A activate $land ability printed 2 creating $token;
+  A cast "Fruit of Tizerus" as $sorcery targeting B;
+}

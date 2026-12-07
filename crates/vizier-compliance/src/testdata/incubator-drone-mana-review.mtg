@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.BFZ.incubator-drone";
+case = "Incubator Drone creates a colorless Eldrazi Scion whose sacrifice pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Incubator Drone", "devoid", "Eldrazi Scion", "mana", "sacrifice"];
+covers = ["106.1a", "111.1", "603.2", "602.2b", "702.114a"];
+
+definitions {
+  card @payment {
+    name = "Incubator Drone Scion Payment Spell";
+    mana_cost = [colorless 1];
+    types = [instant];
+    abilities { spell draw_cards 1; }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, blue: 1 };
+  card "Incubator Drone" as $drone { owner = A; controller = A; zone = A.hand; }
+  card @payment as $payment { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $drone;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $created_token_1 ability printed 1;
+  A cast $payment targeting A;
+}

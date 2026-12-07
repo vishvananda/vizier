@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Aura Blast",
+  "oracle_id": "4e3c3bdc-667d-42ec-b960-159a39c53cb3",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact_or_enchantment",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_land",
+    "foundation.effects.destroy_then_draw_surviving_target",
+    "foundation.effects.destroy_then_draw_target_leaves"
+  ],
+  "set_cases": [
+    "set.PLS.aura-blast"
+  ]
+}

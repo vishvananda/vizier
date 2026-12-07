@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.NEO.crackling-emergence";
+case = "Crackling Emergence animates a land, grants haste, and replaces its destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Crackling Emergence", "Aura", "land", "Spirit", "haste", "replacement", "indestructible"];
+covers = ["303.4", "613.1", "611.2a", "614.1", "701.8a", "702.12b"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 7, red: 3 };
+  card "Crackling Emergence" as $emergence { owner = A; zone = hand; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Volcanic Upheaval" as $destroy1 { owner = A; zone = hand; }
+  card "Volcanic Upheaval" as $destroy2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $emergence targeting $land;
+  A attack [$land] at B;
+  A cast $destroy1 targeting $land;
+  A cast $destroy2 targeting $land;
+}

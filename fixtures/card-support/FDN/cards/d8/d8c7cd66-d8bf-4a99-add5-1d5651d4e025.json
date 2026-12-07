@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Tajuru Pathwarden",
+  "oracle_id": "d8c7cd66-d8bf-4a99-add5-1d5651d4e025",
+  "collector_numbers": [
+    "558"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.FDN.tajuru-pathwarden",
+    "set.FDN.tajuru-pathwarden.trample",
+    "set.FDN.tajuru-pathwarden.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.tajuru-pathwarden",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Ally\", \"Elf\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.FDN.tajuru-pathwarden.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

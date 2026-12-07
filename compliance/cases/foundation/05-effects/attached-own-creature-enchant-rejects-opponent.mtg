@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.attached_own_creature_enchant_rejects_opponent";
+case = "An own-creature Aura cannot enchant an opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "targeting", "illegal"];
+covers = ["115.1b", "303.4a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1 };
+  card "Giant Octopus" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Giant Octopus" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Cartouche of Solidarity" as $aura targeting $host;
+}

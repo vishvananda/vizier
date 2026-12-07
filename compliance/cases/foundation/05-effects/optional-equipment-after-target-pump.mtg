@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.optional_equipment_after_target_pump";
+case = "Resolute Strike pumps either creature but offers Equipment only for the Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:optional-equipment-attachment", "equipment"];
+covers = ["608.2c", "608.2d", "701.3", "611.2a"];
+
+state {
+  card "Resolute Strike" as $warrior_spell { owner = A; zone = hand; }
+  card "Resolute Strike" as $other_spell { owner = A; zone = hand; }
+  card "Defiant Khenra" as $warrior { owner = B; controller = B; zone = battlefield; }
+  card "Yoked Ox" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Bonesplitter" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Bonesplitter" as $foreign { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3 };
+}
+
+actions {
+  A activate $own ability printed 2 targeting $other;
+  A cast $warrior_spell targeting $warrior;
+  checkpoint;
+  A choose for $warrior_spell choice 0 = [$own];
+  A cast $other_spell targeting $other;
+}

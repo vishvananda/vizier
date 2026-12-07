@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.scarwood-hag";
+case = "Scarwood Hag grants forestwalk and removes it from a forestwalker until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Scarwood Hag", "activated-ability", "forestwalk", "keyword-removal", "duration", "combat"];
+covers = ["509.1b", "602.1", "602.2b", "608.2c", "611.2a", "702.14a", "702.14b", "702.14c"];
+
+state {
+  mana A = { green: 4 };
+  card "Scarwood Hag" as $grant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scarwood Hag" as $remove {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scarwood Bandits" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $grant ability printed 1 targeting $plain;
+  A activate $remove ability printed 2 targeting $walker;
+  A attack [$walker] at B hold;
+  B block [$blocker -> $walker];
+}

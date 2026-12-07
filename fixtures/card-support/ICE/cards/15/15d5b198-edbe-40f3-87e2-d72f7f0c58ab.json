@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Dance of the Dead",
+  "oracle_id": "15d5b198-edbe-40f3-87e2-d72f7f0c58ab",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.animate_dead_linked_sacrifice",
+    "foundation.effects.aura_entry_taps_attached_creature",
+    "foundation.turn.global_skip_untap_step",
+    "foundation.turn.upkeep_payment_untaps_source"
+  ],
+  "set_cases": [
+    "set.ICE.dance-of-the-dead"
+  ]
+}

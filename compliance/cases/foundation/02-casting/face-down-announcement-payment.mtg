@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.casting.face_down_announcement_payment";
+case = "Disguise uses staged mana abilities and records the completed cast on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "face-down", "disguise", "mana-payment", "boundary:recipient-root-order", "persistence:face-down-announcement-payment"];
+covers = ["601.2g", "601.2h", "702.168"];
+
+state {
+  card "Bolrac-Clan Basher" as $subject { owner = A; zone = hand; }
+  card "Plains" as $first { owner = A; zone = battlefield; }
+  card "Island" as $second { owner = A; zone = battlefield; }
+  card "Forest" as $third { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 hold;
+  checkpoint;
+  A payment auto;
+}

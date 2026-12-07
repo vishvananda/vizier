@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.aura_packet_nature_s_chosen_rejects_nonwhite";
+case = "Nature untaps its creature and all three permitted target types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aura", "activated-ability", "typed-rules"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "514.2"];
+
+state {
+  card oracle "7f425406-2746-45a1-86bf-f9645015ffc2" as $aura_one { owner = A; zone = hand; }
+  card oracle "7f425406-2746-45a1-86bf-f9645015ffc2" as $aura_two { owner = A; zone = hand; }
+  card oracle "7f425406-2746-45a1-86bf-f9645015ffc2" as $aura_three { owner = A; zone = hand; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { green: 3 };
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $three { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+actions {
+  A cast $aura_one targeting $one;
+  A cast $aura_two targeting $two;
+  A cast $aura_three targeting $three;
+  A activate $aura_one ability printed 2;
+  A activate $aura_one ability printed 3 targeting $artifact;
+  A activate $aura_two ability printed 3 targeting $target;
+  A activate $aura_three ability printed 3 targeting $land;
+}

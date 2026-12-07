@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.artifact_protection_rejects_blocker";
+case = "Protection rejects artifact blockers and allows a colorless nonartifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "protection"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16d", "702.16e", "702.16f"];
+
+state {
+  card oracle "6e06b5cc-444c-49c9-b08a-81ef8d97c9ab" as $protected { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$protected] at B hold;
+  B block [$blocker -> $protected];
+}

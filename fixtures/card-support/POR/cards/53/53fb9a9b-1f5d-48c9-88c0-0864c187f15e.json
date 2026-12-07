@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Minotaur Warrior",
+  "oracle_id": "53fb9a9b-1f5d-48c9-88c0-0864c187f15e",
+  "collector_numbers": [
+    "140"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.minotaur-warrior"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.minotaur-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Minotaur\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

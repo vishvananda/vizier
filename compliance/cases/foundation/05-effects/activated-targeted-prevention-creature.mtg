@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.activated_targeted_prevention_creature";
+case = "An activated ability can prevent damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "creature", "damage", "prevention", "target"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  card oracle "95a0ca48-d924-47f4-86ed-42c673ee778c" as $healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $patient { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $healer ability printed 1 targeting $patient;
+  A pass priority;
+  B cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $blast targeting $patient;
+}

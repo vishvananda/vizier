@@ -1,0 +1,12 @@
+legal;
+$second.zone = B.graveyard;
+$first.zone = B.hand;
+$land.zone = B.hand;
+$artifact_land.zone = B.hand;
+$army.counter["+1/+1"] = 2;
+$army.subtypes = ["Army", "Orc"];
+$other_army.power = 1;
+$other_army.subtypes = ["Army"];
+battlefield.objects = [$army, $other_army];
+$subject.zone = A.graveyard;
+stack.objects = [];

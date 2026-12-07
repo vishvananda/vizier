@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.endure.zero";
+case = "Endure zero creates no token and offers no choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "endure"];
+covers = ["701.63a", "701.63b", "603.2", "608.2c", "400.7"];
+
+definitions {
+  card @subject { name = "Generic Enduring Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "When this creature enters, it endures 0."; }
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject;
+}

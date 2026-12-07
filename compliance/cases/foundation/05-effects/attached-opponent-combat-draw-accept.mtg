@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.attached_opponent_combat_draw_accept";
+case = "attached opponent combat draw accept";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "parsed-oracle", "trigger"];
+covers = ["303.4", "603.2", "603.3", "702.36a", "702.36b", "120.3a", "121.1"];
+
+state {
+  mana A = { blue: 1, black: 1 };
+  card oracle "3121eecd-5f8a-408f-8b2d-75e13aa8a1ea" as $white { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "766787ef-654a-4544-b5d7-d2f96949edf1" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast oracle "d82783d9-9bfe-4fcd-a7d2-6e2477f99edc" as $robe targeting $host;
+  A attack [$host] at B;
+  A choose for $robe choice 0 = $robe;
+}

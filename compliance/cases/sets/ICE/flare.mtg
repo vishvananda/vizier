@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.flare";
+case = "Flare deals damage and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Flare", "damage", "delayed-trigger", "draw", "targeting"];
+covers = ["120.3", "603.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, red: 1 };
+  player B { life = 20; }
+  card "Flare" as $flare { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $flare targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

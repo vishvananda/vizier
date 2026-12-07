@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.WWK.arbor-elf";
+case = "Arbor Elf untaps a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Arbor Elf", "activated-ability", "land", "Forest", "untap", "targeting"];
+covers = ["302.6", "602.2b", "608.2c", "701.21a"];
+
+state {
+  card "Arbor Elf" as $elf {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest {
+    owner = B; controller = B; zone = battlefield;
+    tapped = true;
+  }
+}
+
+actions {
+  A activate $elf ability printed 1 choosing {
+    target_group 1 = [$forest];
+  };
+}

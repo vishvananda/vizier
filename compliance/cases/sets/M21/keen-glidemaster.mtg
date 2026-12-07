@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M21.keen-glidemaster";
+case = "Keen Glidemaster lets a ground creature block a flyer until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Keen Glidemaster", "activated-ability", "flying", "combat", "until-end-of-turn"];
+covers = ["509.1b", "510.4", "602.2b", "608.2c", "611.2a", "702.9a"];
+
+state {
+  card "Keen Glidemaster" as $glidemaster {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Dawn Gryff" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { blue: 3 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $glidemaster ability printed 1 targeting $blocker hold;
+  B block [$blocker -> $attacker];
+}

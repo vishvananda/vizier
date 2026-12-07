@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MH2.urban-daggertooth";
+case = "Urban Daggertooth attacks with vigilance and proliferates independently after noncombat and combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "parsed-oracle", "damage", "trigger"];
+covers = ["207.2c", "120.8", "603.2", "603.3"];
+
+state {
+  player B { life = 20; counters = {"poison": 2, "charge": 1}; }
+  mana A = { green: 1 };
+  card "Urban Daggertooth" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $marked { owner = A; controller = A; zone = battlefield; counters = {"charge": 2, "+1/+1": 1}; }
+  card "Urza's Bauble" as $other { owner = B; controller = B; zone = battlefield; counters = {"charge": 4}; }
+  card "Fortress Crab" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Hornet Sting" as $ping targeting $subject;
+  A choose for $subject choice 0 = [$marked, B];
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [];
+}

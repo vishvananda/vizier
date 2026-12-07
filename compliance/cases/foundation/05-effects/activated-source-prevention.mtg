@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.activated_source_prevention";
+case = "An activated shield prevents damage only to its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "creature", "damage", "prevention", "source"];
+covers = ["120.3", "602.2b", "608.2c", "615.1a", "615.3", "615.4", "615.7"];
+
+state {
+  mana A = { colorless: 1 };
+  card "Revered Elder" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A pass priority;
+  B cast "Shock" as $blast targeting $source;
+}

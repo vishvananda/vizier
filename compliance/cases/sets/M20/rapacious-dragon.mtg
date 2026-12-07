@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.M20.rapacious-dragon";
+case = "Rapacious Dragon flies and creates exactly two artifact Treasure tokens whose tap and sacrifice produces spendable colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Rapacious Dragon", "flying", "enters", "create-token", "Treasure"];
+covers = ["702.9a", "603.2", "603.6a", "111.10a", "106.1", "605.1a", "605.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 4 };
+  card "Rapacious Dragon" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 5, "-1/-1": 3}; }
+  card "Rapacious Dragon" as $dragon { owner = A; zone = hand; }
+  card "Reach Through Mists" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast $dragon hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast $spell targeting A;
+  A pass priority;
+  B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.triggers.controller_draw_targeted_drain";
+case = "A draw trigger lets its controller choose an opponent who loses life, then gains that much life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "draw", "life-gain", "life-loss", "persistence:draw-trigger-target", "target", "trigger"];
+covers = ["119.3", "603.2", "603.3d", "608.2c"];
+
+template {
+  subject @subject from "Queza, Augur of Agonies";
+  parameters { pool = { blue: 1 }; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card @subject as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $draw { owner = A; zone = A.hand; }
+  card "Island" as $drawn { owner = A; zone = A.library; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $draw hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $observer choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

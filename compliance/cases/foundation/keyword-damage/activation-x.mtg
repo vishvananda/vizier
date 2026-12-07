@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.keyword_damage.activation_x";
+case = "Silklash Spider applies the X paid for its activation to each flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "keyword-filter", "boundary:recipient-root-order", "persistence:keyword-damage-activation-x"];
+covers = ["107.3a", "602.2b", "608.2c"];
+
+state {
+  mana A = { green: 2, colorless: 3 };
+  card oracle "2d0c73da-ed8c-44fc-abd9-7c344b1f890d" as $source { owner = A; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = A; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $other_flyer { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 hold choosing { variable x = 3; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

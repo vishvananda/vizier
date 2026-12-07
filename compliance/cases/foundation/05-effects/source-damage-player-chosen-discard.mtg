@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.effects.source_damage_player_chosen_discard";
+case = "Any player damaged by the source outside combat chooses one discard per damage event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "trigger", "discard", "choice", "noncombat"];
+covers = ["120.3a", "603.2", "701.9a"];
+
+state {
+  mana A = { colorless: 9 };
+  card "Viridian Longbow" as $longbow { owner = A; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag1 { owner = A; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag2 { owner = A; zone = battlefield; }
+  card "Abyssal Specter" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a_kept { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a_discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $b_kept { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b_discard { owner = B; zone = hand; }
+}
+actions {
+  A activate $longbow ability printed 2 targeting $subject;
+  A activate $subject ability printed 1 targeting A hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $a_discard;
+  A activate $bag1 ability printed 1 targeting $subject;
+  A activate $subject ability printed 1 targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $subject choice 0 = $b_discard;
+  A activate $bag2 ability printed 1 targeting $subject;
+  A activate $subject ability printed 1 targeting $subject;
+}

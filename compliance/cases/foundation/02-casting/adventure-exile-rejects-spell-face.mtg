@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.casting.adventure_exile_rejects_spell_face";
+case = "Resolved Adventure exile permission offers the main face only, so an explicit Adventure mode is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "adventure", "casting", "exile", "instant", "pump"];
+covers = ["715.3", "715.4", "715.5"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "496c9633-ff17-48df-9b24-1d8cbfd06126" as $warden { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $ally { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 4, colorless: 6 };
+}
+
+actions {
+  A cast $warden choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$ally];
+  };
+  A cast $warden choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$ally];
+  };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.untap-symbol.ready";
+case = "Farmstead Gleaner untaps while paying for its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "untap-symbol", "persistence:untap-symbol-payment"];
+covers = ["107.6", "302.6", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, white: 1 };
+  card oracle "22534fab-2c62-4113-bcea-f305ae9f664f" as $sentry { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "e26f7255-8b18-47d6-aafa-22ca22c35d2e" as $gleaner { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sentry ability printed 1;
+  A activate $gleaner ability printed 2 creating $activation hold;
+  checkpoint;
+  A pass priority;
+}

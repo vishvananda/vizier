@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MH2.timeless-dragon";
+case = "Timeless Dragon eternalizes with its printed cost and retains its other abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "eternalize", "copy"];
+covers = ["702.129a", "602.2b", "707.2", "707.9", "702.9", "702.29"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Timeless Dragon" as $subject { owner = A; zone = graveyard; }
+  mana A = { white: 2, colorless: 4 };
+  card "Timeless Dragon" as $cycler { owner = A; zone = hand; }
+  card "Timeless Dragon" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plains" as $plains { owner = A; zone = library; }
+  card "Plains" as $b_draw { owner = B; zone = library; }
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $subject ability printed 3;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $plains;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$blocker -> $flyer];
+}

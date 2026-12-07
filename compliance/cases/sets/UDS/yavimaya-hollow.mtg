@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.UDS.yavimaya-hollow";
+case = "Yavimaya Hollow spends its colorless mana and regenerates a creature from destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Yavimaya Hollow", "land", "mana", "regeneration"];
+covers = ["605.1a", "701.15a", "701.15b"];
+
+state {
+  card "Yavimaya Hollow" as $hollow { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; damage = 1; }
+  card "Fortress Crab" as $spatial_target { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $hollow ability printed 1;
+  A cast "Spatial Contortion" as $colorless_payoff targeting $spatial_target;
+  A activate $island ability printed 1;
+  A cast "Twiddle" as $untapper targeting $hollow;
+  A choose for $untapper choice 0 = untap;
+  A activate $forest ability printed 1;
+  A activate $hollow ability printed 2 targeting $creature;
+  A activate $swamp ability printed 1;
+  A cast "Dark Ritual" as $ritual;
+  A cast "Murder" as $destroy targeting $creature;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CON.fiery-fall";
+case = "Fiery Fall deals exactly five damage and basic landcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Fiery Fall", "damage", "basic-landcycling", "search"];
+covers = ["120.3a", "701.23", "701.24", "702.29"];
+
+state {
+  card "Fiery Fall" as $fall_five { owner = A; controller = A; zone = hand; }
+  card "Fiery Fall" as $fall_six { owner = A; controller = A; zone = hand; }
+  card "Fiery Fall" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Colossapede" as $five { owner = B; controller = B; zone = battlefield; }
+  card "Cowl Prowler" as $six { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Maze of Ith" as $nonbasic { owner = A; zone = library; }
+  mana A = { red: 14 };
+}
+
+actions {
+  A cast $fall_five targeting $five;
+  A cast $fall_six targeting $six;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+}

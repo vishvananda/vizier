@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.SNC.cabaretti-initiate";
+case = "Cabaretti Initiate pays its hybrid activation and deals double-strike damage this turn and normal damage on its next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Cabaretti Initiate", "activated-ability", "hybrid-mana", "double-strike", "combat", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "702.4a", "702.4b", "510.1"];
+
+state {
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Cabaretti Initiate" as $initiate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A activate $initiate ability printed 1;
+  A pass priority; B pass priority;
+  A attack [$initiate] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A attack [$initiate] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

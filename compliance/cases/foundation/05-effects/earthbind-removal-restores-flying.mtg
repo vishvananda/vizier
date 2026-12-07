@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.earthbind_removal_restores_flying";
+case = "Removing an Earthbind-style Aura restores flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "continuous-effect", "damage", "flying", "zone-change"];
+covers = ["303.4", "400.7", "608.2h", "611.3b", "613.1f", "702.9a"];
+
+state {
+  card "Azure Drake" as $flyer { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, white: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Earthbind" as $bind targeting $flyer;
+  A cast "Demystify" as $destroy targeting $bind;
+  A cast "Hurricane" as $flying_damage choosing { variable x = 2; };
+}

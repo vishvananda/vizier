@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.combat.source_combat_draw_unblocked";
+case = "Combat damage draws one card for the controller, regardless of ownership or damage amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:combat-draw", "combat", "damage", "draw", "trigger"];
+covers = ["120.3a", "510.2", "603.2", "603.3", "121.2"];
+
+template {
+  subject @subject from "Stealer of Secrets";
+  parameters { life_after = 18; }
+}
+
+state {
+  card @subject as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Ornithopter" as $draw2; card "Ornithopter" as $draw1; }
+  card "Ornithopter" as $opponent_draw { owner = B; zone = library; }
+
+}
+actions { A attack [$subject] at B; }

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Standing Troops",
+  "oracle_id": "9e9d5242-424d-4f61-b625-806295dbb0c7",
+  "collector_numbers": [
+    "48",
+    "48★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.6ED.standing-troops",
+    "set.6ED.standing-troops.vigilance",
+    "set.7ED.standing-troops",
+    "set.7ED.standing-troops.vigilance",
+    "set.8ED.standing-troops",
+    "set.8ED.standing-troops.vigilance",
+    "set.EXO.standing-troops",
+    "set.EXO.standing-troops.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.standing-troops",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.7ED.standing-troops.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

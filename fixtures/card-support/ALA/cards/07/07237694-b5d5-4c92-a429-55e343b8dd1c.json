@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Yoked Plowbeast",
+  "oracle_id": "07237694-b5d5-4c92-a429-55e343b8dd1c",
+  "collector_numbers": [
+    "31"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cycling_colored",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_near_miss"
+  ],
+  "set_cases": [
+    "set.ALA.yoked-plowbeast",
+    "set.ALA.yoked-plowbeast.cycling"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.yoked-plowbeast",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ALA.yoked-plowbeast.cycling",
+      "template": "foundation.effects.cycling_generic_two",
+      "bindings": {
+        "pool": "{ colorless: 2 }"
+      }
+    }
+  ]
+}

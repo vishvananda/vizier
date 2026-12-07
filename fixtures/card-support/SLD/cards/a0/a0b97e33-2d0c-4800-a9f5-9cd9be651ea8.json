@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Ice Storm",
+  "oracle_id": "a0b97e33-2d0c-4800-a9f5-9cd9be651ea8",
+  "collector_numbers": [
+    "1745"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land",
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.destroy_target_land_rejects_creature"
+  ],
+  "set_cases": [
+    "set.2ED.land_destruction_spells"
+  ]
+}

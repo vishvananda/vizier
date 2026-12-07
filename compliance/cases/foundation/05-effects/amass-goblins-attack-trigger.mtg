@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.amass_goblins_attack_trigger";
+case = "A controller's attack triggers amass Goblins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "amass", "attack", "trigger"];
+covers = ["603.2", "701.47a", "701.47b"];
+
+
+state {
+  card oracle "c394b767-620c-4310-b78f-ece312259e46" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  A pass priority;
+  B pass priority;
+}

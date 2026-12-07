@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Diabolic Machine",
+  "oracle_id": "afd9b232-3f46-40c5-b1cf-2a7e8c955eba",
+  "collector_numbers": [
+    "314"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.4ED.diabolic-machine",
+    "set.4ED.diabolic-machine.activated-regenerate",
+    "set.5ED.diabolic-machine",
+    "set.5ED.diabolic-machine.activated-regenerate",
+    "set.DRK.diabolic-machine",
+    "set.DRK.diabolic-machine.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.4ED.diabolic-machine",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 4,
+        "subtypes": "[\"Construct\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.4ED.diabolic-machine.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ colorless: 3 }",
+        "position": 1
+      }
+    }
+  ]
+}

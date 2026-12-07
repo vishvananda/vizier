@@ -1,0 +1,11 @@
+legal;
+$destroy.zone = A.graveyard;
+$earthbend.zone = A.graveyard;
+$creature.zone = B.graveyard;
+$land.zone = battlefield;
+$land.card_types = ["Artifact", "Land"];
+$land.tapped = true;
+$land.counter["+1/+1"] = absent;
+$exile.zone = A.graveyard;
+B.life = 17;
+stack.objects = [];

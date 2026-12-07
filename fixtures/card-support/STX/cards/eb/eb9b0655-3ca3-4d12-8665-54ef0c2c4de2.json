@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Relic Sloth",
+  "oracle_id": "eb9b0655-3ca3-4d12-8665-54ef0c2c4de2",
+  "collector_numbers": [
+    "223"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.STX.relic-sloth",
+    "set.STX.relic-sloth.menace",
+    "set.STX.relic-sloth.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STX.relic-sloth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red, white]",
+        "power": 4,
+        "subtypes": "[\"Beast\", \"Sloth\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.STX.relic-sloth.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.STX.relic-sloth.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

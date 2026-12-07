@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.LGN.macetail-hystrodon";
+case = "Macetail Hystrodon attacks with first strike and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Macetail Hystrodon", "first-strike", "haste", "combat", "cycling", "generic-mana", "discard", "draw"];
+covers = ["508.1", "509.1", "510.2", "602.2b", "608.2c", "701.8a", "702.7", "702.10", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Macetail Hystrodon" as $attacker { owner = A; controller = A; zone = hand; }
+  card "Macetail Hystrodon" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Alpine Grizzly" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 9 };
+}
+
+actions {
+  A cast $attacker;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $cycler ability printed 2;
+  A pass priority;
+  B pass priority;
+}

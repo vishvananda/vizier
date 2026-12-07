@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.WHO.become-the-pilot";
+case = "Become the Pilot takes control of a noncommander creature and gives it +2/+2 while preserving its owner-bound blocking restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Become the Pilot", "aura", "control", "power-toughness", "blocking"];
+covers = ["303.4a", "611.2a", "613.1", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 5 };
+  card "Fortress Crab" as $blocker { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Raging Cougar" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Become the Pilot" as $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+}

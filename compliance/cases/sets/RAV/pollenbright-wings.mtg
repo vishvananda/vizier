@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.RAV.pollenbright-wings";
+case = "Pollenbright Wings grants flying and creates a Saproling for each combat damage dealt to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Pollenbright Wings", "Aura", "flying", "combat damage", "Saproling", "token"];
+covers = ["303.4", "613.1f", "603.2", "510.1", "608.2c", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 4 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Pollenbright Wings" as $wings { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staunch Shieldmate" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $wings targeting $host;
+  A attack [$host] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

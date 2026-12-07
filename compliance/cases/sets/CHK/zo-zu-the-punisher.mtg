@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.CHK.zo-zu-the-punisher";
+case = "Zo-Zu damages the controller of each land that enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Zo-Zu the Punisher", "land", "enters", "damage", "controller"];
+covers = ["603.1", "603.2", "603.3", "120.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Zo-Zu the Punisher" as $zo_zu { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = B.hand; }
+}
+
+actions {
+  B play $land;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Viashino Slasher",
+  "oracle_id": "63908256-a8a4-494f-b5b1-4b92c064af1d",
+  "collector_numbers": [
+    "149"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.RAV.viashino-slasher",
+    "set.RAV.viashino-slasher.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.viashino-slasher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Lizard\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.RAV.viashino-slasher.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 1,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": -1
+      }
+    }
+  ]
+}

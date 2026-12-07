@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.stack.optional_copy_permanent_spell";
+case = "Owlin Spiralmancer copies Walking Ballista with X equal to two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast-ordinal", "copy", "optional", "boundary:recipient-root-order", "persistence:optional-copy-permanent-spell"];
+covers = ["111.13", "603.3", "608.2d", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "36d6d6c0-721c-40c3-b81f-4f027fcf847e" as $owlin { owner = A; zone = battlefield; }
+  card oracle "4b515bb0-f275-4400-8032-3173b799ab40" as $ballista { owner = A; zone = hand; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A cast $ballista hold choosing { variable x = 2; };
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $owlin choice 0 = 1;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

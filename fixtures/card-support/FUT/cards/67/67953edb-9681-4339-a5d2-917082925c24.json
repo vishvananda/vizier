@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Bogardan Lancer",
+  "oracle_id": "67953edb-9681-4339-a5d2-917082925c24",
+  "collector_numbers": [
+    "95"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bloodthirst.fixed_values",
+    "foundation.bloodthirst.near_miss",
+    "foundation.bloodthirst.noncast_entry",
+    "foundation.bloodthirst.prevented_damage",
+    "foundation.bloodthirst.prior_turn",
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker"
+  ],
+  "set_cases": [
+    "set.FUT.bogardan-lancer"
+  ]
+}

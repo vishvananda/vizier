@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.observed_card_activation_exiles_top";
+case = "Puresight Merrow untaps to inspect and exile its controller's top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-information", "optional", "exile", "untap-symbol", "boundary:recipient-root-order", "persistence:observed-card-activation-exiles-top"];
+covers = ["107.6", "401.2", "602.2b", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "012c665c-24b1-49d6-b575-2b4ee1c3a833" as $source { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lower;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $top;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A choose for $source choice 0 = [$top];
+}

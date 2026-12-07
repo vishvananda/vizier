@@ -1,0 +1,51 @@
+{
+  "args": {
+    "affected": {
+      "Players": {
+        "args": {
+          "kind": "AbilityController"
+        },
+        "kind": "One"
+      }
+    },
+    "changes": [
+      {
+        "args": {
+          "ActivationCost": {
+            "abilities": {
+              "args": {
+                "args": "Mana",
+                "kind": "OnStack"
+              },
+              "kind": "Not"
+            },
+            "change": {
+              "Reduce": {
+                "args": [
+                  {
+                    "args": {
+                      "family": "CostReductionSymbol",
+                      "form": "CostReduceGeneric",
+                      "operands": [
+                        {
+                          "args": 2,
+                          "kind": "Integer"
+                        }
+                      ]
+                    },
+                    "kind": "Term"
+                  }
+                ],
+                "kind": "List"
+              }
+            },
+            "floor": 1
+          }
+        },
+        "kind": "PlayerRule"
+      }
+    ],
+    "kind": "Ordinary"
+  },
+  "kind": "Static"
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.infect_full_prevention";
+case = "Prevention reduces infect poison to the damage actually dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "infect", "damage", "counter"];
+covers = ["702.90a", "702.90b", "120.3b", "120.3d"];
+
+state {
+  mana A = { black: 1, red: 1, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Spikeshot Goblin" as $infector { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Healing Salve" as $healer choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast "Tainted Strike" as $grant targeting $infector;
+  A activate $infector ability printed 1 targeting B;
+}

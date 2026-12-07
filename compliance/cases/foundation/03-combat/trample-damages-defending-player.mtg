@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.combat.trample_damages_defending_player";
+case = "Trample assigns excess combat damage to the defending player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "trample", "damage-assignment"];
+covers = ["702.19a", "702.19b"];
+
+state {
+  card "Earthshaking Si" as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 2, B: 3];
+}

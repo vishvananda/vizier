@@ -1,0 +1,62 @@
+compliance = 3;
+id = "foundation.effects.entry_opponent_reduction_variants";
+case = "Opponent-only entry reductions apply independent signed amounts to current controllers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "opponent", "power-toughness"];
+covers = ["115.1d", "603.6a", "608.2b", "611.2a", "514.2"];
+
+definitions {
+  card @s0 { name = "Generic Reducer 0"; mana_cost = [colored blue 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters, target creature an opponent controls gets -1/-1 until end of turn."; }
+  card @s1 { name = "Generic Reducer 1"; mana_cost = [colored blue 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters, target creature an opponent controls gets -2/-0 until end of turn."; }
+  card @s2 { name = "Generic Reducer 2"; mana_cost = [colored blue 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters, target creature an opponent controls gets -1/-0 until end of turn."; }
+  card @s3 { name = "Generic Reducer 3"; mana_cost = [colored blue 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters, target creature an opponent controls gets -0/-3 until end of turn."; }
+  card @s4 { name = "Generic Reducer 4"; mana_cost = [colored blue 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters, target creature an opponent controls gets -4/-2 until end of turn."; }
+}
+state {
+  mana A = { blue: 5 };
+  card @s0 as $s0 { owner = A; zone = hand; }
+  card "Axebane Beast" as $t0 { counters = {"+1/+1": 1}; owner = A; controller = B; zone = battlefield; }
+  card @s1 as $s1 { owner = A; zone = hand; }
+  card "Axebane Beast" as $t1 { counters = {"+1/+1": 1}; owner = A; controller = B; zone = battlefield; }
+  card @s2 as $s2 { owner = A; zone = hand; }
+  card "Axebane Beast" as $t2 { counters = {"+1/+1": 1}; owner = A; controller = B; zone = battlefield; }
+  card @s3 as $s3 { owner = A; zone = hand; }
+  card "Axebane Beast" as $t3 { counters = {"+1/+1": 1}; owner = A; controller = B; zone = battlefield; }
+  card @s4 as $s4 { owner = A; zone = hand; }
+  card "Axebane Beast" as $t4 { counters = {"+1/+1": 1}; owner = A; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $untouched { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $s0 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s0 choice 0 = $t0;
+  A pass priority;
+  B pass priority;
+  A cast $s1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s1 choice 0 = $t1;
+  A pass priority;
+  B pass priority;
+  A cast $s2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s2 choice 0 = $t2;
+  A pass priority;
+  B pass priority;
+  A cast $s3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s3 choice 0 = $t3;
+  A pass priority;
+  B pass priority;
+  A cast $s4 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s4 choice 0 = $t4;
+  A pass priority;
+  B pass priority;
+}

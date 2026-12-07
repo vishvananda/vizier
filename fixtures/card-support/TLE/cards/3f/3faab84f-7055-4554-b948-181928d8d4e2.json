@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Kindly Customer",
+  "oracle_id": "3faab84f-7055-4554-b948-181928d8d4e2",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.TLE.kindly-customer",
+    "set.TLE.kindly-customer.enters-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.kindly-customer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Citizen\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.TLE.kindly-customer.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

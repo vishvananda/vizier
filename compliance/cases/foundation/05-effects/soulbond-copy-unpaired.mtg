@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.soulbond_copy_unpaired";
+case = "Generic paired copies and both creatures create hasty copies without soulbond, exiled at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "soulbond", "copy", "haste", "delayed-exile"];
+covers = ["702.95a", "702.95b", "702.95d", "702.95e", "707.2", "707.9", "603.7", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mirage Phalanx" as $phalanx { owner = A; controller = A; zone = A.hand; }
+  card "Devoted Hero" as $partner { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2, colorless: 4 };
+}
+actions {
+ A cast $phalanx;
+ A cancel decision;
+ A attack [] at B;
+}

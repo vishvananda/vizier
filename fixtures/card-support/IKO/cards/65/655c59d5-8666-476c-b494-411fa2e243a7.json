@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Frenzied Raptor",
+  "oracle_id": "655c59d5-8666-476c-b494-411fa2e243a7",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.IKO.frenzied-raptor",
+    "set.XLN.frenzied-raptor"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.frenzied-raptor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

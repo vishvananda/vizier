@@ -1,0 +1,15 @@
+legal;
+$weaver.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Spider"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 2;
+$flyer.zone = B.graveyard;
+$survivor.zone = battlefield;
+$other_flyer.zone = B.graveyard;
+$created_token_1.controller = A;
+A.life = 20;
+battlefield.objects = [$survivor, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.PTK.wu-admiral";
+case = "Wu Admiral gets its bonus while an opponent controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Wu Admiral", "creature", "Island", "opponent", "power and toughness"];
+covers = ["604.1", "613.4b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  card "Wu Admiral" as $admiral { owner = A; controller = A; zone = battlefield; }
+  card "Wu Admiral" as $unbuffed { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

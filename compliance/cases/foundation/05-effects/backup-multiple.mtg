@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.backup.backup_multiple";
+case = "Two printed backup creatures add separate counters and grant vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "backup", "counter", "trigger"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "608.2b", "611.2a"];
+
+state {
+  mana A = { colorless: 7, black: 2, white: 1 };
+  card oracle "5437f560-7f61-4326-be8e-15d74bf4e6ec" as $first { owner = A; zone = hand; }
+  card oracle "79c90a68-1c31-4e16-be53-1304132da80f" as $second { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A attack [$recipient] at B hold;
+}

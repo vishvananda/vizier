@@ -1,0 +1,137 @@
+//! Decode the shared counter-move actions without mutating game state.
+use super::{
+    CoreActionEffect, EvaluationError, ProgramEffect, RegisterFile, RuntimeValue, int_value,
+    object_set_value, object_value, player_value, require, target_value,
+};
+use crate::state::{ObjectReference, TargetRef};
+use vizier_rules::{ActionKind, Register, ValueType};
+
+pub(super) fn evaluate(
+    action: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [source, destination, counter, count] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(action));
+    };
+    let (destination, counter) = if action == ActionKind::TransferChosenCounters {
+        let TargetRef::Object(object) = target_value(registers, destination.index)? else {
+            return Err(EvaluationError::UnsupportedAction(action));
+        };
+        let RuntimeValue::CounterKind(kind) =
+            require(registers, counter.index, ValueType::CounterKind)?
+        else {
+            return Err(EvaluationError::UnsupportedAction(action));
+        };
+        (ObjectReference::Live(*object), *kind)
+    } else {
+        (
+            object_value(registers, destination.index)?.clone(),
+            crate::game::source_counter::kind_id_from_runtime_tag(int_value(
+                registers,
+                counter.index,
+            )?)
+            .ok_or(EvaluationError::UnsupportedAction(action))?,
+        )
+    };
+    let count = int_value(registers, count.index)?;
+    if count < 0 {
+        return Err(EvaluationError::InvalidActionCount(count));
+    }
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::TransferCounters {
+            source: target_value(registers, source.index)?.clone(),
+            destination,
+            counter,
+            count,
+        },
+    ));
+    Ok(())
+}
+
+pub(super) fn duplicate_departed(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    maximum: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [donor, destination] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::DuplicateDepartedCounters,
+        ));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::DuplicateDepartedCounters {
+            donor: object_value(registers, donor.index)?.clone(),
+            destination: target_value(registers, destination.index)?.clone(),
+            maximum,
+        },
+    ));
+    Ok(())
+}
+
+pub(super) fn adjust_existing(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    maximum: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let invalid = EvaluationError::UnsupportedAction(ActionKind::AdjustExistingCounters);
+    let [recipient, chooser] = inputs else {
+        return Err(invalid);
+    };
+    let TargetRef::Object(target) = target_value(registers, recipient.index)? else {
+        return Err(invalid);
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::AdjustExistingCounters(crate::state::CounterAdjustmentInstruction {
+            target: *target,
+            player: player_value(registers, chooser.index)?,
+            maximum,
+            current_kind: None,
+            add: Vec::new(),
+        }),
+    ));
+    Ok(())
+}
+
+pub(super) fn distribute(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    maximum: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let action = ActionKind::DistributeCountersAtResolution;
+    let [chooser, candidates, counter, total] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(action));
+    };
+    let chooser = player_value(registers, chooser.index)?;
+    let total = int_value(registers, total.index)?;
+    if total < 0 {
+        return Err(EvaluationError::InvalidActionCount(total));
+    }
+    let counter =
+        crate::game::source_counter::kind_id_from_runtime_tag(int_value(registers, counter.index)?)
+            .ok_or(EvaluationError::UnsupportedAction(action))?;
+    let candidates = object_set_value(registers, candidates.index)?;
+    if candidates.len() > usize::from(maximum) {
+        return Err(EvaluationError::UnsupportedAction(action));
+    }
+    let candidates = candidates
+        .iter()
+        .map(|reference| match reference {
+            ObjectReference::Live(object) => Ok(*object),
+            ObjectReference::LastKnown(_) => Err(EvaluationError::UnsupportedAction(action)),
+        })
+        .collect::<Result<_, _>>()?;
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::CounterDistribution(crate::state::CounterDistributionInstruction {
+            chooser,
+            counter,
+            total,
+            candidates,
+        }),
+    ));
+    Ok(())
+}

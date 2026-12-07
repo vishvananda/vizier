@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Abrade",
+  "oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+  "collector_numbers": [
+    "83"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.modal_destroy_artifact_modes",
+    "foundation.effects.modal_destroy_damage_mode",
+    "foundation.effects.modal_destroy_indestructible_artifact",
+    "foundation.effects.modal_destroy_rejects_nonartifact",
+    "foundation.effects.modal_destroy_rejects_two_modes"
+  ],
+  "set_cases": [
+    "set.HOU.abrade"
+  ]
+}

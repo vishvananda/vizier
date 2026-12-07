@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.attached_received_damage_gains_aura_controllers_life";
+case = "Generic attached trigger gains life for damage dealt by and dealt to its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Soul Link", "Aura", "damage", "life", "trigger"];
+covers = ["303.4", "603.2", "603.3", "119.3", "120.3a"];
+
+
+state {
+  mana A = { white: 1, black: 1, red: 1, colorless: 1 };
+  card "Dutiful Servants" as $host {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Soul Link" as $aura targeting $host;
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $bolt targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$host -> $attacker];
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.WAR.casualties-of-war";
+case = "Casualties of War can choose one mode or all five while leaving unselected permanents alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Casualties of War", "modal", "destroy", "target"];
+covers = ["601.2b", "608.2c", "700.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Casualties of War" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Casualties of War" as $single { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $single_artifact { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $untargeted { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $planeswalker { counters = {"loyalty": 3}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 4, green: 4, colorless: 4 };
+}
+
+actions {
+  A cast $single choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$single_artifact];
+  };
+  A cast $spell hold choosing {
+    mode_group 1 = [mode 1, mode 2, mode 3, mode 4, mode 5];
+    target_group 1 = [$artifact];
+    target_group 2 = [$creature];
+    target_group 3 = [$enchantment];
+    target_group 4 = [$land];
+    target_group 5 = [$planeswalker];
+  };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Vexing Gull",
+  "oracle_id": "1a36d2a8-6117-4828-bbe2-bc63212d29d8",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.THB.vexing-gull",
+    "set.THB.vexing-gull.flash",
+    "set.THB.vexing-gull.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THB.vexing-gull",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.THB.vexing-gull.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.THB.vexing-gull.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

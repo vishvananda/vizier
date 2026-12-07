@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ARN.hurr_jackal";
+case = "Hurr Jackal stops a shield from regenerating its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Hurr Jackal", "activated-ability", "destroy", "regeneration", "targeting"];
+covers = ["115.1c", "602.2b", "608.2c", "611.2a", "701.8a", "701.15c"];
+
+state {
+  card "Hurr Jackal" as $jackal { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, green: 1, colorless: 1, black: 2 };
+}
+
+actions {
+  A cast "Mending Touch" as $shield targeting $victim;
+  A activate $jackal ability printed 1 targeting $victim;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+}

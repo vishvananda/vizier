@@ -1,0 +1,12 @@
+legal;
+$normal.zone = battlefield;
+$expiring.zone = A.graveyard;
+$target.zone = battlefield;
+$expired_target.zone = battlefield;
+$other.power = 2;
+$other.toughness = 2;
+turn.step = cleanup;
+stack.objects = [];
+$target.power = 2;
+$target.toughness = 3;
+$expired_target.toughness = 3;

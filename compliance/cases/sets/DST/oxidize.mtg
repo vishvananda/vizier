@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.DST.oxidize";
+case = "Oxidize destroys a targeted artifact despite its regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Oxidize", "artifact", "destroy", "can't be regenerated"];
+covers = ["115.1a", "601.2c", "608.2c", "701.8a", "701.15c"];
+
+state {
+  card "Oxidize" as $oxidize { owner = A; zone = hand; }
+  card "Mending Touch" as $shield { owner = A; zone = hand; }
+  card "Sliver Construct" as $target { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $shield targeting $target;
+  A cast $oxidize targeting $target;
+}

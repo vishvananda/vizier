@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.OGW.baloth-null";
+case = "Baloth Null returns zero, one, or two target creature cards when it enters by casting or reanimation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Baloth Null", "creature", "enters-the-battlefield", "trigger", "graveyard", "return-to-hand", "target"];
+covers = ["400.7", "603.2", "603.6a", "608.2c"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Baloth Null" as $baloth { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $first { owner = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $second { owner = A; zone = A.graveyard; }
+  card "Baloth Null" as $baloth_zero { owner = A; controller = A; zone = A.graveyard; }
+  card "Baloth Null" as $baloth_one { owner = A; controller = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $third { owner = A; zone = A.graveyard; }
+  mana A = { colorless: 10, black: 3, green: 1 };
+}
+
+actions {
+  A cast $baloth;
+  A choose for $baloth choice 0 = [$first, $second];
+  A pass priority;
+  B pass priority;
+  A cast "Zombify" as $revive targeting $baloth_zero;
+  A choose for $baloth_zero choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast "Zombify" as $revive_one targeting $baloth_one;
+  A choose for $baloth_one choice 0 = [$third];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Devoted Hero",
+  "oracle_id": "fff6f2d0-22b5-41d0-99dc-bc817c3bd166",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.devoted-hero",
+    "set.S99.devoted-hero"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.devoted-hero",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Elf\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

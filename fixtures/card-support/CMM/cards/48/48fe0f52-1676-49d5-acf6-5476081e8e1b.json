@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Rorix Bladewing",
+  "oracle_id": "48fe0f52-1676-49d5-acf6-5476081e8e1b",
+  "collector_numbers": [
+    "251"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.CMM.rorix-bladewing",
+    "set.CMM.rorix-bladewing.flying",
+    "set.CMM.rorix-bladewing.haste",
+    "set.EMA.rorix-bladewing",
+    "set.EMA.rorix-bladewing.flying",
+    "set.EMA.rorix-bladewing.haste",
+    "set.ONS.rorix-bladewing",
+    "set.ONS.rorix-bladewing.flying",
+    "set.ONS.rorix-bladewing.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CMM.rorix-bladewing",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.CMM.rorix-bladewing.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CMM.rorix-bladewing.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

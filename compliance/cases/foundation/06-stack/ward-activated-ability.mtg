@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.stack.ward_activated_ability";
+case = "Ward counters an opponent's targeted activated ability when payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "ward", "targeting", "activated-ability", "counter"];
+covers = ["115.1c", "602.2", "603.3", "702.21a", "701.5a"];
+
+
+state {
+  card oracle "4e4a21a8-9332-4aeb-8519-949feb211294" as $ward {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+}
+
+actions {
+  B activate $pinger ability printed 1 targeting $ward;
+  B payment cancel;
+}

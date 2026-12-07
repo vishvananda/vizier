@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.minimum-three-blockers.forced-three-required";
+case = "forced-three-required";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "minimum-three-blockers"];
+covers = ["509.1b", "509.1c", "611.3b"];
+state {
+  mana A = { green: 2, colorless: 1 };
+  card "Rampaging Ceratops" as $subject { counters = {"-1/-1": 1, "+0/+1": 5}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $b0 { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $b1 { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $b2 { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Lure" as $requirement targeting $subject;
+  A attack [$subject] at B hold;
+  B block [];
+}

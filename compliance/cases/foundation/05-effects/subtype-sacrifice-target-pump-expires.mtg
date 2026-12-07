@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.subtype_sacrifice_target_pump_expires";
+case = "Repeated subtype sacrifice pumps accept an opposing Giant and expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "subtype", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "514.2", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Hearthcage Giant" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Flamekin Brawler" as $first { owner = B; controller = A; zone = battlefield; }
+  card "Flamekin Brawler" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Highland Giant" as $target { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target choosing { sacrifice = $first; };
+  A activate $source ability printed 2 targeting $target choosing { sacrifice = $second; };
+  A pass priority;
+  B pass priority;
+}

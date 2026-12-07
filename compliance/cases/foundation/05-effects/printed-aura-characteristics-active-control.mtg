@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.printed_aura_characteristics_active_control";
+case = "Type, color, base values, abilities and control restore independently after each source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect", "characteristics"];
+covers = ["303.4", "400.7", "611.3b", "613.1d", "613.1f", "613.4b"];
+
+
+state {
+  mana A = { blue: 3, white: 6, colorless: 10 };
+  card oracle "1d25b831-c1de-4f79-bbb3-1582eda96452" as $mutated { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d25b831-c1de-4f79-bbb3-1582eda96452" as $frozen { owner = B; controller = B; zone = battlefield; }
+  card oracle "1d25b831-c1de-4f79-bbb3-1582eda96452" as $dominated { owner = B; controller = B; zone = battlefield; }
+  card oracle "1d25b831-c1de-4f79-bbb3-1582eda96452" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "05a4f8ff-49da-42af-add5-6248c4b0644b" as $mutation targeting $mutated;
+  A cast oracle "648aead4-dc0b-47bc-911c-8dcd2cfd32d3" as $freeze targeting $frozen;
+  A cast oracle "ebdace8f-8e8e-411b-b1d5-5b27cca7d9fb" as $domination targeting $dominated;
+}

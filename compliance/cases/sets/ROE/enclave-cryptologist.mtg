@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ROE.enclave-cryptologist";
+case = "Enclave Cryptologist draws then discards at level two and only draws at level three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Enclave Cryptologist", "level up", "draw", "discard", "choice"];
+covers = ["711.2", "711.3", "702.87a", "121.2", "701.9a"];
+
+state {
+  card "Enclave Cryptologist" as $lower { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 1}; }
+  card "Enclave Cryptologist" as $upper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 2}; }
+  card "Urza's Bauble" as $discarded { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Welding Jar" as $upper_draw;
+    card "Welding Jar" as $lower_draw;
+  }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A activate $lower ability printed 1;
+  A activate $upper ability printed 1;
+  A activate $lower ability printed 4;
+  A choose for $lower choice 0 = $discarded;
+  A activate $upper ability printed 7;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.SOI.behind-the-scenes";
+case = "Behind the Scenes stacks boosts on existing creatures, permits equal-power blocks, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Behind the Scenes", "skulk", "activated-ability", "power", "toughness"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "611.2c", "702.118a", "702.118b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Behind the Scenes" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $teammate { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Wolf-Rider" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cerodon Yearling" as $late { owner = A; zone = hand; }
+  card "Kraken Hatchling" as $opponent { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 9, white: 3, red: 1 };
+}
+
+actions {
+  A activate $enchantment ability printed 2;
+  A activate $enchantment ability printed 2;
+  A cast $late;
+  A attack [$attacker, $teammate, $late] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  B attack [$opponent] at A hold;
+  A block [$late -> $opponent];
+  B pass priority; A pass priority;
+}

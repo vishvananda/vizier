@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MMQ.warmonger";
+case = "An opponent activates Warmonger's ability to damage ground creatures and both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Warmonger", "activated-ability", "any-player-may-activate", "mass-damage", "nonflying-filter"];
+covers = ["120.3a", "120.3e", "602.2a", "602.2b", "608.2c", "702.9a"];
+
+state {
+  mana A = { red: 2 };
+  card "Warmonger" as $monger {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Dawn Gryff" as $flyer { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $ground { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $monger ability printed 1;
+}

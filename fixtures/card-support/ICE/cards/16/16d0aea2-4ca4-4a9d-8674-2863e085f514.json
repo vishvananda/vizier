@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Chaos Lord",
+  "oracle_id": "16d0aea2-4ca4-4a9d-8674-2863e085f514",
+  "collector_numbers": [
+    "178"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.control_change_creature_cannot_attack",
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.control_ends_when_source_control_changes"
+  ],
+  "set_cases": [
+    "set.ICE.chaos-lord",
+    "set.ICE.chaos-lord-parity-changes"
+  ]
+}

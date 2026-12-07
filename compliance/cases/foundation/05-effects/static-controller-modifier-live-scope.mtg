@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.static_controller_modifier_live_scope";
+case = "Static controller modifiers stack, include later arrivals and stop contributing on departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "static", "controller", "power", "toughness"];
+covers = ["109.5", "611.3", "613.1", "613.4"];
+
+state {
+  mana A = { white: 3 };
+  card "Anthem of Champions" as $first { owner = B; controller = A; zone = battlefield; }
+  card "Anthem of Champions" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $friendly { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $foreign { owner = A; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $late { owner = A; zone = A.hand; }
+  card "Armored Warhorse" as $uncast { owner = A; zone = A.hand; }
+  player B { life = 20; }
+}
+actions {
+  A attack [$friendly] at B;
+  A cast "Demystify" as $remove targeting $first;
+  A cast $late;
+}

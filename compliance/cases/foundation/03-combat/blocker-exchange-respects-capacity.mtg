@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.combat.blocker-exchange-respects-capacity";
+case = "Exchanging blockers preserves their assignments when one cannot block all incoming attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking", "blocker-exchange", "block-capacity"];
+covers = ["509.1a", "509.1b", "510.1", "608.2c"];
+
+state {
+  card "Sorrow's Path" as $exchange { owner = A; zone = battlefield; }
+  card "Fortress Crab" as $first { counters = {"+1/+1": 1}; owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $second { counters = {"+1/+1": 1}; owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $third { counters = {"+1/+1": 1}; owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Catacomb Crocodile" as $one { owner = B; zone = battlefield; }
+  card "Wall of Glare" as $two { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$first, $second, $third] at B hold;
+  B block [$two -> $first, $two -> $second, $one -> $third];
+  A activate $exchange ability printed 1 hold choosing { target_group 1 = [$one, $two]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

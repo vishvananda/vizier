@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ROE.beastbreaker-of-bala-ged";
+case = "Beastbreaker levels through its bounded band into a trampling 6/6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "leveler", "level up", "trample"];
+covers = ["711.2", "711.3", "702.87a", "702.19"];
+state {
+  card "Beastbreaker of Bala Ged" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Beastbreaker of Bala Ged" as $base { owner = A; controller = A; zone = battlefield; }
+  card "Beastbreaker of Bala Ged" as $low { owner = A; controller = A; zone = battlefield; counters = {"level": 1}; }
+  card "Beastbreaker of Bala Ged" as $edge { owner = A; controller = A; zone = battlefield; counters = {"level": 3}; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 8, green: 4 };
+}
+actions {
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 1, B: 5];
+}

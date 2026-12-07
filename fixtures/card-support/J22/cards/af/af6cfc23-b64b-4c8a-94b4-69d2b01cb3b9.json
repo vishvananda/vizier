@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Octoprophet",
+  "oracle_id": "af6cfc23-b64b-4c8a-94b4-69d2b01cb3b9",
+  "collector_numbers": [
+    "329"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_scry_template",
+    "foundation.effects.entry_scry_controller",
+    "foundation.effects.entry_scry_empty_library",
+    "foundation.effects.entry_scry_one_bottom",
+    "foundation.effects.entry_scry_short_library",
+    "foundation.effects.entry_scry_three_bottom_order",
+    "foundation.effects.entry_scry_two_order",
+    "foundation.effects.entry_scry_two_split",
+    "foundation.effects.entry_scry_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.J22.octoprophet",
+    "set.J22.octoprophet.when-this-creature-enters-scry-n",
+    "set.JMP.octoprophet",
+    "set.JMP.octoprophet.when-this-creature-enters-scry-n",
+    "set.M20.octoprophet",
+    "set.M20.octoprophet.when-this-creature-enters-scry-n"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J22.octoprophet",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Octopus\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.J22.octoprophet.when-this-creature-enters-scry-n",
+      "template": "foundation.effects.enters_scry_template",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ blue: 1, colorless: 3 }",
+        "scry_bottom": "second",
+        "scry_remaining_bottom": "third",
+        "scry_remaining_top": "first",
+        "scry_top_choice": "none"
+      }
+    }
+  ]
+}

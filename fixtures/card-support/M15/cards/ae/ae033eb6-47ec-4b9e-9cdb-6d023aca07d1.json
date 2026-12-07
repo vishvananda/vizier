@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Gather Courage",
+  "oracle_id": "ae033eb6-47ec-4b9e-9cdb-6d023aca07d1",
+  "collector_numbers": [
+    "175"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_target_changes_stats",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.RAV.gather-courage"
+  ]
+}

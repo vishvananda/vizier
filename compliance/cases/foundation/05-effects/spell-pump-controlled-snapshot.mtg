@@ -1,0 +1,33 @@
+compliance = 4;
+id = "foundation.effects.spell_pump_controlled_snapshot";
+case = "A controller mass pump adds to existing controlled creatures only, regardless of ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "class-template", "power-toughness", "until-end-of-turn"];
+covers = ["109.5", "601.2", "608.2c", "611.2a", "611.2c", "613.4c"];
+
+template {
+  subject @pump_spell from "Charge";
+  parameters { power_change = 1; toughness_change = 1; pool = { white: 1 }; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 100; }
+  mana A = %{pool};
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $wastes_one { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $wastes_two { owner = A; controller = A; zone = battlefield; }
+  card "Pouncing Cheetah" as $late { owner = A; zone = hand; }
+  card @pump_spell as $pump_spell { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $ally { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 18}; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $borrowed { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 28}; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $opponent { owner = A; controller = B; zone = battlefield; counters = {"+1/+1": 18}; }
+  card "Ornithopter" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $pump_spell;
+  A cast $late;
+}

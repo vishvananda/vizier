@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.afterlife.separate-sources";
+case = "Afterlife triggers for both creatures under their last controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:afterlife-separate-sources", "afterlife", "parsed-oracle"];
+covers = ["702.135a", "603.10a", "111.2"];
+
+state {
+  mana A = { colorless: 3, white: 2, red: 1 };
+  card "Imperious Oligarch" as $subject { owner = B; controller = A; zone = battlefield; }
+  card "Ministrant of Obligation" as $second { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Wrath of God" as $removal;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast "Earthquake" as $witness choosing { variable x = 1; };
+}

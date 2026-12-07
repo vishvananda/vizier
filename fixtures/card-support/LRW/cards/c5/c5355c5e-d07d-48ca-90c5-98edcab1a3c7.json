@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Axegrinder Giant",
+  "oracle_id": "c5355c5e-d07d-48ca-90c5-98edcab1a3c7",
+  "collector_numbers": [
+    "151"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.LRW.axegrinder-giant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.axegrinder-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Giant\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

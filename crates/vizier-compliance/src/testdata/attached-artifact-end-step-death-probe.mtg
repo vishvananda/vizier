@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attached_artifact_end_step_death";
+case = "An Aura damages the enchanted artifact's controller on its own controller's end step and creates a token on that artifact's death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "artifact", "end-step", "death-trigger"];
+covers = ["303.4", "603.2", "603.6c", "608.2c", "120.3"];
+
+definitions {
+  card @aura { name = "Generic Artifact Damage Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant artifact\nAt the beginning of your end step, this Aura deals 2 damage to enchanted artifact's controller.\nWhen enchanted artifact is put into a graveyard, create a 2/2 red Gremlin creature token."; }
+  card @artifact { name = "Generic Enchanted Artifact"; types = [artifact]; }
+  card @destroy { name = "Generic Artifact Removal"; types = [instant]; oracle_text = "Destroy target artifact."; }
+}
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card @artifact as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast @aura as $aura targeting $artifact;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @destroy as $destroy targeting $artifact;
+}

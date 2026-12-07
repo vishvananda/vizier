@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AKH.violent-impact";
+case = "Violent Impact destroys an artifact and a land and its third copy cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Violent Impact", "sorcery", "targeted-spell", "artifact", "land", "destroy", "cycling", "discard", "draw"];
+covers = ["115.1a", "601.2c", "608.2c", "701.8a", "702.29a", "702.29b", "701.9a", "121.1", "602.2b"];
+
+state {
+  mana A = { red: 2, colorless: 8 };
+  card "Violent Impact" as $artifact_spell { owner = A; controller = A; zone = hand; }
+  card "Violent Impact" as $land_spell { owner = A; controller = A; zone = hand; }
+  card "Violent Impact" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Tormod's Crypt" as $artifact { owner = B; controller = A; zone = battlefield; }
+  card "Tropical Island" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Tormod's Crypt" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $artifact_spell targeting $artifact;
+  A cast $land_spell targeting $land;
+  A activate $cycler ability printed 2;
+}

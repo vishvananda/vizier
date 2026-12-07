@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.ATQ.strip_mine";
+case = "Strip Mine sacrifices itself to destroy a target land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Strip Mine", "destroy", "sacrifice", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  card "Strip Mine" as $mine { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $mine ability printed 2 targeting $target;
+}

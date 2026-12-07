@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ATQ.hurkyls_recall";
+case = "Hurkyl's Recall returns artifacts the target player owns regardless of controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Hurkyl's Recall", "artifact", "ownership", "targeting", "zone-change"];
+covers = ["108.3", "400.3", "608.2c"];
+
+state {
+  card "Sol Ring" as $owned_by_a {
+    owner = A; controller = B; zone = battlefield;
+  }
+  card "Mox Emerald" as $owned_by_b {
+    owner = B; controller = A; zone = battlefield;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Hurkyl's Recall" as $recall targeting A;
+}

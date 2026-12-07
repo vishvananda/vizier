@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.10E.yavimaya-coast";
+case = "Yavimaya Coast pays colorless without damage and chooses green or blue for one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Yavimaya Coast", "activated-ability", "mana", "damage"];
+covers = ["107.5", "118.3", "120.3a", "602.2b", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Yavimaya Coast" as $colorless_source { owner = A; controller = A; zone = battlefield; }
+  card "Yavimaya Coast" as $first_source { owner = A; controller = A; zone = battlefield; }
+  card "Yavimaya Coast" as $second_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $colorless_source ability printed 1;
+  A cast "Aether Spellbomb" as $colorless_spell;
+  A activate $first_source ability printed 2 producing green;
+  A cast "Seal of Strength" as $first_spell;
+  A activate $second_source ability printed 2 producing blue;
+  A cast "Seal of Removal" as $second_spell;
+}

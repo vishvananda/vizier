@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Eldrazi Devastator",
+  "oracle_id": "bc08ac66-969c-4905-a2d6-16ff565be475",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.BFZ.eldrazi-devastator",
+    "set.BFZ.eldrazi-devastator.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.eldrazi-devastator",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[]",
+        "power": 8,
+        "subtypes": "[\"Eldrazi\"]",
+        "supertypes": "none",
+        "toughness": 9
+      }
+    },
+    {
+      "case_id": "set.BFZ.eldrazi-devastator.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 8
+      }
+    }
+  ]
+}

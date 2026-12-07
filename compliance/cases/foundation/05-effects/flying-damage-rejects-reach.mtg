@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.flying_damage_rejects_reach";
+case = "A flying-restricted damage spell rejects a creature with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "targeting", "flying"];
+covers = ["115.1a", "601.2c", "702.9a"];
+
+state {
+  mana B = { green: 1 };
+  card "Silent Observer" as $eligible { owner = A; zone = battlefield; }
+  card "Arachnoid" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast "Leaf Arrow" as $spell targeting $target;
+}

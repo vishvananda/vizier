@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Abbey Gargoyles",
+  "oracle_id": "c208b959-d0e4-4a9a-8255-2c7cc7596767",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.effects.protection_detaches_matching_color_equipment",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.HML.abbey-gargoyles"
+  ]
+}

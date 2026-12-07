@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.casting.mutate_reject_wrong_owner";
+case = "Mutate rejects a wrong-owner target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mutate", "casting"];
+covers = ["702.140"];
+
+template {
+  subject @subject from "Sea-Dasher Octopus";
+  parameters { pool = { blue: 1, colorless: 1 }; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Warden of Geometries" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+}

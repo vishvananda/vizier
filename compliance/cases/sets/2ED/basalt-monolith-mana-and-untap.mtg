@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.2ED.basalt_monolith_mana_and_untap";
+case = "Basalt Monolith pays to untap and then produces three colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Basalt Monolith", "artifact", "mana", "untap"];
+covers = ["106.1b", "106.3", "106.4", "602.1", "602.2b", "605.1a", "605.3a", "605.3b", "701.26b"];
+
+state {
+  card "Basalt Monolith" as $monolith {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Mountain" as $mountain_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_three {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $monolith ability printed 3;
+  A cast "Sliver Construct" as $consumer;
+}

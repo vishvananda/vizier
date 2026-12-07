@@ -1,0 +1,81 @@
+compliance = 3;
+id = "set.TSP.viscerid-deepwalker";
+case = "Viscerid Deepwalker waits 4 own upkeeps, casts free, attacks with haste and two pumps, then loses the pumps at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Viscerid Deepwalker", "suspend", "haste", "power", "duration"];
+covers = ["602.2b", "611.2a", "613.4c", "514.2", "702.62"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A, B, A, B, A, B, A]; }
+  zone A.library bottom_to_top {
+    card "Forest" as $a_draw_1;
+    card "Forest" as $a_draw_2;
+    card "Forest" as $a_draw_3;
+    card "Forest" as $a_draw_4;
+    card "Forest" as $a_draw_5;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_draw_1;
+    card "Forest" as $b_draw_2;
+    card "Forest" as $b_draw_3;
+    card "Forest" as $b_draw_4;
+    card "Forest" as $b_draw_5;
+  }
+  mana A = { blue: 1 };
+  card "Viscerid Deepwalker" as $suspended { owner = A; controller = A; zone = hand; }
+  card "Island" as $mana_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $mana_2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $suspended ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $suspended choice 0 = $suspended;
+  A pass priority;
+  B pass priority;
+  A activate $suspended ability printed 1;
+  A activate $suspended ability printed 1;
+  A attack [$suspended] at B;
+  B attack [] at A;
+}

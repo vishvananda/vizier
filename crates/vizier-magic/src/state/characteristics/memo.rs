@@ -1,0 +1,843 @@
+//! Derived characteristics remembered for as long as a state's content lasts.
+//!
+//! A projection or a rules query derives the same object's characteristics
+//! many times over while the state cannot change, and a forked engine reads
+//! a state whose content its parent already derived from. Every state
+//! carries an epoch: each mutation renews it, and a clone shares it, since a
+//! clone's content is its parent's until either changes. What is derived
+//! from a state is kept under its epoch, so nothing stale is ever read and
+//! nothing enters a snapshot, clone or event.
+//!
+//! Cursor-only events keep the same derived epoch while advancing a separate
+//! mutation epoch for full-state hashes and cursor-sensitive queries, unless
+//! the event expires a timed rules record. Expiration drops every derived
+//! answer, including isolated entries that read their own timed designations.
+//! Other cursor changes allocate no memo layers or inherited answers.
+//!
+//! A renewal need not forget everything. The event journal knows what an
+//! event changed, and a derivation knows what it read: one that read only
+//! its own object and the card pack is *isolated*, and survives every change
+//! that leaves its object alone; one that read other objects, effects or
+//! the flow is *board-dependent*, and survives only a change to cursors.
+//! A renewed epoch therefore inherits from the epoch it replaced, less what
+//! the change dropped, and a lookup that misses walks up to the epochs it
+//! inherits from. Checked execution re-derives each cached answer for the
+//! current epoch before trusting it, following the same rule for its inputs.
+
+use std::cell::{Cell, RefCell};
+use std::collections::VecDeque;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use vizier_core::{ObjectId, PlayerId};
+
+use super::{CharacteristicError, CurrentCharacteristics, MagicState, PermanentSetCharacteristics};
+use crate::state::Timestamp;
+use crate::state::fast_hash::FastMap;
+#[cfg(any(test, feature = "runtime-profiling"))]
+use crate::state::profile::memo as profile;
+
+static NEXT_EPOCH: AtomicU64 = AtomicU64::new(1);
+
+fn fresh_epoch() -> u64 {
+    NEXT_EPOCH.fetch_add(1, Ordering::Relaxed)
+}
+
+/// Which content a state has: renewed by every mutation, shared by a clone.
+/// It is not part of the state's identity, equality or encoding.
+pub struct MemoEpoch {
+    mutation: AtomicU64,
+    derived: AtomicU64,
+}
+
+impl MemoEpoch {
+    #[must_use]
+    pub fn fresh() -> Self {
+        let epoch = fresh_epoch();
+        Self {
+            mutation: AtomicU64::new(epoch),
+            derived: AtomicU64::new(epoch),
+        }
+    }
+
+    pub(crate) fn get(&self) -> u64 {
+        self.mutation.load(Ordering::Relaxed)
+    }
+
+    /// Rule inputs, shared across cursor-only events. Full-state caches must
+    /// use `get` instead: cursors still change the state's canonical identity.
+    pub(crate) fn derived(&self) -> u64 {
+        self.derived.load(Ordering::Relaxed)
+    }
+
+    /// The content is about to change, or has, in a way nothing derived
+    /// survives.
+    pub(crate) fn renew(&self) {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_memo_renewal();
+        let next = fresh_epoch();
+        self.mutation.store(next, Ordering::Relaxed);
+        self.derived.store(next, Ordering::Relaxed);
+    }
+
+    /// The content changed as `change` says since it was at `before`: what
+    /// the change could not have touched is inherited from that epoch.
+    pub(crate) fn renew_after(&self, before: u64, change: Change) {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_memo_renewal();
+        let next = fresh_epoch();
+        self.mutation.store(next, Ordering::Relaxed);
+        if change == Change::Cursor {
+            self.derived.store(before, Ordering::Relaxed);
+        } else {
+            self.derived.store(next, Ordering::Relaxed);
+            MEMOS.with_borrow_mut(|memos| memos.inherit(next, before, change));
+        }
+    }
+}
+
+impl Clone for MemoEpoch {
+    fn clone(&self) -> Self {
+        Self {
+            mutation: AtomicU64::new(self.get()),
+            derived: AtomicU64::new(self.derived()),
+        }
+    }
+}
+
+impl Default for MemoEpoch {
+    fn default() -> Self {
+        Self::fresh()
+    }
+}
+
+impl std::fmt::Debug for MemoEpoch {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("MemoEpoch")
+    }
+}
+
+impl PartialEq for MemoEpoch {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for MemoEpoch {}
+
+/// What a mutation changed, as the event journal classifies it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Change {
+    /// Cursors and flow bookkeeping only: nothing derived is stale.
+    Cursor,
+    /// These objects' own records, and nothing that any other object's
+    /// isolated derivation reads: what read the board is stale, and what
+    /// was derived from these objects.
+    Objects(Vec<ObjectId>),
+    /// Anything: nothing derived survives.
+    Everything,
+}
+
+impl Change {
+    /// What both changes together changed.
+    pub(crate) fn join(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Everything, _) | (_, Self::Everything) => Self::Everything,
+            (Self::Cursor, change) | (change, Self::Cursor) => change,
+            (Self::Objects(mut left), Self::Objects(right)) => {
+                left.extend(right);
+                Self::Objects(left)
+            }
+        }
+    }
+
+    /// The objects this change wrote; none for a cursor change, and none
+    /// for everything, which no list describes.
+    pub(crate) fn objects(self) -> Vec<ObjectId> {
+        match self {
+            Self::Objects(objects) => objects,
+            Self::Cursor | Self::Everything => Vec::new(),
+        }
+    }
+}
+
+/// What a derivation read, which decides what it survives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Reads {
+    /// Its own object's record and the card pack alone.
+    Isolated,
+    /// Other objects, effects, relations or the flow as well.
+    Board,
+}
+
+/// A controller and when its uninterrupted control began.
+type Controller = (Option<PlayerId>, Option<Timestamp>);
+
+#[derive(Clone)]
+struct Entry<T> {
+    value: T,
+    reads: Reads,
+    /// A proof uses the full mutation epoch, even when a cursor event keeps
+    /// the same derived epoch. This also checks that the reuse was valid.
+    verified_epoch: u64,
+}
+
+/// What a renewal dropped from the epoch it inherits.
+struct Dropped {
+    /// Sorted, so a lookup asks by binary search.
+    objects: Vec<ObjectId>,
+    board: bool,
+}
+
+struct Inherited {
+    epoch: u64,
+    dropped: Dropped,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct EarlyWithoutStatic(Arc<CurrentCharacteristics>);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct WithoutStatic(Arc<CurrentCharacteristics>);
+
+type VariableRange = (i64, i64, Vec<i64>);
+
+#[derive(Default)]
+struct Memo {
+    derived: FastMap<ObjectId, Entry<Arc<CurrentCharacteristics>>>,
+    without_static: FastMap<ObjectId, Entry<WithoutStatic>>,
+    early_without_static: FastMap<ObjectId, Entry<EarlyWithoutStatic>>,
+    /// What a permanent is before layer 7, as every permanent-set
+    /// predicate, count and static-source scan reads it: derived once per
+    /// object per state rather than once per pair it takes part in.
+    before_power_toughness: FastMap<ObjectId, Entry<PermanentSetCharacteristics>>,
+    controllers: FastMap<ObjectId, Entry<Controller>>,
+    /// The payable range of `X` for a player's announcement, by the hash
+    /// of the announcement's subject. Always board-dependent.
+    variable_ranges: FastMap<(PlayerId, u64), Option<VariableRange>>,
+    /// Where an entry this memo lacks may still be found.
+    parent: Option<Inherited>,
+    /// How many inheriting epochs lie between this one and one without a
+    /// parent; flattened past a bound, so a miss walks a short chain.
+    depth: u32,
+}
+
+/// A memo table by the type it holds.
+trait Table: Clone + PartialEq + std::fmt::Debug {
+    fn table(memo: &Memo) -> &FastMap<ObjectId, Entry<Self>>;
+    fn table_mut(memo: &mut Memo) -> &mut FastMap<ObjectId, Entry<Self>>;
+}
+
+macro_rules! table {
+    ($type:ty, $field:ident) => {
+        impl Table for $type {
+            fn table(memo: &Memo) -> &FastMap<ObjectId, Entry<Self>> {
+                &memo.$field
+            }
+            fn table_mut(memo: &mut Memo) -> &mut FastMap<ObjectId, Entry<Self>> {
+                &mut memo.$field
+            }
+        }
+    };
+}
+
+table!(Arc<CurrentCharacteristics>, derived);
+table!(WithoutStatic, without_static);
+table!(EarlyWithoutStatic, early_without_static);
+table!(PermanentSetCharacteristics, before_power_toughness);
+table!(Controller, controllers);
+
+/// Memos of the most recent epochs; older ones are forgotten.
+#[derive(Default)]
+struct Memos {
+    /// Most queries use the newest epoch; avoid hashing that outer key.
+    current: Option<(u64, Memo)>,
+    by_epoch: FastMap<u64, Memo>,
+    order: VecDeque<u64>,
+}
+
+const KEPT_EPOCHS: usize = 256;
+
+// Reuse only small tables. A large board must not leave its table capacity
+// retained indefinitely after the corresponding memo epoch is evicted.
+const MAX_RECYCLED_TABLE_CAPACITY: usize = 16;
+
+fn clear_for_reuse<K, V>(table: &mut FastMap<K, V>) {
+    if table.capacity() <= MAX_RECYCLED_TABLE_CAPACITY {
+        table.clear();
+    } else {
+        *table = FastMap::default();
+    }
+}
+
+impl Memo {
+    fn clear_answers(&mut self) {
+        clear_for_reuse(&mut self.derived);
+        clear_for_reuse(&mut self.without_static);
+        clear_for_reuse(&mut self.early_without_static);
+        clear_for_reuse(&mut self.before_power_toughness);
+        clear_for_reuse(&mut self.controllers);
+        clear_for_reuse(&mut self.variable_ranges);
+    }
+}
+
+/// The longest chain of inheriting epochs a miss walks before the chain is
+/// flattened into one memo.
+const MAX_DEPTH: u32 = 12;
+
+impl Memos {
+    fn get(&self, epoch: u64) -> Option<&Memo> {
+        match &self.current {
+            Some((current, memo)) if *current == epoch => Some(memo),
+            _ => self.by_epoch.get(&epoch),
+        }
+    }
+
+    fn get_mut(&mut self, epoch: u64) -> Option<&mut Memo> {
+        match &mut self.current {
+            Some((current, memo)) if *current == epoch => Some(memo),
+            _ => self.by_epoch.get_mut(&epoch),
+        }
+    }
+
+    fn insert(&mut self, epoch: u64, parent: Option<Inherited>, depth: u32) {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        profile::insert();
+        let mut memo = Memo::default();
+        while self.order.len() >= KEPT_EPOCHS {
+            if let Some(oldest) = self.order.pop_front()
+                && let Some(mut evicted) = self.by_epoch.remove(&oldest)
+            {
+                evicted.clear_answers();
+                memo = evicted;
+            }
+        }
+        memo.parent = parent;
+        memo.depth = depth;
+        self.order.push_back(epoch);
+        if let Some((before, memo)) = self.current.replace((epoch, memo)) {
+            self.by_epoch.insert(before, memo);
+        }
+    }
+
+    fn ensure(&mut self, epoch: u64) -> &mut Memo {
+        if self.get(epoch).is_none() {
+            self.insert(epoch, None, 0);
+        }
+        self.get_mut(epoch).expect("memo just inserted")
+    }
+
+    fn inherit(&mut self, next: u64, before: u64, change: Change) {
+        let dropped = match change {
+            Change::Everything => return,
+            Change::Cursor => Dropped {
+                objects: Vec::new(),
+                board: false,
+            },
+            Change::Objects(mut objects) => {
+                objects.sort_unstable();
+                objects.dedup();
+                Dropped {
+                    objects,
+                    board: true,
+                }
+            }
+        };
+        // An epoch nothing was derived under, or one already forgotten, has
+        // nothing to inherit.
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        profile::inherit(self.get(before).is_some());
+        let Some(depth) = self.get(before).map(|memo| memo.depth + 1) else {
+            return;
+        };
+        self.insert(
+            next,
+            Some(Inherited {
+                epoch: before,
+                dropped,
+            }),
+            depth,
+        );
+        if depth > MAX_DEPTH {
+            self.flatten(next);
+        }
+    }
+
+    /// The entry for `object`, from this epoch or one it inherits from,
+    /// copied up on the way.
+    fn find_entry<T: Table>(&mut self, epoch: u64, object: ObjectId) -> Option<Entry<T>> {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        let mut lookup = profile::Lookup::default();
+        let mut current = epoch;
+        let mut board_dropped = false;
+        let (at, entry) = loop {
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            lookup.probe();
+            let memo = self.get(current)?;
+            if let Some(entry) = T::table(memo).get(&object) {
+                if entry.reads == Reads::Board && board_dropped {
+                    #[cfg(any(test, feature = "runtime-profiling"))]
+                    {
+                        lookup.outcome = profile::Outcome::Board;
+                    }
+                    return None;
+                }
+                break (current, entry.clone());
+            }
+            let parent = memo.parent.as_ref()?;
+            board_dropped |= parent.dropped.board;
+            if parent.dropped.objects.binary_search(&object).is_ok() {
+                #[cfg(any(test, feature = "runtime-profiling"))]
+                {
+                    lookup.outcome = profile::Outcome::Object;
+                }
+                return None;
+            }
+            current = parent.epoch;
+        };
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        {
+            lookup.outcome = if at == epoch {
+                profile::Outcome::Direct
+            } else {
+                profile::Outcome::Inherited
+            };
+        }
+        if at != epoch {
+            T::table_mut(self.ensure(epoch)).insert(object, entry.clone());
+        }
+        Some(entry)
+    }
+
+    #[cfg(test)]
+    fn find<T: Table>(&mut self, epoch: u64, object: ObjectId) -> Option<T> {
+        self.find_entry::<T>(epoch, object).map(|entry| entry.value)
+    }
+
+    #[cfg(test)]
+    fn keep<T: Table>(&mut self, epoch: u64, object: ObjectId, value: T, reads: Reads) {
+        self.store(
+            epoch,
+            object,
+            Entry {
+                value,
+                reads,
+                verified_epoch: 0,
+            },
+        );
+    }
+
+    fn store<T: Table>(&mut self, epoch: u64, object: ObjectId, entry: Entry<T>) {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        profile::keep(entry.reads == Reads::Isolated);
+        T::table_mut(self.ensure(epoch)).insert(object, entry);
+    }
+
+    fn find_variable_range(
+        &mut self,
+        epoch: u64,
+        key: (PlayerId, u64),
+    ) -> Remembered<Option<VariableRange>> {
+        let mut current = epoch;
+        loop {
+            let Some(memo) = self.get(current) else {
+                return Remembered::Unknown;
+            };
+            if let Some(range) = memo.variable_ranges.get(&key) {
+                let range = range.clone();
+                if current != epoch {
+                    self.ensure(epoch)
+                        .variable_ranges
+                        .insert(key, range.clone());
+                }
+                return Remembered::Known(range);
+            }
+            let Some(parent) = memo.parent.as_ref() else {
+                return Remembered::Unknown;
+            };
+            if parent.dropped.board {
+                return Remembered::Unknown;
+            }
+            current = parent.epoch;
+        }
+    }
+
+    /// Copies everything `epoch` can see from the epochs it inherits from
+    /// into its own memo, and cuts the chain.
+    fn flatten(&mut self, epoch: u64) {
+        // Nearest ancestor first, each with what is dropped between it and
+        // `epoch`, so a nearer entry wins and a dropped one is never copied.
+        let mut chain = Vec::new();
+        let mut current = epoch;
+        let mut board = false;
+        let mut objects: Vec<ObjectId> = Vec::new();
+        while let Some(parent) = self.get(current).and_then(|memo| memo.parent.as_ref()) {
+            board |= parent.dropped.board;
+            objects.extend(&parent.dropped.objects);
+            objects.sort_unstable();
+            objects.dedup();
+            chain.push((parent.epoch, board, objects.clone()));
+            current = parent.epoch;
+        }
+        let mut flat = std::mem::take(self.get_mut(epoch).expect("memo to flatten"));
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        profile::flatten(chain.len());
+        for (ancestor, board_dropped, dropped) in chain {
+            let Some(memo) = self.get(ancestor) else {
+                break;
+            };
+            copy_missing(&memo.derived, &mut flat.derived, board_dropped, &dropped);
+            copy_missing(
+                &memo.without_static,
+                &mut flat.without_static,
+                board_dropped,
+                &dropped,
+            );
+            copy_missing(
+                &memo.early_without_static,
+                &mut flat.early_without_static,
+                board_dropped,
+                &dropped,
+            );
+            copy_missing(
+                &memo.before_power_toughness,
+                &mut flat.before_power_toughness,
+                board_dropped,
+                &dropped,
+            );
+            copy_missing(
+                &memo.controllers,
+                &mut flat.controllers,
+                board_dropped,
+                &dropped,
+            );
+            if !board_dropped {
+                for (key, range) in &memo.variable_ranges {
+                    flat.variable_ranges
+                        .entry(*key)
+                        .or_insert_with(|| range.clone());
+                }
+            }
+        }
+        flat.parent = None;
+        flat.depth = 0;
+        *self.get_mut(epoch).expect("memo to flatten") = flat;
+    }
+}
+
+fn copy_missing<T: Clone>(
+    from: &FastMap<ObjectId, Entry<T>>,
+    into: &mut FastMap<ObjectId, Entry<T>>,
+    board_dropped: bool,
+    dropped: &[ObjectId],
+) {
+    for (object, entry) in from {
+        if into.contains_key(object)
+            || dropped.binary_search(object).is_ok()
+            || (entry.reads == Reads::Board && board_dropped)
+        {
+            continue;
+        }
+        into.insert(*object, entry.clone());
+    }
+}
+
+thread_local! {
+    static MEMOS: RefCell<Memos> = RefCell::new(Memos::default());
+    static VERIFY: Cell<bool> = const { Cell::new(false) };
+    /// How many times a derivation on this thread read beyond its own
+    /// object: a derivation compares the count before and after itself.
+    static BOARD_READS: Cell<u64> = const { Cell::new(0) };
+}
+
+/// Whether memo reads require a reference derivation. On by a
+/// [`MemoVerification`] guard, which a checked engine holds while it
+/// executes or projects, and by the node bench under `VIZIER_VERIFY_MEMOS`.
+pub(crate) fn verifying() -> bool {
+    VERIFY.with(Cell::get)
+}
+
+/// Requires reference derivations on this thread and panics on a difference.
+pub struct MemoVerification {
+    previous: bool,
+}
+
+impl MemoVerification {
+    #[must_use]
+    pub fn enter() -> Self {
+        let previous = VERIFY.with(|verify| verify.replace(true));
+        Self { previous }
+    }
+}
+
+impl Drop for MemoVerification {
+    fn drop(&mut self) {
+        VERIFY.with(|verify| verify.set(self.previous));
+    }
+}
+
+/// Compares a memo hit with the value derived again, and panics if the
+/// memo was stale.
+pub(crate) fn check<T: PartialEq + std::fmt::Debug>(what: &str, remembered: &T, fresh: &T) {
+    assert!(
+        remembered == fresh,
+        "stale {what} memo: remembered {remembered:?}, derived {fresh:?}"
+    );
+}
+
+/// A derivation read beyond its own object: another object, an effect, a
+/// relation, a count or the flow. Called where those reads begin, so a
+/// derivation in progress learns it is board-dependent.
+pub(crate) fn note_board_read() {
+    BOARD_READS.with(|reads| reads.set(reads.get() + 1));
+}
+
+/// A mark to compare with after a derivation, by [`reads_since`].
+pub(crate) fn board_reads() -> u64 {
+    BOARD_READS.with(Cell::get)
+}
+
+/// What a derivation that began at `mark` read.
+pub(crate) fn reads_since(mark: u64) -> Reads {
+    if board_reads() == mark {
+        Reads::Isolated
+    } else {
+        Reads::Board
+    }
+}
+
+/// Forgets everything derived from `state`: it is about to change, or has,
+/// in a way nothing derived survives. The event transaction calls this as
+/// it undoes, the write accessors as they hand out a mutable state, and
+/// the engine as it swaps a state it did not derive from.
+pub(crate) fn invalidate(state: &MagicState) {
+    state.memo_epoch.renew();
+}
+
+/// Each characteristic answer and its dependency closure need one reference
+/// derivation per state. Rechecking an input at every use recursively repeats
+/// the same layer scans, even when no rule input has changed.
+fn derive<T: Table>(
+    state: &MagicState,
+    object: ObjectId,
+    what: &str,
+    fresh: impl FnOnce() -> Result<T, CharacteristicError>,
+) -> Result<T, CharacteristicError> {
+    let epoch = state.memo_epoch.derived();
+    let hit = MEMOS.with_borrow_mut(|memos| memos.find_entry::<T>(epoch, object));
+    let verification_epoch = if verifying() {
+        state.memo_epoch.get()
+    } else {
+        0
+    };
+    if let Some(mut entry) = hit {
+        if verification_epoch != 0 && entry.verified_epoch != verification_epoch {
+            let mark = board_reads();
+            check(what, &entry.value, &fresh()?);
+            if reads_since(mark) == Reads::Board {
+                entry.reads = Reads::Board;
+            }
+            entry.verified_epoch = verification_epoch;
+            MEMOS.with_borrow_mut(|memos| memos.store(epoch, object, entry.clone()));
+        }
+        // A memo hit has the same dependencies as the derivation it replaces.
+        if entry.reads == Reads::Board {
+            note_board_read();
+        }
+        return Ok(entry.value);
+    }
+    let mark = board_reads();
+    let value = fresh()?;
+    let entry = Entry {
+        value: value.clone(),
+        reads: reads_since(mark),
+        verified_epoch: verification_epoch,
+    };
+    MEMOS.with_borrow_mut(|memos| memos.store(epoch, object, entry));
+    Ok(value)
+}
+
+pub(super) fn derived(
+    state: &MagicState,
+    object: ObjectId,
+    fresh: impl FnOnce() -> Result<CurrentCharacteristics, CharacteristicError>,
+) -> Result<Arc<CurrentCharacteristics>, CharacteristicError> {
+    #[cfg(feature = "runtime-profiling")]
+    crate::state::profile::record_memo_lookup();
+    derive(state, object, "characteristics", || fresh().map(Arc::new))
+}
+
+pub(super) fn derived_without_static(
+    state: &MagicState,
+    object: ObjectId,
+    fresh: impl FnOnce() -> Result<CurrentCharacteristics, CharacteristicError>,
+) -> Result<Arc<CurrentCharacteristics>, CharacteristicError> {
+    derive(state, object, "characteristics without static", || {
+        fresh().map(|value| WithoutStatic(Arc::new(value)))
+    })
+    .map(|entry| entry.0)
+}
+
+pub(super) fn early_without_static(
+    state: &MagicState,
+    object: ObjectId,
+    fresh: impl FnOnce() -> Result<CurrentCharacteristics, CharacteristicError>,
+) -> Result<Arc<CurrentCharacteristics>, CharacteristicError> {
+    derive(
+        state,
+        object,
+        "early characteristics without static",
+        || fresh().map(|value| EarlyWithoutStatic(Arc::new(value))),
+    )
+    .map(|entry| entry.0)
+}
+
+pub(super) fn derived_before_power_toughness(
+    state: &MagicState,
+    object: ObjectId,
+    fresh: impl FnOnce() -> Result<PermanentSetCharacteristics, CharacteristicError>,
+) -> Result<PermanentSetCharacteristics, CharacteristicError> {
+    derive(
+        state,
+        object,
+        "characteristics before power and toughness",
+        fresh,
+    )
+}
+
+/// Whether a question was asked before, and its answer if so.
+pub(crate) enum Remembered<T> {
+    Unknown,
+    Known(T),
+}
+
+/// The remembered payable range of `X` for `subject`, once asked.
+pub(crate) fn variable_range(
+    state: &MagicState,
+    player: PlayerId,
+    subject: u64,
+) -> Remembered<Option<VariableRange>> {
+    MEMOS.with_borrow_mut(|memos| {
+        memos.find_variable_range(state.memo_epoch.derived(), (player, subject))
+    })
+}
+
+pub(crate) fn remember_variable_range(
+    state: &MagicState,
+    player: PlayerId,
+    subject: u64,
+    range: Option<VariableRange>,
+) {
+    MEMOS.with_borrow_mut(|memos| {
+        memos
+            .ensure(state.memo_epoch.derived())
+            .variable_ranges
+            .insert((player, subject), range);
+    });
+}
+
+pub(super) fn controller(
+    state: &MagicState,
+    object: ObjectId,
+    fresh: impl FnOnce() -> Result<Controller, CharacteristicError>,
+) -> Result<Controller, CharacteristicError> {
+    derive(state, object, "controller", fresh)
+}
+
+/// Every object with an entry visible from `state`'s epoch, by table:
+/// derived, without static, before power and toughness, controllers, early without static. The
+/// chain is flattened first, so the visible entries are the epoch's own.
+#[cfg(test)]
+pub(super) fn remembered_objects(state: &MagicState) -> [Vec<ObjectId>; 5] {
+    let epoch = state.memo_epoch.derived();
+    MEMOS.with_borrow_mut(|memos| {
+        if memos.get(epoch).is_none() {
+            return std::array::from_fn(|_| Vec::new());
+        }
+        memos.flatten(epoch);
+        let memo = memos.get(epoch).expect("flattened memo");
+        [
+            memo.derived.keys().copied().collect(),
+            memo.without_static.keys().copied().collect(),
+            memo.before_power_toughness.keys().copied().collect(),
+            memo.controllers.keys().copied().collect(),
+            memo.early_without_static.keys().copied().collect(),
+        ]
+    })
+}
+
+/// How many epochs a lookup from `state` may walk: zero for an epoch with
+/// no parent or no memo.
+#[cfg(test)]
+pub(super) fn inheritance_depth(state: &MagicState) -> u32 {
+    let epoch = state.memo_epoch.derived();
+    MEMOS.with_borrow(|memos| memos.get(epoch).map_or(0, |memo| memo.depth))
+}
+
+#[cfg(test)]
+#[path = "memo_storage_tests.rs"]
+mod storage_tests;
+
+#[cfg(test)]
+mod lazy_tests {
+    use super::*;
+
+    #[test]
+    fn newest_epoch_and_older_forks_keep_distinct_answers_through_eviction() {
+        let mut memos = Memos::default();
+        let object = ObjectId::from_parts(0, 1);
+        for epoch in 1..=300 {
+            let player = PlayerId(u32::try_from(epoch).unwrap());
+            memos.keep(epoch, object, (Some(player), None), Reads::Isolated);
+            assert_eq!(memos.by_epoch.len(), memos.order.len() - 1);
+            assert_eq!(
+                memos.find::<Controller>(epoch, object),
+                Some((Some(player), None))
+            );
+        }
+        assert_eq!(memos.order.len(), KEPT_EPOCHS);
+        assert!(memos.find::<Controller>(44, object).is_none());
+        assert_eq!(
+            memos.find::<Controller>(45, object),
+            Some((Some(PlayerId(45)), None))
+        );
+        memos.keep(45, object, (None, None), Reads::Isolated);
+        assert_eq!(memos.find::<Controller>(45, object), Some((None, None)));
+        assert_eq!(
+            memos.find::<Controller>(300, object),
+            Some((Some(PlayerId(300)), None))
+        );
+        memos.inherit(301, 45, Change::Cursor);
+        // Inserting this epoch evicts its oldest ancestor; a miss is valid.
+        assert!(memos.find::<Controller>(301, object).is_none());
+        memos.inherit(302, 300, Change::Cursor);
+        assert_eq!(
+            memos.find::<Controller>(302, object),
+            Some((Some(PlayerId(300)), None))
+        );
+    }
+
+    #[test]
+    fn inheritance_without_entries_stays_unallocated() {
+        let mut memos = Memos::default();
+        for next in 1..1000 {
+            memos.inherit(next, next - 1, Change::Cursor);
+        }
+        assert!(memos.by_epoch.is_empty());
+        assert!(memos.current.is_none());
+        assert!(memos.order.is_empty());
+        memos.keep(
+            1000,
+            ObjectId::from_parts(0, 1),
+            (None, None),
+            Reads::Isolated,
+        );
+        memos.inherit(1001, 1000, Change::Everything);
+        assert!(memos.get(1001).is_none());
+        memos.inherit(1002, 1000, Change::Cursor);
+        assert_eq!(
+            memos.find::<Controller>(1002, ObjectId::from_parts(0, 1)),
+            Some((None, None))
+        );
+    }
+}

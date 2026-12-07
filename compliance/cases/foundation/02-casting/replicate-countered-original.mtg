@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.replicate.countered_original";
+case = "Paid replicate copies remain after the original is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "casting", "spell-copy", "persistence:replicate-countered-original"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 5, colorless: 3 };
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $one { owner = A; zone = library; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $two { owner = A; zone = library; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $third { owner = A; zone = library; }
+  card oracle "90ba0366-57ff-4dc4-a290-3925548129ce" as $subject { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold choosing { choice 0 = 2; };
+  A cast $counter targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+}

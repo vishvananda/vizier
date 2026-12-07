@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.energy.cast_declined";
+case = "An entry trigger spends energy on the first nonland and keeps skipped cards exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified: energy_cast and cascade share the existing typed continuation.
+tags = ["foundation:5", "energy", "exile", "casting"];
+covers = ["122.1", "603.3", "608.2", "601.2", "702.7"];
+state {
+  card "Amped Raptor" as $raptor { owner = A; controller = A; zone = A.hand; }
+  mana A = { colorless: 1, red: 1 };
+  zone A.library bottom_to_top { card "Urza's Bauble" as $untouched; card "Balduvian Bears" as $hit; card "Maze of Ith" as $land; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $raptor hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $raptor choice 0 = [];
+  A pass priority; B pass priority;
+}

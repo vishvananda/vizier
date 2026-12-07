@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.BLB.tempest-angler";
+case = "Tempest Angler grows repeatedly only for its controller's noncreature casts, regardless of ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Tempest Angler", "cast-trigger", "noncreature", "hybrid-mana", "+1/+1-counter"];
+covers = ["601.2", "603.2", "107.4e", "122.1"];
+
+# Recipient impact: existing cast-filter and source-counter shapes compose through
+# vizier-engine::counter with Magic trigger vocabulary; linked controller and
+# creature-misses foundation cases prove positive and negative selection.
+# Recipient support remains unverified without a source-bound paired report;
+# native observations alone make no PlayerView admission claim.
+
+state {
+  mana B = { white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Tempest Angler" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Tempest Angler" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tempest Angler" as $hybrid { owner = A; zone = A.hand; }
+  mana A = { white: 1, blue: 1, red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Healing Salve" as $instant choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast "Memnite" as $creature;
+  A cast "Urza's Bauble" as $artifact;
+  A cast $hybrid;
+  A pass priority;
+  B cast "Healing Salve" as $opponent_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ATQ.ashnods_altar";
+case = "Ashnod's Altar sacrifices a creature to add two colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Ashnod's Altar", "additional-cost", "mana", "sacrifice"];
+covers = ["106.1", "602.2b", "605.1a", "701.17a"];
+
+state {
+  mana A = { colorless: 0 };
+  card "Ashnod's Altar" as $altar { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $altar ability printed 1 choosing { sacrifice = $fodder; };
+  A cast "Winter Orb" as $orb;
+}

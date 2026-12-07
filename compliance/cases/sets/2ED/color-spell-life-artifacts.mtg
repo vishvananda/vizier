@@ -1,0 +1,54 @@
+compliance = 3;
+id = "set.2ED.color_spell_life_artifacts";
+case = "Unlimited's five color-spell artifacts gain life for matching casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Crystal Rod", "Iron Star", "Ivory Cup", "Throne of Bone", "Wooden Sphere", "artifact", "cast", "color", "life", "optional-payment", "trigger"];
+covers = ["105.2", "118.12", "119.3", "601.2", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Crystal Rod" as $rod { owner = A; controller = A; zone = battlefield; }
+  card "Iron Star" as $star { owner = A; controller = A; zone = battlefield; }
+  card "Ivory Cup" as $cup { owner = A; controller = A; zone = battlefield; }
+  card "Throne of Bone" as $throne { owner = A; controller = A; zone = battlefield; }
+  card "Wooden Sphere" as $sphere { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 10, blue: 10, black: 10, red: 10, green: 10, colorless: 20 };
+}
+
+actions {
+  A cast "Savannah Lions" as $white_spell hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+
+  A cast "Merfolk of the Pearl Trident" as $blue_spell hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+
+  A cast "Scathe Zombies" as $black_spell hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+
+  A cast "Gray Ogre" as $red_spell hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+
+  A cast "Grizzly Bears" as $green_spell hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

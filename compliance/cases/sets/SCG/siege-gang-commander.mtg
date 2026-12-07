@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.SCG.siege-gang-commander";
+case = "Siege-Gang Commander creates three Goblins and repeatedly sacrifices Goblins, including itself, to deal 2 to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Siege-Gang Commander", "enters", "create-token", "activated-ability", "sacrifice", "damage"];
+covers = ["111.1", "603.2", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7, red: 6 };
+  player B { life = 20; }
+  card "Siege-Gang Commander" as $commander { owner = A; controller = A; zone = hand; }
+  card "Mons's Goblin Raiders" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $second { owner = B; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Aegis Turtle" as $recipient { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $commander;
+  A activate $commander ability printed 2 targeting B choosing { sacrifice = $fodder; };
+  A activate $commander ability printed 2 targeting $recipient choosing { sacrifice = $second; };
+  A activate $commander ability printed 2 targeting $walker choosing { sacrifice = $third; };
+  A activate $commander ability printed 2 targeting A choosing { sacrifice = $commander; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Sparkmage Apprentice",
+  "oracle_id": "69003cbc-8e5a-41dc-ac53-18f6e776217b",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature"
+  ],
+  "set_cases": [
+    "set.J22.sparkmage-apprentice",
+    "set.J22.sparkmage-apprentice.enters-damage",
+    "set.M10.sparkmage-apprentice",
+    "set.M10.sparkmage-apprentice.enters-damage",
+    "set.RAV.sparkmage-apprentice",
+    "set.RAV.sparkmage-apprentice.enters-damage"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.sparkmage-apprentice",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M10.sparkmage-apprentice.enters-damage",
+      "template": "foundation.effects.enters_damage_any_target",
+      "bindings": {
+        "amount": 1,
+        "pool": "{ red: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

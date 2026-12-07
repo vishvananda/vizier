@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.ONS.annex";
+case = "Annex targets a land as cast and gives its controller control of that land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Annex", "aura", "targeting", "control-changing-effect"];
+covers = ["303.4", "608.2c", "611.2a", "613.1"];
+
+state {
+  mana A = { blue: 4 };
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Annex" as $annex targeting $land;
+}

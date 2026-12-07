@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.counted_pump.independent_axes";
+case = "Warped Physique adds the current hand size to power and subtracts it from toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "power-toughness", "hand", "boundary:recipient-root-order"];
+covers = ["608.2h", "611.2a", "613.4c"];
+
+state {
+  mana A = { blue: 1, black: 1 };
+  card oracle "f45fdef0-15b1-472b-9485-465c49a48a85" as $spell { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $held_one { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $held_two { owner = A; zone = hand; }
+  card oracle "b4c404d8-9f2d-4429-ac36-449ae319abb7" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

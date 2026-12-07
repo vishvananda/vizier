@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.formidable.activation_threshold";
+case = "Total current power eight across controlled creatures including a borrowed creature permits spendable mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["formidable", "total-power", "activation-condition"];
+covers = ["207.2c", "602.1b", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f720f80a-74bc-4681-ad4f-d33152ff988b" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $one { owner = A; controller = A; zone = battlefield;  }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $two { owner = A; controller = A; zone = battlefield;  }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $borrowed { owner = B; controller = A; zone = battlefield;  }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $payment { owner = A; controller = A; zone = A.hand;  }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A cast $payment;
+}

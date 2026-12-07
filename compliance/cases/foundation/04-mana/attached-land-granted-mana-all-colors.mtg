@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.mana.attached_land_granted_mana_all_colors";
+case = "An attached land gains each colored mana option without losing its Forest subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "aura", "attachment", "mana", "any-color", "continuous-effect"];
+covers = ["106.1a", "303.4", "605.1a", "605.3b", "611.3b", "613.1f"];
+
+state {
+  mana A = { green: 5 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $white_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blue_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $black_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $red_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green_land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "d749d075-6135-486a-a94a-36c3142960d7" as $white_grant targeting $white_land;
+  A activate $white_land ability printed 2 producing white;
+  A cast oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $white_payment;
+  A cast oracle "d749d075-6135-486a-a94a-36c3142960d7" as $blue_grant targeting $blue_land;
+  A activate $blue_land ability printed 2 producing blue;
+  A cast oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $blue_payment;
+  A cast oracle "d749d075-6135-486a-a94a-36c3142960d7" as $black_grant targeting $black_land;
+  A activate $black_land ability printed 2 producing black;
+  A cast oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $black_payment;
+  A cast oracle "d749d075-6135-486a-a94a-36c3142960d7" as $red_grant targeting $red_land;
+  A activate $red_land ability printed 2 producing red;
+  A cast oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red_payment;
+  A cast oracle "d749d075-6135-486a-a94a-36c3142960d7" as $green_grant targeting $green_land;
+  A activate $green_land ability printed 2 producing green;
+  A cast oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $green_payment;
+}

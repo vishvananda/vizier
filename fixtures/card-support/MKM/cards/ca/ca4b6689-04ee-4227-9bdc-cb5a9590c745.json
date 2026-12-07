@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Hedge Maze",
+  "oracle_id": "ca4b6689-04ee-4227-9bdc-cb5a9590c745",
+  "collector_numbers": [
+    "262",
+    "326"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_entry_surveil_controller",
+    "foundation.effects.land_entry_surveil_empty_library",
+    "foundation.effects.land_entry_surveil_one_graveyard",
+    "foundation.effects.land_entry_surveil_one_keep",
+    "foundation.effects.land_entry_surveil_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.MKM.hedge-maze"
+  ]
+}

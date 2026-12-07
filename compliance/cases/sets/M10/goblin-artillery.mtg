@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.M10.goblin-artillery";
+case = "Goblin Artillery deals damage to a creature, player or planeswalker and 3 damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Goblin Artillery", "activated-ability", "creature", "damage", "any-target", "self-damage", "tap"];
+covers = ["107.5", "115.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Goblin Artillery" as $player_pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Goblin Artillery" as $creature_pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Great-Horn Krushok" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Goblin Artillery" as $walker_pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Artillery" as $self_pinger { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $player_pinger ability printed 1 targeting B;
+  A activate $creature_pinger ability printed 1 targeting $target;
+  A activate $walker_pinger ability printed 1 targeting $walker;
+  A activate $self_pinger ability printed 1 targeting A;
+}

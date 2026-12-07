@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CMR.boarding-party";
+case = "Boarding Party cascades past equal cost and attacks immediately with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Boarding Party", "cascade", "haste"];
+covers = ["302.6", "508.1c", "702.10a", "702.10b", "702.10c", "702.85a", "702.85b", "702.85c"];
+
+state {
+  card "Boarding Party" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1, colorless: 5 };
+  zone A.library bottom_to_top { card "Grizzly Bears" as $hit; card "Dreamstone Hedron" as $equal; card "Maze of Ith" as $land; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.scry_before_draw";
+case = "Oracle scry then draw resumes after bottom or keep choices in instruction order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "scry", "draw", "continuation", "oracle-parser"];
+covers = ["701.22a", "121.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Opt" as $keep { owner = A; zone = hand; }
+  card "Opt" as $opt { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $middle;
+    card "Urza's Bauble" as $top;
+  }
+  mana A = { blue: 2 };
+  player A { life = 20; } player B { life = 20; }
+}
+
+actions {
+  A cast $opt;
+  A choose for $opt choice 0 = ordered [$top];
+  A cast $keep;
+  A choose for $keep choice 0 = ordered [];
+}

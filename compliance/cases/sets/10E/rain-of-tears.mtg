@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.10E.rain-of-tears";
+case = "Rain of Tears destroys its targeted land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Rain of Tears", "land", "destroy"];
+covers = ["115.1a", "701.12a"];
+
+state {
+  card "Mountain" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A cast "Rain of Tears" targeting $land;
+  A pass priority;
+  B pass priority;
+}

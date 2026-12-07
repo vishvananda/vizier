@@ -1,0 +1,20 @@
+compliance = 4;
+id = "foundation.effects.land_enters_tapped_when_played";
+case = "A land with an intrinsic entry replacement enters the battlefield tapped when it is played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "replacement-effect", "tapped", "zone-change", "class-template"];
+covers = ["305.1", "614.1c", "614.12"];
+
+template {
+  subject @tapland from "Elfhame Palace";
+}
+
+state {
+  card @tapland as $land { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+}

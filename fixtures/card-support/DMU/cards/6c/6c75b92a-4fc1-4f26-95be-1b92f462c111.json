@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Flowstone Infusion",
+  "oracle_id": "6c75b92a-4fc1-4f26-95be-1b92f462c111",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.DMU.flowstone-infusion",
+    "set.DMU.flowstone-infusion.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.flowstone-infusion",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DMU.flowstone-infusion.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "power_change": 2,
+        "toughness_change": -2
+      }
+    }
+  ]
+}

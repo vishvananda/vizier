@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.counter_then_surveil";
+case = "A parsed counterspell counters an opponent's spell before keeping and reordering its controller's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "counter", "surveil", "choice", "ordering", "persistence:counter-then-surveil"];
+covers = ["608.2c", "701.5a", "701.25a"];
+
+definitions {
+  card @counter { name = "Generic Counter and Survey"; types = [instant]; oracle_text = "Counter target spell.\nSurveil 2."; }
+  card @target { name = "Generic Counter Survey Target"; types = [instant]; oracle_text = "You gain 5 life."; }
+}
+
+state {
+  card @target as $target { owner = A; zone = A.hand; }
+  card @counter as $counter { owner = B; zone = B.hand; }
+  zone B.library bottom_to_top { card "Swamp" as $bottom; card "Island" as $second; card "Forest" as $first; }
+}
+
+actions {
+  A cast $target hold;
+  A pass priority;
+  B cast $counter targeting $target;
+  checkpoint;
+  B choose for $counter choice 0 = ordered [];
+  checkpoint;
+  B choose for $counter choice 0 = ordered [$second, $first];
+}

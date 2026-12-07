@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.M10.palace-guard";
+case = "Palace Guard can block three attacking creatures in one combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Palace Guard", "blocking", "combat", "unlimited-blocking"];
+covers = ["509.1a", "510.1d", "604.1", "611.3b"];
+
+state {
+  card "Devoted Hero" as $first_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Devoted Hero" as $second_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Devoted Hero" as $third_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Palace Guard" as $guard {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$first_attacker, $second_attacker, $third_attacker] at B hold;
+  B block [
+    $guard -> $first_attacker,
+    $guard -> $second_attacker,
+    $guard -> $third_attacker
+  ];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.attached_death_token_negative_power";
+case = "Negative last known power creates zero tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "trigger", "zone-change"];
+covers = ["303.4a", "603.2", "603.10a", "608.2h"];
+
+state {
+  mana A = { colorless: 6, white: 3, blue: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "758aeca5-6ef3-4463-a65a-66b39289cc86" as $host { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "42ca56c5-a9c4-4a2c-ae05-bce47aa6e16c" as $aura targeting $host;
+  A cast oracle "ae19dce5-c9fc-4fbe-99b5-dc6a12124a68" as $sweep hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

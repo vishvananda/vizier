@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.unpreventable_damage_removes_counter";
+case = "Counter-backed prevention removes a counter even when the damage cannot be prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "prevention"];
+covers = ["120.3e", "615.12", "615.12a"];
+
+state {
+  card "Rock Hydra" as $hydra { owner = B; zone = battlefield; counters = {"+1/+1": 3}; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Lava Burst" as $burst choosing { target_group 1 = [$hydra]; variable x = 1; };
+}

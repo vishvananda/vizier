@@ -1,0 +1,15 @@
+legal;
+$weaver.zone = A.graveyard;
+$spider.definition = "portable:token:Spider Token";
+$spider.owner = A;
+$spider.controller = A;
+$spider.zone = battlefield;
+$spider.name = "Spider Token";
+$spider.colors = [green];
+$spider.card_types = ["Enchantment", "Creature"];
+$spider.subtypes = ["Spider"];
+$spider.power = 1;
+$spider.toughness = 3;
+combat.present = false;
+A.life = 20;
+stack.objects = [];

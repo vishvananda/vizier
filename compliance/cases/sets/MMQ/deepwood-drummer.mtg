@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.deepwood-drummer";
+case = "Deepwood Drummer discards a card to give a creature +2/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Deepwood Drummer", "activated-ability", "spellshaper", "discard", "pump", "until-end-of-turn"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Deepwood Drummer" as $drummer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $drummer ability printed 1 hold choosing { discard = $discard; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+}

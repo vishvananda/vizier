@@ -1,0 +1,17 @@
+legal;
+$triad.power = 4;
+$triad.toughness = 3;
+$triad.tapped = true;
+$blocker.damage = 4;
+$triad.damage = 2;
+$blocker.zone = battlefield;
+$created_token_1.name = "Treasure";
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.zone = battlefield;
+B.life = 20;
+C.life = 16;
+battlefield.objects = [$triad, $blocker, $created_token_1];
+stack.objects = [];
+D.life = 20;

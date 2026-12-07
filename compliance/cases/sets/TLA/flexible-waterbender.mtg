@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.TLA.flexible-waterbender";
+case = "Flexible Waterbender attacks with vigilance and waterbends to set its base stats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["waterbend", "payment", "set:TLA"];
+covers = ["701.67a", "701.67b", "602.2b", "608.2c"];
+
+state {
+  card "Flexible Waterbender" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $h1 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $h2 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $h3 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  A activate $subject ability printed 2;
+  A payment activate $h1;
+  A payment activate $h2;
+  A payment activate $h3;
+  A payment commit;
+}

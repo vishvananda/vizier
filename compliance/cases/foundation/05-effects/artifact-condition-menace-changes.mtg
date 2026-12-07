@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.artifact_condition_menace_changes";
+case = "A conditional keyword follows controlled battlefield artifacts, including entry and departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters-tapped", "menace", "artifact", "continuous-effect"];
+covers = ["614.1c", "611.3a", "611.3b", "702.111a"];
+
+state {
+  mana A = { colorless: 1, black: 1, red: 1 };
+  card "Embraal Bruiser" as $entrant { owner = A; controller = A; zone = A.hand; }
+  card "Embraal Bruiser" as $after {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $opponent_artifact { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = A.hand; }
+  card "Wall of Runes" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $entrant;
+  A cast $artifact;
+  A cast "Smelt" as $destroy targeting $artifact;
+  A attack [$after] at B hold;
+  B block [$blocker -> $after];
+}

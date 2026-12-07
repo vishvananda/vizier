@@ -1,0 +1,13 @@
+legal;
+$plunderers.power = 5;
+$plunderers.toughness = 5;
+stack.objects = [];
+$spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+$treasure.zone = battlefield;
+$treasure.owner = A;
+$treasure.controller = A;
+$treasure.name = "Treasure";
+$treasure.colors = [];
+$treasure.card_types = ["Artifact"];
+$treasure.subtypes = ["Treasure"];

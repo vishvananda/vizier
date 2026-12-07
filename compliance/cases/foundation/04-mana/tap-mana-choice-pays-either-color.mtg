@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.mana.tap_mana_choice_pays_either_color";
+case = "A two-color tap mana ability pays one matching spell with either printed choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "activated-ability", "class-template"];
+covers = ["106.1", "106.3", "106.4", "107.4a", "107.5", "602.2b", "605.1a", "605.3a", "605.3b", "608.2c"];
+
+
+state {
+  card "Simic Guildgate" as $first_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+    tapped = false;
+  }
+  card "Simic Guildgate" as $second_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+    tapped = false;
+  }
+  mana A = {};
+}
+
+actions {
+  A activate $first_source ability printed 2 producing blue;
+  A cast "Fugitive Wizard" as $first_consumer;
+  A activate $second_source ability printed 2 producing green;
+  A cast "Willow Elf" as $second_consumer;
+}

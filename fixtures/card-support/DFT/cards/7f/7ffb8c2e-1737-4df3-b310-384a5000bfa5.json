@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "name": "Nesting Bot",
+  "oracle_id": "7ffb8c2e-1737-4df3-b310-384a5000bfa5",
+  "collector_numbers": [
+    "22"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.max_speed.activated_at_four",
+    "foundation.max_speed.activated_below_four",
+    "foundation.max_speed.lifelink_at_four",
+    "foundation.max_speed.lifelink_below_four",
+    "foundation.max_speed.mana_at_four",
+    "foundation.max_speed.mana_below_four",
+    "foundation.max_speed.no_speed_near_miss",
+    "foundation.max_speed.opponent_speed_near_miss",
+    "foundation.max_speed.static_at_four",
+    "foundation.max_speed.static_below_four",
+    "foundation.max_speed.trigger_at_four",
+    "foundation.max_speed.trigger_below_four",
+    "foundation.speed.cap_and_extra_turns",
+    "foundation.speed.damage_increases_speed",
+    "foundation.speed.no_speed_near_miss",
+    "foundation.speed.once_per_turn",
+    "foundation.speed.other_turn_near_miss",
+    "foundation.speed.own_loss_near_miss",
+    "foundation.speed.source_departs",
+    "foundation.speed.starts_at_one"
+  ],
+  "set_cases": [
+    "set.DFT.nesting-bot"
+  ]
+}

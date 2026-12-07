@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MIR.binding-agony";
+case = "Binding Agony deals damage to the enchanted creature's controller when that creature is dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Binding Agony", "Aura", "attachment", "damage", "trigger"];
+covers = ["303.4", "603.1", "603.2", "603.3", "120.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  card "Elite Vanguard" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Binding Agony" as $aura { owner = A; zone = A.hand; }
+  card "Shock" as $damage { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A cast $damage targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

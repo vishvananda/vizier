@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ICE.blizzard";
+case = "Blizzard casts with a snow land, prevents flyers from untapping, and pays cumulative upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Blizzard", "snow", "casting-restriction", "cumulative-upkeep", "flying", "untap-step"];
+covers = ["118.3", "122.1", "503.1", "601.2", "601.2a", "601.2e", "603.1", "603.2", "603.3", "608.2c", "702.9", "702.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Snow-Covered Forest" as $snow_one {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snow-Covered Forest" as $snow_two {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dawn Gryff" as $flyer {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast "Blizzard" as $blizzard;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

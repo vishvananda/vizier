@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Friendly Ghost",
+  "oracle_id": "e6a93240-8578-479e-b5e7-73f51b141cc8",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.DSK.friendly-ghost",
+    "set.DSK.friendly-ghost.enters-pump-target",
+    "set.DSK.friendly-ghost.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DSK.friendly-ghost",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.DSK.friendly-ghost.enters-pump-target",
+      "template": "foundation.effects.enters_pump_target_template",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 3 }",
+        "power_change": 2,
+        "toughness_change": 4
+      }
+    },
+    {
+      "case_id": "set.DSK.friendly-ghost.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

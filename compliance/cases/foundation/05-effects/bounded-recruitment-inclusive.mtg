@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.bounded-recruitment.inclusive";
+case = "Bounded recruitment inclusive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "subtype", "mana-value", "activated-ability", "shuffle"];
+covers = ["602.2b", "602.5a", "701.23a", "701.24a", "608.2c"];
+
+template {
+  subject @source from "Cateran Brute";
+  parameters { pool = { colorless: 2 }; position = 1; chosen = "Cateran Persuader"; other = "Urza's Bauble"; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card %{chosen} as $chosen { owner = A; zone = library; }
+  card %{other} as $other { owner = A; zone = library; }
+  mana A = %{pool};
+}
+actions {
+  A activate $source ability printed %{position};
+  A choose for $source choice 0 = $chosen;
+}

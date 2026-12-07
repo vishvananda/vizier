@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ISD.hollowhenge-scavenger";
+case = "Hollowhenge Scavenger gains five life only after a creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "hollowhenge-scavenger", "morbid", "death-history"];
+covers = ["207.2c", "603.4", "614.12", "700.4"];
+
+state {
+  card "Hollowhenge Scavenger" as $early { owner = A; zone = hand; }
+  card "Hollowhenge Scavenger" as $late { owner = A; zone = hand; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 7, green: 4, black: 2 };
+}
+
+actions {
+  A cast $early;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A cast $late;
+}

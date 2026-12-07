@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Living Artifact",
+  "oracle_id": "4ff9af56-ac18-4966-9e48-183e1ca1c2d0",
+  "collector_numbers": [
+    "259"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_artifact_attaches",
+    "foundation.effects.controller_damage_adds_source_counters",
+    "foundation.effects.controller_damage_counter_source_departs",
+    "foundation.effects.controller_damage_ignores_other_player",
+    "foundation.effects.prevented_controller_damage_adds_no_counter",
+    "foundation.turn.upkeep_declines_source_counter_life",
+    "foundation.turn.upkeep_removes_source_counter_gains_life",
+    "foundation.turn.upkeep_source_counter_option_unavailable"
+  ],
+  "set_cases": [
+    "set.2ED.living_artifact"
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.detain.friendly-near-miss";
+case = "An opponents creature excludes the detainers creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "detain", "restriction", "duration"];
+covers = ["701.35a", "611.2a", "608.2b", "602.1", "508.1c", "509.1b"];
+# Typed owner: captured_rule::Detain, game::rule_query_effect, game::detain.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "3b14e7ea-e01c-421d-acd2-0b70436ca6aa" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3b14e7ea-e01c-421d-acd2-0b70436ca6aa" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $friendly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast oracle "6f6bb2dd-c888-43bd-b9ef-8bd451ab669b" as $spell targeting $friendly;
+}

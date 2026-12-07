@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.unblocked_source_sacrifice_discards_defender";
+case = "An unblocked attacker can sacrifice itself to make its defending player choose three cards to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "class-template", "attack", "sacrifice", "discard"];
+covers = ["509.1h", "603.2", "608.2c", "701.8a", "701.17a"];
+
+template {
+  subject @source from "Mindstab Thrull";
+}
+
+state {
+  card @source as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $own_hand { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first { owner = B; zone = hand; }
+  card "Urza's Bauble" as $second { owner = B; zone = hand; }
+  card "Urza's Bauble" as $third { owner = B; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $source;
+  B choose for $source choice 0 = [$first, $second, $third];
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.THS.hopeful-eidolon";
+case = "Hopeful Eidolon gives an enchanted creature lifelink and gains life from its own damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Hopeful Eidolon", "bestow", "lifelink", "combat"];
+covers = ["601.2b", "510.1", "702.15a", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3, white: 1 };
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hopeful Eidolon" as $native { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hopeful Eidolon" as $bestowed { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bestowed choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A attack [$native, $host] at B hold;
+  B block [];
+}

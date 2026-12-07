@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.damage_to_controller_does_not_random_discard";
+case = "Damage dealt by the source to its controller does not trigger random discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "discard", "negative-boundary", "opponent", "trigger"];
+covers = ["102.2", "120.3a", "603.2"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Hypnotic Specter" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $retained { owner = A; controller = A; zone = hand; }
+  player A { life = 20; }
+}
+
+actions {
+  A cast "Hermetic Study" as $study targeting $source;
+  A activate $source ability printed 1 targeting A;
+}

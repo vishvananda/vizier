@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Mudslide",
+  "oracle_id": "ac1d7dfe-1454-46a9-acf6-66ae86b6a6c5",
+  "collector_numbers": [
+    "204"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.earthbind_nonflying_does_not_trigger",
+    "foundation.turn.global_skip_untap_step",
+    "foundation.turn.upkeep_attached_controller_pays_to_untap"
+  ],
+  "set_cases": [
+    "set.ICE.mudslide"
+  ]
+}

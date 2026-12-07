@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.TMP.flickering-ward";
+case = "Flickering Ward chooses protection, remains attached to a creature of its color, and returns another copy to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Flickering Ward", "Aura", "chosen color", "protection", "return to hand"];
+covers = ["303.4", "702.16", "702.16j", "506.1", "509.1b"];
+
+# Recipient impact: Composes chosen_color_protection, Aura attachment and source return. The color suspension, protection exception, combat and return to its owner use existing shapes.
+# Recipient support is unverified on the unified integration base; native proof is not admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  card "Flickering Ward" as $ward { owner = A; controller = A; zone = A.hand; }
+  card "Flickering Ward" as $returning_ward { owner = A; controller = A; zone = A.hand; }
+  card "Shu Elite Infantry" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blind Phantasm" as $other_host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fresh Volunteers" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ward targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A choose for $ward choice 0 = 1;
+  A cast $returning_ward targeting $other_host hold;
+  A pass priority;
+  B pass priority;
+  A choose for $returning_ward choice 0 = 2;
+  A activate $returning_ward ability printed 4;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$host -> $attacker];
+}

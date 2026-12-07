@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.stack.sacrifice_counter_unless_paid";
+case = "A fixed-cost counter activation sacrifices two instances, preserving a spell paid for with {3} and countering a spell when payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "activated-ability", "counter", "optional-payment", "sacrifice"];
+covers = ["115.1a", "118.12", "602.1", "602.2b", "608.2b", "608.2c", "701.17a", "701.5a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Spiketail Drake" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Spiketail Drake" as $declined_source { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana B = { red: 2, colorless: 6 };
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A activate $source ability printed 2 choosing {
+    target_group 1 = [$bolt];
+  };
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast "Lightning Bolt" as $declined_bolt targeting A hold;
+  B pass priority;
+  A activate $declined_source ability printed 2 targeting $declined_bolt;
+  B payment cancel;
+}

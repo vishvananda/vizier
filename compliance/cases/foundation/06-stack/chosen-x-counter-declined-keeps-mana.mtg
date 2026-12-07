@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.stack.chosen_x_counter_declined_keeps_mana";
+case = "Declining an optional chosen-X counter payment preserves unspent mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "variable-cost", "counterspell", "optional-payment"];
+covers = ["601.2h", "608.2b", "608.2c", "107.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Clash of Wills" as $knot { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { red: 2, colorless: 2 };
+  card "Geistflame" as $proof { owner = B; zone = hand; }
+}
+
+actions {
+  B cast "Lightning Bolt" as $bait_spell targeting A hold;
+  B pass priority;
+  A cast $knot as $counter hold choosing { variable x = 3; target_group 1 = [$bait_spell]; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+  B cast $proof targeting B;
+}

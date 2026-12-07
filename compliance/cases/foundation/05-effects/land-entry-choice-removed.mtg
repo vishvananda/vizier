@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.effects.land_entry_choice_removed";
+case = "A land whose entry ability is removed enters without making its choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "choice", "continuous-effect", "boundary:recipient-root-order"];
+covers = ["305.7", "614.12"];
+
+state {
+  card oracle "6800d01c-345d-4932-a2a4-8df0fb1902f2" as $magus { owner = B; zone = battlefield; }
+  card oracle "2ac34f3e-822d-4fde-99ca-a31c4d9503fd" as $land { owner = A; zone = A.hand; }
+}
+
+actions { A play $land; }

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.source_power_combat_aura";
+case = "An attached granted ability uses its source power for a combat-only target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "activated-ability", "combat", "damage"];
+covers = ["303.4", "602.2b", "608.2c", "120.3", "506.4", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, white: 2, red: 1 };
+  mana B = { blue: 2 };
+  card oracle "b7c0bb85-fb87-4c73-bc1b-7b4dc763c7e8" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "98e7b75b-f24d-4317-8b45-9397a4742081" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast oracle "4fe8316a-9cff-43e9-a1d5-993a0c9daf3a" as $lifelink targeting $bearer;
+  A cast $aura targeting $bearer;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $bearer ability printed 1 targeting $blocker hold;
+  A cast oracle "0140cf53-71ef-4d37-9197-48aab35ca4a2" as $pump targeting $bearer hold;
+  A pass priority;
+  B cast oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $removal targeting $aura;
+}

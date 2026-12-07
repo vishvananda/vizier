@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Balshan Collaborator",
+  "oracle_id": "7cdbc115-cb15-4ada-8229-d40f0b22dd27",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.TOR.balshan-collaborator",
+    "set.TOR.balshan-collaborator.activated-pump",
+    "set.TOR.balshan-collaborator.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TOR.balshan-collaborator",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TOR.balshan-collaborator.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.TOR.balshan-collaborator.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

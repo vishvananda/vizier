@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.CSP.mouth-of-ronom";
+case = "Mouth of Ronom adds colorless mana, then spends four and snow mana to sacrifice itself for four damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Mouth of Ronom", "snow", "land", "colorless mana", "activated-ability", "sacrifice", "damage"];
+covers = ["106.1", "106.3", "107.4h", "305.6", "602.2b", "605.1a", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1 };
+  card "Yoked Ox" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Mouth of Ronom" as $mana_mouth { owner = A; controller = A; zone = battlefield; }
+  card "Mouth of Ronom" as $burn_mouth { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_four { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Forest" as $snow { owner = A; controller = A; zone = battlefield; }
+  card "Headwater Sentries" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $mana_mouth ability printed 1;
+  A cast "Spatial Contortion" as $colorless_spell targeting $witness;
+  A payment spend colorless from $mana_mouth;
+  A payment spend colorless;
+  A payment commit;
+  A activate $burn_mouth ability printed 2 targeting $target;
+  A payment activate $forest_one;
+  A payment activate $forest_two;
+  A payment activate $forest_three;
+  A payment activate $forest_four;
+  A payment activate $snow;
+  A payment commit;
+}

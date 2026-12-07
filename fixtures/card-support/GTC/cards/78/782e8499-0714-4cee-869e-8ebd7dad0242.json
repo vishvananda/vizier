@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Drakewing Krasis",
+  "oracle_id": "782e8499-0714-4cee-869e-8ebd7dad0242",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.GTC.drakewing-krasis",
+    "set.GTC.drakewing-krasis.flying",
+    "set.GTC.drakewing-krasis.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GTC.drakewing-krasis",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green]",
+        "power": 3,
+        "subtypes": "[\"Drake\", \"Lizard\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.GTC.drakewing-krasis.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.GTC.drakewing-krasis.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

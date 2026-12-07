@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.flying_damage_lost_flying";
+case = "A flying-restricted damage spell rechecks flying at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "targeting", "flying", "resolution"];
+covers = ["115.1a", "608.2b", "702.9a"];
+
+state {
+  mana A = { blue: 1, white: 2 };
+  mana B = { green: 1 };
+  card "Ageless Guardian" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Flight" as $flight targeting $target;
+  A pass priority;
+  B cast "Leaf Arrow" as $spell targeting $target hold;
+  B pass priority;
+  A cast "Disenchant" as $disenchant targeting $flight;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.CSP.phyrexian-snowcrusher";
+case = "Phyrexian Snowcrusher pays snow mana for +1/+0 and attacks when able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Phyrexian Snowcrusher", "snow mana", "pump", "attacks each combat"];
+covers = ["107.4h", "508.1d", "611.2a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Phyrexian Snowcrusher" as $crusher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Snow-Covered Forest" as $snow_forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $crusher ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$crusher] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

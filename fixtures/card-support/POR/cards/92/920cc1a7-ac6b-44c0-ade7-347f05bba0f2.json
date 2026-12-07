@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Knight Errant",
+  "oracle_id": "920cc1a7-ac6b-44c0-ade7-347f05bba0f2",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.knight-errant",
+    "set.POR.knight-errant",
+    "set.S99.knight-errant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.knight-errant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

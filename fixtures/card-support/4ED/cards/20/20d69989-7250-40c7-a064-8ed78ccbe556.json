@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Simulacrum",
+  "oracle_id": "20d69989-7250-40c7-a064-8ed78ccbe556",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.turn_damage_transfer_accumulates",
+    "foundation.effects.turn_damage_transfer_counts_unprevented",
+    "foundation.effects.turn_damage_transfer_fizzles",
+    "foundation.effects.turn_damage_transfer_rejects_opponent_creature",
+    "foundation.effects.turn_damage_transfer_resets_next_turn"
+  ],
+  "set_cases": [
+    "set.2ED.simulacrum"
+  ]
+}

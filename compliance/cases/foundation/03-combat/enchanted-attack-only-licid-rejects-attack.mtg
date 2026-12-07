@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.combat.enchanted_attack_only_licid_rejects_attack";
+case = "A transformed Licid restricts its attached creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "508.1d", "509.1a", "611.3b"];
+
+state {
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "694afc0a-bb32-4f24-9347-66665117ac9f" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93d20859-249f-47ae-8f6d-095228e7b6e9" as $licid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A activate $licid ability printed 1 targeting $host;
+  A attack [$host] at B hold;
+}

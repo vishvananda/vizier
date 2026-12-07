@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.discard_trigger_modifier.cycling_and_other_discard";
+case = "Each Grisly Survivor gets one boost for a card discarded by its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "discard", "cycling", "power-toughness"];
+covers = ["603.2", "611.2a", "701.8a", "702.29a", "702.29c"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "8fe1e619-f827-43f5-acaf-3b79aa671d1d" as $a_survivor { owner = A; controller = A; zone = battlefield; }
+  card oracle "8fe1e619-f827-43f5-acaf-3b79aa671d1d" as $b_survivor { owner = B; controller = B; zone = battlefield; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $cycler { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  card oracle "37d5c720-d090-44bc-91df-0a7bab79a03e" as $cookbook { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $paid { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A pass priority;
+  B activate $cookbook ability printed 1 choosing { discard = $paid; };
+}

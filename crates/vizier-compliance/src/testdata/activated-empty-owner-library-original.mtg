@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.target_owner_library.activated_empty_library";
+case = "The same clause on an activation places a friendly creature in an empty owner library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-owner-library", "targeting", "library", "zone-change"];
+covers = ["115.1a", "400.3", "401.2", "608.2b", "608.2c"];
+
+definitions {
+  card @source { name = "Generic Library Device"; types = [artifact]; oracle_text = "{0}: Put target creature on top of its owner's library."; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A activate $source ability printed 1 targeting $target; }

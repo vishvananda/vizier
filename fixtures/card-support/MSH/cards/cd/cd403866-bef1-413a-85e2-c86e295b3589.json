@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Agent of Atlas",
+  "oracle_id": "cd403866-bef1-413a-85e2-c86e295b3589",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.MSH.agent-of-atlas",
+    "set.MSH.agent-of-atlas.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSH.agent-of-atlas",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Hero\", \"Human\", \"Spy\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MSH.agent-of-atlas.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+compliance = 3;
+id = "set.DFT.amonkhet-raceway";
+case = "Amonkhet Raceway makes colorless mana and grants a newly cast creature haste at max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Amonkhet Raceway", "start-your-engines", "max-speed", "mana", "colorless", "haste"];
+covers = ["702.179", "605.1a", "601.2b", "702.10a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss4 { owner = A; controller = A; zone = battlefield; }
+
+  mana A = { white: 3, blue: 2, black: 0, red: 0, green: 0, colorless: 0 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Amonkhet Raceway" as $raceway { owner = A; controller = A; zone = A.hand; }
+  card "Amonkhet Raceway" as $mana_raceway { owner = A; controller = A; zone = battlefield; }
+  card "Archivist" as $creature { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Urza's Bauble" as $reserve1;
+    card "Urza's Bauble" as $reserve2;
+    card "Urza's Bauble" as $reserve3;
+    card "Urza's Bauble" as $reserve4;
+    card "Urza's Bauble" as $reserve5;
+    card "Urza's Bauble" as $reserve6;
+    card "Urza's Bauble" as $reserve7;
+    card "Urza's Bauble" as $reserve8;
+
+    card "Urza's Bauble" as $drawn;
+  }
+}
+
+actions {
+  A play $raceway;
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast $creature;
+  A activate $loss4 ability printed 1 targeting B;
+  A activate $raceway ability printed 3 targeting $creature;
+  A activate $creature ability printed 1;
+  A cast "Spatial Contortion" as $payment targeting $witness;
+}

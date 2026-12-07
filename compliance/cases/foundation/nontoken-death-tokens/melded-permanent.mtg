@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.nontoken_death_tokens.melded_permanent";
+case = "Open the Graves sees one nontoken creature die when the two physical fronts of Chittering Host separate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "meld", "persistence:nontoken-death-meld"];
+covers = ["603.6c", "603.10a", "712.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land1 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land2 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land3 { owner = A; zone = battlefield; }
+  card oracle "28778958-a1f9-4fea-b551-c193d1257f18" as $source { owner = A; zone = battlefield; }
+  card oracle "852edc00-9d98-427c-9869-7d0c8c121118" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c29ae09-cc93-4a2a-b432-3c78ae01c1ed" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $partner;
+  A pass priority; B pass priority;
+  checkpoint;
+  A activate $land1 ability printed 1;
+  A activate $land2 ability printed 1;
+  A activate $land3 ability printed 1;
+  A cast $removal targeting $partner hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

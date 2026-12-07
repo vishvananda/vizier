@@ -1,0 +1,128 @@
+[workspace]
+members = [
+    "crates/vizier-card-authoring",
+    "crates/vizier-client-core",
+    "crates/vizier-client-protocol",
+    "crates/vizier-compliance",
+    "crates/vizier-compliance-core",
+    "crates/vizier-core",
+    "crates/vizier-engine",
+    "crates/vizier-content-codec",
+    "crates/vizier-search",
+    "crates/vizier-engine-testkit",
+    "crates/vizier-content-magic",
+    "crates/vizier-content-text",
+    "crates/vizier-content-magic-compiler",
+    "crates/vizier-effect-templates",
+    "crates/vizier-magic",
+    "crates/vizier-magic-wire",
+    "crates/vizier-protocol",
+    "crates/vizier-rules",
+    "crates/vizier-structure",
+]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.98"
+
+[workspace.dependencies]
+prost = "0.14.4"
+prost-build = "0.14.4"
+prost-reflect = { version = "0.16.5", features = ["serde", "text-format"] }
+protox = "0.9.1"
+rand = { version = "0.10.0", default-features = false, features = ["std", "chacha"] }
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.143"
+sha2 = "0.11.0"
+smallvec = { version = "1.15.2", features = ["union"] }
+vizier-core = { path = "crates/vizier-core" }
+vizier-compliance-core = { path = "crates/vizier-compliance-core" }
+vizier-content-codec = { path = "crates/vizier-content-codec" }
+vizier-engine = { path = "crates/vizier-engine" }
+vizier-search = { path = "crates/vizier-search" }
+vizier-engine-testkit = { path = "crates/vizier-engine-testkit" }
+vizier-content-magic = { path = "crates/vizier-content-magic" }
+vizier-content-text = { path = "crates/vizier-content-text" }
+vizier-content-magic-compiler = { path = "crates/vizier-content-magic-compiler" }
+vizier-effect-templates = { path = "crates/vizier-effect-templates", default-features = false }
+vizier-client-protocol = { path = "crates/vizier-client-protocol" }
+vizier-magic = { path = "crates/vizier-magic" }
+vizier-magic-wire = { path = "crates/vizier-magic-wire" }
+vizier-protocol = { path = "crates/vizier-protocol" }
+vizier-rules = { path = "crates/vizier-rules" }
+wasm-bindgen = "0.2.127"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unfulfilled_lint_expectations = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# The structure check applies syntax-aware size limits to Rust source.
+too_many_lines = "allow"
+too_many_arguments = "deny"
+allow_attributes_without_reason = "deny"
+
+# Cargo defaults to retained incremental sessions and one DWARF object per
+# codegen unit on macOS. Repeated edits to central crates left 34 GiB of
+# incremental sessions across the repository's feature topologies, while the
+# DWARF objects previously made target/debug/deps pathologically large. The
+# explicit dev-debug profile below retains debugger artifacts without opting
+# back into unbounded incremental state.
+[profile.dev]
+debug = 0
+incremental = false
+split-debuginfo = "off"
+
+# Tools and tests decode and validate the complete supported cardpack. Keep its
+# content loader and rules-text validation fast as that pack grows, while
+# preserving development assertions and overflow checks.
+[profile.dev.package.vizier-content-magic]
+opt-level = 1
+
+[profile.test]
+debug = 0
+incremental = false
+split-debuginfo = "off"
+
+# Speed up canonical field encoding and SHA compression without paying to
+# optimize the large engine test crate. Keep test assertions and overflow checks.
+# Measurements: design/card-preflight-adoption-cutover.md.
+[profile.test.package.vizier-core]
+opt-level = 1
+
+[profile.test.package.sha2]
+opt-level = 1
+
+# Optimize recipient graph encoding and decoding in paired tests.
+[profile.test.package.vizier-magic-wire]
+opt-level = 1
+
+# Each Rust test process that compiles Oracle fixtures loads the bundled grammar.
+[profile.test.package.oracle-ir-grammar]
+opt-level = 1
+
+[profile.test.package.tabnas-bnf]
+opt-level = 1
+
+[profile.test.package.tabnas-ebnf]
+opt-level = 1
+
+[profile.test.package.tabnas-parser]
+opt-level = 1
+
+# Keep fast-lane compliance execution inside the test budget without claiming
+# to exercise the production optimization profile.
+[profile.fast]
+inherits = "dev"
+opt-level = 1
+
+# Keep a debugger-oriented profile available without mixing its dSYM bundles
+# into the required test lane.
+[profile.dev-debug]
+inherits = "dev"
+debug = "full"
+split-debuginfo = "packed"

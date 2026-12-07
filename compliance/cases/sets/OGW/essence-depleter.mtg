@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.OGW.essence-depleter";
+case = "Devoid makes Essence Depleter colorless while repeated mixed-mana activations drain a target opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Essence Depleter", "devoid", "activated-ability", "life-loss", "life-gain"];
+covers = ["105.2", "702.114a", "602.2b", "608.2c", "118.3", "118.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2, black: 2 };
+  card "Essence Depleter" as $depleter { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $depleter ability printed 2 targeting B;
+  A payment spend black;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $depleter ability printed 2 targeting B;
+  A payment spend black;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+}

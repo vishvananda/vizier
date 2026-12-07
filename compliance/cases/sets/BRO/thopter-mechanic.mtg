@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.BRO.thopter-mechanic";
+case = "Thopter Mechanic counts a draw before entry, ignores the third and opposing draws, and dies into a flying artifact Thopter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Thopter Mechanic", "second-draw", "death-trigger", "thopter-token"];
+covers = ["603.2", "603.4", "122.1", "111.1", "111.2"];
+
+# Review: composes existing draw-ordinal triggers, vizier-engine counter
+# procedures and Magic's source-death/token owners; no new representation.
+# This case proves the second draw, third/opponent near misses and token flying;
+# foundation.effects.second_draw_turn_reset proves turn reset.
+# Recipient support is unverified without a source-bound PlayerView report.
+state {
+  mana A = { blue: 3, black: 3, colorless: 7, green: 2, white: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Thopter Mechanic" as $early_mechanic { owner = A; controller = A; zone = battlefield; }
+  card "Thopter Mechanic" as $late_mechanic { owner = A; zone = graveyard; }
+  card "Thopter Mechanic" as $opposing_mechanic { owner = B; controller = B; zone = battlefield; }
+  card "Reach Through Mists" as $first_draw_spell { owner = A; zone = hand; }
+  card "Reach Through Mists" as $second_draw_spell { owner = A; zone = hand; }
+  card "Reach Through Mists" as $third_draw_spell { owner = A; zone = hand; }
+  card "Murder" as $removal_spell { owner = A; zone = hand; }
+  card "Betrayal of Flesh" as $return_spell { owner = A; zone = hand; }
+  card "Defiant Strike" as $flying_pump { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first_card { owner = A; zone = library; }
+  card "Urza's Bauble" as $second_card { owner = A; zone = library; }
+  card "Urza's Bauble" as $third_card { owner = A; zone = library; }
+  card "Urza's Bauble" as $fourth_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $first_draw_spell;
+  B pass priority;
+  A cast $removal_spell targeting $early_mechanic;
+  B pass priority;
+  A cast $return_spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$late_mechanic]; };
+  B pass priority;
+  A cast $second_draw_spell;
+  B pass priority;
+  A cast $third_draw_spell;
+  B pass priority;
+  A cast "Mending Touch" as $shield targeting $created_token_1;
+  B pass priority;
+  A cast "Plummet" as $flying_test targeting $created_token_1;
+  B pass priority;
+  A cast $flying_pump targeting $created_token_1;
+}

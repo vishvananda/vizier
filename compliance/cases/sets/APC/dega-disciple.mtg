@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.APC.dega-disciple";
+case = "Dega Disciple's black and red activations change only power as written";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Dega Disciple", "activated-ability", "power-toughness", "targeting", "duration"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  mana A = { black: 1, red: 1 };
+  card "Dega Disciple" as $weaken {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dega Disciple" as $strengthen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barony Vampire" as $weakened { owner = B; controller = B; zone = battlefield; }
+  card "Barony Vampire" as $strengthened { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $weaken ability printed 1 targeting $weakened;
+  A activate $strengthen ability printed 2 targeting $strengthened;
+}

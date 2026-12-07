@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.THB.witness-of-tomorrows";
+case = "Witness of Tomorrows pays three generic and blue mana to scry one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Witness of Tomorrows", "activated-ability", "scry", "choice", "mana-cost"];
+covers = ["106.1a", "602.2b", "608.2c", "701.22a"];
+
+state {
+  mana A = { blue: 1, green: 3 };
+  card "Witness of Tomorrows" as $witness { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $first;
+  }
+}
+
+actions {
+  A activate $witness ability printed 2;
+  A choose for $witness choice 0 = $first;
+}

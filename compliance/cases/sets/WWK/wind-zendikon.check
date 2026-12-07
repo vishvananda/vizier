@@ -1,0 +1,11 @@
+legal;
+$live_land.card_types = ["Creature", "Land"];
+$live_land.subtypes = ["Elemental"];
+$live_land.colors = [blue];
+$live_land.power = 2;
+$live_land.toughness = 2;
+$dead_land.zone = A.hand;
+$dead_aura.zone = A.graveyard;
+$alive_aura.zone = battlefield;
+$destroy.zone = A.graveyard;
+stack.objects = [];

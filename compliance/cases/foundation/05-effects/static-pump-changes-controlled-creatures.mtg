@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.static_pump_changes_controlled_creatures";
+case = "A static stat modifier applies to its controller's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous", "static-ability", "controller", "class-template"];
+covers = ["604.1", "611.3a", "613.4c"];
+
+template {
+  subject @anthem from "Glorious Anthem";
+  parameters {
+    pool = { white: 2, colorless: 1 };
+    power_change = 1;
+    toughness_change = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @anthem as $anthem { owner = A; zone = hand; }
+  card "Grizzled Outrider" as $friendly { owner = B; controller = A; zone = battlefield; }
+  card "Grizzled Outrider" as $opposing { owner = A; controller = B; zone = battlefield; }
+}
+
+actions { A cast $anthem; }

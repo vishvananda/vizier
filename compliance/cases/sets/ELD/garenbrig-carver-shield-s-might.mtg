@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ELD.garenbrig-carver-shield-s-might";
+case = "Shield's Might grants +2/+2, then Garenbrig Carver can be cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Garenbrig Carver", "adventure", "exile", "pump"];
+covers = ["715.3", "715.4", "715.5"];
+
+state {
+  card "Garenbrig Carver // Shield's Might" as $carver { owner = A; zone = hand; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2, colorless: 4 };
+}
+
+actions {
+  A cast $carver choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$ally];
+  };
+  A cast $carver;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.morbid.entry_investigate";
+case = "A death enables morbid investigation and its paid Clue draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "morbid", "death-history"];
+covers = ["207.2c", "603.4", "614.12", "700.4"];
+
+
+state {
+  card oracle "6148fcf5-466a-43aa-a0f3-d3d9fae4d883" as $subject { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 11, black: 2, green: 2 };
+}
+
+actions {
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $victim;
+  A cast $subject;
+  A cast oracle "6148fcf5-466a-43aa-a0f3-d3d9fae4d883" as $second;
+  A activate $created_token_1 ability printed 1;
+}

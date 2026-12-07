@@ -1,0 +1,132 @@
+[
+  {
+    "args": {
+      "ability": {
+        "args": {
+          "args": {
+            "family": "Companion",
+            "form": "EachCardPassesGroupFilter",
+            "operands": [
+              {
+                "args": {
+                  "args": {
+                    "args": "Land",
+                    "kind": "CardType"
+                  },
+                  "kind": "Not"
+                },
+                "kind": "Filter"
+              },
+              {
+                "args": {
+                  "family": "GroupFilter",
+                  "form": "ShareACardType",
+                  "operands": []
+                },
+                "kind": "Term"
+              }
+            ]
+          },
+          "kind": "Term"
+        },
+        "kind": "Companion"
+      },
+      "label": null,
+      "reminder": true
+    },
+    "kind": "WithPresentation"
+  },
+  {
+    "args": {
+      "active": "SourceEntering",
+      "body": {
+        "instructions": [
+          {
+            "args": {
+              "operation": {
+                "args": {
+                  "choosers": {
+                    "args": {
+                      "kind": "AbilityController"
+                    },
+                    "kind": "One"
+                  },
+                  "kind": "CardType",
+                  "terms": {
+                    "count": {
+                      "Exactly": {
+                        "args": 1,
+                        "kind": "Constant"
+                      }
+                    },
+                    "except": [],
+                    "options": [],
+                    "ordered": false,
+                    "random": false,
+                    "secret": false,
+                    "unchosen": false
+                  }
+                },
+                "kind": "ChooseValue"
+              },
+              "result": 4294967295
+            },
+            "kind": "Effect"
+          }
+        ]
+      },
+      "event": {
+        "Enter": {
+          "objects": {
+            "args": {
+              "kind": "Source"
+            },
+            "kind": "SameObject"
+          }
+        }
+      }
+    },
+    "kind": "Replacement"
+  },
+  {
+    "args": {
+      "affected": {
+        "Players": {
+          "args": {
+            "kind": "AbilityController"
+          },
+          "kind": "One"
+        }
+      },
+      "changes": [
+        {
+          "args": {
+            "SpellCost": {
+              "modifier": {
+                "Reduce": {
+                  "reductions": [
+                    {
+                      "amount": {
+                        "args": 1,
+                        "kind": "Constant"
+                      },
+                      "color": null
+                    }
+                  ],
+                  "spill_into_generic": true
+                }
+              },
+              "spells": {
+                "args": "CardType",
+                "kind": "Chosen"
+              }
+            }
+          },
+          "kind": "PlayerRule"
+        }
+      ],
+      "kind": "Ordinary"
+    },
+    "kind": "Static"
+  }
+]

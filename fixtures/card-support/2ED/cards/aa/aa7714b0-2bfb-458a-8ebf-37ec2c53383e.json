@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "Fireball",
+  "oracle_id": "aa7714b0-2bfb-458a-8ebf-37ec2c53383e",
+  "collector_numbers": [
+    150
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.even_damage_recounts_legal_targets",
+    "foundation.effects.even_damage_single_target",
+    "foundation.effects.even_damage_zero_targets",
+    "foundation.mana.target_count_cost_increase",
+    "foundation.mana.target_count_cost_rejects_underpayment"
+  ],
+  "set_cases": [
+    "set.2ED.fireball"
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ULG.cessation";
+case = "Cessation returns to its owner on destruction and can be cast again to enchant a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "parsed-oracle", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "509.1a", "611.3b", "602.2", "615.1a", "603.6c", "116.2c"];
+
+state {
+  card "Colossodon Yearling" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deathbellow Raider" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 5, colorless: 6 };
+}
+actions {
+  A cast "Cessation" as $returned targeting $attacker;
+  A cast "Demystify" as $destroy targeting $returned;
+  A cast $returned targeting $host;
+  A cast "Demystify" as $again targeting $returned;
+  A cast "Cessation" as $active targeting $host;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$attacker] at B hold;
+  B block [$host -> $attacker];
+}

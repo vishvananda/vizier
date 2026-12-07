@@ -1,0 +1,214 @@
+header {
+  name: "lethal Bolt with suspended target and reconnect"
+  ruleset: "mtg-complete-state-v2"
+  tags: "magic"
+  tags: "targeting"
+  tags: "protocol"
+  tags: "reconnect"
+  tags: "replay"
+}
+setup {
+  match_id { value: "mtg-scenario-v01" }
+  players {
+    player { value: 1 }
+    oracle_ids: "4457ed35-7c10-48c8-9776-456485fdf070"
+    oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+  }
+  players {
+    player { value: 2 }
+    oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+    oracle_ids: "14c8f55d-d177-4c25-a931-ebeb9e6062a0"
+  }
+  opening_hand: 2
+  starting_life: 3
+}
+
+steps {
+  label: "play Mountain"
+  command {
+    command_id { value: 1 }
+    player { value: 1 }
+    command {
+      play_land { oracle_id: "a3fb7228-e76b-4e96-a40e-20b5fed75685" }
+    }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state {
+      revision: 1
+      next_event: 4
+      active_player: 1
+      priority_player: 1
+      stack_size: 0
+      players { player: 1 life: 3 hand_size: 1 }
+      zones {
+        oracle_id: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+        zone: MAGIC_ZONE_BATTLEFIELD
+        count: 1
+      }
+    }
+  }
+}
+
+steps {
+  label: "tap Mountain"
+  command {
+    command_id { value: 2 }
+    player { value: 1 }
+    command {
+      activate_mana_ability {
+        oracle_id: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      }
+    }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state { revision: 2 next_event: 7 priority_player: 1 }
+  }
+}
+
+steps {
+  label: "cast Bolt and suspend for target"
+  command {
+    command_id { value: 3 }
+    player { value: 1 }
+    command {
+      cast_spell { oracle_id: "4457ed35-7c10-48c8-9776-456485fdf070" }
+    }
+  }
+  expected {
+    kind: TRANSITION_KIND_SUSPENDED
+    decision_pending: true
+    state { revision: 2 next_event: 7 stack_size: 0 }
+    viewers {
+      viewer: 1
+      has_decision: true
+      battlefield_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      players {
+        player: 1
+        life: 3
+        hand_size: 1
+        visible_hand_oracle_ids: "4457ed35-7c10-48c8-9776-456485fdf070"
+      }
+      players { player: 2 life: 3 hand_size: 2 }
+    }
+    viewers {
+      viewer: 2
+      has_decision: false
+      battlefield_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      players { player: 1 life: 3 hand_size: 1 }
+      players {
+        player: 2
+        life: 3
+        hand_size: 2
+        visible_hand_oracle_ids: "14c8f55d-d177-4c25-a931-ebeb9e6062a0"
+        visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+      }
+    }
+  }
+  disconnect_after_input: true
+}
+
+steps {
+  label: "restore and choose opponent"
+  checkpoint_before_input: true
+  command {
+    command_id { value: 3 }
+    player { value: 1 }
+    command { choose_player_target { player { value: 2 } } }
+  }
+  # The floating red pays only once chosen, so the payment asks.
+  expected {
+    kind: TRANSITION_KIND_SUSPENDED
+    decision_pending: true
+    state { revision: 2 next_event: 7 stack_size: 0 }
+  }
+}
+
+steps {
+  label: "pay with the floating red"
+  command {
+    command_id { value: 3 }
+    player { value: 1 }
+    command { auto_pay {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    decision_pending: false
+    state { revision: 3 next_event: 11 priority_player: 1 stack_size: 1 }
+  }
+}
+
+steps {
+  label: "caster passes"
+  command {
+    command_id { value: 4 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state { revision: 4 next_event: 12 priority_player: 2 stack_size: 1 }
+  }
+}
+
+steps {
+  label: "opponent passes and Bolt resolves"
+  command {
+    command_id { value: 5 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state {
+      revision: 5
+      next_event: 21
+      stack_size: 0
+      game_ended: true
+      players { player: 1 life: 3 hand_size: 0 graveyard_size: 1 }
+      players { player: 2 life: 0 hand_size: 2 graveyard_size: 0 }
+      zones {
+        oracle_id: "4457ed35-7c10-48c8-9776-456485fdf070"
+        zone: MAGIC_ZONE_GRAVEYARD
+        player: 1
+        count: 1
+      }
+    }
+    viewers {
+      viewer: 1
+      has_decision: false
+      battlefield_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      players { player: 1 life: 3 hand_size: 0 }
+      players { player: 2 life: 0 hand_size: 2 }
+    }
+    viewers {
+      viewer: 2
+      has_decision: false
+      battlefield_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      players { player: 1 life: 3 hand_size: 0 }
+      players {
+        player: 2
+        life: 0
+        hand_size: 2
+        visible_hand_oracle_ids: "14c8f55d-d177-4c25-a931-ebeb9e6062a0"
+        visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+      }
+    }
+  }
+}
+
+steps {
+  label: "duplicate terminal command returns stored outcome"
+  resend { command_id { value: 5 } }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state { revision: 5 next_event: 21 game_ended: true }
+  }
+}
+
+replay {
+  production_replay: true
+  audit_replay: true
+  snapshot_round_trip: true
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.oracle-controlled-subtype-hexproof-opponent-spell";
+case = "A controlled subtype grant rejects an opposing spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof", "targeting", "continuous-effect", "subtype"];
+covers = ["115.1a", "115.1c", "611.3b", "702.11b"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card "Lord of the Unreal" as $lord { owner = A; controller = A; zone = battlefield; }
+  card "Mistfolk" as $illusion { owner = B; controller = A; zone = battlefield; }
+  card "Rod of Ruin" as $pinger { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $removal targeting $illusion;
+}

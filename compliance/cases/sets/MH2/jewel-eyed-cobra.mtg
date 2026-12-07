@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MH2.jewel-eyed-cobra";
+case = "Jewel-Eyed Cobra's deathtouch kills a larger blocker and its death creates Treasure that pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Jewel-Eyed Cobra", "deathtouch", "dies", "treasure", "combat"];
+covers = ["702.2", "510.1", "603.2", "111.10a"];
+
+# Recipient impact: existing keyword, death-trigger, token, and payment shapes.
+# vizier-engine owns the shared zone, draw, and payment procedures; vizier-magic
+# supplies the keyword hooks. Linked foundation cases include negative controls.
+# Recipient support remains unverified without a source-bound paired report;
+# native observations alone make no PlayerView admission claim.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Jewel-Eyed Cobra" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rumbling Baloth" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 0 };
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast "Reach Through Mists" as $payment;
+}

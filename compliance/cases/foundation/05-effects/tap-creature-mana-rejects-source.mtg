@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.costs.tap_creature_mana_rejects_source";
+case = "A tap-symbol mana ability cannot also tap source for its creature cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "illegal", "mana-ability", "additional-cost"];
+covers = ["602.2b", "601.2h", "605.1a"];
+
+state {
+  card "Loam Dryad" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+actions {
+  A activate $source ability printed 1 producing green choosing { sacrifice = $source; };
+}

@@ -1,0 +1,10 @@
+legal;
+$first_spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+B.life = 18;
+$second_spell.zone = A.graveyard;
+stack.objects = [];
+$pirates.zone = battlefield;
+$pirates.power = 3;
+$pirates.toughness = 4;
+battlefield.objects = [$pirates];

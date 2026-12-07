@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Anurid Murkdiver",
+  "oracle_id": "e7dc3d8b-2c79-463d-b862-9f01ccea05fd",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.ONS.anurid-murkdiver",
+    "set.ONS.anurid-murkdiver.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ONS.anurid-murkdiver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Beast\", \"Frog\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ONS.anurid-murkdiver.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

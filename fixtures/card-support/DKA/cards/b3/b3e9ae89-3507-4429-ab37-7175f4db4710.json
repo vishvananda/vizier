@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Somberwald Dryad",
+  "oracle_id": "b3e9ae89-3507-4429-ab37-7175f4db4710",
+  "collector_numbers": [
+    "126"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.DKA.somberwald-dryad",
+    "set.DKA.somberwald-dryad.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.somberwald-dryad",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Dryad\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DKA.somberwald-dryad.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

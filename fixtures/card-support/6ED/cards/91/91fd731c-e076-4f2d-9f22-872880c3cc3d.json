@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Lightning Blast",
+  "oracle_id": "91fd731c-e076-4f2d-9f22-872880c3cc3d",
+  "collector_numbers": [
+    "193"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.lightning-blast",
+    "set.6ED.lightning-blast.spell-damage-any-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.lightning-blast",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.6ED.lightning-blast.spell-damage-any-target",
+      "template": "foundation.effects.spell_damage_any_target_damages_player",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ red: 1, colorless: 3 }"
+      }
+    }
+  ]
+}

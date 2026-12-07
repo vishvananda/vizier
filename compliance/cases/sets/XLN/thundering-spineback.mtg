@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.XLN.thundering-spineback";
+case = "Thundering Spineback pumps Dinosaurs and its hasty token tramples a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Thundering Spineback", "other", "Dinosaur", "activated-ability", "token", "trample"];
+covers = ["602.2b", "604.1", "611.3b", "613.4c", "701.6a", "702.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 6 };
+  card "Thundering Spineback" as $spineback { owner = A; controller = A; zone = battlefield; }
+  card "Raptor Companion" as $ally_dinosaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Raptor Companion" as $enemy_dinosaur { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Raccoon Rallier" as $haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Octopus" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $spineback ability printed 2 creating $created_token_1;
+  A activate $haste ability printed 1 targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  B block [$blocker -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$blocker: 3, B: 1];
+  A pass priority;
+  B pass priority;
+}

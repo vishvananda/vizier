@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.damage.non_dragon_creatures";
+case = "Breath Weapon protects a Dragon while damaging a Pirate and another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "subtypes"];
+covers = ["120.4", "205.3m", "608.2c", "704.5g"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card oracle "f3dd1f6d-f7d7-4358-8139-7495404f29c7" as $spell { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; }
+  card oracle "38f66ef9-6afc-478b-a1d4-a9d42c31dfc9" as $pirate { owner = B; controller = B; zone = battlefield; }
+  card oracle "35dfe1c7-48ab-436f-9a6e-44835ea01cf9" as $wall { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

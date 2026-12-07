@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Wetland Sambar",
+  "oracle_id": "8a50b8f7-1af8-4e00-9734-66a87e05cc6f",
+  "collector_numbers": [
+    "62"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KTK.wetland-sambar"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.wetland-sambar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Elk\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

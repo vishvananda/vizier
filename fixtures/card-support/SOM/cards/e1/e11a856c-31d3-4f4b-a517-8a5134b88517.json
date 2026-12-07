@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Blight Mamba",
+  "oracle_id": "e11a856c-31d3-4f4b-a517-8a5134b88517",
+  "collector_numbers": [
+    "112"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.SOM.blight-mamba",
+    "set.SOM.blight-mamba.activated-regenerate",
+    "set.SOM.blight-mamba.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.blight-mamba",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Phyrexian\", \"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SOM.blight-mamba.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.SOM.blight-mamba.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.observed-counter-copy.self-donor-opponent-recipient";
+case = "Scolding Administrator can put the counters it had on an opponent's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "dies", "controller", "optional-target"];
+covers = ["115.1d", "122.8", "603.4", "603.10a"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card oracle "3b8240ad-71d3-4117-8531-6c8e79bffdb9" as $donor { owner = A; zone = battlefield; counters = {"charge": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $recipient { owner = B; zone = battlefield; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $kill { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $kill targeting $donor hold;
+  B pass priority; A pass priority;
+  A choose for $donor choice 0 = $recipient;
+  A pass priority; B pass priority;
+}

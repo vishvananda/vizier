@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.combat.decayed_loses_abilities";
+case = "A Decayed sacrifice remains scheduled after the attacker loses its abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["decayed", "combat", "boundary:recipient-root-order", "persistence:decayed-loses-abilities"];
+covers = ["702.147a", "603.7", "508.3a", "511.2"];
+
+state {
+  mana A = { colorless: 2, blue: 1 };
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; zone = battlefield; }
+  card oracle "21eea63f-72b2-4155-bfad-f9937a8f8614" as $falcon { owner = A; zone = hand; }
+  card oracle "44074791-da32-498b-879f-22192b94a9b0" as $aura { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first_island { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second_island { owner = A; zone = battlefield; }
+}
+actions {
+  A cast $falcon;
+  A attack [$created_token_1] at B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A activate $first_island ability printed 1;
+  A activate $second_island ability printed 1;
+  A cast $aura targeting $created_token_1 hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

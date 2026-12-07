@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Honed Khopesh",
+  "oracle_id": "f2142c41-ff66-4276-b426-fd945ed9b0f6",
+  "collector_numbers": [
+    "230"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.AKH.honed-khopesh",
+    "set.AKH.honed-khopesh.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.honed-khopesh",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.AKH.honed-khopesh.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 1 }",
+        "power_change": 1,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

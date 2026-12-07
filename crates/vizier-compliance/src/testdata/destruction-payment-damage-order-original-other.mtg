@@ -1,0 +1,45 @@
+compliance = 3;
+id = "foundation.effects.destruction_payment_damage_order_other_control";
+case = "A paid land and two declined lands survive restore before the combined damage redirects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "destruction", "optional-payment", "replacement", "persistence:destruction-payment-damage-order-other"];
+covers = ["101.4", "118.12a", "608.2e", "608.2f", "614.1a", "616.1", "701.8a"];
+
+definitions {
+  card @redirector {
+    name = "Generic Destruction Damage Redirector";
+    types = [creature];
+    power = 1;
+    toughness = 5;
+    abilities {
+      static damage_interception outcome redirect_to_source source any recipient controller condition always;
+    }
+  }
+}
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  mana B = { colorless: 2 };
+  card "Stench of Evil" as $stench { owner = A; zone = hand; }
+  card "Plains" as $a_land { owner = A; zone = battlefield; }
+  card "Plains" as $b_first { owner = B; zone = battlefield; }
+  card "Plains" as $b_second { owner = B; zone = battlefield; }
+  card "Plains" as $b_third { owner = B; zone = battlefield; }
+  card @redirector as $selected { owner = B; zone = battlefield; }
+  card @redirector as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $stench hold;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  B payment auto;
+  B payment cancel;
+  checkpoint;
+  B payment cancel;
+  checkpoint;
+  B choose for $other choice 0 = true;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.discard_sacrifice_draw_costs_before_resolution";
+case = "Discard and sacrifice costs are paid before the draw, including after checkpoint restoration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "sacrifice", "discard", "persistence:discard-sacrifice-draw"];
+covers = ["602.2b", "603.2", "608.2c", "701.17a"];
+
+state {
+  card oracle "a9a1d92d-150b-48e1-b41b-dd746b7c1626" as $subject { owner = B; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pitch { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A activate $subject ability printed 2 hold creating $draw choosing { discard = $pitch; };
+  checkpoint;
+  A pass priority;
+}

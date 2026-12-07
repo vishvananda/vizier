@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.effects.cycling_generic_two";
+case = "Yoked Plowbeast pays two mana and discards itself to cycle from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cycling", "activated-ability", "discard", "draw"];
+covers = ["602.2b", "702.29a", "702.29b", "701.9a", "121.1"];
+
+template {
+  subject @cycler from "Yoked Plowbeast";
+  parameters { pool = { colorless: 2 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @cycler as $cycler { owner = A; controller = A; zone = hand; }
+  card "Tormod's Crypt" as $drawn { owner = A; zone = library; }
+}
+
+actions { A activate $cycler ability printed 1; }

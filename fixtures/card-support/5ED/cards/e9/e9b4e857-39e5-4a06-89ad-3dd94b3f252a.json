@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Paralyze",
+  "oracle_id": "e9b4e857-39e5-4a06-89ad-3dd94b3f252a",
+  "collector_numbers": [
+    "185"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_entry_taps_attached_creature",
+    "foundation.turn.upkeep_attached_controller_declines_untap",
+    "foundation.turn.upkeep_attached_controller_pays_to_untap"
+  ],
+  "set_cases": [
+    "set.2ED.paralyze"
+  ]
+}

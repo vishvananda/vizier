@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.RTR.korozda-monitor";
+case = "Korozda Monitor tramples past a blocker and scavenges for counters equal to its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Korozda Monitor", "trample", "scavenge", "power counters", "sorcery only"];
+covers = ["702.19a", "702.97a", "509.1a", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Korozda Monitor" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Korozda Monitor" as $scavenge_source { owner = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  player B { life = 20; }
+  mana A = { colorless: 5, green: 2 };
+}
+
+actions {
+  A activate $scavenge_source ability printed 2 targeting $target;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 2, B: 1];
+}

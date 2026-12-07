@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AKH.sacred-cat";
+case = "Sacred Cat embalms into a white Zombie copy with its printed abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "embalm", "Sacred Cat"];
+covers = ["702.128a", "702.128b", "707.2", "602.2b", "307.5"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sacred Cat" as $source { owner = A; zone = A.graveyard; }
+  mana A = { white: 1 };
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 2 creating $token;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$token] at B;
+}

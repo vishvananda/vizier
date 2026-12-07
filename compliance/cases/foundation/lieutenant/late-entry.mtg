@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.lieutenant.late_entry";
+case = "Lieutenant late-entry obeys the current physical commander condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "lieutenant", "commander", "draw"];
+covers = ["207.2c", "603.4", "903.3"];
+state {
+  mana A = { colorless: 1, green: 1 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "daebf011-ec85-4cbd-9445-02ac59675c58" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39d993be-30ad-4756-a494-fd8808d474c9" as $leader { owner = A; zone = hand; commander = A; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $remaining; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+actions {
+  A pass priority; B pass priority;
+  A cast $leader hold;
+  A pass priority; B pass priority;
+}

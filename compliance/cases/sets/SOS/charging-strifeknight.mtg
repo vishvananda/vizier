@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOS.charging-strifeknight";
+case = "Charging Strifeknight attacks immediately and taps to discard only the chosen card before drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Charging Strifeknight", "haste", "activated-ability", "tap", "discard", "draw"];
+covers = ["113.7a", "602.2b", "608.2c", "701.8a", "701.16a", "701.17a", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Charging Strifeknight" as $strifeknight { owner = A; controller = A; zone = A.hand; }
+  card "Mountain" as $discard { owner = A; zone = A.hand; }
+  card "Charging Strifeknight" as $attacker { owner = A; zone = A.hand; }
+  card "Forest" as $kept { owner = A; zone = A.hand; }
+  mana A = { colorless: 4, red: 2 };
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $strifeknight;
+  A cast $attacker;
+  A activate $strifeknight ability printed 2 choosing { discard = $discard; };
+  A attack [$attacker] at B;
+}

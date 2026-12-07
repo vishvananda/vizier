@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BFZ.unified-front";
+case = "Unified Front counts actual casting colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+definitions {
+
+}
+
+state {
+  card "Unified Front" as $subject { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, green: 1, red: 1 };
+}
+
+actions {
+  A cast $subject;
+}

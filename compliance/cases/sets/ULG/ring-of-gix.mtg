@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.ULG.ring-of-gix";
+case = "Ring of Gix pays Echo for three instances and taps artifact, creature, and land targets with separate {1}, {T} activations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Ring of Gix", "echo", "activated-ability", "tap", "target"];
+covers = ["118.12", "602.2b", "603.1", "603.2", "603.3", "608.2c", "701.20a", "702.30a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 12 };
+  card "Ring of Gix" as $ring {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ring of Gix" as $artifact_ring { owner = A; controller = A; zone = battlefield; }
+  card "Ring of Gix" as $land_ring { owner = A; controller = A; zone = battlefield; }
+  card "Ring of Gix" as $artifact_target { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $land_target { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Utopia Tree" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $ring choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+
+  A activate $ring ability printed 2 targeting $target;
+  A activate $artifact_ring ability printed 2 targeting $artifact_target;
+  A activate $land_ring ability printed 2 targeting $land_target;
+}

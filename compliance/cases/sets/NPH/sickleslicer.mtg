@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.NPH.sickleslicer";
+case = "Sickleslicer creates its Germ, grants its bonus and keywords, and equips at its printed cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Sickleslicer", "living weapon", "equip"];
+covers = ["702.92a", "603.6a", "608.2c", "704.5f"];
+
+state {
+  mana A = { colorless: 11 };
+  card "Sickleslicer" as $entering { owner = A; zone = hand; }
+  card "Sickleslicer" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $bearer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $entering;
+  A activate $equipment ability printed 3 targeting $other;
+  A activate $equipment ability printed 3 targeting $bearer;
+}

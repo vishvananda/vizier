@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.SOM.volition-reins";
+case = "Volition Reins takes control of a tapped permanent and untaps it as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Volition Reins", "aura", "enters", "untap", "control"];
+covers = ["303.4", "603.2", "608.2c", "613.1", "701.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 3 };
+  card "Volition Reins" as $reins { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $permanent { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $reins targeting $permanent;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MMQ.ramosian-sergeant";
+case = "Ramosian Sergeant recruits an eligible Rebel and may fail to find";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "search", "rebel", "mana-value", "shuffle"];
+covers = ["602.2", "701.19a", "701.19b", "701.20a"];
+
+state {
+  mana A = { colorless: 6 };
+  card "Ramosian Sergeant" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ramosian Sergeant" as $declining { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Defiant Falcon" as $target { owner = A; zone = library; }
+  card "Ramosian Captain" as $expensive { owner = A; zone = library; }
+  card "Alaborn Trooper" as $other { owner = A; zone = library; }
+  card "Defiant Falcon" as $remaining { owner = A; zone = library; }
+  card "Defiant Falcon" as $foreign { owner = B; zone = library; }
+}
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = $target;
+  A activate $declining ability printed 1;
+  A choose for $declining choice 0 = [];
+}

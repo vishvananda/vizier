@@ -1,0 +1,9 @@
+legal;
+$stone.tapped = true;
+$plains.tapped = false;
+$draw.zone = A.hand;
+A.mana[0].kind = blue;
+A.mana[0].amount = 1;
+A.mana[0].source = $stone;
+A.mana[1].amount = absent;
+stack.objects = [];

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Etherium Astrolabe",
+  "oracle_id": "8d7194f7-1525-4f6e-b974-b947a254f437",
+  "collector_numbers": [
+    "41"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_artifact_opponent_turn",
+    "foundation.effects.artifact_sacrifice_damage_rejects_foreign_artifact",
+    "foundation.effects.artifact_sacrifice_damage_rejects_nonartifact",
+    "foundation.effects.artifact_sacrifice_damage_rejects_unpaid_mana",
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other"
+  ],
+  "set_cases": [
+    "set.ALA.etherium-astrolabe"
+  ]
+}

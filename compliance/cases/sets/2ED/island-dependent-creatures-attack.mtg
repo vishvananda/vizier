@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.2ED.island_dependent_creatures_attack";
+case = "Sea Serpent and Pirate Ship attack a player who controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Sea Serpent", "Pirate Ship", "attack-restriction", "Island"];
+covers = ["508.1c", "603.8"];
+
+state {
+  card "Sea Serpent" as $serpent {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Pirate Ship" as $pirate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $friendly_island { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $defending_island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$serpent, $pirate] at B hold;
+}

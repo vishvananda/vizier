@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.graveyard_count.after_response";
+case = "Grim Flowering counts a land creature that dies in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "draw", "resolution"];
+covers = ["608.2h"];
+
+state {
+  mana A = { colorless: 5, green: 1 };
+  mana B = { red: 1 };
+  card oracle "65428247-b386-410c-91b7-81dd278c0927" as $spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent_creature { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $shock targeting $arbor hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

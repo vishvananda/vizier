@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.casting.normal_spell_is_not_split";
+case = "An ordinary spell casts without a split-half choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "split", "near-miss", "casting"];
+covers = ["601.2", "709.3"];
+
+state {
+  card "Disenchant" as $normal { owner = A; controller = A; zone = hand; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $normal targeting $enchantment;
+}

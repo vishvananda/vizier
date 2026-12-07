@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.resolution.each_player_optional_ante_keeps_distinct_receipts";
+case = "A top-card ante keeps all players’ distinct receipts through checkpoints";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "persistence:multi-player-ante-choices", "Rebirth", "ante", "choice", "life", "library"];
+covers = ["119.4", "407.4", "608.2c"];
+
+state {
+  player A { life = 13; }
+  player B { life = 17; }
+  player C { life = 25; }
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $a_bottom;
+    card "Mountain" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_bottom;
+    card "Island" as $b_top;
+  }
+  card "Plains" as $c_top { owner = C; zone = library; }
+  card "Forest" as $existing_ante { owner = B; zone = ante; }
+  card "Rebirth" as $rebirth { owner = A; controller = A; zone = hand; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast $rebirth;
+  A choose for $rebirth choice 0 = true;
+  checkpoint;
+  B choose for $rebirth choice 0 = false;
+  checkpoint;
+  C choose for $rebirth choice 0 = true;
+}

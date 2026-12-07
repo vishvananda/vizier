@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.ICE.staff-of-the-ages";
+case = "Staff of the Ages lets keyword and typed landwalk attackers be blocked, and changes nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Staff of the Ages", "combat", "landwalk", "static-ability"];
+covers = ["509.1b", "604.1", "702.14b", "702.14c"];
+
+state {
+  card "Staff of the Ages" as $staff {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Leaf Dancer" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Desert Nomads" as $typed_walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bog Imp" as $flier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $forest_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $desert_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Desert" as $desert {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$walker, $typed_walker, $flier] at B hold;
+  B block [$forest_blocker -> $walker, $desert_blocker -> $typed_walker];
+}

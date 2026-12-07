@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.mana.dual_land_pays_either_color";
+case = "A land with two basic land types can pay with either intrinsic mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "basic-land-type"];
+covers = ["106.3", "106.4", "305.6", "305.7", "605.1a", "605.3a", "605.3b"];
+
+
+state {
+  card "Tundra" as $white_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Tundra" as $blue_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { white: 0 };
+}
+
+actions {
+  A cast "Eager Cadet" as $white_spell;
+  A cast "Fugitive Wizard" as $blue_spell;
+}

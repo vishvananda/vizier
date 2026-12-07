@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.destroy_power_greater_beyond";
+case = "destroy power greater beyond";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "power", "targeting"];
+covers = ["107.3a", "115.1a", "601.2c", "608.2b", "701.8a"];
+
+state {
+  card "Stand Up for Yourself" as $subject { owner = A; controller = A; zone = hand;  }
+  card "Moss Monster" as $target { counters = {"+1/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 5, colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $subject targeting $target;
+  A pass priority;
+  B pass priority;
+}

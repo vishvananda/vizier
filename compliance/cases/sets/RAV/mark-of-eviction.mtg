@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.RAV.mark-of-eviction";
+case = "Mark of Eviction returns its enchanted creature and every attached Aura to their owners' hands at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Mark of Eviction", "aura", "upkeep", "return"];
+covers = ["303.4", "603.2", "608.2c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Swamp" as $b_draw { owner = B; zone = library; }
+  mana A = { blue: 1, white: 1 };
+}
+
+actions {
+  A cast "Mark of Eviction" as $mark targeting $host;
+  A cast "Armor of Faith" as $extra targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

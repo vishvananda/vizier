@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.VOW.mischievous-catgeist-catlike-curiosity";
+case = "Catgeist and its disturbed Aura draw on combat damage and the Aura is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Mischievous Catgeist", "Catlike Curiosity", "combat damage", "draw", "disturb", "exile"];
+covers = ["702.146", "603.6a", "121.1", "400.7"];
+
+definitions {
+  card @host { name = "Catlike Curiosity Host"; types = [creature]; power = 1; toughness = 1; }
+  card @draw_one { name = "Catgeist Front Draw"; types = [artifact]; }
+  card @draw_two { name = "Catlike Curiosity Draw"; types = [artifact]; }
+  card @destroy { name = "Catlike Curiosity Removal"; types = [instant]; oracle_text = "Destroy target enchantment."; }
+}
+
+state {
+  card "Mischievous Catgeist // Catlike Curiosity" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mischievous Catgeist // Catlike Curiosity" as $back { owner = A; zone = A.graveyard; }
+  card @host as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @draw_one as $draw_one { owner = A; zone = A.library; }
+  card @draw_two as $draw_two { owner = A; zone = A.library; }
+  mana A = { colorless: 2, blue: 1 };
+}
+
+actions {
+  A cast $back face back targeting $host;
+  A attack [$front, $host] at B;
+  A choose for $front choice 0 = ordered [1, 2];
+  A cast @destroy as $destroy targeting $back;
+}

@@ -1,0 +1,394 @@
+{
+  "protocol": {
+    "version": "5.11.2",
+    "commit": "9804069eabc61a79e7b2a2c3a828eb56da9116af",
+    "specification": "https://docs.manabrew.app/protocol/",
+    "license": "CC-BY-4.0",
+    "scope": "Boundary fields and decision/action families. Nested state fields, full GameViewDto export and other prompt implementations remain pending. Transform entries are mapping proposals, not verified implementations."
+  },
+  "messages": {
+    "vizier.recipient.v1.HistoryViewDecision": {
+      "id": "transform: adapter-local prompt occurrence fence",
+      "revision": "transform: adapter-local choice revision fence",
+      "subject": "transform: public affected-player binding",
+      "authority": "transform: decidingPlayerId binding"
+    },
+    "vizier.recipient.v1.HistoryViewBoundary": {
+      "scope": "transform: adapter-local match/recipient/rules/content scope",
+      "projection_epoch": "transform: adapter-local identity-loss fence",
+      "delivery": "transform: actual issued state/prompt delivery fence, not a private counter",
+      "revision": "transform: adapter-local public position fence",
+      "projected_event": "transform: adapter-local permitted event fence",
+      "decision": "transform: prompt occurrence and authority binding",
+      "decision_parent": "transform: adapter-local staged announcement identity"
+    },
+    "vizier.recipient.v1.HistoryAnchorMapping": {
+      "graph": "transform: adapter-local containing-view anchor",
+      "stream": "transform: adapter-local observed-history anchor; not a native ID or hidden successor link"
+    },
+    "vizier.recipient.v1.HistoryGraphRebind": {
+      "position": "transform: adapter-local permitted-history receipt",
+      "projection_epoch": "transform: adapter-local identity-loss fence",
+      "flow": "transform: adapter-local active rules-flow binding",
+      "turns": "transform: adapter-local chronological turn rebinding",
+      "snapshots": "transform: adapter-local permitted retained-state rebinding"
+    },
+    "vizier.recipient.v1.HistoryViewDelivery": {
+      "schema_version": "transform: adapter-local codec compatibility check",
+      "boundary": "transform: containing state/prompt and actual delivery binding",
+      "rebind": "transform: adapter-local same-view reference bindings",
+      "bootstrap": "gap: optional trusted permitted-history checkpoint; no standard snapshot supplies coverage",
+      "committed": "gap: optional primitive event evidence; no standard history query is assumed",
+      "pending": "gap: disposable staged primitive evidence requires covered prompt boundaries; never commit an old overlay",
+      "summary": "gap: optional compact-fact recovery mode; incomplete external evidence remains unknown",
+      "object_coin_receipt": "gap: the completed public flips need observations tied to one resolution",
+      "called_coin_receipt": "gap: the completed public calls need observations tied to one resolution",
+      "library_mill_receipt": "gap: both the exact graveyard arrival and the resolving activation need covered public observations",
+      "milled_selection_receipt": "gap: the exact committed all-player mill arrivals require covered public events"
+    },
+    "vizier.recipient.v1.MilledSelectionReceipt": {
+      "stack_object": "transform: bind the currently resolving trigger in the containing view",
+      "player": "transform: use the public controller of the resolving trigger",
+      "arrivals": "gap: bind only face-up public arrivals of that instruction, not any existing object in the destination"
+    },
+    "vizier.recipient.v1.LibraryMillReceipt": {
+      "stack_object": "transform: bind the currently resolving activation in the containing view",
+      "player": "transform: use the activation's public target player",
+      "creature": "gap: identify the exact graveyard arrival from covered events",
+      "visits": "gap: count covered top-card transitions during this activation",
+      "arrivals": "gap: count only the committed arrivals in the targeted graveyard"
+    },
+    "vizier.recipient.v1.HistoryReference": {
+      "present": "transform: recipient-local live incarnation binding; external card ID reuse needs an observed zone-change boundary",
+      "snapshot": "gap: retained incarnation anchor needs permitted event-time state; a current snapshot cannot recover departed characteristics"
+    },
+    "vizier.recipient.v1.HistoryRecipient": {
+      "player": "transform: public player ID mapping",
+      "object": "transform: recipient-local incarnation binding; never join a departed object to its successor"
+    },
+    "vizier.recipient.v1.HistoryDamage": {
+      "source": "gap: damage-source incarnation requires event-time evidence; absent source identity stays absent",
+      "source_types": "gap: source characteristics at damage time require covered evidence; current characteristics are insufficient",
+      "recipient": "gap: actual damage recipient needs covered event evidence; a life delta is insufficient",
+      "recipient_types": "gap: recipient characteristics at damage time require covered evidence",
+      "amount": "gap: actual positive damage after prevention needs typed evidence; a life delta is insufficient"
+    },
+    "vizier.recipient.v1.HistoryDamagedThisGame": {
+      "source": "gap: reconstruct from covered damage primitives with exact source incarnations",
+      "recipient": "gap: reconstruct from covered damage primitives with exact recipients"
+    },
+    "vizier.recipient.v1.HistoryControlAcquisition": {
+      "permanent": "gap: the exact acquired permanent requires covered control-change evidence",
+      "controller": "gap: identify the acquiring player at the time of the event"
+    },
+    "vizier.recipient.v1.HistoryDeath": {
+      "snapshot": "gap: typed death and permitted retained characteristics need event-time evidence; current zones can miss intermediate deaths",
+      "arrivals": "gap: the public death occurrence must bind its exact graveyard arrivals; discard those references on departure without following a later incarnation"
+    },
+    "vizier.recipient.v1.HistoryDrawCard": {
+      "card": "gap: bind only recipient-permitted drawn identity; an empty entry retains a concealed draw occurrence"
+    },
+    "vizier.recipient.v1.HistoryDraws": {
+      "player": "gap: actual drawer needs draw evidence; hand-size changes do not prove draws",
+      "cards": "gap: preserve observed draw occurrence order and concealed slots; no standard snapshot supplies this evidence"
+    },
+    "vizier.recipient.v1.HistoryDrawFact": {
+      "player": "gap: reconstruct from covered draw primitives",
+      "card": "gap: retain only recipient-permitted identity, including absent identity for concealed draws",
+      "ordinal": "gap: derive from a covered turn baseline and actual draw occurrences; missing evidence remains unknown"
+    },
+    "vizier.recipient.v1.HistoryTap": {
+      "permanent": "gap: tapping as an ability cost needs typed provenance; a tapped snapshot does not establish cause",
+      "source": "gap: ability-source incarnation requires a covered activation/payment boundary"
+    },
+    "vizier.recipient.v1.HistoryTurnBegan": {
+      "ending": "gap: completed turn anchor needs a covered flow boundary; skipped turns are not completed turns",
+      "player": "gap: ending player requires a covered turn boundary, distinct from the next active player"
+    },
+    "vizier.recipient.v1.HistoryDeparture": {
+      "old": "gap: exact departing incarnation needs a covered transition; do not infer intermediate transitions from current zones",
+      "snapshot": "gap: permitted retained characteristics require event-time evidence, not successor identity"
+    },
+    "vizier.recipient.v1.HistoryObservation": {
+      "flow": "gap: adapter-local rules-flow anchor needs covered flow boundaries",
+      "turn": "gap: adapter-local chronological anchor needs covered turn boundaries",
+      "damage": "gap: primitive evidence requires actual damage and event-time source characteristics",
+      "died": "gap: primitive evidence requires typed death and permitted retained state",
+      "permanent_acquired": "gap: primitive evidence requires a covered control acquisition with exact incarnation and controller",
+      "drawn": "gap: primitive evidence requires actual draw occurrences with visibility redaction",
+      "tapped": "gap: primitive evidence requires ability-cost tap provenance",
+      "turn_began": "gap: primitive evidence requires completed turn boundaries",
+      "departed": "gap: primitive evidence requires exact incarnation departures and permitted retained state",
+      "discarded": "gap: discard identity and authority need covered discard events; preserve any concealed card identity",
+      "friendly_targeted": "gap: a friendly target requires event-time target and controller bindings",
+      "life_gained_player": "gap: positive gain needs covered life gain evidence; net life changes can hide it",
+      "nonland_permanent_entered_controller": "gap: entry and event-time nonland types require covered zone-change evidence",
+      "nonland_permanent_left": "gap: departures need the exact incarnation and its event-time nonland types",
+      "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
+      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence"
+    },
+    "vizier.recipient.v1.HistoryBaseline": {
+      "flow": "gap: adapter-local flow identity needs covered construction/boundary evidence",
+      "turn": "gap: adapter-local turn identity needs a covered baseline",
+      "players": "transform: public participant ID mapping",
+      "capabilities": "gap: adapter-local per-family evidence audit; receiving a stream from its start does not establish unsupported evidence",
+      "start": "gap: adapter-local covered game/turn baseline or explicit missing-baseline/segment status; never infer complete past from a snapshot"
+    },
+    "vizier.recipient.v1.HistoryRecord": {
+      "flow_opened": "gap: declare a covered flow baseline only when evidence establishes it",
+      "observed": "gap: fold permitted primitives when supplied; standard GameViewDto has no primitive history payload"
+    },
+    "vizier.recipient.v1.HistoryFamilyCoverage": {
+      "family": "transform: adapter-local fixed compact-family identity; not an external command",
+      "coverage": "gap: preserve per-family unknown baseline, missing segment and unsupported evidence; empty facts do not mean known zero"
+    },
+    "vizier.recipient.v1.HistoryFact": {
+      "flow": "gap: reconstructed flow anchor from permitted primitive evidence",
+      "turn": "gap: reconstructed turn anchor from permitted primitive evidence",
+      "span": "gap: local rules policy preserves game-scoped facts across turns",
+      "damage": "gap: reconstruct actual damage primitives; no standard summary field",
+      "damaged_this_game": "gap: reconstruct incarnation-bound damage primitives; no standard summary field",
+      "died": "gap: reconstruct typed death evidence and permitted snapshots",
+      "permanent_acquired": "gap: reconstruct control acquisitions from covered primitives",
+      "drew": "gap: reconstruct draw occurrences and turn ordinals with concealed slots",
+      "tapped": "gap: reconstruct ability-cost tap provenance",
+      "turn_ended_player": "gap: reconstruct completed turn boundaries; no standard summary field",
+      "discarded": "gap: discard identity and authority need covered discard events; preserve any concealed card identity",
+      "friendly_targeted": "gap: a friendly target requires event-time target and controller bindings",
+      "life_gained_player": "gap: positive gain needs covered life gain evidence; net life changes can hide it",
+      "nonland_permanent_entered_controller": "gap: entry and event-time nonland types require covered zone-change evidence",
+      "nonland_permanent_left": "gap: departures need the exact incarnation and its event-time nonland types",
+      "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
+      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence"
+    },
+    "vizier.recipient.v1.HistoryFlowCheckpoint": {
+      "baseline": "gap: adapter-local covered baseline or explicit unknowns; no standard history checkpoint",
+      "coverage": "gap: adapter-local per-family evidence audit; preserve missing evidence",
+      "facts": "gap: optional local checkpoint cache of reconstructed facts; never export hidden hypotheses or require foreign snapshots to carry it"
+    },
+    "vizier.recipient.v1.HistoryCheckpoint": {
+      "schema_version": "transform: adapter-local compatibility check; not exported",
+      "cursor": "transform: adapter-local permitted-history integrity cursor; not a history-query command",
+      "projection_epoch": "transform: adapter-local recipient identity fence",
+      "players": "transform: public participant ID mapping",
+      "flows": "gap: optional local history cache; standard snapshots do not provide these facts or their coverage"
+    },
+    "vizier.recipient.v1.HistoryBatchDelivery": {
+      "schema_version": "transform: adapter-local compatibility check; not exported",
+      "scope": "transform: adapter-local match/recipient/rules/content stream scope",
+      "previous": "transform: adapter-local ordered receipt and integrity fence",
+      "next": "transform: adapter-local permitted-payload receipt; no private event counter",
+      "projection_epoch": "transform: adapter-local recipient identity fence",
+      "records": "gap: optional permitted primitive evidence; no standard history query or batch is assumed"
+    },
+    "vizier.protocol.v1.ClientCommand": {
+      "meta": "transform: authenticated response identity and adapter-local command/revision binding",
+      "last_applied_event": "transform: adapter-local history cursor; not an exported command form",
+      "player_view_delivery": "transform: adapter-local exact issued prompt/action-view binding; retain with retries, never infer from a later snapshot",
+      "mtg": "transform: response action family from the exhaustive action ledger; full subtype export remains pending"
+    },
+    "vizier.protocol.v1.ClientDecision": {
+      "meta": "transform: authenticated deciding seat and adapter-local parent command/revision binding",
+      "last_applied_event": "transform: adapter-local history cursor; not an exported response form",
+      "player_view_delivery": "transform: adapter-local exact issued prompt binding; retain with retries, never infer from a later prompt",
+      "mtg_targets": "transform: chooseBoardTargets with original candidate/group bindings; full export pending",
+      "mtg_payment": "transform: staged payManaCost and additional-cost prompts before one atomic payment; full export pending",
+      "mtg_proliferate": "gap: selecting eligible permanents and players together needs an audited atomic prompt mapping",
+      "cancel": "transform: engine-owned final abort distinct from local proposal cancellation; full abort mapping pending",
+      "mtg_variables": "transform: staged chooseNumber preserving variable bounds; full export pending",
+      "mtg_object": "transform: chooseCards preserving original candidate IDs; full export pending",
+      "mtg_modes": "transform: chooseFromSelection with original option binding; noncancelable prototype covered",
+      "mtg_tap_state": "transform: chooseBoolean with explicit polarity; full export pending",
+      "mtg_basic_land_type": "transform: chooseFromSelection with typed basic-land candidates; full export pending",
+      "mtg_damage_interception": "transform: chooseFromSelection with original option IDs; full export pending",
+      "mtg_mana_ability": "transform: payManaCost/chooseAction with source and ability bindings; full export pending",
+      "mtg_replacement": "transform: chooseFromSelection with original replacement option IDs; full export pending",
+      "mtg_object_group": "transform: chooseCards preserving cardinality and duplicates policy; full export pending",
+      "mtg_discard_placement": "transform: chooseCards plus reorder preserving placement; full export pending",
+      "mtg_text_word_substitution": "transform: staged chooseFromSelection preserving substitution pair; full export pending",
+      "mtg_component": "transform: chooseFromSelection with original component IDs; full export pending",
+      "mtg_trigger_order": "transform: reorder with occurrence IDs and bottom-to-top conversion; full export pending",
+      "mtg_value": "transform: chooseNumber/chooseBoolean/selection with typed value domain; full export pending",
+      "mtg_venture": "transform: chooseFromSelection preserves issued dungeon or room option IDs; dungeon state export pending"
+    },
+    "vizier.recipient.v1.PendingValueChoice": {
+      "spell": "transform: sourceCard bound to the recipient-visible resolving spell",
+      "ability": "transform: sourceAbilityText and adapter-local occurrence binding for the visible resolving ability",
+      "command_player": "transform: adapter-local continuation authority of the opening action",
+      "decision_player": "transform: affected player binding of the scalar prompt, distinct from decidingPlayerId",
+      "candidates": "transform: typed scalar domain to chooseNumber/chooseBoolean/selection; subtype audit pending",
+      "prior": "gap: recover earlier scalar answers from a covered prompt/response transcript or mark continuation history unknown",
+      "committed_prefix": "gap: adapter-local evaluator recovery policy needs a covered effect/prompt transcript; do not infer that prior effects are absent from a bare snapshot",
+      "historical_queries": "gap: recover earlier public query results from a covered source-program boundary and public state baseline/event transcript; missing evaluation timing means unknown continuation, not a current-state substitute",
+      "player_iteration": "gap: recover the pinned public player order and current loop index from a covered source-program continuation; a scalar prompt alone cannot establish prior participants",
+      "time_travel": "gap: Time Travel continuation requires covered time counters and the remaining selection context",
+      "counter_adjustments": "gap: external continuation needs the locked permanent, exact counter kind and earlier add-or-remove answers in order",
+      "called_coin_wins": "gap: count earlier correct calls from covered outcomes in the same resolving coin series"
+    },
+    "vizier.recipient.v1.ScalarQueryObservation": {
+      "instruction": "gap: adapter-local pinned-program evaluation boundary requires transcript evidence; a bare GameViewDto does not expose this instruction",
+      "player": "transform: public player ID of the visible resolving source's controller",
+      "value": "gap: recover public life/hand-size/basic-land/snow-land count from the observed state at the query boundary; preserve unknown when the transcript omits that baseline or boundary"
+    },
+    "vizier.recipient.v1.PriorObjectGroup": {
+      "source": "transform: recipient-scoped card ID for the prior prompt's source; adapter-local binding",
+      "kind": "transform: chooseCards or chooseBoardTargets prompt family; subtype mapping pending",
+      "minimum": "transform: original prompt's minimum cardinality",
+      "maximum": "transform: original prompt's maximum cardinality",
+      "ordered": "transform: original prompt's ordering requirement; subtype mapping pending",
+      "candidates": "transform: recipient-visible candidate IDs bound to the original prompt",
+      "selected": "gap: retained answers have no current snapshot field; recover from a covered prompt/response transcript or mark continuation history unknown",
+      "decision_player": "transform: affected player binding of the original prompt; keep distinct from its authenticated decidingPlayerId"
+    },
+    "vizier.recipient.v1.RetainedSourceCandidate": {
+      "candidate": "transform: recipient-visible candidate ID from the current source-choice prompt",
+      "snapshot": "gap: permitted retained source state needs covered incarnation evidence; never correlate to a current successor"
+    },
+    "vizier.recipient.v1.PendingObjectChoice": {
+      "subject": "transform: recipient-scoped sourceCard or sourceAbilityText binding for the resolving choice",
+      "subject_kind": "transform: resolving spell or ability discriminator for the adapter-local source binding",
+      "command_player": "transform: adapter-local continuation authority of the opening action",
+      "decision_player": "transform: affected player binding of the object prompt, distinct from decidingPlayerId",
+      "candidates": "transform: recipient-visible candidate IDs from the current choice prompt",
+      "chosen": "gap: recover staged prior picks from a covered prompt/response transcript; a bare snapshot cannot establish earlier answers",
+      "origin": "gap: direct versus evaluated-source continuation needs covered source-program evidence; do not infer native resume semantics from the visible prompt alone",
+      "inspected": "transform: chooser-only CardDto entries in the current AgentPrompt; no opponent prompt or hidden identity disclosure",
+      "ordered_inspection": "transform: preserve top-first recipient-scoped card IDs in ReorderInput.items for a reorder, or in the current choice prompt's card array for staged picks; never turn temporary inspection into a durable ZoneDto grant. Adapter round-trip and staged-response conformance remain pending",
+      "explicit_look": "gap: distinguish a rules-authorized look from temporary inspection while reordering; an ordered list of prompt cards alone cannot establish that distinction",
+      "connive_occurrence": "gap: pinned public Connive occurrence for resuming a committed discard; never a prompt index or interpreter cursor. Adapter progress proof remains required",
+      "retained_candidates": "gap: bind departed choice identities only to permitted event-time source snapshots; a current card ID cannot recover a retired incarnation",
+      "populate_remaining": "gap: positive remaining populate repetitions need pinned source-program and committed-choice evidence; a bare object prompt cannot recover repetition progress",
+      "ability_ordinal": "transform: adapter-local source ability binding from the issued choice",
+      "cloak_mode_position": "gap: continuing a Cloak selection requires the covered casting mode position"
+    },
+    "vizier.recipient.v1.DecisionControl": {
+      "subject": "transform: affected public player binding; distinct from the answering seat",
+      "authority": "transform: AgentPrompt.decidingPlayerId for an actionable choice; public waiting metadata alone emits no prompt"
+    },
+    "vizier.recipient.v1.PlayerView": {
+      "schema_version": "transform: adapter compatibility check; not exported",
+      "match_id": "transform: recipient-scoped GameViewDto.gameId",
+      "client_schema_version": "transform: adapter compatibility check; not exported",
+      "viewer": "transform: recipient scope and prompt authority binding",
+      "revision": "transform: adapter-local response fence",
+      "projection_epoch": "transform: adapter-local identity and response fence",
+      "client": "transform: GameViewDto plus AgentPrompt from this one client state",
+      "recipient": "gap: rules-complete search graph has no standard DTO; never export its hidden hypotheses",
+      "text_recipes": "transform: client-rendered CardDto.text and choices",
+      "decision_parent": "transform: adapter-local command continuation fence",
+      "presentation": "transform: permitted player names and visible card printings; deck-back/art-publication mapping pending",
+      "deck_context": "gap: private-default construction/search context has no snapshot field; never disclose private lists",
+      "evaluation": "gap: richer bot evaluation facts have no direct standard snapshot fields",
+      "trigger_text_recipes": "transform: candidate-scoped client-rendered reorder presentation",
+      "history": "gap: optional permitted primitive history and local recovery metadata; standard snapshots need not supply it, and missing external evidence remains unknown"
+    },
+    "vizier.mtg.v2.MagicClientState": {
+      "turn": "transform: GameViewDto.turn, step and activePlayerId; extra turn/flow identity needs history coverage",
+      "priority": "transform: priorityPlayerId plus adapter-local grant fence",
+      "zones": "transform: ZoneDto count and visibility-scoped CardView entries",
+      "permanent_details": "transform: public CardDto characteristics; nested-field audit pending",
+      "combat": "transform: combatAssignments and declaration/damage prompts; bands need a mapping",
+      "actions": "transform: action-family ledger and adapter-local offer bindings",
+      "decision": "transform: one AgentPrompt with typed response binding",
+      "terminal": "gap: gameOver maps; multiple Vizier winners do not fit singular winnerId",
+      "projected_event": "transform: recipient history cursor and response fence; not a history payload",
+      "players": "transform: PlayerDto recipient-visible player facts; nested-field audit pending",
+      "battlefield": "transform: battlefield zones and visible/redacted CardDto entries",
+      "stack": "transform: GameViewDto.stack with recipient-scoped source IDs",
+      "decision_source": "transform: sourceCard/sourceAbilityText only where this recipient sees them",
+      "history": "gap: rules-history summary absent from GameViewDto; reconstruct from covered evidence or retain unknowns"
+    },
+    "vizier.mtg.v2.TypedDecision": {
+      "decision_revision": "transform: adapter-local response fence",
+      "subject": "transform: affected player binding; may differ from authority",
+      "authority": "transform: AgentPrompt.decidingPlayerId and authenticated response seat",
+      "cancelable": "transform: distinguish local proposal dismissal from an engine-owned abort; selection-abort mapping remains unimplemented",
+      "prompt": "transform: PromptPresentation from typed client renderer; prose is not authority",
+      "decision": "transform: adapter-local typed decision ID, never a choice ordinal",
+      "targets": "transform: staged chooseBoardTargets with group/occurrence bindings and one atomic answer",
+      "mana_payment": "transform: payManaCost plus separate sacrifice choices via chooseBoardTargets/chooseCards; stage all selections until one atomic payment command",
+      "variables": "transform: staged chooseNumber preserving variable IDs and bounds",
+      "object_choice": "transform: chooseCards with opaque card IDs bound to permitted candidates",
+      "modes": "transform: chooseFromSelection; noncancelable subset covered by test prototype",
+      "tap_state": "transform: chooseBoolean with explicit tapped/untapped polarity",
+      "basic_land_type": "transform: chooseFromSelection with typed basic-land candidates",
+      "damage_interception": "transform: chooseFromSelection with original option IDs",
+      "mana_ability": "transform: payManaCost/chooseAction with source and ability bindings; mapping pending",
+      "replacement": "transform: chooseFromSelection with original replacement option IDs",
+      "object_group": "transform: chooseCards preserving cardinality and duplicates policy",
+      "discard_placement": "transform: chooseCards plus reorder preserving placement semantics",
+      "text_word_substitution": "transform: staged chooseFromSelection preserving domain and replacement pair",
+      "component": "transform: chooseFromSelection with original outside-game component IDs",
+      "trigger_order": "transform: reorder with occurrence IDs and bottom-to-top conversion",
+      "value_choice": "transform: typed value domain to chooseNumber/chooseBoolean/selection; subtype audit pending",
+      "proliferate": "gap: selecting eligible permanents and players together needs an audited atomic prompt mapping",
+      "venture": "transform: chooseFromSelection preserves issued dungeon or room option IDs"
+    },
+    "vizier.mtg.v2.ActionOffer": {
+      "offer_id": "transform: opaque actionId bound to this offer, not an array ordinal",
+      "kind": "transform: exhaustive VisibleActionKind ledger",
+      "source": "transform: recipient-scoped cardId; no allocator IDs",
+      "label": "transform: typed presentation renderer, not a legality input",
+      "object_candidates": "transform: prompt candidates bound to this offer",
+      "player_candidates": "transform: prompt player candidates bound to this offer",
+      "priority_grant_id": "transform: adapter-local grant fence",
+      "expiry_revision": "transform: adapter-local revision fence",
+      "ability_ordinal": "transform: AvailableActionKind.activateAbility.abilityIndex with source binding",
+      "mana_kind": "transform: payment resource/color presentation; subtype audit pending",
+      "effect_handle": "transform: adapter-local permission binding behind an opaque actionId; do not export an engine EffectId; the existing special-action subtype gate still applies",
+      "banding_candidates": "gap: combat band construction has no reviewed standard prompt mapping",
+      "auto_payment_sources": "transform: local payment suggestion; never a partial engine payment",
+      "preview": "transform: typed prompt staging with limits and source bindings; subtype audit pending",
+      "damage_defaults": "transform: editable chooseCombatDamageAssignment with original recipient bindings",
+      "triggered_mana_options": "gap: external activation needs to bind the issued triggered choice and its selected mana option",
+      "ability_definition": "transform: adapter-local catalog binding; the public action ID carries the binding"
+    },
+    "vizier.mtg.v2.ModeSelectionRequest": {
+      "minimum": "exact: chooseFromSelection.minTotal with unit-weight, nonrepeatable modes",
+      "maximum": "exact: chooseFromSelection.maxTotal with unit-weight, nonrepeatable modes",
+      "modes": "transform: chooseFromSelection options; adapter binds indices back to ModeId",
+      "labels": "transform: SelectionOption.label from caller-supplied presentation; client renderer parity pending",
+      "allow_repetition": "gap: repeated choices need an audited selection mapping preserving multiplicity"
+    },
+    "vizier.mtg.v2.VisibleHistoryFact": {
+      "turn": "gap: standard snapshot has no fact-turn identity; history fold needs a covered turn binding",
+      "of_game": "gap: standard snapshot has no fact lifetime; fold must preserve game-scoped coverage",
+      "damage": "gap: history evidence must include damage amount, recipient and event-time source types; life deltas are insufficient",
+      "damaged_this_game": "gap: fold damage events with incarnation-bound source and recipient; absent past remains unknown",
+      "died": "gap: fold typed death events and permitted retained characteristics; zone snapshots can miss intermediate deaths",
+      "permanent_acquired": "gap: fold covered control acquisitions with exact permanent and controller",
+      "drew": "gap: fold draw events with ordinal and drawer-only card binding; hand size changes do not prove a draw",
+      "tapped_for_ability": "gap: fold cost provenance and tap events; a tapped snapshot does not establish the cause",
+      "turn_ended": "gap: fold completed turn/flow boundaries; a skipped turn is not a completed turn",
+      "discarded": "gap: discard identity and authority need covered discard events; preserve any concealed card identity",
+      "friendly_targeted": "gap: a friendly target requires event-time target and controller bindings",
+      "life_gained_player": "gap: positive gain needs covered life gain evidence; net life changes can hide it",
+      "nonland_permanent_entered_controller": "gap: entry and event-time nonland types require covered zone-change evidence",
+      "nonland_permanent_left": "gap: departures need the exact incarnation and its event-time nonland types",
+      "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
+      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence"
+    },
+    "vizier.mtg.v2.VisibleHistoryControlAcquisition": {
+      "permanent": "gap: bind the exact acquired incarnation from covered control-change evidence",
+      "controller": "gap: identify the acquiring player at the time of the event"
+    }
+  },
+  "actions": {
+    "VISIBLE_ACTION_KIND_UNSPECIFIED": "gap: reject malformed input; not an offered action",
+    "VISIBLE_ACTION_KIND_KEEP_OPENING_HAND": "transform: mulligan keep response",
+    "VISIBLE_ACTION_KIND_PLAY_LAND": "gap: chooseAction lacks a distinct land kind; review reference cast/normal representation",
+    "VISIBLE_ACTION_KIND_PLAY_BACK_FACE": "gap: back-face selection needs a pinned face binding before the land action",
+    "VISIBLE_ACTION_KIND_ACTIVATE_MANA_ABILITY": "transform: chooseAction activateAbility or payment action with exact source binding",
+    "VISIBLE_ACTION_KIND_CAST_SPELL": "transform: chooseAction cast with pinned mode and actionId",
+    "VISIBLE_ACTION_KIND_PASS_PRIORITY": "transform: chooseAction pass; auto-pass policy remains separate",
+    "VISIBLE_ACTION_KIND_DECLARE_ATTACKERS": "transform: chooseAttackers; band construction remains a gap",
+    "VISIBLE_ACTION_KIND_DECLARE_BLOCKERS": "transform: chooseBlockers preserving attacker/blocker constraints",
+    "VISIBLE_ACTION_KIND_CONCEDE": "transform: ClientToServerMessage.directive concede",
+    "VISIBLE_ACTION_KIND_ASSIGN_COMBAT_DAMAGE": "transform: chooseCombatDamageAssignment preserving recipient divisions",
+    "VISIBLE_ACTION_KIND_ACTIVATE_ABILITY": "transform: chooseAction activateAbility with original source/ability binding",
+    "VISIBLE_ACTION_KIND_TAKE_SPECIAL_ACTION": "gap: chooseAction has no general special-action kind; review each typed subtype",
+    "VISIBLE_ACTION_KIND_MULLIGAN": "transform: mulligan response followed by mulliganPutBack where required",
+    "VISIBLE_ACTION_KIND_PLAY_FIRST": "transform: choose to play first during the public opening prompt",
+    "VISIBLE_ACTION_KIND_DRAW_FIRST": "transform: choose to draw first during the public opening prompt"
+  }
+}

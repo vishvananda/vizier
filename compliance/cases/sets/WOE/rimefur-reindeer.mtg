@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.WOE.rimefur-reindeer";
+case = "Rimefur Reindeer taps the chosen opponent creature when your enchantment enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "enchantment", "entry-trigger", "target-opponent-creature", "tap"];
+covers = ["603.1", "603.2", "603.6a", "608.2c", "701.21a"];
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  card "Rimefur Reindeer" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $opponent_target { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $other_opponent_creature { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $own_creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Seal of Cleansing" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $opponent_target;
+  A pass priority;
+  B pass priority;
+}

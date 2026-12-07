@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.meld.end_step";
+case = "Gisela and Bruna meld at the beginning of their controller’s end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "meld", "boundary:recipient-root-order"];
+covers = ["701.42"];
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f3e23d5e-bd88-4e7c-a3fb-db2a8cb05b22" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bce7e45d-b2c5-43aa-91a6-3a3c24f30850" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $partner;
+}

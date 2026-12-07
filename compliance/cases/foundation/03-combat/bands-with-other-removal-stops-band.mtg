@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.combat.bands_with_other_removal_stops_band";
+case = "Tolaria removes both ways a legendary creature could form a band";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "bands-with-other", "banding", "activated-ability", "combat", "illegal", "upkeep"];
+covers = ["508.1e", "602.2b", "611.2a", "702.22c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1 };
+  card "Tolaria" as $source { owner = A; zone = battlefield; }
+  card "Mountain Stronghold" as $stronghold { owner = A; zone = battlefield; }
+  card "Helm of Chatzuk" as $helm { owner = A; zone = battlefield; }
+  card "Zo-Zu the Punisher" as $bander { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ambassador Laquatus" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $helm ability printed 1 targeting $bander;
+  A activate $source ability printed 2 targeting $bander;
+  A attack [$bander, $other] at B band [$bander, $other] hold;
+}

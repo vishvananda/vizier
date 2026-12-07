@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.PTK.yellow-scarves-cavalry";
+case = "Yellow Scarves Cavalry rejects a ground creature as a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Yellow Scarves Cavalry", "horsemanship", "blocking-restriction", "can't-block"];
+covers = ["509.1b", "702.31a", "702.31b", "702.31c"];
+
+state {
+  card "Yellow Scarves Cavalry" as $cavalry { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$cavalry] at B hold;
+  B block [$blocker -> $cavalry];
+}

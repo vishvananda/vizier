@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.turn.cumulative_upkeep_mana_decline";
+case = "Declining cumulative upkeep sacrifices the permanent even with enough mana available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "cumulative-upkeep", "optional-payment", "sacrifice"];
+covers = ["118.12", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.24"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c9e7218f-07f2-46f3-bc63-eb5c0d32538b" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mana_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mana_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

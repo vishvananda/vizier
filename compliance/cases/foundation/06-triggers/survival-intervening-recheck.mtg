@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.survival.intervening_recheck";
+case = "Untapping a source in response prevents its survival effect at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "survival", "trigger", "boundary:recipient-root-order", "persistence:survival-intervening-recheck"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "28eb696f-a42c-4444-8139-dfd62029e020" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $device { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+  checkpoint;
+  A activate $device ability printed 1 targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

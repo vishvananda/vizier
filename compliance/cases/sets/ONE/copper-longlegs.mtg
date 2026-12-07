@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.ONE.copper-longlegs";
+case = "Copper Longlegs can choose no counters or proliferate each selected kind after sacrifice, and blocks flying with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Copper Longlegs", "reach", "flying", "activated-ability", "sacrifice", "proliferate", "counter", "choice"];
+covers = ["509.1b", "701.34", "702.17a", "702.17b", "702.17c", "602.2b", "608.2c"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; counters = {"poison": 1}; }
+  player B { life = 20; counters = {"poison": 2, "charge": 1}; }
+  mana A = { colorless: 2, green: 2 };
+  card "Copper Longlegs" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Copper Longlegs" as $empty_source {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Copper Longlegs" as $reacher {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Chapel Geist" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $marked {
+    owner = A; controller = A; zone = battlefield;
+    counters = {"charge": 2, "+1/+1": 1};
+  }
+  card "Urza's Bauble" as $other {
+    owner = B; controller = B; zone = battlefield;
+    counters = {"charge": 1};
+  }
+}
+
+actions {
+  A activate $empty_source ability printed 2;
+  A choose for $empty_source choice 0 = [];
+  A activate $source ability printed 2;
+  A choose for $source choice 0 = [$marked, B];
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

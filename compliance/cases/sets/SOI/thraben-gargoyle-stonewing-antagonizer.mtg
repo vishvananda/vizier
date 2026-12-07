@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.SOI.thraben-gargoyle-stonewing-antagonizer";
+case = "Thraben Gargoyle pays six mana and transforms into Stonewing Antagonizer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Thraben Gargoyle", "activated-ability", "defender", "flying", "transform"];
+covers = ["602.2b", "701.27a", "712.8a", "702.3b", "702.9a"];
+
+state {
+  card "Thraben Gargoyle // Stonewing Antagonizer" as $gargoyle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 6 };
+}
+
+actions { A activate $gargoyle ability printed 2; }

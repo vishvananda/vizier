@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.forecast.creature_reveal";
+case = "Forecast reveals a hand source and applies its typed effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "forecast", "activated-ability", "hand", "upkeep"];
+covers = ["702.57a", "702.57b", "602.2b", "608.2c"];
+
+template {
+  subject @subject;
+  parameters { pool = { white: 1 }; position = 1; power = 1; toughness = 1; }
+}
+
+definitions {
+card @subject { name = "Generic Forecast Source"; types = [creature]; power = 1; toughness = 1; oracle_text = "Forecast \u2014 {W}, Reveal this creature from your hand: Target creature gets +1/+1 until end of turn."; }
+card @creature { name = "Generic Forecast Target"; types = [creature]; power = 2; toughness = 5; }
+}
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card @creature as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed %{position} targeting $target;
+}

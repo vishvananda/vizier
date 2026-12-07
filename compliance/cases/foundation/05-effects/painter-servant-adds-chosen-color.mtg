@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.painter_servant_adds_chosen_color";
+case = "A chosen color is added to cards, spells, and permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "continuous-effect", "color"];
+covers = ["611.3b", "613.1e"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Island" as $blue_source { owner = A; controller = A; zone = battlefield; }
+  card "Painter's Servant" as $painter { owner = A; controller = A; zone = A.hand; }
+  card "Opt" as $hand_card { owner = A; controller = A; zone = A.hand; }
+  card "Gene Pollinator" as $permanent { owner = B; controller = B; zone = battlefield; }
+  card "Rampant Growth" as $graveyard_card { owner = A; controller = A; zone = A.graveyard; }
+  card "Doom Blade" as $exile_card { owner = A; controller = A; zone = A.exile; }
+  card "Righteous Charge" as $library_card { owner = A; controller = A; zone = A.library; }
+}
+
+actions {
+  A cast $painter;
+  A choose for $painter choice 0 = 4;
+  A pass priority;
+  B pass priority;
+  A activate $blue_source ability printed 1;
+  A cast "Unsummon" as $spell targeting $permanent hold;
+}

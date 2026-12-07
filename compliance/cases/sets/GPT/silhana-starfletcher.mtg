@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GPT.silhana-starfletcher";
+case = "Silhana Starfletcher chooses red, blocks a flyer with reach, then produces the chosen mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { colorless: 2, green: 1 };
+  card "Crashing Drawbridge" as $bridge { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silhana Starfletcher" as $source { owner = A; zone = A.hand; }
+  card "Silhana Starfletcher" as $reacher { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lightning Bolt" as $payment { owner = A; zone = A.hand; }
+  card "Suntail Hawk" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = 4;
+  A activate $bridge ability printed 2;
+  A activate $source ability printed 3;
+  A cast $payment targeting B;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

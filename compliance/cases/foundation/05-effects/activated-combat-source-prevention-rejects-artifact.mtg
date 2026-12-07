@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.activated_combat_source_prevention_rejects_artifact";
+case = "A combat source shield targets creatures only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser"];
+covers = ["602.2b", "608.2b", "608.2c", "611.2a"];
+
+
+state {
+  card "Grizzly Bears" as $eligible { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Lady Evangela" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, black: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $artifact;
+}

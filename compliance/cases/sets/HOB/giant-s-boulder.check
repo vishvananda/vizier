@@ -1,0 +1,10 @@
+legal;
+$subject.zone = battlefield;
+$subject.tapped = true;
+$destroy_source.zone = A.graveyard;
+$target.zone = B.graveyard;
+$payment.zone = A.graveyard;
+$second.zone = A.hand;
+A.library.objects = [$bottom, $first];
+A.cards_drawn = 1;
+stack.objects = [];

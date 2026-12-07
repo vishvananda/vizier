@@ -1,0 +1,16 @@
+legal;
+$first.zone = exile;
+$second.zone = exile;
+$foreign.zone = B.graveyard;
+$dissenter.zone = A.graveyard;
+battlefield.objects = [$marshal, $caller, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.tapped = true;
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Zombie"];
+$created_token_2.tapped = true;
+$created_token_3.controller = A;
+$created_token_3.subtypes = ["Zombie"];
+$created_token_3.tapped = false;
+stack.objects = [];

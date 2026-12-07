@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.entry_mill_recover_decline";
+case = "Declining land recovery still mills three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mill", "entry-trigger", "optional", "graveyard", "library"];
+covers = ["401.2", "603.6a", "608.2c", "701.13a"];
+
+state {
+  mana A = { black: 1, green: 1 };
+  card oracle "ac7a9d73-dbdf-4e97-b382-67cd30ef5649" as $subject { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $old_land { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $top_land;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $opponent_draw { owner = B; zone = library; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [];
+}

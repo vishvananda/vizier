@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ECL.clachan-festival";
+case = "Clachan Festival creates two green-white Kithkin on entry and one more for five mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Clachan Festival", "enters", "two", "green", "white", "Kithkin", "five mana"];
+covers = ["111.1", "111.2", "603.2", "602.2b"];
+
+# Recipient review: composes existing token/cost IR in content and the MTG runtime.
+# No new representation or visibility. PlayerView support is unverified on this base;
+# native entry, payment, departure and resolution proof is paired with shard cases.
+state {
+  mana A = { white: 3, colorless: 10 };
+  card "Clachan Festival" as $festival { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $festival;
+  A activate $festival ability printed 2;
+  A activate $festival ability printed 2;
+}

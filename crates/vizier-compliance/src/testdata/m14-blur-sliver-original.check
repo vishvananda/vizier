@@ -1,0 +1,11 @@
+legal;
+A.life = 20;
+$tapper.tapped = true;
+$blur.tapped = true;
+$attacker.zone = battlefield;
+$attacker.tapped = true;
+$blur.damage = 0;
+$outsider.damage = 1;
+$enemy.damage = 1;
+$witness.zone = A.graveyard;
+battlefield.objects = [$blur, $attacker, $tapper, $outsider, $enemy];

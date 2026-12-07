@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.fuse_exile_left";
+case = "Wear can be cast separately using Elkin Bottle’s permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "fuse", "casting", "exile"];
+covers = ["400.7", "601.2", "608.2c", "702.102a", "702.102b", "702.102c", "702.102d"];
+
+state {
+  zone A.library bottom_to_top { card oracle "9842734c-1eac-4509-a731-4c22017ae586" as $subject; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $enchantment { owner = B; zone = battlefield; }
+  card oracle "1e381361-7404-4654-bfb4-5ea65f6e4dce" as $permission { owner = A; zone = battlefield; }
+  mana A = { colorless: 4, red: 1, white: 1 };
+}
+
+actions {
+  A activate $permission ability printed 1;
+  A cast $subject choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+}

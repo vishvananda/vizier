@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.for_mirrodin.source_reentered";
+case = "An old For Mirrodin! trigger cannot attach a returned Equipment incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "For Mirrodin!", "equipment", "token"];
+covers = ["702.163a", "301.5c", "111.2", "608.2c"];
+
+state {
+  mana A = { colorless: 3, red: 1, white: 1 };
+  mana B = { colorless: 3, white: 1 };
+  card "Barbed Batterfist" as $subject { owner = A; zone = hand; }
+  card "Cast Out" as $exiler { owner = B; zone = hand; }
+  card "Disenchant" as $removal { owner = A; zone = hand; }
+  card "Icy Manipulator" as $marker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  # Keep the old For Mirrodin! trigger on the stack as Cast Out exiles the Equipment.
+  A pass priority;
+  B cast $exiler hold;
+  B pass priority; A pass priority;
+  B choose for $exiler choice 0 = $subject;
+  A pass priority; B pass priority;
+  A cast $removal targeting $exiler hold;
+  A pass priority; B pass priority;
+  # The returned Equipment's trigger resolves first. Mark its Rebel before the old trigger.
+  A pass priority; B pass priority;
+  A activate $marker ability printed 1 targeting $created_token_1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

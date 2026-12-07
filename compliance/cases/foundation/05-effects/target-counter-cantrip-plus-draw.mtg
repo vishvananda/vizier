@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.target_counter_cantrip_plus_draw";
+case = "Counter cantrip plus-draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "draw", "parsed-oracle"];
+covers = ["121.1", "122.1", "608.2b", "608.2c", "704.5f"];
+state {
+  card "Honor" as $spell { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast $spell targeting $target hold;
+  A pass priority;
+  B pass priority;
+}

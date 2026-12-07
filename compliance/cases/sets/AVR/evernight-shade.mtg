@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.AVR.evernight-shade";
+case = "Evernight Shade pumps repeatedly then expires at cleanup, and undying returns only a counterless death under its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Evernight Shade", "activated-ability", "pump", "until-end-of-turn", "undying"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "613.4c", "702.93a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Evernight Shade" as $shade { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Evernight Shade" as $returned { owner = B; controller = A; zone = battlefield; }
+  card "Evernight Shade" as $twice { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_draw { owner = B; zone = B.library; }
+  mana A = { black: 8, colorless: 3 };
+}
+
+actions {
+  A activate $shade ability printed 1;
+  A activate $shade ability printed 1;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $returned;
+  A cast "Bilbo's Deadly Slice" as $other targeting $twice;
+  A cast "Bilbo's Deadly Slice" as $again targeting $twice;
+  A pass priority;
+  B pass priority;
+}

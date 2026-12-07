@@ -1,0 +1,596 @@
+{
+  "-2": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Human Token",
+    "cost": "",
+    "type": "Token Creature — Human",
+    "rules_text": ""
+  },
+  "0": {
+    "name": "Sphinx's Insight",
+    "cost": "2WU",
+    "type": "Instant",
+    "rules_text": "Draw two cards.\nAddendum — If you cast this spell during your main phase, you gain 2 life."
+  },
+  "1": {
+    "name": "Justiciar's Portal",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Exile target creature you control. Return those cards still in exile to the battlefield under their owners' control. They gain first strike until end of turn."
+  },
+  "2": {
+    "name": "Coral Commando",
+    "cost": "2U",
+    "type": "Creature — Merfolk Warrior",
+    "rules_text": ""
+  },
+  "3": {
+    "name": "Sky Tether",
+    "cost": "W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has defender and loses flying."
+  },
+  "4": {
+    "name": "Ministrant of Obligation",
+    "cost": "2W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Afterlife 2"
+  },
+  "5": {
+    "name": "Prowling Caracal",
+    "cost": "1W",
+    "type": "Creature — Cat",
+    "rules_text": ""
+  },
+  "6": {
+    "name": "Zhur-Taa Goblin",
+    "cost": "RG",
+    "type": "Creature — Goblin Berserker",
+    "rules_text": "Riot"
+  },
+  "7": {
+    "name": "Lawmage's Binding",
+    "cost": "1WU",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated."
+  },
+  "8": {
+    "name": "Wrecking Beast",
+    "cost": "5GG",
+    "type": "Creature — Beast",
+    "rules_text": "Riot\nTrample"
+  },
+  "9": {
+    "name": "Rakdos Trumpeter",
+    "cost": "1B",
+    "type": "Creature — Human Shaman",
+    "rules_text": "Menace\n{3}{R}: This creature gets +2/+0 until end of turn."
+  },
+  "10": {
+    "name": "Precognitive Perception",
+    "cost": "3UU",
+    "type": "Instant",
+    "rules_text": "Draw three cards.\nAddendum — If you cast this spell during your main phase, instead scry 3, then draw three cards."
+  },
+  "11": {
+    "name": "Gyre Engineer",
+    "cost": "1GU",
+    "type": "Creature — Vedalken Wizard",
+    "rules_text": "{T}: Add {G}{U}."
+  },
+  "12": {
+    "name": "Rafter Demon",
+    "cost": "2BR",
+    "type": "Creature — Demon",
+    "rules_text": "Spectacle {3}{B}{R}\nWhen this creature enters, if its spectacle cost was paid, each opponent discards a card."
+  },
+  "13": {
+    "name": "Rakdos Guildgate",
+    "cost": "",
+    "type": "Land — Gate",
+    "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}."
+  },
+  "14": {
+    "name": "Deface",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy target artifact.\n• Destroy target creature with defender."
+  },
+  "15": {
+    "name": "Humongulus",
+    "cost": "4U",
+    "type": "Creature — Homunculus",
+    "rules_text": "Hexproof"
+  },
+  "16": {
+    "name": "Rubblebelt Recluse",
+    "cost": "4R",
+    "type": "Creature — Ogre Berserker",
+    "rules_text": "This creature attacks each combat if able."
+  },
+  "17": {
+    "name": "Dead Revels",
+    "cost": "3B",
+    "type": "Sorcery",
+    "rules_text": "Spectacle {1}{B}\nReturn up to two target creature cards from your graveyard to your hand."
+  },
+  "18": {
+    "name": "Senate Courier",
+    "cost": "2U",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\n{1}{W}: This creature gains vigilance until end of turn."
+  },
+  "19": {
+    "name": "Skatewing Spy",
+    "cost": "3U",
+    "type": "Creature — Vedalken Rogue Mutant",
+    "rules_text": "{5}{U}: Adapt 2. (If this creature has no +1/+1 counters on it, put two +1/+1 counters on it.)\nEach creature you control with a +1/+1 counter on it has flying."
+  },
+  "20": {
+    "name": "Seraph of the Scales",
+    "cost": "2WB",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\n{W}: This creature gains vigilance until end of turn.\n{B}: This creature gains deathtouch until end of turn.\nAfterlife 2"
+  },
+  "21": {
+    "name": "Rubble Slinger",
+    "cost": "2R/G",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Reach"
+  },
+  "22": {
+    "name": "Orzhov Racketeers",
+    "cost": "4B",
+    "type": "Creature — Human Rogue",
+    "rules_text": "Whenever this creature deals combat damage to a player, that player discards a card.\nAfterlife 2"
+  },
+  "23": {
+    "name": "Knight of Sorrows",
+    "cost": "4W",
+    "type": "Creature — Human Knight",
+    "rules_text": "This creature can block an additional creature each combat.\nAfterlife 1"
+  },
+  "24": {
+    "name": "Sauroform Hybrid",
+    "cost": "1G",
+    "type": "Creature — Human Lizard Warrior",
+    "rules_text": "{4}{G}{G}: Adapt 4. (If this creature has no +1/+1 counters on it, put four +1/+1 counters on it.)"
+  },
+  "25": {
+    "name": "Swamp",
+    "cost": "",
+    "type": "Basic Land — Swamp",
+    "rules_text": "({T}: Add {B}.)"
+  },
+  "26": {
+    "name": "Orzhov Guildgate",
+    "cost": "",
+    "type": "Land — Gate",
+    "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}."
+  },
+  "27": {
+    "name": "Tower Defense",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Creatures you control get +0/+5 and gain reach until end of turn."
+  },
+  "28": {
+    "name": "Sphinx of the Guildpact",
+    "cost": "7",
+    "type": "Artifact Creature — Sphinx",
+    "rules_text": "Sphinx of the Guildpact is all colors.\nFlying\nHexproof from monocolored"
+  },
+  "29": {
+    "name": "Twilight Panther",
+    "cost": "W",
+    "type": "Creature — Cat Spirit",
+    "rules_text": "{B}: This creature gains deathtouch until end of turn."
+  },
+  "30": {
+    "name": "Saruli Caretaker",
+    "cost": "G",
+    "type": "Creature — Dryad",
+    "rules_text": "Defender\n{T}, Tap an untapped creature you control: Add one mana of any color."
+  },
+  "31": {
+    "name": "Hackrobat",
+    "cost": "1BR",
+    "type": "Creature — Human Rogue",
+    "rules_text": "Spectacle {B}{R}\n{B}: This creature gains deathtouch until end of turn.\n{R}: This creature gets +2/-2 until end of turn."
+  },
+  "32": {
+    "name": "Knight of the Last Breath",
+    "cost": "5WB",
+    "type": "Creature — Giant Knight",
+    "rules_text": "{3}, Sacrifice a nontoken creature other than this creature: Create a 1/1 white and black Spirit creature token with flying.\nAfterlife 3"
+  },
+  "33": {
+    "name": "Sylvan Brushstrider",
+    "cost": "2G",
+    "type": "Creature — Beast",
+    "rules_text": "When this creature enters, you gain 2 life."
+  },
+  "34": {
+    "name": "Arrester's Zeal",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn.\nAddendum — If you cast this spell during your main phase, that creature gains flying until end of turn."
+  },
+  "35": {
+    "name": "Sage's Row Savant",
+    "cost": "1U",
+    "type": "Creature — Vedalken Wizard",
+    "rules_text": "When this creature enters, scry 2."
+  },
+  "36": {
+    "name": "Gruul Locket",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {R} or {G}.\n{R/G}{R/G}{R/G}{R/G}, {T}, Sacrifice this artifact: Draw two cards."
+  },
+  "37": {
+    "name": "Swirling Torrent",
+    "cost": "5U",
+    "type": "Sorcery",
+    "rules_text": "Choose one or both —\n• Put target creature on top of its owner's library.\n• Return target creature to its owner's hand."
+  },
+  "38": {
+    "name": "Gravel-Hide Goblin",
+    "cost": "1R",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "{3}{G}: This creature gets +2/+2 until end of turn."
+  },
+  "39": {
+    "name": "Debtors' Transport",
+    "cost": "5B",
+    "type": "Creature — Thrull",
+    "rules_text": "Afterlife 2"
+  },
+  "40": {
+    "name": "Skitter Eel",
+    "cost": "3U",
+    "type": "Creature — Fish Crab",
+    "rules_text": "{2}{U}: Adapt 2. (If this creature has no +1/+1 counters on it, put two +1/+1 counters on it.)"
+  },
+  "41": {
+    "name": "Senate Guildmage",
+    "cost": "WU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{W}, {T}: You gain 2 life.\n{U}, {T}: Draw a card, then discard a card."
+  },
+  "42": {
+    "name": "Frenzied Arynx",
+    "cost": "2RG",
+    "type": "Creature — Cat Beast",
+    "rules_text": "Riot\nTrample\n{4}{R}{G}: This creature gets +3/+0 until end of turn."
+  },
+  "43": {
+    "name": "Footlight Fiend",
+    "cost": "B/R",
+    "type": "Creature — Devil",
+    "rules_text": "When this creature dies, it deals 1 damage to any target."
+  },
+  "44": {
+    "name": "Senate Griffin",
+    "cost": "2W/UW/U",
+    "type": "Creature — Griffin",
+    "rules_text": "Flying\nWhen this creature enters, scry 1."
+  },
+  "45": {
+    "name": "Watchful Giant",
+    "cost": "5W",
+    "type": "Creature — Giant Soldier",
+    "rules_text": "When this creature enters, create a 1/1 white Human creature token."
+  },
+  "46": {
+    "name": "Slimebind",
+    "cost": "1U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nEnchanted creature gets -4/-0."
+  },
+  "47": {
+    "name": "Orzhov Locket",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {W} or {B}.\n{W/B}{W/B}{W/B}{W/B}, {T}, Sacrifice this artifact: Draw two cards."
+  },
+  "48": {
+    "name": "Scorchmark",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Scorchmark deals 2 damage to target creature. If that creature would die this turn, exile it instead."
+  },
+  "49": {
+    "name": "Axebane Beast",
+    "cost": "3G",
+    "type": "Creature — Beast",
+    "rules_text": ""
+  },
+  "50": {
+    "name": "Ragefire",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "Ragefire deals 3 damage to target creature."
+  },
+  "51": {
+    "name": "Concordia Pegasus",
+    "cost": "1W",
+    "type": "Creature — Pegasus",
+    "rules_text": "Flying"
+  },
+  "52": {
+    "name": "Applied Biomancy",
+    "cost": "GU",
+    "type": "Instant",
+    "rules_text": "Choose one or both —\n• Target creature gets +1/+1 until end of turn.\n• Return target creature to its owner's hand."
+  },
+  "53": {
+    "name": "Azorius Knight-Arbiter",
+    "cost": "3WU",
+    "type": "Creature — Human Knight",
+    "rules_text": "Vigilance\nThis creature can't be blocked."
+  },
+  "54": {
+    "name": "Act of Treason",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn."
+  },
+  "55": {
+    "name": "Aeromunculus",
+    "cost": "1GU",
+    "type": "Creature — Homunculus Mutant",
+    "rules_text": "Flying\n{2}{G}{U}: Adapt 1. (If this creature has no +1/+1 counters on it, put a +1/+1 counter on it.)"
+  },
+  "56": {
+    "name": "Mountain",
+    "cost": "",
+    "type": "Basic Land — Mountain",
+    "rules_text": "({T}: Add {R}.)"
+  },
+  "57": {
+    "name": "Rakdos Locket",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {B} or {R}.\n{B/R}{B/R}{B/R}{B/R}, {T}, Sacrifice this artifact: Draw two cards."
+  },
+  "58": {
+    "name": "Rhythm of the Wild",
+    "cost": "1RG",
+    "type": "Enchantment",
+    "rules_text": "Creature spells you control can't be countered.\nNontoken creatures you control have riot."
+  },
+  "59": {
+    "name": "Azorius Guildgate",
+    "cost": "",
+    "type": "Land — Gate",
+    "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}."
+  },
+  "60": {
+    "name": "Noxious Groodion",
+    "cost": "2B",
+    "type": "Creature — Beast",
+    "rules_text": "Deathtouch"
+  },
+  "61": {
+    "name": "Imperious Oligarch",
+    "cost": "WB",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Vigilance\nAfterlife 1"
+  },
+  "62": {
+    "name": "Ghor-Clan Wrecker",
+    "cost": "3R",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Riot\nMenace"
+  },
+  "63": {
+    "name": "Island",
+    "cost": "",
+    "type": "Basic Land — Island",
+    "rules_text": "({T}: Add {U}.)"
+  },
+  "64": {
+    "name": "Forest",
+    "cost": "",
+    "type": "Basic Land — Forest",
+    "rules_text": "({T}: Add {G}.)"
+  },
+  "65": {
+    "name": "Rampaging Rendhorn",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Riot"
+  },
+  "66": {
+    "name": "Bladebrand",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Target creature gains deathtouch until end of turn.\nDraw a card."
+  },
+  "67": {
+    "name": "Azorius Skyguard",
+    "cost": "4WU",
+    "type": "Creature — Human Knight",
+    "rules_text": "Flying, First strike\nCreatures your opponents control get -1/-0."
+  },
+  "68": {
+    "name": "Plains",
+    "cost": "",
+    "type": "Basic Land — Plains",
+    "rules_text": "({T}: Add {W}.)"
+  },
+  "69": {
+    "name": "Bedevil",
+    "cost": "BBR",
+    "type": "Instant",
+    "rules_text": "Destroy target artifact, creature, or planeswalker."
+  },
+  "70": {
+    "name": "Skewer the Critics",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Spectacle {R}\nSkewer the Critics deals 3 damage to any target."
+  },
+  "71": {
+    "name": "Simic Locket",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {G} or {U}.\n{G/U}{G/U}{G/U}{G/U}, {T}, Sacrifice this artifact: Draw two cards."
+  },
+  "72": {
+    "name": "Impassioned Orator",
+    "cost": "1W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Whenever another creature you control enters, you gain 1 life."
+  },
+  "73": {
+    "name": "Azorius Locket",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {W} or {U}.\n{W/U}{W/U}{W/U}{W/U}, {T}, Sacrifice this artifact: Draw two cards."
+  },
+  "74": {
+    "name": "Resolute Watchdog",
+    "cost": "W",
+    "type": "Creature — Dog",
+    "rules_text": "Defender\n{1}, Sacrifice this creature: Target creature you control gains indestructible until end of turn."
+  },
+  "75": {
+    "name": "Thirsting Shade",
+    "cost": "B",
+    "type": "Creature — Shade",
+    "rules_text": "Lifelink\n{2}{B}: This creature gets +1/+1 until end of turn."
+  },
+  "76": {
+    "name": "Root Snare",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Prevent all combat damage that would be dealt this turn."
+  },
+  "77": {
+    "name": "Faerie Duelist",
+    "cost": "1U",
+    "type": "Creature — Faerie Rogue",
+    "rules_text": "Flash, Flying\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn."
+  },
+  "78": {
+    "name": "Arrester's Admonition",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Return target creature to its owner's hand.\nAddendum — If you cast this spell during your main phase, draw a card."
+  },
+  "79": {
+    "name": "Gruul Guildgate",
+    "cost": "",
+    "type": "Land — Gate",
+    "rules_text": "This land enters tapped.\n{T}: Add {R} or {G}."
+  },
+  "80": {
+    "name": "Feral Maaka",
+    "cost": "1R",
+    "type": "Creature — Cat",
+    "rules_text": ""
+  },
+  "81": {
+    "name": "Mammoth Spider",
+    "cost": "4G",
+    "type": "Creature — Spider",
+    "rules_text": "Reach"
+  },
+  "82": {
+    "name": "Enraged Ceratok",
+    "cost": "2GG",
+    "type": "Creature — Rhino",
+    "rules_text": "This creature can't be blocked by creatures with power 2 or less."
+  },
+  "83": {
+    "name": "Simic Guildgate",
+    "cost": "",
+    "type": "Land — Gate",
+    "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}."
+  },
+  "84": {
+    "name": "Spikewheel Acrobat",
+    "cost": "3R",
+    "type": "Creature — Human Rogue",
+    "rules_text": "Spectacle {2}{R}"
+  },
+  "85": {
+    "name": "Trollbred Guardian",
+    "cost": "4G",
+    "type": "Creature — Troll Frog Warrior",
+    "rules_text": "{2}{G}: Adapt 2. (If this creature has no +1/+1 counters on it, put two +1/+1 counters on it.)\nEach creature you control with a +1/+1 counter on it has trample."
+  },
+  "86": {
+    "name": "Burn Bright",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Creatures you control get +2/+0 until end of turn."
+  },
+  "87": {
+    "name": "Catacomb Crocodile",
+    "cost": "4B",
+    "type": "Creature — Crocodile",
+    "rules_text": ""
+  },
+  "88": {
+    "name": "Storm Strike",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+0 and gains first strike until end of turn. Scry 1."
+  },
+  "89": {
+    "name": "Elite Arrester",
+    "cost": "W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{1}{U}, {T}: Tap target creature."
+  },
+  "90": {
+    "name": "Steeple Creeper",
+    "cost": "2G",
+    "type": "Creature — Frog Snake",
+    "rules_text": "{3}{U}: This creature gains flying until end of turn."
+  },
+  "91": {
+    "name": "Syndicate Messenger",
+    "cost": "3W",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nAfterlife 1"
+  },
+  "92": {
+    "name": "Orzhov Enforcer",
+    "cost": "1B",
+    "type": "Creature — Human Rogue",
+    "rules_text": "Deathtouch\nAfterlife 1"
+  },
+  "93": {
+    "name": "Quench",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {2}."
+  },
+  "94": {
+    "name": "Mortify",
+    "cost": "1WB",
+    "type": "Instant",
+    "rules_text": "Destroy target creature or enchantment."
+  },
+  "95": {
+    "name": "Vizkopa Vampire",
+    "cost": "2W/B",
+    "type": "Creature — Vampire",
+    "rules_text": "Lifelink"
+  },
+  "96": {
+    "name": "Gift of Strength",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +3/+3 and gains reach until end of turn."
+  }
+}

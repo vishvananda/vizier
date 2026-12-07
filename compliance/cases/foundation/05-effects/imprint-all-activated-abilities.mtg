@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.imprint_all_activated_abilities";
+case = "Linked exile grants every activated ability of every linked card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "imprint", "linked-abilities", "boundary:recipient-root-order"];
+covers = ["207.2c", "607.2a", "607.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 10, blue: 5 };
+  card "Myr Welder" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staff of Domination" as $donor { owner = A; zone = graveyard; }
+  card "Mox Emerald" as $mana { owner = B; zone = graveyard; }
+  card "Grizzly Bears" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $host ability printed 1 targeting $donor;
+  # The same linked Staff supplies both the life gain and the card draw.
+  A cast "Twiddle" as $untap_one targeting $host;
+  A choose for $untap_one choice 0 = untap;
+  A activate $host ability printed 4;
+  A cast "Twiddle" as $untap_two targeting $host;
+  A choose for $untap_two choice 0 = untap;
+  A activate $host ability printed 7;
+  A cast "Twiddle" as $untap_three targeting $host;
+  A choose for $untap_three choice 0 = untap;
+  A activate $host ability printed 1 targeting $mana;
+  # Adding another card must not replace the original Staff's abilities.
+  A cast "Twiddle" as $untap_four targeting $host;
+  A choose for $untap_four choice 0 = untap;
+  A activate $host ability printed 5;
+  A cast "Twiddle" as $untap_five targeting $host;
+  A choose for $untap_five choice 0 = untap;
+  A activate $host ability printed 3;
+  A cast "Feed the Clan" as $payment;
+}

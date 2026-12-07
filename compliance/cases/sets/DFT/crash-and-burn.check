@@ -1,0 +1,10 @@
+legal;
+$destroy_spell.zone = A.graveyard;
+$creature_spell.zone = A.graveyard;
+$walker_spell.zone = A.graveyard;
+$vehicle.zone = B.graveyard;
+$creature.damage = 6;
+$creature.zone = battlefield;
+$walker.zone = battlefield;
+$walker.counter["loyalty"] = 4;
+stack.objects = [];

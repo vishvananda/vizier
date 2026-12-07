@@ -1,0 +1,9 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+B.life = 15;
+$host.tapped = true;
+$sixth_sense.zone = battlefield;
+$draw.zone = A.hand;
+$b_draw.zone = B.library;
+stack.objects = [];

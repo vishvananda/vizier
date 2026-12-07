@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Sengir Vampire",
+  "oracle_id": "749141aa-f6c4-4ad8-b146-406e68ae9b0b",
+  "collector_numbers": [
+    "80"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.damaged_creature_death_source_dies",
+    "foundation.effects.damaged_creature_death_adds_counter",
+    "foundation.effects.damaged_creature_death_ignores_other_source",
+    "foundation.effects.damaged_creature_later_death_adds_counter",
+    "foundation.effects.prevented_damage_does_not_mark_creature"
+  ],
+  "set_cases": [
+    "set.2ED.sengir_vampire"
+  ]
+}

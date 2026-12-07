@@ -1,0 +1,25 @@
+compliance = 3;
+id = "test.parse_chosen_x_life_gain";
+case = "Stream of Life uses the announced value of X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+
+definitions {
+  card @x_life {
+    name = "Stream of Life";
+    mana_cost = [variable 1, colored green 1];
+    colors = [green];
+    types = [sorcery];
+    abilities { spell gain_life chosen_x; }
+  }
+}
+
+state {}
+
+actions {
+  A cast @x_life as $spell choosing {
+    target_group 1 = [B];
+    variable x = 3;
+  };
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.WWK.khalni-garden";
+case = "Khalni Garden enters tapped, creates a Plant, and its tap ability adds green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Khalni Garden", "land", "enters-tapped", "token", "plant", "tap", "green-mana"];
+covers = ["305.4", "305.6", "603.2", "605.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Khalni Garden" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Khalni Garden" as $mana_source { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $entered;
+  A activate $mana_source ability printed 3;
+  A cast "Fog" as $payment_spell;
+}

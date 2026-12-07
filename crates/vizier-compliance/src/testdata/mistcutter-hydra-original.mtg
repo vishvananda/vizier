@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.THS.mistcutter-hydra";
+case = "Mistcutter Hydra resists a counterspell, enters with X counters, prevents blue damage and attacks immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Mistcutter Hydra", "X", "counter", "protection", "blue", "uncounterable"];
+covers = ["601.2", "608.2", "614.1", "702.16", "121.1"];
+
+definitions {
+  card @mass_damage { name = "Generic Blue Mass Damage"; colors = [blue]; types = [sorcery]; abilities { spell deal_damage_each 2 creature without_keyword flying and_players; } }
+}
+
+state {
+  mana B = { blue: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 4 };
+  card "Mistcutter Hydra" as $hydra { owner = A; controller = A; zone = hand; }
+  card "Counterspell" as $counter { owner = B; controller = B; zone = hand; }
+  card "Giant Octopus" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $hydra hold choosing { variable x = 3; };
+  A pass priority;
+  B cast $counter targeting $hydra hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @mass_damage as $damage;
+  A attack [$hydra] at B;
+}

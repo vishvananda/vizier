@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Absolving Lammasu",
+  "oracle_id": "dbedd45e-f76c-4be7-ad89-ff57bed6626f",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.suspect_lammasu_clears_two",
+    "foundation.effects.suspect_lammasu_two_clear_control",
+    "foundation.effects.suspect_no_longer_can_block",
+    "foundation.effects.suspect_no_longer_single_blocker"
+  ],
+  "set_cases": [
+    "set.MKM.absolving-lammasu-death-decline",
+    "set.MKM.absolving-lammasu-death-fizzle"
+  ]
+}

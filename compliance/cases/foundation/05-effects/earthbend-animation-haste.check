@@ -1,0 +1,10 @@
+legal;
+$land.zone = battlefield;
+$land.card_types = ["Artifact", "Creature", "Land"];
+$land.subtypes = ["Forest"];
+$land.power = 4;
+$land.toughness = 4;
+$land.counter["+1/+1"] = 4;
+$land.tapped = true;
+B.life = 16;
+stack.objects = [];

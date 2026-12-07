@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.LGN.brontotherium";
+case = "Brontotherium provokes a defender and tramples over lethal blocking damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "provoke", "combat", "trigger", "targeting"];
+covers = ["702.39a", "509.1c", "702.19b"];
+state {
+  card "Brontotherium" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A choose for $subject choice 0 = $blocker;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 1, B: 4];
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.target_pump_draw_expires";
+case = "Repeated pump cantrips stack, draw for their casters, and expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "composed-effect", "draw", "power-toughness", "duration"];
+covers = ["121.2a", "608.2c", "611.2a", "613.4c", "514.2"];
+
+state {
+  mana B = { colorless: 3, green: 1 };
+  mana A = { colorless: 6, green: 2 };
+  card "Bonebreaker Giant" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bonebreaker Giant" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $draw_a1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_a2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b1 { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Sudden Strength" as $first targeting $attacker;
+  A cast "Sudden Strength" as $second targeting $attacker;
+  A pass priority;
+  B cast "Sudden Strength" as $third targeting $other;
+  A attack [$attacker] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

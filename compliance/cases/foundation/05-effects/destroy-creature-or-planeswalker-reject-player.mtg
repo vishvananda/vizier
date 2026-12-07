@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.effects.destroy_creature_or_planeswalker_reject_player";
+case = "The union target rejects a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["destroy", "creature-or-planeswalker"];
+covers = ["115.1a", "608.2b", "608.2c", "701.8a"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Hero's Downfall" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell targeting B;
+}

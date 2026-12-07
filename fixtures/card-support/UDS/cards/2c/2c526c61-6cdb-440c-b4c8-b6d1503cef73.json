@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Squirming Mass",
+  "oracle_id": "2c526c61-6cdb-440c-b4c8-b6d1503cef73",
+  "collector_numbers": [
+    "73"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_rejects_green_reach_blocker"
+  ],
+  "set_cases": [
+    "set.UDS.squirming-mass",
+    "set.UDS.squirming-mass.fear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.squirming-mass",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Horror\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.UDS.squirming-mass.fear",
+      "template": "foundation.combat.fear_rejects_green_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

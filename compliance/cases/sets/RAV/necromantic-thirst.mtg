@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RAV.necromantic-thirst";
+case = "Necromantic Thirst can return a creature card from its controller's graveyard after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "parsed-oracle", "aura", "combat", "graveyard", "optional", "target", "trigger"];
+covers = ["303.4", "603.2", "603.3", "120.3a", "400.3", "608.2c"];
+
+state {
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = A; zone = A.graveyard; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast "Necromantic Thirst" as $thirst targeting $host;
+  A attack [$host] at B;
+  A choose for $thirst choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $thirst choice 0 = $thirst;
+}

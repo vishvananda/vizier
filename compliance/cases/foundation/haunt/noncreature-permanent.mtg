@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.haunt.noncreature-permanent";
+case = "Haunt functions on a noncreature permanent put in its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "haunt", "parsed-oracle", "linked-exile", "trigger"];
+covers = ["702.55a", "702.55b", "702.55c", "400.7", "603.3d"];
+
+
+state {
+  mana A = { colorless: 5, blue: 1, white: 1, black: 2 };
+  card oracle "a9002245-0f33-48cb-96d3-fde884236eb5" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $haunted { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $kill1 { owner = A; zone = A.hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill2 { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast oracle "0ab43fc3-53ec-4686-873d-8dbeee2634f4" as $type_change targeting $source;
+  A cast $kill1 hold targeting $source;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $haunted;
+  A pass priority; B pass priority;
+  A cast $kill2 hold targeting $haunted;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $enchantment;
+  A pass priority; B pass priority;
+}

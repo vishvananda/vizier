@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Yoked Ox",
+  "oracle_id": "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8",
+  "collector_numbers": [
+    "42"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M20.yoked-ox",
+    "set.ORI.yoked-ox",
+    "set.THS.yoked-ox"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.yoked-ox",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 0,
+        "subtypes": "[\"Ox\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

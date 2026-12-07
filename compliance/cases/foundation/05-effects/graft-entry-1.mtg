@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.effects.graft_entry_1";
+case = "Graft 1 adds its printed number on entry and does not trigger for itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graft", "parsed-oracle", "counters"];
+covers = ["702.58a", "122.5", "603.2", "608.2d"];
+state {
+  mana A = { green: 1 };
+  card oracle "c7c37369-47f8-4027-a016-a2055307dd24" as $source { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $source;
+}

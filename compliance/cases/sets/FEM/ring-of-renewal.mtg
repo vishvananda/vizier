@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FEM.ring-of-renewal";
+case = "Ring of Renewal randomly discards one card and then draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:FEM", "Ring of Renewal", "activated-ability", "discard", "draw", "random"];
+covers = ["602.2b", "608.2c", "701.9a", "701.20"];
+
+state {
+  card "Ring of Renewal" as $ring {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $first_hand { owner = A; zone = hand; }
+  card "Mountain" as $second_hand { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Plains" as $first_draw;
+    card "Forest" as $second_draw;
+  }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $ring ability printed 1;
+}

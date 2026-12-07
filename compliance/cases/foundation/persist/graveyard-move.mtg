@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.persist.graveyard_move";
+case = "Persist does not follow a card that left its captured graveyard incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persist", "parsed-oracle", "zone-change", "counter"];
+covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
+
+state {
+  mana A = { colorless: 2, black: 2, green: 1 };
+  card oracle "2141b48d-5a04-40dd-a76b-457ac06b56c2" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast oracle "7a4ddb8f-08ad-4bf9-82f6-72b073dd859a" as $return targeting $subject;
+}

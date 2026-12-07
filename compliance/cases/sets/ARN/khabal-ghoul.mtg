@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ARN.khabal_ghoul";
+case = "Khabál Ghoul gets one counter for a creature that died before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Khabál Ghoul", "counter", "death", "end-step", "trigger"];
+covers = ["122.1", "513.1", "603.1", "603.2", "603.3", "608.2c", "700.4"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Khabál Ghoul" as $ghoul { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

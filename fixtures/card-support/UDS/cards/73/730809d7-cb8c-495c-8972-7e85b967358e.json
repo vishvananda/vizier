@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Field Surgeon",
+  "oracle_id": "730809d7-cb8c-495c-8972-7e85b967358e",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cohort.tap_creature",
+    "foundation.effects.activated_targeted_prevention_creature",
+    "foundation.effects.targeted_prevention_expires",
+    "foundation.escalate.tap_already_tapped",
+    "foundation.escalate.tap_foreign"
+  ],
+  "set_cases": [
+    "set.UDS.field-surgeon"
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.private_inspection_activated";
+case = "Rootwater Mystic looks at a targeted library without changing its order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-information", "activated-ability", "boundary:recipient-root-order", "persistence:private-library-activation"];
+covers = ["115.1c", "401.2", "602.2b", "608.2c"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "32d8f7c8-8680-4901-b31b-e0cb66e37548" as $source { owner = A; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lower;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $inspected;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

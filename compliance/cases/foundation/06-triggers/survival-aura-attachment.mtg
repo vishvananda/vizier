@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.survival.aura_attachment";
+case = "A chosen Aura enters attached to a creature with shroud";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "survival", "aura", "boundary:recipient-root-order", "persistence:survival-aura-attachment"];
+covers = ["207.2c", "303.4f", "608.2a", "702.18a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "76372327-41ec-4516-abff-3b612e073629" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "0fae1c73-fd34-433e-8989-fbd80e3b1c70" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "9d2d6479-531c-4ce1-b52b-00e36fa63b64" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$aura];
+  checkpoint;
+  A choose for $subject choice 0 = $host;
+}

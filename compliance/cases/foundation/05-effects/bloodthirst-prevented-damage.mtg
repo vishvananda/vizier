@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.bloodthirst.prevented_damage";
+case = "Fully prevented opponent damage does not enable bloodthirst";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "bloodthirst", "entry-counters", "damage-history"];
+covers = ["120.3", "614.12", "702.54a", "702.54b", "702.54c"];
+
+state {
+  mana A = { red: 2, green: 1 };
+  mana B = { white: 1 };
+  card "Scab-Clan Mauler" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast "Healing Salve" as $shield choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast "Shock" as $blast targeting B;
+  A cast $subject;
+}

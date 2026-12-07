@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.KHM.beskir-shieldmate";
+case = "Beskir Shieldmate creates its 1/1 white Human Warrior token for its last controller only when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Beskir Shieldmate", "death-trigger", "create-token", "Human Warrior"];
+covers = ["111.1", "603.6a", "608.2c", "701.7a"];
+
+state {
+  mana A = { colorless: 2, black: 4 };
+  card "Beskir Shieldmate" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $bystander { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy_bystander targeting $bystander;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $source;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.artifact-creature-casting-cost.wrong-type";
+case = "Costly Plunder rejects a controlled Forest as the sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "card-type"];
+covers = ["601.2f", "601.2h", "701.21a"];
+
+state {
+  card oracle "8cdfd9df-4783-4138-a286-828a97f516aa" as $plunder { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions { A cast $plunder choosing { sacrifice = $forest; }; }

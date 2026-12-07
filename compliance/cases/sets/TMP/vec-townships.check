@@ -1,0 +1,14 @@
+legal;
+$colorless_source.tapped = false;
+$green_source.tapped = true;
+$white_source.tapped = true;
+$delayed_source.tapped = true;
+$combined_spell.zone = A.graveyard;
+$delayed_spell.zone = A.graveyard;
+A.life = 27;
+B.life = 20;
+$target.zone = B.graveyard;
+$colorless_spell.zone = A.graveyard;
+stack.objects = [];
+turn.number = 4;
+turn.active_player = A;

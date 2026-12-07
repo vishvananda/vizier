@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.RTR.racecourse-fury";
+case = "Racecourse Fury lets a creature cast this turn attack through its enchanted land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Racecourse Fury", "attachment", "aura", "land", "activated-ability", "haste", "combat", "until-end-of-turn"];
+covers = ["302.6", "303.4", "508.1a", "602.2b", "608.2c", "611.2a", "702.10a"];
+
+state {
+  card "Mountain" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 1, green: 1 };
+}
+
+actions {
+  A cast "Balduvian Bears" as $bear;
+  A cast "Racecourse Fury" as $fury targeting $land;
+  A activate $land ability printed 2 targeting $bear;
+  A attack [$bear] at B;
+}

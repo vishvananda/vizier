@@ -1,0 +1,14 @@
+legal;
+$spell.zone = A.graveyard;
+$target.power = 1;
+$target.toughness = 2;
+$target.damage = 1;
+$attacker.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.owner = A;
+$created_token_1.tapped = false;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+turn.number = 3;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.M3C.tarmogoyf-nest";
+case = "Tarmogoyf Nest creates a token whose power and toughness count graveyard card types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Tarmogoyf Nest", "aura", "create-token", "graveyard", "characteristic-defining-ability"];
+covers = ["303.4", "602.2b", "701.6a", "208.2", "208.2a", "604.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; zone = A.graveyard; }
+  card "Opt" as $instant { owner = B; zone = B.graveyard; }
+  mana A = { green: 2, colorless: 3 };
+}
+
+actions {
+  A cast "Tarmogoyf Nest" as $aura targeting $land;
+  A activate $land ability printed 2 creating $token;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MH1.trumpeting-herd";
+case = "Trumpeting Herd creates an Elephant and rebounds next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Trumpeting Herd", "token", "rebound", "exile", "upkeep"];
+covers = ["111.1", "111.2", "702.88a", "603.7", "601.2"];
+
+state {
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $a_extra { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Trumpeting Herd" as $herd { owner = A; controller = A; zone = hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast $herd;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $herd choice 0 = $herd;
+  A pass priority;
+  B pass priority;
+}

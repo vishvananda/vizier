@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Sludge Crawler",
+  "oracle_id": "dd05294b-2c5b-48c2-a9f6-8a528baa3dff",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.devoid_colored_card_in_hand",
+    "foundation.effects.devoid_colored_creature",
+    "foundation.effects.devoid_near_miss_no_keyword",
+    "foundation.ingest.blocked_near_miss",
+    "foundation.ingest.combat_player",
+    "foundation.ingest.double_strike",
+    "foundation.ingest.empty_library",
+    "foundation.ingest.independent_instances",
+    "foundation.ingest.no_keyword_near_miss",
+    "foundation.ingest.noncombat_near_miss",
+    "foundation.ingest.prevented_near_miss",
+    "foundation.ingest.source_dies"
+  ],
+  "set_cases": [
+    "set.BFZ.sludge-crawler"
+  ]
+}

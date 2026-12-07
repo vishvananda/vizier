@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.haunt.all-targets-illegal";
+case = "A haunt spell with no remaining legal target does not resolve or haunt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "haunt", "parsed-oracle", "linked-exile", "trigger"];
+covers = ["702.55a", "702.55b", "702.55c", "400.7", "603.3d", "608.2b"];
+
+definitions {
+  card @source { name = "Generic Haunt Subject"; types = [sorcery];
+    oracle_text = "Destroy target enchantment.\nHaunt\nWhen the creature this card haunts dies, destroy target enchantment."; }
+}
+
+state {
+  mana A = { white: 1 };
+  card @source as $source { owner = A; zone = A.hand; }
+  card "Dune Beetle" as $haunted { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Murder" as $kill1 { owner = A; zone = A.hand; }
+  card "Murder" as $kill2 { owner = A; zone = A.hand; }
+  card "Seal of Cleansing" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Demystify" as $purge { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $source hold targeting $first;
+  A cast $purge targeting $first;
+}

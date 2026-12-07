@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Dragon Tyrant",
+  "oracle_id": "6288865d-7f64-411f-a044-ca350cf6fb8d",
+  "collector_numbers": [
+    "88"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.effects.activated_self_pump",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.SCG.dragon-tyrant"
+  ]
+}

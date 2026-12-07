@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MIR.zuberi-golden-feather";
+case = "Zuberi buffs other Griffins but not itself or other creature types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "flying", "Griffin", "+1/+1"];
+covers = ["702.9", "613.4"];
+
+state {
+  card "Zuberi, Golden Feather" as $zuberi { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silverbeak Griffin" as $other_griffin { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Silverbeak Griffin" as $opposing_griffin { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silverbeak Griffin" as $opposing_witness { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $soldier { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$opposing_griffin] at B hold;
+  B block [$zuberi -> $opposing_griffin];
+}

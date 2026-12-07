@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Tundra Wolves",
+  "oracle_id": "2155864e-5788-4e72-a800-e2cf25cf59a7",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.10E.tundra-wolves",
+    "set.10E.tundra-wolves.first-strike",
+    "set.4ED.tundra-wolves",
+    "set.4ED.tundra-wolves.first-strike",
+    "set.5ED.tundra-wolves",
+    "set.5ED.tundra-wolves.first-strike",
+    "set.6ED.tundra-wolves",
+    "set.6ED.tundra-wolves.first-strike",
+    "set.8ED.tundra-wolves",
+    "set.8ED.tundra-wolves.first-strike",
+    "set.LEG.tundra-wolves",
+    "set.LEG.tundra-wolves.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.tundra-wolves",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LEG.tundra-wolves.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

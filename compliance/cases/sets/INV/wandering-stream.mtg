@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.INV.wandering-stream";
+case = "Wandering Stream follows Domain basic land type count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "domain", "basic-land-type"];
+covers = ["207.2c", "305.6"];
+
+state {
+  player A { life = 10; }
+  mana A = { green: 3 };
+  card "Tundra" as $dual { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Wandering Stream" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+}

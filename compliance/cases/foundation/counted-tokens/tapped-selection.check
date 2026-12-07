@@ -1,0 +1,8 @@
+legal;
+$spell.zone = A.graveyard;
+battlefield.objects = [$mine, $untapped, $foreign, $created_token_1];
+$created_token_1.controller = A;
+$created_token_1.tapped = true;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+stack.objects = [];

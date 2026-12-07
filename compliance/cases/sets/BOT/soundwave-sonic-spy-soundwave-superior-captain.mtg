@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BOT.soundwave-sonic-spy-soundwave-superior-captain";
+case = "Soundwave copies the exact token combat-damage spell, converts after casting it, and makes both parity tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "boundary:recipient-root-order", "convert", "more-than-meets-the-eye", "token", "combat-damage", "copy", "free-cast"];
+covers = ["701.28", "702.162", "603.2", "707.12"];
+
+state {
+  card "Soundwave, Sonic Spy // Soundwave, Superior Captain" as $front { owner = A; zone = hand; }
+  card "Soundwave, Sonic Spy // Soundwave, Superior Captain" as $converted { owner = A; zone = hand; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  card "Revitalize" as $original { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 7, white: 5, blue: 2, black: 2 };
+}
+actions {
+  A cast $front;
+  A cast "Servo Exhibition" as $maker;
+  A attack [$created_token_1, $created_token_2] at B;
+  A choose for $front choice 0 = $original;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $created_copy_1;
+  A cast "Holy Day" as $odd;
+  A cast $converted face back;
+  A cast "Disenchant" as $even targeting $opponent_artifact;
+  A choose for $converted choice 0 = $front;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.self_targeted_life_drain_sequence";
+case = "Self-targeted spell and activated life drains preserve life-gain events and defer state-based actions until resolution finishes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "life-loss", "life-gain", "targeting", "activated-ability", "spell", "state-based-action"];
+covers = ["119.3", "119.4", "602.2b", "608.2c", "704.3", "704.5a"];
+
+state {
+  mana A = { black: 2, colorless: 11 };
+  player A { life = 1; }
+  player B { life = 20; }
+  card "Bloodrite Invoker" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Bloodthirsty Aerialist" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Soul Feast" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $device ability printed 1 targeting A;
+  A cast $spell targeting A;
+}

@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.EOE.gravblade-heavy";
+case = "Gravblade Heavy gains its bonus from controlled support and loses it on departure despite opposing and off-battlefield support";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Gravblade Heavy", "artifact", "deathtouch", "conditional static ability"];
+covers = ["109.5", "611.3b", "611.3a", "613.4c", "702.2a"];
+
+state {
+  mana A = { red: 2, black: 1, colorless: 3 };
+  card "Pestilence" as $pestilence { owner = A; controller = A; zone = battlefield; }
+  card "Yoked Ox" as $witness { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 2}; }
+  card "Urza's Bauble" as $opponent_support { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $hand_support { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = A; zone = battlefield; }
+  card "Gravblade Heavy" as $heavy_face {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gravblade Heavy" as $heavy_blocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossapede" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$heavy_face, $heavy_blocked] at B hold;
+  B block [$blocker -> $heavy_blocked];
+  A pass priority;
+  B pass priority;
+  A cast "Smelt" as $removal targeting $artifact;
+  A cast "Rivals' Duel" as $fight choosing { target_group 1 = [$heavy_face]; target_group 2 = [$witness]; };
+  A activate $pestilence ability printed 2;
+}

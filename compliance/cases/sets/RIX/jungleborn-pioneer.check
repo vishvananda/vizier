@@ -1,0 +1,15 @@
+legal;
+$entry.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Merfolk Token";
+$created_token_1.colors = [blue];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Merfolk"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.tapped = true;
+$friendly_spell.zone = A.graveyard;
+battlefield.objects = [$entry, $opponent_ability, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ISD.invisible-stalker";
+case = "Invisible Stalker allows friendly targeting and evades a creature required to block if able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Invisible Stalker", "hexproof", "unblockable", "blocking"];
+covers = ["509.1b", "604.1", "611.3b", "702.11b"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  card "Invisible Stalker" as $stalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $stalker;
+  A attack [$stalker] at B hold;
+  B block [];
+}

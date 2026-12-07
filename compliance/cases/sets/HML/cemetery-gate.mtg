@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.HML.cemetery-gate";
+case = "Cemetery Gate cannot be targeted by a black destruction spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Cemetery Gate", "defender", "protection", "black", "illegal"];
+covers = ["601.2", "702.3a", "702.3b", "702.16a", "702.16f"];
+
+state {
+  card "Cemetery Gate" as $gate {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A cast "Murder" as $destroy targeting $gate;
+}

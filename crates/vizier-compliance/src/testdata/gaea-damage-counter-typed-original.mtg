@@ -1,0 +1,55 @@
+compliance = 3;
+id = "foundation.effects.forest_count_uses_current_types_and_counters";
+case = "A Forest-count characteristic uses current types before applying counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "characteristic-defining-ability", "continuous-effect", "counter", "forest", "layer", "power", "toughness"];
+covers = ["208.2", "208.2a", "305.7", "604.3", "604.3a", "611.3a", "613.1d", "613.4a", "613.4c"];
+
+definitions {
+  card @liege {
+    name = "Generic Layered Forest Liege";
+    types = [creature];
+    power = 0;
+    toughness = 0;
+    abilities {
+      static power_toughness_equal_to count source_controller_or_attacking_defender_forests;
+      trigger source_is_dealt_damage effect put_plus_one_counter source;
+    }
+  }
+  card @conversion {
+    name = "Generic Forest Conversion";
+    types = [enchantment];
+    abilities { static set_basic_land_type forest where land_subtype island; }
+  }
+  card @pinger {
+    name = "Generic Layer Proof Pinger";
+    types = [artifact];
+    abilities {
+      activated deal_damage target 1 {
+        mana_cost = [generic 1];
+        taps_source = false;
+      }
+    }
+  }
+}
+
+state {
+  card @liege as $liege {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @conversion as $conversion { owner = A; controller = A; zone = battlefield; }
+  card @pinger as $pinger { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_forest { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $converted { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_forest_one { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_two { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_three { owner = B; controller = B; zone = battlefield; }
+  mana B = { colorless: 1 };
+}
+
+actions {
+  B activate $pinger ability printed 1 targeting $liege;
+}

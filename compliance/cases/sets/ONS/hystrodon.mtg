@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ONS.hystrodon";
+case = "Hystrodon turns face up for its morph cost and may draw from trampling combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Hystrodon", "morph", "face-down", "trample", "combat-damage", "optional", "draw"];
+covers = ["702.37a", "708.2", "702.19a", "702.19b", "120.3a", "121.2"];
+
+# Review: Existing typed combat-draw, attachment, keyword, and choice owners compose unchanged.
+# Positive and negative card-specific proof: combat_draw_packet_review_tests, with the selected per-card foundation cases.
+# Recipient support on a separately pinned unified integration base remains unverified.
+
+state {
+  mana A = { green: 2, colorless: 4 };
+  card "Hystrodon" as $morph { owner = A; zone = hand; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Hystrodon" as $hystrodon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $morph ability printed 3;
+  A activate $morph ability printed 3;
+  A attack [$hystrodon] at B hold;
+  B block [$blocker -> $hystrodon];
+  A assign combat_damage from $hystrodon = [$blocker: 1, B: 2];
+  A choose for $hystrodon choice 0 = 1;
+}

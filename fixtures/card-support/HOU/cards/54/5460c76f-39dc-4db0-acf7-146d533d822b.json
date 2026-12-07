@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Burning-Fist Minotaur",
+  "oracle_id": "5460c76f-39dc-4db0-acf7-146d533d822b",
+  "collector_numbers": [
+    "85"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.discard_self_pump_stacks",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.mana.activated_discard_chosen_card_cost"
+  ],
+  "set_cases": [
+    "set.HOU.burning-fist-minotaur"
+  ]
+}

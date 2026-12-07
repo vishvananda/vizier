@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Abbey Griffin",
+  "oracle_id": "6eb74f6e-1c9d-4caf-a0d8-fa472d435346",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.ISD.abbey-griffin",
+    "set.ISD.abbey-griffin.flying",
+    "set.ISD.abbey-griffin.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.abbey-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ISD.abbey-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ISD.abbey-griffin.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.stack.random_counter_excludes_literal_creature_name";
+case = "A target exclusion uses the named creature even when the activating creature has a different name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "boundary:recipient-root-order", "activation", "targeting", "card-name", "stack"];
+covers = ["201.5", "602.2b", "601.2c", "608.2b"];
+
+definitions {
+  card @rename {
+    name = "Generic Artisans Rename Aura";
+    types = [enchantment];
+    subtypes = [aura];
+    oracle_text = "Enchant creature\nEnchanted creature is a green and white Citizen creature with base power and toughness 1/1 named Legitimate Businessperson.";
+  }
+  card @relic { name = "Generic Literal Exclusion Relic"; types = [artifact]; }
+}
+
+state {
+  card "Goblin Artisans" as $artisans { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Artisans" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @rename as $rename { owner = A; zone = hand; }
+  card @relic as $relic { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rename targeting $observer;
+  A cast $relic hold;
+  A activate $artisans ability printed 1 targeting $relic hold;
+  A activate $observer ability printed 1 targeting $relic;
+}

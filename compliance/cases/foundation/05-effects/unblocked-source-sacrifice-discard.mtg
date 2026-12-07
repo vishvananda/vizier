@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.effects.unblocked_source_sacrifice_discard";
+case = "An unblocked source's optional self-sacrifice discards three chosen defending-player cards; declined and blocked sources survive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Dauthi Mindripper", "attack", "unblocked", "optional", "sacrifice", "defending-player", "discard"];
+covers = ["508.1", "509.1h", "603.2", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mindstab Thrull" as $mindripper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mindstab Thrull" as $declined { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mindstab Thrull" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $retained { owner = B; zone = hand; }
+  card "Urza's Bauble" as $own_hand { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discard0 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $discard1 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $discard2 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$mindripper, $declined, $blocked] at B hold;
+  B block [$blocker -> $blocked];
+  A choose for $mindripper choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  A choose for $mindripper choice 0 = $mindripper;
+  B choose for $mindripper choice 0 = [$discard0, $discard1, $discard2];
+  A pass priority; B pass priority;
+  A choose for $declined choice 0 = [];
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Llanowar Visionary",
+  "oracle_id": "f75ed312-3a23-4624-80c5-03980aa22d0b",
+  "collector_numbers": [
+    "193",
+    "397"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.M21.llanowar-visionary",
+    "set.M21.llanowar-visionary.activated-tap-mana",
+    "set.M21.llanowar-visionary.enters-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M21.llanowar-visionary",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Druid\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M21.llanowar-visionary.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    },
+    {
+      "case_id": "set.M21.llanowar-visionary.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }"
+      }
+    }
+  ]
+}

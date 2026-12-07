@@ -1,0 +1,59 @@
+compliance = 5;
+id = "foundation.ordered-counted-mana.assist-restores-caster-land-count";
+case = "The assistant's self-sacrifice returns the caster's fifth land before the caster's mana window";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["assist", "mana-payment", "activation-legality", "boundary:assist-mana-window-order", "persistence:assist-restores-caster-land-count"];
+covers = ["601.2g", "601.2h", "605.3b", "611.2b", "702.132a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {blue: 2, colorless: 3};
+  card oracle "aeaccab9-3e2c-4a40-a483-52c4972b2014" as $copy { owner = B; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = B; zone = battlefield; }
+  card oracle "2f33aced-c737-4b3c-ba25-aff7b340c2d7" as $denizen { owner = A; zone = battlefield; }
+  card oracle "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e" as $wall { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn { owner = B; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "431b2e52-1290-47b1-920d-2c1817553d96" as $counter { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $dryad { owner = A; zone = battlefield; tapped = true; }
+  card oracle "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df" as $temple { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = battlefield; }
+}
+
+actions {
+  B cast $copy;
+  B choose for $copy choice 0 = $denizen;
+  B activate $copy ability printed 2 targeting $dryad;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $copy choice 0 = ordered [1, 2];
+  B choose for $copy choice 0 = $wall;
+  B pass priority;
+  A pass priority;
+  B choose for $copy choice 0 = $copy;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $counter targeting $bolt;
+  A payment assist B;
+  checkpoint;
+  B payment activate $copy;
+  B payment commit;
+  checkpoint;
+  A payment activate $temple;
+  A payment activate $island;
+  A payment commit;
+  checkpoint;
+  B payment contribute 1;
+  A payment commit;
+}

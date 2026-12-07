@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.opponents_pump_draw_sequence";
+case = "A composed spell weakens the resolution snapshot, stacks with a second copy, and draws once per spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "opponents", "power-toughness", "draw", "composition", "until-end-of-turn"];
+covers = ["608.2c", "611.2c", "613.4c", "121.1"];
+
+state {
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { green: 1, colorless: 2 };
+  card "Simian Grunts" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Simian Grunts" as $friendly { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn; card "Urza's Bauble" as $draw1; card "Urza's Bauble" as $draw2;
+  }
+  card "Urza's Bauble" as $enemy_library { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Uncomfortable Chill" as $first;
+  A pass priority;
+  B cast "Simian Grunts" as $late;
+  A cast "Uncomfortable Chill" as $second;
+}

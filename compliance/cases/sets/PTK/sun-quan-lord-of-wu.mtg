@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.PTK.sun-quan-lord-of-wu";
+case = "Sun Quan grants horsemanship to himself and creatures he controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Sun Quan, Lord of Wu", "creature", "horsemanship", "control"];
+covers = ["702.31", "611.3", "613.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Sun Quan, Lord of Wu" as $sun_quan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $friendly { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$sun_quan, $friendly] at B hold;
+  B block [$opposing -> $sun_quan];
+}

@@ -1,0 +1,339 @@
+use vizier_core::{ObjectId, PlayerId};
+
+use super::MagicEngine;
+use super::mana::{ManaPayment, ManaSpendPermissions, spend_mana_with_assignments};
+use super::payment_requirement::{scale_requirement, target_count};
+use crate::state::{ManaRequirement, StackChoices};
+
+impl MagicEngine {
+    pub(super) fn select_spell_payment(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+        player: PlayerId,
+        (pool, permissions, assignments): (
+            &[crate::state::ManaUnit],
+            &ManaSpendPermissions,
+            &[(usize, usize)],
+        ),
+        prefer_life: super::phyrexian_payment::LifePayment,
+        assist: Option<&super::AssistProgress>,
+    ) -> Option<(
+        Vec<ManaRequirement>,
+        super::cost_increase::AppliedStaticCostModifiers,
+        u32,
+        ManaPayment,
+    )> {
+        let mut options = self.spell_payment_options_with_static_modifiers(subject, choices)?;
+        if prefer_life.prefers_life() {
+            options.reverse();
+        }
+        options
+            .into_iter()
+            .find_map(|(requirements, modifiers, life)| {
+                if !prefer_life.accepts(life)
+                    || !super::life_paid_mana::can_pay_life(self, player, u64::from(life))
+                {
+                    return None;
+                }
+                let payment = spend_mana_with_assignments(
+                    pool,
+                    &super::payment::assist::residual(&requirements, assist)?,
+                    &self.mana_spend_kind_for_subject(subject),
+                    permissions,
+                    self.unlimited_mana_for(player),
+                    assignments,
+                )?;
+                Some((requirements, modifiers, life, payment))
+            })
+    }
+
+    pub(super) fn spell_payment_options_with_static_modifiers(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Option<
+        Vec<(
+            Vec<ManaRequirement>,
+            super::cost_increase::AppliedStaticCostModifiers,
+            u32,
+        )>,
+    > {
+        self.spell_payment_options(subject, choices)?
+            .into_iter()
+            .map(|mut option| {
+                let modifiers =
+                    self.apply_static_cost_modifiers(subject, choices, &mut option.requirements)?;
+                Some((option.requirements, modifiers, option.life))
+            })
+            .collect()
+    }
+
+    pub(super) fn spell_requirements(
+        &self,
+        object: ObjectId,
+        choices: &StackChoices,
+    ) -> Option<Vec<ManaRequirement>> {
+        self.spell_requirements_options_for_subject(
+            super::in_flight::InFlightSubject::Cast(object),
+            object,
+            choices,
+        )?
+        .into_iter()
+        .next()
+    }
+
+    pub(super) fn spell_requirements_options_for_subject(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        _object: ObjectId,
+        choices: &StackChoices,
+    ) -> Option<Vec<Vec<ManaRequirement>>> {
+        let mandatory_life = if choices.warped == crate::state::WarpCost::Paid {
+            super::warp::cost(self, subject.object())?.1
+        } else {
+            0
+        };
+        Some(
+            self.spell_payment_options(subject, choices)?
+                .into_iter()
+                .filter(|option| option.life == mandatory_life)
+                .map(|option| option.requirements)
+                .collect(),
+        )
+    }
+
+    fn spell_payment_options(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
+        let object = subject.object();
+        let definition = self.card_definition(object)?;
+        if super::warp::graveyard_allowed(self, object, self.owner(object)?)
+            && choices.warped == crate::state::WarpCost::Unpaid
+        {
+            return None;
+        }
+        if super::blitz::graveyard_allowed(self, object, self.owner(object)?)
+            && choices.blitzed == crate::state::BlitzCost::Unpaid
+            && !super::blitz::selected(self, object)
+        {
+            return None;
+        }
+        let overload = super::casting_form::selected_cost(self, subject, choices);
+        if overload.is_some() && !super::casting_form::available(self, subject) {
+            return None;
+        }
+        let mut options =
+            if super::delayed_free_cast::cast_context(self, object, self.owner(object)?).is_some()
+                || super::cascade::is_free_cast(self, object)
+                || super::plot::can_cast(self, self.owner(object)?, object)
+                || choices.collect_evidence.is_some()
+            {
+                vec![crate::cardpack::CostPaymentOption {
+                    requirements: Vec::new(),
+                    life: 0,
+                }]
+            } else if choices.blitzed == crate::state::BlitzCost::Paid
+                || super::blitz::selected(self, object)
+            {
+                super::blitz::can_elect(self, object, self.owner(object)?).then_some(())?;
+                self.pack.locked_cost_payment_options(
+                    super::blitz::ability(self, object)?
+                        .activation
+                        .as_ref()?
+                        .mana_cost?,
+                    &choices.variables,
+                )?
+            } else if super::airbend::can_cast(self, object, self.owner(object)?) {
+                vec![crate::cardpack::CostPaymentOption {
+                    requirements: vec![ManaRequirement::Generic(vizier_core::CheckedI64::new(2))],
+                    life: 0,
+                }]
+            } else if super::web_slinging::elected(self, object, choices) {
+                super::web_slinging::payment_options(self, object, choices)?
+            } else if super::surge::elected(self, object, choices) {
+                super::surge::payment_options(self, object, choices)?
+            } else if super::prowl::elected(self, object, choices) {
+                super::prowl::payment_options(self, object, choices)?
+            } else if super::freerunning::elected(self, object, choices) {
+                super::freerunning::payment_options(self, object, choices)?
+            } else if super::spectacle::elected(self, object, choices) {
+                super::spectacle::payment_options(self, object, choices)?
+            } else if choices.dashed == crate::state::DashCost::Paid {
+                if !super::dash::can_elect(self, object, self.owner(object)?) {
+                    return None;
+                }
+                self.pack.locked_cost_payment_options(
+                    super::dash::cost(self, object)?.0,
+                    &choices.variables,
+                )?
+            } else if choices.warped == crate::state::WarpCost::Paid {
+                super::warp::payment_options(self, object, choices)?
+            } else if let Some(cost) = overload {
+                self.pack
+                    .locked_cost_payment_options(cost, &choices.variables)?
+            } else if choices.sneak.is_some() || super::sneak::selected(self, object) {
+                self.pack.locked_cost_payment_options(
+                    super::sneak::cost_id(self, object)?,
+                    &choices.variables,
+                )?
+            } else if choices.emerged.is_paid() {
+                super::emerge::payment_options(self, object, choices)?
+            } else if choices.evoked {
+                self.pack.locked_cost_payment_options(
+                    super::evoke::cost_id(self, object)?,
+                    &choices.variables,
+                )?
+            } else if super::bestow::selected(self, object) {
+                self.pack.locked_cost_payment_options(
+                    super::bestow::cost_id(self, object)?,
+                    &choices.variables,
+                )?
+            } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_))
+                && super::disturb::can_cast(self, object, self.owner(object)?)
+            {
+                self.pack.locked_cost_payment_options(
+                    super::disturb::cost_id(self, object, self.owner(object)?)?,
+                    &choices.variables,
+                )?
+            } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_))
+                && let Some(cost) = super::converted_cast::cost_id(self, object)
+            {
+                self.pack
+                    .locked_cost_payment_options(cost, &choices.variables)?
+            } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_)) {
+                self.pack.locked_face_cost_payment_options(
+                    self.pack.cast_back_face(definition)?,
+                    &choices.variables,
+                )?
+            } else if let Some(cost) = super::mutate::chosen_cost(self, object, choices) {
+                self.pack
+                    .locked_cost_payment_options(cost, &choices.variables)?
+            } else if let Some(cost) = self.owner(object).and_then(|owner| {
+                super::madness::cost_id(self, object, owner)
+                    .or_else(|| super::miracle::cost_id(self, object, owner))
+                    .or_else(|| super::escape::cost_id(self, object, owner))
+                    .or_else(|| super::mayhem::cost_id(self, object, owner))
+                    .or_else(|| super::flashback::cost_id(self, object, owner))
+                    .or_else(|| super::graveyard_power_cast::cost_id(self, object, owner))
+                    .or_else(|| super::foretell::cost_id(self, object, owner))
+            }) {
+                self.pack
+                    .locked_cost_payment_options(cost, &choices.variables)?
+            } else if self.chose_adventure_face(object) {
+                let face = super::adventure_layout::spell_face(&self.pack, definition)?;
+                self.pack
+                    .locked_face_cost_payment_options(face, &choices.variables)?
+            } else if let Some(face) = super::prepared::cast_face(self.rules_query(), object) {
+                self.pack
+                    .locked_face_cost_payment_options(face, &choices.variables)?
+            } else if self.pack.split_halves(definition).is_some() {
+                self.pack.locked_face_cost_payment_options(
+                    self.selected_spell_face(object)?,
+                    &choices.variables,
+                )?
+            } else {
+                self.pack
+                    .locked_card_cost_payment_options(definition, &choices.variables)?
+            };
+        if let Some(cost) = super::entwine::selected_cost(self, subject, choices) {
+            let added = self
+                .pack
+                .locked_cost_payment_options(cost.mana_cost, &choices.variables)?;
+            options = crate::cardpack::CostPaymentOption::combine(options, &added);
+        }
+        options = super::escalate::add_costs(self, subject, choices, options)?;
+        options = super::spree::add_costs(self, subject, choices, options)?;
+        options = super::splice::add_costs(self, choices, options)?;
+        let surcharge = u32::from(super::additional_cost::behold::surcharge(
+            self, subject, choices,
+        )) + u32::from(super::additional_cost::sacrifice_or_pay::surcharge(
+            self, subject, choices,
+        )) + super::payment::waterbend::casting_cost(self, subject).unwrap_or(0);
+        if surcharge > 0 {
+            for option in &mut options {
+                option
+                    .requirements
+                    .push(ManaRequirement::Generic(vizier_core::CheckedI64::new(
+                        i64::from(surcharge),
+                    )));
+            }
+        }
+        if let Some(mana) =
+            super::additional_cost::sacrifice_or_pay::typed_surcharge(self, subject, choices)
+        {
+            let added = crate::CardPack::mana_expression_payment_options(mana, &choices.variables)?;
+            options = crate::cardpack::CostPaymentOption::combine(options, &added);
+        }
+        options = super::replicate::add_costs(self, subject, choices, options)?;
+        if choices.buyback_paid {
+            let cost = self.buyback_cost(subject)?.mana_cost;
+            let added = self
+                .pack
+                .locked_cost_payment_options(cost, &choices.variables)?;
+            options = crate::cardpack::CostPaymentOption::combine(options, &added);
+        }
+        if choices.offspring == crate::state::OffspringCost::Paid {
+            let added = crate::CardPack::mana_expression_payment_options(
+                super::offspring::cost(self, object)?,
+                &choices.variables,
+            )?;
+            options = crate::cardpack::CostPaymentOption::combine(options, &added);
+        }
+        if choices.times_kicked > 0 {
+            let cost = self.pack.default_face(definition)?.kicker_cost?;
+            let kicker_options = self
+                .pack
+                .locked_cost_payment_options(cost.mana_cost, &choices.variables)?;
+            if (!cost.repeatable && choices.times_kicked > 1)
+                || choices.times_kicked > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+                || kicker_options
+                    .len()
+                    .checked_pow(choices.times_kicked)?
+                    .checked_mul(options.len())?
+                    > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+            {
+                return None;
+            }
+            options = crate::cardpack::CostPaymentOption::repeat(
+                options,
+                &kicker_options,
+                choices.times_kicked,
+            );
+        }
+
+        self.add_target_count_payment_cost(subject, choices, options)
+    }
+
+    fn add_target_count_payment_cost(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+        mut options: Vec<crate::cardpack::CostPaymentOption>,
+    ) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
+        let Some(ability) = self.ability_for_subject(subject) else {
+            return Some(options);
+        };
+        let Some(increase) = &ability.target_count_cost_increase else {
+            return Some(options);
+        };
+        let count = target_count(choices)?;
+        let multiplier =
+            i64::try_from(count.saturating_sub(usize::from(increase.free_targets))).ok()?;
+        if multiplier == 0 {
+            return Some(options);
+        }
+        let added = self
+            .pack
+            .locked_target_count_cost(ability, &choices.variables)?
+            .into_iter()
+            .map(|requirement| scale_requirement(requirement, multiplier))
+            .collect::<Option<Vec<_>>>()?;
+        for option in &mut options {
+            option.requirements.extend_from_slice(&added);
+        }
+        Some(options)
+    }
+}

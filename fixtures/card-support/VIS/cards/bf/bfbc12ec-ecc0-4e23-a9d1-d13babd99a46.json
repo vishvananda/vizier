@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "name": "Spitting Drake",
+  "oracle_id": "bfbc12ec-ecc0-4e23-a9d1-d13babd99a46",
+  "collector_numbers": [
+    "95"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.VIS.spitting-drake",
+    "set.VIS.spitting-drake.activated-pump",
+    "set.VIS.spitting-drake.activated-pump-once-each-turn",
+    "set.VIS.spitting-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.VIS.spitting-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.VIS.spitting-drake.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.VIS.spitting-drake.activated-pump-once-each-turn",
+      "template": "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+      "bindings": {
+        "pool": "{ red: 2 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.VIS.spitting-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

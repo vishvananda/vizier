@@ -1,0 +1,44 @@
+compliance = 4;
+id = "foundation.effects.timed_exile_end_of_turn";
+case = "A timed exile permission grants land and spell plays on both moved cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "casting", "exile", "land-play", "persistence:timed-exile-multiple-arrivals", "boundary:recipient-root-order"];
+covers = ["305.2", "400.7", "601.2a", "611.2a"];
+
+template {
+  subject @subject;
+  parameters { pool = { red: 1 }; }
+}
+
+definitions {
+  card @subject {
+    name = "Generic Top Two Play Permission";
+    types = [sorcery];
+    mana_cost = [colored red 1];
+    oracle_text = "Exile the top two cards of your library. Until end of turn, you may play those cards.";
+  }
+  card @instant {
+    name = "Generic Timed Exile Instant";
+    types = [instant];
+    oracle_text = "Target player loses 1 life.";
+  }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $unmoved;
+    card "Mountain" as $land;
+    card @instant as $instant;
+  }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject;
+  checkpoint;
+  A play $land;
+  A cast $instant targeting B;
+}

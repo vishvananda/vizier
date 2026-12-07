@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MOM.urn-of-godfire";
+case = "Urn makes colored mana and destroys a creature or an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Urn of Godfire", "activated-ability", "mana", "destroy", "creature", "enchantment", "tap", "sacrifice"];
+covers = ["106.1a", "106.1b", "106.3", "602.2b", "605.1a", "605.3a", "608.2c", "608.2d", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urn of Godfire" as $mana_urn { owner = A; controller = A; zone = battlefield; }
+  card "Urn of Godfire" as $creature_urn { owner = A; controller = A; zone = battlefield; }
+  card "Urn of Godfire" as $enchantment_urn { owner = A; controller = A; zone = battlefield; }
+  card "Fugitive Wizard" as $blue { owner = A; zone = hand; }
+  card "Bane Alley Blackguard" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Seal of Fire" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 14 };
+}
+
+actions {
+  A activate $mana_urn ability printed 1 producing blue;
+  A cast $blue;
+  A activate $creature_urn ability printed 2 targeting $creature;
+  A activate $enchantment_urn ability printed 2 targeting $enchantment;
+}

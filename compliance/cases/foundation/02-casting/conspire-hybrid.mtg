@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.conspire.hybrid";
+case = "Each payer may match a different color of a multicolored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["conspire", "casting", "spell-copy"];
+covers = ["601.2b", "601.2h", "702.78a", "702.78b", "707.10"];
+
+state {
+  card "Grizzly Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  card "Barkshell Blessing" as $subject { owner = A; zone = hand; }
+  card "Grizzly Bears" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Savannah Lions" as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [$host]; choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

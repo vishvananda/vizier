@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Slice in Twain",
+  "oracle_id": "a96d0065-b8c1-4843-8752-dce60bf83545",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact_or_enchantment",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_land",
+    "foundation.effects.destroy_then_draw_surviving_target",
+    "foundation.effects.destroy_then_draw_target_leaves"
+  ],
+  "set_cases": [
+    "set.SOM.slice-in-twain"
+  ]
+}

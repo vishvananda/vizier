@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.surge.ordinary";
+case = "An eligible player can still elect the ordinary mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "surge", "casting", "alternative-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.117a"];
+
+state {
+  card oracle "2db8fc61-13af-4227-83f9-9f426ab978d3" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 4 };
+}
+actions {
+  A cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prelude;
+  A cast $subject choosing { mode_group 1 = [mode 1]; };
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Press for Answers",
+  "oracle_id": "4960c3a0-77ca-48d8-b565-6c5f1e6522cf",
+  "collector_numbers": [
+    "80"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.tap_next_untap_already_tapped",
+    "foundation.turn.tap_next_untap_artifact",
+    "foundation.turn.tap_next_untap_expires",
+    "foundation.turn.tap_next_untap_immediate",
+    "foundation.turn.tap_next_untap_skipped",
+    "foundation.turn.tap_next_untap_target_left"
+  ],
+  "set_cases": [
+    "set.SOI.press-for-answers"
+  ]
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.SHM.barkshell-blessing";
+case = "Barkshell Blessing copies its temporary +2/+2 to a new creature and both buffs expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "conspire", "spell-copy", "until-end-of-turn"];
+covers = ["601.2h", "702.78a", "702.78b", "707.10", "608.2c", "510.1", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1 };
+  card "Island" as $next_draw { owner = B; zone = library; }
+  card "Barkshell Blessing" as $subject { owner = A; zone = hand; }
+  card "Willow Elf" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $original { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Willow Elf" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $first_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Alaborn Trooper" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [$original]; choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$original, $other] at B hold;
+  B block [$first_blocker -> $original, $second_blocker -> $other];
+  B attack [] at A;
+}

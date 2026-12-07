@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.parley.map_land";
+case = "A Map token explores and puts a revealed land into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["parley", "reveal", "draw"];
+covers = ["207.2c", "701.16", "121.2a"];
+
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast oracle "4ec9d9eb-14e2-47ea-88a2-d2394e363784" as $mapmaker;
+  A activate $created_token_1 ability printed 1 targeting $creature;
+}

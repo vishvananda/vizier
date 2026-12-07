@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.GTC.crowned-ceratok";
+case = "The printed keyword and counter-qualified grant both apply only to their subjects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "counters"];
+covers = ["122.1", "611.3b", "613.1f"];
+
+state {
+  card "Crowned Ceratok" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $ally { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Colossodon Yearling" as $bare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $wrong { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+2/+2": 1}; }
+  card "Colossodon Yearling" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Crimson Kobolds" as $block1 { owner = B; zone = battlefield; }
+  card "Crimson Kobolds" as $block2 { owner = B; zone = battlefield; }
+  card "Crimson Kobolds" as $block_bare { owner = B; zone = battlefield; }
+  card "Crimson Kobolds" as $block_wrong { owner = B; zone = battlefield; }
+  card "Crimson Kobolds" as $block_opponent { owner = A; zone = battlefield; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$source, $ally, $bare, $wrong] at B hold;
+  B block [$block1 -> $source, $block2 -> $ally, $block_bare -> $bare, $block_wrong -> $wrong];
+  A assign combat_damage from $source = [$block1: 1, B: 3];
+  A assign combat_damage from $ally = [$block2: 1, B: 2];
+  B attack [$opponent] at A hold;
+  A block [$block_opponent -> $opponent];
+}

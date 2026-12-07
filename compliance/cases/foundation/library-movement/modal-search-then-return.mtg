@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.modal_search_then_return";
+case = "Declining a library match still shuffles and leaves the next chosen mode to return its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["modal", "search", "zone-move", "shuffle", "boundary:recipient-root-order", "persistence:modal-search-decline"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  card oracle "c0ea83ab-f62e-43ee-b7ad-ddbbc8916632" as $target { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast oracle "da422b3e-1092-47ad-97d6-a7a3ef060a53" as $spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$target]; };
+  checkpoint;
+  A choose for $spell choice 0 = [];
+}

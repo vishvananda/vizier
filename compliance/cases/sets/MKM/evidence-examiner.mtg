@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MKM.evidence-examiner";
+case = "Evidence Examiner collects four or more at combat and investigates exactly once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Evidence Examiner", "collect-evidence"];
+covers = ["701.59a", "701.59b", "118.12", "603.12", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Evidence Examiner" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mind Stone" as $first { owner = A; zone = graveyard; }
+  card "Manalith" as $second { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = [$first, $second];
+  A pass priority; B pass priority;
+}

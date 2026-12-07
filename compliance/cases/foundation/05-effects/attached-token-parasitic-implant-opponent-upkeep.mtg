@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.attached-token-parasitic-implant-opponent-upkeep";
+case = "Parasitic Implant makes the enchanted creature's controller sacrifice it on your upkeep and creates a Myr";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "set:NPH", "Parasitic Implant", "aura", "upkeep", "sacrifice", "create-token", "Myr"];
+covers = ["303.4", "603.2", "608.2c", "701.17a"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_draw { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_draw { owner = B; zone = library; }
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "4fc0f58c-5f7f-4a32-8f14-cae696672beb" as $implant { owner = A; controller = A; zone = A.hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $implant targeting $creature;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

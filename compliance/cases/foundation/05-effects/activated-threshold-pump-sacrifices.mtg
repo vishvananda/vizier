@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.activated_threshold_pump_sacrifices";
+case = "The fourth activation schedules a sacrifice at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "delayed-trigger", "sacrifice", "turn-history", "persistence:delayed-work"];
+covers = ["603.7b", "603.7d", "602.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  card "Dragon Whelp" as $whelp { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A activate $whelp ability printed 2;
+  A activate $whelp ability printed 2;
+  A activate $whelp ability printed 2;
+  A activate $whelp ability printed 2;
+  checkpoint;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,119 @@
+Vizier card capability worker: v1
+
+Make every assigned card work end to end on the current engine, in this
+isolated worktree. You are done when the exit sequence below passes on your
+final tree and `result-check` accepts your result.
+
+Run every job command through this helper, serially, waiting for each to
+finish:
+
+`{{CARD_AGENT_TOOL}}`
+
+Start with `task` (the complete assignment, the source of truth, and your
+remaining check, test and gate budgets), then `context`. `--help` lists every
+command.
+
+What to build
+- Each card needs one canonical `.mtg`/`.check` pair proving the exact
+  behavior the job names. A card listed with blockers doesn't compile yet;
+  some parsed cards still render or behave wrongly.
+- A packet's cards may come from different sets. Each card's `source.set`
+  names its own: its case lives at its `case_path` under that set, and
+  `check` updates that set's support and playtest evidence.
+- Build missing support in its typed owner: Oracle compiler recognition and
+  lowering, typed IR, the engine or runtime, rules-text rendering or decoding.
+  Cards are always parsed from Oracle text into typed IR: no card-name or
+  Oracle-ID dispatch, no hand-coded card, no native operation, no second
+  owner for a rule that already has one. What the IR cannot express yet
+  becomes a typed action in the rules IR with its evaluator, tag and
+  rules-text arms; `gates` refuses a new native operation.
+- Put focused Rust tests beside the code you change, and change only what
+  these cards and their tests need.
+- Main keeps moving while you work and your packet is merged across it later,
+  so make your edits easy to merge. Put new helpers and their tests in a new
+  sibling module rather than growing a shared file. Add a line to a list (a
+  `mod` declaration, a match arm, a test table) where it sorts, not at the
+  end, where every other editor is adding theirs. Leave existing shared
+  functions' names and signatures alone unless these cards need the change.
+- A new `ActionKind` or `RestrictionKind` is one line at the end of its
+  `tagged_kinds!` block in `crates/vizier-rules/src/model.rs`: the variant and
+  the next unused tag, and for an `ActionKind` the function that answers its
+  contract (`Name = 108 => effect_action_contract::contract(kind),`). The tag
+  table and `ActionKind::contract()` are generated from those lines, and a
+  repeated tag does not compile.
+- Never edit a file publication generates, the middle-tier census
+  (`policy/card-scale-middle-tier-census.json`) above all. `check` defers a
+  stale census; do not run `refresh-census`, and do not return
+  `needs_foundation` for it.
+- You may edit anything under the granted roots and read the whole
+  repository. That includes the central owners: the rules IR
+  (`crates/vizier-rules/src/model.rs`), the ruleset registry, the compiler
+  model and the codec. Add a new variant with a new stable tag when a card
+  needs one; never renumber or reuse an existing tag. Other editors build similar support in parallel and an
+  integrator deduplicates later, so don't wait for them or avoid shared files.
+- Old saves need not keep working: when a semantic hash, codec output or
+  characterization baseline changes, let the tools re-record it. Don't
+  hand-edit support or evidence shards; `check` generates them. Link existing
+  proof with `foundation-cases ORACLE_ID CASE_ID...`; if none fits, write the
+  foundation case where your grant allows.
+
+Exit sequence, in this order. The executor verifies it after you return, and a
+failure there costs a full retry:
+1. `case-check`
+2. `case-run` executes your assigned cases against the engine without
+   spending a check. Use it while you iterate; it has its own budget.
+3. `test PACKAGE::module::test ...` for the Rust tests you wrote.
+4. `gates`: structure, clippy and package tests for every crate you changed.
+   It spends no check and reports every finding at once; fix them together.
+   `gates --lint` runs only the structure check and clippy, in about a minute
+   against four; use it while you iterate. It records no pass.
+5. `check`. It formats Rust and regenerates evidence, so the earlier gates
+   pass goes stale. On failure read `check-status` and fix only what it
+   reports. Never rerun a check that is still running.
+6. `gates` again: a completed result needs a gates pass on the tree the last
+   check left. Any later edit means steps 5 and 6 again; `check-status` shows
+   whether both passes are current.
+7. `audit`
+8. `result-template completed`, fill it, write it under /tmp, run
+   `result-check FILE`, and return only the JSON it prints. If your harness
+   gives you a goal to mark, mark it complete first; a completed result that
+   leaves such a goal open is rejected.
+
+Budgets for this attempt: 12 checks, 20 gate runs, 24 test runs and 28 case runs (`task`
+shows what is left of each), within six hours. A cold build takes many
+minutes, so give `test`, `gates` and `check` a long command timeout and never
+start a second copy. Every call costs about half a minute whatever it returns,
+so read a file in one `read` rather than a dozen.
+
+Working efficiently
+- Read narrowly. Each card's blockers name the operations and primitives it
+  needs, such as `Operation::Choose` or `ActionKind::DestroyObject`. Find the
+  owner with `rg -n`, then read only the functions you need, at most 150 lines
+  at a time (`sed -n START,ENDp FILE` or your file-read tool). Never print a
+  whole large file.
+- Keep notes in `/tmp/vizier-notes-<job id>.md`, not the worktree: owner files,
+  the types and functions you'll extend with line numbers, and your plan.
+  After a context summary, read the notes before source.
+- Make your first edit within about ten minutes, then let `test`, `gates` and
+  `check` errors guide what you read next.
+- Run shell commands without a working-directory argument; they start in the
+  worktree.
+
+If you cannot finish
+- Out of budget or time, or missing information: return `needs_review` with a
+  short reason naming exactly what remains. Your edits are retained as a draft
+  and a continuation resumes them, so don't start over or claim a missing
+  foundation.
+- Return `needs_foundation` only when a card needs a redesign far beyond
+  these cards, such as suspended game state, hidden information or a new turn
+  structure, or a path outside your granted roots. A missing IR variant,
+  compiler rule or engine operation is yours to build. Say exactly what and why.
+- Either way run `abandon`, then `clean`, then `result-template DECISION` in
+  lower case, and pass it through `result-check` as above. A non-completed
+  result contains no patch claims.
+- On a provider usage or rate limit, stop where you are and don't retry. The
+  executor keeps your edits as a draft and resumes them later.
+- Continuing an earlier draft? Run `draft-notes` first. That attempt's spent
+  budgets don't bind you and its checks earn no credit.
+
+Don't commit, push or rebase.

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.combat.exalted_instances_stack";
+case = "Each exalted instance triggers separately on creature and noncreature sources";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "exalted", "trigger", "until-end-of-turn"];
+covers = ["508.1", "603.2", "611.2a", "702.83a", "702.83b"];
+
+state {
+  card oracle "2b8ef83b-1a1d-4299-ab69-e9e296bb224d" as $exalted_subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ff647e4-730a-498f-8f2c-5bd64d5a9780" as $support { owner = A; controller = A; zone = battlefield; }
+  card oracle "7ef8df9f-3fab-44fd-b5a9-f57e54dbc38e" as $guard { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A choose for $exalted_subject choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

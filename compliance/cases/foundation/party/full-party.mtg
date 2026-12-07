@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.party.full_party";
+case = "All four distinct roles reduce cost by four, using control rather than ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "party", "cost-reduction"];
+covers = ["700.8", "700.8a", "700.8b", "601.2f"];
+
+state {
+  card "Keepers of the Faith" as $cleric { owner = A; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $rogue { owner = A; controller = A; zone = battlefield; }
+  card "Oreskos Swiftclaw" as $warrior { owner = A; controller = A; zone = battlefield; }
+  card "Fugitive Wizard" as $wizard { owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast "Sea Gate Colossus" as $subject;
+}

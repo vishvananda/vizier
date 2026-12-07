@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.ROE.cast-through-time";
+case = "Cast Through Time grants an ordinary Lightning Bolt rebound";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:ROE", "Cast Through Time", "rebound", "cast-from-hand"];
+covers = ["702.88a", "601.2", "608.2"];
+
+state {
+  mana A = { blue: 3, colorless: 4, red: 1 };
+  card oracle "0a911cb2-caae-4378-bf09-1c5b0751dd35" as $grant { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+actions {
+  A cast $grant;
+  A cast $bolt targeting B;
+}

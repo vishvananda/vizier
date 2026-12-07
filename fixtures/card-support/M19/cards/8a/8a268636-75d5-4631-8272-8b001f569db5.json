@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Tolarian Scholar",
+  "oracle_id": "8a268636-75d5-4631-8272-8b001f569db5",
+  "collector_numbers": [
+    "80"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DOM.tolarian-scholar",
+    "set.M19.tolarian-scholar"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.tolarian-scholar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

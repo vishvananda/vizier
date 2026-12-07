@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.KLD.inventor-s-apprentice";
+case = "Inventor's Apprentice gets +1/+1 only while its controller controls an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Inventor's Apprentice", "artifact", "conditional", "power", "toughness"];
+covers = ["109.5", "604.1", "611.3a", "613.4c"];
+
+state {
+  card "Inventor's Apprentice" as $unpowered { owner = A; controller = A; zone = battlefield; }
+  card "Inventor's Apprentice" as $powered { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Drain Power",
+  "oracle_id": "0669172d-396b-4f5a-9703-129c5c849b55",
+  "collector_numbers": [
+    "82"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.drain_power_activations_trigger",
+    "foundation.mana.drain_power_chooses_each_land",
+    "foundation.mana.drain_power_skips_unavailable_lands"
+  ],
+  "set_cases": [
+    "set.2ED.drain_power"
+  ]
+}

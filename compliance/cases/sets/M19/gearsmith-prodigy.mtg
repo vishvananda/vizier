@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.M19.gearsmith-prodigy";
+case = "Only the Gearsmith Prodigy whose controller has an artifact gets +1/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Gearsmith Prodigy", "artifact", "conditional", "power", "combat-damage"];
+covers = ["604.1", "611.3b", "613.4c"];
+
+state {
+  card "Gearsmith Prodigy" as $prodigy {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gearsmith Prodigy" as $opposing_prodigy {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Sanctuary Cat" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$prodigy] at B hold;
+  B block [$blocker -> $prodigy];
+  A pass priority;
+  B pass priority;
+}

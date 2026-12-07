@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MH1.shenanigans";
+case = "Shenanigans destroys an artifact then dredges for one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Shenanigans", "dredge", "draw", "graveyard", "mill"];
+covers = ["702.52a", "702.52b", "121.2", "614.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 1, blue: 1 };
+  card "Shenanigans" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $card0 { owner = A; zone = library; }
+  card "Reach Through Mists" as $draw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A cast $draw hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = true;
+}

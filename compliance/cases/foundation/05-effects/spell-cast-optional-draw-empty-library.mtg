@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.spell_cast_optional_draw_empty_library";
+case = "Accepting the optional draw from an empty library loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast", "choice", "draw", "empty-library", "trigger"];
+covers = ["121.1", "121.4", "601.2", "603.1", "603.2", "603.3", "608.2c", "704.5b"];
+
+
+state {
+  card oracle "cd98a31b-cc7e-43f9-982e-109ad9850908" as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $enchantment hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $source;
+}

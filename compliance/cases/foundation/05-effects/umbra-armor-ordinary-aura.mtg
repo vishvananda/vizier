@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.umbra_armor_ordinary_aura";
+case = "An Aura without umbra armor does not protect its host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "umbra-armor", "replacement", "destroy"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+
+state {
+  mana A = { black: 2, white: 1, colorless: 1 };
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove { owner = A; zone = hand; }
+  card oracle "0f7c70c4-9795-4c76-8b27-043942a963c6" as $host { owner = A; controller = A; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $armor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A cast $remove targeting $host;
+}

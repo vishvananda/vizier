@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Thraben Valiant",
+  "oracle_id": "dee0b358-b9da-49b9-a47f-7907cde6d8ee",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.AVR.thraben-valiant",
+    "set.AVR.thraben-valiant.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.thraben-valiant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.AVR.thraben-valiant.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

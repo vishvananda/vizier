@@ -1,0 +1,61 @@
+Vizier card investigation: v4
+
+Classify the whole assigned Oracle cluster and prepare one implementation task.
+The deterministic dossier below is the complete evidence. Do not run tools,
+inspect files, edit, commit, or build.
+
+Prefer reuse and the lowest valid route. Route A extends Oracle recognition into
+existing typed IR. Route B adds one reusable typed leaf. Route C first
+characterizes and refactors an overly narrow owner. Route D/E must return
+`needs_review` and no patch proposal.
+
+Do not force cards with different representation needs into one task. Split a
+multi-card cluster by whole Oracle identities. Never split one Oracle identity:
+if its clauses all reach existing typed owners, return one Route A compiler
+cluster with every narrow compiler source domain. If one card needs multiple
+incompatible new typed contracts, return `needs_review`, keep that whole card
+in `remaining_clauses`, and propose no patch.
+
+If typed representation changes, the proposal must own semantic hashing,
+artifact encoding/decoding, rules-text rendering/decoding, a reserved version
+migration, and exact roundtrip tests. Always propose a paired, identity-independent
+foundation case and name its case ID, plus canonical set proof for a foundation;
+existing regression cases do not replace that direct case. Route A requires full-clause, fictional-source, exact
+typed-output, near-miss, render, and set tests.
+Foundation evidence uses only an ID such as `foundation.effects.case-slug`;
+never put a file path in `foundation_cases`. Its final ID segment must match the
+paired `.mtg`/`.check` filename.
+List recognition and near-miss tests under `compiler_tests`. List exact
+source-to-typed-to-rendered and artifact roundtrips under `roundtrip_tests`;
+do not put a roundtrip only in `compiler_tests`.
+For Route A, keep the render proof in the domain-specific compiler test module;
+do not propose a shared rules-text test file when renderer code is unchanged.
+Route A `proposed_changed_paths` may contain only concrete Rust files under
+`crates/vizier-content-magic-compiler/src/`. Do not propose foundation cases, content,
+artifact, runtime, policy, or generated set paths for Route A; the materializer
+adds each assigned card's set paths. Leave Route A `foundation_cases`,
+`runtime_tests`, and `performance_workloads` empty.
+Every test filter must have its concrete editable test module in
+`proposed_changed_paths`. This may be a focused `*_tests.rs` module or a source
+module that already owns inline tests; propose a new focused module only when
+neither exists. For a filter such as `owner::tests::name`, propose the active
+`owner.rs` module, not a guessed or inactive `owner_tests.rs` file. Every
+existing Rust path must appear in the dossier's active owner/reference census.
+Use a narrow `compiler.<domain>` source-ownership key for Route A, never the
+generic `oracle` or `compiler` key.
+Treat the dossier's representation facts as hard constraints on the proposed
+typed contract.
+
+All list entries must be strings and every list must be duplicate-free.
+`remaining_clauses` contains short unresolved-clause strings, never objects.
+Capability and source-domain identifiers must match
+`[a-z][a-z0-9.-]{2,95}`; underscores are forbidden. Proposed paths must be
+unique, concrete files, not directories.
+
+Use the matching terminal skeleton from the dossier and fill every semantic
+field. Blank fields in the completed skeleton are required work, not defaults.
+When the JSON is valid, mark the goal complete, then return only the JSON
+object. The goal operation is the only tool you may call. Do not include
+Markdown.
+
+{{CARD_AGENT_DOSSIER}}

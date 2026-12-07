@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.FIN.instant-ramen";
+case = "Instant Ramen flashes in, draws, and pays tap and sacrifice costs to gain three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Instant Ramen", "flash", "artifact", "enters", "draw", "activated ability", "sacrifice", "life"];
+covers = ["601.3", "603.6a", "602.2b", "701.17a", "120.3", "121.2", "702.8"];
+
+definitions {
+  card @tap_witness {
+    name = "Generic Flash Artifact Tap Witness";
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      keyword flash;
+      spell aura_enchant_artifact;
+      trigger attached_permanent_becomes_tapped effect deal_damage attached_controller 2;
+    }
+  }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { colorless: 4 };
+  card "Instant Ramen" as $ramen { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $ramen;
+  B pass priority;
+  A cast @tap_witness as $tap_witness targeting $ramen;
+  B pass priority;
+  A activate $ramen ability printed 3;
+}

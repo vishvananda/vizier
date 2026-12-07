@@ -1,0 +1,64 @@
+compliance = 3;
+id = "set.ICE.infernal-denizen";
+case = "Infernal Denizen trades control of two creatures while it is on the battlefield and both revert when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Infernal Denizen", "trigger", "upkeep", "sacrifice", "fallback", "choice", "control", "duration"];
+covers = ["503.1", "603.1", "603.2", "603.3", "608.2c", "611.2b", "611.3b", "701.21a"];
+
+state {
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Yoked Ox" as $stolen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Infernal Denizen" as $denizen {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B activate $denizen ability printed 2 targeting $stolen hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $denizen choice 0 = $victim;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$victim] at B hold;
+  B block [$stolen -> $victim];
+  A cast "Murder" as $breaker targeting $denizen;
+}

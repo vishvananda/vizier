@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.mana.restricted_x_spend_as_keeps_original_color";
+case = "White mana pays red restricted X without changing the color counted by Converge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "as-though", "life", "boundary:recipient-root-order", "persistence:restricted-x-payment"];
+covers = ["107.3a", "118.3", "601.2f", "601.2h", "609.4b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Sunglasses of Urza" as $permission { owner = A; controller = A; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $small { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $large { owner = B; zone = battlefield; }
+  card "Radiant Flames" as $flames { owner = A; zone = hand; }
+  mana A = { white: 7, black: 1 };
+}
+
+actions {
+  A cast "Soul Burn" as $burn hold choosing {
+    target_group 1 = [B];
+    variable x = 2;
+  };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $flames;
+}

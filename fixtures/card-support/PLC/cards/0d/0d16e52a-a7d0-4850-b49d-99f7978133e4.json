@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "name": "Blightspeaker",
+  "oracle_id": "0d16e52a-a7d0-4850-b49d-99f7978133e4",
+  "collector_numbers": [
+    "64"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_loses_mana_tap",
+    "foundation.effects.target_player_loses_one",
+    "foundation.effects.target_player_loss_near_miss",
+    "foundation.rebel-search.already-tapped",
+    "foundation.rebel-search.declined",
+    "foundation.rebel-search.foreign-library",
+    "foundation.rebel-search.inclusive-2",
+    "foundation.rebel-search.inclusive-3",
+    "foundation.rebel-search.insufficient-mana",
+    "foundation.rebel-search.permanent-types",
+    "foundation.rebel-search.summoning-sickness",
+    "foundation.rebel-search.too-expensive",
+    "foundation.rebel-search.wrong-subtype",
+    "foundation.rebel-search.wrong-zone"
+  ],
+  "set_cases": [
+    "set.PLC.blightspeaker"
+  ]
+}

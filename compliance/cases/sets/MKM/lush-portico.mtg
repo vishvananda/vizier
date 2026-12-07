@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MKM.lush-portico";
+case = "Lush Portico enters tapped, surveils one, and supplies both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Lush Portico", "land", "enters-tapped", "surveil", "mana"];
+covers = ["106.1", "305.6", "603.6a", "608.2c", "701.25a"];
+
+# Existing typed entry trigger and surveil pipeline; no new runtime representation.
+# Native positive/negative proof: foundation.effects.land_entry_surveil_*.
+# Recipient support remains unverified on this base.
+state {
+  mana A = {};
+  card "Lush Portico" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Lush Portico" as $source_one { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Lush Portico" as $source_two { owner = A; controller = A; zone = battlefield; tapped = false; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = ordered [$top];
+  A cast "Seal of Strength" as $first_spell;
+  A cast "Gerrard's Battle Cry" as $second_spell;
+}

@@ -1,0 +1,12 @@
+legal;
+$dying.zone = B.graveyard;
+$removal.zone = A.graveyard;
+battlefield.objects = [$entering, $created_token_1, $created_token_2];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$created_token_2.card_types = ["Artifact"];
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.owner = A;
+$created_token_2.controller = A;
+stack.objects = [];

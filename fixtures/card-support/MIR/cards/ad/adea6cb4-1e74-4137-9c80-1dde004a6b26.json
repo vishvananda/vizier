@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Village Elder",
+  "oracle_id": "adea6cb4-1e74-4137-9c80-1dde004a6b26",
+  "collector_numbers": [
+    "251"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.mass_destruction_regenerates_two_blockers",
+    "foundation.effects.parsed_forest_sacrifice_damage_rejects_foreign_forest",
+    "foundation.effects.parsed_forest_sacrifice_damage_rejects_nonforest",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.MIR.village-elder"
+  ]
+}

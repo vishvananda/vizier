@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.clash_near_miss_draw";
+case = "Drawing alone does not clash or return the source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["clash", "library", "foundation:5"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1 };
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b87a2d20-4e9f-4256-9d24-80c38515119e" as $a_top;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $draw;
+  }
+  zone B.library bottom_to_top {
+    card oracle "3a940dfa-a026-4969-8981-ef90cdfbe9ef" as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+}

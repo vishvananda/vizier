@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHM.shimmerdrift-vale";
+case = "Shimmerdrift Vale enters tapped and retains white independently of another Vales black choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $permission { owner = A; controller = A; zone = battlefield; }
+  card oracle "2ac34f3e-822d-4fde-99ca-a31c4d9503fd" as $entered { owner = A; zone = A.hand; }
+  card oracle "2ac34f3e-822d-4fde-99ca-a31c4d9503fd" as $source { owner = A; zone = A.hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A play $source;
+  A choose for $source choice 0 = 1;
+  A cast oracle "b795ecfd-31ac-4a2a-9679-97b088932d93" as $untap targeting $source;
+  A activate $source ability printed 3;
+  A cast $payment;
+  A play $entered;
+  A choose for $entered choice 0 = 3;
+}

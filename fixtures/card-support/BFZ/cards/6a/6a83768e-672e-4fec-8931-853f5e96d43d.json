@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Stasis Snare",
+  "oracle_id": "6a83768e-672e-4fec-8931-853f5e96d43d",
+  "collector_numbers": [
+    "50"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.temporary_exile.controller_near_miss",
+    "foundation.temporary_exile.controller_revalidated",
+    "foundation.temporary_exile.land_near_miss",
+    "foundation.temporary_exile.new_source_incarnation",
+    "foundation.temporary_exile.nonland_types",
+    "foundation.temporary_exile.other_source_left",
+    "foundation.temporary_exile.return_owner",
+    "foundation.temporary_exile.source_left_before_resolution"
+  ],
+  "set_cases": [
+    "set.BFZ.stasis-snare"
+  ]
+}

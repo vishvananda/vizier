@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.USG.titania-s-chosen";
+case = "Titania's Chosen gets a counter when its controller casts a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Titania's Chosen", "cast", "color", "counter", "trigger"];
+covers = ["601.2", "603.1", "603.2", "603.3", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Titania's Chosen" as $chosen {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast "Llanowar Elves" as $own_elf;
+}

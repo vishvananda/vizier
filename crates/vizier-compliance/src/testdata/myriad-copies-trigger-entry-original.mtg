@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.myriad.copies_trigger_entry";
+case = "Myriad makes a tapped attacking copy for another opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "myriad", "multiplayer"];
+covers = ["702.116a", "508.4", "707.2", "603.7"];
+definitions {
+  card @subject { name = "Generic Myriad Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "Myriad\nWhen this creature enters, draw a card."; }
+}
+state {
+  card "Tormod's Crypt" as $draw { owner = A; zone = library; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B;
+  A choose for $subject choice 0 = C;
+  B block [];
+}

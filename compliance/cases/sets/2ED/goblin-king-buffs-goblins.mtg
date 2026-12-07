@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.2ED.goblin_king_buffs_goblins";
+case = "Goblin King buffs other Goblins controlled by either player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Goblin King", "continuous-effect", "static-ability", "subtype"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Goblin King" as $king {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mons's Goblin Raiders" as $goblin_a {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mons's Goblin Raiders" as $goblin_b {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Savannah Lions" as $outsider {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

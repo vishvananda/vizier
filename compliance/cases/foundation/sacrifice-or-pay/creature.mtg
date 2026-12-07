@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.sacrifice-or-pay.creature";
+case = "Sacrifice or pay: creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "additional-cost", "sacrifice-or-pay"];
+covers = ["601.2f", "601.2h", "701.17", "608.2c"];
+state {
+  mana A = { red: 1, colorless: 1 };
+  card oracle "bfb3d862-d92d-4a4f-9a22-671b55d954fd" as $subject { owner = A; zone = hand; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $payment { owner = A; controller = A; zone = battlefield; }
+}
+actions { A cast $subject choosing { sacrifice = $payment; target_group 1 = [$target]; }; }

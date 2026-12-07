@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ICE.stromgald-cabal";
+case = "Stromgald Cabal pays life to counter a white spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Stromgald Cabal", "activated-ability", "color", "counter", "life-payment", "targeting"];
+covers = ["107.5", "115.1a", "118.6", "602.1", "602.2b", "608.2c", "701.5a"];
+
+state {
+  player B { life = 20; }
+  card "Stromgald Cabal" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plains" as $plains { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Healing Salve" as $spell hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B activate $source ability printed 1 targeting $spell;
+}

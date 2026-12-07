@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C21.wake-the-past";
+case = "Wake the Past lets the returned artifact creature attack immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "graveyard", "zone-change", "haste"];
+covers = ["400.7", "608.2c", "611.2c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5, red: 1, white: 1 };
+  card oracle "34143cfa-aa48-481c-af42-1240af174b80" as $wake { owner = A; zone = hand; }
+  card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $returned { owner = A; zone = graveyard; }
+  card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $unmoved { owner = A; zone = battlefield; controlled_since = 2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $opponent { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $wake;
+  A attack [$returned] at B hold;
+  B block [];
+}

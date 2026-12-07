@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MIR.favorable-destiny";
+case = "Favorable Destiny grants its conditional bonus and shroud while its controller has another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Favorable Destiny", "Aura", "conditional", "shroud", "power-toughness"];
+covers = ["303.4", "613.4", "702.18a"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card "Pearled Unicorn" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Favorable Destiny" as $other_destiny { owner = A; zone = hand; }
+  card "Favorable Destiny" as $destiny { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $destiny targeting $host;
+  A cast $other_destiny targeting $other;
+  A attack [$host, $other] at B hold;
+  B block [];
+}

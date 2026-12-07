@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.bone-flute";
+case = "Bone Flute gives all creatures -1/-0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Bone Flute", "artifact", "activated-ability", "creature", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "602.1", "602.2b", "608.2c", "611.2c", "613.4c"];
+
+state {
+  card "Bone Flute" as $flute {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $opponent { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $flute ability printed 1;
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Scoria Elemental",
+  "oracle_id": "1a6e8369-241f-4ddc-b4cd-a974d6b689a7",
+  "collector_numbers": [
+    "102"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOM.scoria-elemental"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.scoria-elemental",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

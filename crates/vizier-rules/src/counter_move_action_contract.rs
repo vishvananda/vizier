@@ -1,0 +1,81 @@
+//! Contracts for bounded counter movement and allocation.
+use crate::{
+    ActionContract, ActionSuspension, ActionVisibility, Capability, ProgramKind, ValueType,
+};
+
+pub(super) const fn contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Target,
+            ValueType::Object,
+            ValueType::Int,
+            ValueType::Int,
+        ],
+        required_capabilities: &[super::Capability::CounterChangeProposal],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+pub(super) const fn chosen_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Target,
+            ValueType::Target,
+            ValueType::CounterKind,
+            ValueType::Int,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        ..contract()
+    }
+}
+
+pub(super) const fn duplicate_departed_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Object, ValueType::Target],
+        ..contract()
+    }
+}
+
+pub(crate) const fn adjust_existing_contract() -> crate::ActionContract {
+    use crate::{
+        ActionContract, ActionSuspension, ActionVisibility, Capability, ProgramKind, ValueType,
+    };
+
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Player],
+        required_capabilities: &[
+            Capability::TargetValidation,
+            Capability::PlayerDecision,
+            Capability::CounterChangeProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 3,
+    }
+}
+
+pub(super) const fn distribution_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Player,
+            ValueType::ObjectSet,
+            ValueType::Int,
+            ValueType::Int,
+        ],
+        required_capabilities: &[
+            Capability::PlayerDecision,
+            Capability::CounterChangeProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution, ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 3,
+    }
+}

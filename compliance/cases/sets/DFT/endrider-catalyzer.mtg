@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.DFT.endrider-catalyzer";
+case = "Canonical Endrider Catalyzer starts speed and produces mana at max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "max-speed", "speed"];
+covers = ["702.178", "702.179", "611.3b", "602.1"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Onyx Goblet" as $loss1 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss2 { owner = A; controller = A; zone = battlefield; }
+  card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
+
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Endrider Catalyzer" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw1 { owner = A; controller = A; zone = library;  }
+  card "Urza's Bauble" as $draw2 { owner = A; controller = A; zone = library;  }
+  card "Urza's Bauble" as $draw3 { owner = A; controller = A; zone = library;  }
+  card "Urza's Bauble" as $draw4 { owner = A; controller = A; zone = library;  }
+  card "Urza's Bauble" as $draw5 { owner = A; controller = A; zone = library;  }
+  card "Urza's Bauble" as $draw6 { owner = A; controller = A; zone = library;  }
+}
+
+actions {
+  A activate $loss1 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss2 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $loss3 ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $subject ability printed 2;
+  A cast "Scorching Shot" as $payoff targeting $witness;
+}

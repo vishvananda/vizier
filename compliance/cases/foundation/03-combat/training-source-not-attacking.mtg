@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.combat.training_source_not_attacking";
+case = "A nonattacking training creature does not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "training", "combat", "trigger"];
+covers = ["508.1", "603.2", "608.2c", "702.149a", "702.149b"];
+
+state {
+  mana A = { white: 1, black: 2, colorless: 2 };
+  card oracle "2cb96408-9195-4e41-ad9a-f8c74fbad083" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "edc52483-19c7-4d3a-8915-6b1f41b2d6e5" as $first { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $second { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$first, $second] at B hold;
+
+  A pass priority; B pass priority;
+}

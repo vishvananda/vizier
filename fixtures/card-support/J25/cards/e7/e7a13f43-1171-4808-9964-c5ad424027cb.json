@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Phantom Ninja",
+  "oracle_id": "e7a13f43-1171-4808-9964-c5ad424027cb",
+  "collector_numbers": [
+    "345"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss"
+  ],
+  "set_cases": [
+    "set.MH1.phantom-ninja",
+    "set.MH1.phantom-ninja.cant-be-blocked"
+  ]
+}

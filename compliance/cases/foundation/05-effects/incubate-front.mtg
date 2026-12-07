@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.incubate_front";
+case = "Incubate creates an artifact with counters and no creature face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "incubate", "token", "transform"];
+covers = ["111.10i", "701.53a", "701.27a", "122.1a"];
+
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 2, blue: 1 };
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $subject { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $subject;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.source_sacrifice_tapped_duration_no_effect_at_cleanup";
+case = "Source sacrifice ends a tapped-source duration before it can begin and it remains absent after cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "sacrifice", "continuous-effect", "duration", "power-toughness"];
+covers = ["113.7a", "400.7", "602.2b", "611.2b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tawnos's Weaponry" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Atog" as $outlet { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target hold;
+  A activate $outlet ability printed 1 choosing { sacrifice = $source; };
+  A pass priority;
+  B pass priority;
+}

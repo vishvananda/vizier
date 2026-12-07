@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.combat.berserk_allows_upkeep_cast";
+case = "Berserk may be cast during upkeep before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "casting-restriction", "timing", "upkeep"];
+covers = ["500.1", "503.1", "601.3"];
+
+state {
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  card "Devoted Hero" as $target { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast "Berserk" as $berserk targeting $target;
+}

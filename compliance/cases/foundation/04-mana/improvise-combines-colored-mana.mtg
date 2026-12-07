@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana.improvise_combines_colored_mana";
+case = "Artifacts pay generic and real blue mana pays the blue symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "improvise", "casting"];
+covers = ["601.2g", "601.2h", "702.126"];
+
+
+state {
+  card oracle "900ae045-0160-4e85-b283-e35399c2acec" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $helper1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $helper2 { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast $subject;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.conservator_prevents_damage";
+case = "Conservator prevents two damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Conservator", "activated-ability", "damage", "prevention"];
+covers = ["120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  mana A = { colorless: 3 };
+  mana B = { red: 1 };
+  card "Conservator" as $conservator { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $conservator ability printed 1;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting A;
+}

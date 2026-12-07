@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.USG.phyrexian-ghoul";
+case = "Phyrexian Ghoul sacrifices a creature for a two-two pump through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Phyrexian Ghoul", "activated-ability", "sacrifice", "power-toughness", "duration"];
+covers = ["602.2b", "701.21a", "611.2a", "613.4c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $early_cost { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $current_cost { owner = A; controller = A; zone = battlefield; }
+  card "Phyrexian Ghoul" as $early { owner = A; controller = A; zone = battlefield; }
+  card "Phyrexian Ghoul" as $current { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $early ability printed 1 choosing { sacrifice = $early_cost; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $current ability printed 1 choosing { sacrifice = $current_cost; };
+}

@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.activated_sacrifice_damage_uses_controller";
+case = "The activating player sacrifices a permanent they control and its owner receives it in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "activation-cost", "damage", "class-template"];
+covers = ["602.2b", "701.21a"];
+
+template {
+  subject @source from "Barrage of Expendables";
+  parameters { pool = { red: 1 }; amount = 1; tapped = false; }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $borrowed { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B hold choosing { sacrifice = $borrowed; };
+  A pass priority;
+  B pass priority;
+}

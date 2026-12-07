@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.hellbent.trigger_expires";
+case = "Intervening empty-hand condition is checked at death and resolution with end-of-turn duration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "82076865-7917-4d3b-8fe8-c21bfcd64d29" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $turn_draw { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [$target] at A hold;
+}

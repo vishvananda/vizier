@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_movement.observed_filter_excluded_types";
+case = "Wandering Mind can take a noncreature nonland card from its observed set";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "choice", "entry", "boundary:recipient-root-order", "persistence:observed-filter-excluded-types"];
+covers = ["603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  card oracle "0fa886c2-9b58-4368-b2d0-e619c62a554f" as $source { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter;
+  }
+}
+
+actions {
+  A cast $source;
+  checkpoint;
+  A choose for $source choice 0 = [$ring];
+}

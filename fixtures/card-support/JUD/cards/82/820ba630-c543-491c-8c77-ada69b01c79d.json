@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Lost in Thought",
+  "oracle_id": "820ba630-c543-491c-8c77-ada69b01c79d",
+  "collector_numbers": [
+    "45"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_creature_lock_exception_expires",
+    "foundation.effects.attached_creature_lock_exception_source_scoped",
+    "foundation.effects.attached_creature_lock_exception_wrong_player",
+    "foundation.effects.attached_creature_lock_exile_exception",
+    "foundation.effects.attached_creature_lock_exile_exception_blocking",
+    "foundation.effects.attached_creature_lock_exile_insufficient",
+    "foundation.effects.attached_creature_lock_other_creature_near_miss",
+    "foundation.effects.attached_creature_lock_rejects_activation",
+    "foundation.effects.attached_creature_lock_rejects_attack",
+    "foundation.effects.attached_creature_lock_rejects_block",
+    "foundation.effects.attached_creature_lock_rejects_mana_activation",
+    "foundation.effects.attached_creature_lock_rejects_noncreature",
+    "foundation.effects.attached_creature_lock_sacrifice_aura_itself",
+    "foundation.effects.attached_creature_lock_sacrifice_exception",
+    "foundation.effects.attached_creature_lock_sacrifice_exception_blocking",
+    "foundation.effects.attached_creature_lock_sacrifice_foreign_rejected",
+    "foundation.effects.attached_creature_lock_source_removal"
+  ],
+  "set_cases": [
+    "set.JUD.lost-in-thought"
+  ]
+}

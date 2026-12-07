@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.JOU.mortal-obstinacy";
+case = "Mortal Obstinacy pumps its enchanted creature and may sacrifice itself to destroy an enchantment after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Mortal Obstinacy", "aura", "combat damage", "sacrifice", "destroy"];
+covers = ["303.4", "603.2", "701.8", "701.17"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Mortal Obstinacy" as $obstinacy { owner = A; zone = hand; }
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $obstinacy targeting $bear hold;
+  A pass priority; B pass priority;
+  A attack [$bear] at B;
+  A choose for $obstinacy choice 0 = $enchantment;
+  A pass priority; B pass priority;
+  A choose for $obstinacy choice 0 = $obstinacy;
+  A pass priority; B pass priority;
+}

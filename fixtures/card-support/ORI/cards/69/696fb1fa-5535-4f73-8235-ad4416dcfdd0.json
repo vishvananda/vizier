@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Aven Battle Priest",
+  "oracle_id": "696fb1fa-5535-4f73-8235-ad4416dcfdd0",
+  "collector_numbers": [
+    "6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.ORI.aven-battle-priest",
+    "set.ORI.aven-battle-priest.enters-gain-life",
+    "set.ORI.aven-battle-priest.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.aven-battle-priest",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bird\", \"Cleric\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ORI.aven-battle-priest.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ white: 1, colorless: 5 }"
+      }
+    },
+    {
+      "case_id": "set.ORI.aven-battle-priest.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

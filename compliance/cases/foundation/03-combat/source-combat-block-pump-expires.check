@@ -1,0 +1,15 @@
+legal;
+$attacking_null.zone = battlefield;
+$attacking_null.power = 1;
+$attacking_null.toughness = 2;
+$blocking_null.zone = battlefield;
+$blocking_null.power = 1;
+$blocking_null.toughness = 2;
+$unblocked.power = 1;
+$unblocked.toughness = 2;
+$plain_attacker.zone = A.graveyard;
+$plain_blocker.zone = B.graveyard;
+$second_blocker.zone = B.graveyard;
+A.life = 27;
+B.life = 25;
+stack.objects = [];

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.HOU.fervent-paincaster";
+case = "Fervent Paincaster damages a player or planeswalker, then exerts to kill a creature and skips its next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Fervent Paincaster", "activated-ability", "tap", "exert", "damage", "player-or-planeswalker", "creature"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c", "701.43", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Fervent Paincaster" as $player_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fervent Paincaster" as $exert_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fervent Paincaster" as $walker_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $player_source ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+  A activate $walker_source ability printed 1 targeting $walker hold;
+  A pass priority;
+  B pass priority;
+  A activate $exert_source ability printed 2 hold choosing { target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  A attack [] at B;
+}

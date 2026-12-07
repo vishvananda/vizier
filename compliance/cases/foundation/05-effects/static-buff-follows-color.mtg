@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.static_buff_follows_color";
+case = "A static color selector uses the color established in an earlier layer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "static-ability", "color", "layers"];
+covers = ["604.1", "611.3a", "611.3b", "613.1e", "613.4c"];
+
+state {
+  mana A = { white: 1 };
+  card "Celestial Crusader" as $anthem {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Falkenrath Reaver" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Purelace" as $setter targeting $target;
+}

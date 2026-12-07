@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.effects.enters_draw_creature";
+case = "A generic creature draws exactly one card when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "draw", "trigger", "creature"];
+covers = ["121.1", "603.1", "603.2", "603.6a", "608.2h"];
+
+template {
+  subject @subject from "Elvish Visionary";
+  parameters {
+    pool = { green: 1, colorless: 1 };  # the subject's printed cost
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Ornithopter" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

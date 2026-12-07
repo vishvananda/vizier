@@ -1,0 +1,41 @@
+compliance = 3;
+id = "foundation.effects.attached_upkeep_return_all_auras";
+case = "Mark of Eviction returns its enchanted creature and every attached Aura to their owners' hands at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:RAV", "Mark of Eviction", "aura", "upkeep", "return"];
+covers = ["303.4", "603.2", "608.2c", "400.3"];
+
+# Recipient impact: new typed Aura return action and delayed host capture; canonical owners
+# are delayed_aura_return, return_with_counter and return_target_and_auras.
+# Local paired recipient proof: vizier-compliance::attached_return_packet_tests.
+# Product admission remains unverified without an exact integration report.
+definitions {
+  card @subject { name = "Generic Return Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nAt the beginning of your upkeep, return enchanted creature and all Auras attached to that creature to their owners' hands."; }
+  card @host { name = "Generic Eviction Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @extra { name = "Generic Attached Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature gets +1/+1."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @host as $host { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Swamp" as $b_draw { owner = B; zone = library; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast @subject as $mark targeting $host;
+  A cast @extra as $extra targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

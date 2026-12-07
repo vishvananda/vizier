@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Bog Smugglers",
+  "oracle_id": "5041dbc4-d01d-4f0a-b5c5-6e1df0976340",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.MMQ.bog-smugglers",
+    "set.MMQ.bog-smugglers.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.bog-smugglers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Mercenary\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MMQ.bog-smugglers.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.ICE.krovikan-vampire";
+case = "Krovikan Vampire returns a creature damaged by it and sacrifices it after control changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Krovikan Vampire", "combat", "damage-history", "end-step", "return", "control", "sacrifice"];
+covers = ["120.3e", "400.7", "510.1b", "510.2", "603.1", "603.2", "603.3", "608.2c", "701.17a", "701.18"];
+
+state {
+  player B { life = 20; }
+  mana B = { red: 2, colorless: 1 };
+  card "Ashnod's Transmogrant" as $transmogrant { owner = A; controller = A; zone = battlefield; }
+  card "Aladdin" as $control { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Krovikan Vampire" as $vampire {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Tree Monkey" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $transmogrant ability printed 1 targeting $vampire;
+  A attack [$vampire] at B hold;
+  B block [$victim -> $vampire];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $control ability printed 1 targeting $vampire hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

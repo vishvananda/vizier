@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Griffin Sentinel",
+  "oracle_id": "72df0b70-5c9f-44f3-96d5-81c95abc0065",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.M10.griffin-sentinel",
+    "set.M10.griffin-sentinel.flying",
+    "set.M10.griffin-sentinel.vigilance",
+    "set.M12.griffin-sentinel",
+    "set.M12.griffin-sentinel.flying",
+    "set.M12.griffin-sentinel.vigilance",
+    "set.M14.griffin-sentinel",
+    "set.M14.griffin-sentinel.flying",
+    "set.M14.griffin-sentinel.vigilance",
+    "set.M20.griffin-sentinel",
+    "set.M20.griffin-sentinel.flying",
+    "set.M20.griffin-sentinel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.griffin-sentinel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M10.griffin-sentinel.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M10.griffin-sentinel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

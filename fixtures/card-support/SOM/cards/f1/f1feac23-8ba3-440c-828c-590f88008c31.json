@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Necrogen Censer",
+  "oracle_id": "f1feac23-8ba3-440c-828c-590f88008c31",
+  "collector_numbers": [
+    "184"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_tap_source_tapped",
+    "foundation.effects.entry_fixed_plus_and_minus_counters",
+    "foundation.effects.oracle_charge_drain_rejects_empty_source",
+    "foundation.effects.target_player_loses_one",
+    "foundation.monstrosity.removed_counters"
+  ],
+  "set_cases": [
+    "set.SOM.necrogen-censer"
+  ]
+}

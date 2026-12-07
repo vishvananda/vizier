@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MRD.welding-jar";
+case = "Welding Jar sacrifices itself to regenerate a target artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Welding Jar", "artifact", "sacrifice", "target", "regeneration"];
+covers = ["701.15a", "701.15b", "701.17a"];
+
+state {
+  mana A = { red: 1 };
+  card "Welding Jar" as $jar { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $jar ability printed 1 targeting $target;
+  A cast "Smelt" as $destroy targeting $target;
+}

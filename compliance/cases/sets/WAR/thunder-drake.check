@@ -1,0 +1,17 @@
+legal;
+$drake.power = 4;
+$drake.toughness = 5;
+$spell1.zone = A.graveyard;
+$spell2.zone = A.graveyard;
+$spell3.zone = A.graveyard;
+stack.objects = [];
+$drake.zone = battlefield;
+$drake.counter["+1/+1"] = 2;
+$drake.damage = 1;
+$flyer.zone = B.graveyard;
+$next_first.zone = A.graveyard;
+$next_second.zone = A.graveyard;
+$next_third.zone = A.graveyard;
+B.life = 14;
+turn.number = 3;
+turn.active_player = B;

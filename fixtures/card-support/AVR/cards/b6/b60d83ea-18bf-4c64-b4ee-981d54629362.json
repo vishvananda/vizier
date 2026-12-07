@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Banners Raised",
+  "oracle_id": "b60d83ea-18bf-4c64-b4ee-981d54629362",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_controlled_expires",
+    "foundation.effects.spell_pump_controlled_snapshot"
+  ],
+  "set_cases": [
+    "set.AVR.banners-raised",
+    "set.AVR.banners-raised.spell-pump-controlled",
+    "set.AVR.banners-raised.spell-pump-controlled-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.banners-raised",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.AVR.banners-raised.spell-pump-controlled",
+      "template": "foundation.effects.spell_pump_controlled_snapshot",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "power_change": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.AVR.banners-raised.spell-pump-controlled-expires",
+      "template": "foundation.effects.spell_pump_controlled_expires",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "power_change": 1,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ELD.vantress-paladin";
+case = "Adamant requires three mana of the specified color; Vantress Paladin flies and gets an Adamant counter when at least three blue mana was spent to cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Vantress Paladin", "flying", "Adamant", "blue-mana", "enters-with-counter"];
+covers = ["601.2h", "122.1a", "702.9", "207.2c", "614.12"];
+
+state {
+  card "Vantress Paladin" as $paladin { owner = A; zone = A.hand; }
+  card "Vantress Paladin" as $below { owner = A; zone = A.hand; };
+  card "Vantress Paladin" as $wrong { owner = A; zone = A.hand; };
+  card "Talonrend" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 5}; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  mana A = { blue: 6, red: 6 };
+}
+
+actions {
+  A cast $paladin;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend red;
+  A payment commit;
+  A cast $below;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A cast $wrong;
+  A payment spend blue;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$paladin -> $flyer];
+}

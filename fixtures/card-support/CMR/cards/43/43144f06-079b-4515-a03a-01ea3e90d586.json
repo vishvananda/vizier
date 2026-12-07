@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Encroaching Wastes",
+  "oracle_id": "43144f06-079b-4515-a03a-01ea3e90d586",
+  "collector_numbers": [
+    "481"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.effects.oracle_nonbasic_activation_rejects_basic"
+  ],
+  "set_cases": [
+    "set.M14.encroaching-wastes"
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.haunt.all-targets-illegal";
+case = "A haunt spell whose sole player target gains hexproof does not resolve or haunt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "haunt", "parsed-oracle", "linked-exile", "trigger"];
+covers = ["702.55a", "702.55b", "702.55c", "400.7", "603.3d"];
+
+state {
+  mana A = { black: 1 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "2b455d6a-dfee-4828-8873-094caf85c584" as $source { owner = A; zone = hand; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $haunted { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first { owner = B; zone = hand; }
+  card oracle "c5bfc1b9-a55d-4608-a6f7-bb62cb8dc3c6" as $ward { owner = A; controller = A; zone = battlefield; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $take { owner = B; zone = hand; }
+}
+actions {
+  A cast $source hold targeting B;
+  A pass priority;
+  B cast $take targeting $ward;
+}

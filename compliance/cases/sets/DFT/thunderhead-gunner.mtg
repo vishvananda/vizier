@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DFT.thunderhead-gunner";
+case = "Thunderhead Gunner discards to draw at sorcery speed and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Thunderhead Gunner", "reach", "discard", "draw", "sorcery speed", "once each turn"];
+covers = ["702.17a", "701.9a", "121.1", "602.5a", "602.5d"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thunderhead Gunner" as $gunner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thunderhead Gunner" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Opt" as $second { owner = A; zone = hand; }
+  card "Opt" as $discard { owner = A; controller = A; zone = hand; }
+  card "Opt" as $b_draw { owner = B; zone = library; }
+  card "Thunderhead Gunner" as $reacher { owner = B; controller = B; zone = battlefield; }
+  card "Bog Imp" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Annul" as $drawn { owner = A; zone = library; }
+  card "Annul" as $second_draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $gunner ability printed 2 choosing { discard = $discard; };
+  A activate $other ability printed 2 choosing { discard = $second; };
+  A pass priority;
+  B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

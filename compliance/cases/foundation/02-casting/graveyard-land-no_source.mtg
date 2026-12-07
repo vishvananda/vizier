@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.casting.graveyard_land_no_source";
+case = "A land in the graveyard cannot be played without a permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "land-play", "graveyard", "static-ability"];
+covers = ["305.1", "305.2", "305.3", "611.3b"];
+
+state {
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A play $land;
+}

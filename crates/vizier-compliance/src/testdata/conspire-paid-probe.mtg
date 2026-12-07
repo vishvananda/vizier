@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.conspire.paid";
+case = "Conspire taps two newly controlled creatures and copies once without casting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["conspire", "casting", "spell-copy"];
+covers = ["601.2b", "601.2h", "702.78a", "702.78b", "707.10"];
+
+definitions {
+  card @subject { name = "Generic Conspire Life"; types = [instant]; mana_cost = [colored blue 1]; oracle_text = "You gain 3 life.\nConspire"; }
+  card @payer { name = "Generic Blue Payer"; types = [creature]; colors = [blue]; power = 1; toughness = 1; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1 };
+  card @subject as $subject { owner = A; zone = hand; }
+  card @payer as $one { owner = A; controller = A; zone = battlefield; }
+  card @payer as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = 1; sacrifice = $one; sacrifice = $two; };
+}

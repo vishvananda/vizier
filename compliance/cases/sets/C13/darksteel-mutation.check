@@ -1,0 +1,16 @@
+legal;
+$mutation.zone = battlefield;
+$target.zone = battlefield;
+$target.card_types = ["Artifact", "Creature"];
+$target.subtypes = ["Insect"];
+$target.power = 0;
+$target.toughness = 1;
+$destroy.zone = A.graveyard;
+
+$target.colors = [green];
+$target.damage = 1;
+$blocker.damage = 0;
+$other.power = 6;
+$other.toughness = 7;
+$other.card_types = ["Artifact", "Creature", "Enchantment"];
+$other.subtypes = ["Giant"];

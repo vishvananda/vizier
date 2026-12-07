@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.MIR.stalking-tiger";
+case = "Stalking Tiger cannot be blocked by two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "combat", "blocker-limit"];
+covers = ["509.1b", "509.1c", "611.3b"];
+
+state {
+  card "Stalking Tiger" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Crab" as $second { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [$first -> $attacker, $second -> $attacker];
+}

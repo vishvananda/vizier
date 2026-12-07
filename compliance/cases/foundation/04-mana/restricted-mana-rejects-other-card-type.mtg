@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.mana.restricted_mana_rejects_other_card_type";
+case = "Restricted mana cannot pay for a spell with another card type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "payment", "restriction", "card-type", "illegal"];
+covers = ["106.6", "601.2f", "601.2g", "601.2h", "605.1a", "605.3a", "605.3b"];
+
+
+state {
+  card "Mishra's Workshop" as $workshop {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A cast "Farfinder" as $creature;
+}

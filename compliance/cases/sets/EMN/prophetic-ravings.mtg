@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.EMN.prophetic-ravings";
+case = "Prophetic Ravings grants haste to a new creature and lets a second new creature pay its discard-for-draw tap activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Prophetic Ravings", "aura", "haste", "activated ability", "discard", "draw"];
+covers = ["302.6", "303.4a", "602.2b", "608.2c", "611.3b", "702.10a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 2, green: 2 };
+  card "Balduvian Bears" as $new_creature { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $ready_creature { owner = A; controller = A; zone = hand; }
+  card "Prophetic Ravings" as $haste_ravings { owner = A; zone = hand; }
+  card "Prophetic Ravings" as $draw_ravings { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+}
+
+actions {
+  A cast $new_creature;
+  A cast $ready_creature;
+  A cast $haste_ravings targeting $new_creature;
+  A cast $draw_ravings targeting $ready_creature;
+  A activate $ready_creature ability printed 1 choosing { discard = $discard; };
+  A attack [$new_creature] at B hold;
+  B block [];
+}

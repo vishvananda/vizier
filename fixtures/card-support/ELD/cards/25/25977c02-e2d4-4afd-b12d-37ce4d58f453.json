@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Golden Egg",
+  "oracle_id": "25977c02-e2d4-4afd-b12d-37ce4d58f453",
+  "collector_numbers": [
+    "220"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.life.chosen_x_life_gain",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.paid_mana_ability_cannot_pay",
+    "foundation.mana.sacrificed_mana_ability"
+  ],
+  "set_cases": [
+    "set.ELD.golden-egg"
+  ]
+}

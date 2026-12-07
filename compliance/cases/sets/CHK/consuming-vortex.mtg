@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.CHK.consuming-vortex";
+case = "Consuming Vortex returns both targets to their owners' hands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Consuming Vortex", "return", "owner-hand", "target-creature", "splice", "arcane"];
+covers = ["701.19a", "702.47"];
+
+state {
+  mana A = { blue: 5, green: 1, colorless: 4 };
+  card "Consuming Vortex" as $ordinary { owner = A; zone = hand; }
+  card "Consuming Vortex" as $spliced { owner = A; zone = hand; }
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Balduvian Bears" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $lent { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ordinary choosing { target_group 1 = [$borrowed]; };
+  A pass priority;
+  B pass priority;
+  A begin_cast $host;
+  A payment splice $spliced;
+  A choose for $host choice 0 = $lent;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

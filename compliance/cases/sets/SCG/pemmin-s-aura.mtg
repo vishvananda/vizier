@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.SCG.pemmin-s-aura";
+case = "Pemmin untaps, grants temporary keywords, and chooses either modifier at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Pemmin's Aura", "aura", "activated-ability", "typed-rules"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { blue: 8, colorless: 7, black: 2 };
+  card "Armored Warhorse" as $plus { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $minus { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Pemmin's Aura" as $aura targeting $plus;
+  A cast "Pemmin's Aura" as $other_aura targeting $minus;
+  A activate $aura ability printed 2;
+  A activate $aura ability printed 3;
+  A cast "Murder" as $removal targeting $plus hold;
+  A activate $aura ability printed 4;
+  A activate $aura ability printed 5;
+  A choose for $aura choice 0 = true;
+  A activate $other_aura ability printed 5;
+  A choose for $other_aura choice 0 = false;
+}

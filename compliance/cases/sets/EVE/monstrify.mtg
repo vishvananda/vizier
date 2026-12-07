@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.EVE.monstrify";
+case = "Monstrify retraces and gives its target +4/+4 until end of turn, then its bonus expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Monstrify", "Retrace", "targeted pump", "until end of turn"];
+covers = ["601.2", "611.2a", "613.4b", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 3, red: 1 };
+  card "Monstrify" as $spell { owner = A; zone = graveyard; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$target]; discard = $land; };
+  A cast "Concentrated Fire" as $damage targeting $target;
+  A attack [$target] at B hold;
+  B block [];
+  B attack [] at A hold;
+}

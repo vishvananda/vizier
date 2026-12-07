@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Stone Giant",
+  "oracle_id": "0b8e3f9b-a4da-49a3-8545-ce7a265e5856",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.delayed_destroy_allows_regeneration",
+    "foundation.effects.delayed_destroy_ignores_zone_changed_target",
+    "foundation.effects.grant_flying_and_destroy_next_end_step",
+    "foundation.effects.source_relative_toughness_rejects_equal"
+  ],
+  "set_cases": [
+    "set.2ED.stone_giant"
+  ]
+}

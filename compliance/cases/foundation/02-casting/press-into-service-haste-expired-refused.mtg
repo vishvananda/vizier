@@ -1,0 +1,49 @@
+compliance = 3;
+id = "foundation.casting.press_into_service_haste_expired_refused";
+case = "Support allows zero targets and overlap; control and haste expire while counters remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["support", "control change", "untap", "haste", "until end of turn"];
+covers = ["115.1", "601.2c", "608.2b", "701.41a", "702.10b", "611.2a"];
+# Recipient impact: two existing target groups compose counters with captured control/haste.
+# Owners: compiler_support_temporary_control, support_temporary_control_program, temporary_control.
+# Positive proof: foundation.support.control_support_departed, foundation.support.control_control_departed.
+# Negative proof: foundation.support.control_all_departed, foundation.support.control_reject_duplicate,
+# foundation.support.control_reject_missing_control, foundation.support.control_reject_excess_support.
+# Initial, announcement and resolution recipient support remains unverified on this pre-cutover base.
+
+state {
+  mana B = { blue: 1 };
+  card "Merieke Ri Berit" as $merieke { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crashing Drawbridge" as $bridge { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Press into Service" as $subject { owner = A; zone = A.hand; }
+  card "Armored Warhorse" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $stolen { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Press into Service" as $zero { owner = A; zone = A.hand; }
+  card "Press into Service" as $overlap { owner = A; zone = A.hand; }
+  card "Prodigal Sorcerer" as $own { counters = {"+1/+1": 1, "+0/+1": 1}; owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $overlapped { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $draw { owner = B; zone = B.library; }
+  mana A = { red: 3, colorless: 12 };
+}
+
+actions {
+  A cast $subject as $press choosing {
+    target_group 1 = [$first, $second];
+    target_group 2 = [$stolen];
+  };
+  A cast $zero choosing { target_group 1 = []; target_group 2 = [$own]; };
+  A cast $overlap choosing { target_group 1 = [$overlapped]; target_group 2 = [$overlapped]; };
+  A attack [$stolen, $own, $overlapped] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A hold;
+  B activate $merieke ability printed 2 targeting $own;
+  B cast "Twiddle" as $untap targeting $own;
+  B choose for $untap choice 0 = untap;
+  B activate $own ability printed 1 targeting A;
+}

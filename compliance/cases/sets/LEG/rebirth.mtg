@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.LEG.rebirth";
+case = "Rebirth lets each player ante a top card and sets accepting players to 20 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Rebirth", "ante", "choice", "life", "library"];
+covers = ["119.4", "407.4", "608.2c"];
+
+state {
+  player A { life = 13; }
+  player B { life = 17; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $a_bottom;
+    card "Mountain" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_bottom;
+    card "Island" as $b_top;
+  }
+  card "Forest" as $existing_ante { owner = B; zone = ante; }
+  card "Rebirth" as $rebirth { owner = A; controller = A; zone = hand; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast $rebirth;
+  A choose for $rebirth choice 0 = true;
+  B choose for $rebirth choice 0 = false;
+}

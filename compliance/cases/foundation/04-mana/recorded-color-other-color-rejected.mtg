@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana.recorded_color_other_color_rejected";
+case = "A source that chose blue cannot supply red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "0396ef40-3774-4684-9971-160aaccf6ac6" as $source { owner = A; zone = A.hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = 2;
+  A activate $source ability printed 2;
+  A cast $payment;
+}

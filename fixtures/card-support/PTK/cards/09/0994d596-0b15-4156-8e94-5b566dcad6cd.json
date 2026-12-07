@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Forest Bear",
+  "oracle_id": "0994d596-0b15-4156-8e94-5b566dcad6cd",
+  "collector_numbers": [
+    "135"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MB2.forest-bear",
+    "set.PTK.forest-bear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.forest-bear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

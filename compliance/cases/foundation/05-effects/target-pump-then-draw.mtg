@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.effects.target_pump_then_draw";
+case = "A resolving spell changes the target creature's stats and draws a card for the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "targeting", "draw", "class-template"];
+covers = ["115.1a", "121.1", "608.2c", "611.2a", "613.4c"];
+
+template {
+  subject @spell from "Aggressive Urge";
+  parameters {
+    pool = { green: 1, colorless: 1 };
+    power_change = 1; toughness_change = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @spell as $spell { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Island" as $reserve;
+    card "Forest" as $draw;
+  }
+  card "Mountain" as $opponent_library { owner = B; zone = library; }
+}
+
+actions { A cast $spell targeting $target; }

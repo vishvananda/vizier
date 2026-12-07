@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Primeval Shambler",
+  "oracle_id": "7a2722c6-04a0-4790-be45-dafb7832bb41",
+  "collector_numbers": [
+    "152"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.8ED.primeval-shambler",
+    "set.8ED.primeval-shambler.activated-pump"
+  ]
+}

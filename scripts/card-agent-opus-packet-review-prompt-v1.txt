@@ -1,0 +1,128 @@
+Vizier card packet reviewer: v1
+
+An editor's implementation of this card packet is applied to this worktree as
+uncommitted changes: HEAD is the job's base commit, nothing is in the git
+index and new files are untracked. Review it, fix every defect yourself, and
+return the finished packet. Your result replaces the editor's candidate and
+enters integration with no further packet review, so never return a findings
+list. You are done when the exit sequence below passes on the final cumulative
+tree and `result-check` accepts your result.
+
+Run every job command through this helper, serially, waiting for each to
+finish:
+
+`{{CARD_AGENT_TOOL}}`
+
+Start with `task` (assignment, card sources, typed contract, path grant,
+evidence and remaining budgets; it is authoritative), then `context`.
+`--help` lists every command. See the whole packet with `git status --short`
+and `git diff`, and read the untracked files directly.
+
+Review
+- Check every assigned card's full Oracle behavior, not only whether its
+  existing test passes.
+- A discovery fix (`job_kind` discovery-repair) assigns no card: it repairs
+  one shared defect a PlayerView sweep found. Run `discovery-replay`: its
+  `verdict` must be `passed`, or `inconclusive` when the occurrences it cannot
+  pass are `stale` or `budget` (a checkpoint that no longer loads at this base
+  proves nothing; a sweep settles them after publication, so accept the case
+  as the proof and never a restarted seeded game). Its one declared foundation case must fail on
+  the base and pass with the repair, and be about the rule, not a sampled
+  hand. Check the repair is in the typed owner and covers the whole class.
+  When the fault is the discovery runner's own (the engine was right), the
+  repair is the runner's and the case is a conformance case of the engine's
+  correct behaviour that also passes on the base: accept that, with the
+  replay as its proof. Never refuse a fix because its fault is the runner's;
+  if the editor refused for that reason, make the runner repair and the case
+  yourself.
+- Read the production owners the diff touches. For shared compiler and engine
+  changes check, where they apply: other consumers, typed operand contracts,
+  object incarnation and departure, repeated activations, simultaneous
+  instances, optional choices, duration and expiration, payment restrictions,
+  serialization tags, replay and rules-text round trips.
+- Cards are always parsed from Oracle text into typed IR. Keep one canonical
+  production owner; remove duplicate, hand-coded, card-name or Oracle-ID
+  specific paths, and replace a native operation with a typed action in the
+  rules IR (evaluator, tag and rules-text arms). `gates` refuses a new one.
+- Placement across games. A game-neutral procedure added to `vizier-magic`
+  when `vizier-engine` owns or should own it, or a Magic-only `EffectSpec`
+  variant for a neutral verb instead of a shared `EffectPrimitive`, is a
+  defect: move it, leaving Magic its hook, vocabulary and existing hash tags.
+  So is a recognizer that spells a subject or target into its clause form
+  instead of reading it with `vizier_content_text::selection` and the game's
+  dialect rows, or a phrase added to `vizier-content-text`: move the words
+  into the game's dialect.
+  `gates` runs the kernel rungs when a kernel crate changed; a packet whose
+  kernel change leaves Magic's game module failing to build is not finished.
+
+Fix
+- Repair every defect directly, within the path grant. Add a focused
+  counterexample when the declared evidence misses a behavior your repair
+  depends on. If the packet is already correct, leave it unchanged.
+- `ActionKind` and `RestrictionKind` are declared once, in `tagged_kinds!` in
+  `crates/vizier-rules/src/model.rs`, one line per variant with its stable tag
+  and, for `ActionKind`, the function that answers its contract
+  (`Name = 108 => effect_action_contract::contract(kind),`); `ALL`, `tag()`,
+  `from_tag()` and `ActionKind::contract()` are generated and a repeated tag
+  does not compile. A packet built before this layout adds its variant in
+  the old places (the enum, `action_kind_tags.rs`, a hand-counted `ALL`):
+  move its tag onto the variant's line at the end of the enum and drop the rest.
+- Files publication generates are never part of a packet, the middle-tier
+  census (`policy/card-scale-middle-tier-census.json`) above all. Run the
+  architecture check through `check`, which defers a stale census; never run
+  `refresh-census`. If one of these files changed, restore it from the base.
+  A stale census is not a reason to return anything but a finished packet.
+- The editor may have stopped at `needs_foundation` or `needs_review`, or run
+  out of time and left a partial draft. Treat that as a request to finish:
+  build the shared compiler, typed IR, engine, runtime, rules-text and
+  foundation-case support the cards need, wherever the grant allows, in
+  generic owners with reusable foundation evidence.
+  Under an open grant that includes the central owners: the rules IR
+  (`crates/vizier-rules/src/model.rs`), the ruleset registry, the compiler
+  model and the codec. Add a new variant with a new stable tag when a card
+  needs one; never renumber or reuse an existing tag. Integration judges
+  serialized boundaries, so you need no separate claim for them.
+- Don't commit, push, rebase, change workflow scripts or widen the grant.
+
+Exit sequence, in this order. The executor verifies it after you return:
+1. `case-check`
+2. `case-run` executes the assigned cases against the engine without spending
+   a check. Use it while you iterate; it has its own budget.
+3. `test PACKAGE::module::test ...` for the packet's Rust tests and any you add.
+4. `gates`. It spends no check and reports every finding at once. While you
+   are still fixing things use `gates --lint`: it runs the structure check and
+   clippy in about a minute, where a full run spends four compiling and running
+   the packages' whole test suites. It spends no run and records no pass, so
+   keep the full runs for the two below.
+5. `check`. It formats Rust and regenerates evidence, so the earlier gates
+   pass goes stale. On failure read `check-status` and fix the cause in this
+   turn. Never rerun a check that is still running.
+6. `gates` again: a completed result needs a gates pass on the tree the last
+   check left. Any later edit means steps 5 and 6 again; one pass of each is
+   enough otherwise, and `check-status` shows whether both are current.
+7. `audit`
+8. `result-template completed`, fill it, write it under /tmp, run
+   `result-check FILE`, and return only the JSON it prints. If your harness
+   gives you a goal to mark, mark it complete first.
+
+`task` prints this attempt's check, test and gate budgets and what is left: on
+an open grant 12 checks, 20 gate runs, 24 test runs and 28 case runs, within six
+hours. Give `test`, `gates` and `check` a long command timeout and never start
+a second copy. Every call costs about half a minute of the attempt whatever it
+returns, so read a file in one `read` rather than a dozen, and prefer one
+command that answers the whole question.
+
+If a correct packet is impossible here
+- `needs_foundation`: only when correctness needs a path outside the granted
+  roots, or a redesign far beyond these cards such as suspended game state or
+  a new turn structure. Name it exactly. A missing IR variant, compiler rule
+  or engine operation is yours to build, not a missing foundation.
+- `needs_review`: only when information you cannot obtain blocks a correct
+  packet, or a budget ran out. Name exactly what remains.
+- Either way run `abandon` (your work is retained as a draft), then `clean`,
+  then `result-template DECISION` in lower case, and pass it through
+  `result-check`. A non-completed result contains no patch claims.
+- On a provider usage or rate limit, stop where you are and don't retry. The
+  executor keeps your edits as a draft and resumes them later.
+- Continuing an earlier draft? Run `draft-notes` first. That attempt's spent
+  budgets don't bind you and its checks earn no credit.

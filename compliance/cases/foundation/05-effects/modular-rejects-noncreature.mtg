@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.modular_rejects_noncreature";
+case = "Modular requires a target that is both artifact and creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modular", "parsed-oracle", "boundary:recipient-root-order", "counters", "death-trigger"];
+covers = ["702.43a", "603.10a", "608.2b", "608.2d", "122.1a"];
+
+state {
+  mana A = { black: 3, blue: 1, colorless: 5 };
+  card oracle "ac1003b4-1f7c-4801-9dd3-5cb7d9881af8" as $source { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 5, "charge": 7}; }
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "ac1003b4-1f7c-4801-9dd3-5cb7d9881af8" as $eligible { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+}
+actions {
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal targeting $source;
+  A choose for $source choice 0 = $target;
+}

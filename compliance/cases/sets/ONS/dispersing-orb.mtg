@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ONS.dispersing-orb";
+case = "Dispersing Orb sacrifices a permanent to return a target permanent to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Dispersing Orb", "activated-ability", "sacrifice", "return-to-hand"];
+covers = ["602.2", "602.2b", "701.17", "110.5"];
+
+# Review: Existing compiler_activated move-target IR and shared zone/cost procedures; no new shape. Positive/negative proof: foundation.effects.return_permanent_activated, foundation.effects.return_permanent_artifact_owner, foundation.effects.return_permanent_rejects_hand and foundation.effects.return_permanent_rejects_graveyard. This case includes a land sacrifice, repeated activation, source sacrifice and owner/controller mismatches.
+# Recipient impact: composes existing typed shapes; recipient support remains unverified on this base.
+
+state {
+  card "Seal of Fire" as $second { owner = A; controller = B; zone = battlefield; }
+  mana A = { colorless: 6, blue: 2 };
+  card "Dispersing Orb" as $orb { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Fire" as $target { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $orb ability printed 1 hold creating $return choosing { sacrifice = $sacrifice; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+  A activate $orb ability printed 1 hold creating $self_return choosing { sacrifice = $orb; target_group 1 = [$second]; };
+  A pass priority; B pass priority;
+}

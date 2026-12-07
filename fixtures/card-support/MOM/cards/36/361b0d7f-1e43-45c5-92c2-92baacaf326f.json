@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Pile On",
+  "oracle_id": "361b0d7f-1e43-45c5-92c2-92baacaf326f",
+  "collector_numbers": [
+    "122",
+    "361"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_or_planeswalker_indestructible",
+    "foundation.effects.destroy_creature_or_planeswalker_reject_artifact",
+    "foundation.effects.destroy_creature_or_planeswalker_reject_player",
+    "foundation.effects.destroy_creature_or_planeswalker_spell",
+    "foundation.effects.destroy_creature_or_planeswalker_then_surveil",
+    "foundation.mana.convoke_casts_instant"
+  ],
+  "set_cases": [
+    "set.MOM.pile-on"
+  ]
+}

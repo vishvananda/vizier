@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.M20.colossus-hammer";
+case = "Colossus Hammer buffs its equipped creature and removes flying so a ground blocker can block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Colossus Hammer", "equipment", "equip", "power", "toughness", "flying"];
+covers = ["702.6a", "702.9b", "613.4c"];
+
+state {
+  card "Colossus Hammer" as $hammer { owner = A; controller = A; zone = battlefield; }
+  card "Wind Drake" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A activate $hammer ability printed 2 targeting $carrier;
+  A attack [$carrier] at B hold;
+  B block [$blocker -> $carrier];
+}

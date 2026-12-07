@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ALL.nature-s-chosen";
+case = "Nature untaps its creature and all three permitted target types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Nature's Chosen", "aura", "activated-ability", "typed-rules"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { green: 3 };
+  card "Armored Warhorse" as $one { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $three { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+actions {
+  A cast "Nature's Chosen" as $aura_one targeting $one;
+  A cast "Nature's Chosen" as $aura_two targeting $two;
+  A cast "Nature's Chosen" as $aura_three targeting $three;
+  A activate $aura_one ability printed 2;
+  A activate $aura_one ability printed 3 targeting $artifact;
+  A activate $aura_two ability printed 3 targeting $target;
+  A activate $aura_three ability printed 3 targeting $land;
+}

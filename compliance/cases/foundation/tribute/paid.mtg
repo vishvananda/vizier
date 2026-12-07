@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.tribute.paid";
+case = "Tribute 3 paid preserves the opponent decision independently of counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "tribute", "as-enters", "persistence:tribute-paid"];
+covers = ["702.104a", "702.104b", "603.4", "614.12"];
+
+state { mana A = { green: 1, colorless: 4 }; card oracle "ef0c8193-8cbe-409e-9c2e-96b46ffcc420" as $subject { owner = A; zone = hand; } }
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority; checkpoint;
+  A choose for $subject choice 0 = B; checkpoint;
+  B choose for $subject choice 0 = 1;
+}

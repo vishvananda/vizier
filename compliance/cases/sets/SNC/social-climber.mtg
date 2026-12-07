@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.SNC.social-climber";
+case = "Social Climber ignores its own, noncreature and opponent entries and triggers for each other controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "alliance", "entry-trigger", "life-gain"];
+covers = ["603.2", "603.6a", "608.2c", "119.3"];
+
+state {
+  mana A = { green: 1, colorless: 2, red: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Social Climber" as $subject { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast "Urza's Bauble" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Faerie Vandal" as $opponent hold;
+  B pass priority;
+  A pass priority;
+  A cast "Dwarven Trader" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Ornithopter" as $dual hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

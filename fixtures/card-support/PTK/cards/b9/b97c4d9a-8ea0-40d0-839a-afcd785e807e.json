@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Snake",
+  "oracle_id": "b97c4d9a-8ea0-40d0-839a-afcd785e807e",
+  "collector_numbers": [
+    "99"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-snake",
+    "set.PTK.zodiac-snake.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-snake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-snake.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

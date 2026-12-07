@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.mana.phyrexian_green_mana";
+case = "Mutagenic Growth's Phyrexian symbol is paid with its colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "phyrexian-mana", "life"];
+covers = ["107.4f", "601.2h"];
+
+state {
+  player A { life = 1; }
+  mana A = { green: 1 };
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $target { owner = A; zone = battlefield; }
+}
+
+actions { A cast oracle "c17b9e5b-58b6-4ccf-8283-945ba77429e7" as $subject targeting $target; }

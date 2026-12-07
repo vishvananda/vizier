@@ -1,0 +1,10 @@
+legal;
+$source.counter["oil"] = 1;
+$source.tapped = true;
+$entry.zone = battlefield;
+$entry.counter["oil"] = 2;
+$target.power = 2;
+$target.toughness = 2;
+B.life = 16;
+turn.active_player = B;
+stack.objects = [];

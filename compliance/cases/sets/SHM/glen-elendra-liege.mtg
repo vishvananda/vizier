@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SHM.glen-elendra-liege";
+case = "Flying permits blocking a flyer while Glen Elendra Liege boosts other blue and black creatures you control, stacking for creatures of both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Glen Elendra Liege", "flying", "other", "blue", "black", "power-toughness"];
+covers = ["604.1", "611.3", "613.4c", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Ornithopter" as $probe { counters = {"+0/+1": 8}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Glen Elendra Liege" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Merfolk of the Pearl Trident" as $blue { owner = A; controller = A; zone = battlefield; }
+  card "Muck Rats" as $black { owner = A; controller = A; zone = battlefield; }
+  card "Stalking Assassin" as $dimir { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $green { owner = A; controller = A; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $opponent_blue { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B attack [$probe] at A hold;
+  A block [$subject -> $probe];
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.WAR.duskmantle-operative";
+case = "Duskmantle Operative cannot be blocked by a creature with power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Duskmantle Operative", "combat", "blocking", "power-restriction"];
+covers = ["509.1b"];
+
+state {
+  card "Duskmantle Operative" as $operative {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$operative] at B hold;
+  B block [$blocker -> $operative];
+}

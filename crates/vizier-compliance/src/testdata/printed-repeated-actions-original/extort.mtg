@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.extort.multiple_instances";
+case = "Two instances of extort each allow exactly one separate hybrid payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "extort", "cast", "life", "optional-payment", "persistence:extort-multiple-instances"];
+covers = ["119.3", "603.2", "603.3", "608.2c", "702.101a", "702.101b"];
+
+definitions {
+  card @subject { name = "Generic Tithe Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "Extort\nExtort"; }
+  card @spell { name = "Generic Tithe Spell"; types = [instant]; }
+  card @creature { name = "Generic Tithe Creature Spell"; types = [creature]; power = 1; toughness = 1; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 1 };
+}
+
+actions {
+  A cast @spell as $spell;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A payment auto;
+  checkpoint;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+}

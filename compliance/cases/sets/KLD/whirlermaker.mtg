@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.KLD.whirlermaker";
+case = "Whirlermaker creates its 1/1 colorless flying Thopter artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Whirlermaker", "activated-ability", "create-token", "Thopter", "flying"];
+covers = ["111.1", "111.2", "111.3", "602.2b", "608.2c", "702.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Whirlermaker" as $whirlermaker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Storm Crow" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+0/+1": 1, "-1/-1": 1};
+  }
+  mana B = { colorless: 4 };
+}
+
+actions {
+  A pass priority;
+  B activate $whirlermaker ability printed 1 creating $thopter;
+  A attack [$flyer] at B hold;
+  B block [$thopter -> $flyer];
+}

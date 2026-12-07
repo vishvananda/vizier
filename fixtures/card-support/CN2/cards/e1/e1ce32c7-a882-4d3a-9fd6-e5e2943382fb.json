@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Kill Shot",
+  "oracle_id": "e1ce32c7-a882-4d3a-9fd6-e5e2943382fb",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacker_blocked_by_subtype_delays_destruction",
+    "foundation.effects.combat_target_damage_attacker_blocker",
+    "foundation.effects.combat_target_damage_rejects_idle"
+  ],
+  "set_cases": [
+    "set.KTK.kill-shot"
+  ]
+}

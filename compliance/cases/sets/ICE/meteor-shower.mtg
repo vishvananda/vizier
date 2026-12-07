@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.meteor-shower";
+case = "Meteor Shower divides X plus 1 damage among targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Meteor Shower", "sorcery", "damage", "division", "variable-cost", "targeting"];
+covers = ["107.3", "107.3a", "115.1a", "118.3", "120.3a", "601.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Meteor Shower" as $spell { owner = A; controller = A; zone = hand; }
+  card "Redwood Treefolk" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Redwood Treefolk" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, colorless: 8 };
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$first, $second];
+    divisions 1 = [2, 3];
+    variable x = 4;
+  };
+}

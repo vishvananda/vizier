@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.casting.spell_cast_source_pump_before_resolution";
+case = "The cast trigger pumps toughness before the damaging spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cast", "trigger", "power-toughness", "until-end-of-turn"];
+covers = ["601.2", "603.2", "603.3", "608.2c", "611.2a", "613.4c", "514.2"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "ad5f9a18-89a5-4bcb-9cd7-5399ffd252d3" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell targeting $subject;
+}

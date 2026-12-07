@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.TLE.monk-gyatso";
+case = "Gyatso may airbend another targeted controlled creature; declining, itself, and foreign creatures remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  mana A = { green: 4, colorless: 4 };
+  zone A.library bottom_to_top { card "Forest" as $third_draw; card "Forest" as $second_draw; card "Forest" as $first_draw; }
+  card "Soul of Migration" as $saved { owner = A; controller = A; zone = battlefield; }
+  card "Soul of Migration" as $declined { owner = A; controller = A; zone = battlefield; }
+  card "Soul of Migration" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Monk Gyatso" as $monk { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Aggressive Urge" as $first targeting $saved;
+  A choose for $monk choice 0 = true;
+  A cast "Aggressive Urge" as $second targeting $declined;
+  A choose for $monk choice 0 = false;
+  A cast "Aggressive Urge" as $foreign targeting $opponent;
+  A cast "Aggressive Urge" as $self targeting $monk;
+}

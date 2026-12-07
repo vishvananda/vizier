@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.delirium.pumps_power";
+case = "Four graveyard card types give a generic creature plus three power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "delirium", "graveyard", "continuous-effect", "power-toughness"];
+covers = ["205.2a", "604.1", "611.3a", "613.4c"];
+
+state {
+  card oracle "558fe476-edbd-4f18-86ee-6d7f61331789" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact_creature { owner = A; zone = graveyard; }
+  card oracle "d08e9784-75f7-4164-ac48-d06160f8c56b" as $instant { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = A; zone = graveyard; }
+}
+
+actions { A pass priority; }

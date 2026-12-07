@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ROE.deathless-angel";
+case = "Deathless Angel protects only its targets until cleanup, while flying past a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Deathless Angel", "flying", "indestructible", "target", "duration"];
+covers = ["602.2b", "608.2c", "702.9a", "702.12a", "611.2a", "514.2"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 4, green: 2, colorless: 5, black: 8 };
+  card "Deathless Angel" as $angel_protecting_now { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deathless Angel" as $angel_protecting_until_cleanup { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Dwarven Trader" as $protected_now { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $unprotected { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $protected_until_cleanup { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Amphin Cutthroat" as $ground_blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $angel_protecting_now ability printed 2 targeting $protected_now;
+  A activate $angel_protecting_until_cleanup ability printed 2 targeting $protected_until_cleanup;
+  A cast "Bilbo's Deadly Slice" as $destroy_protected targeting $protected_now;
+  A cast "Bilbo's Deadly Slice" as $destroy_other targeting $unprotected;
+  A cast "Lure" as $lure targeting $angel_protecting_now;
+  A attack [$angel_protecting_now] at B hold;
+  B block [];
+  A cast "Bilbo's Deadly Slice" as $destroy_source targeting $angel_protecting_until_cleanup;
+  A cast "Bilbo's Deadly Slice" as $still_protected targeting $protected_until_cleanup;
+  B attack [] at A hold;
+  B cast "Bilbo's Deadly Slice" as $expired targeting $protected_until_cleanup;
+}

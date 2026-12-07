@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.combat.captured_destroy_simultaneous";
+case = "A creature destroyed at end of combat sees the captured source die with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "delayed-trigger", "destruction", "simultaneous", "boundary:recipient-root-order", "persistence:captured-destroy-payment"];
+covers = ["603.7b", "603.10a", "700.4", "701.8"];
+
+
+state {
+  card "Goblin Sappers" as $source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Tablet of Epityr" as $witness { owner = A; zone = hand; }
+  card "Fervor" as $haste { owner = A; zone = battlefield; }
+  card "Ashnod's Transmogrant" as $transmogrant { owner = A; zone = battlefield; }
+  mana A = { red: 2, blue: 1, colorless: 6 };
+}
+
+actions {
+  A activate $transmogrant ability printed 1 targeting $source;
+  A cast $witness;
+  A cast "Animate Artifact" as $animation targeting $witness;
+  A activate $source ability printed 1 targeting $witness;
+  A attack [$witness] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $witness choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  checkpoint;
+  A payment auto;
+  A pass priority; B pass priority;
+  A payment cancel;
+}

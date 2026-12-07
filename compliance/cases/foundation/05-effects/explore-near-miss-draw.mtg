@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.explore_near_miss_draw";
+case = "An entering draw trigger does not explore or place a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "explore", "near-miss", "draw", "trigger"];
+covers = ["603.2", "701.44"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card "Generous Stray" as $subject { owner = A; zone = hand; }
+  card "Forest" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

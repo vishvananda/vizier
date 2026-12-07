@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.day_night_reanimation_at_night";
+case = "A reanimated daybound creature enters as its night face without a Human trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "daybound", "nightbound", "transform"];
+covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+state {
+  mana A = { colorless: 3, black: 1 };
+  card oracle "8669f2e1-3e98-4fa5-ba4f-a0860b92c609" as $seed { owner = B; controller = B; zone = battlefield; face = back; }
+  card oracle "8cac919f-3bb8-49cb-b4e4-4dd0dcd7746c" as $entry_witness { owner = A; controller = A; zone = battlefield; }
+  card oracle "73a3b9a1-37a0-469a-9557-8c118a1ee78f" as $subject { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast oracle "bb95db4d-5017-4121-bf79-d68476602d8c" targeting $subject;
+}

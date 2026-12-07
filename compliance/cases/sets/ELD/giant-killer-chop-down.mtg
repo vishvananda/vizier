@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ELD.giant-killer-chop-down";
+case = "Giant Killer taps a creature and Chop Down destroys a giant before the creature is cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Giant Killer", "Chop Down", "adventure", "activated-ability", "tap", "destroy", "power", "exile", "casting"];
+covers = ["602.2b", "608.2c", "701.8a", "701.21a", "715.3", "715.4", "715.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Giant Killer // Chop Down" as $killer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Killer // Chop Down" as $adventure { owner = A; zone = hand; }
+  card "Amphin Cutthroat" as $tap_target { owner = B; controller = B; zone = battlefield; }
+  card "Catacomb Crocodile" as $edge { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 3 };
+}
+
+actions {
+  A activate $killer ability printed 1 targeting $tap_target;
+  A cast $adventure choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$edge];
+  };
+  A cast $adventure;
+}

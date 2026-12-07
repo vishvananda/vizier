@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.source_bound_phasing_carries_attachments";
+case = "Source-bound phasing carries attached Auras with the targeted permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "duration", "phasing", "targeting", "trigger"];
+covers = ["115.1a", "603.1", "603.3d", "608.2c", "702.26b", "702.26f"];
+
+state {
+  card "Devoted Hero" as $creature { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast "Unholy Strength" as $aura targeting $creature;
+  A cast "Oubliette" as $oubliette;
+  A choose for $oubliette choice 0 = $creature;
+  A pass priority;
+  B pass priority;
+}

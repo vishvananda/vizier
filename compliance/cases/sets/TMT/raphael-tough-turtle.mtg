@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TMT.raphael-tough-turtle";
+case = "Raphael, Tough Turtle observes only other controlled creature entries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "alliance", "entry-trigger"];
+covers = ["207.2c", "603.2", "603.6a", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2, white: 1, colorless: 2 };
+  card "Raphael, Tough Turtle" as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A cast "Devoted Hero" as $first hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast "Omega Myr" as $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.effects.inspected_library_magecraft";
+case = "Quandrix Apprentice inspects its controller’s library for both the cast and the copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-zone", "magecraft", "spell-copy", "boundary:recipient-root-order", "persistence:inspected-library-magecraft"];
+covers = ["401.2", "603.2", "608.2c", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 1 };
+  card oracle "92116bbd-c7ad-4033-8d98-3ea09fea8ae7" as $apprentice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; };
+  card oracle "8eb7c0a5-6190-40de-b473-2d1daa3bbe28" as $mage { owner = A; zone = A.hand; };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $eligible;
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other;
+  }
+}
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $apprentice choice 0 = [];
+  A choose for $apprentice choice 0 = $other;
+  A cast $mage hold;
+  A pass priority; B pass priority;
+  A choose for $mage choice 0 = $bolt;
+  A pass priority; B pass priority;
+  A choose for $mage choice 0 = B;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $apprentice choice 0 = $eligible;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

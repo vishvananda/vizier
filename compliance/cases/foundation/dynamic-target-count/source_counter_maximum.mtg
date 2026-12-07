@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.dynamic_target_count.source_counter_maximum";
+case = "Serra's Liturgy may choose fewer targets than its verse counter count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:dynamic-target-count", "target-group"];
+covers = ["115.3", "601.2c", "602.2b", "701.8a"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "17b7b7e4-4ae8-495d-bf0c-d18697f250ea" as $liturgy { owner = A; zone = battlefield; counters = {"verse": 2}; }
+  card oracle "2e7e19c2-5399-433d-9653-d956f11838f5" as $enchantment { owner = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; zone = battlefield; }
+}
+actions {
+  A activate $liturgy ability printed 2 choosing { target_group 1 = [$artifact]; };
+}

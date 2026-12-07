@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.BRO.dwarven-forge-chanter";
+case = "Dwarven Forge-Chanter gets prowess after a noncreature spell and its ward protects it from an opponent's target, allowing a paid spell and countering a declined one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Dwarven Forge-Chanter", "ward", "pay-life", "prowess", "noncreature-spell", "target"];
+covers = ["702.21a", "702.108a", "603.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1 };
+  mana B = { blue: 1, black: 2, colorless: 1 };
+  card "Dwarven Forge-Chanter" as $chanter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Expedite" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Twiddle" as $tap { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting $chanter hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $tap targeting $chanter;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  B choose for $tap choice 0 = tap;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Murder" as $declined targeting $chanter;
+  B payment cancel;
+}

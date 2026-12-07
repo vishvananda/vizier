@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.attached_rejects_artifact_source_ability_target";
+case = "A typed attached restriction rejects abilities from artifact sources";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "attachment", "aura", "illegal", "targeting"];
+covers = ["115.1a", "303.4", "303.4a", "601.2c", "611.3b"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "9bd3a4bb-cc12-4e5f-a33f-77ab0c7788db" as $ward targeting $creature;
+  A activate $pinger ability printed 1 targeting $creature;
+}

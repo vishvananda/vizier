@@ -1,0 +1,450 @@
+{
+  "context": {
+    "characteristics": {
+      "card_types": [
+        "Sorcery"
+      ],
+      "color_indicator": [],
+      "defense": null,
+      "loyalty": null,
+      "mana_cost": [
+        {
+          "Generic": 3
+        },
+        {
+          "Color": "Black"
+        },
+        {
+          "Color": "Black"
+        }
+      ],
+      "power_toughness": null,
+      "subtypes": [],
+      "supertypes": []
+    },
+    "printed_power_toughness": {
+      "kind": "Absent"
+    },
+    "station_animation": null,
+    "station_nonanimating": false,
+    "station_present": false
+  },
+  "format_version": 1,
+  "identity": {
+    "face_index": 0,
+    "layout": "normal",
+    "provider_id": "a1fc4269-f3e4-4a59-849d-aa1727eef23a",
+    "record_index": 21462,
+    "record_name": "From Under the Floorboards"
+  },
+  "name": "From Under the Floorboards",
+  "readings": [
+    {
+      "card": {
+        "abilities": [
+          {
+            "args": {
+              "ability": {
+                "args": {
+                  "cost": {
+                    "parts": [
+                      {
+                        "Mana": [
+                          "X",
+                          {
+                            "Color": "Black"
+                          },
+                          {
+                            "Color": "Black"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "keyword": "Madness",
+                  "paid": {
+                    "args": {
+                      "announcement": {
+                        "modes": null,
+                        "targets": []
+                      },
+                      "body": {
+                        "instructions": [
+                          {
+                            "args": {
+                              "operation": {
+                                "args": {
+                                  "entry": {
+                                    "controller": null,
+                                    "counters": [],
+                                    "states": [],
+                                    "tapped": true
+                                  },
+                                  "players": {
+                                    "args": {
+                                      "kind": "AbilityController"
+                                    },
+                                    "kind": "One"
+                                  },
+                                  "tokens": [
+                                    {
+                                      "amount": {
+                                        "kind": "AnnouncedX"
+                                      },
+                                      "recipe": {
+                                        "Defined": {
+                                          "abilities": [],
+                                          "abilities_of": null,
+                                          "card_types": [
+                                            "Creature"
+                                          ],
+                                          "chosen_color": false,
+                                          "chosen_creature_type": false,
+                                          "colors": [
+                                            "Black"
+                                          ],
+                                          "name": "FromSubtypes",
+                                          "power_toughness": [
+                                            {
+                                              "args": 2,
+                                              "kind": "Constant"
+                                            },
+                                            {
+                                              "args": 2,
+                                              "kind": "Constant"
+                                            }
+                                          ],
+                                          "subtypes": [
+                                            "Zombie"
+                                          ],
+                                          "supertypes": []
+                                        }
+                                      },
+                                      "words": "CreatingEffect"
+                                    }
+                                  ]
+                                },
+                                "kind": "CreateTokens"
+                              },
+                              "result": 4294967295
+                            },
+                            "kind": "Effect"
+                          },
+                          {
+                            "args": {
+                              "operation": {
+                                "args": {
+                                  "amount": {
+                                    "kind": "AnnouncedX"
+                                  },
+                                  "players": {
+                                    "args": {
+                                      "kind": "AbilityController"
+                                    },
+                                    "kind": "One"
+                                  }
+                                },
+                                "kind": "GainLife"
+                              },
+                              "result": 4294967294
+                            },
+                            "kind": "Effect"
+                          }
+                        ]
+                      }
+                    },
+                    "kind": "Spell"
+                  },
+                  "unpaid": {
+                    "args": {
+                      "announcement": {
+                        "modes": null,
+                        "targets": []
+                      },
+                      "body": {
+                        "instructions": [
+                          {
+                            "args": {
+                              "operation": {
+                                "args": {
+                                  "entry": {
+                                    "controller": null,
+                                    "counters": [],
+                                    "states": [],
+                                    "tapped": true
+                                  },
+                                  "players": {
+                                    "args": {
+                                      "kind": "AbilityController"
+                                    },
+                                    "kind": "One"
+                                  },
+                                  "tokens": [
+                                    {
+                                      "amount": {
+                                        "args": 3,
+                                        "kind": "Constant"
+                                      },
+                                      "recipe": {
+                                        "Defined": {
+                                          "abilities": [],
+                                          "abilities_of": null,
+                                          "card_types": [
+                                            "Creature"
+                                          ],
+                                          "chosen_color": false,
+                                          "chosen_creature_type": false,
+                                          "colors": [
+                                            "Black"
+                                          ],
+                                          "name": "FromSubtypes",
+                                          "power_toughness": [
+                                            {
+                                              "args": 2,
+                                              "kind": "Constant"
+                                            },
+                                            {
+                                              "args": 2,
+                                              "kind": "Constant"
+                                            }
+                                          ],
+                                          "subtypes": [
+                                            "Zombie"
+                                          ],
+                                          "supertypes": []
+                                        }
+                                      },
+                                      "words": "CreatingEffect"
+                                    }
+                                  ]
+                                },
+                                "kind": "CreateTokens"
+                              },
+                              "result": 4294967295
+                            },
+                            "kind": "Effect"
+                          },
+                          {
+                            "args": {
+                              "operation": {
+                                "args": {
+                                  "amount": {
+                                    "args": 3,
+                                    "kind": "Constant"
+                                  },
+                                  "players": {
+                                    "args": {
+                                      "kind": "AbilityController"
+                                    },
+                                    "kind": "One"
+                                  }
+                                },
+                                "kind": "GainLife"
+                              },
+                              "result": 4294967294
+                            },
+                            "kind": "Effect"
+                          }
+                        ]
+                      }
+                    },
+                    "kind": "Spell"
+                  }
+                },
+                "kind": "CostBranch"
+              },
+              "label": null,
+              "reminder": true
+            },
+            "kind": "WithPresentation"
+          }
+        ],
+        "characteristics": {
+          "card_types": [
+            "Sorcery"
+          ],
+          "color_indicator": [],
+          "defense": null,
+          "loyalty": null,
+          "mana_cost": [
+            {
+              "Generic": 3
+            },
+            {
+              "Color": "Black"
+            },
+            {
+              "Color": "Black"
+            }
+          ],
+          "power_toughness": null,
+          "subtypes": [],
+          "supertypes": []
+        },
+        "name": "From Under the Floorboards",
+        "schema_version": 236
+      },
+      "notes": []
+    }
+  ],
+  "schema_version": 236,
+  "semantic_readings": 1,
+  "source": {
+    "all_parts": [
+      {
+        "component": "combo_piece",
+        "id": "cf31fec2-40d6-4810-8575-c7814bb4b6b4",
+        "name": "From Under the Floorboards",
+        "object": "related_card",
+        "type_line": "Sorcery",
+        "uri": "https://api.scryfall.com/cards/cf31fec2-40d6-4810-8575-c7814bb4b6b4"
+      },
+      {
+        "component": "token",
+        "id": "3d13fb9e-6906-47d3-b22d-c8817b2403b3",
+        "name": "Zombie",
+        "object": "related_card",
+        "type_line": "Token Creature \u2014 Zombie",
+        "uri": "https://api.scryfall.com/cards/3d13fb9e-6906-47d3-b22d-c8817b2403b3"
+      }
+    ],
+    "artist": "Steven Belledin",
+    "artist_ids": [
+      "f07d73b9-52a0-4fe5-858b-61f7b42174a5"
+    ],
+    "booster": false,
+    "border_color": "black",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "cardmarket_id": 393172,
+    "cmc": 5.0,
+    "collector_number": "113",
+    "color_identity": [
+      "B"
+    ],
+    "colors": [
+      "B"
+    ],
+    "digital": false,
+    "edhrec_rank": 9767,
+    "finishes": [
+      "nonfoil"
+    ],
+    "foil": false,
+    "frame": "2015",
+    "full_art": false,
+    "game_changer": false,
+    "games": [
+      "paper",
+      "mtgo"
+    ],
+    "highres_image": true,
+    "id": "cf31fec2-40d6-4810-8575-c7814bb4b6b4",
+    "illustration_id": "49acd5db-65a5-44ca-8255-cdf44f3c75b8",
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T08:52:49Z",
+    "image_uris": {
+      "art": "https://cards.scryfall.io/art/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.webp?1783932769",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.jpg?1783932769",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.jpg?1783932769",
+      "crop": "https://cards.scryfall.io/crop/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.webp?1783932769",
+      "display": "https://cards.scryfall.io/display/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.webp?1783932769",
+      "grid": "https://cards.scryfall.io/grid/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.webp?1783932769",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.jpg?1783932769",
+      "large": "https://cards.scryfall.io/large/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.jpg?1783932769",
+      "normal": "https://cards.scryfall.io/normal/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.jpg?1783932769",
+      "png": "https://cards.scryfall.io/png/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.png?1783932769",
+      "small": "https://cards.scryfall.io/small/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.jpg?1783932769",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/f/cf31fec2-40d6-4810-8575-c7814bb4b6b4.webp?1783932769"
+    },
+    "keywords": [
+      "Madness"
+    ],
+    "lang": "en",
+    "layout": "normal",
+    "legalities": {
+      "alchemy": "not_legal",
+      "brawl": "not_legal",
+      "commander": "legal",
+      "competitivebrawl": "not_legal",
+      "duel": "legal",
+      "future": "not_legal",
+      "gladiator": "not_legal",
+      "historic": "not_legal",
+      "legacy": "legal",
+      "modern": "legal",
+      "oathbreaker": "legal",
+      "oldschool": "not_legal",
+      "pauper": "not_legal",
+      "paupercommander": "not_legal",
+      "penny": "legal",
+      "pioneer": "legal",
+      "predh": "not_legal",
+      "premodern": "not_legal",
+      "standard": "not_legal",
+      "standardbrawl": "not_legal",
+      "timeless": "not_legal",
+      "tlr": "not_legal",
+      "vintage": "legal"
+    },
+    "mana_cost": "{3}{B}{B}",
+    "mtgo_id": 77340,
+    "multiverse_ids": [
+      470659
+    ],
+    "name": "From Under the Floorboards",
+    "nonfoil": true,
+    "object": "card",
+    "oracle_id": "a1fc4269-f3e4-4a59-849d-aa1727eef23a",
+    "oracle_text": "Madness {X}{B}{B} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)\nCreate three tapped 2/2 black Zombie creature tokens and you gain 3 life. If this spell's madness cost was paid, instead create X of those tokens and you gain X life.",
+    "oversized": false,
+    "penny_rank": 5287,
+    "prices": {
+      "eur": "0.19",
+      "eur_foil": null,
+      "tix": null,
+      "usd": "0.28",
+      "usd_etched": null,
+      "usd_foil": null
+    },
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa1fc4269-f3e4-4a59-849d-aa1727eef23a&unique=prints",
+    "promo": false,
+    "purchase_uris": {
+      "cardhoarder": "https://www.cardhoarder.com/cards/77340?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=393172&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F196750%3Fpage%3D1"
+    },
+    "rarity": "rare",
+    "related_uris": {
+      "edhrec": "https://edhrec.com/route/?cc=From+Under+the+Floorboards",
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=470659&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrom%2BUnder%2Bthe%2BFloorboards",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrom%2BUnder%2Bthe%2BFloorboards"
+    },
+    "released_at": "2019-08-23",
+    "reprint": true,
+    "reserved": false,
+    "rulings_uri": "https://api.scryfall.com/cards/cf31fec2-40d6-4810-8575-c7814bb4b6b4/rulings",
+    "scryfall_set_uri": "https://scryfall.com/sets/c19?utm_source=api",
+    "scryfall_uri": "https://scryfall.com/card/c19/113/from-under-the-floorboards?utm_source=api",
+    "security_stamp": "oval",
+    "set": "c19",
+    "set_id": "0fa3ccbb-d86d-4a2e-a55e-c4979c4feeb2",
+    "set_name": "Commander 2019",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac19&unique=prints",
+    "set_type": "commander",
+    "set_uri": "https://api.scryfall.com/sets/0fa3ccbb-d86d-4a2e-a55e-c4979c4feeb2",
+    "story_spotlight": false,
+    "tcgplayer_id": 196750,
+    "textless": false,
+    "type_line": "Sorcery",
+    "uri": "https://api.scryfall.com/cards/cf31fec2-40d6-4810-8575-c7814bb4b6b4",
+    "variation": false
+  },
+  "status": "unique",
+  "work": {
+    "first_prunes": 214,
+    "memo_hits": 1131,
+    "rule_calls": 2181,
+    "steps": 5834
+  }
+}

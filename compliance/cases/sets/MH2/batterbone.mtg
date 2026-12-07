@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MH2.batterbone";
+case = "Batterbone's living weapon equips a Germ, and its equip grants vigilance and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "living-weapon", "equipment", "vigilance", "lifelink", "equip"];
+covers = ["301.5", "603.6a", "608.2c", "702.20a", "702.15a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 9 };
+  card "Batterbone" as $batterbone { owner = A; zone = hand; }
+  card "Batterbone" as $other_equipment { owner = A; zone = hand; }
+  card "Dwarven Trader" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $batterbone;
+  A cast $other_equipment;
+  A activate $batterbone ability printed 3 targeting $carrier;
+  A pass priority; B pass priority;
+  A attack [$carrier] at B;
+}

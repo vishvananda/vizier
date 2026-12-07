@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "River Boa",
+  "oracle_id": "86187aed-77ce-4b2d-aab0-0a8f807a9451",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.VIS.river-boa",
+    "set.VIS.river-boa.activated-regenerate",
+    "set.VIS.river-boa.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.VIS.river-boa",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.VIS.river-boa.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.VIS.river-boa.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

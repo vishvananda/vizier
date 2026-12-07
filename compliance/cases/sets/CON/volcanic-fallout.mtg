@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.CON.volcanic-fallout";
+case = "Volcanic Fallout cannot be countered and damages every creature and player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Volcanic Fallout", "can't-be-countered", "damage", "mass-effect"];
+covers = ["120.3a", "120.3e", "601.2", "608.2b", "608.2c", "701.5a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2, colorless: 1 };
+  card "Volcanic Fallout" as $fallout { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $bear { owner = B; controller = B; zone = battlefield; }
+  card "Air Elemental" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island_one { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island_two { owner = B; controller = B; zone = battlefield; }
+  mana B = { blue: 0 };
+}
+
+actions {
+  A cast $fallout hold;
+  A pass priority;
+  B cast "Counterspell" as $counterspell targeting $fallout;
+}

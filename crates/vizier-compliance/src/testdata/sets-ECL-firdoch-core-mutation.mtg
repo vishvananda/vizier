@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ECL.firdoch-core";
+case = "Firdoch Core becomes a four-four artifact creature and taps for blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Firdoch Core", "changeling", "mana", "artifact", "creature", "until-end-of-turn"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "205.3m", "611.2a", "613.1b", "613.4b", "605.1a", "605.3a", "702.73a"];
+
+definitions {
+  card @blue_spell {
+    name = "Generic Blue Mana Test";
+    mana_cost = [colored blue 1];
+    colors = [blue];
+    types = [creature];
+    power = 1;
+    toughness = 1;
+  }
+}
+
+state {
+  mana A = { colorless: 4 };
+  card "Firdoch Core" as $core {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $core ability printed 3;
+  A cast @blue_spell as $spell;
+}

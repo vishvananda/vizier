@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MSC.concentrated-fire";
+case = "Concentrated Fire deals five damage to a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Concentrated Fire", "instant", "damage", "target"];
+covers = ["115.1a", "120.3a", "608.2c"];
+
+state {
+  mana A = { red: 5 };
+  card "Fortress Crab" as $target { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Concentrated Fire" as $fire targeting $target;
+}

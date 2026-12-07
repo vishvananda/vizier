@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.2ED.blaze_of_glory";
+case = "Blaze of Glory makes one creature block every attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Blaze of Glory", "blocking", "combat", "requirement"];
+covers = ["115.1a", "506.1", "506.2", "508.2", "509.1a", "509.1c", "611.2a"];
+
+state {
+  card "Grizzly Bears" as $first_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $second_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Serra Angel" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Blaze of Glory" as $blaze { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$first_attacker, $second_attacker] at B hold;
+  A pass priority;
+  B cast $blaze targeting $blocker hold;
+  B block [
+    $blocker -> $first_attacker,
+    $blocker -> $second_attacker
+  ];
+  B assign combat_damage from $blocker = [
+    $first_attacker: 2,
+    $second_attacker: 2
+  ];
+}

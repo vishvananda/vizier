@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.LEG.shelkin-brownie";
+case = "Shelkin Brownie removes bands with other from a targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Shelkin Brownie", "activated-ability", "targeting", "continuous-effect", "banding", "illegal"];
+covers = ["508.1e", "602.2b", "608.2c", "611.2a", "702.22c"];
+
+state {
+  card "Master of the Hunt" as $master {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Master of the Hunt" as $second_master {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Shelkin Brownie" as $first_brownie {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Shelkin Brownie" as $second_brownie {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 8, green: 8 };
+}
+
+actions {
+  A activate $master ability printed 1 creating $created_token_1;
+  A activate $second_master ability printed 1 creating $created_token_2;
+  A activate $first_brownie ability printed 1 targeting $created_token_1;
+  A activate $second_brownie ability printed 1 targeting $created_token_2;
+  A attack [$created_token_1, $created_token_2] at B band [$created_token_1, $created_token_2];
+}

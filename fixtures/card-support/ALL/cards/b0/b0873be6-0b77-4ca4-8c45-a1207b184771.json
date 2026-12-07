@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Lim-Dûl's High Guard",
+  "oracle_id": "b0873be6-0b77-4ca4-8c45-a1207b184771",
+  "collector_numbers": [
+    "55a",
+    "55b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.ALL.lim-dul-s-high-guard",
+    "set.ALL.lim-dul-s-high-guard.activated-regenerate",
+    "set.ALL.lim-dul-s-high-guard.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.lim-dul-s-high-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALL.lim-dul-s-high-guard.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.ALL.lim-dul-s-high-guard.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

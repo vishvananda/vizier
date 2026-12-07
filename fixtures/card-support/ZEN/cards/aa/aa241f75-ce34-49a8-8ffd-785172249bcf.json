@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Shatterskull Giant",
+  "oracle_id": "aa241f75-ce34-49a8-8ffd-785172249bcf",
+  "collector_numbers": [
+    "148"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ZEN.shatterskull-giant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZEN.shatterskull-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Giant\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

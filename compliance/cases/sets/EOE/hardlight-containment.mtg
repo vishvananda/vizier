@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.EOE.hardlight-containment";
+case = "Hardlight Containment enchants your artifact, exiles an opponent creature until it leaves, and gives the artifact ward {1}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Aura", "artifact", "linked-exile", "ward"];
+covers = ["303.4", "603.2", "610.3", "702.21a"];
+
+# Compiler owner: compiler_aura_continuous; existing typed owners: AuraAttachment and StaticGrantAbility.
+# Positive: set.EOE.hardlight-containment, foundation.auras.attached-ward-paid.
+# Negative: foundation.auras.controlled-artifact-reject-opponent,
+# foundation.auras.controlled-artifact-reject-nonartifact, foundation.auras.attached-ward-expires,
+# foundation.auras.linked-aura-reject-friendly, foundation.auras.linked-aura-leaves-before-trigger.
+# Rules-text owner: static_attached_ward_render; new Oracle composition over existing typed shapes.
+# Recipient impact: no new runtime representation or continuation.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+state {
+  mana A = { white: 3 };
+  mana B = { red: 1, colorless: 1 };
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $second_artifact { owner = B; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $second_victim { owner = B; controller = B; zone = battlefield; }
+  card "Hardlight Containment" as $aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $artifact hold;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $victim;
+  A pass priority; B pass priority;
+  A cast "Hardlight Containment" as $second_aura targeting $second_artifact hold;
+  A pass priority; B pass priority;
+  A choose for $second_aura choice 0 = $second_victim;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast "Smelt" as $destroy targeting $artifact hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+  A cast "Demystify" as $remove targeting $aura hold;
+  A pass priority; B pass priority;
+}

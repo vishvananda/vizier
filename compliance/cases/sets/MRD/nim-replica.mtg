@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.MRD.nim-replica";
+case = "Nim Replica sacrifices itself to give a creature -1/-1 this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Nim Replica", "activated-ability", "mana", "sacrifice", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "613.4c", "701.17a"];
+
+state {
+  mana A = { black: 1, green: 2 };
+  card "Nim Replica" as $replica { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $replica ability printed 1 targeting $attacker;
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.turn.next_turn_attack_restriction_only_blocked_creature";
+case = "A next-turn attack restriction on a blocked creature permits another creature to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "blocking", "combat", "delayed-trigger", "restriction"];
+covers = ["508.1c", "509.1b", "603.7", "611.2a"];
+
+state {
+  card "Wall of Dust" as $wall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Memnite" as $unblocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$blocked] at B hold;
+  B block [$wall -> $blocked];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A attack [$unblocked] at B hold;
+}

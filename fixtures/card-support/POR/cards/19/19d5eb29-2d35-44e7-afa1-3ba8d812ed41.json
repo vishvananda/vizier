@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Willow Dryad",
+  "oracle_id": "19d5eb29-2d35-44e7-afa1-3ba8d812ed41",
+  "collector_numbers": [
+    "193"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.POR.willow-dryad",
+    "set.POR.willow-dryad.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.willow-dryad",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Dryad\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.POR.willow-dryad.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Minotaur Aggressor",
+  "oracle_id": "7576bfba-eb4f-4d3e-aec5-52daee84d1d6",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.RTR.minotaur-aggressor",
+    "set.RTR.minotaur-aggressor.first-strike",
+    "set.RTR.minotaur-aggressor.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.minotaur-aggressor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Berserker\", \"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.RTR.minotaur-aggressor.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.minotaur-aggressor.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

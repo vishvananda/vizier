@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DGM.woodlot-crawler";
+case = "Woodlot Crawler forestwalk rejects a colorless blocker independently of protection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Woodlot Crawler", "forestwalk", "protection", "green", "combat"];
+covers = ["509.1b", "702.14a", "702.16a", "702.16b"];
+
+state {
+  card "Woodlot Crawler" as $crawler {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$crawler] at B hold;
+  B block [$blocker -> $crawler];
+}

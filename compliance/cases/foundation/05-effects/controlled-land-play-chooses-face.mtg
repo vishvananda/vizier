@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.controlled_land_play_chooses_face";
+case = "A resolving instruction plays the chosen land face on the controlled player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "player-control", "land-play", "modal-dfc", "persistence:instructed-land-face"];
+covers = ["305.1", "305.2a", "305.3", "608.2g", "720.2", "712.8"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Word of Command" as $word { owner = A; zone = A.hand; }
+  card "Brightclimb Pathway // Grimclimb Pathway" as $land { owner = B; zone = B.hand; }
+  card "Word of Command" as $second { owner = A; zone = A.hand; }
+  card "Mountain" as $extra { owner = B; zone = B.hand; }
+  mana A = { black: 4 };
+}
+
+actions {
+  B pass priority;
+  A cast $word targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $word choice 0 = $land;
+  checkpoint;
+  A choose for $land choice 0 = 264002;
+  B pass priority;
+  A cast $second targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = $extra;
+}

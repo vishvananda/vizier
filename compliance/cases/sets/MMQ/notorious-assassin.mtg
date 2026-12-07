@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MMQ.notorious-assassin";
+case = "Notorious Assassin destroys a nonblack creature despite its regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Notorious Assassin", "activated-ability", "tap", "destroy", "nonblack", "regeneration"];
+covers = ["105.2a", "115.1a", "602.2b", "608.2c", "701.8a", "701.15c"];
+
+state {
+  card "Notorious Assassin" as $assassin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "River Boa" as $victim { counters = {"+0/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Muck Rats" as $black_bystander { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  mana A = { black: 1, green: 1, red: 2 };
+}
+
+actions {
+  A activate $victim ability printed 2;
+  A activate $assassin ability printed 1 choosing {
+    target_group 1 = [$victim];
+    discard = $discard;
+  };
+}

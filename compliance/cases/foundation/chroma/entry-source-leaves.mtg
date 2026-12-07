@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.chroma.entry_source_leaves";
+case = "Token trigger recounts after its source leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["chroma", "mana-symbol-count"];
+covers = ["207.2c", "107.4", "202.1", "604.3"];state {
+  mana A = { white: 1, black: 2, colorless: 4 };
+  card "Serra Angel" as $white { owner = A; controller = A; zone = battlefield; }
+  card "Serra Angel" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card "Transguild Courier" as $color { owner = A; controller = A; zone = battlefield; }
+  card "Serra Angel" as $grave { owner = A; zone = graveyard; }
+  card "Springjack Shepherd" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A cast "Murder" as $remove targeting $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

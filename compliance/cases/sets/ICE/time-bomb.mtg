@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ICE.time-bomb";
+case = "Time Bomb adds a time counter during upkeep and sacrifices itself to damage creatures and players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Time Bomb", "activated-ability", "artifact", "counter", "damage", "mass-effect", "sacrifice", "tap", "trigger", "upkeep"];
+covers = ["120.3a", "122.1", "503.1", "603.1", "603.2", "603.3", "602.1", "602.2b", "608.2c", "701.21a", "701.26a"];
+
+state {
+  turn {
+    number = 2; active = B; phase = ending; step = end; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Time Bomb" as $bomb {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $a_creature {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $b_creature {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Swamp" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $bomb ability printed 2;
+}

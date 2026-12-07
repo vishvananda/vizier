@@ -1,0 +1,16 @@
+legal;
+$dawn.zone = A.graveyard;
+$mine.zone = B.graveyard;
+$lost.zone = A.graveyard;
+$retained.zone = battlefield;
+$opposing.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Incubator"];
+$created_token_1.counter["+1/+1"] = 1;
+$created_token_2.zone = battlefield;
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Incubator"];
+$created_token_2.counter["+1/+1"] = 1;
+$created_token_3.zone = absent;
+stack.objects = [];

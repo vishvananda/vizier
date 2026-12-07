@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.PC2.etherium-horn-sorcerer";
+case = "Etherium-Horn Sorcerer cascades on each cast and returns to its owner's hand even under another controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PC2", "Etherium-Horn Sorcerer", "cascade", "activated ability", "return"];
+covers = ["702.85a", "702.85b", "601.2", "608.2b", "602.2b"];
+
+state {
+  card "Etherium-Horn Sorcerer" as $subject { owner = A; controller = A; zone = hand; }
+  card "Etherium-Horn Sorcerer" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 11, blue: 5, red: 5 };
+  zone A.library bottom_to_top {
+    card "Sol Ring" as $untouched; card "Metallic Sliver" as $hit;
+    card "Dreamstone Hedron" as $equal; card "Aladdin's Lamp" as $expensive; card "Maze of Ith" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $subject ability printed 1;
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $untouched;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $subject ability printed 1;
+  A activate $borrowed ability printed 1;
+}

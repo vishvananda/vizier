@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "Animate Artifact",
+  "oracle_id": "2dd7a4dc-902a-4e85-8a3b-c96a898fba86",
+  "collector_numbers": [
+    49
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_artifact_attaches",
+    "foundation.effects.static_attached_animate_artifact_ends_with_source",
+    "foundation.effects.static_attached_animate_artifact_ignores_creature",
+    "foundation.effects.static_attached_animate_artifact_layer_order",
+    "foundation.effects.static_attached_animate_artifact_mana_value",
+    "foundation.effects.static_attached_animate_artifact_zero_dies"
+  ],
+  "set_cases": [
+    "set.2ED.animate_artifact"
+  ]
+}

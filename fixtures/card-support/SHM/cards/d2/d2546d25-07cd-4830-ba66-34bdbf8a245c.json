@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Juvenile Gloomwidow",
+  "oracle_id": "d2546d25-07cd-4830-ba66-34bdbf8a245c",
+  "collector_numbers": [
+    "121"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.wither_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.SHM.juvenile-gloomwidow",
+    "set.SHM.juvenile-gloomwidow.reach",
+    "set.SHM.juvenile-gloomwidow.wither"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SHM.juvenile-gloomwidow",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.SHM.juvenile-gloomwidow.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SHM.juvenile-gloomwidow.wither",
+      "template": "foundation.combat.wither_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

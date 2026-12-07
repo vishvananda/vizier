@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.5DN.suncrusher";
+case = "Suncrusher counts five payment colors, taps and removes a counter to destroy, and returns to its owner's hand without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Suncrusher", "artifact-creature", "sunburst", "plus-one-plus-one-counter", "remove-counter", "return-to-owner-hand", "destroy-creature"];
+covers = ["702.44a", "602.2b", "701.16a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 4 };
+  card "Suncrusher" as $crusher { owner = A; controller = A; zone = hand; }
+  card "Suncrusher" as $destroyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"+1/+1": 2};
+  }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Suncrusher" as $returner {
+    owner = B; controller = A; zone = battlefield; tapped = true;
+    counters = {"+1/+1": 1};
+  }
+  card "Mind Stone" as $battery1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mind Stone" as $battery2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mind Stone" as $battery3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mind Stone" as $battery4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mind Stone" as $battery5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mind Stone" as $battery6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $crusher hold;
+  A pass priority;
+  B pass priority;
+  A activate $battery1 ability printed 1;
+  A activate $battery2 ability printed 1;
+  A activate $battery3 ability printed 1;
+  A activate $battery4 ability printed 1;
+  A activate $battery5 ability printed 1;
+  A activate $battery6 ability printed 1;
+  A activate $destroyer ability printed 2 hold creating $destroy_activation choosing { target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+  A activate $returner ability printed 3;
+}

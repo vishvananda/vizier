@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Sandstone Warrior",
+  "oracle_id": "120a0bcd-eca2-44eb-ad8d-5e4077f7e21c",
+  "collector_numbers": [
+    "199"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.TMP.sandstone-warrior",
+    "set.TMP.sandstone-warrior.activated-pump",
+    "set.TMP.sandstone-warrior.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.sandstone-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TMP.sandstone-warrior.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 3,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.TMP.sandstone-warrior.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

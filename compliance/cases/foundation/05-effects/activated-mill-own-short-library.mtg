@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.effects.activated_mill_own_short_library";
+case = "A player can mill their own short library and stay in the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "mill", "targeting"];
+covers = ["104.3c", "602.2b", "608.2c", "701.13a"];
+
+template {
+  subject @subject from "Ambassador Laquatus";
+  parameters { position = 1; pool = { colorless: 3 }; tapped = false; }
+}
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card "Plains" as $life_plains { owner = A; zone = battlefield; }
+  card "Wastes" as $life_wastes { owner = A; zone = battlefield; }
+  card @subject as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $own_top { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $other { owner = B; zone = B.library; }
+}
+
+actions {
+  A activate $subject ability printed %{position} targeting A;
+  A activate $life_plains ability printed 1;
+  A activate $life_wastes ability printed 1;
+  A cast "Blessed Wine" as $gain;
+}

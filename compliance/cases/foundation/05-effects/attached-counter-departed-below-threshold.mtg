@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.attached_counter_departed_below_threshold";
+case = "A departed attached creature retains its last-known counter threshold and power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "upkeep", "counter", "damage", "destroy"];
+covers = ["303.4", "503.1", "122.1", "120.3a", "701.8", "701.15"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "8efbe68c-622c-4986-a375-7e0bf780eb2e" as $ferocity { owner = A; zone = hand; }
+  card oracle "39bfe194-1662-4c0e-a7c6-ea7764d29b65" as $bear { owner = B; controller = B; zone = battlefield; counters = { "+1/+0": 2 }; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $drawA { owner = A; zone = library; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $drawB { owner = B; zone = library; }
+  mana A = { red: 1, colorless: 1, blue: 2 };
+}
+
+actions {
+  A cast $ferocity targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A cast oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $return targeting $bear;
+}

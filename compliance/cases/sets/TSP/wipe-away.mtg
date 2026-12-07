@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TSP.wipe-away";
+case = "Wipe Away allows mana abilities while on the stack, bounces a land, and permits nonmana abilities again after resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Wipe Away", "split-second", "return", "permanent"];
+covers = ["702.61", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Wipe Away" as $wipe { owner = A; zone = hand; }
+  card "Wipe Away" as $second { owner = A; zone = hand; }
+  card "Maze of Ith" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Fountain of Youth" as $ability { owner = A; controller = A; zone = battlefield; }
+  card "Mind Stone" as $device { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 6, white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $wipe as $spell targeting $target hold;
+  A activate $device ability printed 1;
+  A pass priority;
+  B pass priority;
+  A cast "Blessed Wine" as $response;
+  A activate $ability ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A cast $second as $second_spell targeting $ability hold;
+  A pass priority;
+  B pass priority;
+}

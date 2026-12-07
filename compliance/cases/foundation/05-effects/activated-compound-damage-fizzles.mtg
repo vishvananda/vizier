@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.activated_compound_damage_fizzles";
+case = "An illegal target prevents every instruction of an activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "damage", "fizzle", "targeting"];
+covers = ["608.2b"];
+
+state {
+  player A { life = 20; }
+  card "Orcish Artillery" as $artillery {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $artillery ability printed 1 targeting $creature hold;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $creature;
+}

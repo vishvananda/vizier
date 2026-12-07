@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.RAV.peregrine-mask";
+case = "Peregrine Mask lets a defender block a flyer and first strike wins combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Peregrine Mask", "equipment", "equip", "defender", "flying", "first strike"];
+covers = ["301.5", "702.6a", "702.3", "702.7", "702.9", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Peregrine Mask" as $mask { owner = A; controller = A; zone = battlefield; }
+  card "Gaea's Skyfolk" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card "Gaea's Skyfolk" as $draw; }
+}
+
+actions {
+  A activate $mask ability printed 2 targeting $target;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [$attacker] at A hold;
+  A block [$target -> $attacker];
+}

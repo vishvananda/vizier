@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Izzet Chronarch",
+  "oracle_id": "1da438f3-db1c-4713-a60c-e078f31d809c",
+  "collector_numbers": [
+    "175"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_spell_return.instant",
+    "foundation.entry_spell_return.no_target",
+    "foundation.entry_spell_return.noncast_entry_source_leaves",
+    "foundation.entry_spell_return.rejects_creature",
+    "foundation.entry_spell_return.rejects_hand",
+    "foundation.entry_spell_return.rejects_opponent_graveyard",
+    "foundation.entry_spell_return.sorcery",
+    "foundation.entry_spell_return.target_leaves"
+  ],
+  "set_cases": [
+    "set.GPT.izzet-chronarch"
+  ]
+}

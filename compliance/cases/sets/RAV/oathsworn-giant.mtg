@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.RAV.oathsworn-giant";
+case = "Oathsworn Giant gives other friendly creatures toughness and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Oathsworn Giant", "other", "+0/+2", "vigilance"];
+covers = ["611.3b", "613.4c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Oathsworn Giant" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$giant, $ally] at B hold;
+  B block [];
+}

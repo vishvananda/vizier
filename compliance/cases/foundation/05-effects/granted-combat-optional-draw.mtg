@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.granted_combat_optional_draw";
+case = "Generic Optional Draw Aura grants the enchanted creature an optional combat-damage draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Generic Optional Draw Aura", "aura", "combat-damage", "optional-draw"];
+covers = ["120.3a", "303.4", "510.2", "603.2", "603.3", "121.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, blue: 1, white: 1, colorless: 2 };
+  card "Fledgling Mawcor" as $host {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Sixth Sense" as $sixth_sense targeting $host hold;
+  A pass priority; B pass priority;
+  A activate $host ability printed 2 targeting B;
+  A cast "Twiddle" as $untap targeting $host;
+  A choose for $untap choice 0 = untap;
+  A cast "Battle Mastery" as $strike targeting $host;
+  A attack [$host] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $host choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

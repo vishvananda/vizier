@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.combat.dethrone_lower_life_near_miss";
+case = "Dethrone does not trigger against a player below the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "dethrone", "combat", "trigger"];
+covers = ["508.1", "603.2", "702.105a", "702.105b"];
+
+state {
+  player A { life = 21; }
+  player B { life = 20; }
+  card oracle "f4b8e856-17a9-44db-bce6-312a6bd2af32" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+}

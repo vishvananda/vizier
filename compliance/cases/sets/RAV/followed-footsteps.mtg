@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.RAV.followed-footsteps";
+case = "Followed Footsteps creates an upkeep token copy of the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Followed Footsteps", "aura", "upkeep", "copy", "create-token"];
+covers = ["303.4a", "603.2", "111.3", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, blue: 2 };
+  card "Elvish Warrior" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Followed Footsteps" as $footsteps { owner = A; zone = hand; }
+  card "Elvish Warrior" as $b_draw { owner = B; zone = library; }
+  card "Elvish Warrior" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $footsteps as $aura targeting $host;
+  B attack [] at A;
+  A attack [] at B hold;
+}

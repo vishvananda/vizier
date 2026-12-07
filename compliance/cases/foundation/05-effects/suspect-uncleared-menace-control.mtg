@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.suspect_uncleared_menace_control";
+case = "A single blocker is illegal while the attacker is still suspected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4d1885d1-212e-47ae-865f-e6dc4148ddf2" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 3, white: 2, colorless: 8 };
+}
+actions {
+  A activate $attacker ability printed 1;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

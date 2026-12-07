@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TSP.fortify";
+case = "Fortify gives your creatures either +2/+0 or +0/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Fortify", "modal", "creatures-you-control", "power", "toughness", "until-end-of-turn"];
+covers = ["608.2c", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $next_draw { owner = B; zone = library; }
+  card "Fortify" as $power_mode { owner = A; zone = hand; }
+  card "Fortify" as $toughness_mode { owner = A; zone = hand; }
+  card "Devoted Hero" as $small { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Axebane Beast" as $large { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $opponent_creature { owner = A; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 4, red: 1 };
+}
+
+actions {
+  A cast $power_mode choosing { mode_group 1 = [mode 1]; };
+  A cast $toughness_mode choosing { mode_group 1 = [mode 2]; };
+  A cast "Lightning Bolt" as $probe targeting $small;
+  A attack [$small, $large] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

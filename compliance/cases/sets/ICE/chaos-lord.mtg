@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.chaos-lord";
+case = "Chaos Lord transfers to its target opponent on an even permanent count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Chaos Lord", "control", "targeting", "upkeep"];
+covers = ["503.1", "603.1", "603.2", "603.3", "611.2a", "613.1b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Chaos Lord" as $lord {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $permanent {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $lord choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

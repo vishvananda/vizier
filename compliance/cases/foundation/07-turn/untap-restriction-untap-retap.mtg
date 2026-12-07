@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.turn.untap_restriction_untap_retap";
+case = "Retapping the source never revives an ended untap restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "activated-ability", "duration", "replacement-effect", "targeting", "untap-step"];
+covers = ["502.3", "608.2c", "611.2a", "611.2b"];
+
+
+state {
+  mana A = { colorless: 1 };
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Phyrexian Gremlins" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aphetto Alchemist" as $untapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Icy Manipulator" as $retapper { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $restricted {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Urza's Bauble" as $ordinary {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  A activate $source ability printed 2 targeting $restricted;
+  A activate $untapper ability printed 1 targeting $source;
+  A activate $retapper ability printed 1 targeting $source;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,11 @@
+legal;
+$subject.zone = battlefield;
+$subject.counter["+1/+1"] = 1;
+$subject.power = 6;
+$subject.toughness = 5;
+$matching.zone = A.hand;
+$miss.zone = A.hand;
+$foreign.zone = B.hand;
+$blocker.zone = B.graveyard;
+B.life = 17;
+stack.objects = [];

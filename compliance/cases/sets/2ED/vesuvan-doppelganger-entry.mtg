@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.vesuvan_doppelganger_entry";
+case = "Vesuvan Doppelganger keeps blue and its upkeep ability when it enters as a copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Vesuvan Doppelganger", "choice", "color", "copy", "enters-battlefield", "trigger"];
+covers = ["614.12a", "707.2", "707.9", "707.9a", "707.9c", "707.9g"];
+
+state {
+  card "Grizzly Bears" as $candidate {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast "Vesuvan Doppelganger" as $vesuvan;
+  A choose for $vesuvan choice 0 = $candidate;
+}

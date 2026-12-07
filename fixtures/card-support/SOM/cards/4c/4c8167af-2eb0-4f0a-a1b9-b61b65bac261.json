@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Kemba's Skyguard",
+  "oracle_id": "4c8167af-2eb0-4f0a-a1b9-b61b65bac261",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.SOM.kemba-s-skyguard",
+    "set.SOM.kemba-s-skyguard.enters-gain-life",
+    "set.SOM.kemba-s-skyguard.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.kemba-s-skyguard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cat\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.SOM.kemba-s-skyguard.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ white: 2, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.SOM.kemba-s-skyguard.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

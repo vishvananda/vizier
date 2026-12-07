@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.saga.read_ahead_final_entry";
+case = "The Weatherseed Treaty reads ahead to chapter III when Eureka puts it on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saga", "lore", "chapter", "boundary:recipient-root-order", "persistence:saga-read-ahead-final-entry"];
+covers = ["714.2", "714.3", "714.4", "702.155", "704.5s"];
+
+state {
+  card "The Weatherseed Treaty" as $subject { owner = A; zone = hand; }
+  card "Forest" as $basic { owner = A; zone = library; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Millstone" as $later { owner = B; zone = hand; }
+  mana A = { green: 4 };
+}
+actions {
+  A cast "Eureka" as $effect;
+  A choose for $effect choice 0 = [$subject];
+  checkpoint;
+  A choose for $effect choice 0 = 3;
+  B choose for $effect choice 0 = [$later];
+  A choose for $subject choice 0 = $target;
+  A pass priority; B pass priority;
+}

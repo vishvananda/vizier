@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.addendum.instead-near-miss";
+case = "Addendum replaces the base draw and scries before drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["addendum", "cast-timing", "typed-effects"];
+covers = ["207.2c", "608.2c", "601.2i"];
+state {
+  card "Island" as $first_blue { owner = A; zone = battlefield; }
+  card "Island" as $second_blue { owner = A; zone = battlefield; }
+  card "Sol Ring" as $generic_payment { owner = A; zone = battlefield; }
+  card "Wastes" as $extra_payment { owner = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Indomitable Ancients" as $attacker { counters = {"-1/-1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $card1;
+    card "Urza's Bauble" as $card2;
+    card "Urza's Bauble" as $card3;
+    card "Ornithopter" as $card4;
+    card "Sol Ring" as $card5;
+  }
+}
+actions {
+  A attack [$attacker] at B hold;
+  A cast "Precognitive Perception" as $spell;
+}

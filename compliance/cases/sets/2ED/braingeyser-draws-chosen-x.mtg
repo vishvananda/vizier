@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.2ED.braingeyser_draws_chosen_x";
+case = "Braingeyser draws the announced value of X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Braingeyser", "variable-cost", "draw"];
+covers = ["107.3", "107.3a", "107.3i", "601.2b", "601.2f", "601.2g", "601.2h", "608.2c"];
+
+state {
+  card "Island" as $island_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_two { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_three { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_four { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_five { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = B; controller = B; zone = library; }
+  card "Urza's Bauble" as $second { owner = B; controller = B; zone = library; }
+  card "Urza's Bauble" as $third { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A cast "Braingeyser" as $braingeyser choosing {
+    target_group 1 = [B];
+    variable x = 3;
+  };
+}

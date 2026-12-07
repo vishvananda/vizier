@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "tests": [
+    {
+      "name": "vizier_magic::game::analysis::semantic_references::root_audit_tests::random::random_game_2_rebuilds_every_accepted_root_exactly",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::semantic_references::root_audit_tests::random::random_game_3_rebuilds_every_accepted_root_exactly",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::combat::simulation_spell_bounds_reject_oversized_native_dependency_inputs",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::combat::simulation_spell_counterspell_window_preserves_declared_combat",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::combat::simulation_spell_departed_reference_handles_ignore_private_lki_and_event_history",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::combat::simulation_spell_semantic_counter_retirement_does_not_invent_cards_or_damage",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::payment_groups::simulation_payment_groups_preserve_ordered_residuals_and_cancellation",
+      "reason": "Audits simulation reconstruction or live search transitions across complete state and history."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::replanning::root_budget::simulation_captured_root_budget_stop_retains_a_scored_action",
+      "reason": "Required semantic search or recipient-graph audit; completed in 10.26s in the full f2e05994b gate with two jobs, beyond the primary 10s limit. Preserve every assertion and input."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::roles::simulation_spell_recursive_past_roles_ignore_symmetric_permanent_allocation",
+      "reason": "Required semantic search or recipient-graph audit; completed in 26.01s in the full f2e05994b gate with two jobs, beyond the primary 10s limit. Preserve every assertion and input."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_hidden_twins_preserve_pending_and_departed_public_facts",
+      "reason": "Required semantic search or recipient-graph audit; completed in 12.80s in the full f2e05994b gate with two jobs, beyond the primary 10s limit. Preserve every assertion and input."
+    },
+    {
+      "name": "vizier_magic::game::analysis::simulation_tests::spells::simulation_spell_recursive_departed_counterspell_closure",
+      "reason": "Required semantic search or recipient-graph audit; completed in 14.29s in the full f2e05994b gate with two jobs, beyond the primary 10s limit. Preserve every assertion and input."
+    },
+    {
+      "name": "vizier_magic_wire::wire::recipient_graph::tests::graph_decoding_rejects_identities_no_graph_produces",
+      "reason": "Required semantic search or recipient-graph audit; completed in 11.47s in the full f2e05994b gate with two jobs, beyond the primary 10s limit. Preserve every assertion and input."
+    },
+    {
+      "name": "vizier_magic_wire::wire::recipient_graph::tests::random_game_graphs_round_trip_exactly",
+      "reason": "Required semantic search or recipient-graph audit; completed in 23.12s in the full f2e05994b gate with two jobs, beyond the primary 10s limit. Preserve every assertion and input."
+    }
+  ]
+}

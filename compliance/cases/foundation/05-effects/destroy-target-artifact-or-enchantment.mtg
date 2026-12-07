@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.destroy_target_artifact_or_enchantment";
+case = "A typed target union accepts artifacts and enchantments";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "destroy", "enchantment", "targeting"];
+covers = ["115.1a", "400.3", "601.2c", "608.2c", "701.8a"];
+
+state {
+  card "Plains" as $plains_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Plains" as $plains_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Urza's Bauble" as $artifact {
+    owner = B; controller = A; zone = battlefield;
+  }
+  card "Seal of Cleansing" as $enchantment {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { white: 0, colorless: 2 };
+}
+
+actions {
+  A cast "Disenchant" as $first_spell targeting $artifact;
+  A cast "Disenchant" as $second_spell targeting $enchantment;
+}

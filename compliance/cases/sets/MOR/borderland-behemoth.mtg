@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MOR.borderland-behemoth";
+case = "Borderland Behemoth gets larger for each other Giant its controller has, excludes near misses, tramples, and shrinks when a Giant leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Borderland Behemoth", "giant", "trample", "other", "power", "toughness"];
+covers = ["302.4", "702.19", "613.4"];
+
+# Uses existing subtype-count characteristic and combat shapes; no representation change.
+# Native proof only; recipient support is unverified on this base.
+# Existing continuous characteristic query and trample owners are reused.
+# This case excludes self, opposing Giants, graveyard Giants and controlled non-Giants.
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Borderland Behemoth" as $behemoth {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain Titan" as $giant_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain Titan" as $giant_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain Titan" as $opponent_giant { owner = B; controller = B; zone = battlefield; }
+  card "Mountain Titan" as $dead_giant { owner = A; zone = A.graveyard; }
+  card "Eager Cadet" as $non_giant { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$behemoth] at B hold;
+  B block [$opponent_giant -> $behemoth];
+  A assign combat_damage from $behemoth = [$opponent_giant: 2, B: 10];
+  A cast "Bilbo's Deadly Slice" as $removal targeting $giant_one;
+}

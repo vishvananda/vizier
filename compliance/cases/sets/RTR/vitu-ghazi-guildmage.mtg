@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RTR.vitu-ghazi-guildmage";
+case = "Vitu-Ghazi Guildmage creates a Centaur and repeatedly populates creature tokens, ignoring noncreature tokens and real creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Vitu-Ghazi Guildmage", "token", "populate", "activation"];
+covers = ["701.36a", "701.36b", "707.2", "111.1"];
+
+
+state {
+  mana A = { colorless: 16, green: 6, white: 6, red: 1 };
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $maker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "c34c17c7-3827-49a2-be25-67f44fdfe150" as $treasure;
+  A activate $subject ability printed 2;
+  A activate $maker ability printed 1 creating $original;
+  A activate $subject ability printed 2;
+  A choose for $subject choice 0 = $original;
+  A activate $subject ability printed 2;
+  A choose for $subject choice 0 = $created_token_2;
+  A activate $subject ability printed 1 creating $centaur;
+}

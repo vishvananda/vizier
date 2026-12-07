@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.KHM.alpine-meadow";
+case = "Alpine Meadow enters tapped and adds red or white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Alpine Meadow", "snow land", "enters-tapped", "mana", "red", "white"];
+covers = ["106.1", "107.5", "107.4h", "614.12", "305.4", "305.6", "602.2b", "605.1a", "608.2c"];
+
+state {
+  card "Alpine Meadow" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Alpine Meadow" as $snow_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Alpine Meadow" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Alpine Meadow" as $white_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A activate $red_source ability printed 3;
+  A cast "Seal of Fire" as $red_spell;
+  A activate $white_source ability printed 2;
+  A cast "Gerrard's Battle Cry" as $white_spell;
+  A activate $snow_source ability printed 2;
+  A cast "Icehide Golem" as $snow_spell;
+}

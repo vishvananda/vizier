@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.5DN.rain-of-rust";
+case = "Rain of Rust destroys the selected artifact, land, or both for its entwine cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "entwine", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.42a"];
+
+state {
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $both_artifact { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $both_land { owner = B; controller = B; zone = battlefield; }
+  card "Rain of Rust" as $first { owner = A; zone = hand; }
+  card "Rain of Rust" as $second { owner = A; zone = hand; }
+  card "Rain of Rust" as $both { owner = A; zone = hand; }
+  mana A = { red: 7, colorless: 12 };
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+  A cast $both choosing { mode_group 1 = [mode 2, mode 1]; target_group 1 = [$both_artifact]; target_group 2 = [$both_land]; };
+}

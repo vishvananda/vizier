@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.controller_turn_destruction_rejects_opponent_turn";
+case = "A parsed controller-turn destruction ability rejects the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "nonland", "controller-turn", "illegal"];
+covers = ["602.2b", "602.5"];
+
+definitions {
+  card @subject { name = "Generic Controller Turn Destroyer"; types = [creature]; power = 4; toughness = 4; oracle_text = "{T}, Pay 7 life: Destroy target nonland permanent. Activate only during your turn."; }
+  card @target { name = "Generic Controller Turn Target"; types = [artifact]; }
+}
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 10; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  B pass priority;
+  A activate $subject ability printed 1 targeting $target;
+}

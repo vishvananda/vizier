@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.JMP.thriving-bluff";
+case = "Thriving Bluff enters tapped, excludes red, and retains blue independently while paying with red or blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { white: 2 };
+  card "Forest" as $drawn { owner = A; zone = library; }
+  card "Exploration" as $permission { owner = A; controller = A; zone = battlefield; }
+  card "Thriving Bluff" as $source { owner = A; zone = A.hand; }
+  card "Thriving Bluff" as $entered { owner = A; zone = A.hand; }
+  card "Shock" as $red { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $blue { owner = A; zone = A.hand; }
+}
+actions {
+  A play $source;
+  A choose for $source choice 0 = 2;
+  A play $entered;
+  A choose for $entered choice 0 = 3;
+  A cast "Burst of Energy" as $first_untap targeting $source;
+  A activate $source ability printed 3 producing red;
+  A cast $red targeting B;
+  A cast "Burst of Energy" as $second_untap targeting $source;
+  A activate $source ability printed 3 producing blue;
+  A cast $blue targeting A;
+}

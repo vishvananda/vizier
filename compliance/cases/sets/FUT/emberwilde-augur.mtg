@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.FUT.emberwilde-augur";
+case = "Emberwilde Augur sacrifices itself during its controller's upkeep to deal 3 to a player or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Emberwilde Augur", "activated-ability", "damage", "sacrifice", "timing-restriction", "upkeep"];
+covers = ["602.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Emberwilde Augur" as $augur {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Emberwilde Augur" as $augur_walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $augur ability printed 1 targeting B;
+  A activate $augur_walker ability printed 1 targeting $walker;
+}

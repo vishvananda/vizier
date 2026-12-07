@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.chosen_x_target_land_untap";
+case = "X determines the number of lands untapped and the mana and tap payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "targeting"];
+covers = ["107.3", "302.6", "601.2b", "602.2b", "701.26b"];
+
+
+state {
+  mana A = { colorless: 2 };
+  card "Magus of the Candelabra" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $second { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $extra { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Fugitive Wizard" as $nonland { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $source ability printed 1 choosing {
+    variable x = 2;
+    target_group 1 = [$first, $second];
+  };
+}

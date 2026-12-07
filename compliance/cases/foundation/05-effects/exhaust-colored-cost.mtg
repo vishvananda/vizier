@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.exhaust_colored_cost";
+case = "Exhaust retains colored mana costs and counted counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exhaust", "activated-ability", "counters"];
+covers = ["702.177a", "602.5", "122.1"];
+
+state {
+  card oracle "2d8aa053-289d-40d9-baa7-9bd1c5b8e957" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, green: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+}

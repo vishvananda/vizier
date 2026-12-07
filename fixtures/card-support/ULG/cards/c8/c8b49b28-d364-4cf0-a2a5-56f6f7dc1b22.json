@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Giant Cockroach",
+  "oracle_id": "c8b49b28-d364-4cf0-a2a5-56f6f7dc1b22",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.giant-cockroach",
+    "set.8ED.giant-cockroach",
+    "set.ULG.giant-cockroach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ULG.giant-cockroach",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

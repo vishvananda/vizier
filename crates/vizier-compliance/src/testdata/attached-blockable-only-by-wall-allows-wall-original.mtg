@@ -1,0 +1,47 @@
+compliance = 3;
+id = "foundation.combat.attached_blockable_only_by_wall_allows_wall";
+case = "An attached Wall-only blocker restriction allows a Wall to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "blocking", "wall"];
+covers = ["115.1a", "303.4", "303.4a", "509.1b", "611.3b"];
+
+definitions {
+  card @aura {
+    name = "Generic Wall-Only Blocking Aura";
+    mana_cost = [colored blue 1];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static blockable_only_by subtype wall where attached_creature;
+    }
+  }
+  card @attacker {
+    name = "Generic Wall-Restricted Attacker";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+  card @wall {
+    name = "Generic Wall Blocker";
+    types = [creature];
+    subtypes = [wall];
+    power = 2;
+    toughness = 2;
+    abilities { keyword defender; }
+  }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @wall as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast @aura as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$wall -> $attacker];
+}

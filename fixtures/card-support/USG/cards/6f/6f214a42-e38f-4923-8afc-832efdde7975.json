@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Rune of Protection: White",
+  "oracle_id": "6f214a42-e38f-4923-8afc-832efdde7975",
+  "collector_numbers": [
+    "41"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.chosen_source_prevention_follows_last_known_source",
+    "foundation.effects.chosen_source_prevention_follows_permanent_spell",
+    "foundation.effects.chosen_source_prevention_locks_source",
+    "foundation.effects.chosen_source_prevention_rejects_wrong_color",
+    "foundation.effects.cycling_generic_two"
+  ],
+  "set_cases": [
+    "set.USG.rune-of-protection-white",
+    "set.USG.rune-of-protection-white-nonwhite-refused",
+    "set.USG.rune-of-protection-white-recheck-control"
+  ]
+}

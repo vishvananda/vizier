@@ -1,0 +1,13 @@
+legal;
+A.cards_drawn = 2;
+$spell.zone = A.graveyard;
+$pitch.zone = A.graveyard;
+$keep.zone = A.hand;
+$other_hand.zone = B.hand;
+$first.zone = A.hand;
+$second.zone = A.hand;
+A.library.objects = [$bottom];
+battlefield.objects = [$created_token_1];
+$created_token_1.name = "Treasure";
+$created_token_1.controller = A;
+stack.objects = [];

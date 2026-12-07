@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.targeted_prevention_expires";
+case = "An unused targeted shield expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "duration"];
+covers = ["514.2", "615.1a", "615.7"];
+
+state {
+  mana A = { green: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "95a0ca48-d924-47f4-86ed-42c673ee778c" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B activate $source ability printed 1 targeting A;
+  B pass priority;
+  A pass priority;
+  A cast oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $blast targeting A;
+}

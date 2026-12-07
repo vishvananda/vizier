@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.USG.rumbling-crescendo";
+case = "Rumbling Crescendo optionally adds verse counters and sacrifices to destroy up to that many lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Rumbling Crescendo", "parsed-oracle", "upkeep", "counters", "boundary:recipient-root-order"];
+covers = ["122.1", "503.1", "603.2", "608.2d", "602.2b", "601.2c"];
+# Counter primitive: vizier-content-text; procedure: vizier-engine::counter::plan_change_after.
+# Recipient support is unverified on this pre-cutover base; native proof is not admission.
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rumbling Crescendo" as $subject { owner = A; controller = B; zone = battlefield; counters = {"verse": 1, "charge": 4}; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Mountain" as $mana { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $third { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $subject choice 0 = $subject;
+  B activate $subject ability printed 2 choosing { target_group 1 = [$first, $second]; };
+}

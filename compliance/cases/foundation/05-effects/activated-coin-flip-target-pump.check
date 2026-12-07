@@ -1,0 +1,8 @@
+legal;
+$loss.power = %{4 + loss_power};
+$loss.toughness = %{base_toughness + loss_toughness};
+$win.power = %{4 + win_power};
+$win.toughness = %{base_toughness + win_toughness};
+$other.power = 4;
+$other.toughness = %{base_toughness};
+stack.objects = [];

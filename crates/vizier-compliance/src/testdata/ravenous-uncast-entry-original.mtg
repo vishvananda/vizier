@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.ravenous.uncast-entry";
+case = "Entering without being cast has X zero even when another replacement supplies five counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ravenous", "X", "counter", "draw"];
+covers = ["107.3m", "603.4", "702.156a"];
+
+definitions {
+  card @subject { name = "Generic Hungry Subject"; mana_cost = [variable 1, colored green 1]; types = [creature]; power = 0; toughness = 1; oracle_text = "Ravenous\nThis creature enters with five +1/+1 counters on it."; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; zone = graveyard; }
+  card "Breath of Life" as $revive { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 3, white: 1 };
+}
+actions {
+  A cast $revive targeting $subject hold;
+  A pass priority;
+  B pass priority;
+}

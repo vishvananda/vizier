@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.entry_target_return_land_card";
+case = "Elvish Regrower can return a land card from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "targeting", "zone-change", "boundary:recipient-root-order", "persistence:entry-target-return-announced-target"];
+covers = ["115.1d", "400.3", "603.3d", "603.6a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, green: 2 };
+  card oracle "adac526d-1a85-431a-a302-0a4b8f4a0c44" as $regrower { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = A.graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $instant { owner = A; zone = A.graveyard; }
+}
+actions {
+  A cast $regrower hold;
+  A pass priority;
+  B pass priority;
+  A choose for $regrower choice 0 = $land;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

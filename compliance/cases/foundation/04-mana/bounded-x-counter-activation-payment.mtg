@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.mana.bounded_x_counter_activation_payment";
+case = "An activated X cost uses mana sources and defers the up-to-X amount until resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "counter", "mana", "tap-cost", "upkeep", "variable-cost", "persistence:variables"];
+covers = ["107.3a", "107.3e", "107.3g", "117.1b", "602.2b", "608.2d"];
+
+
+state {
+  mana A = {};
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  card "Clockwork Beast" as $clockwork {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hedron Crawler" as $source_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hedron Crawler" as $source_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hedron Crawler" as $source_three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $clockwork ability printed 3 choosing { variable x = 3; };
+  checkpoint;
+  A variables y = 2;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.P02.temporal-manipulation";
+case = "Temporal Manipulation queues its controller for an extra turn before the opponent's next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Temporal Manipulation", "extra-turn", "turn-order"];
+covers = ["500.7", "500.10", "500.11", "500.12"];
+
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  mana A = { blue: 2, colorless: 3 };
+}
+
+actions {
+  A cast "Temporal Manipulation" as $extra_turn;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "Red Elemental Blast",
+  "oracle_id": "bb329a5c-b9f9-4973-a53f-090024146325",
+  "collector_numbers": [
+    170
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.modal_blast_destroys_colored_permanent",
+    "foundation.effects.modal_blast_rejects_wrong_color",
+    "foundation.stack.modal_blast_counters_colored_spell"
+  ],
+  "set_cases": [
+    "set.2ED.elemental_blasts_counter_colored_spells",
+    "set.2ED.elemental_blasts_destroy_colored_permanents"
+  ]
+}

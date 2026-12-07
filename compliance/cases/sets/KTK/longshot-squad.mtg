@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KTK.longshot-squad";
+case = "Longshot Squad outlasts and grants reach to itself and a countered ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Longshot Squad", "outlast", "reach", "flying", "combat"];
+covers = ["702.107a", "611.3a", "702.17", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Longshot Squad" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Phantom Monster" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phantom Monster" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 1, green: 1, blue: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast "Twiddle" as $untap targeting $source;
+  A choose for $untap choice 0 = untap;
+  A attack [] at B;
+  B attack [$flyer, $second] at A hold;
+  A block [$ally -> $flyer, $source -> $second];
+}

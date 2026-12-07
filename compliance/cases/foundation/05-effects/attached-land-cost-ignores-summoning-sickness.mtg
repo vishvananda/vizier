@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.attached_land_cost_ignores_summoning_sickness";
+case = "Earthlore taps a newly controlled animated land as an Aura activation cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Earthlore", "aura", "land", "combat", "blocking", "target", "pump"];
+covers = ["303.4", "509.1g", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  mana A = { green: 2 };
+  card "Living Lands" as $animation { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Earthlore" as $lore targeting $land;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $lore ability printed 2 targeting $blocker;
+}

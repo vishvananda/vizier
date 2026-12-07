@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.LGN.goblin-clearcutter";
+case = "Goblin Clearcutter sacrifices a Forest for two red and one green mana that pays for two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Goblin Clearcutter", "activated-ability", "tap", "sacrifice", "Forest", "mana", "red", "green"];
+covers = ["602.2b", "608.2c", "701.17a", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Goblin Clearcutter" as $clearcutter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Giant Trap Door Spider" as $payment_spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $clearcutter ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    sacrifice = $forest;
+  };
+  A cast "Bull Rush" as $red_payment targeting $clearcutter;
+  A cast $payment_spell;
+}

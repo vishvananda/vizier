@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.M19.gearsmith-guardian";
+case = "Gearsmith Guardian gets +2/+0 only for a controller who controls a blue creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Gearsmith Guardian", "artifact-creature", "blue", "conditional", "power-toughness"];
+covers = ["105.2", "109.5", "604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Gearsmith Guardian" as $red_guardian { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $red_creature { owner = A; controller = A; zone = battlefield; }
+  card "Gearsmith Guardian" as $blue_guardian { owner = A; controller = B; zone = battlefield; }
+  card "Fugitive Wizard" as $blue_creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ODY.petrified-field";
+case = "Petrified Field adds colorless mana and sacrifices itself to return a land card from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Petrified Field", "activated-ability", "land", "tap", "sacrifice", "graveyard", "return", "mana", "colorless"];
+covers = ["106.1", "602.2b", "608.2c", "701.17a", "701.18a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Petrified Field" as $mana_field { owner = A; controller = A; zone = battlefield; }
+  card "Petrified Field" as $return_field { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Maze of Ith" as $target { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 0, white: 1, blue: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $mana_field ability printed 1;
+  A cast $payment_spell targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $return_field ability printed 2 targeting $target;
+  A pass priority;
+  B pass priority;
+}

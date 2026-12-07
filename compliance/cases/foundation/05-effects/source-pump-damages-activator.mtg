@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.source_pump_damages_activator";
+case = "The paid activation pumps its source and damages the activator when the opponent owns the source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "activated-ability", "power-toughness", "damage"];
+covers = ["120.3a", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+template {
+  subject @source from "Electric Eel";
+  parameters {
+    position = 2; pool = { red: 2 }; base_power = 1; base_toughness = 1;
+    witness_card = "Electric Eel";
+    power_delta = 2; toughness_delta = 0; damage = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = B; controller = A; zone = battlefield; }
+  card %{witness_card} as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed %{position};
+}

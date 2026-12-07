@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "comment": "The operator's planning override, read by card_agent_optimistic_capability.priority_policy. `cards` (Oracle IDs) go first in their packets and their packets are selected first; every family a listed card waits on, registered or discovered, counts as a listed feature. `features` (family names, registered or as card-agent-gap-discovery.py report names them) have their foundation packet selected before unlock weight orders the rest, and bring a discovered candidate into planning below `discovery_min_cards`. A listed card still waits for its families' foundations; nothing skips the foundation-then-consumers order. `discovery_min_cards` replaces the planner's DISCOVERY_MIN_CARDS (8). Every key but `schema` is optional.",
+  "reason": "Owner, 2026-09-21: finish Fourth Edition first. These are the 4ED cards no tracked set has verified yet (all are Legends printings). Owner, 2026-10-04: the PlayerView holds and the discovery bar were lifted after the first unified publication (main e9fbae0c59).",
+  "features": [],
+  "cards": [
+    {
+      "oracle_id": "2fcca686-03c8-4407-9f9f-2b7462470044",
+      "name": "Alabaster Potion"
+    },
+    {
+      "oracle_id": "79644192-8f99-4d04-b151-6f74a4dbda0a",
+      "name": "Amrou Kithkin"
+    },
+    {
+      "oracle_id": "e04fa58e-be7a-4c9c-98d0-48241742a41b",
+      "name": "Backfire"
+    },
+    {
+      "oracle_id": "dc3b2bab-755d-4b2f-97c0-70a74d721a79",
+      "name": "Black Mana Battery"
+    },
+    {
+      "oracle_id": "19066c43-eccd-461b-9695-c3fad95dc1da",
+      "name": "Blight"
+    },
+    {
+      "oracle_id": "55a253f9-f44d-4898-af83-fea68b7b279d",
+      "name": "Blood Lust"
+    },
+    {
+      "oracle_id": "79e91e8a-cee7-411b-b0a3-d3383c0d4a43",
+      "name": "Blue Mana Battery"
+    },
+    {
+      "oracle_id": "d73df13d-942a-4104-ac9d-de7c100c086f",
+      "name": "Cosmic Horror"
+    },
+    {
+      "oracle_id": "35d4e500-28c8-44c9-990f-3aa25ed5dd14",
+      "name": "Crimson Manticore"
+    },
+    {
+      "oracle_id": "f5f2c98c-dd89-4b60-83e5-07f5fdc699ef",
+      "name": "Cyclopean Mummy"
+    },
+    {
+      "oracle_id": "5948381a-419d-4b8b-8ea2-ea623cb0d606",
+      "name": "Elder Land Wurm"
+    },
+    {
+      "oracle_id": "9a6ff511-3c8f-446e-8cad-b8997a753958",
+      "name": "Elven Riders"
+    },
+    {
+      "oracle_id": "106ae855-574b-411d-8689-cbb9eeb4f602",
+      "name": "Energy Tap"
+    },
+    {
+      "oracle_id": "dab28bc6-3b2a-444f-b596-0a8d95d6d28c",
+      "name": "Eternal Warrior"
+    },
+    {
+      "oracle_id": "cef37acf-ee97-48bf-a605-b17efcce5ce8",
+      "name": "Fortified Area"
+    },
+    {
+      "oracle_id": "896af9a9-12a2-4dd6-957c-e52150b5f3a2",
+      "name": "Gaseous Form"
+    },
+    {
+      "oracle_id": "b953d19f-6ba7-4aee-b353-c60dc9572610",
+      "name": "Green Mana Battery"
+    },
+    {
+      "oracle_id": "81fdd1c4-d43b-4f8b-8712-7c2bf45a3e0b",
+      "name": "Kismet"
+    },
+    {
+      "oracle_id": "d2d9ecea-7925-420e-98b9-2f87f41f387c",
+      "name": "Land Tax"
+    },
+    {
+      "oracle_id": "65b7a7ca-0e39-4612-9bcd-743bf903544a",
+      "name": "Osai Vultures"
+    },
+    {
+      "oracle_id": "37aae6d1-1de0-47d1-85dd-d4a6d9635c05",
+      "name": "Psionic Entity"
+    },
+    {
+      "oracle_id": "d17576b2-4a47-4848-8908-3152c8b4afe2",
+      "name": "Rebirth"
+    },
+    {
+      "oracle_id": "8ceb295c-a611-4ac7-940b-557bf60f8a8b",
+      "name": "Red Mana Battery"
+    },
+    {
+      "oracle_id": "35b9f327-d1f6-47d1-aefa-6f70f407b4bc",
+      "name": "Relic Bind"
+    },
+    {
+      "oracle_id": "ca00eb17-e5c3-42c8-a665-431f5f95b67f",
+      "name": "Seeker"
+    },
+    {
+      "oracle_id": "c77ff526-c0a8-45c7-9730-2e306a0d01b8",
+      "name": "Spirit Link"
+    },
+    {
+      "oracle_id": "ddb770c1-a783-49c9-a36d-2434b8580743",
+      "name": "Spirit Shackle"
+    },
+    {
+      "oracle_id": "92eed395-62ca-4293-882b-8565c40daab5",
+      "name": "Sylvan Library"
+    },
+    {
+      "oracle_id": "272016e1-df1e-4376-9851-af8b1ecba2f4",
+      "name": "Tempest Efreet"
+    },
+    {
+      "oracle_id": "d89075a3-4413-4796-a055-eef51fddb7f3",
+      "name": "Time Elemental"
+    },
+    {
+      "oracle_id": "b3b4c21d-f8d7-455f-be46-d5eb909d54df",
+      "name": "Untamed Wilds"
+    },
+    {
+      "oracle_id": "da66f1db-0fde-4112-ae8e-0e63fc686835",
+      "name": "Vampire Bats"
+    },
+    {
+      "oracle_id": "448fa4e3-7269-446b-8089-675bc1bff5f9",
+      "name": "Visions"
+    },
+    {
+      "oracle_id": "14895574-9c87-4e80-9bc9-cc3dd22a42b8",
+      "name": "Wall of Dust"
+    },
+    {
+      "oracle_id": "43f89524-4b22-4707-9aba-6eb4c01d75dc",
+      "name": "Whirling Dervish"
+    },
+    {
+      "oracle_id": "cf58682f-c305-4803-b54b-37f0841788e9",
+      "name": "White Mana Battery"
+    },
+    {
+      "oracle_id": "f525cf10-e24c-4c46-9a13-6f8579d09d50",
+      "name": "Winds of Change"
+    },
+    {
+      "oracle_id": "594827de-e85f-4aac-b0e6-d92878f0f26c",
+      "name": "Winter Blast"
+    }
+  ]
+}

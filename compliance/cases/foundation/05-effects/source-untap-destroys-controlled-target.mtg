@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.source_untap_destroys_controlled_target";
+case = "Untapping the source destroys its controlled target through a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Merieke Ri Berit", "activated-ability", "control", "delayed-trigger", "destroy", "regeneration", "tap", "targeting"];
+covers = ["502.3", "602.2b", "603.2", "608.2c", "611.2a", "611.2b", "701.8", "701.15c"];
+
+state {
+  mana A = { green: 1, blue: 1 };
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $merieke {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $shield targeting $victim;
+  A activate $merieke ability printed 2 targeting $victim;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle targeting $merieke;
+  A choose for $twiddle choice 0 = untap;
+  A pass priority;
+  B pass priority;
+}

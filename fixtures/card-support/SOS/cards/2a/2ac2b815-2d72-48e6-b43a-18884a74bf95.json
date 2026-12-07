@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Skycoach Waypoint",
+  "oracle_id": "2ac2b815-2d72-48e6-b43a-18884a74bf95",
+  "collector_numbers": [
+    "261"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.prepared_attack_trigger",
+    "foundation.effects.prepared_control_change",
+    "foundation.effects.prepared_entry",
+    "foundation.effects.prepared_entry_trigger",
+    "foundation.effects.prepared_ordinary_near_miss",
+    "foundation.effects.prepared_repeat",
+    "foundation.effects.prepared_source_and_cast",
+    "foundation.effects.prepared_target_and_cast",
+    "foundation.effects.prepared_zone_cleanup"
+  ],
+  "set_cases": [
+    "set.SOS.skycoach-waypoint"
+  ]
+}

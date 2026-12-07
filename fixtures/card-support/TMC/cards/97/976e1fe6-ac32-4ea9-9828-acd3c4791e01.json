@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Utrom Monitor",
+  "oracle_id": "976e1fe6-ac32-4ea9-9828-acd3c4791e01",
+  "collector_numbers": [
+    "113"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.affinity.artifacts",
+    "foundation.affinity.excludes_other",
+    "foundation.affinity.preserves_colored_cost",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.TMC.utrom-monitor"
+  ]
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.effects.venture_attack_death";
+case = "A generic attack and its source death enter and advance a dungeon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["venture-into-the-dungeon", "foundation:5"];
+covers = ["701.49", "603.2", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Venture Creature"; types = [creature]; power = 2; toughness = 4; oracle_text = "Whenever this creature attacks, venture into the dungeon.\nWhen this creature dies, venture into the dungeon."; }
+}
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bilbo's Deadly Slice" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority;
+  B pass priority;
+  A cast $removal targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = 0;
+  A pass priority;
+  B pass priority;
+}

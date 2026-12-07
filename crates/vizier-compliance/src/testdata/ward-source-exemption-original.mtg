@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.effects.ward_source_exemption_keeps_aura_attached";
+case = "An Aura can grant matching-color protection without removing itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage", "protection", "state-based-action"];
+covers = ["101.1", "303.4c", "611.3b", "615.1a", "702.16a", "702.16c", "702.16e", "704.5m"];
+
+definitions {
+  card @ward {
+    name = "Generic White Ward";
+    mana_cost = [colored white 1];
+    colors = [white];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static protection_from color white where attached_creature source_attachment_exempt true;
+    }
+  }
+  card @white_damage {
+    name = "Generic White Mass Damage";
+    mana_cost = [colored white 1];
+    colors = [white];
+    types = [sorcery];
+    abilities {
+      spell deal_damage_each 1 creature without_keyword flying and_players;
+    }
+  }
+}
+
+state {
+  card "Dwarven Trader" as $creature { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { white: 2 };
+}
+
+actions {
+  A cast @ward as $ward targeting $creature;
+  A cast @white_damage as $damage;
+}

@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.effects.chosen_divided_damage_rejects_wrong_total";
+case = "A divided damage announcement rejects an incorrect total";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "targeting"];
+covers = ["601.2c", "601.2d", "608.2b", "120.3"];
+
+template {
+  subject @spell from "Spreading Flames";
+  parameters { pool = { red: 1, colorless: 6 }; total = 6; }
+}
+
+state {
+  mana A = %{pool};
+  card @spell as $spell { owner = A; controller = A; zone = hand; }
+  card "Indomitable Ancients" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Indomitable Ancients" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Indomitable Ancients" as $extra { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$first, $second];
+    divisions 1 = [%{total - 2}, 1];
+  };
+}

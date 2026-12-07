@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.corrupted.opponents_not_summed";
+case = "Two opponents with two poison each do not meet one-opponent threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "corrupted", "poison"];
+covers = ["207.2c", "122.1", "608.2c", "611.3a"];
+state {
+  player B { counters = {"poison": 2}; }
+  player C { counters = {"poison": 2}; }
+  card "Apostle of Invasion" as $double { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$double] at B;
+}

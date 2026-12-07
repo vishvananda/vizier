@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Infernal Denizen",
+  "oracle_id": "2f33aced-c737-4b3c-ba25-aff7b340c2d7",
+  "collector_numbers": [
+    "136"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.control_change_creature_cannot_attack",
+    "foundation.effects.control_ends_when_source_control_changes",
+    "foundation.effects.opponent_chosen_target",
+    "foundation.turn.upkeep_sacrifice_fallback_damages_controller",
+    "foundation.turn.upkeep_sacrifices_another_creature"
+  ],
+  "set_cases": [
+    "set.ICE.infernal-denizen"
+  ]
+}

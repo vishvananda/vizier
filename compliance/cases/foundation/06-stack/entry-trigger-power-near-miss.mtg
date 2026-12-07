@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.stack.entry_trigger_power_near_miss";
+case = "Welcoming Vampire ignores itself and a creature entering with power three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["enters-triggered-ability", "trigger-limit", "boundary:recipient-root-order", "persistence:entry-trigger-power-near-miss"];
+covers = ["603.2", "603.2c", "603.3"];
+
+state {
+  mana A = { colorless: 2, green: 1, white: 2 };
+  card oracle "605c1ee0-5e8a-4e0a-a99b-42a38873f822" as $source { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $other { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+actions {
+  A cast $source;
+  checkpoint;
+  A cast $other;
+}

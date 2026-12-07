@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.attached_type_choice_expiry";
+case = "Cleanup restores original types on the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "continuous"];
+covers = ["303.4a", "205.3d", "205.3m", "613.1d", "611.2a"];
+
+
+state {
+  card oracle "bbb2ac2e-de5c-441a-9707-5ced64df43a6" as $aura { owner = A; zone = hand; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9, blue: 1 };
+  card oracle "2f328e05-5edf-4b21-9c2a-50dcf1e7b3ec" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f328e05-5edf-4b21-9c2a-50dcf1e7b3ec" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A activate $aura ability printed 2;
+  A choose for $aura choice 0 = Elf;
+  A attack [] at B;
+  B attack [] at A;
+}

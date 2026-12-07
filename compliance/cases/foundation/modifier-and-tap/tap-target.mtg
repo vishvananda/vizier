@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.modifier_and_tap.tap_target";
+case = "Stabbing Pain reduces power and toughness and taps only its targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-modifier", "tap-state"];
+covers = ["608.2c", "611.2a", "701.26a"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "604ad5b3-7f11-455e-9442-65b7484238e5" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bystander { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

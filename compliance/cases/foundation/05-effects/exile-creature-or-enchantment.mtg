@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.exile_creature_or_enchantment";
+case = "Parsed type-union exile accepts either permitted type regardless of control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "type-union", "targeting"];
+covers = ["115.1a", "601.2c", "602.2b", "608.2c", "701.11a"];
+
+state {
+  mana A = { colorless: 8, white: 2 };
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $target0 { owner = A; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $target1 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "918b3860-e96c-45b5-b0e6-e82cad9f304d" as $spell0 targeting $target0;
+  A cast oracle "918b3860-e96c-45b5-b0e6-e82cad9f304d" as $spell1 targeting $target1;
+}

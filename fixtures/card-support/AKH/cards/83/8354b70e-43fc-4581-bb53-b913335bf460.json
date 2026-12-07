@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Seraph of the Suns",
+  "oracle_id": "8354b70e-43fc-4581-bb53-b913335bf460",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.indestructible_class_survives_lethal"
+  ],
+  "set_cases": [
+    "set.AKH.seraph-of-the-suns",
+    "set.AKH.seraph-of-the-suns.flying",
+    "set.AKH.seraph-of-the-suns.indestructible"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.seraph-of-the-suns",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 4,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.AKH.seraph-of-the-suns.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.AKH.seraph-of-the-suns.indestructible",
+      "template": "foundation.combat.indestructible_class_survives_lethal",
+      "bindings": {}
+    }
+  ]
+}

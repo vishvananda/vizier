@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Prowling Caracal",
+  "oracle_id": "0eabe5e9-cb03-4481-9360-5e79eccd0631",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M20.prowling-caracal",
+    "set.RNA.prowling-caracal"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.prowling-caracal",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

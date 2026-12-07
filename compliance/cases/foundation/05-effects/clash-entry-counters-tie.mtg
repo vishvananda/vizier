@@ -1,0 +1,36 @@
+compliance = 4;
+id = "foundation.effects.clash_entry_counters_tie";
+case = "A tied clash leaves the entering creature's power unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["clash", "library", "foundation:5"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+template {
+  subject @subject from "Paperfin Rascal";
+  parameters { pool = {blue: 1, colorless: 2}; power = 2; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = %{pool};
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Triskelion" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card "Serpent Generator" as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [];
+  B choose for $subject choice 0 = [];
+}

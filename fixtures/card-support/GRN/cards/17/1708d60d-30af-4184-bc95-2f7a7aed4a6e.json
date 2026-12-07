@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Arboretum Elemental",
+  "oracle_id": "1708d60d-30af-4184-bc95-2f7a7aed4a6e",
+  "collector_numbers": [
+    "122"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.GRN.arboretum-elemental",
+    "set.GRN.arboretum-elemental.convoke",
+    "set.GRN.arboretum-elemental.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.arboretum-elemental",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.GRN.arboretum-elemental.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ green: 8 }"
+      }
+    },
+    {
+      "case_id": "set.GRN.arboretum-elemental.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

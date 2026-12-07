@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Blightwidow",
+  "oracle_id": "282003f4-862a-4f80-8f45-e470fc0fe2fe",
+  "collector_numbers": [
+    "77"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.MBS.blightwidow",
+    "set.MBS.blightwidow.infect",
+    "set.MBS.blightwidow.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.blightwidow",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Phyrexian\", \"Spider\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MBS.blightwidow.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MBS.blightwidow.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+compliance = 5;
+id = "foundation.converge_crystal.noncreature_target";
+case = "Only a source crystal counter pays the cost to tap a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "converge", "crystal", "parsed-oracle"];
+covers = ["207.2c", "601.2h", "614.12", "122.1", "602.2b"];
+
+state {
+  card oracle "8856d849-dad8-41b8-8212-bb839f2b359c" as $subject { owner = A; controller = A; zone = battlefield; counters = {"crystal": 1}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions { A activate $subject ability printed 2 targeting $target; }

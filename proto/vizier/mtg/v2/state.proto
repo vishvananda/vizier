@@ -1,0 +1,1881 @@
+syntax = "proto3";
+
+package vizier.mtg.v2;
+
+import "vizier/core/v1/core.proto";
+import "vizier/mtg/v2/semantic.proto";
+
+// This file is the private, authoritative schema. Player envelopes must only
+// reference the projection messages in boundary.proto.
+
+// Shared by authoritative and recipient-local public library pile continuations.
+message LibraryPileProgress {
+  enum Phase {
+    PHASE_UNSPECIFIED = 0;
+    PHASE_REVEAL = 1;
+    PHASE_NOMINATE = 2;
+    PHASE_PARTITION = 3;
+    PHASE_CHOOSE = 4;
+    PHASE_ORDER_GRAVEYARD = 5;
+  }
+
+  Phase phase = 1;
+  optional uint32 opponent = 2;
+  optional uint32 first = 3;
+  optional bool choose_second = 4;
+}
+
+// Bounded public draw choices and the corresponding committed draw counts.
+message BoundedDrawProgress {
+  message Participant {
+    uint32 player = 1;
+    optional uint32 chosen = 2;
+    uint32 processed = 3;
+    int64 drawn = 4;
+    int64 draws_before = 5;
+    LifeDrawPayoff payoff = 6;
+  }
+  message LifeDrawPayoff {
+    uint32 count = 1;
+    uint32 processed = 2;
+    int64 drawn = 3;
+  }
+  repeated Participant participants = 1;
+  uint32 next_choice = 2;
+  uint32 next_draw = 3;
+  optional uint32 payoff_index = 4;
+}
+
+message EntityId {
+  uint32 slot = 1;
+  uint32 generation = 2;
+}
+
+message ObjectReference {
+  oneof kind {
+    vizier.core.v1.ObjectId live = 1;
+    LastKnownId last_known = 2;
+  }
+}
+
+message ObjectLocation {
+  RegionId region = 1;
+  optional EntityId container = 2;
+}
+
+message TypedValue {
+  reserved 10;
+  reserved "list";
+
+  oneof kind {
+    bool boolean = 1;
+    sint64 integer = 2;
+    vizier.core.v1.PlayerId player = 3;
+    ObjectReference object = 4;
+    CardComponentId component = 5;
+    CardDefinitionId card_definition = 6;
+    CardNameId card_name = 7;
+    Color color = 8;
+    RuleTag rule = 9;
+    KeywordAbilityId keyword_ability = 11;
+    AbilityDefinitionId ability_definition = 12;
+    BasicLandType basic_land_type = 13;
+    SubtypeId creature_type = 14;
+    RecipientComponentReference recipient_component = 15;
+    CardTypeId card_type = 16;
+  }
+}
+
+// Recipient-local physical roles, never authoritative component arena IDs.
+message RecipientOutsideComponent {
+  vizier.core.v1.PlayerId player = 1;
+  CardDefinitionId definition = 2;
+}
+message RecipientObjectComponent {
+  ObjectReference object = 1;
+  uint32 index = 2;
+}
+message RecipientComponentReference {
+  oneof kind {
+    RecipientOutsideComponent outside_game = 1;
+    RecipientObjectComponent object = 2;
+  }
+}
+
+message RulesSource {
+  oneof kind {
+    ObjectReference object = 1;
+    AbilityInstanceId ability = 2;
+    RuleTag rule = 3;
+    FormatRuleId format = 4;
+  }
+}
+
+message Cause {
+  oneof kind {
+    vizier.core.v1.ClientCommandId command = 1;
+    vizier.core.v1.EventSeq event = 2;
+    ActionOccurrenceId action = 3;
+    RuleTag rule = 4;
+  }
+}
+
+message EventProvenance {
+  RulesSource source = 1;
+  Cause cause = 2;
+  optional vizier.core.v1.EventSeq parent = 3;
+  TransactionId transaction = 4;
+}
+
+message Duration {
+  oneof kind {
+    Empty permanent = 1;
+    TurnReference until_end_of_turn = 2;
+    ObjectReference while_source = 3;
+    vizier.core.v1.EventSeq until_event = 4;
+    sint64 uses = 5;
+    TurnReference until_end_of_combat = 6;
+    NextTurnReference until_next_turn = 7;
+    TappedIntervalReference while_source_remains_tapped = 8;
+    NextStepReference until_next_step = 9;
+    MiracleRevealReference miracle_reveal = 10;
+    ForecastRevealReference forecast_reveal = 11;
+    ObjectReference until_controller_untap = 12;
+  }
+}
+
+message ForecastRevealReference {
+  ObjectReference source = 1;
+  TurnReference scope = 2;
+}
+
+message MiracleRevealReference {
+  ObjectReference source = 1;
+  uint32 ability = 2;
+}
+
+message TappedIntervalReference {
+  ObjectReference source = 1;
+  uint64 tap_state_epoch = 2;
+}
+
+message NextTurnReference {
+  GameInstanceId game = 1;
+  EntityId flow = 2;
+  vizier.core.v1.PlayerId player = 3;
+  TurnId created_during = 4;
+}
+
+message NextStepReference {
+  GameInstanceId game = 1;
+  EntityId flow = 2;
+  vizier.core.v1.PlayerId player = 3;
+  MagicStep step = 4;
+  TurnId created_during = 5;
+}
+
+message Empty {}
+
+message MatchHeader {
+  vizier.core.v1.MatchId match_id = 1;
+  GameInstanceId root_game = 2;
+  vizier.core.v1.Hash256 engine_build = 3;
+  vizier.core.v1.Hash256 ruleset_hash = 4;
+  vizier.core.v1.Hash256 cardpack_hash = 5;
+  vizier.core.v1.Hash256 format_hash = 6;
+  repeated vizier.core.v1.Hash256 extension_hashes = 7;
+  vizier.core.v1.RngState.Algorithm rng_algorithm = 8;
+  uint32 state_codec_version = 9;
+  uint32 event_codec_version = 10;
+  uint32 state_hash_profile = 11;
+}
+
+message SeatState {
+  SeatId seat = 1;
+  vizier.core.v1.PlayerId player = 2;
+}
+
+message ParticipantState { repeated SeatState seats = 1; }
+
+message TurnReference {
+  GameInstanceId game = 1;
+  EntityId flow = 2;
+  TurnId turn = 3;
+}
+
+message Designation {
+  DesignationOccurrenceId id = 1;
+  DesignationKindId kind = 2;
+  TypedValue value = 3;
+  RulesSource source = 4;
+  uint64 created_at = 5;
+  Duration duration = 6;
+  uint32 slot = 7;
+}
+
+message CounterEntry {
+  CounterKindId kind = 1;
+  sint64 value = 2;
+}
+
+message FaceState {
+  FaceDefinitionId face = 1;
+  optional RuleTag face_down_rule = 2;
+  FaceOrientation orientation = 3;
+  optional RuleTag cast_method_rule = 5;
+  FaceDownMaskPayment mask_payment = 6;
+}
+
+message TypeLine {
+  repeated SupertypeId supertypes = 1;
+  repeated CardTypeId card_types = 2;
+  repeated SubtypeId subtypes = 3;
+}
+
+message CopiableValues {
+  CardNameId name = 1;
+  uint32 color_bits = 2;
+  TypeLine type_line = 3;
+  repeated AbilityDefinitionId abilities = 4;
+  optional sint64 power = 5;
+  optional sint64 toughness = 6;
+  optional sint64 loyalty = 7;
+  optional sint64 defense = 8;
+  repeated KeywordAbilityId keywords = 9;
+  CostExpressionId mana_cost = 10;
+}
+
+message Representation {
+  oneof kind {
+    CardLikeRepresentation card_like = 1;
+    AbilityRepresentation ability = 2;
+    EmblemRepresentation emblem = 3;
+    InherentAbilityState inherent_ability = 4;
+  }
+}
+
+message CardLikeRepresentation {
+  CardSubstrate substrate = 1;
+  FaceState face = 2;
+  optional CopyState copy = 3;
+}
+
+message CardSubstrate {
+  oneof kind {
+    ComponentSubstrate components = 1;
+    TokenSubstrate token = 2;
+    VirtualSubstrate virtual_object = 3;
+  }
+}
+
+message ComponentSubstrate {
+  CardDefinitionId definition = 1;
+  repeated CardComponentId components = 2;
+  ComponentArrangement arrangement = 3;
+}
+
+message MutatedComponents {
+  repeated CardLikeRepresentation parts = 1;
+  uint32 mutations = 2;
+}
+
+message ComponentArrangement {
+  oneof kind {
+    CardComponentId single = 1;
+    CardComponentId merged_top = 2;
+    CardDefinitionId melded_result = 3;
+    MutatedComponents mutated = 4;
+  }
+}
+
+message TokenSubstrate {
+  TokenDefinitionId definition = 1;
+  vizier.core.v1.PlayerId owner = 2;
+  ObjectReference created_by = 3;
+  optional uint32 creation_color_bits = 4;
+}
+
+message VirtualSubstrate {
+  CardDefinitionId definition = 1;
+  vizier.core.v1.PlayerId owner = 2;
+  VirtualObjectKind kind = 3;
+  vizier.core.v1.EventSeq created_by = 4;
+}
+
+message CopyState {
+  CopiableValues copiable = 1;
+  ObjectReference copied_from = 2;
+  uint64 established_at = 3;
+}
+
+message AbilityRepresentation {
+  AbilityInstanceId instance = 1;
+  AbilityDefinitionId definition = 2;
+  ObjectReference source = 3;
+}
+
+message EmblemRepresentation {
+  RuleTag definition_rule = 1;
+  vizier.core.v1.PlayerId owner = 2;
+  ObjectReference source = 3;
+  CardDefinitionId definition = 4;
+}
+
+message SplicedText {
+  optional vizier.core.v1.ObjectId announcement_source = 1;
+  FaceDefinitionId face = 2;
+  uint32 ability_ordinal = 3;
+}
+
+message SneakDefender {
+  DefenderReference defender = 1;
+  vizier.core.v1.PlayerId defending_player = 2;
+}
+
+message CollectEvidenceElection {
+  uint32 minimum_mana_value = 1;
+  repeated ObjectReference cards = 2;
+}
+
+message ReplicateElection {
+  uint32 ability = 1;
+  uint32 count = 2;
+}
+
+message StackChoices {
+  uint32 web_slinging = 28; // 0 unpaid, 1 elected/paid; other values refused.
+  uint32 cast_outside_sorcery_timing = 29; // 0 no penalty, 1 cast outside sorcery timing; other tags refused.
+  vizier.core.v1.PlayerId main_phase_caster = 26;
+  repeated ReplicateElection replicate_payments = 18;
+  uint32 blitzed = 19;
+  uint32 teamwork_paid = 20; // 0 unpaid, 1 elected/paid, 2 declined; other tags refused.
+  uint32 casualty_paid = 21;
+  uint32 emerged = 22;
+  bool bargained = 14;
+  CollectEvidenceElection collect_evidence = 15;
+  uint32 offspring = 17;
+  repeated SplicedText splices = 11;
+  vizier.mtg.v2.Empty sneak = 12;
+  SneakDefender sneak_defender = 13;
+  bool evoked = 7;
+  uint32 warped = 8;
+  oneof gift {
+    bool gift_declined = 9;
+    vizier.core.v1.PlayerId gift_recipient = 10;
+  }
+  uint32 dashed = 16;
+  uint32 freerunning = 23;
+  uint32 spectacle = 24;
+  uint32 prowl = 27; // 0 unpaid, 1 paid; other values refused.
+  uint32 surged = 25; // 0 unpaid, 1 paid; other values refused.
+  // 0 unannounced/nonempty, 1 an explicitly elected empty modal set; other values refused.
+  uint32 empty_modes_selected = 30;
+  repeated ModeId modes = 1;
+  repeated IntegerEntry variables = 2;
+  repeated TargetGroup target_groups = 3;
+  repeated DivisionAssignment divisions = 4;
+  repeated ObjectReference ordered_objects = 5;
+  bool buyback_paid = 6;
+}
+
+message TargetGroup {
+  TargetOccurrenceId occurrence = 1;
+  TargetSpecId restriction = 2;
+  repeated Target targets = 3;
+}
+
+message DivisionAssignment {
+  TargetOccurrenceId occurrence = 1;
+  uint32 target_index = 2;
+  sint64 amount = 3;
+}
+
+message IntegerEntry {
+  VariableId key = 1;
+  sint64 value = 2;
+}
+
+message Target {
+  oneof kind {
+    vizier.core.v1.ObjectId object = 1;
+    vizier.core.v1.PlayerId player = 2;
+    TeamId team = 3;
+  }
+}
+
+message LockedCost {
+  repeated CostAlternative alternatives = 1;
+  optional uint32 selected_alternative = 2;
+  repeated CostComponent components = 3;
+  repeated CostAdjustment additions = 4;
+  repeated CostAdjustment increases = 5;
+  repeated CostAdjustment reductions = 6;
+  repeated CostMinimum minimums = 7;
+  repeated IntegerEntry chosen_variables = 8;
+  repeated CostStage calculation_order = 9;
+}
+
+message CostAlternative {
+  uint32 id = 1;
+  repeated CostComponent components = 2;
+  RulesSource source = 3;
+}
+
+message CostComponent {
+  CostComponentId id = 1;
+  oneof kind {
+    ManaRequirement mana = 2;
+    RuleTag nonmana_rule = 3;
+  }
+  optional RulesSource source = 4;
+}
+
+message CostAdjustment {
+  RulesSource source = 1;
+  sint64 amount = 2;
+}
+
+message CostMinimum {
+  RulesSource source = 1;
+  sint64 minimum = 2;
+}
+
+message ManaRequirement {
+  ManaRequirementKind kind = 1;
+  sint64 amount = 2;
+}
+
+message PaymentRecord { repeated Payment payments = 1; }
+
+message Payment {
+  CostComponentId requirement = 1;
+  RulesSource source = 2;
+  vizier.core.v1.EventSeq produced_by = 3;
+  sint64 amount = 4;
+  repeated ManaRiderId riders = 5;
+  ManaKind kind = 6;
+  bool snow = 7;
+  repeated ManaRestrictionId restrictions = 8;
+}
+
+message DamageState {
+  sint64 marked = 1;
+  repeated ObjectReference deathtouch_sources = 2;
+  optional vizier.core.v1.EventSeq last_marked_at = 3;
+}
+
+message PermanentState {
+  vizier.core.v1.PlayerId base_controller = 1;
+  bool tapped = 2;
+  bool phased_out = 3;
+  DamageState damage = 4;
+  uint64 battlefield_timestamp = 5;
+  uint64 controlled_since = 6;
+  optional uint64 last_declared_attacker_turn = 7;
+  uint64 tap_state_epoch = 8;
+}
+
+message SpellState {
+  vizier.core.v1.PlayerId controller = 1;
+  ObjectLocation cast_from = 2;
+  ProgramId program = 3;
+  StackChoices choices = 4;
+  LockedCost cost = 5;
+  PaymentRecord payment = 6;
+  vizier.core.v1.EventSeq cast_event = 7;
+  CastMethod cast_via = 8;
+}
+
+message CastMethod {
+  oneof kind {
+    Empty normal = 1;
+    RuleTag alternative_rule = 2;
+    Empty copy = 3;
+  }
+}
+
+message StackAbilityState {
+  bool is_copy = 13;
+  AbilityInstanceId instance = 1;
+  vizier.core.v1.PlayerId owner = 2;
+  vizier.core.v1.PlayerId controller = 3;
+  AbilityDefinitionId definition = 4;
+  ObjectReference source = 5;
+  ProgramId program = 6;
+  StackChoices choices = 7;
+  optional LockedCost activation_cost = 8;
+  PaymentRecord payment = 9;
+  vizier.core.v1.EventSeq created_by = 10;
+  StackAbilityKind kind = 11;
+  repeated TypedValue captured = 12;
+  optional uint64 source_tap_epoch = 14;
+  optional uint64 source_control_epoch = 15;
+}
+
+message StackAbilityKind {
+  oneof kind {
+    Empty activated = 1;
+    TriggerId triggered = 2;
+    TriggerId reflexive_triggered = 3;
+  }
+}
+
+message ObjectRole {
+  oneof kind {
+    Empty zone_card = 1;
+    PermanentState permanent = 2;
+    SpellState spell = 3;
+    StackAbilityState stack_ability = 4;
+    vizier.core.v1.PlayerId emblem_controller = 5;
+    InherentAbilityState inherent_ability = 6;
+  }
+}
+
+message ObjectProvenance {
+  vizier.core.v1.EventSeq created_by = 1;
+  optional vizier.core.v1.ObjectId prior_object = 2;
+  ObjectLineageId lineage = 3;
+}
+
+message KeywordCounterStamp {
+  CounterKindId kind = 1;
+  uint64 timestamp = 2;
+}
+
+message ObjectState {
+  vizier.core.v1.ObjectId id = 1;
+  GameInstanceId game = 2;
+  ObjectLocation location = 3;
+  Representation representation = 4;
+  ObjectRole role = 5;
+  repeated CounterEntry counters = 6;
+  repeated Designation designations = 7;
+  ObjectProvenance provenance = 8;
+  uint64 created_at = 9;
+  uint64 entered_location_at = 10;
+  repeated KeywordCounterStamp keyword_counter_stamps = 11;
+}
+
+message ComponentOwner {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    OwnerBindingId binding = 2;
+  }
+}
+
+message ComponentOrigin {
+  oneof kind {
+    DeckOrigin deck = 1;
+    Empty outside_game = 2;
+    vizier.core.v1.EventSeq created_by_rule = 3;
+    vizier.core.v1.EventSeq carried_into_restart = 4;
+    uint32 scenario_slot = 5;
+  }
+}
+
+message DeckOrigin {
+  SeatId seat = 1;
+  uint32 slot = 2;
+}
+
+message CardComponentState {
+  CardComponentId id = 1;
+  ComponentOwner owner = 2;
+  CardDefinitionId definition = 3;
+  ComponentOrigin origin = 4;
+  optional vizier.core.v1.ObjectId current_object = 5;
+  repeated Designation designations = 6;
+}
+
+message OwnerBindingState {
+  OwnerBindingId id = 1;
+  GameInstanceId game = 2;
+  OwnerBindingKindId kind = 3;
+  vizier.core.v1.PlayerId effective_owner = 4;
+  RulesSource source = 5;
+  vizier.core.v1.EventSeq changed_at = 6;
+  optional vizier.core.v1.EventSeq retired_at = 7;
+}
+
+message ManaUnit {
+  ManaKind kind = 1;
+  sint64 amount = 2;
+  ObjectReference source = 3;
+  vizier.core.v1.EventSeq produced_by = 4;
+  repeated ManaRestrictionId restrictions = 5;
+  repeated ManaRiderId riders = 6;
+  ManaExpiry expiry = 7;
+  bool snow = 8;
+  ManaCastRestriction cast_only = 9;
+}
+
+message ManaCastRestriction {
+  ObjectReference spell = 1;
+}
+
+message EffectKind {
+  oneof kind {
+    ContinuousEffect continuous = 1;
+    ReplacementEffect replacement = 2;
+    PreventionEffect prevention = 3;
+    RuleQueryEffect query = 4;
+    DelayedTriggerEffect delayed_trigger = 5;
+    ScheduledEffect scheduled = 6;
+  }
+}
+
+message ContinuousEffect {
+  AffectedSetPolicy affected = 1;
+  repeated LayerPart parts = 2;
+  repeated DurationCondition duration_conditions = 3;
+}
+
+message DurationCondition {
+  oneof kind {
+    DurationObject object_is_tapped = 1;
+    DurationControllerCondition object_controlled_by = 2;
+    DurationCharacteristicComparison compare_characteristics = 3;
+    DurationCounterCondition object_has_counter = 4;
+  }
+}
+
+message DurationCounterCondition {
+  DurationObject object = 1;
+  // Stable typed content-counter tag, not an engine CounterKindId.
+  uint32 counter = 2;
+}
+
+message DurationControllerCondition {
+  DurationObject object = 1;
+  DurationPlayer player = 2;
+}
+
+message DurationCharacteristicComparison {
+  DurationObject left_object = 1;
+  DurationCharacteristic left = 2;
+  DurationComparison comparison = 3;
+  DurationObject right_object = 4;
+  DurationCharacteristic right = 5;
+}
+
+enum DurationObject {
+  DURATION_OBJECT_UNSPECIFIED = 0;
+  DURATION_OBJECT_SOURCE = 1;
+  DURATION_OBJECT_AFFECTED = 2;
+}
+
+enum DurationPlayer {
+  DURATION_PLAYER_UNSPECIFIED = 0;
+  DURATION_PLAYER_EFFECT_CONTROLLER = 1;
+}
+
+enum DurationCharacteristic {
+  DURATION_CHARACTERISTIC_UNSPECIFIED = 0;
+  DURATION_CHARACTERISTIC_POWER = 1;
+}
+
+enum DurationComparison {
+  DURATION_COMPARISON_UNSPECIFIED = 0;
+  DURATION_COMPARISON_LESS_THAN_OR_EQUAL = 1;
+}
+
+message AffectedSetPolicy {
+  oneof kind {
+    SelectorId dynamic_selector = 1;
+    ObjectReferenceList locked = 2;
+    PartAffectedSetList per_part = 3;
+    ObjectReferenceList locked_spell_to_permanent = 4;
+  }
+}
+
+message ObjectReferenceList { repeated ObjectReference objects = 1; }
+message PartAffectedSetList { repeated PartAffectedSet parts = 1; }
+
+message PartAffectedSet {
+  uint32 part = 1;
+  repeated ObjectReference objects = 2;
+}
+
+message LayerPart {
+  LayerAddress layer = 1;
+  EffectKindId operation = 2;
+  uint64 timestamp = 3;
+  repeated EntityId depends_on = 4;
+  repeated EffectDependencyId reads = 5;
+  repeated EffectDependencyId writes = 6;
+  // Absent means the entire enclosing EffectState.captured vector.
+  EffectCaptureRange capture_range = 7;
+}
+
+message EffectCaptureRange {
+  uint32 start = 1;
+  uint32 end = 2;
+}
+
+message LayerAddress {
+  ContinuousLayer layer = 1;
+  optional PowerToughnessLayer power_toughness_sublayer = 2;
+}
+
+message ReplacementEffect {
+  ProposalKind proposal_kind = 1;
+  optional PredicateId predicate = 2;
+  ReplacementClassId priority = 3;
+  optional sint64 remaining = 4;
+}
+
+message PreventionEffect {
+  ProposalKind proposal_kind = 1;
+  optional PredicateId predicate = 2;
+  ReplacementClassId priority = 3;
+  sint64 shield = 4;
+}
+
+message RuleQueryEffect {
+  RuleQueryKind kind = 1;
+  RuleTag query = 2;
+  optional PredicateId predicate = 3;
+  sint32 priority = 4;
+}
+
+message DelayedTriggerEffect {
+  RuleTag event_kind = 1;
+  AbilityDefinitionId ability = 2;
+  optional PredicateId predicate = 3;
+  SourceSnapshotPolicy source_policy = 4;
+  optional sint64 cancellation_cost = 5;
+}
+
+message ScheduledEffect {
+  EffectKindId operation = 1;
+  RuleTag event_kind = 2;
+  vizier.core.v1.EventSeq armed_at = 3;
+  repeated ObjectReference tracked = 4;
+}
+
+message EffectState {
+  EntityId id = 1;
+  GameInstanceId game = 2;
+  optional EntityId flow = 3;
+  RulesSource source = 4;
+  optional vizier.core.v1.PlayerId controller = 5;
+  uint64 created_at = 6;
+  Duration duration = 7;
+  EffectKind kind = 8;
+  repeated TypedValue captured = 9;
+  ProgramId program = 10;
+}
+
+message RelationEndpoint {
+  oneof kind {
+    vizier.core.v1.ObjectId object = 1;
+    CardComponentId component = 2;
+    vizier.core.v1.PlayerId player = 3;
+    TeamId team = 4;
+    RegionId region = 5;
+    EntityId effect = 6;
+  }
+}
+
+message RelationState {
+  EntityId id = 1;
+  GameInstanceId game = 2;
+  RelationKind kind = 3;
+  RelationEndpoint from = 4;
+  RelationEndpoint to = 5;
+  RulesSource source = 6;
+  uint64 created_at = 7;
+  Duration duration = 8;
+}
+
+message CurrentCharacteristics {
+  CardNameId name = 1;
+  uint32 color_bits = 2;
+  TypeLine type_line = 3;
+  repeated AbilityDefinitionId abilities = 4;
+  optional vizier.core.v1.PlayerId controller = 5;
+  optional sint64 power = 6;
+  optional sint64 toughness = 7;
+  optional sint64 loyalty = 8;
+  optional sint64 defense = 9;
+  repeated KeywordAbilityId keywords = 10;
+  repeated TextWordSubstitution text_substitutions = 11;
+  // Stored current or historical facts. Preserve replacement order and
+  // multiplicity; these values contribute to the canonical state hash.
+  repeated ManaTypeReplacement mana_replacements = 12;
+  repeated LandType landwalk_land_types = 13;
+  repeated LandType landwalk_snow_land_types = 14;
+}
+
+message ManaTypeReplacement {
+  BasicLandType land_type = 1;
+  ManaKind mana_kind = 2;
+}
+
+message RelationSnapshot {
+  RelationKind kind = 1;
+  RelationEndpoint from = 2;
+  RelationEndpoint to = 3;
+}
+
+message VisibilityScope {
+  oneof kind {
+    Empty public = 1;
+    PlayerList players = 2;
+    Empty private = 3;
+  }
+}
+
+message PlayerList { repeated vizier.core.v1.PlayerId values = 1; }
+
+message LastKnownState {
+  LastKnownId id = 1;
+  GameInstanceId game = 2;
+  vizier.core.v1.EventSeq observed_at = 3;
+  ObjectState object = 4;
+  vizier.core.v1.PlayerId effective_owner = 5;
+  CurrentCharacteristics characteristics = 6;
+  repeated RelationSnapshot relations = 7;
+  VisibilityScope visibility = 8;
+}
+
+message RecordOwner {
+  oneof kind {
+    GameInstanceId game = 1;
+    FlowAddress flow = 2;
+    PlayerAddress player = 3;
+    TeamAddress team = 4;
+    RegionAddress region = 5;
+    RegionContainerAddress region_container = 6;
+    CardComponentId component = 7;
+    OwnerBindingId owner_binding = 8;
+    vizier.core.v1.ObjectId object = 9;
+    EntityId effect = 10;
+    EntityId relation = 11;
+  }
+}
+
+message PlayerAddress { GameInstanceId game = 1; vizier.core.v1.PlayerId player = 2; }
+message TeamAddress { GameInstanceId game = 1; TeamId team = 2; }
+message RegionAddress { GameInstanceId game = 1; RegionId region = 2; }
+message RegionContainerAddress {
+  GameInstanceId game = 1;
+  RegionId region = 2;
+  EntityId container = 3;
+}
+
+message RecordScalarType {
+  RecordScalarKind kind = 1;
+  optional uint32 semantic_upper_bound = 2;
+}
+
+message RecordListType {
+  RecordScalarType element = 1;
+  uint32 min_items = 2;
+  uint32 max_items = 3;
+  bool unique = 4;
+}
+
+message RecordFieldKind {
+  oneof kind {
+    RecordScalarType scalar = 1;
+    RecordListType list = 2;
+    RecordSchemaId record_schema = 3;
+  }
+}
+
+message RecordValue {
+  oneof kind {
+    TypedValue scalar = 1;
+    RecordValueList list = 2;
+    RecordId record = 3;
+  }
+}
+
+message RecordValueList { repeated TypedValue values = 1; }
+
+message RecordFieldValue { optional RecordValue value = 1; }
+
+message RecordVisibility {
+  oneof kind {
+    Empty public = 1;
+    Empty owner = 2;
+    Empty controller = 3;
+    Empty private = 4;
+    RuleTag rule_defined = 5;
+  }
+}
+
+message RecordMigration {
+  oneof kind {
+    Empty reject_missing = 1;
+    Empty use_default = 2;
+    RuleTag handler = 3;
+  }
+}
+
+message RecordFieldSchema {
+  uint32 tag = 1;
+  RecordFieldKind kind = 2;
+  bool required = 3;
+  optional RecordValue default = 4;
+  RecordVisibility visibility = 5;
+  bool canonical = 6;
+  RecordMigration migration = 7;
+  RuleTag read_capability = 8;
+  RuleTag write_capability = 9;
+}
+
+message RecordSchema {
+  RecordSchemaId id = 1;
+  uint32 version = 2;
+  vizier.core.v1.Hash256 extension_hash = 3;
+  vizier.core.v1.Hash256 content_hash = 4;
+  repeated RecordOwnerKind allowed_owners = 5;
+  repeated RecordFieldSchema fields = 6;
+  RecordRetention retention = 7;
+}
+
+message RecordStatus {
+  oneof kind {
+    Empty live = 1;
+    vizier.core.v1.EventSeq tombstone = 2;
+  }
+}
+
+message ExtensionRecord {
+  RecordId id = 1;
+  GameInstanceId game = 2;
+  RecordSchemaId schema = 3;
+  RecordOwner owner = 4;
+  repeated RecordFieldValue fields = 5;
+  RecordStatus status = 6;
+}
+
+message RegionContainerState {
+  EntityId id = 1;
+  RegionContainerKind kind = 2;
+  RegionOrder order = 3;
+  VisibilityPolicy visibility = 4;
+  repeated vizier.core.v1.ObjectId objects = 5;
+  uint64 identity_epoch = 6;
+}
+
+message RegionContainerSlot {
+  uint32 generation = 1;
+  optional RegionContainerState value = 2;
+}
+
+message RegionState {
+  RegionId id = 1;
+  ZoneKind kind = 2;
+  RegionScope scope = 3;
+  RegionOrder order = 4;
+  VisibilityPolicy visibility = 5;
+  repeated vizier.core.v1.ObjectId loose_objects = 6;
+  repeated RegionContainerSlot container_slots = 7;
+  repeated uint32 container_free = 8;
+  uint64 identity_epoch = 9;
+}
+
+message RegionScope {
+  oneof kind {
+    Empty shared = 1;
+    vizier.core.v1.PlayerId player = 2;
+    TeamId team = 3;
+    EntityId flow = 4;
+  }
+}
+
+message PlayerTurnUsage {
+  TurnId turn = 1;
+  sint64 lands_played = 2;
+  sint64 cards_drawn = 3;
+  sint64 spells_cast = 4;
+  sint64 attacks_declared = 5;
+  sint64 previous_turn_spells_cast = 6;
+  sint64 nonhand_spells_cast = 7;
+  repeated QualifiedSpellCastCount qualified_spells_cast = 8;
+}
+
+message QualifiedSpellCastCount {
+  uint32 qualifier = 1;
+  sint64 count = 2;
+}
+
+message PlayerParticipation {
+  oneof kind {
+    Empty playing = 1;
+    LostParticipation lost = 2;
+    vizier.core.v1.EventSeq conceded = 3;
+    vizier.core.v1.EventSeq left = 4;
+  }
+}
+
+message LostParticipation { vizier.core.v1.EventSeq event = 1; EndReason reason = 2; }
+
+enum OpeningHandStatus {
+  OPENING_HAND_STATUS_UNSPECIFIED = 0;
+  OPENING_HAND_STATUS_DECIDING = 1;
+  OPENING_HAND_STATUS_KEPT = 2;
+  OPENING_HAND_STATUS_MULLIGAN_DECLARED = 3;
+  OPENING_HAND_STATUS_BOTTOMING = 4;
+  OPENING_HAND_STATUS_PREGAME_FINISHED = 5;
+  OPENING_HAND_STATUS_CHOOSING_STARTING_PLAYER = 6;
+}
+message OpeningHandState {
+  uint32 starting_size = 1;
+  uint32 free_mulligans = 2;
+  uint32 mulligans_taken = 3;
+  OpeningHandStatus status = 4;
+}
+message PlayerState {
+  vizier.core.v1.PlayerId id = 1;
+  PlayerParticipation participation = 2;
+  sint64 life = 3;
+  repeated CounterEntry counters = 4;
+  repeated Designation designations = 5;
+  repeated ManaUnit mana = 6;
+  RegionId library_region = 7;
+  RegionId hand_region = 8;
+  RegionId graveyard_region = 9;
+  repeated CardComponentId outside_game_components = 10;
+  PlayerTurnUsage turn_usage = 11;
+  bool unlimited_mana = 12;
+  uint32 failed_draw_attempts = 13;
+  OpeningHandState opening_hand = 14;
+  sint64 starting_life = 15;
+  PlayerSpeed speed = 16;
+}
+
+message TeamState {
+  TeamId id = 1;
+  repeated vizier.core.v1.PlayerId members = 2;
+  optional sint64 shared_life = 3;
+  repeated CounterEntry counters = 4;
+  repeated Designation designations = 5;
+  TeamParticipation participation = 6;
+  optional sint64 starting_shared_life = 7;
+}
+
+message TeamParticipation {
+  oneof kind {
+    Empty playing = 1;
+    TeamLost lost = 2;
+    vizier.core.v1.EventSeq left = 3;
+  }
+}
+
+message TeamLost {
+  vizier.core.v1.EventSeq event = 1;
+  EndReason reason = 2;
+}
+
+message DecisionAuthority {
+  oneof kind {
+    Empty self_controlled = 1;
+    ControlledBy controlled_by = 2;
+  }
+}
+
+message ControlledBy {
+  vizier.core.v1.PlayerId player = 1;
+  ObjectReference source = 2;
+}
+
+message TurnMachineState {
+  TurnId turn = 1;
+  uint64 ordinal = 2;
+  optional vizier.core.v1.PlayerId active_player = 3;
+  MagicPhase phase = 4;
+  optional MagicStep step = 5;
+  uint64 step_ordinal = 6;
+  uint32 cleanup_iteration = 7;
+  repeated TurnGrant upcoming_turns = 8;
+  repeated ScheduledPart skipped = 9;
+  repeated PhaseGrant extra_phases = 10;
+  uint64 started_at = 11;
+  vizier.core.v1.PlayerId normal_turn_player = 12;
+  // Exactly one of active_player and departed_turn_player must be present.
+  optional vizier.core.v1.PlayerId departed_turn_player = 13;
+  repeated PlayerTurnStart player_turn_starts = 14;
+  repeated PlayerTurnStart player_upkeep_starts = 15;
+  repeated PlayerTurnStart previous_player_upkeep_starts = 16;
+}
+
+message PlayerTurnStart {
+  vizier.core.v1.PlayerId player = 1;
+  uint64 started_at = 2;
+}
+
+message ScheduledPart {
+  oneof kind {
+    TurnId turn = 1;
+    MagicPhase phase = 2;
+    MagicStep step = 3;
+  }
+}
+
+message TurnGrant {
+  vizier.core.v1.PlayerId player = 1;
+  optional ObjectReference source = 2;
+  uint64 created_at = 3;
+}
+
+message PhaseGrant {
+  MagicPhase phase = 1;
+  ObjectReference source = 2;
+  uint64 created_at = 3;
+}
+
+message PriorityState {
+  oneof kind {
+    Empty unavailable = 1;
+    PriorityWindow window = 2;
+    vizier.core.v1.PlayerId trigger_placement_holder = 3;
+  }
+}
+
+message PriorityWindow {
+  vizier.core.v1.PlayerId holder = 1;
+  vizier.core.v1.PlayerId started_with = 2;
+  repeated vizier.core.v1.PlayerId passed = 3;
+  vizier.core.v1.StateRevision revision = 4;
+}
+
+message StackState {
+  RegionId region = 1;
+  oneof resolution {
+    vizier.core.v1.ObjectId resolving = 2;
+    LastKnownId resolving_last_known = 3;
+  }
+  optional uint64 resolving_since = 4;
+  optional uint32 resolving_draw_floor = 5;
+}
+
+message CombatState {
+  CombatId id = 1;
+  vizier.core.v1.PlayerId phase_owner = 2;
+  repeated vizier.core.v1.PlayerId attacking_players = 3;
+  repeated vizier.core.v1.PlayerId defending_players = 4;
+  CombatStage stage = 5;
+  repeated AttackerAssignment attackers = 6;
+  repeated BlockerAssignment blockers = 7;
+  optional DamageStepState damage_step = 8;
+  repeated PlayerAttack player_attacks = 9;
+  bool had_attackers = 10;
+}
+
+message PlayerAttack {
+  vizier.core.v1.PlayerId attacker = 1;
+  vizier.core.v1.PlayerId defender = 2;
+}
+
+message DefenderReference {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    ObjectReference planeswalker = 2;
+    ObjectReference battle = 3;
+  }
+}
+
+message AttackerAssignment {
+  vizier.core.v1.ObjectId attacker = 1;
+  vizier.core.v1.PlayerId controller = 2;
+  AttackOrigin origin = 3;
+  DefenderReference declared_defender = 4;
+  optional DefenderReference current_defender = 5;
+  vizier.core.v1.PlayerId defending_player = 6;
+  vizier.core.v1.EventSeq declared_at = 7;
+  BlockStatus block_status = 8;
+  optional BandId band = 9;
+  reserved 10;
+  repeated ObjectReference blockers_seen = 11;
+}
+
+message BlockerAssignment {
+  vizier.core.v1.ObjectId blocker = 1;
+  vizier.core.v1.PlayerId controller = 2;
+  repeated vizier.core.v1.ObjectId attackers = 3;
+  BlockOrigin origin = 4;
+  vizier.core.v1.EventSeq declared_at = 5;
+}
+
+message BlockStatus {
+  oneof kind {
+    Empty unblocked = 1;
+    vizier.core.v1.EventSeq became_blocked = 2;
+  }
+}
+
+message DamageStepState {
+  DamageStepKind kind = 1;
+  repeated vizier.core.v1.ObjectId first_step_non_strikers = 2;
+  repeated CombatDamageAssignment assignments = 3;
+  bool first_step_occurred = 4;
+  DamageAssignmentPhase assignment_phase = 5;
+}
+
+enum DamageAssignmentPhase {
+  DAMAGE_ASSIGNMENT_PHASE_COMBINED = 0;
+  DAMAGE_ASSIGNMENT_PHASE_ATTACKERS = 1;
+  DAMAGE_ASSIGNMENT_PHASE_BLOCKERS = 2;
+}
+
+message CombatDamageAssignment {
+  vizier.core.v1.ObjectId source = 1;
+  repeated DamageDivision recipients = 2;
+}
+
+message DamageDivision {
+  oneof recipient {
+    ObjectReference object = 1;
+    DefenderReference defender = 2;
+  }
+  sint64 amount = 3;
+}
+
+message PendingTrigger {
+  TriggerId id = 1;
+  AbilityDefinitionId ability = 2;
+  ObjectReference source = 3;
+  vizier.core.v1.PlayerId controller = 4;
+  vizier.core.v1.EventSeq caused_by = 5;
+  repeated TypedValue captured = 6;
+  ProgramId program = 7;
+  enum Placement {
+    PLACEMENT_UNSPECIFIED = 0;
+    PLACEMENT_WAITING = 1;
+    PLACEMENT_READY = 2;
+    PLACEMENT_ORDERED = 3;
+  }
+  Placement placement = 8;
+  InherentAbilityKind inherent_ability = 9;
+  vizier.core.v1.PlayerId inherent_recipient = 10;
+}
+
+message InfluenceSnapshot {
+  repeated vizier.core.v1.PlayerId players = 1;
+  repeated TeamId teams = 2;
+  RuleTag policy_rule = 3;
+  vizier.core.v1.StateRevision captured_at = 4;
+}
+
+message FlowStatus {
+  oneof kind {
+    uint64 runnable_ticket = 1;
+    vizier.core.v1.DecisionId awaiting_decision = 2;
+    GameInstanceId suspended_by_subgame = 3;
+    vizier.core.v1.EventSeq complete = 4;
+  }
+}
+
+message GameFlowState {
+  EntityId id = 1;
+  FlowStatus status = 2;
+  TurnMachineState turn = 3;
+  StackState stack = 4;
+  PriorityState priority = 5;
+  optional CombatState combat = 6;
+  repeated PendingTrigger pending_triggers = 7;
+  InfluenceSnapshot influence = 8;
+}
+
+message FlowSlot { uint32 generation = 1; optional GameFlowState value = 2; }
+
+message FlowAddress { GameInstanceId game = 1; EntityId flow = 2; }
+
+message FlowScheduler {
+  repeated FlowAddress runnable = 1;
+  optional FlowAddress current = 2;
+  uint64 next_ticket = 3;
+  FlowAddress active = 4;
+}
+
+message RngSnapshot {
+  vizier.core.v1.RngState.Algorithm algorithm = 1;
+  bytes key = 2;
+  vizier.core.v1.Hash256 commitment = 3;
+  uint64 stream = 4;
+  uint64 draw_position_low = 5;
+  uint64 draw_position_high = 6;
+}
+
+message ZoneSuccessor {
+  repeated CardComponentId component_lineage = 1;
+  ObjectState object = 2;
+  ZonePosition to = 3;
+}
+
+message ZoneTransition {
+  vizier.core.v1.ObjectId old_object = 1;
+  repeated ZoneSuccessor successors = 2;
+  ZonePosition from = 3;
+  LastKnownState last_known = 4;
+  ZoneMoveReason reason = 5;
+  optional LibraryPlacementEvidence library_placement = 6;
+  vizier.core.v1.PlayerId battlefield_actor = 7;
+}
+
+message LibraryPlacementEvidence {
+  enum Edge {
+    EDGE_UNSPECIFIED = 0;
+    EDGE_TOP = 1;
+    EDGE_BOTTOM = 2;
+  }
+  Edge edge = 1;
+  oneof order {
+    Empty public = 2;
+    vizier.core.v1.PlayerId chosen_by = 3;
+  }
+}
+
+enum DiscardCause {
+  DISCARD_CAUSE_UNSPECIFIED = 0;
+  DISCARD_CAUSE_EFFECT = 1;
+  DISCARD_CAUSE_COST = 2;
+  DISCARD_CAUSE_TURN_BASED = 3;
+}
+
+message ZoneMoveReason {
+  oneof kind {
+    Empty ordinary = 1;
+    DiscardCause discard = 2;
+    Empty sacrifice = 3;
+    vizier.core.v1.ObjectId exploit = 4;
+  }
+}
+
+message ZonePosition { ObjectLocation location = 1; uint32 index = 2; }
+
+message RelationTransition {
+  EntityId old_relation = 1;
+  RelationState before = 2;
+  optional RelationState new_relation = 3;
+}
+
+message RecordTransition {
+  RecordId record = 1;
+  ExtensionRecord before = 2;
+  ExtensionRecord after = 3;
+}
+
+message RegionPlacement {
+  oneof kind {
+    Empty top = 1;
+    Empty bottom = 2;
+    uint32 position = 3;
+  }
+}
+
+message ZoneChangeBatch {
+  GameInstanceId game = 1;
+  bool simultaneous = 2;
+  repeated ZoneTransition transitions = 3;
+  repeated RelationTransition relations = 4;
+  repeated RecordTransition records = 5;
+  RelationState entry_attachment = 6;
+}
+
+message PlayerDamageRecipient {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  sint64 amount = 3;
+}
+
+message ObjectDamageRecipient {
+  vizier.core.v1.ObjectId object = 1;
+  sint64 amount = 2;
+}
+
+message DamageRecipient {
+  oneof kind {
+    PlayerDamageRecipient player = 1;
+    ObjectDamageRecipient object = 2;
+  }
+}
+
+message DamageSourceAssignment {
+  ObjectReference source = 1;
+  bool combat = 2;
+  bool deathtouch = 3;
+  repeated DamageRecipient recipients = 4;
+  InfectDamage infect = 5;
+}
+
+message InfectDamage {
+  repeated EntityId creatures = 1;
+  bool creatures_only = 2;
+}
+
+message DamageEvent {
+  repeated DamageSourceAssignment assignments = 1;
+  repeated DamagePreventionResult prevention = 2;
+  repeated DamageLifeLoss results = 3;
+}
+
+message DamageLifeLoss {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  sint64 amount = 3;
+}
+
+message DamagePreventionResult {
+  EntityId effect = 1;
+  sint64 prevented = 2;
+  sint64 shield_before = 3;
+  sint64 shield_after = 4;
+  optional PreventedDamageReceipt receipt = 5;
+}
+
+message PreventedDamageReceipt {
+  ObjectReference source = 1;
+  DamageRecipient recipient = 2;
+  optional ObjectReference by = 3;
+}
+
+enum ProposalKind {
+  PROPOSAL_KIND_UNSPECIFIED = 0;
+  PROPOSAL_KIND_DAMAGE = 1;
+  PROPOSAL_KIND_LIFE_CHANGE = 2;
+  PROPOSAL_KIND_ZONE_CHANGE = 3;
+  PROPOSAL_KIND_DRAW_CARDS = 4;
+  PROPOSAL_KIND_COUNTER_CHANGE = 5;
+  PROPOSAL_KIND_CREATE_TOKEN = 6;
+  PROPOSAL_KIND_DISCARD = 7;
+  PROPOSAL_KIND_TAP_STATE = 8;
+  PROPOSAL_KIND_REVEAL = 9;
+  PROPOSAL_KIND_RECORD_CHOSEN_VALUE = 10;
+  PROPOSAL_KIND_DESTROY_OBJECTS = 12;
+}
+
+message LifeChangeProposal {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  sint64 amount = 3;
+}
+
+message DrawCardsProposal {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  uint32 count = 3;
+}
+
+message CounterSubject {
+  oneof kind {
+    vizier.core.v1.ObjectId object = 1;
+    GamePlayer player = 2;
+    GameTeam team = 3;
+  }
+}
+
+message GamePlayer { GameInstanceId game = 1; vizier.core.v1.PlayerId player = 2; }
+message GameTeam { GameInstanceId game = 1; TeamId team = 2; }
+
+message CounterChangeProposal {
+  CounterSubject subject = 1;
+  CounterKindId counter_kind = 2;
+  sint64 amount = 3;
+}
+
+message CreateTokenProposal {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId controller = 2;
+  TokenDefinitionId definition = 3;
+  ObjectLocation destination = 4;
+  uint32 count = 5;
+}
+
+message DiscardProposal {
+  vizier.core.v1.ObjectId object = 1;
+}
+
+message TapStateProposal {
+  vizier.core.v1.ObjectId object = 1;
+  bool tapped = 2;
+}
+
+message EventProposal {
+  RulesSource source = 1;
+  oneof kind {
+    DamageEvent damage = 2;
+    LifeChangeProposal life_change = 3;
+    ZoneChangeBatch zone_change = 4;
+    DrawCardsProposal draw_cards = 5;
+    CounterChangeProposal counter_change = 6;
+    CreateTokenProposal create_token = 7;
+    DiscardProposal discard = 8;
+    TapStateProposal tap_state = 9;
+  }
+}
+
+message TransactionState {
+  TransactionId id = 1;
+  vizier.core.v1.ClientCommandId command = 2;
+  vizier.core.v1.StateRevision base_revision = 3;
+  repeated vizier.core.v1.EventSeq staged_events = 4;
+  repeated EventProposal proposals = 5;
+  repeated EntityId consumed_replacements = 6;
+  RngSnapshot rng_checkpoint = 7;
+}
+
+message DecisionState {
+  vizier.core.v1.DecisionId id = 1;
+  RuleTag kind_rule = 2;
+  vizier.core.v1.PlayerId subject = 3;
+  vizier.core.v1.PlayerId authority = 4;
+  repeated TypedValue choices = 5;
+  vizier.core.v1.StateRevision expected_revision = 6;
+}
+
+message ContinuationState {
+  ContinuationId id = 1;
+  ProgramId program = 2;
+  uint32 instruction = 3;
+  repeated uint32 frames = 4;
+  repeated TypedValue registers = 5;
+  repeated vizier.core.v1.ObjectId live_objects = 6;
+  uint64 semantic_work = 7;
+  optional StackChoices choices = 8;
+}
+
+message RunningExecution { EntityId flow = 1; TransactionState transaction = 2; }
+message AwaitingExecution {
+  EntityId flow = 1;
+  TransactionState transaction = 2;
+  DecisionState decision = 3;
+  ContinuationState continuation = 4;
+}
+message BoundaryExecution { EntityId flow = 1; BoundaryStage stage = 2; }
+message FaultedExecution { optional EntityId flow = 1; RuleTag code_rule = 2; }
+enum SubgameResultPlayers {
+  SUBGAME_RESULT_PLAYERS_UNSPECIFIED = 0;
+  SUBGAME_RESULT_PLAYERS_NONWINNERS = 1;
+  SUBGAME_RESULT_PLAYERS_WINNERS = 2;
+  SUBGAME_RESULT_PLAYERS_PARTICIPANTS = 3;
+}
+message SubgameExecution {
+  EntityId flow = 1;
+  GameInstanceId child = 2;
+  ObjectReference source = 3;
+  vizier.core.v1.PlayerId controller = 4;
+  ContinuationState continuation = 5;
+  SubgameResultPlayers result_players = 6;
+}
+
+message ExecutionState {
+  oneof kind {
+    Empty ready = 1;
+    RunningExecution running = 2;
+    AwaitingExecution awaiting = 3;
+    BoundaryExecution boundary = 4;
+    FaultedExecution faulted = 5;
+    SubgameExecution subgame = 6;
+  }
+}
+
+message ViewerKnowledge {
+  vizier.core.v1.PlayerId viewer = 1;
+  repeated ControlledPlayerGrant controlled_player_grants = 2;
+  repeated ObjectKnowledgeGrant object_grants = 3;
+  repeated ComponentKnowledgeGrant component_grants = 4;
+  repeated RegionKnowledgeGrant region_grants = 5;
+}
+
+message ControlledPlayerGrant {
+  KnowledgeGrantId id = 1;
+  GameInstanceId game = 2;
+  vizier.core.v1.PlayerId player = 3;
+  RulesSource source = 4;
+  uint64 created_at = 5;
+  Duration duration = 6;
+}
+
+message ObjectKnowledgeGrant {
+  KnowledgeGrantId id = 1;
+  GameInstanceId game = 2;
+  vizier.core.v1.ObjectId object = 3;
+  KnowledgeMask mask = 4;
+  RulesSource source = 5;
+  uint64 created_at = 6;
+  Duration duration = 7;
+}
+
+message ComponentKnowledgeGrant {
+  KnowledgeGrantId id = 1;
+  GameInstanceId game = 2;
+  CardComponentId component = 3;
+  KnowledgeMask mask = 4;
+  RulesSource source = 5;
+  uint64 created_at = 6;
+  Duration duration = 7;
+}
+
+message RegionKnowledgeGrant {
+  KnowledgeGrantId id = 1;
+  GameInstanceId game = 2;
+  RegionId region = 3;
+  optional EntityId container = 4;
+  uint64 identity_epoch = 5;
+  KnowledgeMask mask = 6;
+  RulesSource source = 7;
+  uint64 created_at = 8;
+  Duration duration = 9;
+}
+
+message SuspendedParent {
+  GameInstanceId game = 1;
+  EntityId flow = 2;
+  ContinuationId continuation = 3;
+}
+
+message EndReason {
+  oneof kind {
+    Empty life_total = 1;
+    Empty empty_library = 2;
+    Empty concession = 3;
+    RuleTag rule = 4;
+  }
+}
+
+message PlayerOutcome { vizier.core.v1.PlayerId player = 1; PlayerResult result = 2; }
+
+message CompleteStatus {
+  vizier.core.v1.EventSeq event = 1;
+  repeated PlayerOutcome outcomes = 2;
+  EndReason reason = 3;
+}
+
+message GameInstanceStatus {
+  oneof kind {
+    Empty running = 1;
+    CompleteStatus complete = 2;
+    vizier.core.v1.EventSeq retired = 3;
+  }
+}
+
+message PlayerEntry { vizier.core.v1.PlayerId key = 1; PlayerState value = 2; }
+message TeamEntry { TeamId key = 1; TeamState value = 2; }
+message AuthorityEntry {
+  vizier.core.v1.PlayerId key = 1;
+  DecisionAuthority value = 2;
+}
+
+enum DayNight {
+  DAY_NIGHT_NEITHER = 0;
+  DAY_NIGHT_DAY = 1;
+  DAY_NIGHT_NIGHT = 2;
+}
+
+message GameInstanceState {
+  GameInstanceId id = 1;
+  optional SuspendedParent parent = 2;
+  GameInstanceStatus status = 3;
+  repeated PlayerEntry players = 4;
+  repeated TeamEntry teams = 5;
+  repeated vizier.core.v1.PlayerId player_ring = 6;
+  repeated TeamId team_ring = 7;
+  repeated AuthorityEntry decision_authority = 8;
+  repeated RegionState regions = 9;
+  repeated FlowSlot flow_slots = 10;
+  repeated uint32 flow_free = 11;
+  repeated Designation designations = 12;
+  repeated ViewerKnowledge knowledge = 13;
+  ExecutionState execution = 14;
+  RulesHistory rules_history = 15;
+  DayNight day_night = 16;
+  repeated DungeonProgressEntry dungeons = 17;
+  repeated CommanderCastCount commander_casts = 18;
+  repeated CommanderCombatDamage commander_damage = 19;
+}
+
+message CommanderCastCount {
+  uint32 component = 1;
+  vizier.core.v1.PlayerId caster = 2;
+  uint32 count = 3;
+}
+
+message CommanderCombatDamage {
+  uint32 component = 1;
+  vizier.core.v1.PlayerId damaged = 2;
+  sint64 amount = 3;
+}
+
+// What the rules read of the game's past: facts recorded as they happen.
+message RulesHistory { repeated HistoryFact facts = 1; }
+
+message HistoryFact {
+  EntityId flow = 1;
+  TurnId turn = 2;
+  HistorySpan span = 3;
+  oneof kind {
+    HistoryDamage damage = 4;
+    HistoryDamagedThisGame damaged_this_game = 5;
+    HistoryDeath died = 6;
+    ObjectReference friendly_targeted = 16;
+    HistoryControlAcquisition permanent_acquired = 17;
+    HistoryDrew drew = 7;
+    HistoryTappedForAbility tapped_for_ability = 8;
+    vizier.core.v1.PlayerId turn_ended = 9;
+    vizier.core.v1.PlayerId permanent_left_controller = 10;
+    vizier.core.v1.PlayerId life_gained_player = 14;
+    vizier.core.v1.PlayerId nonland_permanent_entered_controller = 15;
+    HistoryDiscarded discarded = 11;
+    bool nonland_permanent_left = 12;
+    bool spell_warped = 13;
+  }
+}
+
+message HistoryControlAcquisition {
+  ObjectReference permanent = 1;
+  vizier.core.v1.PlayerId controller = 2;
+}
+
+message HistoryDeath {
+  ObjectReference creature = 1;
+  repeated ObjectReference arrivals = 2;
+}
+
+enum HistorySpan {
+  HISTORY_SPAN_UNSPECIFIED = 0;
+  HISTORY_SPAN_TURN = 1;
+  HISTORY_SPAN_GAME = 2;
+}
+
+message HistoryRecipient {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    ObjectReference object = 2;
+  }
+}
+
+message HistoryDamage {
+  optional ObjectReference source = 1;
+  uint32 source_types = 2;
+  HistoryRecipient recipient = 3;
+  sint64 amount = 4;
+  uint32 recipient_types = 5;
+}
+
+message HistoryDamagedThisGame {
+  ObjectReference source = 1;
+  HistoryRecipient recipient = 2;
+}
+
+message HistoryDiscarded {
+  vizier.core.v1.PlayerId player = 1;
+  ObjectReference card = 2;
+}
+
+message HistoryDrew {
+  vizier.core.v1.PlayerId player = 1;
+  optional ObjectReference card = 2;
+  uint32 ordinal = 3;
+}
+
+message HistoryTappedForAbility {
+  optional ObjectReference permanent = 1;
+  ObjectReference source = 2;
+}
+
+message MatchStatus {
+  oneof kind {
+    Empty in_progress = 1;
+    CompleteStatus ended = 2;
+  }
+}
+
+// Historical identity only. GameInstanceState continues to encode live state.
+message HistoricalRegion {
+  ZoneKind kind = 1;
+  RegionScope scope = 2;
+  repeated EntityId containers = 3;
+}
+
+message HistoricalFlow {
+  EntityId id = 1;
+  TurnId last_turn = 2;
+}
+
+message GameInstanceHistory {
+  GameInstanceId id = 1;
+  SuspendedParent parent = 2;
+  CompleteStatus completion = 3;
+  vizier.core.v1.EventSeq retired_at = 4;
+  repeated vizier.core.v1.PlayerId players = 5;
+  repeated TeamId teams = 6;
+  repeated HistoricalRegion regions = 7;
+  repeated HistoricalFlow flows = 8;
+}
+
+message ObjectSlot { uint32 generation = 1; optional ObjectState value = 2; }
+message EffectSlot { uint32 generation = 1; optional EffectState value = 2; }
+message RelationSlot { uint32 generation = 1; optional RelationState value = 2; }
+
+message MagicStateSnapshot {
+  MatchHeader header = 1;
+  ParticipantState participants = 2;
+  reserved 3;
+  repeated GameInstanceState instances = 4;
+  repeated CardComponentState components = 5;
+  repeated OwnerBindingState owner_bindings = 6;
+  repeated ObjectSlot object_slots = 7;
+  repeated uint32 object_free = 8;
+  repeated EffectSlot effect_slots = 9;
+  repeated uint32 effect_free = 10;
+  repeated RelationSlot relation_slots = 11;
+  repeated uint32 relation_free = 12;
+  repeated LastKnownState last_known = 13;
+  repeated ExtensionRecord records = 14;
+  FlowScheduler scheduler = 15;
+  vizier.core.v1.StateRevision revision = 16;
+  vizier.core.v1.EventSeq next_event = 17;
+  TransactionId next_transaction = 18;
+  uint64 next_timestamp = 19;
+  RngSnapshot rng = 20;
+  vizier.core.v1.Hash256 event_chain_hash = 21;
+  MatchStatus status = 22;
+  vizier.core.v1.Hash256 state_hash = 23;
+  repeated RecordSchema record_schemas = 24;
+  reserved 25 to 31;
+  TriggerId next_trigger = 32;
+  repeated GameInstanceHistory retired_instances = 33;
+}
+
+// Player-owned facts and abilities without an object source (CR 702.179).
+message PlayerSpeed {
+  uint32 value = 1;
+  TurnId triggered_turn = 2;
+}
+enum InherentAbilityKind {
+  INHERENT_ABILITY_KIND_UNSPECIFIED = 0;
+  INHERENT_ABILITY_KIND_INCREASE_SPEED = 1;
+  INHERENT_ABILITY_KIND_MONARCH_DRAW = 2;
+  INHERENT_ABILITY_KIND_MONARCH_TRANSFER = 3;
+  INHERENT_ABILITY_KIND_TAKE_INITIATIVE = 4;
+  INHERENT_ABILITY_KIND_VENTURE_UNDERCITY = 5;
+}
+message InherentAbilityState {
+  vizier.core.v1.PlayerId controller = 1;
+  TriggerId trigger = 2;
+  InherentAbilityKind kind = 3;
+  vizier.core.v1.EventSeq created_by = 4;
+  ObjectReference subject = 5;
+  vizier.core.v1.PlayerId recipient = 6;
+}
+
+// CR 309 and 701.49: one public command-zone visit per player.
+message DungeonVisitState {
+  vizier.core.v1.ObjectId source = 1;
+  CardDefinitionId definition = 2;
+  vizier.core.v1.PlayerId owner = 3;
+  uint32 room = 4;
+}
+message DungeonProgress {
+  optional DungeonVisitState visit = 1;
+  repeated CardDefinitionId completed = 2;
+}
+message DungeonProgressEntry {
+  vizier.core.v1.PlayerId player = 1;
+  DungeonProgress progress = 2;
+}

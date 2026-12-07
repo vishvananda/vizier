@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.BFZ.prism-array";
+case = "Prism Array counts casting colors, spends crystals to tap either controller's creatures, and pays all five colors to scry three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Prism Array", "converge", "crystal", "scry", "activated-ability", "boundary:recipient-root-order"];
+covers = ["207.2c", "601.2h", "614.12", "122.1", "602.2b", "701.22a"];
+
+state {
+  card "Prism Array" as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $friend { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, blue: 3, black: 1, red: 1, green: 2, colorless: 1 };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $third;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $first;
+  }
+}
+actions {
+  A begin_cast $subject;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend white;
+  A payment spend green;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A activate $subject ability printed 2 targeting $enemy;
+  A activate $subject ability printed 2 targeting $friend;
+  A activate $subject ability printed 3;
+  A choose for $subject choice 0 = $second;
+  A choose for $subject choice 0 = [];
+  A choose for $subject choice 0 = $third;
+}

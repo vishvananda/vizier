@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.OGW.saddleback-lagac";
+case = "Saddleback Lagac support chooses one of up to two other creatures, leaving its source and unchosen creature unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Saddleback Lagac", "support", "other", "optional-target"];
+covers = ["115.1", "603.2", "603.6a", "608.2b", "701.41a", "122.1"];
+
+# Shared owners: compiler_support.rs; support_program.rs; shared counter and target owners.
+# Native proof (positive and negative): foundation.support.spell_two; foundation.support.entry_zero_targets; foundation.support.entry_reject_source; foundation.support.reject_too_many.
+# Recipient impact: composes existing entry trigger and optional Support target shapes; recipient support is unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  card "Saddleback Lagac" as $lagac { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $selected { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $available { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $lagac;
+  A choose for $lagac choice 0 = [$selected];
+  A pass priority;
+  B pass priority;
+}

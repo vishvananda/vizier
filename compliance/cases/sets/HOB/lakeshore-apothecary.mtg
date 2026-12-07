@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.HOB.lakeshore-apothecary";
+case = "Lakeshore Apothecary gets one counter on the second draw and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Lakeshore Apothecary", "vigilance", "second-draw", "counter"];
+covers = ["603.2", "608.2c", "121.1", "122.1", "508.1f", "702.20a"];
+
+state {
+  mana B = { blue: 2, colorless: 3 };
+  mana A = { blue: 3, colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Lakeshore Apothecary" as $apothecary { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lakeshore Apothecary" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $b1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b3 { owner = B; zone = library; }
+  card "Urza's Bauble" as $draw4 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Jace's Ingenuity" as $draw;
+  A cast "Reach Through Mists" as $extra;
+  A pass priority;
+  B cast "Jace's Ingenuity" as $opponent_draw;
+  A attack [$apothecary] at B;
+}

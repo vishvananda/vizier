@@ -1,0 +1,15 @@
+legal;
+$knight.zone = battlefield;
+$knight.tapped = false;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Knight Token";
+$created_token_1.colors = [white, blue];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Knight"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.tapped = false;
+B.life = 16;
+battlefield.objects = [$body_haste, $token_haste, $knight, $created_token_1];
+stack.objects = [];

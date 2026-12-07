@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.library_mill_walk.absent_source";
+case = "Helm of Obedience brings back its milled creature after the Helm has left the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mill", "arrival", "persistence:helm-absent-source"];
+covers = ["113.7a", "609.3", "701.17a", "701.21a"];
+
+state {
+  mana A = { colorless: 3 };
+  mana B = { colorless: 1, white: 1 };
+  card oracle "16cadebf-c484-41f8-9e38-5c2c528f5b54" as $helm { owner = A; zone = battlefield; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $destroy { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $untouched;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A activate $helm ability printed 1 hold choosing { variable x = 3; target_group 1 = [B]; };
+  A pass priority;
+  B cast $destroy targeting $helm hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.PCY.flowering-field";
+case = "Flowering Field prevents only the next point of damage to its chosen creature this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Flowering Field", "attachment", "aura", "land", "activated-ability", "damage-prevention", "next-damage", "duration"];
+covers = ["303.4", "602.2b", "608.2c", "614.1a", "615.1a", "615.6"];
+
+state {
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Flowering Field" as $field targeting $land;
+  A activate $land ability printed 2 targeting $creature;
+  A cast "Shock" as $damage targeting $creature;
+}

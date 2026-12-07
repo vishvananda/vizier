@@ -1,0 +1,58 @@
+compliance = 3;
+id = "foundation.effects.precombat_end_of_combat_keyword_expires_after_combat";
+case = "A precombat flying grant stops allowing flying-only targeting after combat ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "duration", "flying", "targeting", "trigger", "upkeep"];
+covers = ["115.1a", "511.3", "603.1", "603.3", "608.2c", "611.2a", "613.1f"];
+
+definitions {
+  card @guide {
+    name = "Generic Upkeep Wing Guide";
+    types = [creature]; power = 4; toughness = 5;
+    abilities {
+      trigger upkeep source_controller grant_keyword flying recipient target creature excluding_subtype wall controller opponent duration end_of_combat;
+    }
+  }
+  card @setter {
+    name = "Generic Flying Power Setter";
+    types = [artifact];
+    abilities {
+      activated set_base_power target creature with_keyword flying 0 {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @creature {
+    name = "Generic Ground Creature";
+    types = [creature]; power = 2; toughness = 3;
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @guide as $guide { owner = B; controller = B; zone = battlefield; }
+  card @setter as $setter { owner = B; controller = B; zone = battlefield; }
+  card @setter as $after { owner = B; controller = B; zone = battlefield; }
+  card @creature as $target { owner = A; controller = A; zone = battlefield; }
+  card @creature as $other { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $guide choice 0 = $target;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $setter ability printed 1 targeting $target;
+  B attack [] at A;
+  B activate $after ability printed 1 targeting $target;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ULG.simian-grunts";
+case = "Simian Grunts flashes in after attackers, blocks, and pays echo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Simian Grunts", "flash", "echo", "upkeep", "payment"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "601.3", "702.8a", "702.30a"];
+
+# Recipient impact: composes existing keyword and compiler_echo.rs trigger/payment shapes.
+# Native echo proof: foundation.turn.echo_paid_preserves_source and foundation.turn.echo_declined_sacrifices_source. Recipient support is unverified on this base.
+state {
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { green: 2, colorless: 4 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast "Simian Grunts" as $source hold;
+  B pass priority;
+  A pass priority;
+  B block [$source -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

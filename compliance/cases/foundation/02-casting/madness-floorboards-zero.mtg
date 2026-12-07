@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.madness.floorboards_zero_control";
+case = "Printed Floorboards uses X=0 for the paid madness branch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["madness", "discard", "casting", "persistence:madness-floorboards-zero"];
+covers = ["601.2", "701.9a", "702.35a"];
+
+state {
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $source { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $spare { owner = A; zone = hand; }
+  card oracle "a1fc4269-f3e4-4a59-849d-aa1727eef23a" as $mad { owner = A; zone = hand; }
+  mana A = { black: 5 };
+}
+actions {
+  A cast $source targeting A;
+  checkpoint;
+  A choose for $source choice 0 = $mad;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $mad choice 0 = $mad;
+  A variables x = 0;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

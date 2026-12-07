@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.survival.manifest_dread";
+case = "A tapped survivor manifests the chosen top-two creature and can turn it face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "survival", "trigger", "boundary:recipient-root-order", "persistence:survival-manifest-dread"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7b62c53a-46a2-4c57-9eab-0c6706795b4e" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "b58722c5-84f2-43c2-be7e-3577c2f2a60a" as $chosen;
+    card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $other;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land_one { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land_two { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $chosen;
+  checkpoint;
+  A activate $land_one ability printed 1;
+  A activate $land_two ability printed 1;
+  A activate $chosen ability printed 1;
+}

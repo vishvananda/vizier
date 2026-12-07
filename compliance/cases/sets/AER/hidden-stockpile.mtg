@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.AER.hidden-stockpile";
+case = "Hidden Stockpile sacrifices a creature to scry, then its revolt trigger creates a Servo at end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Hidden Stockpile", "revolt", "end-step", "sacrifice", "scry"];
+covers = ["603.2", "603.4", "608.2c", "701.17a", "701.22a"];
+
+# Shared owners: compiler_revolt.rs; game/revolt.rs; trigger conditions and shared scry execution.
+# Native proof (positive and negative): foundation.effects.scry_one_bottom; foundation.revolt.entry_life; foundation.revolt.previous_turn.
+# Recipient impact: composes existing sacrifice, scry, end-step trigger and token shapes; recipient support is unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card "Hidden Stockpile" as $stockpile { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hidden Stockpile" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Dwarven Trader" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $bottom { owner = A; zone = library; }
+  card "Urza's Bauble" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A activate $stockpile ability printed 2 choosing { sacrifice = $victim; };
+  A choose for $stockpile choice 0 = [];
+  A pass priority; B pass priority; A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+}

@@ -1,0 +1,9 @@
+legal;
+$hollow.tapped = true;
+$creature.zone = battlefield;
+$creature.tapped = true;
+$creature.damage = 0;
+$colorless_payoff.zone = A.graveyard;
+$untapper.zone = A.graveyard;
+$destroy.zone = A.graveyard;
+stack.objects = [];

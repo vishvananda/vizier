@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ISD.grizzled-outcasts-krallenhorde-wantons";
+case = "Outcasts transforms after a quiet turn and returns after one player casts two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "transform", "upkeep", "intervening-if"];
+covers = ["603.4", "701.28a"];
+
+state {
+  mana A = { white: 2 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Grizzled Outcasts // Krallenhorde Wantons" as $subject { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Healing Salve" as $first { owner = A; zone = hand; }
+  card "Healing Salve" as $second { owner = A; zone = hand; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$subject] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

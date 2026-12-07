@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Zombie Master",
+  "oracle_id": "5446c92f-ff22-4e9b-a2f6-e64c8560c1e0",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.landwalk_rejects_matching_land_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.static_granted_landwalk"
+  ],
+  "set_cases": [
+    "set.2ED.zombie_master_grants_regeneration",
+    "set.2ED.zombie_master_grants_swampwalk"
+  ]
+}

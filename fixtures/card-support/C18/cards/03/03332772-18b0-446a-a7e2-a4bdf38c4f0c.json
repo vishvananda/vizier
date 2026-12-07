@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Kazandu Refuge",
+  "oracle_id": "03332772-18b0-446a-a7e2-a4bdf38c4f0c",
+  "collector_numbers": [
+    "261"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.ZEN.kazandu-refuge"
+  ]
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.USG.treefolk-seedlings";
+case = "Treefolk Seedlings updates its Forest count in all zones after a controlled land leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Treefolk Seedlings", "characteristic-defining-ability", "toughness", "forest-count"];
+covers = ["208.2", "208.2a", "604.3", "604.3a", "611.3a", "613.4a"];
+
+state {
+  mana A = { black: 2 };
+  card "Sinkhole" as $removal { owner = A; zone = hand; }
+  card "Treefolk Seedlings" as $in_hand { owner = A; zone = hand; }
+  card "Treefolk Seedlings" as $in_graveyard { owner = A; zone = A.graveyard; }
+  card "Treefolk Seedlings" as $seedlings {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_two { owner = B; controller = A; zone = battlefield; }
+  card "Forest" as $b_forest { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $graveyard_forest { owner = A; zone = A.graveyard; }
+  card "Forest" as $b_forest_two { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_three { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $nonmatching { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $removal targeting $a_forest_one;
+  A attack [$seedlings] at B hold;
+}

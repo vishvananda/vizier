@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Dromoka Warrior",
+  "oracle_id": "f62998a7-898f-494f-89a1-624f6236033b",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DTK.dromoka-warrior"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.dromoka-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

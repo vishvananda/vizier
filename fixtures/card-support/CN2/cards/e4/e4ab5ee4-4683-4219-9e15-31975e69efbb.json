@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Marchesa's Decree",
+  "oracle_id": "e4ab5ee4-4683-4219-9e15-31975e69efbb",
+  "collector_numbers": [
+    "44"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.monarch.attacked_controller_changed",
+    "foundation.monarch.attacked_controller_departed",
+    "foundation.monarch.attacked_controller_near_miss",
+    "foundation.monarch.attacked_controller_not_owner",
+    "foundation.monarch.attacked_controller_player_and_walker",
+    "foundation.monarch.attacked_controller_source_departed",
+    "foundation.monarch.enchantment_entry_draw",
+    "foundation.monarch.enchantment_entry_transfer",
+    "foundation.monarch.enchantment_repeated_entry",
+    "foundation.monarch.enchantment_source_departure",
+    "foundation.monarch.enchantment_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.CN2.marchesa-s-decree"
+  ]
+}

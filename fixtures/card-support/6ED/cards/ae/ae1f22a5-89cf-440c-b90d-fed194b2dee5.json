@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Warthog",
+  "oracle_id": "ae1f22a5-89cf-440c-b90d-fed194b2dee5",
+  "collector_numbers": [
+    "267"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.6ED.warthog",
+    "set.6ED.warthog.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.warthog",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.6ED.warthog.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

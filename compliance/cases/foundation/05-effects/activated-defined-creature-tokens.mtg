@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.activated_defined_creature_tokens";
+case = "Parsed token activations preserve colorless and multicolor named creature definitions and use the ability controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser"];
+covers = ["602.2b", "608.2b", "608.2c", "611.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sliver Queen" as $colorless { owner = A; controller = A; zone = battlefield; }
+  card "Boris Devilboon" as $named { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4, black: 1, red: 1 };
+}
+
+actions {
+  A activate $colorless ability printed 1;
+  A activate $named ability printed 1;
+  A pass priority;
+  B pass priority;
+}

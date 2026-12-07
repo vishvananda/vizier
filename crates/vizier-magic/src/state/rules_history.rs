@@ -1,0 +1,439 @@
+//! What the rules read of what has happened in a game.
+//!
+//! Some rules read the past rather than the present: "if this creature dealt
+//! damage to an opponent this turn", "for each creature that died this turn",
+//! "the last card you drew this turn". Each such fact is recorded in the state
+//! as it happens, so a position reads the same whatever event history it
+//! carries -- a search carries none -- and the rules key covers it as it covers
+//! everything else. The history is concise: a fact of the turn lasts until the
+//! turn ends, a fact of the game is recorded once, and a fact that names an
+//! object no longer names it once the object has gone, unless the rules read it
+//! through the object's snapshot.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+use std::sync::Arc;
+use vizier_core::PlayerId;
+
+use super::{FlowId, GameInt, ObjectReference, TurnId, ZoneTransition};
+
+/// The facts of a game's past that its rules read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RulesHistory<R = ObjectReference, T = TurnId, F = FlowId> {
+    pub facts: Arc<Vec<HistoryFact<R, T, F>>>,
+}
+
+impl<R, T, F> Default for RulesHistory<R, T, F> {
+    fn default() -> Self {
+        Self {
+            facts: Arc::new(Vec::new()),
+        }
+    }
+}
+
+/// One fact, with when it happened and how long it is kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HistoryFact<R = ObjectReference, T = TurnId, F = FlowId> {
+    pub flow: F,
+    /// The turn it happened in.
+    pub turn: T,
+    pub span: HistorySpan,
+    pub kind: HistoryFactKind<R>,
+}
+
+/// How long a fact is kept.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum HistorySpan {
+    /// Until the turn it happened in ends.
+    Turn,
+    /// For the rest of the game.
+    Game,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HistoryFactKind<R = ObjectReference> {
+    /// A permanent became a target of a spell or ability controlled by its controller.
+    FriendlyTargeted { object: R },
+    /// This exact battlefield incarnation entered or changed to this controller this turn.
+    PermanentAcquired { permanent: R, controller: PlayerId },
+    /// This exact graveyard incarnation was discarded by this player this turn.
+    Discarded { player: PlayerId, card: R },
+    /// A nonland permanent left the battlefield this turn, regardless of destination.
+    NonlandPermanentLeft,
+    /// A spell was cast for its warp cost this turn, whether or not it resolved.
+    SpellWarped,
+    /// Damage dealt (120.3), with the source and object recipient's permanent
+    /// types at the damage event. A permanent source keeps its exact
+    /// incarnation's last-known reference if it departs during this turn.
+    Damage {
+        source: Option<R>,
+        source_types: u8,
+        recipient_types: u8,
+        recipient: HistoryRecipient<R>,
+        amount: GameInt,
+    },
+    /// A permanent dealt damage to a player or an object at some point in
+    /// the game: one fact however often, while the permanent remains.
+    DamagedThisGame {
+        source: R,
+        recipient: HistoryRecipient<R>,
+    },
+    /// A creature died (700.4). Its card arrivals are retained while those
+    /// exact incarnations remain in the graveyard.
+    Died { creature: R, arrivals: Vec<R> },
+    /// A permanent departed under this controller, regardless of destination.
+    PermanentLeft { controller: PlayerId },
+    /// Actual positive life gain, retained even if life is subsequently lost.
+    LifeGained { player: PlayerId },
+    /// Two or more nonland permanents entered under this controller this turn (celebration).
+    NonlandPermanentEntered { controller: PlayerId },
+    /// A player drew a card (121.1), the `ordinal`th they drew this turn,
+    /// counting from one. The card is named while it is in their hand.
+    Drew {
+        player: PlayerId,
+        card: Option<R>,
+        ordinal: u32,
+    },
+    /// A permanent was tapped to pay the cost of an ability of `source`.
+    TappedForAbility { permanent: Option<R>, source: R },
+    /// A player's turn ended: one fact a player, the latest.
+    TurnEnded { player: PlayerId },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HistoryRecipient<R = ObjectReference> {
+    Player(PlayerId),
+    Object(R),
+}
+
+impl<R, T, F> HistoryFact<R, T, F> {
+    /// This fact with its references, turn and flow mapped exactly.
+    ///
+    /// # Errors
+    /// The first mapping that fails.
+    pub fn try_map<R2, T2, F2, E>(
+        &self,
+        mut reference: impl FnMut(&R) -> Result<R2, E>,
+        turn: impl FnOnce(&T) -> Result<T2, E>,
+        flow: impl FnOnce(&F) -> Result<F2, E>,
+    ) -> Result<HistoryFact<R2, T2, F2>, E> {
+        let mut recipient = |value: &HistoryRecipient<R>| -> Result<HistoryRecipient<R2>, E> {
+            Ok(match value {
+                HistoryRecipient::Player(player) => HistoryRecipient::Player(*player),
+                HistoryRecipient::Object(object) => HistoryRecipient::Object(reference(object)?),
+            })
+        };
+        let kind = match &self.kind {
+            HistoryFactKind::FriendlyTargeted { object } => HistoryFactKind::FriendlyTargeted {
+                object: reference(object)?,
+            },
+            HistoryFactKind::PermanentAcquired {
+                permanent,
+                controller,
+            } => HistoryFactKind::PermanentAcquired {
+                permanent: reference(permanent)?,
+                controller: *controller,
+            },
+            HistoryFactKind::Damage {
+                source,
+                source_types,
+                recipient_types,
+                recipient: damaged,
+                amount,
+            } => HistoryFactKind::Damage {
+                recipient: recipient(damaged)?,
+                source: source.as_ref().map(&mut reference).transpose()?,
+                source_types: *source_types,
+                recipient_types: *recipient_types,
+                amount: *amount,
+            },
+            HistoryFactKind::DamagedThisGame {
+                source,
+                recipient: damaged,
+            } => HistoryFactKind::DamagedThisGame {
+                recipient: recipient(damaged)?,
+                source: reference(source)?,
+            },
+            HistoryFactKind::Died { creature, arrivals } => HistoryFactKind::Died {
+                creature: reference(creature)?,
+                arrivals: arrivals
+                    .iter()
+                    .map(&mut reference)
+                    .collect::<Result<_, _>>()?,
+            },
+            HistoryFactKind::Drew {
+                player,
+                card,
+                ordinal,
+            } => HistoryFactKind::Drew {
+                player: *player,
+                card: card.as_ref().map(&mut reference).transpose()?,
+                ordinal: *ordinal,
+            },
+            HistoryFactKind::TappedForAbility { permanent, source } => {
+                HistoryFactKind::TappedForAbility {
+                    source: reference(source)?,
+                    permanent: permanent.as_ref().map(&mut reference).transpose()?,
+                }
+            }
+            HistoryFactKind::LifeGained { player } => {
+                HistoryFactKind::LifeGained { player: *player }
+            }
+            HistoryFactKind::PermanentLeft { controller } => HistoryFactKind::PermanentLeft {
+                controller: *controller,
+            },
+            HistoryFactKind::NonlandPermanentEntered { controller } => {
+                HistoryFactKind::NonlandPermanentEntered {
+                    controller: *controller,
+                }
+            }
+            HistoryFactKind::Discarded { player, card } => HistoryFactKind::Discarded {
+                player: *player,
+                card: reference(card)?,
+            },
+            HistoryFactKind::NonlandPermanentLeft => HistoryFactKind::NonlandPermanentLeft,
+            HistoryFactKind::SpellWarped => HistoryFactKind::SpellWarped,
+            HistoryFactKind::TurnEnded { player } => HistoryFactKind::TurnEnded { player: *player },
+        };
+        Ok(HistoryFact {
+            flow: flow(&self.flow)?,
+            turn: turn(&self.turn)?,
+            span: self.span,
+            kind,
+        })
+    }
+
+    /// This fact as a viewer knows it, its references, turn and flow mapped:
+    /// a reference `reference` cannot map is forgotten where the fact can do
+    /// without it, and the fact is unknown where it cannot.
+    pub fn map_known<R2, T2, F2>(
+        &self,
+        mut reference: impl FnMut(&R) -> Option<R2>,
+        turn: impl FnOnce(&T) -> Option<T2>,
+        flow: impl FnOnce(&F) -> Option<F2>,
+    ) -> Option<HistoryFact<R2, T2, F2>> {
+        let mut recipient = |value: &HistoryRecipient<R>| -> Option<HistoryRecipient<R2>> {
+            Some(match value {
+                HistoryRecipient::Player(player) => HistoryRecipient::Player(*player),
+                HistoryRecipient::Object(object) => HistoryRecipient::Object(reference(object)?),
+            })
+        };
+        let kind = match &self.kind {
+            HistoryFactKind::FriendlyTargeted { object } => HistoryFactKind::FriendlyTargeted {
+                object: reference(object)?,
+            },
+            HistoryFactKind::PermanentAcquired {
+                permanent,
+                controller,
+            } => HistoryFactKind::PermanentAcquired {
+                permanent: reference(permanent)?,
+                controller: *controller,
+            },
+            HistoryFactKind::Damage {
+                source,
+                source_types,
+                recipient_types,
+                recipient: damaged,
+                amount,
+            } => HistoryFactKind::Damage {
+                recipient: recipient(damaged)?,
+                source: source.as_ref().and_then(&mut reference),
+                source_types: *source_types,
+                recipient_types: *recipient_types,
+                amount: *amount,
+            },
+            HistoryFactKind::DamagedThisGame {
+                source,
+                recipient: damaged,
+            } => HistoryFactKind::DamagedThisGame {
+                recipient: recipient(damaged)?,
+                source: reference(source)?,
+            },
+            HistoryFactKind::Died { creature, arrivals } => HistoryFactKind::Died {
+                creature: reference(creature)?,
+                arrivals: arrivals.iter().filter_map(&mut reference).collect(),
+            },
+            HistoryFactKind::Drew {
+                player,
+                card,
+                ordinal,
+            } => HistoryFactKind::Drew {
+                player: *player,
+                card: card.as_ref().and_then(&mut reference),
+                ordinal: *ordinal,
+            },
+            HistoryFactKind::TappedForAbility { permanent, source } => {
+                HistoryFactKind::TappedForAbility {
+                    source: reference(source)?,
+                    permanent: permanent.as_ref().and_then(&mut reference),
+                }
+            }
+            HistoryFactKind::LifeGained { player } => {
+                HistoryFactKind::LifeGained { player: *player }
+            }
+            HistoryFactKind::PermanentLeft { controller } => HistoryFactKind::PermanentLeft {
+                controller: *controller,
+            },
+            HistoryFactKind::NonlandPermanentEntered { controller } => {
+                HistoryFactKind::NonlandPermanentEntered {
+                    controller: *controller,
+                }
+            }
+            HistoryFactKind::Discarded { player, card } => HistoryFactKind::Discarded {
+                player: *player,
+                card: reference(card)?,
+            },
+            HistoryFactKind::NonlandPermanentLeft => HistoryFactKind::NonlandPermanentLeft,
+            HistoryFactKind::SpellWarped => HistoryFactKind::SpellWarped,
+            HistoryFactKind::TurnEnded { player } => HistoryFactKind::TurnEnded { player: *player },
+        };
+        Some(HistoryFact {
+            flow: flow(&self.flow)?,
+            turn: turn(&self.turn)?,
+            span: self.span,
+            kind,
+        })
+    }
+}
+
+impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
+    /// This history with `fact` recorded: a fact of the game is kept once,
+    /// and a player's turn ending replaces the one before.
+    pub fn record(&mut self, fact: HistoryFact<R, T, F>) {
+        if let HistoryFactKind::TurnEnded { player } = fact.kind {
+            Arc::make_mut(&mut self.facts).retain(|kept| {
+                kept.flow != fact.flow
+                    || !matches!(kept.kind, HistoryFactKind::TurnEnded { player: ended } if ended == player)
+            });
+        } else if (fact.span == HistorySpan::Game
+            || matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
+            && self.facts.iter().any(|kept| {
+                kept.span == fact.span
+                    && kept.flow == fact.flow
+                    && kept.kind == fact.kind
+                    && (fact.span == HistorySpan::Game || kept.turn == fact.turn)
+            })
+        {
+            return;
+        }
+        Arc::make_mut(&mut self.facts).push(fact);
+    }
+
+    /// This history with `old` gone: a reference the rules
+    /// read through a snapshot becomes the snapshot, any other is forgotten,
+    /// and a fact left naming nothing it is about is dropped.
+    pub fn follow_departure(&mut self, old: &R, snapshot: &R) {
+        let recipient_names_old = |recipient: &HistoryRecipient<R>| matches!(recipient, HistoryRecipient::Object(object) if object == old);
+        let names_old = |fact: &HistoryFact<R, T, F>| match &fact.kind {
+            HistoryFactKind::Damage {
+                source, recipient, ..
+            } => source.as_ref() == Some(old) || recipient_names_old(recipient),
+            HistoryFactKind::DamagedThisGame { source, recipient } => {
+                source == old || recipient_names_old(recipient)
+            }
+            HistoryFactKind::FriendlyTargeted { object } => object == old,
+            HistoryFactKind::PermanentAcquired { permanent, .. } => permanent == old,
+            HistoryFactKind::Died { creature, arrivals } => {
+                creature == old || arrivals.contains(old)
+            }
+            HistoryFactKind::Drew { card, .. } => card.as_ref() == Some(old),
+            HistoryFactKind::TappedForAbility { permanent, source } => {
+                permanent.as_ref() == Some(old) || source == old
+            }
+            HistoryFactKind::Discarded { card, .. } => card == old,
+            HistoryFactKind::PermanentLeft { .. }
+            | HistoryFactKind::NonlandPermanentLeft
+            | HistoryFactKind::SpellWarped
+            | HistoryFactKind::LifeGained { .. }
+            | HistoryFactKind::NonlandPermanentEntered { .. }
+            | HistoryFactKind::TurnEnded { .. } => false,
+        };
+        if !self.facts.iter().any(names_old) {
+            return;
+        }
+        let follow = |reference: &mut R| {
+            if reference == old {
+                *reference = snapshot.clone();
+            }
+        };
+        let forget = |reference: &mut Option<R>| {
+            if reference.as_ref() == Some(old) {
+                *reference = None;
+            }
+        };
+        Arc::make_mut(&mut self.facts).retain_mut(|fact| {
+            match &mut fact.kind {
+                HistoryFactKind::Damage {
+                    source, recipient, ..
+                } => {
+                    if let Some(source) = source {
+                        follow(source);
+                    }
+                    if let HistoryRecipient::Object(object) = recipient {
+                        follow(object);
+                    }
+                }
+                HistoryFactKind::DamagedThisGame { source, recipient } => {
+                    if recipient_names_old(recipient) {
+                        return false;
+                    }
+                    // An ability already on the stack can still ask what
+                    // this exact source incarnation damaged before it left.
+                    follow(source);
+                }
+                HistoryFactKind::FriendlyTargeted { object } => {
+                    if object == old {
+                        return false;
+                    }
+                }
+                HistoryFactKind::PermanentAcquired { permanent, .. } => follow(permanent),
+                HistoryFactKind::Died { creature, arrivals } => {
+                    follow(creature);
+                    arrivals.retain(|arrival| arrival != old);
+                }
+                HistoryFactKind::Drew { card, .. } => forget(card),
+                HistoryFactKind::TappedForAbility { permanent, source } => {
+                    forget(permanent);
+                    follow(source);
+                }
+                HistoryFactKind::Discarded { card, .. } => {
+                    if card == old {
+                        return false;
+                    }
+                }
+                HistoryFactKind::PermanentLeft { .. }
+                | HistoryFactKind::NonlandPermanentLeft
+                | HistoryFactKind::SpellWarped
+                | HistoryFactKind::LifeGained { .. }
+                | HistoryFactKind::NonlandPermanentEntered { .. }
+                | HistoryFactKind::TurnEnded { .. } => {}
+            }
+            true
+        });
+    }
+
+    /// This history as `turn` begins in `flow`: the facts of earlier turns
+    /// that last a turn are gone.
+    #[must_use]
+    pub fn at_turn(&self, flow: &F, turn: &T) -> Self {
+        Self {
+            facts: self
+                .facts
+                .iter()
+                .filter(|fact| {
+                    fact.span == HistorySpan::Game || &fact.flow != flow || &fact.turn == turn
+                })
+                .cloned()
+                .collect::<Vec<_>>()
+                .into(),
+        }
+    }
+}
+
+impl RulesHistory {
+    pub(super) fn follow_transition(&mut self, transition: &ZoneTransition) {
+        self.follow_departure(
+            &ObjectReference::Live(transition.old_object),
+            &ObjectReference::LastKnown(transition.last_known.id),
+        );
+    }
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ZNR.spare-supplies";
+case = "Spare Supplies enters tapped, draws on entry, and pays tap and sacrifice costs to draw again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Spare Supplies", "artifact", "enters tapped", "draw", "activated ability", "sacrifice"];
+covers = ["302.4", "603.6a", "602.2b", "701.17a", "121.2"];
+
+state {
+  mana A = { colorless: 6, black: 1 };
+  card "Spare Supplies" as $supplies { owner = A; controller = A; zone = hand; }
+  card "Spare Supplies" as $activator { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $entry_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $activation_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $supplies;
+  A cast "Artifact Possession" as $tap_witness targeting $activator;
+  A activate $activator ability printed 3;
+}

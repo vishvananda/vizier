@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Omni-Cheese Pizza",
+  "oracle_id": "73144877-1d37-4c7a-8493-3cef191b9211",
+  "collector_numbers": [
+    "176"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.life.chosen_x_life_gain",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.paid_mana_ability_cannot_pay",
+    "foundation.mana.sacrificed_mana_ability"
+  ],
+  "set_cases": [
+    "set.TMT.omni-cheese-pizza"
+  ]
+}

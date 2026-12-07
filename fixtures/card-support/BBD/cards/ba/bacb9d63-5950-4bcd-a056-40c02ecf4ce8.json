@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Hexplate Golem",
+  "oracle_id": "bacb9d63-5950-4bcd-a056-40c02ecf4ce8",
+  "collector_numbers": [
+    "237"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BBD.hexplate-golem",
+    "set.CN2.hexplate-golem",
+    "set.MBS.hexplate-golem"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.hexplate-golem",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 5,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    }
+  ]
+}

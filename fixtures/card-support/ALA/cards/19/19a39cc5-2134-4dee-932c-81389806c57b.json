@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Tidehollow Strix",
+  "oracle_id": "19a39cc5-2134-4dee-932c-81389806c57b",
+  "collector_numbers": [
+    "203"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ALA.tidehollow-strix",
+    "set.ALA.tidehollow-strix.deathtouch",
+    "set.ALA.tidehollow-strix.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.tidehollow-strix",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[black, blue]",
+        "power": 2,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALA.tidehollow-strix.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.tidehollow-strix.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

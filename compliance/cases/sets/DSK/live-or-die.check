@@ -1,0 +1,12 @@
+legal;
+$return.zone = A.graveyard;
+$destroy.zone = A.graveyard;
+$reanimate.zone = battlefield;
+$reanimate.controller = A;
+$destroy_target.zone = B.graveyard;
+$reanimate.tapped = false;
+$regenerable_destroy.zone = A.graveyard;
+$shield.zone = A.graveyard;
+$regenerating_target.zone = battlefield;
+$regenerating_target.tapped = true;
+stack.objects = [];

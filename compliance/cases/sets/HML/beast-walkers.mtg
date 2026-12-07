@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.HML.beast-walkers";
+case = "Beast Walkers gains banding until end of turn for a blocked attack band, then loses it at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Beast Walkers", "activated-ability", "banding", "until-end-of-turn"];
+covers = ["508.1e", "602.1", "602.2b", "611.2a", "702.22c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Beast Walkers" as $beast {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $companion {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Giant Spider" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Prodigal Sorcerer" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $second_companion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A activate $beast ability printed 1;
+  A activate $beast ability printed 1;
+  A attack [$beast, $companion] at B band [$beast, $companion] hold;
+  B block [$blocker -> $companion];
+  A assign combat_damage from $blocker = [$beast: 0, $companion: 2];
+  B attack [] at A;
+  B activate $pinger ability printed 1 targeting $beast;
+}

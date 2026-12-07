@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DKA.stormbound-geist";
+case = "Stormbound Geist blocks a flyer, leaves a ground attacker unblocked, and returns by undying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Stormbound Geist", "flying", "blocking-restriction", "undying"];
+covers = ["702.9a", "702.9b", "509.1b", "702.93a", "603.4", "400.7", "122.1a"];
+
+state {
+  mana B = { colorless: 2, black: 4 };
+  card "Stormbound Geist" as $countered { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Stormbound Geist" as $stolen { owner = A; controller = B; zone = battlefield; }
+
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Stormbound Geist" as $geist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gaea's Skyfolk" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast "Bilbo's Deadly Slice" as $remove_countered targeting $countered;
+  B cast "Bilbo's Deadly Slice" as $remove_stolen targeting $stolen;
+  B attack [$flyer, $ground] at A hold;
+  A block [$geist -> $flyer];
+}

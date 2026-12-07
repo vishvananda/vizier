@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.M13.griffin-protector";
+case = "Griffin excludes its own and opposing entries, stacks allied bonuses, and loses them at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13"];
+covers = ["603.2", "603.6a", "611.2a", "613.4c"];
+
+state {
+  mana B = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3, red: 1, blue: 2 };
+  card "Griffin Protector" as $griffin { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $griffin;
+  A cast "Urza's Bauble" as $artifact;
+  A pass priority;
+  B cast "Spectral Sailor" as $opponent;
+  A cast "Zealous Guardian" as $first;
+  A cast "Zealous Guardian" as $second;
+  A cast "Unnatural Speed" as $haste targeting $griffin;
+  A attack [$griffin] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

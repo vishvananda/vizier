@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.combat.regenerating_attacker_leaves_its_blocker_behind";
+case = "A regenerating attacker leaves combat and its blocker leaves with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage", "first-strike", "regeneration", "replacement-effect", "state-based-action"];
+covers = ["510.1", "510.4", "701.15a", "701.15b", "702.7b"];
+
+
+state {
+  card oracle "228f0afa-146b-4564-a380-71595cdf1ef4" as $striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "6ecc61ff-719a-405d-b02a-01607729d05c" as $shielded {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $guard {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $shielded ability printed 1;
+  A attack [$striker, $shielded] at B hold;
+  B block [$guard -> $shielded];
+}

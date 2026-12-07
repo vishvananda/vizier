@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.ULG.ghitu-slinger";
+case = "Ghitu Slinger damages a player, creature, and planeswalker on entry and pays its three-mana echo cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Ghitu Slinger", "echo", "entry-trigger", "damage", "target"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.30a", "603.6a", "120.3a"];
+
+state {
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ghitu Slinger" as $echo {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana B = { red: 1, colorless: 2 };
+
+  player B { life = 20; }
+  mana A = { red: 3, colorless: 6 };
+  card "Ghitu Slinger" as $source { owner = A; zone = hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Ghitu Slinger" as $creature_source { owner = A; zone = hand; }
+  card "Ghitu Slinger" as $walker_source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $creature_source;
+  A choose for $creature_source choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A cast $walker_source;
+  A choose for $walker_source choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

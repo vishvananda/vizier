@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.OTJ.djinn-of-fool-s-fall";
+case = "Djinn plots, casts for free later, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "plot"];
+covers = ["116.2", "702.170"];
+
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw_extra { owner = B; zone = library; }
+  card "Aven Skirmisher" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Djinn of Fool's Fall" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 4 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $subject;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

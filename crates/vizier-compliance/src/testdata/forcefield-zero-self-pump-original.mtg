@@ -1,0 +1,52 @@
+compliance = 3;
+id = "foundation.effects.chosen_unblocked_combat_prevention_consumes_zero";
+case = "A chosen combat shield survives a hit it cannot reduce and applies to the next larger hit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "combat", "double-strike", "prevention", "boundary:recipient-root-order", "persistence:partial-combat-shield"];
+covers = ["510.4", "609.7", "609.7b", "615.1a", "615.7", "615.8"];
+
+definitions {
+  card @forcefield {
+    name = "Generic Zero-Prevention Forcefield";
+    types = [artifact];
+    abilities {
+      activated prevent_chosen_unblocked_combat_damage_to_controller except 1 {
+        mana_cost = [generic 1];
+      }
+    }
+  }
+  card @attacker {
+    name = "Generic Growing Double Striker";
+    types = [creature]; power = 1; toughness = 4;
+    abilities {
+      keyword double_strike;
+      activated self_pump_until_end_of_turn 3 0 { mana_cost = [generic 1]; }
+    }
+  }
+}
+
+state {
+  card @forcefield as $forcefield { owner = B; controller = B; zone = battlefield; }
+  card @attacker as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B activate $forcefield ability printed 1;
+  B choose for $forcefield choice 0 = $attacker;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A activate $attacker ability printed 2;
+  A pass priority;
+  B pass priority;
+}

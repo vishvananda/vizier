@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Salvager of Secrets",
+  "oracle_id": "3e400e13-6cae-45e6-b5cc-5b5f9d74dec5",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_spell_return.instant",
+    "foundation.entry_spell_return.no_target",
+    "foundation.entry_spell_return.noncast_entry_source_leaves",
+    "foundation.entry_spell_return.rejects_creature",
+    "foundation.entry_spell_return.rejects_hand",
+    "foundation.entry_spell_return.rejects_opponent_graveyard",
+    "foundation.entry_spell_return.sorcery",
+    "foundation.entry_spell_return.target_leaves"
+  ],
+  "set_cases": [
+    "set.M19.salvager-of-secrets"
+  ]
+}

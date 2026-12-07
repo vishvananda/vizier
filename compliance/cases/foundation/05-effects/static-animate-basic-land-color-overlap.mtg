@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.static_animate_basic_land_color_overlap";
+case = "Overlapping basic-land animations compose and an optional color contribution applies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "color", "continuous-effect", "overlap", "static-ability", "type-change"];
+covers = ["105.3", "205.1b", "305.6", "604.1", "611.3a", "611.3b", "613.1d", "613.1e", "613.4b"];
+
+
+state {
+  card "Living Lands" as $forest_animator {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Kormus Bell" as $swamp_animator {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Bayou" as $bayou {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$bayou] at B hold;
+}

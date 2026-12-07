@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.role.sorcerer_other_attack_near_miss";
+case = "Sorcerer Role pumps only its host and scries only when that host attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-sorcerer", "scry", "attack"];
+covers = ["111.10", "303.4", "603.2", "701.22a", "704.5y"];
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "061e7fb2-2c04-4845-b60a-0e2512a2dec1" as $lectern { owner = A; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+actions {
+  A activate $lectern ability printed 1 targeting $subject;
+  A attack [$other] at B;
+}

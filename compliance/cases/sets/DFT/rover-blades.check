@@ -1,0 +1,15 @@
+legal;
+$equipped_rover.card_types = ["Artifact", "Creature"];
+$crew_rover.card_types = ["Artifact", "Creature"];
+$crew_rover.subtypes = ["Equipment", "Vehicle"];
+$helper_one.tapped = true;
+$helper_two.tapped = true;
+$second_crew.tapped = true;
+$bearer.damage = 0;
+$equipped_rover.damage = 1;
+$crew_rover.damage = 1;
+$crew_rover.power = 2;
+$crew_rover.toughness = 2;
+$bearer.zone = battlefield;
+B.life = 11;
+stack.objects = [];

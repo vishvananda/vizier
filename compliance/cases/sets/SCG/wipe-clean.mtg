@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.SCG.wipe-clean";
+case = "Wipe Clean exiles a target enchantment and cycles for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Wipe Clean", "exile", "enchantment", "cycling", "discard", "draw"];
+covers = ["701.11a", "702.29a"];
+
+
+state {
+  mana A = { white: 1, colorless: 4 };
+  card "Seal of Cleansing" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Wipe Clean" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Wipe Clean" as $wipe_clean targeting $target;
+  A activate $cycler ability printed 2;
+}

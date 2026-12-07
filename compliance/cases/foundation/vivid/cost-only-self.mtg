@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.vivid.cost_only_self";
+case = "A battlefield Vivid creature never discounts another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["vivid", "foundation"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+
+state {
+  card oracle "14fa0771-cf2b-4563-98b2-ff4ee24bce21" as $wu { owner = B; controller = A; zone = battlefield; }
+  card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $brg { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $duplicate { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, green: 1 };
+  card oracle "6c34674f-856b-4062-87d5-6ed73d9a9855" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "6189cd17-61aa-420a-ba53-5ddaf2bbc2ba" as $ordinary { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ordinary;
+}

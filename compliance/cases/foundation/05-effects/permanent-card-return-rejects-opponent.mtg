@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.permanent_card_return_rejects_opponent";
+case = "Permanent card graveyard return refuses opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "targeting"];
+covers = ["115.1a", "400.3", "601.2", "602.2", "608.2b", "608.2c"];
+
+template {
+  subject @subject from "Nature's Spiral";
+  parameters { pool = { green: 1, colorless: 1 }; }
+}
+
+
+state { card "Urza's Bauble" as $valid { owner = A; zone = graveyard; }
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = graveyard; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject targeting $target;
+}

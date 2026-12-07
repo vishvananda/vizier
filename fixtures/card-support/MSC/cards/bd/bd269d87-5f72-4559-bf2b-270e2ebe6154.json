@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "A.I.M. Bot",
+  "oracle_id": "bd269d87-5f72-4559-bf2b-270e2ebe6154",
+  "collector_numbers": [
+    "529"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.MSC.a-i-m-bot",
+    "set.MSC.a-i-m-bot.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSC.a-i-m-bot",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Robot\", \"Villain\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MSC.a-i-m-bot.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

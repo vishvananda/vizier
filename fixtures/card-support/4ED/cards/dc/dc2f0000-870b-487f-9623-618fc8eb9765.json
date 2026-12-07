@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Power Leak",
+  "oracle_id": "dc2f0000-870b-487f-9623-618fc8eb9765",
+  "collector_numbers": [
+    "92"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_enchantment_attaches",
+    "foundation.turn.upkeep_attached_controller_overpays_prevention",
+    "foundation.turn.upkeep_attached_controller_pays_any_amount_prevents_damage",
+    "foundation.turn.upkeep_attached_controller_pays_zero_takes_damage"
+  ],
+  "set_cases": [
+    "set.2ED.power_leak",
+    "set.2ED.power_leak_cancel_payment"
+  ]
+}

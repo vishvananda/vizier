@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.entry_target_counter_self";
+case = "The entering creature can target itself with its entry counter trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "enters-battlefield", "self-target", "trigger"];
+covers = ["115.1d", "122.1", "603.2", "608.2b"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card "Dauntless Survivor" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

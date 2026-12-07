@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.stack.optional_copy_declined";
+case = "Swarm Intelligence's controller can decline to copy Stroke of Genius";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["copy", "optional", "boundary:recipient-root-order", "persistence:optional-copy-declined"];
+covers = ["603.3", "608.2d", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4a7a5ea9-b633-459f-bcd4-40de53afce0e" as $swarm { owner = A; zone = battlefield; }
+  card oracle "0cc6d683-366f-4ae4-be60-20ad9621fdaf" as $stroke { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $remaining;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+  mana A = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast $stroke hold choosing { target_group 1 = [B]; variable x = 1; };
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $swarm choice 0 = [];
+  A pass priority; B pass priority;
+}

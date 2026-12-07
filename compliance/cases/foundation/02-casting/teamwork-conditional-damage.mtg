@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.teamwork.conditional-damage";
+case = "Repulsor Blast: teamwork payment and decline preserve every printed clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["teamwork", "additional-cost", "cast-history"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.194"];
+
+
+state {
+  mana A = { colorless: 6, red: 2 };
+  card oracle "150f920c-c942-4feb-824f-79dd9b531687" as $paid { owner = A; zone = hand; }
+  card oracle "150f920c-c942-4feb-824f-79dd9b531687" as $plain { owner = A; zone = hand; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $payer { owner = A; controller = A; zone = battlefield; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $first { owner = A; controller = B; zone = battlefield; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $second { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $paid choosing { choice 0 = true; sacrifice = $payer; target_group 1 = [$first]; };
+  A cast $plain choosing { target_group 1 = [$second]; };
+}

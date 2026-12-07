@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.heroic.counter";
+case = "A controller cast targeting its heroic creature triggers counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "heroic", "cast", "target", "trigger"];
+covers = ["207.2c", "601.2c", "603.2", "603.3"];
+
+
+state {
+  mana A = { green: 1, white: 1, colorless: 2, blue: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "09cc0faa-71d7-428b-9fc4-5ba09e244e89" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+}
+
+actions {
+  A cast $spell targeting $subject;
+}

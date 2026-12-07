@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Capashen Templar",
+  "oracle_id": "ab9ad5e2-2bf3-450d-9d5c-c7280d368e10",
+  "collector_numbers": [
+    "5"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.UDS.capashen-templar",
+    "set.UDS.capashen-templar.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.capashen-templar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.UDS.capashen-templar.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 0,
+        "toughness": 2,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

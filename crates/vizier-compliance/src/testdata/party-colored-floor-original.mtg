@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.party.colored_floor";
+case = "Excess party discount cannot pay a colored mana symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "party", "cost-reduction"];
+covers = ["700.8", "700.8a", "700.8b", "601.2f"];
+
+definitions {
+  card @cleric { name = "Generic Party Cleric"; types = [creature]; subtypes = [cleric]; power = 1; toughness = 3; }
+  card @rogue { name = "Generic Party Rogue"; types = [creature]; subtypes = [rogue]; power = 1; toughness = 3; }
+  card @scaled { name = "Generic Scaled Party Discount"; mana_cost = [generic 3, colored red 2]; types = [sorcery]; oracle_text = "This spell costs {2} less to cast for each creature in your party.\nDraw a card."; }
+}
+
+state {
+  card @cleric as $cleric { owner = A; controller = A; zone = battlefield; }
+  card @rogue as $rogue { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast @scaled as $subject;
+}

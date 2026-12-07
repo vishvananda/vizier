@@ -1,0 +1,12 @@
+legal;
+$source.zone = battlefield;
+$source.tapped = true;
+$copy.zone = battlefield;
+$copy.name = "Myr Propagator";
+$copy.owner = A;
+$copy.controller = A;
+$copy.power = 1;
+$copy.toughness = 1;
+$copy.tapped = false;
+A.mana[0].amount = absent;
+stack.objects = [];

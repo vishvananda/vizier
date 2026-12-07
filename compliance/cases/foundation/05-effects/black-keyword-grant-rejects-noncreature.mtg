@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.black_keyword_grant_rejects_noncreature";
+case = "Fang Skulkin's wither grant rejects a black noncreature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "negative"];
+covers = ["115.1a", "602.2b", "611.2a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Fang Skulkin" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Executioner's Capsule" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions { A activate $source ability printed 1 targeting $target; }

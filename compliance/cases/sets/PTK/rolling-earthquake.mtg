@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.PTK.rolling-earthquake";
+case = "Rolling Earthquake damages creatures without horsemanship and each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Rolling Earthquake", "damage", "horsemanship", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "120.3a", "120.3e", "608.2c", "702.31", "704.5g"];
+
+state {
+  mana A = { red: 1, colorless: 3 };
+  card "Wu Elite Cavalry" as $own_horse { owner = A; controller = A; zone = battlefield; }
+  card "Elvish Warrior" as $own_ground { owner = A; controller = A; zone = battlefield; }
+  card "Chapel Geist" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Rolling Earthquake" as $quake { owner = A; zone = hand; }
+  card "Wu Elite Cavalry" as $horse { owner = B; controller = B; zone = battlefield; }
+  card "Elvish Warrior" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $quake choosing { variable x = 3; };
+}

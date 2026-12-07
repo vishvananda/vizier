@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.emblem.target_opponent_draws";
+case = "Ob Nixilis's emblem survives the planeswalker and makes its owner lose life for each card drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "loyalty", "boundary:recipient-root-order", "persistence:created-emblem"];
+covers = ["114.1", "114.2", "114.3", "121.2", "603.2", "606.4", "704.5i"];
+
+state {
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $source {
+    owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8};
+  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $draw { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 3 targeting B;
+  checkpoint;
+  A activate $island1 ability printed 1;
+  A activate $island2 ability printed 1;
+  A activate $island3 ability printed 1;
+  A cast $draw hold;
+  A pass priority;
+  B pass priority;
+  B choose for $draw choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

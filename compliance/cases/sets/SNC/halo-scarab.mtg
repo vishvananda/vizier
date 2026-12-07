@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SNC.halo-scarab";
+case = "Halo Scarab exiles itself from its graveyard to create and spend a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Halo Scarab", "artifact", "creature", "graveyard", "exile", "treasure", "mana"];
+covers = ["111.10a", "605.1a", "602.2b", "602.5"];
+
+# Composes existing graveyard activation and Treasure shapes; recipient support unverified.
+# Existing graveyard source-exile activation and Treasure token owners are reused.
+# Positive foundation: treasure_created_and_spent; artifact characteristics: treasure_artifact_characteristics.
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Halo Scarab" as $scarab { owner = A; controller = A; zone = A.graveyard; }
+  card "Shock" as $spell { owner = A; controller = A; zone = A.hand; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $scarab ability printed 1 creating $treasure;
+  B pass priority;
+  A cast $spell targeting B;
+}

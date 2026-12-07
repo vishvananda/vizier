@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ATQ.artifact_blast";
+case = "Artifact Blast counters a target artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Artifact Blast", "counter", "stack", "targeting"];
+covers = ["115.1a", "608.2b", "701.5a"];
+
+state {
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast "Sol Ring" as $ring hold;
+  A pass priority;
+  B cast "Artifact Blast" as $blast targeting $ring;
+}

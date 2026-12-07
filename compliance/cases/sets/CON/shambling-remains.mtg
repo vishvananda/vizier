@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.CON.shambling-remains";
+case = "Shambling Remains cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Shambling Remains", "creature", "can't-block", "unearth"];
+covers = ["509.1a", "702.84a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Shambling Remains" as $remains {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$remains -> $attacker];
+}

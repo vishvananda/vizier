@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.VIS.suq-ata-lancer";
+case = "Suq'Ata Lancer weakens nonflanking blockers only and attacks immediately with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "combat", "flanking", "trigger", "until-end-of-turn"];
+covers = ["509.1", "603.2", "608.2", "611.2a", "613.4c", "702.25"];
+
+state {
+  card "Suq'Ata Lancer" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Benalish Cavalry" as $immune { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $ordinary { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Suq'Ata Lancer" as $defensive_flanker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject, $ordinary] at B hold;
+  B block [$blocker -> $subject, $immune -> $subject, $defensive_flanker -> $ordinary];
+  A pass priority; B pass priority;
+}

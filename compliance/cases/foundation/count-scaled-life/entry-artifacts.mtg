@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.count_scaled_life.entry_artifacts";
+case = "Filigree Angel counts itself and another artifact under its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "battlefield", "entry-trigger"];
+covers = ["603.6a", "608.2h"];
+
+state {
+  mana A = { colorless: 5, white: 2, blue: 1 };
+  player A { life = 20; }
+  card oracle "4a261c42-825d-4965-8ea7-80d50c43474e" as $angel { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $borrowed_artifact { owner = B; controller = A; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $angel hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.demonic-consultation";
+case = "Demonic Consultation exiles its top six and revealed misses before putting the named card into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Demonic Consultation", "card-name", "exile", "library", "reveal"];
+covers = ["401.5", "608.2c", "701.23", "701.23a", "701.23d", "701.23e"];
+
+state {
+  card "Demonic Consultation" as $consult { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Island" as $named;
+    card "Mountain" as $miss;
+    card "Mountain" as $six_one;
+    card "Forest" as $six_two;
+    card "Swamp" as $six_three;
+    card "Plains" as $six_four;
+    card "Mountain" as $six_five;
+    card "Forest" as $six_six;
+  }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $consult;
+  A choose for $consult choice 0 = Island;
+}

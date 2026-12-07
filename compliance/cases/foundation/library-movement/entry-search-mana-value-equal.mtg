@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_movement.entry_search_mana_value_equal";
+case = "An optional search finds only an artifact with the specified mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "mana-value", "shuffle", "boundary:recipient-root-order", "trigger", "optional", "persistence:entry-search-mana-value-equal"];
+covers = ["202.3", "608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 2, blue: 1 };
+  zone A.library bottom_to_top {
+    card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone;
+    card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $icy;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+}
+
+actions {
+  A cast oracle "c2b51295-8820-425f-a517-55231123c7de" as $source;
+  checkpoint;
+  A choose for $source choice 0 = $source;
+  checkpoint;
+  A choose for $source choice 0 = [$stone];
+}

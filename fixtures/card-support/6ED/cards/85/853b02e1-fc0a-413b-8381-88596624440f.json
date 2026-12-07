@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Segovian Leviathan",
+  "oracle_id": "853b02e1-fc0a-413b-8381-88596624440f",
+  "collector_numbers": [
+    "97"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.4ED.segovian-leviathan",
+    "set.4ED.segovian-leviathan.islandwalk",
+    "set.5ED.segovian-leviathan",
+    "set.5ED.segovian-leviathan.islandwalk",
+    "set.6ED.segovian-leviathan",
+    "set.6ED.segovian-leviathan.islandwalk",
+    "set.LEG.segovian-leviathan",
+    "set.LEG.segovian-leviathan.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.segovian-leviathan",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Leviathan\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.6ED.segovian-leviathan.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

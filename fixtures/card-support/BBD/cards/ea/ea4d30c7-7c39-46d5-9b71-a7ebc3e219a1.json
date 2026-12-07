@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Daggerback Basilisk",
+  "oracle_id": "ea4d30c7-7c39-46d5-9b71-a7ebc3e219a1",
+  "collector_numbers": [
+    "194"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.BBD.daggerback-basilisk",
+    "set.BBD.daggerback-basilisk.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.daggerback-basilisk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Basilisk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.BBD.daggerback-basilisk.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

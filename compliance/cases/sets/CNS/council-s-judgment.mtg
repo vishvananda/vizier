@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.CNS.council-s-judgment";
+case = "Tied positive votes exile both nonlands through shroud and leave zero-vote and excluded permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "will-of-the-council", "voting"];
+covers = ["207.2c", "701.32", "608.2c"];
+
+state {
+  card "Council's Judgment" as $subject { owner = A; zone = hand; }
+  mana A = { white: 3 };
+  card "Inkwell Leviathan" as $left { owner = B; controller = B; zone = battlefield; }
+  card "Inkwell Leviathan" as $right { owner = B; controller = B; zone = battlefield; }
+  card "Inkwell Leviathan" as $unvoted { owner = B; controller = B; zone = battlefield; }
+  card "Inkwell Leviathan" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$left];
+  B choose for $subject choice 0 = [$right];
+
+}

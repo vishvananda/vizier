@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.entry_modifies_other_creatures";
+case = "Shefet Archfiend weakens creatures on both sides and excludes itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "power-toughness", "creature-group"];
+covers = ["603.2", "611.2c", "704.5f"];
+
+state {
+  mana A = { black: 2, colorless: 5 };
+  card oracle "06355d3f-a82d-4f12-a399-016a12824795" as $source { owner = A; zone = A.hand; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $ally { owner = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $opponent { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+}

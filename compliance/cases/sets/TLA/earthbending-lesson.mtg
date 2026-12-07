@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.TLA.earthbending-lesson";
+case = "Earthbending Lesson earthbends a land using its canonical Oracle ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "earthbend"];
+covers = ["701.66a", "603.7", "122.1", "302.6"];
+
+state {
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, colorless: 6, black: 1 };
+}
+actions {
+  A cast "Earthbending Lesson" as $spell targeting $land;
+  A attack [$land] at B;
+  A cast "Wander Off" as $exile targeting $land;
+}

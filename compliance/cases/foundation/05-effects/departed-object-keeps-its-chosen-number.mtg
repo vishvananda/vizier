@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.departed_object_keeps_its_chosen_number";
+case = "A permanent that chose a number for itself can leave the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "damage", "last-known-information", "trigger", "upkeep", "zone-change"];
+covers = ["113.7a", "400.7", "603.2", "608.2h"];
+
+state {
+  turn {
+    number = 2; active = B; phase = ending; step = end; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Shapeshifter" as $shape {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lightning Bolt" as $bolt { owner = B; zone = hand; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $shape choice 0 = 6;
+  A pass priority;
+  B cast $bolt targeting $shape;
+}

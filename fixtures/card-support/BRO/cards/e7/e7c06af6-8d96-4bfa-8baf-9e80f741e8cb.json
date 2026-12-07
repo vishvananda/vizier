@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "name": "Tyrant of Kher Ridges",
+  "oracle_id": "e7c06af6-8d96-4bfa-8baf-9e80f741e8cb",
+  "collector_numbers": [
+    "154",
+    "341"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.BRO.tyrant-of-kher-ridges",
+    "set.BRO.tyrant-of-kher-ridges.activated-pump",
+    "set.BRO.tyrant-of-kher-ridges.enters-damage",
+    "set.BRO.tyrant-of-kher-ridges.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BRO.tyrant-of-kher-ridges",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.BRO.tyrant-of-kher-ridges.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 3,
+        "power": 4,
+        "power_change": 1,
+        "toughness": 5,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.BRO.tyrant-of-kher-ridges.enters-damage",
+      "template": "foundation.effects.enters_damage_any_target",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ red: 2, colorless: 4 }"
+      }
+    },
+    {
+      "case_id": "set.BRO.tyrant-of-kher-ridges.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

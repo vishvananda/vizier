@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.JUD.lost-in-thought";
+case = "Lost in Thought permits its creature controller to exile three graveyard cards and resume activation and attacking until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "aura", "restriction", "activated-ability"];
+covers = ["303.4a", "508.1c", "509.1b", "602.1", "605.1a", "611.3b", "116.2c"];
+
+
+state {
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $grave0 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $grave1 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $grave2 { owner = A; zone = graveyard; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast oracle "820ba630-c543-491c-8c77-ada69b01c79d" as $lock targeting $host;
+  A activate $lock ability printed 2;
+  A choose for $lock choice 0 = $grave0;
+  A choose for $lock choice 0 = $grave1;
+  A choose for $lock choice 0 = $grave2;
+  A activate $host ability printed 2;
+  A attack [$host] at B;
+}

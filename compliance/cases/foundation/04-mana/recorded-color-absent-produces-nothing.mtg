@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.recorded_color_absent_produces_nothing";
+case = "No recorded color means no mana, including colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = A; zone = battlefield; }
+  card oracle "0396ef40-3774-4684-9971-160aaccf6ac6" as $source { owner = A; zone = battlefield; }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A activate $source ability printed 2;
+  A cast $payment targeting $target;
+}

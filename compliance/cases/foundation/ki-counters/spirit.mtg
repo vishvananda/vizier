@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.ki-counters.spirit";
+case = "A Spirit cast adds exactly one optional ki counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ki-counters", "boundary:recipient-root-order"];
+covers = ["122.1", "603.2", "603.3", "608.2d", "601.2b", "602.2b"];
+# Shared counter changes: vizier-engine::counter; exact payments: counter_cost::plan_quantities.
+# Paired execution and recipient-root-order audit cover the issued action and payment boundaries.
+
+state {
+  mana A = { blue: 1 };
+  card oracle "bb23221a-f1d0-421d-9769-132e2b26b804" as $subject { owner = A; controller = A; zone = battlefield; counters = {"ki": 2, "charge": 4}; }
+}
+actions {
+  A cast oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spell;
+  A choose for $subject choice 0 = $subject;
+  A pass priority; B pass priority;
+}

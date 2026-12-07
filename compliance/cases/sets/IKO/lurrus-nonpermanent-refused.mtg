@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.IKO.lurrus-nonpermanent-refused";
+case = "An otherwise payable instant is outside Lurrus’s casting permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "casting", "graveyard", "companion"];
+covers = ["601.2", "601.3"];
+
+state {
+  card oracle "3bc757c1-3adb-4321-8832-8e1cc9e687f7" as $lurrus { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting B;
+}

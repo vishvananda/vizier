@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.casting.foretell_near_miss";
+case = "A card without foretell cannot take the foretell special action";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "foretell", "near-miss"];
+covers = ["702.143a"];
+
+state {
+  card oracle "0c7163e6-f5a1-45a5-88c2-19dd9ef0a587" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+
+actions { A activate $subject ability printed 1; }

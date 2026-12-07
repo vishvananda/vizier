@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.activated-trample";
+case = "An activated ability grants trample for combat damage assignment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activated-ability", "trample", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "702.19a"];
+
+state {
+  card "Krosan Groundshaker" as $groundshaker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $groundshaker ability printed 1 targeting $groundshaker;
+  A attack [$groundshaker] at B hold;
+  B block [$blocker -> $groundshaker];
+  A assign combat_damage from $groundshaker = [$blocker: 2, B: 4];
+}

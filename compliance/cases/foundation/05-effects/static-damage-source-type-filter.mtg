@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.static_damage_source_type_filter";
+case = "Static damage prevention filters sources by their current permanent types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "prevention", "source", "static-ability"];
+covers = ["120.3", "604.1", "609.7", "611.3b", "615.1a"];
+
+state {
+  card "Ashnod's Transmogrant" as $transmogrant { owner = A; zone = battlefield; }
+  card "Argothian Treefolk" as $ward { owner = A; controller = A; zone = battlefield; }
+  card "Orcish Artillery" as $artifact_pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Prodigal Sorcerer" as $creature_pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $transmogrant ability printed 1 targeting $artifact_pinger;
+  A activate $artifact_pinger ability printed 1 targeting $ward;
+  A activate $creature_pinger ability printed 1 targeting $ward;
+}

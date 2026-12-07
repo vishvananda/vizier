@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SCG.uncontrolled-infestation";
+case = "Uncontrolled Infestation destroys its enchanted nonbasic land when tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Uncontrolled Infestation", "aura", "attachment", "destroy", "land", "tap", "trigger"];
+covers = ["303.4", "305.6", "603.1", "603.2", "603.3", "608.2c", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 2 };
+  card "Uncontrolled Infestation" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Icy Manipulator" as $tapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $land;
+  A activate $tapper ability printed 1 targeting $land;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.HML.grandmother-sengir";
+case = "Grandmother Sengir pays and taps to give a surviving creature exactly -1/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Grandmother Sengir", "activated-ability", "-1/-1", "until end of turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4b", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Grandmother Sengir" as $sengir { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Barbarian Horde" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A activate $sengir ability printed 1 targeting $victim;
+  A pass priority;
+  B pass priority;
+}

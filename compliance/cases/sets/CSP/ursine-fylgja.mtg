@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.CSP.ursine-fylgja";
+case = "Ursine Fylgja starts with four healing counters, prevents one of two damage instances by spending one, then restores a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Ursine Fylgja", "counter", "damage", "prevention", "duration", "mana"];
+covers = ["106.1a", "106.1b", "106.3", "122.1", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  card "Rod of Ruin" as $probe_two { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 12, white: 2 };
+  card "Ursine Fylgja" as $fylgja { owner = A; controller = A; zone = hand; }
+  card "Rod of Ruin" as $probe { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $fylgja;
+  A activate $fylgja ability printed 2;
+  A activate $probe ability printed 1 targeting $fylgja;
+  A activate $probe_two ability printed 1 targeting $fylgja;
+  A activate $fylgja ability printed 3;
+}

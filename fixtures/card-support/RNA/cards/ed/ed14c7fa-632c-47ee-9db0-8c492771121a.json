@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Burn Bright",
+  "oracle_id": "ed14c7fa-632c-47ee-9db0-8c492771121a",
+  "collector_numbers": [
+    "93"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_controlled_expires",
+    "foundation.effects.spell_pump_controlled_snapshot"
+  ],
+  "set_cases": [
+    "set.J22.burn-bright",
+    "set.J22.burn-bright.spell-pump-controlled",
+    "set.J22.burn-bright.spell-pump-controlled-expires",
+    "set.M21.burn-bright",
+    "set.M21.burn-bright.spell-pump-controlled",
+    "set.M21.burn-bright.spell-pump-controlled-expires",
+    "set.RNA.burn-bright",
+    "set.RNA.burn-bright.spell-pump-controlled",
+    "set.RNA.burn-bright.spell-pump-controlled-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.burn-bright",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.RNA.burn-bright.spell-pump-controlled",
+      "template": "foundation.effects.spell_pump_controlled_snapshot",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.RNA.burn-bright.spell-pump-controlled-expires",
+      "template": "foundation.effects.spell_pump_controlled_expires",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

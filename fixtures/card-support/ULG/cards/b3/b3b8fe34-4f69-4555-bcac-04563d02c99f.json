@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Thran War Machine",
+  "oracle_id": "b3b8fe34-4f69-4555-bcac-04563d02c99f",
+  "collector_numbers": [
+    "134"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.oracle_echo_attacker_rejects_omission",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.ULG.thran-war-machine"
+  ]
+}

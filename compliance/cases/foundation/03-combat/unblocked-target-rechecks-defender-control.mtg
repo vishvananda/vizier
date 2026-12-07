@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.combat.unblocked_target_rechecks_defender_control";
+case = "An unblocked attack trigger loses its target when another defender takes control of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "combat", "targeting", "multiplayer", "persistence:defending-player-target-resolution"];
+covers = ["508.1b", "509.1h", "603.3d", "608.2b", "802.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card "Necrite" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $other_attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $target { owner = B; zone = battlefield; }
+  card "Ray of Command" as $ray { owner = C; zone = hand; }
+  card "Island" as $island { owner = C; zone = battlefield; }
+  card "Swamp" as $swamp1 { owner = C; zone = battlefield; }
+  card "Swamp" as $swamp2 { owner = C; zone = battlefield; }
+  card "Swamp" as $swamp3 { owner = C; zone = battlefield; }
+}
+
+actions {
+  A attack [$source -> B, $other_attacker -> C] at B hold;
+  B block [];
+  A choose for $source choice 0 = $target;
+  checkpoint;
+  A pass priority; B pass priority;
+  C cast $ray targeting $target hold;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

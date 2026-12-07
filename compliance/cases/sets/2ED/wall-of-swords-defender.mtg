@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.wall_of_swords_defender";
+case = "Wall of Swords cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "combat", "defender", "flying", "illegal"];
+covers = ["508.1c", "702.3a", "702.3b"];
+
+state {
+  card "Wall of Swords" as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$wall] at B hold;
+}

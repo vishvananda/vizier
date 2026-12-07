@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.40K.exotic-orchard-cycle";
+case = "Exotic Orchards need a land that independently produces the chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Exotic Orchard", "mana", "color-choice", "opponent", "land"];
+covers = ["106.5", "106.7", "602.2b", "605.3b"];
+
+state {
+  mana A = { colorless: 0 };
+  mana B = { colorless: 0 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Exotic Orchard" as $ours { owner = A; controller = A; zone = battlefield; }
+  card "Exotic Orchard" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; zone = hand; }
+  card "Llanowar Elves" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $ours ability printed 1;
+  A play $forest;
+  A pass priority;
+  B activate $theirs ability printed 1 producing green;
+  B cast "Mending Touch" as $consumer targeting $target;
+}

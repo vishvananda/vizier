@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.casting.instant_sorcery_cost_sorcery";
+case = "Controller pays only colored mana after the printed generic discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "spell-cost-reduction", "instant", "sorcery"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Goblin Electromancer";
+}
+
+state {
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Goblin Electromancer" as $additional_reducer { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Stone Rain" as $spell targeting $land;
+}

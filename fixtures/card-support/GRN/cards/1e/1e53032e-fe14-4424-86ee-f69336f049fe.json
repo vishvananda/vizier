@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Douser of Lights",
+  "oracle_id": "1e53032e-fe14-4424-86ee-f69336f049fe",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.GRN.douser-of-lights"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.douser-of-lights",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Horror\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

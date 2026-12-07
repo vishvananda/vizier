@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "name": "Abzan Battle Priest",
+  "oracle_id": "1b44fe0a-4a99-4166-b0b3-102b36b54ffa",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.countered_creatures.flying_no_counter",
+    "foundation.countered_creatures.flying_opponent",
+    "foundation.countered_creatures.flying_wrong_counter",
+    "foundation.countered_creatures.last_counter_removed",
+    "foundation.countered_creatures.source_leaves",
+    "foundation.outlast.activation",
+    "foundation.outlast.end_step",
+    "foundation.outlast.insufficient_mana",
+    "foundation.outlast.nonempty_stack",
+    "foundation.outlast.opponent_turn",
+    "foundation.outlast.pending",
+    "foundation.outlast.summoning_sick",
+    "foundation.outlast.tapped",
+    "foundation.outlast.wrong_mana"
+  ],
+  "set_cases": [
+    "set.KTK.abzan-battle-priest"
+  ]
+}

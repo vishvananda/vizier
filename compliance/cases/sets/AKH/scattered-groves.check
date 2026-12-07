@@ -1,0 +1,12 @@
+legal;
+$entered.tapped = true;
+$green_spell.zone = battlefield;
+$white_spell.zone = battlefield;
+$cycler.zone = A.graveyard;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+stack.objects = [];
+$green_source.tapped = true;
+$green_source.zone = battlefield;
+$white_source.tapped = true;
+$white_source.zone = battlefield;

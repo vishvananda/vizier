@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.WOE.mintstrosity";
+case = "Mintstrosity dying creates a Food artifact with its paid sacrifice ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Mintstrosity", "food", "dies", "create-token", "life-gain"];
+covers = ["111.10b", "603.6c", "608.2c", "701.17a"];
+
+state {
+  mana A = { colorless: 3, black: 2 };
+  card "Mintstrosity" as $monster { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $monster;
+  A activate $created_token_1 ability printed 1;
+}

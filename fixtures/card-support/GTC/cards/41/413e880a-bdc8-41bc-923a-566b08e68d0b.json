@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Crackling Perimeter",
+  "oracle_id": "413e880a-bdc8-41bc-923a-566b08e68d0b",
+  "collector_numbers": [
+    "88"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.gate_tap_opponent_damage",
+    "foundation.effects.gate_tap_opponent_damage_rejects_non_gate",
+    "foundation.effects.gate_tap_opponent_damage_rejects_opponent",
+    "foundation.effects.gate_tap_opponent_damage_rejects_tapped"
+  ],
+  "set_cases": [
+    "set.GTC.crackling-perimeter"
+  ]
+}

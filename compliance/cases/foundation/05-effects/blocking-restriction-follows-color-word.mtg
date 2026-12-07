@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.blocking_restriction_follows_color_word";
+case = "Changing the color in a static blocking restriction stops a blocker of the new color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "text-changing", "aura", "blocking", "illegal"];
+covers = ["509.1b", "611.3b", "612.1", "612.2"];
+
+state {
+  card "Grizzly Bears" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Elvish Mystic" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "White Scarab" as $aura { owner = A; zone = hand; }
+  card "Sleight of Mind" as $sleight { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1 };
+}
+
+actions {
+  A cast $aura targeting $walker;
+  A cast $sleight targeting $aura;
+  A choose for $sleight choice 0 = color_words white green;
+  A attack [$walker] at B hold;
+  B block [$blocker -> $walker];
+}

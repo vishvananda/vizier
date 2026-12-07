@@ -1,0 +1,52 @@
+[package]
+name = "vizier-content-magic-compiler"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["oracle-grammar"]
+oracle-grammar = ["dep:oracle-ir", "dep:oracle-ir-grammar", "dep:flate2", "dep:sha2"]
+
+[dependencies]
+flate2 = { version = "1.1", optional = true }
+oracle-ir = { version = "=0.17.1", optional = true }
+oracle-ir-grammar = { version = "=0.20.1", features = ["embedded-grammar"], optional = true }
+vizier-content-text.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = { workspace = true, optional = true }
+vizier-content-magic.workspace = true
+vizier-core.workspace = true
+vizier-rules.workspace = true
+
+[[bin]]
+name = "cardpack"
+path = "src/bin/cardpack.rs"
+
+[[bin]]
+name = "oracle-grammar-audit"
+path = "src/bin/oracle-grammar-audit.rs"
+required-features = ["oracle-grammar"]
+
+[[bin]]
+name = "rules-text-report"
+path = "src/bin/rules-text-report.rs"
+
+[[bin]]
+name = "middle-tier-census"
+path = "src/bin/middle-tier-census.rs"
+required-features = ["oracle-grammar"]
+
+[[bin]]
+name = "capacity-cardpack"
+path = "src/bin/capacity-cardpack.rs"
+required-features = ["oracle-grammar"]
+
+[[example]]
+name = "refresh_analysis_cardpacks"
+required-features = ["oracle-grammar"]
+
+[lints]
+workspace = true

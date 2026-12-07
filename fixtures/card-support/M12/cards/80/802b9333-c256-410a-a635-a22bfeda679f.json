@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Assault Griffin",
+  "oracle_id": "802b9333-c256-410a-a635-a22bfeda679f",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.GTC.assault-griffin",
+    "set.GTC.assault-griffin.flying",
+    "set.M11.assault-griffin",
+    "set.M11.assault-griffin.flying",
+    "set.M12.assault-griffin",
+    "set.M12.assault-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.assault-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M12.assault-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

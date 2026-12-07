@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.TMP.dauthi-slayer";
+case = "Dauthi Slayer's shadow prevents a nonshadow creature from blocking it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Dauthi Slayer", "shadow", "blocker-restriction", "attack-each-combat"];
+covers = ["508.1a", "508.1d", "509.1b", "702.28a", "702.28b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dauthi Slayer" as $slayer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$slayer] at B hold;
+  B block [$blocker -> $slayer];
+}

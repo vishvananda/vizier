@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MIR.jolrael-s-centaur";
+case = "Jolrael's Centaur shrugs off targeting and reduces only nonflanking blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Jolrael's Centaur", "shroud", "flanking", "combat"];
+covers = ["115.1a", "509.1", "603.2", "611.2a", "702.18a", "702.25"];
+
+state {
+  card "Jolrael's Centaur" as $centaur {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ancient Crab" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Benalish Cavalry" as $flanking_blocker { counters = {"-1/-1": 1, "+0/+1": 4};
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$centaur] at B hold;
+  B block [$blocker -> $centaur, $flanking_blocker -> $centaur];
+  A pass priority;
+  B pass priority;
+}

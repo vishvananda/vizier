@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Keen-Eyed Archers",
+  "oracle_id": "0ace32d6-7261-447c-9ee2-e03febaab91b",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.POR.keen-eyed-archers",
+    "set.POR.keen-eyed-archers.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.keen-eyed-archers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Archer\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.POR.keen-eyed-archers.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

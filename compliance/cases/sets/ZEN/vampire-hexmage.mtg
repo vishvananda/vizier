@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZEN.vampire_hexmage";
+case = "Vampire Hexmage removes all kinds of counters from an opposing Spacecraft";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "counter", "activated-ability", "station"];
+covers = ["122.1", "602.2b", "721.2a", "721.2b"];
+state {
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $ship { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $unrelated { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "fcb2a95b-cef0-4b29-8b2b-538f380aff2b" as $hexmage { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $ship ability printed 1 choosing { sacrifice = $pilot; };
+  A pass priority;
+  B activate $hexmage ability printed 2 targeting $ship;
+}

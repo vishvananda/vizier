@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.10E.femeref-archers";
+case = "Femeref Archers taps to deal 4 damage to a flying attacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Femeref Archers", "activated-ability", "tap", "damage", "attacking", "flying"];
+covers = ["506.4", "602.1", "602.2b", "608.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Femeref Archers" as $archers {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Azure Drake" as $attacker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $archers ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+}

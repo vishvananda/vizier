@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Regress",
+  "oracle_id": "2fa763ad-4d94-4c3a-a099-13ac22c09ce4",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.return_permanent_activated",
+    "foundation.effects.return_permanent_artifact_owner",
+    "foundation.effects.return_permanent_creature",
+    "foundation.effects.return_permanent_enchantment",
+    "foundation.effects.return_permanent_land",
+    "foundation.effects.return_permanent_land_creature",
+    "foundation.effects.return_permanent_planeswalker",
+    "foundation.effects.return_permanent_rejects_graveyard",
+    "foundation.effects.return_permanent_rejects_hand"
+  ],
+  "set_cases": [
+    "set.MRD.regress"
+  ]
+}

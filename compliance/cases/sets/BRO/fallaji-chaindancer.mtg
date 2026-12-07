@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.BRO.fallaji-chaindancer";
+case = "Fallaji Chaindancer hits twice after gaining double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Fallaji Chaindancer", "activated-ability", "double-strike", "duration", "combat"];
+covers = ["602.2b", "611.2a", "613.1f", "510.4", "702.4b"];
+
+state {
+  mana A = { red: 2 };
+  card "Fallaji Chaindancer" as $chaindancer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $chaindancer ability printed 1;
+  A attack [$chaindancer] at B;
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Burrog Banemaker",
+  "oracle_id": "c531801c-acf0-45ae-a112-054cc5ccb6ed",
+  "collector_numbers": [
+    "75"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.SOS.burrog-banemaker",
+    "set.SOS.burrog-banemaker.activated-pump",
+    "set.SOS.burrog-banemaker.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOS.burrog-banemaker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Frog\", \"Warlock\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SOS.burrog-banemaker.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.SOS.burrog-banemaker.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

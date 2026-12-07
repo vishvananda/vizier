@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.attached_saga_departure_draw";
+case = "A nonartifact nonlegendary Saga is historic for departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura"];
+covers = ["303.4a", "603.10a", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 8, colorless: 8 };
+  card "The Weatherseed Treaty" as $historic { owner = A; controller = A; zone = battlefield; }
+  card "Fervor" as $ordinary { owner = A; controller = A; zone = battlefield; }
+  card "Curator's Ward" as $ward { owner = A; zone = hand; }
+  card "Curator's Ward" as $other_ward { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card "Urza's Bauble" as $undrawn;
+  card "Urza's Bauble" as $draw_two;
+  card "Urza's Bauble" as $draw_one;
+  }
+}
+actions {
+
+  A cast $ward targeting $historic;
+  A cast $other_ward targeting $ordinary;
+  A cast "Boomerang" as $ordinary_bounce targeting $ordinary;
+  A cast "Boomerang" as $historic_bounce targeting $historic;
+
+}

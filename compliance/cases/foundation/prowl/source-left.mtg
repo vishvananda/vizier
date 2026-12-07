@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.prowl.source_left";
+case = "Prowl remembers qualifying damage after the Rogue leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "prowl", "persistence:prowl-source-left", "casting", "combat"];
+covers = ["702.76a", "601.2b", "601.2f", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 0 };
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7bc4a0a0-f06e-4074-95a8-67a5d8fdfef9" as $subject { owner = A; zone = hand; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+}
+actions {
+  checkpoint;
+A attack [$attacker] at B;
+  checkpoint;
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $attacker;
+  checkpoint;
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+}

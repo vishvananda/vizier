@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DRK.knights-of-thorn";
+case = "Knights of Thorn bands an attack and prevents red combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Knights of Thorn", "banding", "combat", "damage", "protection", "red"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "702.16a", "702.16e", "702.16f", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  card "Knights of Thorn" as $knights {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $ground {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$knights, $ground] at B band [$knights, $ground] hold;
+  B block [$blocker -> $knights];
+}

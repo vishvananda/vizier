@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.CN2.stunt-double";
+case = "Stunt Double flashes in, copies either controller's creature without targeting, and may decline copying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Stunt Double", "flash", "copy", "choice", "creature"];
+covers = ["601.3", "614.12a", "702.8", "707.2"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 3, colorless: 10, green: 1 };
+  card "Stunt Double" as $double { owner = A; controller = A; zone = hand; }
+  card "Stunt Double" as $declined { owner = A; controller = A; zone = hand; }
+  card "Stunt Double" as $own_copy { owner = A; controller = A; zone = hand; }
+  card "Soul of the Rapids" as $own_target { owner = A; controller = A; zone = battlefield; }
+  card "Plummet" as $plummet { owner = A; zone = hand; }
+  card "Soul of the Rapids" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $double;
+  A choose for $double choice 0 = $target;
+  B pass priority;
+  A cast $declined;
+  A cancel decision;
+  B pass priority;
+  A cast $own_copy;
+  A choose for $own_copy choice 0 = $own_target;
+  B pass priority;
+  A cast $plummet targeting $own_copy;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.destroy_creature_or_planeswalker_spell";
+case = "Instant and sorcery destruction accept creatures and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["destroy", "creature-or-planeswalker"];
+covers = ["115.1a", "608.2b", "608.2c", "701.8a"];
+
+state {
+  mana A = { colorless: 2, black: 5, red: 1 };
+  card oracle "03df6a57-37c9-46d3-83b3-4a6240100714" as $instant { owner = A; zone = hand; }
+  card oracle "d685799f-cc1a-40d6-9df6-d05b8b1f5b13" as $sorcery { owner = A; zone = hand; }
+  card oracle "03df6a57-37c9-46d3-83b3-4a6240100714" as $second { owner = A; zone = hand; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 8}; owner = B; controller = A; zone = battlefield; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $both { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $instant targeting $creature;
+  A cast $sorcery targeting $walker;
+  A cast $second targeting $both;
+}

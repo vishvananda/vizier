@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Flametongue Kavu",
+  "oracle_id": "b215196a-3716-451f-bdbd-d16c05ace5b4",
+  "collector_numbers": [
+    "60"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature"
+  ],
+  "set_cases": [
+    "set.PLS.flametongue-kavu",
+    "set.PLS.flametongue-kavu.enters-damage"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLS.flametongue-kavu",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Kavu\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PLS.flametongue-kavu.enters-damage",
+      "template": "foundation.effects.enters_damage_target_creature",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ red: 1, colorless: 3 }"
+      }
+    }
+  ]
+}

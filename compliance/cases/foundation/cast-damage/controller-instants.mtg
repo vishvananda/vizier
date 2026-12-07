@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.cast_damage.controller_instants";
+case = "Guttersnipe damages both opponents for its controller's cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "cast-trigger", "damage", "persistence:cast-damage-opponents"];
+covers = ["112.2", "603.2", "603.3a", "608.2c"];
+
+state {
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  mana C = {};
+  card oracle "c6bdaf76-6a03-4695-9c4b-f040e73435af" as $source { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own_spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $other_spell { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $own_spell targeting C hold;
+  checkpoint;
+  A pass priority;
+  B cast $other_spell targeting C;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Elementalist Adept",
+  "oracle_id": "cf402270-ebc6-481b-b478-0e3acab7002a",
+  "collector_numbers": [
+    "36"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.FDN.elementalist-adept",
+    "set.FDN.elementalist-adept.flash",
+    "set.FDN.elementalist-adept.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.elementalist-adept",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.FDN.elementalist-adept.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.FDN.elementalist-adept.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

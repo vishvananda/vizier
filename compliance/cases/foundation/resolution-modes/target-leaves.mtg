@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.resolution-modes.target-leaves";
+case = "An activated ability skips its counter choice when its target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "Dwarven Armorer", "activated-ability", "discard", "targeting", "boundary:recipient-root-order"];
+covers = ["602.2b", "608.2b", "608.2d", "701.9a"];
+
+state {
+  card "Dwarven Armorer" as $armorer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fugitive Wizard" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $discarded { owner = A; zone = hand; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Unsummon" as $bounce { owner = B; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $armorer ability printed 1 hold choosing {
+    target_group 1 = [$target];
+    discard = $discarded;
+  };
+  A pass priority;
+  B cast $bounce targeting $target hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 3;
+id = "foundation.effects.chosen_unblocked_combat_prevention_filters";
+case = "A chosen combat shield limits one unblocked attacker and ignores other unblocked and blocked attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "combat", "prevention", "source"];
+covers = ["508.1j", "509.1h", "609.7", "615.1a", "615.7"];
+
+state {
+  card "Forcefield" as $forcefield { owner = B; controller = B; zone = battlefield; }
+  card "Obsianus Golem" as $chosen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $other {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hill Giant" as $blocked {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A attack [$chosen, $other, $blocked] at B hold;
+  B block [$blocker -> $blocked];
+  A pass priority;
+  B activate $forcefield ability printed 1;
+  B choose for $forcefield choice 0 = $chosen;
+  A pass priority;
+  B pass priority;
+}

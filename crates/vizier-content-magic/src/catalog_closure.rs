@@ -1,0 +1,185 @@
+//! Cold definition reachability over the canonical admitted content graph.
+//!
+//! This plans a release-wide ID closure; it neither relinks a smaller pack nor
+//! changes match identity. Fragment admission and match inventories remain
+//! separate boundaries. Callers must not disclose a private deck's closure.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::{
+    AbilityDefId, CardDefId, ComponentDefId, CostExprId, DefinitionCatalog, FaceDefId, PrintingId,
+    ProgramId, TokenDefId,
+};
+
+#[path = "catalog_closure_ability.rs"]
+mod ability;
+#[path = "catalog_closure_card.rs"]
+mod card;
+
+/// One release-wide definition reference. Registries remain in the shared core.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DefinitionRow {
+    Card(CardDefId),
+    Face(FaceDefId),
+    Ability(AbilityDefId),
+    Token(TokenDefId),
+    Cost(CostExprId),
+    Program(ProgramId),
+    Component(ComponentDefId),
+    Printing(PrintingId),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClosureError {
+    MissingDefinition(DefinitionRow),
+    Capacity,
+}
+impl std::fmt::Display for ClosureError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "invalid definition closure: {self:?}")
+    }
+}
+impl std::error::Error for ClosureError {}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DefinitionClosure {
+    catalog: vizier_core::Hash256,
+    rows: BTreeSet<DefinitionRow>,
+}
+impl DefinitionClosure {
+    #[must_use]
+    pub const fn catalog_hash(&self) -> vizier_core::Hash256 {
+        self.catalog
+    }
+    #[must_use]
+    pub fn rows(&self) -> &BTreeSet<DefinitionRow> {
+        &self.rows
+    }
+}
+
+impl DefinitionCatalog {
+    /// Derives the transitive definition closure of the declared physical cards.
+    /// Tokens and dungeon choices are shared release-core content. There is no
+    /// live-state or hidden-zone inspection here. Input and work are bounded by
+    /// the selected catalog's actual row count, independent of the largest ID.
+    /// # Errors
+    /// Refuses an absent root/dependency or more root entries than catalog cards.
+    pub fn definition_closure(
+        &self,
+        roots: &BTreeSet<CardDefId>,
+    ) -> Result<DefinitionClosure, ClosureError> {
+        DefinitionClosurePlanner::new(self).closure(roots)
+    }
+}
+
+/// Reuses the cold owner index while producing many fragments from one release.
+pub struct DefinitionClosurePlanner<'a> {
+    catalog: &'a DefinitionCatalog,
+    abilities_by_owner: BTreeMap<crate::AbilityOwner, Vec<AbilityDefId>>,
+}
+impl<'a> DefinitionClosurePlanner<'a> {
+    #[must_use]
+    pub fn new(catalog: &'a DefinitionCatalog) -> Self {
+        let mut abilities_by_owner = BTreeMap::<_, Vec<_>>::new();
+        for ability in &catalog.abilities {
+            abilities_by_owner
+                .entry(ability.owner)
+                .or_default()
+                .push(ability.id);
+        }
+        Self {
+            catalog,
+            abilities_by_owner,
+        }
+    }
+    /// Derives one closure without rebuilding the release's owner index.
+    /// # Errors
+    /// Refuses missing dependencies or a root inventory exceeding the catalog.
+    pub fn closure(&self, roots: &BTreeSet<CardDefId>) -> Result<DefinitionClosure, ClosureError> {
+        let catalog = self.catalog;
+        if roots.len() > catalog.cards.len() {
+            return Err(ClosureError::Capacity);
+        }
+        let mut pending = Vec::new();
+        let mut rows = BTreeSet::new();
+        let mut add = |row| {
+            if rows.insert(row) {
+                pending.push(row);
+            }
+        };
+        for &root in roots {
+            add(DefinitionRow::Card(root));
+        }
+        for token in &catalog.tokens {
+            add(DefinitionRow::Token(token.id));
+        }
+        for &dungeon in catalog.dungeons.keys() {
+            add(DefinitionRow::Card(dungeon));
+        }
+        while let Some(row) = pending.pop() {
+            let mut add = |dependency| {
+                if rows.insert(dependency) {
+                    pending.push(dependency);
+                }
+            };
+            let owner = match row {
+                DefinitionRow::Face(id) => Some(crate::AbilityOwner::Face(id)),
+                DefinitionRow::Token(id) => Some(crate::AbilityOwner::Token(id)),
+                DefinitionRow::Card(_)
+                | DefinitionRow::Ability(_)
+                | DefinitionRow::Cost(_)
+                | DefinitionRow::Program(_)
+                | DefinitionRow::Component(_)
+                | DefinitionRow::Printing(_) => None,
+            };
+            if let Some(abilities) = owner.and_then(|owner| self.abilities_by_owner.get(&owner)) {
+                for &id in abilities {
+                    add(DefinitionRow::Ability(id));
+                }
+            }
+            dependencies(catalog, row, &mut add)?;
+        }
+        Ok(DefinitionClosure {
+            catalog: catalog.canonical_hash(),
+            rows,
+        })
+    }
+}
+
+fn dependencies(
+    catalog: &DefinitionCatalog,
+    row: DefinitionRow,
+    add: &mut impl FnMut(DefinitionRow),
+) -> Result<(), ClosureError> {
+    let missing = ClosureError::MissingDefinition(row);
+    match row {
+        DefinitionRow::Card(id) => {
+            card::card(catalog.card(id).ok_or(missing)?, add);
+            if let Some(pair) = catalog.meld_pair(id) {
+                for member in [pair.parts[0], pair.parts[1], pair.result] {
+                    add(DefinitionRow::Card(member));
+                }
+            }
+        }
+        DefinitionRow::Face(id) => card::face(catalog.face(id).ok_or(missing)?, add),
+        DefinitionRow::Ability(id) => ability::ability(catalog.ability(id).ok_or(missing)?, add),
+        DefinitionRow::Token(id) => card::token(catalog.token(id).ok_or(missing)?, add),
+        DefinitionRow::Component(id) => add(DefinitionRow::Card(
+            catalog.component(id).ok_or(missing)?.card,
+        )),
+        DefinitionRow::Printing(id) => add(DefinitionRow::Card(
+            catalog.printing(id).ok_or(missing)?.card,
+        )),
+        DefinitionRow::Cost(id) => {
+            catalog.cost(id).ok_or(missing)?;
+        }
+        DefinitionRow::Program(id) => {
+            catalog.program(id).ok_or(missing)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "catalog_closure_tests.rs"]
+mod tests;

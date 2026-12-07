@@ -1,0 +1,8 @@
+legal;
+$source.zone = A.graveyard;
+$target.card_types = ["Artifact", "Creature"];
+$target.counter["+1/+1"] = 1;
+$target.power = 3;
+$target.toughness = 3;
+$target.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mercenary-tokens.foreign-target-refused";
+case = "Prickly Pair's Mercenary cannot target a creature its controller does not control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mercenary", "target", "boundary:recipient-root-order", "persistence:mercenary-controller-target"];
+covers = ["109.5", "115.1c", "602.2b"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card oracle "4ce8e0d0-6a3e-4c47-a7b7-c1b1ea1b9426" as $pair { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $other { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $pair;
+  checkpoint;
+  A activate $created_token_1 ability printed 1 targeting $other;
+}

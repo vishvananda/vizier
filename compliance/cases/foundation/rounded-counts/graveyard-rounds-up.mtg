@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rounded_counts.graveyard_rounds_up";
+case = "Ghoulcaller's Harvest rounds up half the creature cards in its caster's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "count-objects", "integer-division", "boundary:recipient-root-order"];
+covers = ["107.1a", "111.2", "608.2h"];
+
+state {
+  mana A = { black: 1, green: 1 };
+  card oracle "bbef4d8e-5861-4d50-9589-14b46c71e9af" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $another_land { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $another_foreign { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $spell;
+}

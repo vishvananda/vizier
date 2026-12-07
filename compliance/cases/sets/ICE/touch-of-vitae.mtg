@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ICE.touch-of-vitae";
+case = "Touch of Vitae gives a creature haste for an immediate attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Touch of Vitae", "activated-ability", "combat", "draw", "haste", "once-each-turn", "upkeep"];
+covers = ["302.6", "508.1c", "601.2", "608.2c", "611.2a", "702.10b"];
+
+state {
+  card "Balduvian Bears" as $runner { owner = A; controller = A; zone = battlefield; }
+  card "Touch of Vitae" as $touch { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+  mana A = { green: 3, colorless: 3 };
+}
+
+actions {
+  A cast $touch targeting $runner;
+  A attack [$runner] at B;
+}

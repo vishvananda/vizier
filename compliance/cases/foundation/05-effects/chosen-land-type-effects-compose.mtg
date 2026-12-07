@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.chosen_land_type_effects_compose";
+case = "A later chosen land-type effect sees the earlier layer-four result";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "choice", "continuous-effect", "dependency", "mana", "boundary:recipient-root-order"];
+covers = ["305.6", "305.7", "611.3b", "613.1d", "613.8"];
+
+state {
+  card "Island" as $island {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Charge Through" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 4 };
+}
+
+actions {
+  A cast "Illusionary Terrain" as $first_terrain;
+  A choose for $first_terrain choice 0 = island;
+  A choose for $first_terrain choice 1 = swamp;
+  A cast "Illusionary Terrain" as $second_terrain;
+  A choose for $second_terrain choice 0 = swamp;
+  A choose for $second_terrain choice 1 = forest;
+  A cast $proof targeting $target;
+}

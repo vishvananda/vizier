@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.stack.modal_trigger_from_a_paid_cost_keeps_its_choice";
+case = "An artifact tapped to pay an ability's cost triggers Relic Bind, whose mode is still chosen after the payment commits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "activated-ability", "choose-one", "payment", "tap", "trigger"];
+covers = ["303.4", "602.2b", "603.1", "603.2", "603.3", "701.26a"];
+
+state {
+  player B { life = 20; }
+  card "Relic Bind" as $bind { owner = A; controller = A; zone = hand; }
+  card "Icy Manipulator" as $icy { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $bears { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A cast $bind targeting $icy;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $icy ability printed 1 targeting $bears;
+  A choose for $bind choice 0 = 1;
+  A choose for $bind choice 0 = B;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

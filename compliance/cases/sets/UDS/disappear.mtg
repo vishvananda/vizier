@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.UDS.disappear";
+case = "Disappear returns both the enchanted creature and itself to their owners' hands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Disappear", "aura", "return", "owner hand"];
+covers = ["303.4", "602.2", "701.10"];
+
+state {
+  card "Disappear" as $disappear { owner = A; zone = hand; }
+  card "Grizzly Bears" as $enchanted { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $untouched { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast $disappear targeting $enchanted;
+  A activate $disappear ability printed 2;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ROE.mammoth-umbra";
+case = "Mammoth Umbra grants vigilance and +3/+3, and umbra armor replaces destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Mammoth Umbra", "Aura", "vigilance", "power", "toughness", "umbra-armor"];
+covers = ["303.4", "613.4c", "614.1a", "702.20a", "702.89", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10, white: 2, black: 1 };
+  card "Urza's Bauble" as $execute_draw { owner = A; zone = library; }
+  card "Those Who Serve" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mammoth Umbra" as $armor { owner = A; controller = A; zone = hand; }
+  card "Those Who Serve" as $protected_host { owner = A; controller = A; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card "Mammoth Umbra" as $second_armor { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A cast $second_armor targeting $protected_host;
+  A cast "Execute" as $remove targeting $protected_host;
+  A attack [$host] at B hold;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.WAR.prison-realm";
+case = "Two Prison Realms exile an opposing planeswalker and creature independently and scry on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Prison Realm", "planeswalker", "exile", "until-source-leaves", "opponent-controls", "scry"];
+covers = ["603.6a", "608.2c", "610.3", "701.11a", "701.18a"];
+
+state {
+  card "Prison Realm" as $prison { owner = A; zone = A.hand; }
+  card "Prison Realm" as $prison2 { owner = A; zone = A.hand; }
+  card "Jace Beleren" as $victim { counters = {"loyalty": 3}; owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Forest" as $top;
+  }
+  mana A = { white: 7 };
+}
+
+actions {
+  A cast $prison hold;
+  A pass priority;
+  B pass priority;
+  A choose for $prison choice 0 = ordered [1, 2];
+  A choose for $prison choice 0 = [$victim];
+  A pass priority;
+  B pass priority;
+  A choose for $prison choice 0 = ordered [$top];
+  A pass priority;
+  B pass priority;
+  A cast $prison2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $prison2 choice 0 = ordered [1, 2];
+  A choose for $prison2 choice 0 = [$creature];
+  A pass priority;
+  B pass priority;
+  A choose for $prison2 choice 0 = ordered [];
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $removal targeting $prison;
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Goliath Sphinx",
+  "oracle_id": "73115500-4468-43b3-9151-13e3da9050c5",
+  "collector_numbers": [
+    "99"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.CMM.goliath-sphinx",
+    "set.CMM.goliath-sphinx.flying",
+    "set.WWK.goliath-sphinx",
+    "set.WWK.goliath-sphinx.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CMM.goliath-sphinx",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 8,
+        "subtypes": "[\"Sphinx\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.CMM.goliath-sphinx.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

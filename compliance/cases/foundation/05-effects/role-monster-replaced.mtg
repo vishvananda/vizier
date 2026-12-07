@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.role.monster_replaced";
+case = "Replacing Monster removes its trample and modifier while an ordinary Aura remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  mana A = { red: 3, white: 1, colorless: 2 };
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Cursed Courtier" as $subject hold;
+  A pass priority; B pass priority;
+  A cast "Monstrous Rage" as $rage targeting $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Giant Strength" as $aura targeting $subject;
+  A attack [] at B;
+  B attack [] at A;
+}

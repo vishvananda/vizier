@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.airbend.x_zero";
+case = "Airbend casts an X spell for two with X zero and no printed colored mana requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  card oracle "3754dce0-3e97-406f-8807-a4942a222c41" as $anthem { owner = A; zone = battlefield; }
+  card oracle "38517711-e570-4337-b269-addcf8bfdd74" as $subject { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3, white: 1 };
+}
+actions {
+  A cast oracle "64e3791b-de99-4eed-af49-cbec218c28aa" as $airbend choosing { mode_group 1 = [mode 2]; target_group 1 = [$subject]; };
+  A cast $subject choosing { variable x = 0; };
+}

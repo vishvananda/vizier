@@ -1,0 +1,16 @@
+legal;
+$battlemage.tapped = true;
+$battlemage_two.tapped = true;
+B.life = 19;
+$saproling.definition = "portable:token:Saproling Token";
+$saproling.name = "Saproling Token";
+$saproling.colors = [green];
+$saproling.card_types = ["Creature"];
+$saproling.subtypes = ["Saproling"];
+$saproling.power = 1;
+$saproling.toughness = 1;
+$saproling.zone = battlefield;
+$saproling.owner = A;
+$saproling.controller = A;
+$saproling.tapped = false;
+stack.objects = [];

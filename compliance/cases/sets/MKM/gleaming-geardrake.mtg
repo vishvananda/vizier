@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.MKM.gleaming-geardrake";
+case = "Gleaming Geardrake investigates on entry and gains a counter when its Clue is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "investigate", "clue", "sacrifice", "counter"];
+covers = ["111.1", "122.1a", "602.2b", "603.2", "603.6a", "701.16a", "701.17a"];
+state {
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  card oracle "af294df7-f8a0-4d52-88cb-086678463970" as $source { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast $source;
+  A activate $created_token_1 ability printed 1;
+}

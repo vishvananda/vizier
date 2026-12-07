@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_toughness_rejects_power_total";
+case = "Gauntlets of Light pumps toughness, assigns that much combat damage, and grants an untap ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Gauntlets of Light", "aura", "toughness", "combat-damage", "activated-ability", "untap"];
+covers = ["303.4", "510.1", "611.2a", "613.4c", "602.1", "701.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $blocker_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "99545320-b6ad-4caf-b29a-47f637395ef7" as $blocker_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 6 };
+}
+
+actions {
+  A cast oracle "e5741c85-cd09-4ccb-ab39-3f3a62f98939" as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker_one -> $attacker, $blocker_two -> $attacker];
+  A assign combat_damage from $attacker = [$blocker_one: 1, $blocker_two: 1];
+}

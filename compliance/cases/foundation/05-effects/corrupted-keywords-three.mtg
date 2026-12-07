@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.corrupted.keywords_three";
+case = "Opponent poison threshold gates double strike deathtouch and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "corrupted", "poison"];
+covers = ["207.2c", "122.1", "608.2c", "611.3a"];
+state {
+  player A { life = 20; counters = {}; }
+  player B { life = 20; counters = {"poison": 3}; }
+  card "Apostle of Invasion" as $double { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bonepicker Skirge" as $link { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $block { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$double, $link] at B hold;
+  B block [$block -> $link];
+}

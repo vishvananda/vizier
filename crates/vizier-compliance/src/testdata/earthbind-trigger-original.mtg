@@ -1,0 +1,47 @@
+compliance = 3;
+id = "foundation.effects.earthbind_removes_flying_and_damages";
+case = "An Earthbind-style Aura damages a flyer and removes flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "combat", "damage", "flying", "intervening-if"];
+covers = ["303.4", "509.1b", "603.4", "608.2a", "608.2h", "611.3b", "613.1f", "702.9b"];
+
+definitions {
+  card @bind {
+    name = "Generic Flying Bind";
+    mana_cost = [colored red 1];
+    colors = [red];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      trigger source_enters intervening attached_has_keyword flying effect deal_damage attached 2 and remove_keyword attached flying while_source;
+    }
+  }
+  card @flyer {
+    name = "Generic Bound Flyer";
+    types = [creature];
+    power = 0;
+    toughness = 5;
+    abilities { keyword flying; }
+  }
+}
+
+state {
+  card @flyer as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast @bind as $bind targeting $flyer;
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

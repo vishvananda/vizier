@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.casting.mutate_over";
+case = "Mutate preserves the permanent and combines every component ability with the top characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mutate", "casting"];
+covers = ["702.140"];
+
+template {
+  subject @subject from "Sea-Dasher Octopus";
+  parameters { pool = { blue: 1, colorless: 1 }; name = "Sea-Dasher Octopus"; power = 2; toughness = 2; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Warden of Geometries" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $subject choice 0 = 1;
+}

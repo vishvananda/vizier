@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TOR.psychotic-haze";
+case = "Psychotic Haze casts for its madness cost and may be declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "madness", "damage", "optional-choice"];
+covers = ["601.2", "601.2d", "608.2c", "701.9a", "702.35a"];
+
+state {
+  card "Raven's Crime" as $source { owner = A; zone = hand; }
+  card "Raven's Crime" as $source_discard_2 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $spare { owner = A; zone = hand; }
+  card "Psychotic Haze" as $spell { owner = A; zone = hand; }
+  card "Psychotic Haze" as $declined { owner = A; zone = hand; }
+  mana A = { black: 3, colorless: 1 };
+  card "Mons's Goblin Raiders" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $sturdy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $source targeting A;
+  A choose for $source choice 0 = $spell;
+  A pass priority; B pass priority;
+  A choose for $spell choice 0 = $spell;
+
+  A pass priority; B pass priority;
+  A cast $source_discard_2 targeting A;
+  A choose for $source_discard_2 choice 0 = $declined;
+  A pass priority; B pass priority;
+  A choose for $declined choice 0 = [];
+  A pass priority;
+}

@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.5DN.guardian-idol";
+case = "Guardian Idol enters tapped, makes colorless mana, and repeatedly animates only itself until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Guardian Idol", "enters-tapped", "mana", "activated-ability", "animation", "duration"];
+covers = ["106.1a", "106.3", "106.4", "605.1a", "605.3a", "605.3b", "602.2b", "611.2a", "613.1d", "613.4b", "614.1c", "614.12", "514.2"];
+
+state {
+  card "Yoked Ox" as $witness { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Guardian Idol" as $entering { owner = A; controller = A; zone = hand; }
+  card "Guardian Idol" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Guardian Idol" as $expires { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Guardian Idol" as $animated { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_four { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_forest_one { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_two { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_three { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_four { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast $entering;
+  A activate $mana_source ability printed 2;
+  A cast "Spatial Contortion" as $consumer targeting $witness;
+  A activate $forest_one ability printed 1;
+  A activate $forest_two ability printed 1;
+  A activate $forest_three ability printed 1;
+  A activate $forest_four ability printed 1;
+  A activate $expires ability printed 3;
+  A activate $expires ability printed 3;
+  A attack [$expires] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B activate $b_forest_one ability printed 1;
+  B activate $b_forest_two ability printed 1;
+  B activate $b_forest_three ability printed 1;
+  B activate $b_forest_four ability printed 1;
+  B activate $animated ability printed 3;
+  B activate $animated ability printed 3;
+}

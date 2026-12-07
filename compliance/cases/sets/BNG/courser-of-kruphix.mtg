@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BNG.courser-of-kruphix";
+case = "Courser of Kruphix reveals the top card, permits playing a land from the library, and gains life when that land enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Courser of Kruphix", "library", "revealed", "play-land", "landfall", "life-gain"];
+covers = ["305.2", "401.5", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  card "Courser of Kruphix" as $courser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Island" as $next; card "Forest" as $top; }
+  card "Forest" as $hand_land { owner = A; zone = A.hand; }
+  card "Forest" as $foreign_top { owner = B; zone = B.library; }
+}
+
+actions {
+  A play $top;
+  A pass priority; B pass priority;
+}

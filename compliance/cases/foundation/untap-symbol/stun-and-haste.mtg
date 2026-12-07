@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.untap-symbol.stun-and-haste";
+case = "A hasty Farmstead Gleaner pays the first untap cost by removing stun";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "untap-symbol", "haste", "stun", "replacement-effect"];
+covers = ["107.6", "118.11", "122.1d", "302.6", "702.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "e26f7255-8b18-47d6-aafa-22ca22c35d2e" as $gleaner { owner = A; zone = battlefield; tapped = true; controlled_since = 2; counters = {"stun": 1}; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $gleaner ability printed 2;
+  A activate $gleaner ability printed 2;
+}

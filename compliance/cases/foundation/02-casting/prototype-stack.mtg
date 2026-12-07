@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.prototype.stack";
+case = "The prototyped spell already has the alternative characteristics on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["prototype", "casting"];
+covers = ["718.2", "718.3", "718.4", "702.160"];
+
+template {
+  subject @subject from "Blitz Automaton";
+  parameters { pool = { colorless: 2, red: 1 }; power = 3; toughness = 2; colors = [red]; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject face back hold;
+}

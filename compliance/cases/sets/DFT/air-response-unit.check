@@ -1,0 +1,20 @@
+legal;
+$pilot.tapped = true;
+$vehicle.card_types = ["Artifact", "Creature"];
+$vehicle.subtypes = ["Vehicle"];
+$vehicle.power = 3;
+$vehicle.toughness = 3;
+$vehicle.tapped = false;
+stack.objects = [];
+$vehicle.zone = battlefield;
+$pilot.zone = battlefield;
+
+$defender.card_types = ["Artifact", "Creature"];
+$defender.subtypes = ["Vehicle"];
+$defender.tapped = false;
+$defender.damage = 1;
+$defender.zone = battlefield;
+$other_pilot.tapped = true;
+$other_pilot.zone = battlefield;
+$flyer.zone = A.graveyard;
+B.life = 17;

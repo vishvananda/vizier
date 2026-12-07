@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Ravenous Intruder",
+  "oracle_id": "06a94ea3-6cda-42fe-ba3b-40a0e9044f8e",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.AER.ravenous-intruder"
+  ]
+}

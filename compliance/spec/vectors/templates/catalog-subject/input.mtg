@@ -1,0 +1,18 @@
+compliance = 4;
+id = "foundation.turn.catalog_subject_vector";
+case = "A catalog subject can start on its back face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7"];
+covers = ["701.28a"];
+
+template {
+  subject @subject from "Generic Quiet Human // Generic Busy Wolf";
+  parameters { resulting_face = "Generic Busy Wolf"; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = battlefield; face = back; }
+}
+actions { }

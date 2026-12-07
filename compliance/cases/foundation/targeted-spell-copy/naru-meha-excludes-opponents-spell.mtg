@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.targeted-spell-copy.naru-meha-excludes-opponents-spell";
+case = "Naru Meha cannot target the opponent's instant on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spell-copy", "trigger", "boundary:recipient-root-order"];
+covers = ["603.3d", "608.2b"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { colorless: 2, blue: 2 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "562c9c68-e5a7-45ab-b098-5b649d165ff5" as $mage { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $mage hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

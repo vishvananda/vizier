@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Living Airship",
+  "oracle_id": "3bcead90-f7be-4fba-84e7-3d7c788a8b64",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.APC.living-airship",
+    "set.APC.living-airship.activated-regenerate",
+    "set.APC.living-airship.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.APC.living-airship",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Metathran\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.APC.living-airship.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.APC.living-airship.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

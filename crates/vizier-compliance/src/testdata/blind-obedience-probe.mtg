@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.GTC.blind-obedience";
+case = "Extort accepts white or declines; only opposing artifacts and creatures enter tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "extort", "enters tapped", "opponents"];
+covers = ["603.2", "614.12", "702.101a", "702.101b"];
+
+definitions {
+  card @spell { name = "Generic Blind Obedience Spell"; types = [instant]; }
+  card @creature { name = "Generic Blind Obedience Creature"; types = [creature]; power = 1; toughness = 1; }
+  card @artifact { name = "Generic Blind Obedience Artifact"; types = [artifact]; }
+  card @enchantment { name = "Generic Blind Obedience Enchantment"; types = [enchantment]; }
+}
+
+state {
+  player B { life = 20; }
+  mana A = { white: 2 };
+  card "Blind Obedience" as $obedience { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @spell as $spell { owner = A; zone = A.hand; }
+  card "Forest" as $land { owner = B; zone = hand; }
+  card @spell as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast @creature as $own_creature;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast @artifact as $own_artifact;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B play $land;
+  B cast @creature as $their_creature;
+  B cast @artifact as $their_artifact;
+  B cast @enchantment as $their_enchantment;
+}

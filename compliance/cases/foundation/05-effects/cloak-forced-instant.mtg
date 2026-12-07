@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.cloak_forced_instant";
+case = "Expose the Culprit leaves a cloaked instant face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cloak", "face-down", "face-up", "instant"];
+covers = ["701.58", "708.2"];
+
+state {
+  card oracle "e8aa0d7d-e5f6-4d66-bdc1-315483e1b256" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4f7e4aff-ef68-44fe-a0dc-b9ab0ecd7146" as $reveal { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $subject { owner = A; zone = hand; }
+  card oracle "8f80a7be-3da3-4e84-82a8-dd5d4b2c3f32" as $other { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $engine choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $engine choice 0 = $subject;
+  A cast $reveal hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Gilded Scuttler",
+  "oracle_id": "093f6123-6b1d-456f-a526-8740bc969b4e",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss",
+    "foundation.entry-tap-stun.explicit-untap-1",
+    "foundation.entry-tap-stun.explicit-untap-2",
+    "foundation.entry-tap-stun.reject-artifact",
+    "foundation.entry-tap-stun.reject-own",
+    "foundation.entry-tap-stun.source-leaves",
+    "foundation.entry-tap-stun.target-leaves",
+    "foundation.entry-tap-stun.untapped-target"
+  ],
+  "set_cases": [
+    "set.J25.gilded-scuttler"
+  ]
+}

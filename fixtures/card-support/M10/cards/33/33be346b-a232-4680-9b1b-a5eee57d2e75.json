@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Disorient",
+  "oracle_id": "33be346b-a232-4680-9b1b-a5eee57d2e75",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.M10.disorient",
+    "set.M10.disorient.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.disorient",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[blue]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.M10.disorient.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ blue: 1, colorless: 3 }",
+        "power_change": -7,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

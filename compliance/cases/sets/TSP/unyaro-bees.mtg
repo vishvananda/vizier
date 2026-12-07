@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TSP.unyaro-bees";
+case = "Unyaro Bees pumps one copy and sacrifices another to damage any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Unyaro Bees", "flying", "pump", "sacrifice", "damage", "any-target"];
+covers = ["602.2b", "608.2c", "701.17a", "701.18a", "702.9b"];
+
+state {
+  card "Unyaro Bees" as $pump_bees { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Unyaro Bees" as $sacrifice_bees { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dawn Gryff" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Unyaro Bees" as $untouched { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $ground { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Unyaro Bees" as $player_bees { owner = A; controller = A; zone = battlefield; }
+  card "Unyaro Bees" as $walker_bees { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 12, green: 5, red: 1 };
+}
+
+actions {
+  A activate $pump_bees ability printed 2;
+  A activate $pump_bees ability printed 2;
+  A activate $sacrifice_bees ability printed 3 targeting $target;
+  A activate $player_bees ability printed 3 targeting B;
+  A activate $walker_bees ability printed 3 targeting $walker;
+  A cast "Earthquake" as $flight_probe choosing { variable x = 3; };
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ONS.spitting-gourna";
+case = "Spitting Gourna blocks a flying creature with reach and turns face up for {4}{G}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Spitting Gourna", "reach", "flying", "blocking", "morph", "face-down", "face-up"];
+covers = ["509.1b", "702.9b", "702.17b", "702.37", "708.2"];
+
+state {
+  card "Spitting Gourna" as $face_down { owner = A; zone = hand; }
+  card "Spitting Gourna" as $reach_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Spitting Gourna" as $morph { owner = A; zone = hand; }
+  card "Silent Observer" as $attacker { counters = {"+0/+1": 3};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 10, green: 1 };
+}
+
+actions {
+  A activate $face_down ability printed 2;
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A attack [$attacker] at B hold;
+  B block [$reach_blocker -> $attacker];
+}

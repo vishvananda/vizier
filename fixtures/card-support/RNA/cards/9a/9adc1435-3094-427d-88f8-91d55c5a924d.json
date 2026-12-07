@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Azorius Knight-Arbiter",
+  "oracle_id": "9adc1435-3094-427d-88f8-91d55c5a924d",
+  "collector_numbers": [
+    "154"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.RNA.azorius-knight-arbiter",
+    "set.RNA.azorius-knight-arbiter.cant-be-blocked",
+    "set.RNA.azorius-knight-arbiter.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.azorius-knight-arbiter",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.RNA.azorius-knight-arbiter.cant-be-blocked",
+      "template": "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RNA.azorius-knight-arbiter.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_player_damage_tokens";
+case = "Pollenbright Wings grants flying and creates a Saproling for each combat damage dealt to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Pollenbright Wings", "Aura", "flying", "combat damage", "Saproling", "token"];
+covers = ["303.4", "613.1f", "603.2", "510.1", "608.2c", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $draw { owner = B; zone = library; }
+  mana A = { green: 1, white: 1, colorless: 4 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "582c8030-1d41-4c63-8ed6-06aad398a96c" as $wings { owner = A; zone = A.hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $wings targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$host] at A;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.TMP.quickening-licid";
+case = "Quickening Licid grants first strike only while attached and can end its Aura form for white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Quickening Licid", "licid", "aura", "activated-ability", "optional-payment", "first-strike"];
+covers = ["116.2c", "303.4", "510.4", "602.1", "608.2b", "611.2a", "613.1d", "613.1f", "702.7a", "702.7b"];
+
+state {
+  mana A = { white: 5 };
+  card "Quickening Licid" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $old_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Quickening Licid" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $old_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $old_host;
+  A take special_action;
+  A activate $subject ability printed 1 targeting $host;
+  A attack [$host, $old_host] at B hold;
+  B block [$blocker -> $host, $old_blocker -> $old_host];
+}

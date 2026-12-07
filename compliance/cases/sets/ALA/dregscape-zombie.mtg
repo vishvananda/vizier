@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ALA.dregscape-zombie";
+case = "Dregscape Zombie unearths for black mana, attacks immediately, and is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Dregscape Zombie", "unearth", "haste", "exile"];
+covers = ["602.2b", "702.84a", "302.6"];
+
+state {
+  mana A = { black: 1 };
+  card "Dregscape Zombie" as $zombie { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $zombie ability printed 1;
+  A attack [$zombie] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

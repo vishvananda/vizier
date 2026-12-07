@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.M19.uncomfortable-chill";
+case = "Uncomfortable Chill gives opposing creatures -2/-0 through end of turn and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Uncomfortable Chill", "opponent-controlled", "power-toughness", "until-end-of-turn", "draw"];
+covers = ["611.2a", "613.4c", "608.2c", "121.1"];
+
+state {
+  card "Uncomfortable Chill" as $spell { owner = A; zone = A.hand; }
+  card "Axebane Beast" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $friendly { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+}

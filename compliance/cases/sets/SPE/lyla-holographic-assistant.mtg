@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SPE.lyla-holographic-assistant";
+case = "Lyla adds a counter to a target creature when you draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPE", "Lyla, Holographic Assistant", "draw", "trigger", "counter", "target"];
+covers = ["603.1", "603.2", "603.3", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Lyla, Holographic Assistant" as $lyla { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = A; controller = B; zone = battlefield; }
+  card "Reach Through Mists" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $spell targeting A hold;
+  A pass priority;
+  B pass priority;
+  A choose for $lyla choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

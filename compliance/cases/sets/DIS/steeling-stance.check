@@ -1,0 +1,15 @@
+legal;
+$subject.zone = A.hand;
+$spell.zone = A.graveyard;
+$target.zone = battlefield;
+$other.zone = battlefield;
+$opponent.zone = B.graveyard;
+$target.power = 2;
+$target.toughness = 5;
+$target.damage = 0;
+$other.power = 2;
+$other.toughness = 6;
+turn.active_player = B;
+stack.objects = [];
+A.life = 14;
+B.life = 14;

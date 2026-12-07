@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Herald of Hoofbeats",
+  "oracle_id": "c9b40f24-c08e-4e05-a141-0a8a670d37c9",
+  "collector_numbers": [
+    "22",
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_allows_mounted_blocker",
+    "foundation.combat.horsemanship_and_flying_require_both",
+    "foundation.combat.horsemanship_blocker_allows_ground_attacker",
+    "foundation.combat.horsemanship_blocker_rejects_flying_attacker",
+    "foundation.combat.horsemanship_rejects_flying_blocker",
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.MOC.herald-of-hoofbeats"
+  ]
+}

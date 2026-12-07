@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DKA.farbog-boneflinger";
+case = "Farbog Boneflinger's enter trigger gives its target minus two minus two for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Farbog Boneflinger", "enters", "target", "minus-two-minus-two", "until-end-of-turn"];
+covers = ["603.2", "603.3", "608.2c", "611.2a", "613.4c"];
+
+state {
+  mana A = { black: 1, colorless: 4 };
+  card "Farbog Boneflinger" as $flinger { owner = A; controller = A; zone = hand; }
+  card "Centaur Courser" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $flinger;
+  A choose for $flinger choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

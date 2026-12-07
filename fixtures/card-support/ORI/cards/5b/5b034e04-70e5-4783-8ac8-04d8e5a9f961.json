@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Outland Colossus",
+  "oracle_id": "5b034e04-70e5-4783-8ac8-04d8e5a9f961",
+  "collector_numbers": [
+    "193"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.blocker_limit_allows_one",
+    "foundation.combat.blocker_limit_allows_unblocked",
+    "foundation.combat.blocker_limit_rejects_two",
+    "foundation.combat.renown_blocked_near_miss",
+    "foundation.combat.renown_double_strike_once",
+    "foundation.combat.renown_one"
+  ],
+  "set_cases": [
+    "set.ORI.outland-colossus"
+  ]
+}

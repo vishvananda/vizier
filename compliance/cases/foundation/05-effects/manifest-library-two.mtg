@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.effects.manifest_library_two";
+case = "Manifest the top two cards moves exactly two independent cards face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "manifest", "face-down", "library", "multiple"];
+covers = ["701.40", "708.2"];
+
+template {
+  subject @manifest_spell from "Ethereal Ambush";
+  parameters { pool = { green: 1, blue: 1, colorless: 3 }; }
+}
+
+
+state {
+  card @manifest_spell as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Seal of Cleansing" as $unmoved;
+    card "Grizzly Bears" as $second;
+    card "Urza's Bauble" as $first;
+  }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $spell;
+}

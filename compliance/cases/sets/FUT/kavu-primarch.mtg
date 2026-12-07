@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.FUT.kavu-primarch";
+case = "Kavu Primarch chooses kicker and pays generic and green costs with convoke";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "kicker", "convoke", "entry-counters"];
+covers = ["601.2b", "601.2f", "614.1c", "702.33", "702.51"];
+
+definitions {}
+
+state {
+  card "Kavu Primarch" as $plain { owner = A; zone = hand; }
+  card "Kavu Primarch" as $kicked { owner = A; zone = hand; }
+  card "Eager Cadet" as $white { owner = A; zone = hand; }
+  card "Willow Elf" as $green { owner = A; zone = hand; }
+  mana A = { white: 1, green: 2, colorless: 8 };
+}
+
+actions {
+  A cast $plain hold;
+  A pass priority; B pass priority;
+  A cast $white hold;
+  A pass priority; B pass priority;
+  A cast $green hold;
+  A pass priority; B pass priority;
+  A cast $kicked hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+}

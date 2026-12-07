@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Toll of the Invasion",
+  "oracle_id": "3a7c2e32-8585-4f7f-8635-199e3c6cd8a9",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.amass_zombies_creates_army",
+    "foundation.effects.revealed_nonland_discard_amass_all_lands",
+    "foundation.effects.revealed_nonland_discard_amass_existing",
+    "foundation.effects.revealed_nonland_discard_choice",
+    "foundation.effects.revealed_nonland_discard_rejects_land",
+    "foundation.effects.revealed_nonland_discard_rejects_self"
+  ],
+  "set_cases": [
+    "set.WAR.toll-of-the-invasion"
+  ]
+}

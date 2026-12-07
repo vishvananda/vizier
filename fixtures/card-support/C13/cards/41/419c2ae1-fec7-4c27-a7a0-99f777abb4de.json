@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Soul Manipulation",
+  "oracle_id": "419c2ae1-fec7-4c27-a7a0-99f777abb4de",
+  "collector_numbers": [
+    "215"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_both_both",
+    "foundation.effects.choose_one_or_both_first",
+    "foundation.effects.choose_one_or_both_rejects_no_modes",
+    "foundation.effects.choose_one_or_both_rejects_wrong_target",
+    "foundation.effects.choose_one_or_both_second",
+    "foundation.effects.modal_counter_return_partial_target"
+  ],
+  "set_cases": [
+    "set.ARB.soul-manipulation"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Earthbind",
+  "oracle_id": "e8e35b49-8cfb-4fb5-89aa-8050f15b11bf",
+  "collector_numbers": [
+    "147"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.earthbind_damage_can_be_prevented",
+    "foundation.effects.earthbind_lethal_damage_cleans_up_aura",
+    "foundation.effects.earthbind_nonflying_does_not_trigger",
+    "foundation.effects.earthbind_rechecks_flying_at_resolution",
+    "foundation.effects.earthbind_removal_restores_flying",
+    "foundation.effects.earthbind_removes_flying_and_damages",
+    "foundation.effects.earthbind_source_leaves_before_resolution"
+  ],
+  "set_cases": [
+    "set.2ED.earthbind"
+  ]
+}

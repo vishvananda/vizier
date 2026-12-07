@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.PCY.barbed-field";
+case = "Barbed Field lets each enchanted land deal damage to a player or creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Barbed Field", "aura", "activated-ability", "tap", "damage", "targeting"];
+covers = ["107.5", "115.1c", "118.3", "120.3a", "120.3e", "602.2b", "608.2c", "701.21a"];
+
+state {
+  mana A = { red: 8 };
+  card "Forest" as $player_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $creature_land { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Barbed Field" as $player_aura targeting $player_land;
+  A cast "Barbed Field" as $creature_aura targeting $creature_land;
+  A activate $player_land ability printed 2 targeting B;
+  A activate $creature_land ability printed 2 targeting $creature;
+}

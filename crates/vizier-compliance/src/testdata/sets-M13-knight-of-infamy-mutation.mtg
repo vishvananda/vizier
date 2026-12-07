@@ -1,0 +1,54 @@
+compliance = 3;
+id = "set.M13.knight-of-infamy";
+case = "Knight of Infamy prevents matching damage, sheds a matching Aura, and gets exalted when attacking alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Knight of Infamy", "protection", "exalted", "damage", "aura", "combat", "until-end-of-turn"];
+covers = ["508.1", "603.2", "702.16c", "702.16e", "702.83a", "702.83b"];
+
+definitions {
+  card @matching_damage {
+    name = "Generic Matching Mass Damage"; colors = [white]; types = [sorcery];
+    abilities { spell deal_damage_each 1 creature without_keyword flying and_players; }
+  }
+  card @target_damage {
+    name = "Generic Matching Target Damage"; colors = [white]; types = [instant];
+    abilities { spell deal_damage target 1; }
+  }
+  card @aura {
+    name = "Generic Blue Aura"; colors = [blue]; types = [enchantment]; subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static modify_power_toughness 1 1 where attached_creature;
+    }
+  }
+  card @set_matching {
+    name = "Generic Matching Color Setter"; types = [instant];
+    abilities { spell set_color white; }
+  }
+  card @ally {
+    name = "Generic Two Two"; types = [creature]; power = 2; toughness = 2;
+  }
+  card @blocker {
+    name = "Generic Matching Blocker"; colors = [white]; types = [creature];
+    power = 1; toughness = 4;
+  }
+}
+
+state {
+  card "Knight of Infamy" as $knight {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card @ally as $ally {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @matching_damage as $mass;
+  A cast @aura as $aura targeting $knight;
+  A cast @set_matching as $setter targeting $aura;
+  A attack [$knight] at B;
+}

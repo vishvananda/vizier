@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.LEG.spirit-link";
+case = "Spirit Link gains life when the enchanted creature deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Spirit Link", "attachment", "aura", "damage", "life-gain", "trigger"];
+covers = ["119.3", "120.3a", "303.4", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1 };
+  card "Orcish Artillery" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Spirit Link" as $link targeting $attacker;
+  A activate $attacker ability printed 1 targeting B;
+}

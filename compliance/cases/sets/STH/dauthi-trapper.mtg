@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.STH.dauthi-trapper";
+case = "Dauthi Trapper gives a creature shadow for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Dauthi Trapper", "activated-ability", "shadow", "combat"];
+covers = ["302.6", "509.1b", "602.2b", "608.2c", "611.2a", "702.28a", "702.28b"];
+
+state {
+  card "Dauthi Trapper" as $trapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thalakos Sentry" as $shadow_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $ordinary_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $trapper ability printed 1 targeting $target;
+  A attack [$target] at B hold;
+  B block [$shadow_blocker -> $target];
+}

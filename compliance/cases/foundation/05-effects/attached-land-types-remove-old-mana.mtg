@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.attached_land_types_remove_old_mana";
+case = "Replacing basic land types removes the old intrinsic mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["303.4a", "305.6", "305.7", "611.3b", "613.1d"];
+state {
+  mana A = { green: 1 };
+  card "Lush Growth" as $aura { owner = A; zone = A.hand; }
+  card "Seat of the Synod" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Opt" as $payment { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $aura targeting $land;
+  A cast $payment;
+}

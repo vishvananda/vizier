@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Iroas's Champion",
+  "oracle_id": "8f2252f6-69b9-4c56-b078-803db301a874",
+  "collector_numbers": [
+    "214"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice"
+  ],
+  "set_cases": [
+    "set.ORI.iroas-s-champion",
+    "set.ORI.iroas-s-champion.double-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.iroas-s-champion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red, white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ORI.iroas-s-champion.double-strike",
+      "template": "foundation.combat.double_strike_blocked_hits_twice",
+      "bindings": {}
+    }
+  ]
+}

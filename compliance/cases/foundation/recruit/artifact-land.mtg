@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.recruit.artifact_land";
+case = "Recruit draws before discarding artifact-land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "recruit", "draw", "discard", "token"];
+covers = ["701.70a"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card "Patient Instructor" as $spell { owner = A; zone = hand; }
+  card "Darksteel Citadel" as $drawn { owner = A; zone = library; }
+}
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = $drawn;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ALL.veteran-s-voice";
+case = "Veteran taps a newly controlled creature and pumps another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Veteran's Voice", "aura", "activated-ability", "typed-rules"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { red: 1 };
+  card "Alaborn Trooper" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Veteran's Voice" as $aura targeting $subject;
+  A activate $aura ability printed 2 targeting $target;
+}

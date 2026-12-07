@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SOI.vessel-of-volatility-unfunded-control";
+case = "Vessel of Volatility sacrifices itself to add four red mana that pays for a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Vessel of Volatility", "activated-ability", "mana", "red", "sacrifice"];
+covers = ["106.1a", "106.3", "106.4", "601.2h", "602.2b", "605.1a", "605.3a", "605.3b", "701.17a"];
+
+state {
+  card "Vessel of Volatility" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Blistering Firecat" as $payment_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn_card { owner = A; zone = library; }
+  mana A = { red: 1, green: 1, blue: 1 };
+}
+
+actions {
+  A cast $payment_spell;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+}

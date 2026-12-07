@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.untap_artifact_or_creature";
+case = "Untapping a union target accepts an opposing artifact, an opposing creature and the source repeatedly";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "untap", "targeting", "activated-ability"];
+covers = ["115.1a", "302.6", "602.2b", "701.26b"];
+
+state {
+  card "Aphetto Alchemist" as $source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Aphetto Alchemist" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aphetto Alchemist" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $creature { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $artifact;
+  A activate $second ability printed 1 targeting $creature;
+  A activate $third ability printed 1 targeting $third;
+  A activate $third ability printed 1 targeting $third;
+}

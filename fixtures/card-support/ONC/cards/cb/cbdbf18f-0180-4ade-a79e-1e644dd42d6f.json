@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Rip Apart",
+  "oracle_id": "cbdbf18f-0180-4ade-a79e-1e644dd42d6f",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact_or_enchantment",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_land",
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_rejects_player",
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_spell",
+    "foundation.effects.modal_destroy_damage_mode",
+    "foundation.effects.modal_destroy_rejects_two_modes"
+  ],
+  "set_cases": [
+    "set.STX.rip-apart"
+  ]
+}

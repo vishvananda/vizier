@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.TLA.jeong-jeong-s-deserters";
+case = "Jeong Jeong's Deserters puts a +1/+1 counter on a target creature when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Jeong Jeong's Deserters", "counter", "enters-battlefield", "trigger"];
+covers = ["115.1d", "122.1", "603.2", "608.2b"];
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  card "Jeong Jeong's Deserters" as $deserters { owner = A; zone = hand; }
+  card "Balduvian Bears" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $deserters;
+  A choose for $deserters choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

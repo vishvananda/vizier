@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DSK.entity-tracker";
+case = "Entity Tracker exercises its Eerie enchantment-entry instruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "eerie", "entry-trigger"];
+covers = ["207.2c", "603.2", "603.6a", "608.2c"];
+
+definitions {
+  card @unlock { name = "Generic Full Unlock"; types = [instant]; abilities { spell set_all_room_doors unlocked; } }
+  card @flash_entry { name = "Generic Flash Enchantment"; types = [enchantment]; abilities { keyword flash; } }
+}
+state {
+  card "Generic Left Door // Generic Right Door" as $room { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 3 };
+  card "Entity Tracker" as $source { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $second; card "Urza's Bauble" as $top; }
+}
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast @flash_entry as $entry hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast @unlock as $unlock targeting $room hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Champion of Arashin",
+  "oracle_id": "f688863f-b8eb-4143-8ea5-0b234cc91bd0",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.BBD.champion-of-arashin",
+    "set.BBD.champion-of-arashin.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.champion-of-arashin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Dog\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.BBD.champion-of-arashin.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

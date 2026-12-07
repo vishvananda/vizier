@@ -1,0 +1,14 @@
+legal;
+$fighter.counter["+1/+1"] = 2;
+$fighter.power = 4;
+$fighter.toughness = 4;
+$fighter.damage = 1;
+$ally.zone = battlefield;
+$ally.counter["+1/+1"] = absent;
+$declined.zone = battlefield;
+$declined.counter["+1/+1"] = absent;
+$human.zone = battlefield;
+$opposing.zone = battlefield;
+$blocker.zone = B.graveyard;
+B.life = 17;
+stack.objects = [];

@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Vampire Interloper",
+  "oracle_id": "b753d7dd-4c6b-4472-a009-671572f927eb",
+  "collector_numbers": [
+    "530",
+    "756"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.FDN.vampire-interloper",
+    "set.FDN.vampire-interloper.cant-block",
+    "set.FDN.vampire-interloper.flying",
+    "set.ISD.vampire-interloper",
+    "set.ISD.vampire-interloper.cant-block",
+    "set.ISD.vampire-interloper.flying",
+    "set.MID.vampire-interloper",
+    "set.MID.vampire-interloper.cant-block",
+    "set.MID.vampire-interloper.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.vampire-interloper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Scout\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.FDN.vampire-interloper.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.FDN.vampire-interloper.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

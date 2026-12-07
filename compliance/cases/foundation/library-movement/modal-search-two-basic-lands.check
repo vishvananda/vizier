@@ -1,0 +1,8 @@
+legal;
+$forest.zone = A.hand;
+$plains.zone = A.hand;
+$wilds.zone = A.library;
+$spell.zone = A.graveyard;
+A.library.objects = [$wilds];
+A.library.identity_epoch = 1;
+stack.objects = [];

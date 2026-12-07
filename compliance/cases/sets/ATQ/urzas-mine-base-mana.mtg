@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ATQ.urzas_mine_base_mana";
+case = "Urza's Mine still produces one mana without the complete controlled subtype combination";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "land", "mana", "subtype", "conditional"];
+covers = ["205.3i", "106.3", "605.1a", "605.3b"];
+
+
+state {
+  card "Urza's Mine" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Power Plant" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Urza's Tower" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast "Voltaic Key" as $payoff;
+}

@@ -1,0 +1,50 @@
+compliance = 5;
+id = "foundation.combat.nonwall_blocker_survives_battering_ram";
+case = "A combat relation trigger can match only an attacking source and a required subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "delayed-trigger", "destruction", "source-role", "subtype"];
+covers = ["509.1h", "603.2", "603.7", "701.8"];
+
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "1ecd7248-ff28-4e12-b72a-0cb279ec7561" as $protect_a { owner = A; zone = hand; }
+  card oracle "0c017406-7fc3-4701-93ec-ddb02044c12a" as $protect_b { owner = B; zone = hand; }
+  card oracle "e7b91fba-8d96-4040-95e8-f0023b65c497" as $attacking_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $attacking_wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "e7b91fba-8d96-4040-95e8-f0023b65c497" as $blocking_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocking_wall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacking_source, $attacking_wall] at B hold;
+  B block [$blocking_wall -> $attacking_source, $blocking_source -> $attacking_wall];
+  A cast $protect_a hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $protect_b hold;
+  B pass priority; A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

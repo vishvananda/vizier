@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Benevolent River Spirit",
+  "oracle_id": "12d91743-1ccb-4f2b-b2a9-1c2b34f7c8eb",
+  "collector_numbers": [
+    "45"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_ward_allows_reach",
+    "foundation.combat.flying_ward_rejects_ground",
+    "foundation.mana.waterbend_cast_cannot_pay_base_generic",
+    "foundation.mana.waterbend_cast_mixed_helpers",
+    "foundation.stack.flying_ward_1_paid",
+    "foundation.stack.flying_ward_2_paid",
+    "foundation.stack.flying_ward_3_paid",
+    "foundation.stack.flying_ward_4_paid",
+    "foundation.stack.flying_ward_declined",
+    "foundation.stack.flying_ward_own_target_near_miss",
+    "foundation.stack.flying_ward_targeted_ability",
+    "foundation.stack.flying_without_ward_near_miss"
+  ],
+  "set_cases": [
+    "set.TLA.benevolent-river-spirit"
+  ]
+}

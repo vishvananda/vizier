@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.state_no_permanents_sacrifices_source";
+case = "A state trigger sacrifices its source when the battlefield has no matching permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "card-type", "state-trigger", "sacrifice", "zone-change"];
+covers = ["603.8", "704.3", "701.17a"];
+
+definitions {
+  card @source {
+    name = "Generic Battlefield-Dependent Source";
+    types = [enchantment];
+    abilities {
+      trigger state_no_permanents card_type creature effect sacrifice_source;
+    }
+  }
+}
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $creature;
+}

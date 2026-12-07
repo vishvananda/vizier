@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Terrain Elemental",
+  "oracle_id": "3a9b9fe0-1846-41fc-b7c3-ed9abef27a6a",
+  "collector_numbers": [
+    "272",
+    "272†"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KLD.terrain-elemental"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.terrain-elemental",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_movement.observed_window_chosen_bottom";
+case = "Stock Up puts the two chosen cards into hand and orders only the observed remainder at the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "reorder", "boundary:recipient-root-order", "persistence:observed-window-chosen-bottom"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $outside;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+  }
+}
+
+actions {
+  A cast oracle "2251e34e-4ce8-4452-9dc6-d8cce8583996" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$swamp, $giant];
+  checkpoint;
+  A choose for $source choice 0 = ordered [$forest, $island, $lions];
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.2ED.swords_to_plowshares_gains_current_power";
+case = "Swords to Plowshares exiles a creature and grants life equal to its current power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Swords to Plowshares", "exile", "life", "power", "targeting"];
+covers = ["115.1a", "119.3", "208.3", "601.2c", "608.2c", "701.11a"];
+
+state {
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, green: 1 };
+}
+
+actions {
+  A cast "Giant Growth" as $growth targeting $creature;
+  A cast "Swords to Plowshares" as $swords targeting $creature;
+}

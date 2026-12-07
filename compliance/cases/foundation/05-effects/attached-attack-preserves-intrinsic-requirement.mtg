@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.attached_attack_preserves_intrinsic_requirement";
+case = "A requirement to attack still applies when the enchanted creature has the attacker controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura"];
+covers = ["303.4a", "508.1d", "603.10a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card "Goblin Brigand" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Public Enemy" as $aura { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card "Urza's Bauble" as $undrawn;
+  card "Urza's Bauble" as $draw;
+  }
+}
+actions {
+  A cast $aura targeting $host;
+  A attack [] at B hold;
+}

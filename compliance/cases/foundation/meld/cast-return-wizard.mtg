@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.meld.cast_return_wizard";
+case = "Bruna cannot return a Wizard without the Angel or Human subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["meld", "parsed-oracle", "boundary:recipient-root-order"];
+covers = ["701.42", "603.2", "601.2"];
+state {
+  mana A = { white: 2, colorless: 5 };
+ card "Bruna, the Fading Light" as $entry { owner = A; zone = A.hand; }
+ card "Vedalken Entrancer" as $target { owner = A; zone = A.graveyard; }
+}
+actions {
+ A cast $entry;
+}

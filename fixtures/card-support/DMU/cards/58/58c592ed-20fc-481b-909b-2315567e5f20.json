@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Molten Tributary",
+  "oracle_id": "58c592ed-20fc-481b-909b-2315567e5f20",
+  "collector_numbers": [
+    "251"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.permanent_enters_tapped",
+    "foundation.mana.dual_land_pays_either_color"
+  ],
+  "set_cases": [
+    "set.DMU.molten-tributary",
+    "set.DMU.molten-tributary.land-enters-tapped"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.molten-tributary",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Land\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Island\", \"Mountain\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.DMU.molten-tributary.land-enters-tapped",
+      "template": "foundation.effects.land_enters_tapped_when_played",
+      "bindings": {}
+    }
+  ]
+}

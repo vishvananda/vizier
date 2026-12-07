@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Mind Peel",
+  "oracle_id": "4f424d94-1544-4086-a57d-2add17332094",
+  "collector_numbers": [
+    "63"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.colored_mana_paid",
+    "foundation.buyback.countered",
+    "foundation.buyback.mana_insufficient",
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election"
+  ],
+  "set_cases": [
+    "set.STH.mind-peel"
+  ]
+}

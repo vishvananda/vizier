@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.clairvoyance";
+case = "Clairvoyance inspects a target hand and draws at the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Clairvoyance", "draw", "hidden-information", "spell", "target", "upkeep"];
+covers = ["115.1c", "400.2", "503.1", "601.2", "608.2c", "603.7b", "701.21a"];
+
+state {
+  turn { number = 1; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  card "Clairvoyance" as $source { owner = A; zone = hand; }
+  card "Mountain" as $first { owner = B; controller = B; zone = hand; }
+  card "Forest" as $second { owner = B; controller = B; zone = hand; }
+  card "Plains" as $drawn { owner = A; zone = library; }
+  card "Island" as $backup_a { owner = A; zone = library; }
+  card "Swamp" as $backup_b { owner = B; zone = library; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $source targeting B;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

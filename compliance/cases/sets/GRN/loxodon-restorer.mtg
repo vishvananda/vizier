@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.GRN.loxodon-restorer";
+case = "Loxodon Restorer convokes for white, enters as a 3/4, and gains four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Loxodon Restorer", "convoke", "enters-the-battlefield", "life"];
+covers = ["119.3", "603.2", "702.51"];
+
+state {
+  card "Loxodon Restorer" as $restorer { owner = A; controller = A; zone = hand; }
+  card "Eager Cadet" as $white_helper { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 4, white: 1 };
+}
+
+actions { A cast $restorer; }

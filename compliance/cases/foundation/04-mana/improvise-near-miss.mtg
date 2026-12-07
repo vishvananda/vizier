@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.improvise_near_miss";
+case = "Artifacts cannot pay for a spell without improvise";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "improvise", "casting"];
+covers = ["601.2g", "601.2h", "702.126"];
+
+
+state {
+  mana A = { colorless: 4 };
+  card oracle "7278f382-8249-4981-9d87-47cef7dc13dd" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $helper1 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+}

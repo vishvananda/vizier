@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.JOU.hypnotic-siren";
+case = "Hypnotic Siren takes control and gives its enchanted creatures flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Hypnotic Siren", "bestow", "Aura", "control", "flying", "combat"];
+covers = ["303.4", "509.1", "510.1", "611.3b", "613.1b", "702.9a", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f", "613.4"];
+
+state {
+  card "Balduvian Bears" as $returned_host { owner = B; controller = B; zone = battlefield; }
+  card "Hypnotic Siren" as $native { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $lost { owner = A; controller = A; zone = battlefield; }
+  card "Hypnotic Siren" as $normal { owner = A; zone = hand; }
+  card "Hypnotic Siren" as $detached { owner = A; zone = hand; }
+  card "Balduvian Bears" as $stolen_host { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $flying_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 31, green: 4, colorless: 5, black: 1 };
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast $detached choosing { mode_group 1 = [mode 2]; target_group 1 = [$lost]; };
+  A cast "Dark Banishing" as $removal targeting $lost;
+
+  A cast "Hypnotic Siren" as $control_siren choosing { mode_group 1 = [mode 2]; target_group 1 = [$stolen_host]; };
+  A cast "Hypnotic Siren" as $flying_siren choosing { mode_group 1 = [mode 2]; target_group 1 = [$flying_host]; };
+  A cast "Hypnotic Siren" as $returned_siren choosing { mode_group 1 = [mode 2]; target_group 1 = [$returned_host]; };
+  A cast "Disperse" as $return targeting $returned_siren;
+  A cast "Lure" as $lure targeting $flying_host;
+  A cast "Lure" as $native_lure targeting $native;
+  A attack [$flying_host, $native] at B hold;
+  B block [];
+}

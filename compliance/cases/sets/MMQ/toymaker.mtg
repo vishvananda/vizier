@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MMQ.toymaker";
+case = "Toymaker animates a noncreature artifact at its mana value while retaining its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Toymaker", "activated-ability", "artifact", "animation", "mana-value", "discard", "until-end-of-turn", "ability-retention"];
+covers = ["602.2b", "608.2c", "611.2", "613.1d", "613.4c"];
+
+state {
+  card "Toymaker" as $toymaker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sol Ring" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Drag Under" as $discard { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $toymaker ability printed 1 choosing {
+    target_group 1 = [$target];
+    discard = $discard;
+  };
+  A pass priority;
+  B pass priority;
+  A activate $target ability printed 1;
+}

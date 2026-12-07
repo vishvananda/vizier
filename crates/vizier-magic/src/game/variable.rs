@@ -1,0 +1,1116 @@
+#[path = "variable_graveyards.rs"]
+mod graveyards;
+pub(in crate::game) use graveyards::graveyard_defined_x;
+
+use std::collections::BTreeMap;
+
+use vizier_core::{CheckedI64, ObjectId, PlayerId};
+
+use super::command::{faulted, rejected};
+use super::{
+    CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
+    PendingTargetDecision, PendingVariable, PendingVariableDecision, VariableSelection,
+};
+use crate::state::{ObjectRole, StackChoices, TargetRef, VariableId};
+
+pub(in crate::game) fn activation_minimum_x(
+    engine: &MagicEngine,
+    ability: &vizier_content_magic::AbilityDefinition,
+) -> i64 {
+    i64::from(
+        ability
+            .programs
+            .resolution
+            .and_then(|program| engine.pack.catalog().program(program))
+            .is_some_and(|program| {
+                vizier_content_magic::is_library_selection_draw_replacement(program)
+                    || vizier_content_magic::library_mill_walk::matches_program(program)
+            }),
+    )
+}
+
+pub(in crate::game) fn minimum_x(
+    engine: &MagicEngine,
+    subject: super::in_flight::InFlightSubject,
+) -> i64 {
+    let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject else {
+        return 0;
+    };
+    engine
+        .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+        .map_or(0, |ability| activation_minimum_x(engine, ability))
+}
+
+impl MagicEngine {
+    /// Expose only cancellation outcomes the native variable owner admits.
+    pub(super) fn variable_choice_can_cancel(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+    ) -> bool {
+        use super::in_flight::InFlightSubject;
+        match subject {
+            InFlightSubject::ResolutionAbility(object) => {
+                super::resolution_resource_payment::has_number_payment(self.rules_query(), object)
+                    || self
+                        .resolution_stored_integer_choice(object)
+                        .is_ok_and(|choice| choice.is_some_and(|choice| choice.optional))
+            }
+            InFlightSubject::ResolutionSpell(_) => false,
+            _ => !super::controlled_play::is_instructed_cast(self, subject),
+        }
+    }
+
+    pub(super) fn subject_has_variable_cost(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+    ) -> bool {
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::Cast(_)
+                | super::in_flight::InFlightSubject::CastBack(_)
+        ) && super::cascade::is_free_cast(self, subject.object())
+        {
+            return false;
+        }
+        if let Some(variable) = super::casting_form::variable_cost(self, subject) {
+            return variable;
+        }
+        match subject {
+            super::in_flight::InFlightSubject::Cast(object) => {
+                if super::web_slinging::selected(self, object) {
+                    return super::web_slinging::variable_cost(self, object);
+                }
+                if super::surge::selected(self, object) {
+                    return super::surge::variable_cost(self, object);
+                }
+                if super::freerunning::selected(self, object) {
+                    return super::freerunning::variable_cost(self, object);
+                }
+                if super::prowl::selected(self, object) {
+                    return super::prowl::variable_cost(self, object);
+                }
+                if super::spectacle::selected(self, object) {
+                    return super::spectacle::variable_cost(self, object);
+                }
+                if super::blitz::selected(self, object) {
+                    return super::blitz::variable_cost(self, object);
+                }
+                if super::sneak::selected(self, object) {
+                    return super::sneak::variable_cost(self, object);
+                }
+                if super::bestow::selected(self, object) {
+                    return super::bestow::variable_cost(self, object);
+                }
+                super::madness_variable::has_variable_cost(self, object).unwrap_or_else(|| {
+                    self.selected_spell_face(object)
+                        .is_some_and(|face| self.pack.face_has_variable_mana_cost(face))
+                }) || self
+                    .spell_ability(object)
+                    .is_some_and(|ability| self.pack.ability_has_variable_additional_cost(ability))
+            }
+            super::in_flight::InFlightSubject::CastBack(object) => {
+                self.card_definition(object).is_some_and(|definition| {
+                    self.pack.cast_back_has_variable_mana_cost(definition)
+                }) || self
+                    .ability_for_subject(subject)
+                    .is_some_and(|ability| self.pack.ability_has_variable_additional_cost(ability))
+            }
+            super::in_flight::InFlightSubject::ActivatedAbility(activation) => self
+                .effective_activated_ability_definition(
+                    activation.source,
+                    activation.ability_ordinal,
+                )
+                .is_some_and(|ability| {
+                    self.pack.activation_has_variable_mana_cost(ability)
+                        || ability.activation.as_ref().is_some_and(|activation| {
+                            activation.loyalty_cost
+                                == Some(vizier_content_magic::LoyaltyCost::RemoveChosenX)
+                        })
+                        || self.pack.ability_has_variable_additional_cost(ability)
+                        || ability.activation_time_source_counter_payment().is_some()
+                }),
+            _ => false,
+        }
+    }
+
+    #[doc(hidden)]
+    #[must_use]
+    pub fn pending_variable_decision(&self) -> Option<PendingVariableDecision> {
+        let cursor = self.in_flight.as_ref()?;
+        let super::in_flight::InFlightStage::Variables { variables, .. } = &cursor.stage else {
+            return None;
+        };
+        Some(PendingVariableDecision {
+            id: cursor.decision,
+            player: cursor.decision_player,
+            authority: self.decision_authority(cursor.decision_player)?,
+            spell: cursor.subject.object_opt()?,
+            expected_revision: cursor.decision_revision,
+            variables: variables.clone(),
+        })
+    }
+
+    pub(super) fn suspend_for_variables(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+    ) -> MagicOutcome {
+        self.suspend_cast_subject_for_variables(
+            meta,
+            super::in_flight::InFlightSubject::Cast(object),
+        )
+    }
+
+    pub(super) fn suspend_cast_subject_for_variables(
+        &mut self,
+        meta: MagicCommandMeta,
+        subject: super::in_flight::InFlightSubject,
+    ) -> MagicOutcome {
+        let variable = match self.payable_variable_range(meta.player, subject) {
+            Ok(Some(value)) => value,
+            Ok(None) => return rejected(CommandRejection::CannotPay),
+            Err(error) => return faulted(error),
+        };
+        let variable =
+            super::controlled_play::retry::initial_x_domain(self, meta.player, subject, &variable)
+                .unwrap_or(variable);
+        let variables = vec![variable];
+        let bestow_selected = super::bestow::selected(self, subject.object());
+        let sneak_selected = super::sneak::selected(self, subject.object());
+        let blitz_selected = super::blitz::selected(self, subject.object());
+        let web_slinging_selected = super::web_slinging::selected(self, subject.object());
+        let surge_selected = super::surge::selected(self, subject.object());
+        let prowl_selected = super::prowl::selected(self, subject.object());
+        let freerunning_selected = super::freerunning::selected(self, subject.object());
+        let spectacle_selected = super::spectacle::selected(self, subject.object());
+        let mut in_flight = match super::in_flight::InFlightAction::for_cast_variables(
+            &self.state,
+            meta,
+            subject,
+            variables.clone(),
+        ) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        if bestow_selected
+            || sneak_selected
+            || blitz_selected
+            || prowl_selected
+            || freerunning_selected
+            || spectacle_selected
+            || surge_selected
+            || web_slinging_selected
+        {
+            let mut choices = StackChoices {
+                blitzed: if blitz_selected {
+                    crate::state::BlitzCost::Paid
+                } else {
+                    crate::state::BlitzCost::Unpaid
+                },
+                web_slinging: web_slinging_selected,
+                surged: surge_selected.into(),
+                freerunning: if freerunning_selected {
+                    crate::state::FreerunningCost::Paid
+                } else {
+                    crate::state::FreerunningCost::Unpaid
+                },
+                prowl: if prowl_selected {
+                    crate::state::ProwlCost::Paid
+                } else {
+                    crate::state::ProwlCost::Unpaid
+                },
+                spectacle: if spectacle_selected {
+                    crate::state::SpectacleCost::Paid
+                } else {
+                    crate::state::SpectacleCost::Unpaid
+                },
+                sneak: sneak_selected.then_some(crate::state::SneakCostElection),
+                ..Default::default()
+            };
+            if bestow_selected {
+                choices.modes.push(crate::state::ModeId(2));
+            }
+            if let Err(error) = in_flight.begin_variables(variables, choices) {
+                return faulted(error);
+            }
+        }
+        super::resolution_evaluation::retain_discover_cast(self, &mut in_flight);
+        self.in_flight = Some(in_flight);
+        let pending = self
+            .pending_variable_decision()
+            .expect("validated variable decision");
+        MagicOutcome::SuspendedVariables(pending)
+    }
+
+    pub(super) fn suspend_activation_for_variables(
+        &mut self,
+        meta: MagicCommandMeta,
+        activation: super::AbilityActivation,
+    ) -> MagicOutcome {
+        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
+        let variable = match self.payable_variable_range(meta.player, subject) {
+            Ok(Some(value)) => value,
+            Ok(None) => return rejected(CommandRejection::CannotPay),
+            Err(error) => return faulted(error),
+        };
+        let variables = vec![variable];
+        let in_flight = match super::in_flight::InFlightAction::for_activation_variables(
+            &self.state,
+            meta,
+            activation,
+            variables.clone(),
+        ) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        self.in_flight = Some(in_flight);
+        let pending = self
+            .pending_variable_decision()
+            .expect("validated variable decision");
+        MagicOutcome::SuspendedVariables(pending)
+    }
+
+    pub(super) fn suspend_resolution_for_variables(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        decision_player: PlayerId,
+    ) -> MagicOutcome {
+        if self.in_flight.is_some() {
+            return rejected(CommandRejection::InvalidInFlightCast);
+        }
+        let subject = super::in_flight::InFlightSubject::ResolutionAbility(object);
+        let variable = match self.payable_variable_range(decision_player, subject) {
+            Ok(Some(value)) => value,
+            Ok(None) => return rejected(CommandRejection::CannotPay),
+            Err(error) => return faulted(error),
+        };
+        let variables = vec![variable];
+        let in_flight = match super::in_flight::InFlightAction::for_resolution_variables(
+            &self.state,
+            meta,
+            object,
+            decision_player,
+            variables.clone(),
+        ) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        self.in_flight = Some(in_flight);
+        let pending = self
+            .pending_variable_decision()
+            .expect("validated variable decision");
+        MagicOutcome::SuspendedVariables(pending)
+    }
+
+    pub(super) fn suspend_resolution_for_effect_variable(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        decision_player: PlayerId,
+        variable: PendingVariable,
+    ) -> MagicOutcome {
+        if self.in_flight.is_some() {
+            return rejected(CommandRejection::InvalidInFlightCast);
+        }
+        let variables = vec![variable];
+        let in_flight = match super::in_flight::InFlightAction::for_resolution_variables(
+            &self.state,
+            meta,
+            object,
+            decision_player,
+            variables.clone(),
+        ) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        self.in_flight = Some(in_flight);
+        let pending = self
+            .pending_variable_decision()
+            .expect("validated variable decision");
+        MagicOutcome::SuspendedVariables(pending)
+    }
+
+    pub(super) fn suspend_resolution_for_spell_effect_variable(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        decision_player: PlayerId,
+        variable: PendingVariable,
+    ) -> MagicOutcome {
+        if self.in_flight.is_some() {
+            return rejected(CommandRejection::InvalidInFlightCast);
+        }
+        let variables = vec![variable];
+        let in_flight = match super::in_flight::InFlightAction::for_spell_resolution_variables(
+            &self.state,
+            meta,
+            object,
+            decision_player,
+            variables.clone(),
+        ) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        self.in_flight = Some(in_flight);
+        let pending = self
+            .pending_variable_decision()
+            .expect("validated variable decision");
+        MagicOutcome::SuspendedVariables(pending)
+    }
+
+    /// Puts the resolving spell's own chosen number in place, or answers the
+    /// command when it cannot.
+    ///
+    /// A spell whose effect divides a number lets its controller choose that
+    /// number as it resolves. An answered choice travels in the spell's own
+    /// choices; an unanswered one suspends the resolution, and a choice with
+    /// one legal answer is filled in rather than asked.
+    pub(super) fn apply_resolution_number(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        spell: &mut crate::state::SpellState,
+    ) -> Option<MagicOutcome> {
+        let variable = match self.resolution_spell_number_variable(object, &spell.choices) {
+            Ok(Some(value)) => value,
+            Ok(None) => return None,
+            Err(error) => return Some(faulted(error)),
+        };
+        match spell.choices.variables.get(&variable.id) {
+            Some(value) if !variable.contains(*value) => {
+                Some(faulted(EngineFault::InvalidInFlightVariables))
+            }
+            Some(_) => None,
+            None if variable.minimum == variable.maximum => {
+                spell
+                    .choices
+                    .variables
+                    .insert(variable.id, variable.minimum);
+                None
+            }
+            None => Some(self.suspend_resolution_for_spell_effect_variable(
+                meta,
+                object,
+                spell.controller,
+                variable,
+            )),
+        }
+    }
+
+    pub(super) fn resolution_spell_number_variable(
+        &self,
+        object: ObjectId,
+        choices: &StackChoices,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        let Some(definition) = self.spell_ability(object) else {
+            return Ok(None);
+        };
+        super::resolution_number::spell_choice(self, definition, choices)
+    }
+
+    pub(super) fn resolution_effect_variable(
+        &self,
+        object: ObjectId,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        let spell_choices = self.state.objects().get(object).and_then(|state| {
+            let ObjectRole::Spell(spell) = &state.role else {
+                return None;
+            };
+            Some(spell.choices.clone())
+        });
+        if let Some(spell_choices) = spell_choices {
+            return self.resolution_spell_number_variable(object, &spell_choices);
+        }
+        if super::player_counter_payment::is_payment(self.rules_query(), object) {
+            return Ok(super::player_counter_payment::choice(
+                self.rules_query(),
+                object,
+            ));
+        }
+        let Some(ability) = self.rules_query().resolution_ability(object) else {
+            return Ok(None);
+        };
+        if let Some(choice) = super::resolution_number::choice(self, &ability)? {
+            return Ok(Some(choice));
+        }
+        let Some(program) = self.pack.catalog().program(ability.program) else {
+            return Err(EngineFault::AbilityProgram);
+        };
+        if let Some(choice) = vizier_content_magic::decode_object_stored_integer(program)
+            .map_err(|_| EngineFault::AbilityProgram)?
+        {
+            return Ok(Some(PendingVariable {
+                allowed_values: Vec::new(),
+                id: VariableId(0),
+                minimum: CheckedI64::new(choice.minimum),
+                maximum: CheckedI64::new(choice.maximum),
+            }));
+        }
+        Ok(None)
+    }
+
+    pub(super) fn resolution_stored_integer_choice(
+        &self,
+        object: ObjectId,
+    ) -> Result<Option<vizier_content_magic::StoredIntegerChoice>, EngineFault> {
+        let Some(ability) = self.rules_query().resolution_ability(object) else {
+            return Ok(None);
+        };
+        let Some(program) = self.pack.catalog().program(ability.program) else {
+            return Err(EngineFault::AbilityProgram);
+        };
+        vizier_content_magic::decode_object_stored_integer(program)
+            .map_err(|_| EngineFault::AbilityProgram)
+    }
+
+    pub(super) fn resume_variables(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicOutcome {
+        let (decision_id, decision_revision, selections) = match &command {
+            MagicCommand::ChooseVariables {
+                decision_id,
+                decision_revision,
+                variables,
+            } => (*decision_id, *decision_revision, Some(variables.as_slice())),
+            MagicCommand::DecisionCancellation {
+                decision_id,
+                decision_revision,
+            } => (*decision_id, *decision_revision, None),
+            _ => return faulted(EngineFault::DecisionRouting),
+        };
+        let (key, _) = match self.stored_resume(meta, &command) {
+            Ok(found) => found,
+            Err(outcome) => return *outcome,
+        };
+        let outcome = self.apply_variable_choice(meta, decision_id, decision_revision, selections);
+        // A rejected answer must not poison a later legal answer with the same
+        // payload (for example, one submitted by the actual deciding player).
+        if !matches!(
+            outcome,
+            MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)
+        ) && let Some(stored) = self.idempotency.get_mut(&key)
+        {
+            stored.record_resume(meta, command);
+            stored.outcome = outcome.clone();
+        }
+        outcome
+    }
+
+    fn apply_variable_choice(
+        &mut self,
+        meta: MagicCommandMeta,
+        decision_id: vizier_core::DecisionId,
+        decision_revision: vizier_core::StateRevision,
+        selections: Option<&[VariableSelection]>,
+    ) -> MagicOutcome {
+        if let Err(code) = self.validate_meta(meta) {
+            return rejected(code);
+        }
+        let Some(in_flight) = self.in_flight.as_ref() else {
+            return rejected(CommandRejection::IllegalVariableDecision);
+        };
+        let super::in_flight::InFlightStage::Variables {
+            variables,
+            choices: prior_choices,
+        } = &in_flight.stage
+        else {
+            return rejected(CommandRejection::IllegalVariableDecision);
+        };
+        if !in_flight.matches_resume_meta(meta)
+            || in_flight.decision_player != meta.player
+            || in_flight.decision != decision_id
+            || in_flight.decision_revision != decision_revision
+            || in_flight.validate_fence_in(self).is_err()
+        {
+            return rejected(CommandRejection::IllegalVariableDecision);
+        }
+        let subject = in_flight.subject;
+        let decision_player = in_flight.decision_player;
+        let Some(selections) = selections else {
+            if let Some(outcome) = super::resolution_evaluation::exile_play::cancel_cast(self) {
+                return outcome;
+            }
+            if let super::in_flight::InFlightSubject::ResolutionAbility(object) = subject {
+                if super::resolution_resource_payment::has_number_payment(
+                    self.rules_query(),
+                    object,
+                ) {
+                    return self.decline_resolution_effect_variable(meta, object);
+                }
+                match self.resolution_stored_integer_choice(object) {
+                    Ok(Some(choice)) if choice.optional => {
+                        return self.decline_resolution_effect_variable(meta, object);
+                    }
+                    Ok(_) => {}
+                    Err(error) => return faulted(error),
+                }
+            }
+            return if matches!(
+                subject,
+                super::in_flight::InFlightSubject::ResolutionAbility(_)
+                    | super::in_flight::InFlightSubject::ResolutionSpell(_)
+            ) || super::controlled_play::is_instructed_cast(self, subject)
+            {
+                rejected(CommandRejection::IllegalVariableDecision)
+            } else {
+                self.in_flight = None;
+                MagicOutcome::DecisionAborted
+            };
+        };
+        let Some(variable_choices) = variable_choices(variables, selections) else {
+            return rejected(CommandRejection::IllegalVariableDecision);
+        };
+        let mut choices = prior_choices.clone();
+        choices.variables.extend(variable_choices.variables);
+        if super::resolution_evaluation::bounded_draws::progress(in_flight).is_some() {
+            let cursor = in_flight.clone();
+            return super::resolution_evaluation::bounded_draws::choose(self, &cursor, &choices);
+        }
+        if super::resolution_evaluation::entry_integer_pending(self) {
+            let cursor = in_flight.clone();
+            let Some(value) = choices.variables.get(&VariableId(0)).copied() else {
+                return rejected(CommandRejection::IllegalVariableDecision);
+            };
+            return super::resolution_evaluation::resume_entry_integer(self, &cursor, value);
+        }
+        if let super::in_flight::InFlightSubject::ResolutionSpell(object) = subject {
+            match self.resolution_effect_variable(object) {
+                Ok(Some(_)) => {
+                    return self.finish_resolution_spell_effect_variable(meta, object, choices);
+                }
+                Ok(None) => {}
+                Err(error) => return faulted(error),
+            }
+            let Some(value) = choices.variables.get(&VariableId(0)).copied() else {
+                return rejected(CommandRejection::IllegalVariableDecision);
+            };
+            if super::entry_life_payment::has_choice(self, object) {
+                return super::entry_life_payment::finish(self, meta, object, value);
+            }
+            return super::entry_stored_integer::finish(self, meta, object, value);
+        }
+        if let super::in_flight::InFlightSubject::ResolutionAbility(object) = subject {
+            match self.resolution_effect_variable(object) {
+                Ok(Some(_)) => {
+                    return self.finish_resolution_effect_variable(meta, object, choices);
+                }
+                Ok(None) => {}
+                Err(error) => return faulted(error),
+            }
+        }
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::Cast(_)
+                | super::in_flight::InFlightSubject::CastBack(_)
+        ) {
+            match self.bounded_cast_choice_allowed(decision_player, subject, &choices) {
+                Ok(true) => {}
+                Ok(false) => return rejected(CommandRejection::CastTimingRestriction),
+                Err(error) => return faulted(error),
+            }
+        }
+        let payable = self.subject_can_pay(decision_player, subject, &choices);
+        if !payable && !super::controlled_play::is_instructed_cast(self, subject) {
+            return rejected(CommandRejection::CannotPay);
+        }
+        let groups = self.legal_target_groups_for_subject_with_choices(subject, &choices);
+        if !payable
+            && !super::controlled_play::retry::can_try_unpayable_x(
+                self,
+                decision_player,
+                subject,
+                &choices,
+                &groups,
+            )
+        {
+            return rejected(CommandRejection::CannotPay);
+        }
+        if !super::actions::target_groups_have_completion(&groups) {
+            return rejected(CommandRejection::NoLegalTargets);
+        }
+        if groups.is_empty() {
+            return if self.subject_cost_is_free(decision_player, subject, &choices)
+                && !self.subject_requires_cost_choice(subject)
+            {
+                let transition = self
+                    .in_flight
+                    .as_mut()
+                    .expect("variable transaction")
+                    .begin_payment(choices.clone());
+                match transition {
+                    Ok(()) => {
+                        self.finish_paid_subject(meta, decision_player, subject, &choices, &[])
+                    }
+                    Err(error) => faulted(error),
+                }
+            } else {
+                self.suspend_subject_for_payment(meta, subject, &choices)
+            };
+        }
+        let transition = self
+            .in_flight
+            .as_mut()
+            .expect("variable transaction")
+            .begin_targets(groups.clone(), choices);
+        match transition {
+            Ok(()) => MagicOutcome::Suspended(PendingTargetDecision {
+                id: self
+                    .in_flight
+                    .as_ref()
+                    .expect("target transaction")
+                    .decision,
+                player: decision_player,
+                authority: self
+                    .decision_authority(decision_player)
+                    .expect("validated decision subject"),
+                spell: subject.object(),
+                expected_revision: self
+                    .in_flight
+                    .as_ref()
+                    .expect("target transaction")
+                    .decision_revision,
+                groups,
+            }),
+            Err(error) => faulted(error),
+        }
+    }
+
+    pub(super) fn finish_resolution_spell_effect_variable(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        choices: StackChoices,
+    ) -> MagicOutcome {
+        let suspended = self.in_flight.take();
+        if suspended.as_ref().is_none_or(|in_flight| {
+            !in_flight.matches_resume_meta(meta)
+                || in_flight.subject != super::in_flight::InFlightSubject::ResolutionSpell(object)
+        }) {
+            self.in_flight = suspended;
+            return faulted(EngineFault::InvalidInFlightVariables);
+        }
+        let Ok(Some(variable)) = self.resolution_effect_variable(object) else {
+            self.in_flight = suspended;
+            return faulted(EngineFault::InvalidInFlightVariables);
+        };
+        if choices.variables.len() != 1
+            || choices
+                .variables
+                .get(&variable.id)
+                .is_none_or(|value| !variable.contains(*value))
+        {
+            self.in_flight = suspended;
+            return faulted(EngineFault::InvalidInFlightVariables);
+        }
+        let Some(ObjectRole::Spell(spell)) =
+            self.state.objects().get(object).map(|state| &state.role)
+        else {
+            self.in_flight = suspended;
+            return faulted(EngineFault::StackObject);
+        };
+        let mut spell = spell.clone();
+        spell.choices.variables.extend(choices.variables);
+        let outcome = self.resolve_spell(meta, object, &spell);
+        if !outcome.accepted_boundary() {
+            self.in_flight = suspended;
+        }
+        outcome
+    }
+
+    pub(super) fn payable_x_range(
+        &self,
+        player: PlayerId,
+        object: ObjectId,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        let subject = super::in_flight::InFlightSubject::Cast(object);
+        self.payable_variable_range(player, subject)
+    }
+
+    pub(super) fn payable_variable_range(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        // Asked once to announce and again to suspend, and by every
+        // projection of the offer: the answer holds while the state does.
+        let key = {
+            use std::hash::{Hash, Hasher};
+            let mut hasher = std::hash::DefaultHasher::new();
+            subject.hash(&mut hasher);
+            subject
+                .object_opt()
+                .is_some_and(|object| super::blitz::selected(self, object))
+                .hash(&mut hasher);
+            subject
+                .object_opt()
+                .is_some_and(|object| {
+                    super::prowl::selected(self, object)
+                        || super::freerunning::selected(self, object)
+                        || super::surge::selected(self, object)
+                        || super::web_slinging::selected(self, object)
+                })
+                .hash(&mut hasher);
+            subject
+                .object_opt()
+                .is_some_and(|object| super::spectacle::selected(self, object))
+                .hash(&mut hasher);
+            if let Some(cost) =
+                super::casting_form::selected_cost(self, subject, &StackChoices::default())
+            {
+                cost.index().hash(&mut hasher);
+            }
+            hasher.finish()
+        };
+        if let crate::state::Remembered::Known(range) =
+            crate::state::variable_range(&self.state, player, key)
+        {
+            if crate::state::verifying_memos() {
+                let fresh = self
+                    .payable_variable_range_uncached(player, subject)?
+                    .as_ref()
+                    .map(memo_range);
+                crate::state::check_memo("payable variable range", &range, &fresh);
+            }
+            return Ok(range.map(|(minimum, maximum, values)| PendingVariable {
+                id: VariableId(0),
+                minimum: CheckedI64::new(minimum),
+                maximum: CheckedI64::new(maximum),
+                allowed_values: values.into_iter().map(CheckedI64::new).collect(),
+            }));
+        }
+        let range = self.payable_variable_range_uncached(player, subject)?;
+        crate::state::remember_variable_range(
+            &self.state,
+            player,
+            key,
+            range.as_ref().map(memo_range),
+        );
+        Ok(range)
+    }
+
+    /// A variable the rules fix at one value: payable only at that value.
+    fn fixed_variable_range(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        value: i64,
+    ) -> Option<PendingVariable> {
+        let choices = choices_for_x(value);
+        self.subject_can_pay(player, subject, &choices)
+            .then_some(PendingVariable::interval(
+                VariableId(0),
+                CheckedI64::new(value),
+                CheckedI64::new(value),
+            ))
+    }
+
+    fn payable_variable_range_uncached(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::Cast(_)
+                | super::in_flight::InFlightSubject::CastBack(_)
+        ) && (super::delayed_free_cast::is_free_cast(self, subject.object())
+            || super::airbend::can_cast(self, subject.object(), player))
+            && self
+                .selected_spell_face(subject.object())
+                .is_some_and(|face| self.pack.face_has_variable_mana_cost(face))
+        {
+            let legal_zero = !self
+                .ability_for_subject(subject)
+                .is_some_and(graveyard_defined_x)
+                || self
+                    .opponent_graveyard_x_values(player)?
+                    .contains(&CheckedI64::ZERO);
+            return Ok(legal_zero
+                .then(|| self.fixed_variable_range(player, subject, 0))
+                .flatten());
+        }
+        if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+            && let Some(ability) = self.effective_activated_ability_definition(
+                activation.source,
+                activation.ability_ordinal,
+            )
+            && let Some((counter, _)) = ability.activation_time_source_counter_payment()
+        {
+            let value = super::source_counter::target_count(
+                self.rules_query(),
+                &TargetRef::Object(activation.source),
+                counter.runtime_tag(),
+            )
+            .ok_or(EngineFault::AbilityDefinition)?;
+            return Ok(Some(PendingVariable {
+                allowed_values: Vec::new(),
+                id: VariableId(0),
+                minimum: CheckedI64::ZERO,
+                maximum: CheckedI64::new(value),
+            }));
+        }
+        if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+            && let Some(ability) = self.effective_activated_ability_definition(
+                activation.source,
+                activation.ability_ordinal,
+            )
+            && let Some(counter) = ability
+                .activation
+                .as_ref()
+                .and_then(|value| value.variable_mana_cost_counter)
+        {
+            let value = super::source_counter::target_count(
+                self.rules_query(),
+                &TargetRef::Object(activation.source),
+                counter.runtime_tag(),
+            )
+            .ok_or(EngineFault::AbilityDefinition)?;
+            return Ok(self.fixed_variable_range(player, subject, value));
+        }
+        if self
+            .ability_for_subject(subject)
+            .is_some_and(graveyard_defined_x)
+        {
+            let mut values = self.opponent_graveyard_x_values(player)?;
+            values
+                .retain(|value| self.subject_can_pay(player, subject, &choices_for_x(value.get())));
+            return Ok(PendingVariable::from_sorted_values(VariableId(0), values));
+        }
+        if self
+            .ability_for_subject(subject)
+            .is_some_and(super::target_reassignment::spell_target_defines_x)
+        {
+            let query = self.rules_query();
+            let mut values = self
+                .legal_target_groups_for_subject_with_variables(subject, None)
+                .into_iter()
+                .flat_map(|group| group.legal_targets)
+                .filter_map(|target| {
+                    super::target_reassignment::spell_target_cost(
+                        query,
+                        &super::actions::target_reference(target),
+                    )
+                })
+                .collect::<Vec<_>>();
+            values.sort_unstable();
+            values.dedup();
+            values
+                .retain(|value| self.subject_can_pay(player, subject, &choices_for_x(value.get())));
+            return Ok(PendingVariable::from_sorted_values(VariableId(0), values));
+        }
+        let additional_cost_range = self.chosen_x_additional_cost_range(player, subject);
+        if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+            && self
+                .ability_for_subject(subject)
+                .and_then(|ability| ability.activation.as_ref())
+                .is_some_and(|definition| {
+                    definition.loyalty_cost
+                        == Some(vizier_content_magic::LoyaltyCost::RemoveChosenX)
+                })
+        {
+            let value = super::source_counter::target_count(
+                self.rules_query(),
+                &TargetRef::Object(activation.source),
+                vizier_content_magic::CounterKind::Loyalty.runtime_tag(),
+            )
+            .ok_or(EngineFault::AbilityDefinition)?;
+            return Ok(Some(PendingVariable {
+                allowed_values: Vec::new(),
+                id: VariableId(0),
+                minimum: CheckedI64::ZERO,
+                maximum: CheckedI64::new(value),
+            }));
+        }
+        let minimum = minimum_x(self, subject).max(
+            additional_cost_range
+                .as_ref()
+                .map_or(0, |range| range.minimum),
+        );
+        let unlimited = self.unlimited_mana_for(player);
+        let mut maximum = if unlimited.every_kind {
+            i64::MAX
+        } else if unlimited.kinds.is_empty() {
+            self.maximum_available_mana(player, subject)?
+        } else {
+            // Any amount of the assumed kinds can be produced; the values
+            // worth reading stop where nothing on the board could use more.
+            self.maximum_available_mana(player, subject)?
+                .saturating_add(self.assumed_mana_horizon())
+        };
+        maximum = maximum.saturating_add(super::payment::assist::additional_capacity(
+            self, player, subject,
+        )?);
+        if let Some(range) = &additional_cost_range {
+            maximum = maximum.max(range.maximum);
+        }
+        if let Some(target_maximum) =
+            super::query_target_offers::chosen_target_maximum(self, subject)
+        {
+            maximum = maximum.min(target_maximum);
+        }
+        if let Some(limit) = self
+            .ability_for_subject(subject)
+            .and_then(|ability| ability.variable_maximum)
+        {
+            maximum = maximum.min(match limit {
+                vizier_content_magic::VariableMaximum::ControlledSnowLands => {
+                    self.rules_query().controlled_snow_land_count(player)?
+                }
+            });
+        }
+        if maximum < minimum {
+            return Ok(None);
+        }
+        if let Some(values) = additional_cost_range
+            .as_ref()
+            .and_then(|range| range.values.as_ref())
+        {
+            let mut payable = values.iter().copied().filter(|value| {
+                *value >= minimum
+                    && *value <= maximum
+                    && self.subject_can_pay(player, subject, &choices_for_x(*value))
+            });
+            let Some(first) = payable.next() else {
+                return Ok(None);
+            };
+            let last = payable.last().unwrap_or(first);
+            return Ok(Some(PendingVariable::interval(
+                VariableId(0),
+                CheckedI64::new(first),
+                CheckedI64::new(last),
+            )));
+        }
+        let minimum_choices = choices_for_x(minimum);
+        if !self.subject_can_pay(player, subject, &minimum_choices) {
+            return Ok(None);
+        }
+        let mut low = minimum;
+        let mut high = maximum;
+        while low < high {
+            let distance = high - low;
+            let middle = low + distance / 2 + distance % 2;
+            if self.subject_can_pay(player, subject, &choices_for_x(middle)) {
+                low = middle;
+            } else {
+                high = middle - 1;
+            }
+        }
+        Ok(Some(PendingVariable {
+            allowed_values: Vec::new(),
+            id: VariableId(0),
+            minimum: CheckedI64::new(minimum),
+            maximum: CheckedI64::new(low),
+        }))
+    }
+
+    /// How much mana beyond what the board produces a variable could still
+    /// use, under an assumption of unbounded mana: every player's life and
+    /// every creature's toughness, which bound what damage or counters can
+    /// change, plus a margin. The assumption itself already leaves the
+    /// enumeration incomplete, so this bounds it without deciding anything.
+    fn assumed_mana_horizon(&self) -> i64 {
+        use crate::state::{ObjectRole, ZoneKind};
+        let query = self.rules_query();
+        let mut horizon = 8_i64;
+        for player in &query.active_game().player_ring {
+            if let Some(state) = query.player(*player) {
+                horizon += state.life.get().clamp(0, 100);
+            }
+        }
+        let mut characteristics = self.characteristic_query();
+        for object in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
+            let Some(state) = query.object(*object) else {
+                continue;
+            };
+            if !matches!(state.role, ObjectRole::Permanent(_)) {
+                continue;
+            }
+            if let Ok(current) = characteristics.derive_shared(*object) {
+                horizon += current.toughness.map_or(0, CheckedI64::get).clamp(0, 100);
+            }
+        }
+        horizon.min(200)
+    }
+
+    pub(in crate::game) fn maximum_available_mana(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Result<i64, EngineFault> {
+        let mut maximum = self
+            .player(player)
+            .ok_or(EngineFault::VariableRangeOverflow)?
+            .mana
+            .iter()
+            .try_fold(0_i64, |total, unit| total.checked_add(unit.amount.get()))
+            .ok_or(EngineFault::VariableRangeOverflow)?;
+        let mut source_maxima = BTreeMap::<ObjectId, i64>::new();
+        for activation in self.available_mana_abilities_for_subject(player, subject) {
+            let Some(amount) = self.mana_units(activation).and_then(|units| {
+                units
+                    .iter()
+                    .try_fold(0_i64, |total, unit| total.checked_add(unit.amount.get()))
+            }) else {
+                continue;
+            };
+            source_maxima
+                .entry(activation.source)
+                .and_modify(|value| *value = (*value).max(amount))
+                .or_insert(amount);
+        }
+        for amount in source_maxima.into_values() {
+            maximum = maximum
+                .checked_add(amount)
+                .ok_or(EngineFault::VariableRangeOverflow)?;
+        }
+        Ok(maximum)
+    }
+}
+
+fn variable_choices(
+    expected: &[PendingVariable],
+    selections: &[VariableSelection],
+) -> Option<StackChoices> {
+    if expected.len() != selections.len() {
+        return None;
+    }
+    let mut variables = BTreeMap::new();
+    for selection in selections {
+        let descriptor = expected
+            .iter()
+            .find(|variable| variable.id == selection.variable)?;
+        if !descriptor.contains(selection.value)
+            || variables
+                .insert(selection.variable, selection.value)
+                .is_some()
+        {
+            return None;
+        }
+    }
+    Some(StackChoices {
+        variables,
+        ..StackChoices::default()
+    })
+}
+
+fn choices_for_x(value: i64) -> StackChoices {
+    StackChoices {
+        variables: BTreeMap::from([(VariableId(0), CheckedI64::new(value))]),
+        ..StackChoices::default()
+    }
+}
+
+fn memo_range(range: &PendingVariable) -> (i64, i64, Vec<i64>) {
+    (
+        range.minimum.get(),
+        range.maximum.get(),
+        range
+            .allowed_values
+            .iter()
+            .map(|value| value.get())
+            .collect(),
+    )
+}

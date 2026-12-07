@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ZNR.hagra-constrictor";
+case = "Hagra Constrictor enters with two counters and its countered ally needs two blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Hagra Constrictor", "counter", "menace", "blocking"];
+covers = ["122.1", "611.3b", "613.1f", "702.110a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Hagra Constrictor" as $hagra { owner = A; zone = hand; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Aegis Turtle" as $blocker_four { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_five { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_six { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $own_blocker { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $qualified {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn; counters = {"+1/+1": 1};
+  }
+  card "Barbary Apes" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker_one { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_two { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker_three { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Balduvian Bears" as $wrong_counter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+2/+2": 1}; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $hagra;
+  A attack [$hagra, $qualified, $plain, $wrong_counter] at B hold;
+  B block [$blocker_one -> $qualified, $blocker_two -> $qualified, $blocker_three -> $plain, $blocker_four -> $hagra, $blocker_five -> $hagra, $blocker_six -> $wrong_counter];
+  A assign combat_damage from $qualified = [$blocker_one: 3, $blocker_two: 0];
+  A assign combat_damage from $hagra = [$blocker_four: 2, $blocker_five: 0];
+  B attack [$opponent] at A hold;
+  A block [$own_blocker -> $opponent];
+}

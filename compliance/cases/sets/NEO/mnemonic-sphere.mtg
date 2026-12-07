@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.NEO.mnemonic-sphere";
+case = "Mnemonic Sphere sacrifices to draw two or channels from hand to draw one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Mnemonic Sphere", "artifact", "sacrifice", "channel", "draw"];
+covers = ["602.2b", "608.2c", "701.17a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mnemonic Sphere" as $sphere { owner = A; controller = A; zone = battlefield; }
+  card "Mnemonic Sphere" as $channel_sphere { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $drawn_one { owner = A; zone = library; }
+  card "Dwarven Trader" as $drawn_two { owner = A; zone = library; }
+  card "Divination" as $drawn_three { owner = B; zone = library; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A activate $sphere ability printed 1;
+  A pass priority;
+  B activate $channel_sphere ability printed 2;
+}

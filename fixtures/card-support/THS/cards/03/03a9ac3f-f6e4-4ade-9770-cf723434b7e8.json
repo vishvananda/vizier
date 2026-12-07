@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Borderland Minotaur",
+  "oracle_id": "03a9ac3f-f6e4-4ade-9770-cf723434b7e8",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.JMP.borderland-minotaur",
+    "set.THS.borderland-minotaur"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.borderland-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Minotaur\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

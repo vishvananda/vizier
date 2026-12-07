@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Vine Trellis",
+  "oracle_id": "57de8fe7-3d1b-41cd-8354-38aff3d2d052",
+  "collector_numbers": [
+    "285"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.MMQ.vine-trellis",
+    "set.MMQ.vine-trellis.activated-tap-mana",
+    "set.MMQ.vine-trellis.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.vine-trellis",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 0,
+        "subtypes": "[\"Plant\", \"Wall\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MMQ.vine-trellis.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    },
+    {
+      "case_id": "set.MMQ.vine-trellis.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

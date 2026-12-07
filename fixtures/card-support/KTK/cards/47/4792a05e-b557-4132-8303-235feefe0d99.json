@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "War Behemoth",
+  "oracle_id": "4792a05e-b557-4132-8303-235feefe0d99",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.morph_black_turn_up",
+    "foundation.casting.morph_blue_turn_up",
+    "foundation.casting.morph_face_down",
+    "foundation.casting.morph_generic_turn_up",
+    "foundation.casting.morph_green_turn_up",
+    "foundation.casting.morph_near_miss",
+    "foundation.casting.morph_template",
+    "foundation.casting.morph_template_face_down"
+  ],
+  "set_cases": [
+    "set.KTK.war-behemoth",
+    "set.KTK.war-behemoth.morph",
+    "set.KTK.war-behemoth.morph-template-face-down"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.war-behemoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.KTK.war-behemoth.morph",
+      "template": "foundation.casting.morph_template",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 7 }",
+        "power": 3,
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.KTK.war-behemoth.morph-template-face-down",
+      "template": "foundation.casting.morph_template_face_down",
+      "bindings": {
+        "pool": "{ colorless: 3 }"
+      }
+    }
+  ]
+}

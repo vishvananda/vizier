@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Gryff Vanguard",
+  "oracle_id": "3bcdf832-4ce2-4043-b46a-0c5fd7019fcd",
+  "collector_numbers": [
+    "59"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.enters_draw_unrelated_entry"
+  ],
+  "set_cases": [
+    "set.AVR.gryff-vanguard",
+    "set.AVR.gryff-vanguard.enters-draw",
+    "set.AVR.gryff-vanguard.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.gryff-vanguard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.AVR.gryff-vanguard.enters-draw",
+      "template": "foundation.effects.enters_draw_creature",
+      "bindings": {
+        "pool": "{ blue: 1, colorless: 4 }"
+      }
+    },
+    {
+      "case_id": "set.AVR.gryff-vanguard.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.ONS.barkhide-mauler";
+case = "Barkhide Mauler pays its cycling cost from hand and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Barkhide Mauler", "cycling", "discard", "draw"];
+covers = ["602.2b", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Barkhide Mauler" as $mauler { owner = A; controller = A; zone = hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+}
+
+actions { A activate $mauler ability printed 1; }

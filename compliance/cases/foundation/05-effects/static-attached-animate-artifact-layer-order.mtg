@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.static_attached_animate_artifact_layer_order";
+case = "A later land animation overwrites attached artifact animation values";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "attachment", "aura", "continuous-effect", "layer", "mana-value", "timestamp", "type-change"];
+covers = ["202.3", "205.1b", "604.1", "611.3b", "613.7", "613.7b"];
+
+state {
+  card "Seat of the Synod" as $artifact { owner = A; controller = A; zone = battlefield; counters = {"+0/+1": 1}; }
+  mana A = { blue: 1, green: 2, colorless: 6 };
+}
+
+actions {
+  A cast "Lush Growth" as $forest_aura targeting $artifact;
+  A cast "Animate Artifact" as $animation targeting $artifact;
+  A cast "Living Lands" as $land_animation;
+}

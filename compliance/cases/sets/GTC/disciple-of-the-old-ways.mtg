@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.GTC.disciple-of-the-old-ways";
+case = "Disciple of the Old Ways gains first strike and survives its blocker's damage step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Disciple of the Old Ways", "activated-ability", "first-strike", "combat"];
+covers = ["510.4", "602.2b", "611.2a", "702.7a", "702.7b"];
+
+state {
+  mana A = { red: 1 };
+  card "Disciple of the Old Ways" as $disciple {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Capital Guard" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $disciple ability printed 1;
+  A attack [$disciple] at B hold;
+  B block [$blocker -> $disciple];
+}

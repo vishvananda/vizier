@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.10E.primal-rage";
+case = "Primal Rage grants trample to your creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Primal Rage", "creatures-you-control", "continuous-effect", "trample", "combat"];
+covers = ["611.2a", "613.4c", "702.19a", "702.19b"];
+
+state {
+  player B { life = 20; }
+  card "Barbarian Horde" as $attacker {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Primal Rage" as $rage { owner = A; controller = A; zone = hand; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A cast $rage hold;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 2];
+}

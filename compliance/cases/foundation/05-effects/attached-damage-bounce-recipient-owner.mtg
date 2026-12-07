@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attached_damage_bounce_recipient_owner";
+case = "Noncombat damage captures the damaged player regardless of Aura control and returns to the owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "parsed-oracle", "trigger"];
+covers = ["303.4", "603.2", "603.3", "608.2c"];
+state {
+  mana A = { blue: 1 };
+  card "Prodigal Pyromancer" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Sigil of Sleep" as $aura targeting $host;
+  A pass priority;
+  B activate $host ability printed 1 targeting A;
+  A choose for $aura choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

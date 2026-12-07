@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.2ED.laces_change_colors";
+case = "Each Unlimited lace replaces a permanent's colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "color", "continuous-effect", "targeting"];
+covers = ["105.3", "611.2a", "613.1e"];
+
+state {
+  card "Plains" as $plains { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Ethercaste Knight" as $white_target { owner = A; controller = A; zone = battlefield; }
+  card "Ethercaste Knight" as $blue_target { owner = A; controller = A; zone = battlefield; }
+  card "Ethercaste Knight" as $black_target { owner = A; controller = A; zone = battlefield; }
+  card "Ethercaste Knight" as $red_target { owner = A; controller = A; zone = battlefield; }
+  card "Ethercaste Knight" as $green_target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Purelace" as $purelace targeting $white_target;
+  A cast "Thoughtlace" as $thoughtlace targeting $blue_target;
+  A cast "Deathlace" as $deathlace targeting $black_target;
+  A cast "Chaoslace" as $chaoslace targeting $red_target;
+  A cast "Lifelace" as $lifelace targeting $green_target;
+}

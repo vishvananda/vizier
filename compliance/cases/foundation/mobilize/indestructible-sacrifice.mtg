@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.mobilize.indestructible_sacrifice";
+case = "The delayed instruction sacrifices even an indestructible Warrior and triggers its death observer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mobilize"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+state {
+  mana A = { green: 1 };
+  card oracle "c462adf3-4ade-4b90-bdec-7247b080471f" as $shield { owner = A; zone = hand; }
+  card oracle "88c187fd-b3d3-4218-8e63-380a9ca9f1b4" as $observer { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8676e917-17dd-4047-99c4-402f2e909e16" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  A cast $shield hold targeting $created_token_1;
+  A pass priority; B pass priority;
+
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

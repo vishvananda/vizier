@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Flensermite",
+  "oracle_id": "4b63bf36-cd0e-41d8-b0ca-aac459d91f3f",
+  "collector_numbers": [
+    "41"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.MBS.flensermite",
+    "set.MBS.flensermite.infect",
+    "set.MBS.flensermite.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.flensermite",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Gremlin\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MBS.flensermite.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MBS.flensermite.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

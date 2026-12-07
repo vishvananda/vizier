@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.sunburst.charge";
+case = "A noncreature receives charge counters for distinct payment colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "foundation:4"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card oracle "a20bb8b3-b724-4fec-b179-ca9e6adc4718" as $subject { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 2 };
+}
+
+actions {
+  A cast $subject;
+}

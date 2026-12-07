@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ZEN.sphinx-of-jwar-isle";
+case = "Sphinx of Jwar Isle sees a changing library top privately and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Sphinx of Jwar Isle", "flying", "shroud", "library-top"];
+covers = ["115.1a", "401.3", "702.9a", "702.18a"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 18}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sphinx of Jwar Isle" as $sphinx { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A cast "Reach Through Mists" as $draw;
+  B attack [$flyer] at A hold;
+  A block [$sphinx -> $flyer];
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ICE.dire-wolves";
+case = "Dire Wolves gains banding while its controller controls a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Dire Wolves", "banding", "conditional-static", "combat", "damage-assignment"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "611.3b", "613.4c", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  card "Dire Wolves" as $wolves {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Timber Wolves" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plains" as $plains {
+    owner = A; controller = A; zone = battlefield;
+  }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$wolves, $bear] at B band [$wolves, $bear] hold;
+  B block [$blocker -> $wolves];
+  A assign combat_damage from $blocker = [$wolves: 0, $bear: 1];
+  B assign combat_damage from $wolves = [$blocker: 2];
+  B assign combat_damage from $bear = [$blocker: 2];
+}

@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.effects.damage_recipient_creature_returns_to_owner";
+case = "The Aura targets a creature controlled by the damaged player and returns it to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "class-template", "aura", "damage", "targeting"];
+covers = ["303.4", "603.2", "603.3d", "608.2b", "400.3"];
+
+template {
+  subject @aura from "Sigil of Sleep";
+  parameters { pool = { blue: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card "Prodigal Pyromancer" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $borrowed { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A pass priority;
+  B activate $host ability printed 1 targeting A;
+  A choose for $aura choice 0 = $borrowed;
+  A pass priority; B pass priority;
+}

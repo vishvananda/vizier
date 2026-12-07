@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Severed Legion",
+  "oracle_id": "34a8a658-a5f6-406f-99d8-c32ea2e26202",
+  "collector_numbers": [
+    "177",
+    "177★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_rejects_green_reach_blocker"
+  ],
+  "set_cases": [
+    "set.10E.severed-legion",
+    "set.10E.severed-legion.fear",
+    "set.8ED.severed-legion",
+    "set.8ED.severed-legion.fear",
+    "set.ONS.severed-legion",
+    "set.ONS.severed-legion.fear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.severed-legion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.10E.severed-legion.fear",
+      "template": "foundation.combat.fear_rejects_green_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

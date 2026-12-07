@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ZEN.kazandu-refuge";
+case = "Kazandu Refuge enters tapped, gains one life and pays for both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Kazandu Refuge", "land", "enters-tapped", "triggered-ability", "life", "activated-ability", "mana"];
+covers = ["305.1", "614.1c", "603.2", "605.1a", "106.4", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kazandu Refuge" as $source_red { owner = A; controller = A; zone = battlefield; }
+  card "Kazandu Refuge" as $source_green { owner = A; controller = A; zone = battlefield; }
+  card "Kazandu Refuge" as $entry { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $entry;
+  A pass priority;
+  B pass priority;
+  A activate $source_red ability printed 3 producing red;
+  A cast "Dwarven Trader" as $red_spell;
+  A activate $source_green ability printed 3 producing green;
+  A cast "Willow Elf" as $green_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

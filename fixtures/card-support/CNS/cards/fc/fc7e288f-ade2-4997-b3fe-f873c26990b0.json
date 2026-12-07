@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Sky Spirit",
+  "oracle_id": "fc7e288f-ade2-4997-b3fe-f873c26990b0",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.CNS.sky-spirit",
+    "set.CNS.sky-spirit.first-strike",
+    "set.CNS.sky-spirit.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CNS.sky-spirit",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CNS.sky-spirit.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.CNS.sky-spirit.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.LCI.buried-treasure";
+case = "Buried Treasure pays for any color and discovers from its graveyard at sorcery speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Buried Treasure", "treasure", "mana", "discover", "graveyard", "sorcery"];
+covers = ["106.1", "605.1a", "701.17a", "701.57", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 5 };
+  card oracle "56f5ed8d-ef53-4766-9ef3-1e24a10e267b" as $treasure { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56f5ed8d-ef53-4766-9ef3-1e24a10e267b" as $discover { owner = A; controller = A; zone = A.graveyard; }
+  card oracle "27e9db49-7af7-4bef-ad4c-bf5dfb92030d" as $payment { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $filler;
+    card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $hit;
+    card oracle "017568ea-613f-4057-9a8d-61b087d6dc92" as $expensive;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land;
+  }
+}
+
+actions {
+  A activate $discover ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $discover choice 0 = [];
+  A activate $treasure ability printed 1 producing green choosing { sacrifice = $treasure; };
+  A cast $payment as $payment_spell;
+  A pass priority; B pass priority;
+}

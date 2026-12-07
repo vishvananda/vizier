@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.voting.previous_voter_concedes";
+case = "A vote already cast still counts after its voter concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "voting", "concession", "boundary:recipient-root-order", "persistence:departed-voter-ballot"];
+covers = ["104.3a", "701.38a", "800.4i"];
+
+state {
+  player C { life = 20; }
+  player D { life = 20; }
+  card "Council's Judgment" as $subject { owner = A; zone = hand; }
+  card "Sol Ring" as $left { owner = C; zone = battlefield; }
+  card "Mox Sapphire" as $right { owner = D; zone = battlefield; }
+  mana A = { white: 3 };
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$left];
+  B choose for $subject choice 0 = [$left];
+  B concede;
+  checkpoint;
+  C choose for $subject choice 0 = [$right];
+  D choose for $subject choice 0 = [$right];
+}

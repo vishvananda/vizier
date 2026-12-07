@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.self_pump_once_each_turn_rejects_second_activation";
+case = "A self-pump ability that may be activated only once each turn rejects a paid second activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "activation-limit", "illegal", "power-toughness", "class-template"];
+covers = ["602.1", "602.5d", "611.2a"];
+
+template {
+  subject @pumper from "Knight of the Skyward Eye";
+  parameters {
+    power = 2; toughness = 2;
+    power_change = 3; toughness_change = 3;
+    pool = { colorless: 6, green: 2 };  # the activation cost, paid twice
+    position = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @pumper as $pumper {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $pumper ability printed %{position};
+  A activate $pumper ability printed %{position};
+}

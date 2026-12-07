@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ODY.burning-sands";
+case = "Burning Sands makes a creature's controller choose their land even when another player owns the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Burning Sands", "death", "land", "sacrifice", "choice", "controller"];
+covers = ["603.1", "603.2", "603.3", "608.2c", "701.17a", "700.4"];
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  card "Burning Sands" as $sands { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $victim { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $other_land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Fell" as $destroy targeting $victim hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $sands choice 0 = $forest;
+}

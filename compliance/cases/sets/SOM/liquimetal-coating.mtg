@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.SOM.liquimetal-coating";
+case = "Liquimetal Coating adds the artifact type without removing the land type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Liquimetal Coating", "artifact", "type-changing"];
+covers = ["602.2b", "611.2a", "613.1d"];
+
+state {
+  card oracle "f4bdc551-c2eb-4a34-a3e3-b4a017c925af" as $coating { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $coating ability printed 1 targeting $forest;
+}

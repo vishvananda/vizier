@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.aura_ransom_repeat";
+case = "Each granted ability sacrifices its own Aura and draws without consuming the other grant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "parsed-oracle", "granted-control"];
+covers = ["303.4", "400.7", "602.2", "603.2", "608.2", "611.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $second; card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $first; }
+  mana A = { colorless: 16, white: 2 };
+}
+
+actions {
+  A cast oracle "0c9336c0-c0ec-4fb4-af7c-a7766265e927" as $first_aura targeting $target;
+  A cast oracle "0c9336c0-c0ec-4fb4-af7c-a7766265e927" as $aura targeting $target;
+  A activate $target ability printed 1;
+  A activate $target ability printed 1;
+  A attack [$target] at B;
+}

@@ -1,0 +1,1295 @@
+use vizier_content_magic::{PermanentType, StaticRestriction, TriggerCapture};
+use vizier_core::{CheckedI64, ObjectId, PlayerId, StateRevision};
+
+use super::boundary::BoundaryTransition;
+use super::command::{BoundaryPlan, faulted, rejected};
+use super::draw::DrawInstruction;
+use super::{
+    CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
+    PendingObjectChoiceDecision,
+};
+use crate::state::{
+    BLOCKED_SINCE_UPKEEP_DESIGNATION, CombatId, CombatStage, CombatState, MagicEventKind,
+    MagicTurnPart, ManaExpiry, ObjectReference, ObjectRole, PhaseKind, PriorityState, RuleTag,
+    RulesSource, StepKind, TurnGrant, TurnId, TurnMachineState, TypedValue, ZoneKind,
+};
+
+pub(super) fn requires_turn_start_capture(
+    state: &crate::state::MagicState,
+    pack: &crate::CardPack,
+) -> bool {
+    let battlefield = super::query::location(state, ZoneKind::Battlefield, None);
+    super::query::objects_in(state, battlefield)
+        .iter()
+        .filter_map(|source| state.objects().get(*source))
+        .filter(|object| {
+            matches!(
+                object.role,
+                ObjectRole::Permanent(ref permanent) if !permanent.phased_out
+            )
+        })
+        .filter_map(super::trigger_reference::card_definition)
+        .flat_map(|definition| pack.step_or_phase_trigger_definitions(definition))
+        .any(|ability| {
+            ability.trigger.as_ref().is_some_and(|trigger| {
+                trigger
+                    .captures
+                    .contains(&TriggerCapture::ActivePlayerUntappedLandsAtTurnStart)
+            })
+        })
+}
+
+pub(super) fn untapped_land_count(
+    state: &crate::state::MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    player: PlayerId,
+) -> Result<CheckedI64, EngineFault> {
+    let Some(land) = pack
+        .catalog()
+        .registries
+        .card_types
+        .id_for(PermanentType::Land.oracle_name())
+    else {
+        return Ok(CheckedI64::ZERO);
+    };
+    let battlefield = super::query::location(state, ZoneKind::Battlefield, None);
+    let mut count = 0_i64;
+    for object in super::query::objects_in(state, battlefield) {
+        let Some(object_state) = state.objects().get(*object) else {
+            continue;
+        };
+        let ObjectRole::Permanent(permanent) = &object_state.role else {
+            continue;
+        };
+        if permanent.tapped || permanent.phased_out {
+            continue;
+        }
+        let current = crate::state::derive_characteristics(state, pack.catalog(), rules, *object)
+            .map_err(|_| EngineFault::Characteristics)?;
+        if current.controller == Some(player) && current.type_line.card_types.contains(&land) {
+            count = count.checked_add(1).ok_or(EngineFault::ProgramEvaluation)?;
+        }
+    }
+    Ok(CheckedI64::new(count))
+}
+
+pub(super) fn push_extra_turn(
+    turn: &mut TurnMachineState,
+    source: ObjectReference,
+    player: PlayerId,
+    created_at: crate::state::Timestamp,
+) {
+    turn.upcoming_turns.push_front(TurnGrant {
+        player,
+        source: Some(source),
+        created_at,
+    });
+}
+
+type EmptyStackBoundary = fn(&mut MagicEngine, MagicCommandMeta) -> MagicOutcome;
+
+#[cfg(test)]
+#[path = "turn_designation_tests.rs"]
+mod designation_tests;
+
+/// What the turn does when every player passes on an empty stack in each part
+/// (CR 500.2), keyed by the part. The untap step and cleanup never reach this
+/// boundary: the untap step grants no priority and cleanup has its own owner.
+const EMPTY_STACK_BOUNDARIES: &[(MagicTurnPart, EmptyStackBoundary)] = &[
+    (
+        MagicTurnPart::new(PhaseKind::Beginning, Some(StepKind::Upkeep)),
+        MagicEngine::leave_upkeep,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Beginning, Some(StepKind::Draw)),
+        MagicEngine::enter_precombat_main,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::PrecombatMain, None),
+        MagicEngine::begin_combat,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Combat, Some(StepKind::BeginningOfCombat)),
+        MagicEngine::open_attack_declaration,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Combat, Some(StepKind::DeclareAttackers)),
+        MagicEngine::after_attack_declaration,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Combat, Some(StepKind::DeclareBlockers)),
+        MagicEngine::after_block_declaration,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Combat, Some(StepKind::FirstStrikeCombatDamage)),
+        MagicEngine::regular_combat_damage,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Combat, Some(StepKind::CombatDamage)),
+        MagicEngine::end_combat_damage,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Combat, Some(StepKind::EndOfCombat)),
+        MagicEngine::enter_postcombat_main,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::PostcombatMain, None),
+        MagicEngine::enter_end_step,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Ending, Some(StepKind::Cleanup)),
+        MagicEngine::advance_turn,
+    ),
+    (
+        MagicTurnPart::new(PhaseKind::Ending, Some(StepKind::End)),
+        MagicEngine::advance_turn,
+    ),
+];
+
+impl MagicEngine {
+    pub(super) fn advance_empty_stack(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let turn = &self.active_flow().turn;
+        let part = MagicTurnPart::new(turn.phase, turn.step);
+        match EMPTY_STACK_BOUNDARIES.iter().find(|(at, _)| *at == part) {
+            Some((_, boundary)) => boundary(self, meta),
+            None => faulted(EngineFault::UnsupportedTurnBoundary),
+        }
+    }
+
+    fn after_attack_declaration(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let combat = self.active_flow().combat.as_ref();
+        match combat.map(|value| (value.stage, value.had_attackers)) {
+            None if self.active_player().is_none() => self.end_combat_damage(meta),
+            Some((CombatStage::AttackersDeclared, false)) => self.end_combat_damage(meta),
+            Some((CombatStage::AttackersDeclared, true)) => self.open_block_declaration(meta),
+            _ => faulted(EngineFault::CombatStage),
+        }
+    }
+
+    fn after_block_declaration(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let stage = self.active_flow().combat.as_ref().map(|value| value.stage);
+        match stage {
+            Some(CombatStage::BlockersDeclared) => self.combat_damage(meta),
+            _ => faulted(EngineFault::CombatStage),
+        }
+    }
+
+    fn leave_upkeep(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        if self.active_flow().turn.ordinal == 1 && self.active_game().player_ring.len() == 2 {
+            self.enter_precombat_main(meta)
+        } else {
+            match self
+                .active_player()
+                .map(|player| super::skip_replacement::mandatory_draw_skip(self, player))
+            {
+                Some(Ok(true)) => self.enter_precombat_main(meta),
+                Some(Ok(false)) | None => self.begin_draw_step(meta),
+                Some(Err(error)) => faulted(error),
+            }
+        }
+    }
+
+    fn begin_draw_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let active = self.priority_starter();
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(&before_turn, PhaseKind::Beginning, Some(StepKind::Draw)) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        if let Some(player) = self.active_player() {
+            mutations.extend(self.clear_upkeep_combat_history(player));
+        }
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        let plan = BoundaryPlan {
+            payment_prefix: Vec::new(),
+            before: mutations,
+            before_zone_change_batches: Vec::new(),
+            middle: Vec::new(),
+            middle_zone_change_batches: Vec::new(),
+            post_middle: Vec::new(),
+            conditional_zone_moves: Vec::new(),
+            library_edits: Vec::new(),
+            ordered_draws: Vec::new(),
+            draws: self
+                .active_player()
+                .map(|player| DrawInstruction {
+                    player,
+                    count: 1,
+                    observation: None,
+                })
+                .into_iter()
+                .collect(),
+            random_discards: Vec::new(),
+            zone_change_batches: Vec::new(),
+            post_zone_change_library_edits: Vec::new(),
+            after: Vec::new(),
+            mana_activations: Vec::new(),
+        };
+        if let Some(outcome) = super::miracle::draw::begin_turn(self, meta, plan.clone()) {
+            return outcome;
+        }
+        self.commit_with_state_based_plan(meta, RulesSource::Rule(RuleTag(12)), plan, active)
+    }
+
+    fn enter_precombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let active = self.priority_starter();
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(&before_turn, PhaseKind::PrecombatMain, None) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        if before_turn.step == Some(StepKind::Upkeep)
+            && let Some(player) = self.active_player()
+        {
+            mutations.extend(self.clear_upkeep_combat_history(player));
+        }
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if let Some(player) = self.active_player() {
+            match super::saga::advance_lore(self.rules_query(), player) {
+                Ok(lore) => mutations.extend(lore),
+                Err(error) => return faulted(error),
+            }
+        }
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.priority_after_passes(active));
+        self.commit(meta, RulesSource::Rule(RuleTag(13)), mutations)
+    }
+
+    fn clear_upkeep_combat_history(&self, player: PlayerId) -> Vec<MagicEventKind> {
+        let objects = self
+            .state
+            .objects_with_designations_in(self.state.active_game_id());
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_upkeep_history_query(objects.len());
+        let mutations = objects
+            .into_iter()
+            .filter_map(|object| {
+                let state = self.state.active_object(object)?;
+                let after = vizier_engine::designation_expiration::expired_designations(
+                    &state.designations,
+                    |designation| {
+                        designation.kind == BLOCKED_SINCE_UPKEEP_DESIGNATION
+                            && designation.value == TypedValue::Player(player)
+                    },
+                )?;
+                Some(MagicEventKind::ObjectDesignationsChanged {
+                    object,
+                    before: state.designations.clone(),
+                    after,
+                })
+            })
+            .collect::<Vec<_>>();
+        if self.execution_mode == crate::ExecutionMode::Checked || crate::state::verifying_memos() {
+            assert_eq!(
+                mutations,
+                self.clear_upkeep_combat_history_reference(player),
+                "indexed upkeep history must match the complete scan"
+            );
+        }
+        mutations
+    }
+
+    // Preserve the original complete scan independently of candidate selection
+    // and the allocation-saving designation helper above.
+    fn clear_upkeep_combat_history_reference(&self, player: PlayerId) -> Vec<MagicEventKind> {
+        self.state
+            .active_objects()
+            .filter_map(|(object, state)| {
+                #[cfg(any(test, feature = "runtime-profiling"))]
+                crate::state::profile::record_upkeep_history_reference_object();
+                let before = state.designations.clone();
+                let mut after = before.clone();
+                after.retain(|designation| {
+                    designation.kind != BLOCKED_SINCE_UPKEEP_DESIGNATION
+                        || designation.value != TypedValue::Player(player)
+                });
+                (after != before).then_some(MagicEventKind::ObjectDesignationsChanged {
+                    object,
+                    before,
+                    after,
+                })
+            })
+            .collect()
+    }
+
+    fn begin_combat(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let active = self.active_player();
+        let defenders = active
+            .map(|player| self.legal_defenders(player))
+            .unwrap_or_default();
+        if active.is_some() && defenders.is_empty() {
+            return faulted(EngineFault::CombatHasNoDefender);
+        }
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(
+            &before_turn,
+            PhaseKind::Combat,
+            Some(StepKind::BeginningOfCombat),
+        ) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        mutations.push(MagicEventKind::CombatChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: None,
+            after: active.map(|active| CombatState {
+                id: CombatId(self.state.next_transaction.0),
+                phase_owner: active,
+                attacking_players: vec![active],
+                defending_players: defenders,
+                player_attacks: std::collections::BTreeSet::new(),
+                had_attackers: false,
+                stage: CombatStage::Beginning,
+                attackers: Vec::new(),
+                blockers: Vec::new(),
+                damage_step: None,
+            }),
+        });
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.priority_after_passes(self.priority_starter()));
+        self.commit(meta, RulesSource::Rule(RuleTag(20)), mutations)
+    }
+
+    fn open_attack_declaration(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(
+            &before_turn,
+            PhaseKind::Combat,
+            Some(StepKind::DeclareAttackers),
+        ) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        if self.active_player().is_none() {
+            if let Some(combat) = &self.active_flow().combat {
+                mutations.push(MagicEventKind::CombatChanged {
+                    game: self.state.active_game_id(),
+                    flow: self.active_flow_id(),
+                    before: Some(combat.clone()),
+                    after: None,
+                });
+            }
+            mutations.push(self.priority_after_passes(self.priority_starter()));
+        } else {
+            mutations.push(MagicEventKind::PriorityChanged {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                before: self.active_flow().priority.clone(),
+                after: PriorityState::Unavailable,
+            });
+        }
+        self.commit(meta, RulesSource::Rule(RuleTag(21)), mutations)
+    }
+
+    fn open_block_declaration(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        if let Some(effect) = super::random_block_assignment::active(self) {
+            return super::random_block_assignment::begin(self, meta, effect);
+        }
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(
+            &before_turn,
+            PhaseKind::Combat,
+            Some(StepKind::DeclareBlockers),
+        ) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(MagicEventKind::PriorityChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: self.active_flow().priority.clone(),
+            after: PriorityState::Unavailable,
+        });
+        self.commit(meta, RulesSource::Rule(RuleTag(22)), mutations)
+    }
+
+    fn enter_postcombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        self.leave_combat(meta, PhaseKind::PostcombatMain, None, RuleTag(23))
+    }
+
+    fn enter_end_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(&before_turn, PhaseKind::Ending, Some(StepKind::End)) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let active = self.priority_starter();
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.priority_after_passes(active));
+        self.commit(meta, RulesSource::Rule(RuleTag(24)), mutations)
+    }
+
+    fn leave_combat(
+        &mut self,
+        meta: MagicCommandMeta,
+        phase: PhaseKind,
+        step: Option<StepKind>,
+        source: RuleTag,
+    ) -> MagicOutcome {
+        let before_turn = self.active_flow().turn.clone();
+        let after_turn = match with_part(&before_turn, phase, step) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let active = self.priority_starter();
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        self.cleanup_combat_effects(&transition, &mut mutations);
+        mutations.push(MagicEventKind::CombatChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: self.active_flow().combat.clone(),
+            after: None,
+        });
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.priority_after_passes(active));
+        self.commit(meta, RulesSource::Rule(source), mutations)
+    }
+
+    fn cleanup_combat_effects(
+        &self,
+        transition: &BoundaryTransition,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        mutations.extend(self.duration_expiration_mutations(transition));
+    }
+
+    fn priority_after_passes(&self, holder: PlayerId) -> MagicEventKind {
+        MagicEventKind::PriorityChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: self.active_flow().priority.clone(),
+            after: priority_window(holder, self.state.revision.0 + 1),
+        }
+    }
+
+    fn advance_turn(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        super::hand_size::begin_turn(self, meta)
+    }
+
+    pub(super) fn finish_turn_replacements(
+        &mut self,
+        meta: MagicCommandMeta,
+        skipped_sources: &[ObjectId],
+        advance: super::turn_preparation::PreparedTurnAdvance,
+    ) -> MagicOutcome {
+        let meta = self.in_flight.as_ref().map_or(meta, |cursor| cursor.meta);
+        let cleanup = super::skip_replacement::TurnAnswers::of(self.in_flight.as_ref())
+            .cleanup
+            .to_vec();
+        if let Some(outcome) = super::turn_cleanup::begin(self, meta, &cleanup) {
+            return outcome;
+        }
+        let plan = match self.untap_step_plan_after_advance(skipped_sources, advance) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let progress = match self.untap_selection_progress(&plan, Vec::new()) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        match progress {
+            UntapSelectionProgress::Complete(chosen) => {
+                self.finish_untap_selection(meta, plan, chosen)
+            }
+            UntapSelectionProgress::Choice(choice) => {
+                self.suspend_untap_choice(meta, plan.next, choice)
+            }
+        }
+    }
+
+    pub(super) fn untap_step_plan(&self) -> Result<UntapStepPlan, EngineFault> {
+        self.untap_step_plan_for(self.in_flight.as_ref())
+    }
+
+    /// The untap step `cursor`'s answers lead to, whether or not the cursor
+    /// is installed. A resume takes its cursor out before answering it.
+    pub(super) fn untap_step_plan_for(
+        &self,
+        cursor: Option<&super::in_flight::InFlightAction>,
+    ) -> Result<UntapStepPlan, EngineFault> {
+        let answers = super::skip_replacement::TurnAnswers::of(cursor);
+        let (sources, advance) = super::skip_replacement::completed_turn_advance(self, answers)?;
+        self.untap_step_plan_after_advance(&sources, advance)
+    }
+
+    fn untap_step_plan_after_advance(
+        &self,
+        skipped_sources: &[ObjectId],
+        mut advance: super::turn_preparation::PreparedTurnAdvance,
+    ) -> Result<UntapStepPlan, EngineFault> {
+        let before_turn = self.active_flow().turn.clone();
+        let prospective = self.prospective_turn(skipped_sources.len())?;
+        let next = prospective.player;
+        let (skip_untap, restrictions) = self.prepare_untap_advance(&mut advance, next)?;
+        let query = super::turn_queries::UntapQuery::new(self, advance.query_state.as_deref());
+        let upcoming_turns = prospective.upcoming_turns;
+        let turn_id = before_turn
+            .turn
+            .0
+            .checked_add(1)
+            .map(TurnId)
+            .ok_or(EngineFault::TurnOverflow)?;
+        let cleanup_turn = with_part(&before_turn, PhaseKind::Ending, Some(StepKind::Cleanup))?;
+        let mut untap_turn = with_part(&cleanup_turn, PhaseKind::Beginning, Some(StepKind::Untap))?;
+        untap_turn.turn = turn_id;
+        untap_turn.ordinal = before_turn
+            .ordinal
+            .checked_add(1)
+            .ok_or(EngineFault::TurnOverflow)?;
+        untap_turn.started_at = self.state.next_timestamp;
+        std::sync::Arc::make_mut(&mut untap_turn.player_turn_starts)
+            .insert(next, untap_turn.started_at);
+        untap_turn.player = crate::state::TurnPlayer::Active(next);
+        untap_turn.normal_turn_player = prospective.normal_turn_player;
+        untap_turn.cleanup_iteration = 0;
+        untap_turn.upcoming_turns = upcoming_turns;
+        let mut upkeep_turn = with_part(&untap_turn, PhaseKind::Beginning, Some(StepKind::Upkeep))?;
+        upkeep_turn.record_upkeep_start(self.state.next_timestamp);
+        let limits = if skip_untap {
+            Vec::new()
+        } else {
+            untap_limits(&restrictions)
+        };
+        let optional_sources = if skip_untap {
+            Vec::new()
+        } else {
+            query.optional_untap_sources(next, &restrictions)?
+        };
+        Ok(UntapStepPlan {
+            cleanup_turn,
+            untap_turn,
+            upkeep_turn,
+            restrictions,
+            next,
+            turn_id,
+            skip_untap,
+            limits,
+            optional_sources,
+            advance,
+        })
+    }
+
+    pub(super) fn prospective_turn(&self, skipped: usize) -> Result<ProspectiveTurn, EngineFault> {
+        let before = &self.active_flow().turn;
+        let mut upcoming_turns = before.upcoming_turns.clone();
+        let mut normal_cursor = before.normal_turn_player;
+        let ring = &self.active_game().player_ring;
+        let mut normal_index = ring
+            .iter()
+            .position(|player| *player == normal_cursor)
+            .ok_or(EngineFault::UnsupportedTurnBoundary)?;
+        let mut departed_turns = std::collections::BTreeSet::new();
+        for occurrence in 0..=skipped {
+            // A departed player's granted and normal turns never begin. Keep
+            // their would-begin positions for duration expiration (CR 800.4m).
+            let mut eligible = None;
+            let candidates = upcoming_turns
+                .len()
+                .checked_add(ring.len())
+                .ok_or(EngineFault::TurnOverflow)?;
+            for _ in 0..candidates {
+                let candidate = if let Some(grant) = upcoming_turns.pop_front() {
+                    (grant.player, true, grant.source)
+                } else {
+                    normal_index = (normal_index + 1) % ring.len();
+                    normal_cursor = ring[normal_index];
+                    (normal_cursor, false, None)
+                };
+                if crate::state::player_is_playing(
+                    &self.state,
+                    self.state.active_game_id(),
+                    candidate.0,
+                ) {
+                    eligible = Some(candidate);
+                    break;
+                }
+                departed_turns.insert(candidate.0);
+            }
+            let (player, extra_turn, source) =
+                eligible.ok_or(EngineFault::UnsupportedTurnBoundary)?;
+            if occurrence == skipped {
+                return Ok(ProspectiveTurn {
+                    player,
+                    normal_turn_player: normal_cursor,
+                    extra_turn,
+                    occurrence: u32::try_from(occurrence).map_err(|_| EngineFault::TurnOverflow)?,
+                    source,
+                    upcoming_turns,
+                    departed_turns,
+                });
+            }
+        }
+        unreachable!("inclusive prospective-turn loop")
+    }
+
+    fn finish_untap_selection(
+        &mut self,
+        meta: MagicCommandMeta,
+        plan: UntapStepPlan,
+        constrained_choices: Vec<ObjectId>,
+    ) -> MagicOutcome {
+        let Some((&target, remaining)) = plan.optional_sources.split_first() else {
+            return self.commit_untap_step(meta, plan, &constrained_choices, &[]);
+        };
+        self.suspend_optional_untap_choice(
+            meta,
+            plan.next,
+            target,
+            super::in_flight::OptionalUntapProgress {
+                constrained_choices,
+                remaining: remaining.to_vec(),
+                kept_tapped: Vec::new(),
+            },
+        )
+    }
+
+    pub(super) fn commit_untap_step(
+        &mut self,
+        meta: MagicCommandMeta,
+        plan: UntapStepPlan,
+        chosen: &[ObjectId],
+        kept_tapped: &[ObjectId],
+    ) -> MagicOutcome {
+        let after_turn_start_offset = plan.advance.event_count;
+        let mut after_turn_start = Vec::new();
+        if plan.skip_untap {
+            let transition = BoundaryTransition::between(&plan.cleanup_turn, &plan.upkeep_turn);
+            after_turn_start.push(MagicEventKind::TurnChanged {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                before: plan.cleanup_turn,
+                after: plan.upkeep_turn,
+            });
+            after_turn_start.extend(self.duration_expiration_mutations(&transition));
+            if let Err(error) = self.append_scheduled_boundary_after(
+                &transition,
+                &mut after_turn_start,
+                after_turn_start_offset,
+            ) {
+                return faulted(error);
+            }
+            self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
+        } else {
+            let transition = BoundaryTransition::between(&plan.cleanup_turn, &plan.untap_turn);
+            after_turn_start.push(MagicEventKind::TurnChanged {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                before: plan.cleanup_turn,
+                after: plan.untap_turn.clone(),
+            });
+            after_turn_start.extend(self.duration_expiration_mutations(&transition));
+            if let Err(error) = self.append_scheduled_boundary_after(
+                &transition,
+                &mut after_turn_start,
+                after_turn_start_offset,
+            ) {
+                return faulted(error);
+            }
+            if let Err(code) =
+                super::turn_queries::UntapQuery::new(self, plan.advance.query_state.as_deref())
+                    .untap_active_permanents(
+                        plan.next,
+                        &plan.restrictions,
+                        &plan.limits,
+                        chosen,
+                        kept_tapped,
+                        &mut after_turn_start,
+                    )
+            {
+                return faulted(code);
+            }
+            self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
+            let transition = BoundaryTransition::between(&plan.untap_turn, &plan.upkeep_turn);
+            // One-shot untap restrictions survive untap and expire at upkeep.
+            after_turn_start.extend(self.duration_expiration_mutations(&transition));
+            after_turn_start.push(MagicEventKind::TurnChanged {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                before: plan.untap_turn,
+                after: plan.upkeep_turn,
+            });
+            if let Err(error) = self.append_scheduled_boundary_after(
+                &transition,
+                &mut after_turn_start,
+                after_turn_start_offset,
+            ) {
+                return faulted(error);
+            }
+        }
+        let suspended = self.in_flight.take();
+        let outcome = self.commit_turn_start_with_state_based(
+            meta,
+            RulesSource::Rule(RuleTag(25)),
+            super::command::TurnStartPlan {
+                before: plan.advance.before,
+                cleanup: plan.advance.cleanup,
+                after_cleanup: plan.advance.between,
+                untap_expirations: plan.advance.untap_expirations,
+                phasing: plan.advance.phasing,
+                after: after_turn_start,
+            },
+            plan.next,
+        );
+        // A committed upkeep can open a modal trigger or another decision.
+        // Preserve that new cursor; only a failed turn start restores the old one.
+        if matches!(
+            outcome,
+            MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)
+        ) {
+            self.in_flight = suspended;
+        }
+        outcome
+    }
+
+    pub(in crate::game) fn reset_turn_facts(
+        &self,
+        turn: TurnId,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        for player in self.active_game().players.values() {
+            let before = player.turn_usage.clone();
+            let mut after = before.clone();
+            after.previous_turn_spells_cast = before.spells_cast;
+            after.reset(turn);
+            mutations.push(MagicEventKind::TurnUsageChanged {
+                game: self.state.active_game_id(),
+                player: player.id,
+                before,
+                after,
+            });
+        }
+    }
+
+    pub(super) fn push_turn_transition(
+        &self,
+        mutations: &mut Vec<MagicEventKind>,
+        before: TurnMachineState,
+        after: TurnMachineState,
+    ) -> BoundaryTransition {
+        let mut after = after;
+        if after.step == Some(StepKind::Upkeep) && after.step_ordinal != before.step_ordinal {
+            after.record_upkeep_start(self.state.next_timestamp);
+        }
+        let transition = BoundaryTransition::between(&before, &after);
+        let expiration = mana_expiration_mutations(&self.state, &transition);
+        mutations.push(MagicEventKind::TurnChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before,
+            after,
+        });
+        mutations.extend(expiration);
+        transition
+    }
+
+    pub(in crate::game) fn append_scheduled_boundary(
+        &self,
+        transition: &BoundaryTransition,
+        mutations: &mut Vec<MagicEventKind>,
+    ) -> Result<(), EngineFault> {
+        self.append_scheduled_boundary_after(transition, mutations, 0)
+    }
+
+    fn append_scheduled_boundary_after(
+        &self,
+        transition: &BoundaryTransition,
+        mutations: &mut Vec<MagicEventKind>,
+        prior_event_count: usize,
+    ) -> Result<(), EngineFault> {
+        let index = mutations
+            .iter()
+            .rposition(|mutation| {
+                matches!(
+                    mutation,
+                    MagicEventKind::TurnChanged {
+                        game,
+                        flow,
+                        before,
+                        after,
+                    } if *game == self.state.active_game_id()
+                        && *flow == self.active_flow_id()
+                        && BoundaryTransition::between(before, after) == *transition
+                )
+            })
+            .ok_or(EngineFault::UnsupportedTurnBoundary)?;
+        let event_offset = prior_event_count
+            .checked_add(index)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let caused_by = u64::try_from(event_offset)
+            .ok()
+            .and_then(|offset| self.state.next_event.0.checked_add(offset))
+            .map(vizier_core::EventSeq)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        mutations.extend(super::schedule::boundary_mutations(
+            &self.state,
+            &self.pack,
+            &self.characteristic_rules,
+            transition,
+            caused_by,
+        )?);
+        Ok(())
+    }
+
+    pub(super) fn cleanup_turn_facts(
+        &self,
+        transition: &BoundaryTransition,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        for object in self.objects_in(self.location(ZoneKind::Battlefield, None)) {
+            let Some(ObjectRole::Permanent(before)) = self
+                .state
+                .objects()
+                .get(*object)
+                .map(|value| value.role.clone())
+            else {
+                continue;
+            };
+            if before.damage.marked != CheckedI64::ZERO {
+                let mut after = before.damage.clone();
+                after.marked = CheckedI64::ZERO;
+                after.deathtouch_sources.clear();
+                after.last_marked_at = None;
+                mutations.push(MagicEventKind::DamageChanged {
+                    object: *object,
+                    before: before.damage,
+                    after,
+                });
+            }
+        }
+        mutations.extend(self.duration_expiration_mutations(transition));
+    }
+
+    pub(in crate::game) fn duration_expiration_mutations(
+        &self,
+        transition: &BoundaryTransition,
+    ) -> Vec<MagicEventKind> {
+        let mut mutations = self
+            .state
+            .active_effects()
+            .filter(|(_, value)| {
+                transition.expires_duration(
+                    &value.duration,
+                    self.state.active_game_id(),
+                    self.active_flow_id(),
+                )
+            })
+            .map(|(effect, value)| MagicEventKind::EffectRemoved {
+                effect,
+                before: value.clone(),
+            })
+            .collect::<Vec<_>>();
+        super::designation_expiration::append(self, transition, &mut mutations);
+        mutations
+    }
+
+    fn suspend_untap_choice(
+        &mut self,
+        meta: MagicCommandMeta,
+        player: PlayerId,
+        choice: UntapChoice,
+    ) -> MagicOutcome {
+        let in_flight = match self.in_flight.take() {
+            Some(mut value) => {
+                if let Err(error) = value.continue_untap_object_choice(
+                    player,
+                    choice.limit.source,
+                    choice.candidates.clone(),
+                    choice.chosen,
+                ) {
+                    self.in_flight = Some(value);
+                    return faulted(error);
+                }
+                value
+            }
+            None => match super::in_flight::InFlightAction::for_untap_object_choice(
+                &self.state,
+                meta,
+                choice.limit.source,
+                player,
+                choice.candidates.clone(),
+                choice.chosen,
+            ) {
+                Ok(value) => value,
+                Err(error) => return faulted(error),
+            },
+        };
+        let pending = PendingObjectChoiceDecision {
+            id: in_flight.decision,
+            player,
+            authority: self
+                .decision_authority(player)
+                .expect("validated untap decision player"),
+            source: choice.limit.source,
+            expected_revision: in_flight.decision_revision,
+            candidates: choice.candidates,
+        };
+        self.in_flight = Some(in_flight);
+        MagicOutcome::SuspendedObjectChoice(pending)
+    }
+
+    pub(super) fn valid_untap_choice_subject(
+        &self,
+        source: ObjectId,
+        in_flight: &super::in_flight::InFlightAction,
+    ) -> bool {
+        use super::in_flight::InFlightStage;
+        match &in_flight.stage {
+            InFlightStage::TapStateChoice {
+                target,
+                optional_untap: Some(_),
+            } => *target == source,
+            InFlightStage::ObjectChoice { candidates, chosen } => {
+                let Ok(plan) = self.untap_step_plan() else {
+                    return false;
+                };
+                matches!(self.untap_selection_progress(&plan, chosen.clone()),
+                    Ok(UntapSelectionProgress::Choice(choice))
+                    if plan.next == in_flight.decision_player
+                        && untap_limit_source_matches(&plan, choice.limit, source)
+                        && choice.chosen == *chosen
+                        && super::object_choice::same_candidate_set(&choice.candidates, candidates))
+            }
+            _ => false,
+        }
+    }
+
+    pub(super) fn current_untap_choice_candidates(
+        &self,
+        source: ObjectId,
+        chosen: &[ObjectId],
+    ) -> Option<Vec<ObjectId>> {
+        let plan = self.untap_step_plan().ok()?;
+        let UntapSelectionProgress::Choice(choice) =
+            self.untap_selection_progress(&plan, chosen.to_vec()).ok()?
+        else {
+            return None;
+        };
+        (untap_limit_source_matches(&plan, choice.limit, source) && choice.chosen == chosen)
+            .then_some(choice.candidates)
+    }
+
+    pub(super) fn current_untap_choice_type(
+        &self,
+        source: ObjectId,
+        chosen: &[ObjectId],
+    ) -> Option<PermanentType> {
+        let plan = self.untap_step_plan().ok()?;
+        let UntapSelectionProgress::Choice(choice) =
+            self.untap_selection_progress(&plan, chosen.to_vec()).ok()?
+        else {
+            return None;
+        };
+        (untap_limit_source_matches(&plan, choice.limit, source) && choice.chosen == chosen)
+            .then_some(choice.limit.permanent_type)
+    }
+
+    pub(super) fn finish_suspended_untap(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: ObjectId,
+        chosen: &[ObjectId],
+        selected: ObjectId,
+        in_flight: &mut super::in_flight::InFlightAction,
+    ) -> MagicOutcome {
+        let plan = match self.untap_step_plan_for(Some(in_flight)) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let progress = match self.untap_selection_progress(&plan, chosen.to_vec()) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let UntapSelectionProgress::Choice(choice) = progress else {
+            return rejected(CommandRejection::IllegalObjectDecision);
+        };
+        if !untap_limit_source_matches(&plan, choice.limit, source)
+            || choice.chosen != chosen
+            || !choice.candidates.contains(&selected)
+        {
+            return rejected(CommandRejection::IllegalObjectDecision);
+        }
+        let mut chosen = choice.chosen;
+        chosen.push(selected);
+        let progress = match self.untap_selection_progress(&plan, chosen) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        match progress {
+            UntapSelectionProgress::Complete(chosen) => {
+                self.in_flight = Some(in_flight.clone());
+                self.finish_untap_selection(meta, plan, chosen)
+            }
+            UntapSelectionProgress::Choice(choice) => {
+                if let Err(code) = in_flight.continue_untap_object_choice(
+                    plan.next,
+                    choice.limit.source,
+                    choice.candidates.clone(),
+                    choice.chosen,
+                ) {
+                    return faulted(code);
+                }
+                MagicOutcome::SuspendedObjectChoice(PendingObjectChoiceDecision {
+                    id: in_flight.decision,
+                    player: plan.next,
+                    authority: self
+                        .decision_authority(plan.next)
+                        .expect("validated untap decision player"),
+                    source: choice.limit.source,
+                    expected_revision: in_flight.decision_revision,
+                    candidates: choice.candidates,
+                })
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct LiveStaticRestriction {
+    pub(super) source: ObjectId,
+    pub(super) program: vizier_content_magic::ProgramId,
+    pub(super) timestamp: crate::state::Timestamp,
+    pub(super) restriction: StaticRestriction,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct ProspectiveTurn {
+    pub(super) player: PlayerId,
+    normal_turn_player: PlayerId,
+    pub(super) extra_turn: bool,
+    pub(super) occurrence: u32,
+    pub(super) source: Option<ObjectReference>,
+    upcoming_turns: std::collections::VecDeque<TurnGrant>,
+    pub(super) departed_turns: std::collections::BTreeSet<PlayerId>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct UntapStepPlan {
+    cleanup_turn: TurnMachineState,
+    untap_turn: TurnMachineState,
+    upkeep_turn: TurnMachineState,
+    pub(super) restrictions: Vec<LiveStaticRestriction>,
+    pub(super) next: PlayerId,
+    turn_id: TurnId,
+    pub(super) skip_untap: bool,
+    pub(super) limits: Vec<UntapMaximum>,
+    pub(super) optional_sources: Vec<ObjectId>,
+    advance: super::turn_preparation::PreparedTurnAdvance,
+}
+
+impl UntapStepPlan {
+    pub(super) fn query<'a>(
+        &'a self,
+        engine: &'a MagicEngine,
+    ) -> super::turn_queries::UntapQuery<'a> {
+        super::turn_queries::UntapQuery::new(engine, self.advance.query_state.as_deref())
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(super) struct UntapMaximum {
+    pub(super) source: ObjectId,
+    pub(super) permanent_type: PermanentType,
+    pub(super) maximum: u16,
+}
+
+#[derive(Debug, Clone)]
+pub(super) enum UntapSelectionProgress {
+    Complete(Vec<ObjectId>),
+    Choice(UntapChoice),
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct UntapChoice {
+    pub(super) limit: UntapMaximum,
+    pub(super) candidates: Vec<ObjectId>,
+    pub(super) chosen: Vec<ObjectId>,
+}
+
+/// Equivalent tied restrictions impose the same limit. A recipient root may
+/// allocate their physical IDs in another order, so its selected restriction
+/// source need not be the cursor's original source.
+fn untap_limit_source_matches(plan: &UntapStepPlan, limit: UntapMaximum, source: ObjectId) -> bool {
+    source == limit.source
+        || plan.restrictions.iter().any(|restriction| {
+            restriction.source == source
+                && matches!(
+                    restriction.restriction,
+                    StaticRestriction::UntapMaximum {
+                        permanent_type,
+                        maximum,
+                        ..
+                    } if permanent_type == limit.permanent_type && maximum == limit.maximum
+                )
+        })
+}
+
+fn untap_limits(restrictions: &[LiveStaticRestriction]) -> Vec<UntapMaximum> {
+    let mut limits = PermanentType::ALL
+        .into_iter()
+        .filter_map(|permanent_type| {
+            restrictions
+                .iter()
+                .filter_map(|restriction| match restriction.restriction {
+                    StaticRestriction::UntapMaximum {
+                        permanent_type: restricted_type,
+                        maximum,
+                        ..
+                    } if restricted_type == permanent_type => Some(UntapMaximum {
+                        source: restriction.source,
+                        permanent_type,
+                        maximum,
+                    }),
+                    _ => None,
+                })
+                .min_by_key(|limit| (limit.maximum, limit.source))
+        })
+        .collect::<Vec<_>>();
+    limits.sort_by_key(|limit| (untap_type_order(limit.permanent_type), limit.source));
+    limits
+}
+
+const fn untap_type_order(permanent_type: PermanentType) -> u8 {
+    match permanent_type {
+        PermanentType::Land => 0,
+        PermanentType::Creature => 1,
+        PermanentType::Artifact => 2,
+        PermanentType::Enchantment => 3,
+        PermanentType::Planeswalker => 4,
+    }
+}
+
+pub(super) fn opening_complete_mutations(
+    state: &crate::state::MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    first: PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let context = state
+        .active_flow_context()
+        .map_err(|_| EngineFault::DecisionRouting)?;
+    let before = context.flow().turn.clone();
+    let mut after = with_part(&before, PhaseKind::Beginning, Some(StepKind::Upkeep))?;
+    // The setup turn is a placeholder. A departed starting seat does not get
+    // a turn; retain ordinal one for the first participating player (800.4k).
+    after.player = crate::state::TurnPlayer::Active(first);
+    after.started_at = state.next_timestamp;
+    after.player_turn_starts = [(first, after.started_at)]
+        .into_iter()
+        .collect::<std::collections::BTreeMap<_, _>>()
+        .into();
+    after.player_upkeep_starts = std::sync::Arc::default();
+    after.previous_player_upkeep_starts = std::sync::Arc::default();
+    after.record_upkeep_start(state.next_timestamp);
+    after.normal_turn_player = first;
+    let transition = BoundaryTransition::between(&before, &after);
+    let mut events = vec![MagicEventKind::TurnChanged {
+        game: state.active_game_id(),
+        flow: context.flow().id,
+        before,
+        after,
+    }];
+    events.extend(mana_expiration_mutations(state, &transition));
+    events.extend(super::schedule::boundary_mutations(
+        state,
+        pack,
+        rules,
+        &transition,
+        state.next_event,
+    )?);
+    Ok(events)
+}
+
+fn mana_expiration_mutations(
+    state: &crate::state::MagicState,
+    transition: &BoundaryTransition,
+) -> Vec<MagicEventKind> {
+    if !transition.expires_mana(ManaExpiry::Step) {
+        return Vec::new();
+    }
+    state
+        .active_instance()
+        .players
+        .values()
+        .filter_map(|player| {
+            let after = player
+                .mana
+                .iter()
+                .filter(|unit| !transition.expires_mana(unit.expires))
+                .cloned()
+                .collect::<Vec<_>>();
+            (after != player.mana).then(|| MagicEventKind::ManaChanged {
+                game: state.active_game_id(),
+                player: player.id,
+                before: player.mana.clone(),
+                after,
+            })
+        })
+        .collect()
+}
+
+pub(super) fn in_opening_setup(state: &crate::state::MagicState) -> bool {
+    let context = state.active_flow_context().expect("active flow invariant");
+    let flow = context.flow();
+    flow.turn.ordinal == 1
+        && flow.turn.phase == PhaseKind::Beginning
+        && flow.turn.step == Some(StepKind::Untap)
+        && flow.priority == PriorityState::Unavailable
+}
+
+pub(super) fn opening_hands_pending(state: &crate::state::MagicState) -> bool {
+    in_opening_setup(state)
+}
+
+fn priority_window(holder: PlayerId, revision: u64) -> PriorityState {
+    PriorityState::Window {
+        holder,
+        started_with: holder,
+        passed: Vec::new(),
+        revision: StateRevision(revision),
+    }
+}
+
+pub(super) fn with_part(
+    before: &TurnMachineState,
+    phase: PhaseKind,
+    step: Option<StepKind>,
+) -> Result<TurnMachineState, EngineFault> {
+    let mut after = before.clone();
+    after.phase = phase;
+    after.step = step;
+    after.step_ordinal = after
+        .step_ordinal
+        .checked_add(1)
+        .ok_or(EngineFault::StepOrdinalOverflow)?;
+    Ok(after)
+}

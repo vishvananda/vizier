@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Axebane Stag",
+  "oracle_id": "a45d7135-c042-40d9-818c-74fa1c7af8ad",
+  "collector_numbers": [
+    "116"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RTR.axebane-stag"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.axebane-stag",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Elk\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    }
+  ]
+}

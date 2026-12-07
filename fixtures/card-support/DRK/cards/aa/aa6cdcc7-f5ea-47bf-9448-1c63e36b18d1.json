@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Squire",
+  "oracle_id": "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DRK.squire",
+    "set.SLD.squire",
+    "set.TSB.squire"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DRK.squire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

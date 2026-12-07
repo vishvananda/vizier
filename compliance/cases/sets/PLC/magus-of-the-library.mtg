@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.PLC.magus-of-the-library";
+case = "Magus of the Library adds colorless mana and draws at exactly seven cards in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Magus of the Library", "activated-ability", "creature", "tap", "mana", "colorless", "draw", "hand-size", "exactly-seven"];
+covers = ["106.1", "602.2b", "608.2c", "121.2"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Magus of the Library" as $mana_magus {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Magus of the Library" as $draw_magus {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $filler_1 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $filler_2 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $filler_3 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $filler_4 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $filler_5 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $filler_6 { owner = A; zone = hand; }
+  card "Spatial Contortion" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Welding Jar" as $mana_drawn { owner = A; zone = library; }
+  card "Welding Jar" as $magus_drawn { owner = A; zone = library; }
+  mana A = { colorless: 0, white: 1, blue: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $mana_magus ability printed 1;
+  A cast $payment_spell targeting $witness;
+  A cast "Reach Through Mists" as $draw_spell targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $draw_magus ability printed 2;
+}

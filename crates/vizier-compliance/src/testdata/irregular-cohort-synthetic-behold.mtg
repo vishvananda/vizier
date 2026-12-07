@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MH1.irregular-cohort";
+case = "Irregular Cohort's Shapeshifter token has changeling and can be beheld as a Kithkin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Irregular Cohort", "changeling", "Shapeshifter token", "behold"];
+covers = ["111.1", "205.3m", "601.2b", "601.2h", "608.2c", "702.73a", "701.4"];
+
+definitions {
+  card @behold { name = "Generic Kithkin Behold Spell"; types = [instant]; oracle_text = "As an additional cost to cast this spell, behold a Kithkin.\nDraw a card."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 2 };
+  card "Irregular Cohort" as $cohort { owner = A; zone = hand; }
+  card @behold as $behold_source { owner = A; zone = hand; }
+  card @behold as $behold_token { owner = A; zone = hand; }
+  card "Island" as $library_card_1 { owner = A; zone = library; }
+  card "Island" as $library_card_2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $cohort;
+  A cast $behold_source choosing { sacrifice = $cohort; };
+  A cast $behold_token choosing { sacrifice = $created_token_1; };
+}

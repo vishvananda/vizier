@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.STX.unwilling-ingredient";
+case = "Unwilling Ingredient requires two blockers and exiles itself from the graveyard to draw and lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Unwilling Ingredient", "menace", "graveyard-activation", "draw", "life-loss"];
+covers = ["602.2b", "121.2a", "119.3", "509.1b", "702.111a"];
+
+# Recipient impact: Composes menace and the existing fixed draw/life shape
+# in compiler_fixed_draw_life.rs. This case covers the graveyard-to-exile cost
+# and resolution; linked menace cases cover legal and refused blocking.
+# Recipient support is unverified; native evidence does not establish PlayerView
+# admission. No new representation or recipient mapping is introduced.
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  player A { life = 20; }
+  card "Unwilling Ingredient" as $ingredient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Unwilling Ingredient" as $grave_ingredient { owner = A; zone = A.graveyard; }
+  card "Devoted Hero" as $first_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $second_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A attack [$ingredient] at B hold;
+  B block [$first_blocker -> $ingredient, $second_blocker -> $ingredient];
+  A activate $grave_ingredient ability printed 2;
+}

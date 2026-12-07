@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_damage_to_controller";
+case = "A static Aura redirects all damage to its enchanted creature to that creature's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage", "replacement", "redirection"];
+covers = ["303.4", "614.1", "614.9", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 5, red: 2 };
+  card "Dutiful Servants" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Treacherous Link" as $aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A cast "Turn Against" targeting $host;
+  A cast "Shock" as $damage targeting $host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

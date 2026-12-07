@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.planeswalker.ordinary_near_miss";
+case = "An ordinary mana activation does not consume the loyalty limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty"];
+covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
+
+definitions {
+  card @subject { name = "Generic Loyalty Subject"; types = [planeswalker]; loyalty = 5; oracle_text = "+2: You gain 1 life.\n−2: You gain 2 life.\n−8: You gain 3 life.\n0: You gain 4 life.\n−X: You gain 5 life.\n{0}: You gain 6 life."; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+A activate $subject ability printed 6;
+A activate $subject ability printed 1;
+A activate $subject ability printed 6;
+}

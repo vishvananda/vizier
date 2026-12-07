@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.behold.payment_routes";
+case = "A tapped creature you control can be a Behold witness and stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "behold", "casting", "payment"];
+covers = ["701.4", "601.2b", "601.2f", "601.2h"];
+
+template {
+  subject @subject from "Silvergill Mentor";
+  parameters { subtype = "Merfolk"; pool = { blue: 1, colorless: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Woodland Changeling" as $controlled { owner = B; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $subject choosing { sacrifice = $controlled; };
+}

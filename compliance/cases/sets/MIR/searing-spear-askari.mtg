@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MIR.searing-spear-askari";
+case = "Repeated menace activations prevent a lone forced blocker; after cleanup it blocks and is flanked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Searing Spear Askari", "flanking", "menace", "activated-ability"];
+covers = ["509.1b", "611.2a", "702.25", "702.111a"];
+
+state {
+  card "Searing Spear Askari" as $askari {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossodon Yearling" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { red: 3, colorless: 2, green: 2 };
+}
+
+actions {
+  A activate $askari ability printed 2;
+  A activate $askari ability printed 2;
+  A cast "Lure" as $lure targeting $askari;
+  A attack [$askari] at B hold;
+  B block [];
+  B attack [] at A;
+  A attack [$askari] at B hold;
+  B block [$blocker -> $askari];
+  A pass priority;
+  B pass priority;
+}

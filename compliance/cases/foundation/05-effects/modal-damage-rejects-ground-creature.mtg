@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.modal_damage_rejects_ground_creature";
+case = "A modal damage spell rejects a ground creature for its flying-only mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "choose one", "flying", "damage", "artifact", "destroy"];
+covers = ["608.2c", "701.8a", "701.21a", "120.3", "700.2"];
+
+state {
+  card "Silent Observer" as $eligible { owner = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Shredded Sails" as $damage_trap { owner = A; zone = hand; }
+  card "Balduvian Bears" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $damage_trap choosing { mode_group 1 = [mode 2]; target_group 1 = [$flyer]; };
+}

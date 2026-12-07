@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.AFR.find-the-path";
+case = "Find the Path ventures when it enters and lets its enchanted land make two green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Find the Path", "aura", "enchant-land", "enters", "venture", "mana", "green"];
+covers = ["303.4", "603.2", "605.1a", "701.49", "305.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, green: 1 };
+  card "Find the Path" as $path { owner = A; controller = A; zone = A.hand; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Multani's Acolyte" as $payment { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $path as $aura targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority;
+  B pass priority;
+  A activate $land ability printed 2;
+  A cast $payment;
+  A pass priority;
+  B pass priority;
+}

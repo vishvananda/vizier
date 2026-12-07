@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Moriok Reaver",
+  "oracle_id": "9bd62fa0-b99c-4b64-a6f6-608cf01f8ef3",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.SOM.moriok-reaver"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.moriok-reaver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

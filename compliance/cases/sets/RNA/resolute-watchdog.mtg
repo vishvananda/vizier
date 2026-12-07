@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RNA.resolute-watchdog";
+case = "Resolute Watchdog sacrifices itself to save your creature from a destruction spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Resolute Watchdog", "activated-ability", "sacrifice", "targeting", "indestructible", "duration"];
+covers = ["602.1", "602.2b", "608.2c", "611.2a", "701.8b", "702.12b"];
+
+state {
+  mana A = { colorless: 2, black: 2 };
+  card "Resolute Watchdog" as $watchdog {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $watchdog ability printed 2 targeting $target;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $target;
+}

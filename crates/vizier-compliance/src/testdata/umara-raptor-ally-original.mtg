@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ZEN.umara-raptor";
+case = "Umara Raptor accepts self and other Ally counters, declines another and ignores non-Allies and opposing Allies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "ally", "optional-counter", "flying"];
+covers = ["603.2", "603.3", "603.5", "122.1", "702.9a"];
+
+definitions {
+  card @ally { name = "Generic ZEN Entering Ally"; types = [creature]; subtypes = [ally]; power = 1; toughness = 2; abilities { keyword flash; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Umara Raptor" as $raptor { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $raptor;
+  A choose for $raptor choice 0 = $raptor;
+  A cast @ally as $ally;
+  A choose for $raptor choice 0 = $raptor;
+  A cast @ally as $declined;
+  A cancel decision;
+  A cast "Devoted Hero" as $nonally;
+  A pass priority;
+  B cast @ally as $opposing;
+  # An opposing Ally must not leave an optional counter decision pending.
+  A pass priority;
+}

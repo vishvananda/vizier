@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Darksteel Gargoyle",
+  "oracle_id": "73010421-374f-458e-aa88-248ef8ae4f8b",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.indestructible_class_survives_lethal"
+  ],
+  "set_cases": [
+    "set.DST.darksteel-gargoyle",
+    "set.DST.darksteel-gargoyle.flying",
+    "set.DST.darksteel-gargoyle.indestructible"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DST.darksteel-gargoyle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Gargoyle\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DST.darksteel-gargoyle.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DST.darksteel-gargoyle.indestructible",
+      "template": "foundation.combat.indestructible_class_survives_lethal",
+      "bindings": {}
+    }
+  ]
+}

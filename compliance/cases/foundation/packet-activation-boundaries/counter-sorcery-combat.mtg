@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.activation_boundaries.counter_sorcery_combat";
+case = "A sacrifice counter activation restricted to sorcery speed refuses combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activation", "restriction"];
+covers = ["602.2b", "307.5"];
+
+
+state {
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Forest" as $green { owner = A; controller = A; zone = battlefield; }
+  card "Implement of Ferocity" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B hold;
+  A activate $source ability printed 1 hold creating $activation choosing { sacrifice = $source; target_group 1 = [$target]; };
+}

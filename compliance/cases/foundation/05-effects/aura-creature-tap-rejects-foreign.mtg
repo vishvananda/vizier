@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.aura_creature_tap_rejects_foreign";
+case = "Creature tap cost rejects foreign payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules", "attachment"];
+covers = ["303.4", "602.2b"];
+
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "d2f0a918-4435-4d43-811d-2da659086ef5" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $source { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $assistant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $source;
+  A activate $aura ability printed 2 choosing { sacrifice = $assistant; };
+}

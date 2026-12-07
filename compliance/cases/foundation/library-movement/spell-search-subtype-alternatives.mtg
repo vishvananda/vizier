@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_movement.spell_search_subtype_alternatives";
+case = "The selected split face reveals and moves a matching basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["split", "search", "reveal", "basic-land-type", "boundary:recipient-root-order", "persistence:spell-search-subtype-alternatives"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { white: 1 };
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+  }
+}
+
+actions {
+  A cast oracle "2f8243a4-f347-4e18-9094-570b34df903b" as $source choosing { mode_group 1 = [mode 1]; };
+  checkpoint;
+  A choose for $source choice 0 = [$plains];
+}

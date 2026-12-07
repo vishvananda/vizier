@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.ELD.garenbrig-paladin";
+case = "Adamant requires three mana of the specified color; Garenbrig Paladin gets an Adamant counter and can be blocked only by a creature with power greater than 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Garenbrig Paladin", "Adamant", "blocking-restriction", "power", "green-mana"];
+covers = ["509.1b", "601.2h", "207.2c", "614.12"];
+
+state {
+  card "Garenbrig Paladin" as $paladin { owner = A; zone = A.hand; }
+  card "Garenbrig Paladin" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Carp" as $small_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $large_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Garenbrig Paladin" as $below { owner = A; zone = A.hand; };
+  card "Garenbrig Paladin" as $wrong { owner = A; zone = A.hand; };
+  mana A = { green: 6, red: 9 };
+}
+
+actions {
+  A cast $paladin;
+  A payment spend green;
+  A payment spend green;
+  A payment spend green;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A cast $below;
+  A payment spend green;
+  A payment spend green;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A cast $wrong;
+  A payment spend green;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A attack [$attacker] at B hold;
+  B block [$large_blocker -> $attacker];
+}

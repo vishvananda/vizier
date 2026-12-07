@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.spell_damage_any_target_damages_player";
+case = "A resolving any-target damage spell deals its amount to the player it targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "payment", "targeting", "class-template"];
+covers = ["115.1a", "120.3a", "601.2", "608.2c"];
+
+template {
+  subject @bolt from "Lightning Blast";
+  parameters {
+    amount = 4;
+    pool = { colorless: 3, red: 1 };  # the spell's cost
+  }
+}
+
+state {
+  player B { life = 20; }
+  mana A = %{pool};
+  card @bolt as $bolt { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+}

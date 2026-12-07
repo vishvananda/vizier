@@ -1,0 +1,18 @@
+legal;
+$colorless_source.tapped = true;
+$colorless_payment.zone = A.graveyard;
+$target.zone = B.graveyard;
+$colored_payment.zone = battlefield;
+$white_source.tapped = true;
+$blue_source.tapped = true;
+$black_source.tapped = true;
+$red_source.tapped = true;
+$green_source.tapped = true;
+$blocker.zone = B.graveyard;
+$toucher.zone = battlefield;
+$toucher.tapped = true;
+$toucher.power = 1;
+$toucher.toughness = 2;
+A.life = 20;
+B.life = 20;
+stack.objects = [];

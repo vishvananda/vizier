@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.GTC.sunhome-guildmage";
+case = "Sunhome Guildmage pumps the team and makes a hasty red-white Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Sunhome Guildmage", "activated-ability", "team-pump", "token", "haste"];
+covers = ["602.2b", "608.2c", "111.1", "111.2", "702.10a"];
+
+state {
+  card "Mountain" as $draw_a { owner = A; zone = A.library; }
+  card "Mountain" as $draw_b { owner = B; zone = B.library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Sunhome Guildmage" as $guildmage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2, white: 2, colorless: 3 };
+}
+
+actions {
+  A activate $guildmage ability printed 1;
+  A activate $guildmage ability printed 2 creating $soldier;
+  A attack [$guildmage, $ally, $soldier] at B;
+  B attack [] at A;
+}

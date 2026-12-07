@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FDN.strix-lookout";
+case = "Strix Lookout attacks without tapping, then pays {1}{U} and taps to draw and discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Strix Lookout", "flying", "vigilance", "activated-ability", "draw", "discard"];
+covers = ["121.2", "302.6", "508.1", "602.2b", "608.2c", "702.9b", "702.10a"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Strix Lookout" as $lookout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $kept { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $drawn;
+  }
+}
+
+actions {
+  A attack [$lookout] at B;
+  A activate $lookout ability printed 2;
+  A choose for $lookout choice 0 = $drawn;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

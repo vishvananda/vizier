@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DGM.protect-serve";
+case = "Protect and Serve cast either half or fuse with separate or identical creature targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:DGM", "fuse", "casting", "parsed-oracle"];
+covers = ["702.102a", "702.102b", "702.102c", "702.102d", "601.2", "608.2c"];
+
+state {
+  card "Protect // Serve" as $left { owner = A; zone = hand; }
+  card "Protect // Serve" as $right { owner = A; zone = hand; }
+  card "Protect // Serve" as $both { owner = A; zone = hand; }
+  card "Protect // Serve" as $same { owner = A; zone = hand; }
+  card "Quilled Slagwurm" as $a { owner = B; zone = battlefield; }
+  card "Quilled Slagwurm" as $b { owner = B; zone = battlefield; }
+  card "Quilled Slagwurm" as $c { owner = B; zone = battlefield; }
+  card "Quilled Slagwurm" as $d { owner = B; zone = battlefield; }
+  card "Quilled Slagwurm" as $e { owner = B; zone = battlefield; }
+  mana A = { white: 3, blue: 3, colorless: 9 };
+}
+
+actions {
+  A cast $left choosing { mode_group 1 = [mode 1]; target_group 1 = [$a]; };
+  A cast $right choosing { mode_group 1 = [mode 2]; target_group 1 = [$b]; };
+  A cast $both choosing { mode_group 1 = [mode 3]; target_group 1 = [$c]; target_group 2 = [$d]; };
+  A cast $same choosing { mode_group 1 = [mode 3]; target_group 1 = [$e]; target_group 2 = [$e]; };
+}

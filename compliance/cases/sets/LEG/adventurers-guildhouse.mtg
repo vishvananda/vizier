@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.LEG.adventurers-guildhouse";
+case = "Adventurers' Guildhouse grants bands with other legendary creatures to green legends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Adventurers' Guildhouse", "bands-with-other", "legendary", "combat", "static-ability"];
+covers = ["508.1e", "611.3b", "702.22c"];
+
+state {
+  card "Adventurers' Guildhouse" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Tuknir Deathlock" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Torens, Fist of the Angels" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$first, $second] at B band [$first, $second] hold;
+  B block [];
+}

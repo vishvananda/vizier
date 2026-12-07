@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.amass_after_return_only_army";
+case = "Callous Dismissal returns a permanent to its owner and amasses twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Callous Dismissal", "return", "owner", "amass", "Zombie", "Army"];
+covers = ["608.2c", "701.17a", "701.47a", "701.47b"];
+
+state {
+  mana A = { blue: 3, colorless: 2 };
+  mana B = { blue: 1, colorless: 3 };
+  card "Angrath, Captain of Chaos" as $angrath { owner = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card "Urza's Bauble" as $first_target { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $angrath ability printed 2;
+  A cast "Opt" as $bait hold;
+  A pass priority;
+  B cast "Crush Dissent" as $seed targeting $bait;
+  A payment cancel;
+  A cast "Callous Dismissal" as $army_dismissal targeting $created_token_2;
+  A cast "Callous Dismissal" as $first_dismissal targeting $first_target;
+  A choose for $first_dismissal choice 0 = $created_token_2;
+}

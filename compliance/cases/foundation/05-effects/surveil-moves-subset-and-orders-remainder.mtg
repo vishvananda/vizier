@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.surveil_moves_subset_and_orders_remainder";
+case = "Surveil moves a chosen subset to the graveyard and orders the cards left on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "surveil", "choice", "hidden-zone", "library", "graveyard", "ordering"];
+covers = ["608.2c", "701.25a"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Mountain" as $third;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast "Otherworldly Gaze" as $survey;
+  A choose for $survey choice 0 = $second;
+  A choose for $survey choice 0 = $survey;
+  A choose for $survey choice 0 = $third;
+}

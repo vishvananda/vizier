@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.connive_land_near_miss";
+case = "Connive does not grant a counter when the discarded card is a land, and the creature's controller makes the choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "connive", "draw", "discard", "land", "near-miss"];
+covers = ["701.50a"];
+
+definitions {
+  card @spell {
+    name = "Generic Opposing Connive Spell";
+    mana_cost = [colored blue 1]; colors = [blue]; types = [instant];
+    oracle_text = "Target creature connives.";
+  }
+}
+
+state {
+  mana A = { blue: 1 };
+  card @spell as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card "Maze of Ith" as $drawn; }
+}
+
+actions {
+  A cast $spell targeting $creature;
+  B choose for $spell choice 0 = $drawn;
+}

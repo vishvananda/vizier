@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.MSC.panther-robot";
+case = "Panther Robot discounts for artifacts tramples through a blocker, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Panther Robot", "affinity", "reach", "trample"];
+covers = ["601.2f", "601.2h", "702.17a", "702.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Panther Robot" as $cast {
+    owner = A; zone = A.hand;
+  }
+  card "Panther Robot" as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact_one { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact_two { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aven Skirmisher" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 7 };
+}
+
+actions {
+  A cast $cast;
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 2, B: 6];
+  B attack [$flyer] at A hold;
+  A block [$cast -> $flyer];
+}

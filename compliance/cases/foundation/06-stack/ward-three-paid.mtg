@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.stack.ward_three_paid";
+case = "An opponent pays three mana to preserve a spell targeting a generic ward creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "ward", "targeting", "mana", "optional-payment"];
+covers = ["115.1a", "118.12", "603.3", "702.21a"];
+
+state {
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "dfb13eca-55fd-4ac6-aee3-2bdbfe9e1c4e" as $ward {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $bolt targeting $ward;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

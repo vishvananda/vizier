@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Fell",
+  "oracle_id": "8f968470-ce00-43a3-95f5-2e3fe987be19",
+  "collector_numbers": [
+    "95",
+    "383"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.destroy_creature_indestructible",
+    "foundation.effects.destroy_creature_instant",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.destroy_creature_rejects_hand",
+    "foundation.effects.destroy_creature_rejects_noncreature",
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_creature_target_leaves"
+  ],
+  "set_cases": [
+    "set.BLB.fell"
+  ]
+}

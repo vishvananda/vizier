@@ -1,0 +1,70 @@
+compliance = 3;
+id = "set.MH1.mox-tantalite";
+case = "Mox Tantalite suspends for zero, then taps for mana with every color available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Mox Tantalite", "suspend", "mana", "any-color"];
+covers = ["702.62", "605.1a", "605.3a", "106.1"];
+state {
+  card "Soul Warden" as $witness { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mox Tantalite" as $mox { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $a_draw_1 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_1 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_3 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_3 { owner = B; zone = B.library; }
+  card "Willow Elf" as $payment { owner = A; zone = A.hand; }
+  card "Mox Tantalite" as $mox_white { owner = A; controller = A; zone = battlefield; }
+  card "Mox Tantalite" as $mox_blue { owner = A; controller = A; zone = battlefield; }
+  card "Mox Tantalite" as $mox_black { owner = A; controller = A; zone = battlefield; }
+  card "Mox Tantalite" as $mox_red { owner = A; controller = A; zone = battlefield; }
+
+}
+
+actions {
+  A activate $mox ability printed 1;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $mox choice 0 = $mox;
+  A pass priority;
+  B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $mox ability printed 2 producing green;
+  A cast $payment;
+  A activate $mox_white ability printed 2 producing white;
+  A cast "Savannah Lions" as $white_payment;
+  A activate $mox_blue ability printed 2 producing blue;
+  A cast "Wandering Ones" as $blue_payment;
+  A activate $mox_black ability printed 2 producing black;
+  A cast "Muck Rats" as $black_payment;
+  A activate $mox_red ability printed 2 producing red;
+  A cast "Dwarven Trader" as $red_payment;
+}

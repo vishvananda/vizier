@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.LEG.walking-dead";
+case = "Walking Dead regenerates from a typed destruction spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Walking Dead", "activated-ability", "damage", "regeneration", "replacement-effect"];
+covers = ["602.2b", "608.2c", "701.8a", "701.15a", "701.15b"];
+
+state {
+  card "Walking Dead" as $creature {
+    owner = A; controller = A; zone = battlefield; damage = 0;
+  }
+  mana A = { black: 3, colorless: 1 };
+}
+
+actions {
+  A activate $creature ability printed 1;
+  A cast "Murder" as $destroy targeting $creature;
+}

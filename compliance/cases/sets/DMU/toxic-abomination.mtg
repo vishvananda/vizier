@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.DMU.toxic-abomination";
+case = "Toxic Abomination loses 2 life on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "entry-trigger", "life-loss"];
+covers = ["119.3", "603.2", "603.6a", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Toxic Abomination" as $source { owner = A; controller = A; zone = A.hand; }
+  mana A = { colorless: 1, black: 1 };
+}
+actions {
+  A cast $source;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

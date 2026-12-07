@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MRD.one-dozen-eyes";
+case = "One Dozen Eyes creates a Beast, five Insects, or both when entwined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "entwine", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.42a"];
+
+definitions {
+
+}
+
+state {
+  card "One Dozen Eyes" as $first { owner = A; zone = hand; }
+  card "One Dozen Eyes" as $second { owner = A; zone = hand; }
+  card "One Dozen Eyes" as $both { owner = A; zone = hand; }
+  mana A = { green: 6, colorless: 15 };
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; };
+  A cast $both choosing { mode_group 1 = [mode 1, mode 2]; };
+}

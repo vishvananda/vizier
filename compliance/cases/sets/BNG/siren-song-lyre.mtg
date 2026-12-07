@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.BNG.siren-song-lyre";
+case = "Siren Song Lyre grants successive bearers a paid tap ability targeting either player's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Siren Song Lyre", "equipment", "equip", "tap"];
+covers = ["301.5c", "602.2b", "702.6a", "613.4c"];
+
+state {
+  card "Siren Song Lyre" as $lyre { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $own_target { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A activate $lyre ability printed 2 targeting $bearer;
+  A activate $bearer ability printed 1 targeting $victim;
+  A activate $lyre ability printed 2 targeting $second;
+  A activate $second ability printed 1 targeting $own_target;
+}

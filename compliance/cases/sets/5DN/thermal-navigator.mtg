@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.5DN.thermal-navigator";
+case = "After its temporary keyword lets it evade a blocker, cleanup restores blocking: Thermal Navigator sacrifices an artifact for flying through a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Thermal Navigator", "sacrifice", "artifact", "flying", "duration"];
+covers = ["701.17a", "702.9a", "611.2a", "514.2", "508.1c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 10, blue: 10, black: 10, red: 10, green: 12, colorless: 11 };
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Thermal Navigator" as $navigator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $navigator ability printed 1 choosing { sacrifice = $artifact; };
+  A cast "Lure" as $lure targeting $navigator;
+  A attack [$navigator] at B hold;
+  B block [];
+  B attack [] at A;
+  A attack [$navigator] at B hold;
+  B block [$blocker -> $navigator];
+}

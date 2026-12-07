@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Ogre Sentry",
+  "oracle_id": "263b3472-b437-4889-af5e-c7537abb6cb6",
+  "collector_numbers": [
+    "168"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.CN2.ogre-sentry",
+    "set.CN2.ogre-sentry.defender",
+    "set.ROE.ogre-sentry",
+    "set.ROE.ogre-sentry.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CN2.ogre-sentry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Ogre\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.CN2.ogre-sentry.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

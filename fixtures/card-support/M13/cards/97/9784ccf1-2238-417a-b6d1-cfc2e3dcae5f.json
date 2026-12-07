@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Duskmantle Prowler",
+  "oracle_id": "9784ccf1-2238-417a-b6d1-cfc2e3dcae5f",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.M13.duskmantle-prowler",
+    "set.M13.duskmantle-prowler.exalted",
+    "set.M13.duskmantle-prowler.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.duskmantle-prowler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Rogue\", \"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M13.duskmantle-prowler.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M13.duskmantle-prowler.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.effects.tap_target_activation_taps_creature";
+case = "A paid tap-cost activation taps its target creature and its own source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap", "tap-cost", "targeting", "class-template"];
+covers = ["602.1", "602.2b", "115.1a", "701.21a"];
+
+template {
+  subject @tapper from "Blinding Mage";
+  parameters {
+    pool = { white: 1 };  # the mana part of the activation cost, paid once
+    position = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @tapper as $tapper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $tapper ability printed %{position} targeting $target;
+}

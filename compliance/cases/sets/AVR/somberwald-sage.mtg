@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.AVR.somberwald-sage";
+case = "Somberwald Sage produces three mana of each chosen color for creature spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Somberwald Sage", "mana-ability", "restricted-mana", "creature-spell"];
+covers = ["605.1a", "106.6", "601.2f"];
+
+# Recipient impact: Existing ProduceResources, mana-color choices and CastSpellWithPermanentType.
+# Owners: compiler_mana.rs and restricted mana payment. Positive set case and
+# foundation.mana.restricted_mana_rejects_other_card_type exercise payment.
+# The accepted any-color runtime test also proves the exact creature restriction.
+# No new representation or serialized shape. Recipient support is unverified
+# on this base; these native fixtures do not establish PlayerView admission.
+state {
+  mana A = { colorless: 2 };
+  card "Somberwald Sage" as $white_sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Somberwald Sage" as $blue_sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Somberwald Sage" as $black_sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Somberwald Sage" as $red_sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Somberwald Sage" as $green_sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $white_sage ability printed 1 producing white;
+  A cast "Master Apothecary" as $white_creature;
+  A activate $blue_sage ability printed 1 producing blue;
+  A cast "Azami, Lady of Scrolls" as $blue_creature;
+  A activate $black_sage ability printed 1 producing black;
+  A cast "Dread Shade" as $black_creature;
+  A activate $red_sage ability printed 1 producing red;
+  A cast "Dwarven Bloodboiler" as $red_creature;
+  A activate $green_sage ability printed 1 producing green;
+  A cast "Leatherback Baloth" as $green_creature;
+}

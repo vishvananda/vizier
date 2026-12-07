@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.MID.beloved-beggar-generous-soul";
+case = "Generous Soul flies and has vigilance, and the disturbed back face is exiled when destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "disturb", "flying", "vigilance", "exile"];
+covers = ["702.9a", "702.14a", "702.146a", "601.2b", "400.7"];
+
+
+state {
+  mana B = { blue: 2 };
+  card "Beloved Beggar // Generous Soul" as $countered { owner = A; zone = A.graveyard; }
+  card "Beloved Beggar // Generous Soul" as $front_dies { owner = A; controller = A; zone = battlefield; }
+  card "Beloved Beggar // Generous Soul" as $subject { owner = A; zone = A.graveyard; }
+  card "Beloved Beggar // Generous Soul" as $subject2 { owner = A; zone = A.graveyard; }
+  card "Beloved Beggar // Generous Soul" as $backfield {
+    owner = A; controller = A; zone = battlefield; face = back;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $plain { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 18, colorless: 5, black: 4, red: 2 };
+}
+
+actions {
+  A cast $countered face back hold;
+  A pass priority;
+  B cast "Counterspell" as $counter_spell targeting $countered;
+  A cast "Murder" as $front_destruction targeting $front_dies;
+  A cast $subject face back;
+  A cast $subject2 face back;
+  A cast "Bilbo's Deadly Slice" as $destroy_back targeting $subject2;
+  A cast "Fault Line" as $flying_probe choosing { variable x = 1; };
+  A attack [$backfield] at B hold;
+  A pass priority; B pass priority;
+}

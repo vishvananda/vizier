@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.M14.hive-stirrings";
+case = "Hive Stirrings creates two colorless Sliver creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "create-token", "sliver"];
+covers = ["111.1", "111.2", "608.2c"];
+
+state {}
+
+actions {
+  A cast "Hive Stirrings" as $spell;
+}

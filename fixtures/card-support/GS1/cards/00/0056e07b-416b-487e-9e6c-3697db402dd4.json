@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Leopard-Spotted Jiao",
+  "oracle_id": "0056e07b-416b-487e-9e6c-3697db402dd4",
+  "collector_numbers": [
+    "23"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.GS1.leopard-spotted-jiao"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GS1.leopard-spotted-jiao",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

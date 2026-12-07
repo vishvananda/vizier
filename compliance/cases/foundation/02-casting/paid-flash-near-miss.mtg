@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.casting.paid_flash_near_miss";
+case = "Optional flash surcharge near-miss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["paid-flash", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.8"];
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $subject { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 4 };
+}
+actions {
+  A cast $subject;
+}

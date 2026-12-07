@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Baloth Null",
+  "oracle_id": "55a0a40c-cb40-469d-9bf3-9c33b378f4f7",
+  "collector_numbers": [
+    "152"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.return_up_to_two_one",
+    "foundation.effects.return_up_to_two_partial_illegal",
+    "foundation.effects.return_up_to_two_reentered",
+    "foundation.effects.return_up_to_two_rejects_artifact",
+    "foundation.effects.return_up_to_two_rejects_battlefield",
+    "foundation.effects.return_up_to_two_rejects_duplicate",
+    "foundation.effects.return_up_to_two_rejects_opponent",
+    "foundation.effects.return_up_to_two_rejects_three",
+    "foundation.effects.return_up_to_two_triggered",
+    "foundation.effects.return_up_to_two_zero"
+  ],
+  "set_cases": [
+    "set.OGW.baloth-null"
+  ]
+}

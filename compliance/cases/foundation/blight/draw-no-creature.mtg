@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.blight.draw_no_creature";
+case = "End-step draw precedes blight creature choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "blight"];
+covers = ["701.68", "602.2b", "608.2c", "122.1"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "fcd2142e-ba84-4693-9b29-ecc43feba2b8" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "0ab43fc3-53ec-4686-873d-8dbeee2634f4" as $type_change targeting $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

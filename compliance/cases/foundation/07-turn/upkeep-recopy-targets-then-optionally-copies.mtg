@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.turn.upkeep_recopy_targets_then_optionally_copies";
+case = "An upkeep recopy ability targets first and copies only after its controller accepts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "color", "copy", "targeting", "trigger", "upkeep"];
+covers = ["503.1", "603.1", "603.2", "603.3", "603.3d", "608.2b", "608.2c", "707.2", "707.9a", "707.9c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { colorless: 3, blue: 2 };
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card "Coral Merfolk" as $initial { owner = B; zone = battlefield; }
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Vesuvan Doppelganger" as $source {
+    owner = B; controller = B; zone = hand;
+  }
+  card "Colossapede" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  B cast $source;
+  B choose for $source choice 0 = $initial;
+  B attack [] at A;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $source choice 0 = $target;
+  B pass priority;
+  A pass priority;
+  B choose for $source choice 0 = $source;
+}

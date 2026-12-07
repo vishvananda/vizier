@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entry-controlled-counters.aura-separate-target";
+case = "Ancestral Vengeance targets its controller's creature separately from its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "targeting", "aura"];
+covers = ["115.1b", "115.1d", "603.3d"];
+
+state {
+  mana A = { black: 2 };
+  card oracle "321c4586-d27e-45ae-ba1f-3efea334a697" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $caster_bears { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enchanted_bears { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $enchanted_bears hold;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = [$caster_bears];
+  A pass priority; B pass priority;
+}

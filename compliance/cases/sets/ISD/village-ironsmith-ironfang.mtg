@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ISD.village-ironsmith-ironfang";
+case = "Both Ironsmiths transform in each upkeep and first strike wins combat on both faces";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Village Ironsmith", "transform", "upkeep", "first-strike", "combat"];
+covers = ["603.4", "701.28a", "510.4", "702.7a", "702.7b"];
+
+state {
+  card "Swamp" as $ritual_mana { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { spells_cast = 0; }
+  player B { spells_cast = 0; }
+  card "Village Ironsmith // Ironfang" as $subject {
+    owner = A; controller = A; zone = battlefield; face = front;
+    controlled_since = before_current_turn;
+  }
+  card "Village Ironsmith // Ironfang" as $other {
+    owner = B; controller = B; zone = battlefield; face = front;
+    controlled_since = before_current_turn;
+  }
+  card "Giant Octopus" as $large { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Dark Ritual" as $first;
+  A cast "Dark Ritual" as $second;
+  A attack [$subject] at B hold;
+  B block [$large -> $subject];
+  B attack [$other] at A hold;
+  A block [$small -> $other];
+}

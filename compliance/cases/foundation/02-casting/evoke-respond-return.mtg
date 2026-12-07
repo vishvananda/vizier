@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.evoke.respond_return";
+case = "A player can return an evoked creature in response to its sacrifice trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "evoke", "casting", "sacrifice"];
+covers = ["702.74a", "601.2b", "603.6a"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "fcc7dd32-2198-446c-9144-e50d56ef53ed" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { green: 1, colorless: 1, blue: 1 };
+}
+actions { A cast $subject hold choosing { mode_group 1 = [mode 2]; }; A pass priority; B pass priority; A choose for $subject choice 0 = ordered [2, 1]; A choose for $subject choice 0 = $target; A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $return targeting $subject; A pass priority; B pass priority; A pass priority; B pass priority; }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.forecast.unpaid";
+case = "Forecast refuses unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "forecast", "activated-ability", "hand", "upkeep"];
+covers = ["702.57a", "702.57b", "602.2b", "608.2c"];
+
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1 };
+  card oracle "5526dcae-90e8-4102-808d-56c89027898c" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 3 targeting $target;
+}

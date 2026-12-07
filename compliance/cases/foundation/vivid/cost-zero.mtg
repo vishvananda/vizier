@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.vivid.cost_zero";
+case = "The spell in hand and excluded permanents do not discount its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["vivid", "foundation"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+
+state {
+  card oracle "5b410473-1df9-4d16-9b4d-c3ca8e4635b7" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card oracle "5b410473-1df9-4d16-9b4d-c3ca8e4635b7" as $hand { owner = A; zone = hand; }
+  card oracle "5b410473-1df9-4d16-9b4d-c3ca8e4635b7" as $graveyard { owner = A; zone = graveyard; }
+  card oracle "5b410473-1df9-4d16-9b4d-c3ca8e4635b7" as $phased { owner = A; controller = A; zone = battlefield; phased_out = true; }
+  mana A = { colorless: 5, green: 1 };
+  card oracle "6c34674f-856b-4062-87d5-6ed73d9a9855" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

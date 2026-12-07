@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ARN.kird_ape";
+case = "Kird Ape gets its Forest bonus before dealing combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Kird Ape", "basic-land", "combat", "continuous-effect"];
+covers = ["208.1", "510.1a", "604.1", "611.3a", "613.4c"];
+
+state {
+  player B { life = 20; }
+  card "Kird Ape" as $ape {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$ape] at B;
+}

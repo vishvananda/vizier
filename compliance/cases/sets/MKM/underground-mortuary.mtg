@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.MKM.underground-mortuary";
+case = "Underground Mortuary enters tapped, makes black or green, and surveils 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Underground Mortuary", "land", "enters-tapped", "mana", "surveil"];
+covers = ["106.1", "305.4", "602.2b", "605.1a", "608.2c", "701.25a"];
+
+# Reuses the existing dual-land mana, tapped-entry, and land-entry surveil shapes.
+# Owners: compiler_ordered_zones_surveil.rs, game/library_top_surveil.rs, and game/entry_restriction.rs.
+# Positive/negative proof: surveil_equipment_mana_packet_tests and linked land-entry foundation cases.
+# Native proof only; PlayerView admission is unverified on this base.
+state {
+  mana A = { colorless: 2 };
+  card "Underground Mortuary" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Underground Mortuary" as $black_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Underground Mortuary" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = ordered [$top];
+  A activate $black_source ability printed 3;
+  A cast "Phyrexian Reclamation" as $black_spell;
+  A activate $green_source ability printed 4;
+  A cast "Seal of Strength" as $green_spell;
+}

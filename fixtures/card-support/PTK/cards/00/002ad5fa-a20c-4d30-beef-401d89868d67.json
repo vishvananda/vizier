@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wei Strike Force",
+  "oracle_id": "002ad5fa-a20c-4d30-beef-401d89868d67",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.PTK.wei-strike-force",
+    "set.PTK.wei-strike-force.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wei-strike-force",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PTK.wei-strike-force.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

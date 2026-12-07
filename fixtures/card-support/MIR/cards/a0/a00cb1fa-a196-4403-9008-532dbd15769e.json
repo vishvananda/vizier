@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Teremko Griffin",
+  "oracle_id": "a00cb1fa-a196-4403-9008-532dbd15769e",
+  "collector_numbers": [
+    "43"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.banding_bands_with_nonbander",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.MIR.teremko-griffin",
+    "set.MIR.teremko-griffin.banding",
+    "set.MIR.teremko-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.teremko-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MIR.teremko-griffin.banding",
+      "template": "foundation.combat.banding_bands_with_nonbander",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MIR.teremko-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

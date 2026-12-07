@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Bronze Sword",
+  "oracle_id": "14691783-1246-45ed-a439-c86d7b5eef62",
+  "collector_numbers": [
+    "232"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.THB.bronze-sword",
+    "set.THB.bronze-sword.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THB.bronze-sword",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.THB.bronze-sword.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 3 }",
+        "power_change": 2,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

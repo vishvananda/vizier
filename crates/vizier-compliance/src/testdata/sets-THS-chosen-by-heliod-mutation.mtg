@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.THS.chosen-by-heliod";
+case = "Chosen by Heliod draws on entry and gives its enchanted creature +0/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Chosen by Heliod", "aura", "attachment", "draw", "toughness"];
+covers = ["303.4", "603.2", "603.6a", "608.2c", "611.3b", "613.4c"];
+
+definitions {
+  card @bear { name = "Generic Heliod Bear"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  card @bear as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Chosen by Heliod" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Rathi Trapper",
+  "oracle_id": "0920d6aa-eab7-4116-b2f8-b13080d5d7e3",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.PLC.rathi-trapper",
+    "set.PLC.rathi-trapper.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLC.rathi-trapper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Rebel\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PLC.rathi-trapper.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

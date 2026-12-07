@@ -1,0 +1,50 @@
+compliance = 3;
+id = "foundation.turn.upkeep_payment_untaps_source";
+case = "Paying an upkeep offer untaps its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "optional-payment", "trigger", "untap", "upkeep"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.26b"];
+
+definitions {
+  card @source {
+    name = "Generic Paid Source Untapper";
+    types = [artifact];
+    abilities {
+      trigger upkeep source_controller may_pay_to_untap_source {
+        mana_cost = [generic 4];
+      }
+    }
+  }
+  card @advance {
+    name = "Generic Source-Untap Advance Creature";
+    types = [creature];
+    power = 0;
+    toughness = 2;
+  }
+}
+
+state {
+  card @advance as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @source as $source {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+  mana B = { colorless: 4 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

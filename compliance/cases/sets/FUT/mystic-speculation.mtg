@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FUT.mystic-speculation";
+case = "Mystic Speculation pays buyback and resolves its printed effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Mystic Speculation", "buyback"];
+covers = ["601.2f", "608.2c", "702.27"];
+
+
+state {
+  card "Mystic Speculation" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 3 };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $third;
+    card "Forest" as $second;
+    card "Swamp" as $first;
+  }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = true; };
+  A choose for $subject choice 0 = $second;
+  A choose for $subject choice 0 = [];
+  A choose for $subject choice 0 = $third;
+}

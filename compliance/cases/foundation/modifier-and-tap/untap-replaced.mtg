@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.modifier_and_tap.untap_replaced";
+case = "Ornamental Courage removes a stun counter instead of untapping and still pumps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-modifier", "tap-state", "stun"];
+covers = ["122.1d", "608.2c", "611.2a", "701.26b"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "1aaa85e1-4770-457f-a9af-3eeb56c71447" as $spell { owner = A; zone = hand; }
+  card oracle "45d939d1-e9ca-4b4b-a0a9-59b936210a5b" as $creature { owner = A; controller = A; zone = battlefield; tapped = true; counters = {"stun": 1}; }
+}
+
+actions {
+  A cast $spell targeting $creature;
+}

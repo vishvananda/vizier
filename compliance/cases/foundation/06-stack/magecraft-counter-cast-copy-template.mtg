@@ -1,0 +1,47 @@
+compliance = 4;
+id = "foundation.magecraft.counter_cast_copy_template";
+case = "Magecraft counter triggers once for each matching cast or copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "magecraft", "cast", "copy", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "707.10"];
+
+template {
+  subject @subject from "Quandrix Pledgemage";
+  parameters { counters = 4; power = 6; toughness = 6; }
+}
+
+state {
+  mana A = { red: 4 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $draw4;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A cast "Geistflame" as $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast "Fork" as $copy targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Lava Spike" as $other targeting B;
+}

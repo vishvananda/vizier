@@ -1,0 +1,12 @@
+legal;
+$source.zone = A.graveyard;
+turn.step = end;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = %{token_colors};
+$created_token_1.subtypes = %{token_subtypes};
+$created_token_1.power = %{token_power};
+$created_token_1.toughness = %{token_toughness};
+$created_token_2.zone = absent;
+stack.objects = [];

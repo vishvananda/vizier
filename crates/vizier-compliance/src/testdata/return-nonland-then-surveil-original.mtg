@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.return_nonland_then_surveil";
+case = "Nonland return: then-surveil";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "nonland", "return", "owner", "targeting"];
+covers = ["115.1a", "400.3", "601.2c", "608.2c"];
+
+definitions {
+  card @return {
+    name = "Generic Nonland Return"; types = [instant];
+    mana_cost = [colored blue 1]; colors = [blue];
+    oracle_text = "Return target nonland permanent to its owner's hand. Surveil 1.";
+  }
+}
+
+state {
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Island" as $bottom; card "Forest" as $top; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast @return as $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$top];
+}

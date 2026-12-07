@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ARN.erg_raiders";
+case = "Erg Raiders damages its controller after sitting out combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Erg Raiders", "combat-history", "damage", "end-step", "trigger"];
+covers = ["120.3a", "508.1", "513.1", "603.1", "603.2", "603.3"];
+
+state {
+  card "Erg Raiders" as $raiders {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

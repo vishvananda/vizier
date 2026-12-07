@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.activated_untap_rejects_creature";
+case = "A land-only untap ability rejects a creature target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "illegal", "untap", "targeting"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  card "Forest" as $eligible { owner = A; zone = battlefield; tapped = true; }
+  card "Ley Druid" as $druid {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Eager Cadet" as $target {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  A activate $druid ability printed 1 targeting $target;
+}

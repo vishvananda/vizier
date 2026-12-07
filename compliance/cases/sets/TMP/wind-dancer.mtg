@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TMP.wind-dancer";
+case = "Wind Dancer gives a creature flying through combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Wind Dancer", "flying", "until-end-of-turn"];
+covers = ["702.9", "602.2", "611.3"];
+
+state {
+  mana A = { colorless: 1, green: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Wind Dancer" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $target;
+  A activate $subject ability printed 2 targeting $target;
+  A attack [$target] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

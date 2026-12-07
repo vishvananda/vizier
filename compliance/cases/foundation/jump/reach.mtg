@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.jump.reach";
+case = "Jump grants flying rather than unrestricted evasion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["jump", "foundation", "conditional-keyword", "restricted-mana"];
+covers = ["207.2c", "611.3a", "613.1f", "702.9b", "106.6", "605.1a"];
+
+state {
+  card "Freya Crescent" as $jumper { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Consulate Skygate" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$jumper] at B hold;
+  B block [$blocker -> $jumper];
+}

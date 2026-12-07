@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.DFT.rover-blades";
+case = "Rover Blades grants and deals double strike, then detaches when its equipped copy is crewed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Rover Blades", "double strike", "equipment", "equip", "vehicle", "crew"];
+covers = ["301.5c", "301.7", "702.4b", "702.6a", "702.122a"];
+
+definitions {
+  card @bearer { name = "Rover Blades Bearer"; colors = [white]; types = [creature]; power = 2; toughness = 2; }
+  card @helper_one { name = "Rover Blades Helper One"; colors = [green]; types = [creature]; power = 1; toughness = 1; }
+  card @helper_two { name = "Rover Blades Helper Two"; colors = [blue]; types = [creature]; power = 1; toughness = 1; }
+  card @second_crew { name = "Generic Second Crew Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @double_strike_damage {
+    name = "Generic Double Strike Damage Probe";
+    types = [instant];
+    abilities { spell deal_damage_each 1 creature with_keyword double_strike and_players; }
+  }
+}
+
+state {
+  card "Rover Blades" as $equipped_rover { owner = A; controller = A; zone = battlefield; }
+  card "Rover Blades" as $crew_rover { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @bearer as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @helper_one as $helper_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @helper_two as $helper_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @second_crew as $second_crew { owner = A; controller = A; zone = battlefield; }
+  card @double_strike_damage as $probe { owner = A; controller = A; zone = hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A activate $equipped_rover ability printed 3 targeting $bearer;
+  A activate $crew_rover ability printed 4 choosing {
+    sacrifice = $helper_one;
+    sacrifice = $helper_two;
+  };
+  A attack [$bearer, $crew_rover] at B;
+  A activate $equipped_rover ability printed 4 choosing { sacrifice = $second_crew; };
+  A cast $probe;
+}

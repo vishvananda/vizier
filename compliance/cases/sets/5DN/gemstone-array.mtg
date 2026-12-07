@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.5DN.gemstone-array";
+case = "Gemstone Array stores a charge counter and turns it into blue mana that pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Gemstone Array", "activated-ability", "charge-counter", "mana-ability", "any-color-mana"];
+covers = ["121.1", "122.1", "602.1", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Gemstone Array" as $array {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Fugitive Wizard" as $proof { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $array ability printed 1;
+  A cast $proof;
+}

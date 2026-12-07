@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.NPH.blade-splicer";
+case = "Blade Splicer creates an artifact Golem and grants first strike only to controlled Golems";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "enters", "token", "golem", "first-strike"];
+covers = ["603.2", "603.3", "111.3", "611.3a", "611.3b", "702.7"];
+
+state {
+  card "Blade Splicer" as $source { owner = A; zone = hand; }
+  card "Phyrexian Hulk" as $opponent { counters = {"-1/-1": 3, "+0/+1": 1}; owner = A; controller = B; zone = battlefield; }
+  card "Phyrexian Hulk" as $ally { counters = {"-1/-1": 3, "+0/+1": 1}; owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Trained Armodon" as $token_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $source_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $source;
+  A attack [$ally, $created_token_1, $source] at B hold;
+  B block [$opponent -> $ally, $token_blocker -> $created_token_1, $source_blocker -> $source];
+}

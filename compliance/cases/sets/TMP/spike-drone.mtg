@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.TMP.spike-drone";
+case = "Spike Drone moves its only entry counter to another creature and then dies as a 0/0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Spike Drone", "enters-with-counter", "activated-ability", "counter-removal", "counter-placement", "power-toughness"];
+covers = ["122.1", "122.2", "602.2b", "608.2c"];
+
+state {
+  card "Spike Drone" as $drone {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card "Dwarven Trader" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $drone;
+  A activate $drone ability printed 2 targeting $target;
+}

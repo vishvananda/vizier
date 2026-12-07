@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ISD.doomed-traveler";
+case = "Doomed Traveler creates a white flying Spirit when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient impact: composes existing source-death, CreateToken and token ability shapes.
+# Owner: vizier-magic token_creation and evaluator_token_creation; no representation change.
+# Positive proof: this set case; negative proof: foundation.dies_treasure.exiled
+# and foundation.dies_treasure.other_creature. PlayerView support unverified on this lane.
+tags = ["set:ISD", "Doomed Traveler", "dies", "Spirit", "flying", "token"];
+covers = ["509.1b", "111.1", "603.2", "700.4", "702.9a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Ornithopter" as $probe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { black: 2, colorless: 1 };
+  card "Doomed Traveler" as $traveler { owner = A; controller = A; zone = battlefield; }
+  card "Murder" as $killer { owner = B; controller = B; zone = B.hand; }
+}
+
+actions {
+  B cast $killer targeting $traveler;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$probe] at A hold;
+  A block [$created_token_1 -> $probe];
+}

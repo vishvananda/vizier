@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.cantrip_unused_shield_expires";
+case = "An unused cantrip damage shield ends at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cantrip", "targeting"];
+covers = ["514.2", "608.2c", "615.1a", "121.2"];
+
+state {
+  mana B = { colorless: 2, white: 1 };
+  mana A = { red: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Island" as $turn_draw { owner = A; zone = library; }
+  card "Mountain" as $cantrip_draw { owner = B; zone = library; }
+}
+actions {
+  B cast "Withstand" as $shield targeting A;
+  B pass priority;
+  A pass priority;
+  A cast "Shock" as $blast targeting A;
+}

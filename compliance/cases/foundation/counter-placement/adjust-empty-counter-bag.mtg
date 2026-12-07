@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.counter-placement.adjust-empty-counter-bag";
+case = "Dramatist's Puppet can target a permanent with no counters and resolves without a choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "choice", "boundary:recipient-root-order"];
+covers = ["115.1d", "603.3d", "608.2c"];
+
+state {
+  mana A = { colorless: 4 };
+  card oracle "e3473ed5-f2b2-4a41-aed9-ee37caa9d7be" as $subject { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = battlefield; counters = {"charge": 2}; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority; B pass priority;
+}

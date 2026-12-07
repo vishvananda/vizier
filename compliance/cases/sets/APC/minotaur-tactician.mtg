@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.APC.minotaur-tactician";
+case = "Minotaur Tactician's independent color bonuses are boolean and end when supporting creatures leave";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Minotaur Tactician", "haste", "conditional", "white", "blue", "power-toughness"];
+covers = ["611.3a", "611.3b", "613.4c", "702.10a"];
+
+state {
+  mana A = { red: 1, colorless: 5, black: 4 };
+  card "Eager Cadet" as $white_a { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $extra_white_a { owner = B; controller = A; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $blue_a { owner = A; controller = A; zone = battlefield; }
+  card "Marble Chalice" as $noncreature { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $white_b { owner = B; controller = B; zone = battlefield; }
+  card "Minotaur Tactician" as $tactician_a { owner = A; controller = A; zone = hand; }
+  card "Minotaur Tactician" as $tactician_b { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $tactician_a;
+  A attack [$tactician_a] at B hold;
+  B block [];
+  A cast "Bilbo's Deadly Slice" as $first_removal targeting $white_a;
+  A cast "Bilbo's Deadly Slice" as $last_removal targeting $extra_white_a;
+}

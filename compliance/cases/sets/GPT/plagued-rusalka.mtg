@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.GPT.plagued-rusalka";
+case = "Plagued Rusalka's -1/-1 expires at cleanup while a new activation still applies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Plagued Rusalka", "activated-ability", "sacrifice", "minus-one-minus-one", "duration"];
+covers = ["602.2b", "608.2c", "701.17a", "613.1c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Plagued Rusalka" as $old_rusalka { owner = A; controller = A; zone = battlefield; }
+  card "Plagued Rusalka" as $new_rusalka { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $old_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $new_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $old_target { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $new_target { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $old_rusalka ability printed 1 choosing {
+    target_group 1 = [$old_target];
+    sacrifice = $old_fodder;
+  };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $swamp ability printed 1;
+  A activate $new_rusalka ability printed 1 choosing {
+    target_group 1 = [$new_target];
+    sacrifice = $new_fodder;
+  };
+  B pass priority;
+  A pass priority;
+}

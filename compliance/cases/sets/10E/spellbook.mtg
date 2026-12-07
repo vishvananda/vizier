@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.10E.spellbook";
+case = "Spellbook lets its controller keep eight cards through cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Spellbook", "artifact", "hand-size", "cleanup", "no-maximum-hand-size"];
+covers = ["402.2", "514.1", "514.2"];
+
+state {
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card "Spellbook" as $book { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $card_one { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_two { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_three { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_four { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_five { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_six { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_seven { owner = A; zone = hand; }
+  card "Urza's Bauble" as $card_eight { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+}

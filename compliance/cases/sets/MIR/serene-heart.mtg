@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MIR.serene-heart";
+case = "Serene Heart destroys Auras controlled by either player and leaves non-Aura enchantments";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Serene Heart", "destroy", "aura", "enchantment", "all-players"];
+covers = ["303.4", "701.8a"];
+
+state {
+  mana B = { blue: 1, colorless: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Balduvian Bears" as $a_creature { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $b_creature { owner = B; controller = B; zone = battlefield; }
+  card "Exploration" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, green: 1, blue: 1 };
+}
+
+actions {
+  B cast "Mystic Veil" as $b_aura targeting $b_creature;
+  B pass priority;
+  A cast "Mystic Veil" as $a_aura targeting $a_creature;
+  B pass priority;
+  A cast "Serene Heart" as $serene_heart;
+}

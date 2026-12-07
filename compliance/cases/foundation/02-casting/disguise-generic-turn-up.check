@@ -1,0 +1,16 @@
+legal;
+$branch.zone = battlefield;
+$branch.face_down = false;
+$branch.name = "Branch of Vitu-Ghazi";
+$branch.card_types = ["Land"];
+$branch.tapped = false;
+$growth.zone = stack;
+$bear.power = 2;
+$bear.toughness = 2;
+A.mana[0].kind = green;
+A.mana[0].amount = 1;
+A.mana[0].source = $branch;
+A.mana[1].amount = absent;
+stack.objects = [$growth];
+turn.phase = combat;
+turn.step = beginning_of_combat;

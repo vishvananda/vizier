@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Blade of the Sixth Pride",
+  "oracle_id": "b7894010-fdba-498e-97de-22bd70332439",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FUT.blade-of-the-sixth-pride"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FUT.blade-of-the-sixth-pride",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Cat\", \"Rebel\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

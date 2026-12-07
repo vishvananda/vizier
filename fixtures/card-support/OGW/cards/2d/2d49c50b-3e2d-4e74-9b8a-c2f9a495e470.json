@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Spawnbinder Mage",
+  "oracle_id": "2d49c50b-3e2d-4e74-9b8a-c2f9a495e470",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cohort.rejects_fresh_source",
+    "foundation.cohort.rejects_non_ally",
+    "foundation.cohort.rejects_opposing_ally",
+    "foundation.cohort.rejects_source_self",
+    "foundation.cohort.rejects_tapped_ally",
+    "foundation.cohort.tap_creature"
+  ],
+  "set_cases": [
+    "set.OGW.spawnbinder-mage"
+  ]
+}

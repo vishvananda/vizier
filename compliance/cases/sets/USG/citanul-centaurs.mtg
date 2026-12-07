@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.USG.citanul-centaurs";
+case = "Citanul Centaurs' shroud rejects a targeted destruction spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Citanul Centaurs", "echo", "shroud", "targeting", "illegal"];
+covers = ["115.1a", "115.1c", "702.18a", "702.30a"];
+
+state {
+  card "Swamp" as $black_one { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $black_two { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $generic { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Citanul Centaurs" as $centaurs {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana B = { green: 1, colorless: 3 };
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A activate $black_one ability printed 1;
+  A activate $black_two ability printed 1;
+  A activate $generic ability printed 1;
+  A cast "Murder" as $destroy targeting $centaurs;
+}

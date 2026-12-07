@@ -1,0 +1,35 @@
+compliance = 4;
+id = "foundation.effects.chosen_source_next_damage";
+case = "A one-shot damage replacement waits for the chosen source and applies once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "source", "replacement", "class-template", "boundary:recipient-root-order"];
+covers = ["609.7", "614.5", "615.8"];
+
+template {
+  subject @shield from "Reverse Damage";
+  parameters { pool = { white: 2, colorless: 1 }; shielded_life = 18; source_life = 20; }
+}
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = %{pool};
+  mana B = { red: 3, colorless: 18 };
+  card @shield as $shield { owner = A; zone = hand; }
+  card "Flamewave Invoker" as $chosen { owner = B; controller = B; zone = battlefield; }
+  card "Nightfire Giant" as $unchosen { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shield;
+  A choose for $shield choice 0 = $chosen;
+  A pass priority;
+  B activate $unchosen ability printed 2 targeting A;
+  A pass priority;
+  B activate $chosen ability printed 1 targeting A;
+  A pass priority;
+  B activate $chosen ability printed 1 targeting A;
+}

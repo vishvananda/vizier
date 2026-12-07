@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.FEM.bottomless-vault";
+case = "Bottomless Vault stores a counter while tapped and spends it for black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Bottomless Vault", "land", "storage-counter", "mana-ability", "upkeep"];
+covers = ["503.1", "603.1", "603.2", "603.3", "605.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 1 };
+  card "Bottomless Vault" as $vault {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Twiddle" as $untapper { owner = A; controller = A; zone = hand; }
+  card "Dark Ritual" as $consumer { owner = A; controller = A; zone = hand; }
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  A choose for $vault choice 0 = tap;
+  A pass priority;
+  B pass priority;
+  A cast $untapper targeting $vault;
+  A choose for $untapper choice 0 = untap;
+  A activate $vault ability printed 4 choosing { variable x = 1; };
+  A cast $consumer;
+}

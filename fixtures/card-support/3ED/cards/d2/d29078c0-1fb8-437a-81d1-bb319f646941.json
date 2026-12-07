@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Veteran Bodyguard",
+  "oracle_id": "d29078c0-1fb8-437a-81d1-bb319f646941",
+  "collector_numbers": [
+    "42"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.blocked_trample_ignores_unblocked_damage_redirector",
+    "foundation.combat.multiple_unblocked_damage_redirectors_offer_choice",
+    "foundation.combat.unblocked_damage_redirects_to_untapped_source"
+  ],
+  "set_cases": [
+    "set.2ED.veteran_bodyguard_redirects_unblocked_combat_damage"
+  ]
+}

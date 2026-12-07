@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Moat Piranhas",
+  "oracle_id": "40057917-4a88-4316-bc5b-efc0ada1ddff",
+  "collector_numbers": [
+    "67"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.M20.moat-piranhas",
+    "set.M20.moat-piranhas.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.moat-piranhas",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Fish\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M20.moat-piranhas.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+syntax = "proto3";
+package vizier.analysis.v1;
+
+import "vizier/mtg/v2/semantic.proto";
+
+// Incomplete facts, not a checkpoint or simulation-ready rules observation.
+// Every handle is local to this single snapshot. All card collections are
+// canonical unordered multisets; indices never reveal library/zone positions.
+// No lineage, private RNG/history, stack contents or relationships are included.
+message Observation {
+  uint32 schema_version = 1;
+  bytes cardpack_hash = 2;
+  uint32 viewer = 3;
+  reserved 4; // No authoritative revision/private event-sequence metadata.
+  Turn turn = 5;
+  repeated Player players = 6;
+  repeated Permanent battlefield = 7;
+  repeated Zone zones = 8;
+  SimulationAdmission simulation_admission = 9;
+}
+
+enum SimulationAdmission {
+  SIMULATION_ADMISSION_UNSPECIFIED = 0;
+  // Uniform for every V1 export, regardless of private engine records.
+  SIMULATION_ADMISSION_PUBLIC_SEMANTICS_INCOMPLETE = 1;
+}
+
+message Turn {
+  uint64 ordinal = 1;
+  optional uint32 active_player = 2;
+  vizier.mtg.v2.MagicPhase phase = 3;
+  optional vizier.mtg.v2.MagicStep step = 4;
+}
+message Player { uint32 id = 1; sint64 life = 2; }
+message UnknownCard {}
+message KnownCard { uint64 handle = 1; uint32 definition = 2; uint32 owner = 3; }
+message CardSlot {
+  oneof kind { KnownCard known = 1; UnknownCard unknown = 2; }
+}
+// Unknown slots have no identity, owner or original component provenance.
+message Zone {
+  vizier.mtg.v2.ZoneKind kind = 1;
+  optional uint32 owner = 2;
+  repeated CardSlot cards = 3;
+}
+message Counter { uint32 kind = 1; sint64 amount = 2; }
+message Permanent {
+  uint64 handle = 1;
+  oneof identity {
+    uint32 card_definition = 2;
+    uint32 token_definition = 3;
+    UnknownCard unknown = 4;
+  }
+  uint32 owner = 5;
+  uint32 controller = 6;
+  bool tapped = 7;
+  bool phased_out = 8;
+  bool face_down = 9;
+  sint64 damage = 10;
+  optional sint64 power = 11;
+  optional sint64 toughness = 12;
+  repeated Counter counters = 13;
+  uint32 color_mask = 14;
+}

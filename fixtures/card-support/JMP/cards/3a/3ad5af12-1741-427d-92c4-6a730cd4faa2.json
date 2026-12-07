@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Lightning Visionary",
+  "oracle_id": "3ad5af12-1741-427d-92c4-6a730cd4faa2",
+  "collector_numbers": [
+    "22"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.JMP.lightning-visionary",
+    "set.JMP.lightning-visionary.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JMP.lightning-visionary",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Minotaur\", \"Shaman\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.JMP.lightning-visionary.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

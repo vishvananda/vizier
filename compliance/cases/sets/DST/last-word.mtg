@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DST.last-word";
+case = "Last Word survives a counterspell and counters its target spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Last Word", "can't be countered", "counter target spell", "instant", "stack"];
+covers = ["601.2", "608.2b", "701.5a", "101.2"];
+
+state {
+  card "Reach Through Mists" as $victim { owner = A; controller = A; zone = A.hand; }
+  card "Last Word" as $last_word { owner = A; controller = A; zone = A.hand; }
+  card "Counterspell" as $counter { owner = B; controller = B; zone = B.hand; }
+  card "Urza's Bauble" as $filler { owner = A; zone = library; }
+  mana A = { blue: 3, green: 2 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $victim targeting A hold;
+  A cast $last_word targeting $victim hold;
+  A pass priority;
+  B cast $counter targeting $last_word hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

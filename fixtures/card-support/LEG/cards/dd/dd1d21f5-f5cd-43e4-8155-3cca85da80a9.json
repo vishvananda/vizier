@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Princess Lucrezia",
+  "oracle_id": "dd1d21f5-f5cd-43e4-8155-3cca85da80a9",
+  "collector_numbers": [
+    "249"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.legend_rule_duplicate_names",
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.LEG.princess-lucrezia",
+    "set.LEG.princess-lucrezia.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.princess-lucrezia",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, blue]",
+        "power": 5,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.LEG.princess-lucrezia.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "blue",
+        "consumer": "\"Flying Men\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

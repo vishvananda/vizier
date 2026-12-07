@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "name": "Viashino Slaughtermaster",
+  "oracle_id": "34bdf2f1-0cc9-4588-9a3e-5cfe5cde815d",
+  "collector_numbers": [
+    "73"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.CON.viashino-slaughtermaster",
+    "set.CON.viashino-slaughtermaster.activated-pump",
+    "set.CON.viashino-slaughtermaster.activated-pump-once-each-turn",
+    "set.CON.viashino-slaughtermaster.double-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CON.viashino-slaughtermaster",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Lizard\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CON.viashino-slaughtermaster.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, green: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.CON.viashino-slaughtermaster.activated-pump-once-each-turn",
+      "template": "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+      "bindings": {
+        "pool": "{ black: 2, green: 2 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.CON.viashino-slaughtermaster.double-strike",
+      "template": "foundation.combat.double_strike_one_power_blocked_hits_twice",
+      "bindings": {}
+    }
+  ]
+}

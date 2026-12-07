@@ -1,0 +1,907 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::text_provenance::rules_text_provenance;
+use super::{
+    MagicEngine, MatchStatus, ObjectId, ObjectRole, PlayerId, RegionOrder, RegionScope,
+    ViewerProjection, VisibilityPolicy, VisibleAttacker, VisibleBlocker, VisibleCombat,
+    VisibleCounter, VisiblePermanentDetail, VisibleTerminal, VisibleZone, WinLossDraw, ZoneKind,
+    checked_len,
+};
+use crate::VisibleRulesTextBlock;
+use crate::state::{Color, TextWordSubstitution};
+use vizier_content_magic::{ReminderPolicy, RulesTextRenderer, RulesTextSubstitution};
+
+impl MagicEngine {
+    pub(super) fn project_activation_label(
+        &self,
+        source: ObjectId,
+        current: &crate::state::CurrentCharacteristics,
+        ability: vizier_content_magic::AbilityDefId,
+        ordinal: u32,
+    ) -> String {
+        if let Some(state) = self.rules_query().object(source) {
+            let (blocks, complete) =
+                self.project_characteristic_rules_text(state, current, Some(ability));
+            if complete && !blocks.is_empty() {
+                return blocks
+                    .iter()
+                    .map(|block| {
+                        block
+                            .tokens
+                            .iter()
+                            .map(|token| token.text.as_str())
+                            .collect::<String>()
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ");
+            }
+        }
+        format!("Activate ability {}", ordinal + 1)
+    }
+
+    pub(super) fn project_zones(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+    ) -> Vec<VisibleZone> {
+        self.active_game()
+            .regions
+            .iter()
+            .map(|(_, region)| {
+                let owner = match region.scope {
+                    RegionScope::Player(player) => Some(player),
+                    RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
+                };
+                let visible = self.visible_region_objects(region.id, viewer);
+                VisibleZone {
+                    kind: region.kind,
+                    owner,
+                    count: checked_len(region.loose_objects.len()),
+                    cards: self.project_cards(viewer, &visible, projection),
+                }
+            })
+            .collect()
+    }
+
+    pub(in crate::game) fn visible_region_objects(
+        &self,
+        region: crate::state::RegionId,
+        viewer: PlayerId,
+    ) -> Vec<ObjectId> {
+        let query = self.rules_query();
+        let Some(region) = query.active_game().regions.get(region) else {
+            return Vec::new();
+        };
+        if query.player(viewer).is_none() {
+            return Vec::new();
+        }
+        let owner = match region.scope {
+            RegionScope::Player(player) => Some(player),
+            RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
+        };
+        if region.kind == ZoneKind::Library
+            && let Some(in_flight) = self.in_flight.as_ref()
+            && in_flight.address == query.address()
+            && self.decision_authority(in_flight.decision_player) == Some(viewer)
+            && let Some(subject) = in_flight.subject.object_opt()
+            && let Some(objects) =
+                crate::game::library_top_reorder::visible_region_objects(self, subject, region.id)
+                    .or_else(|| {
+                        crate::game::library_top_exile::visible_region_objects(
+                            self, subject, region.id,
+                        )
+                        .or_else(|| {
+                            crate::game::plot_library::visible_region_objects(
+                                self, subject, region.id,
+                            )
+                        })
+                    })
+        {
+            return objects;
+        }
+        if region.kind == ZoneKind::Library
+            && let Some(in_flight) = self.in_flight.as_ref()
+            && in_flight.address == query.address()
+            && self.decision_authority(in_flight.decision_player) == Some(viewer)
+            && let Some((searching_player, candidates)) = in_flight
+                .subject
+                .object_opt()
+                .filter(|subject| !crate::game::optional_resolution::is_pending(self, *subject))
+                .and_then(|subject| {
+                    crate::game::resolution_object_set_choice::current_library_choice(self, subject)
+                        .or_else(|| {
+                            crate::game::resolution_evaluation::object_selection::current_library_choice(self, subject)
+                                .filter(|(owner, _)| region.scope == RegionScope::Player(*owner))
+                                .map(|(_, candidates)| (in_flight.decision_player, candidates))
+                        })
+                        .or_else(|| crate::game::library_search::current_choice(self, subject))
+                        .or_else(|| {
+                            crate::game::resolution_object_choice::current_library_choice(
+                                self, subject,
+                            )
+                        })
+                        .or_else(|| {
+                            crate::game::resolution_staged_spell::current_object_choice(
+                                self, subject,
+                            )
+                            .map(|(player, candidates, _)| (player, candidates))
+                            .filter(|(_, candidates)| {
+                                candidates.iter().all(|object| {
+                                    query
+                                        .object(*object)
+                                        .is_some_and(|object| object.location.region == region.id)
+                                })
+                            })
+                        })
+                })
+            && searching_player == in_flight.decision_player
+            && candidates.iter().all(|object| {
+                query
+                    .object(*object)
+                    .is_some_and(|object| object.location.region == region.id)
+            })
+        {
+            return candidates;
+        }
+        if region.kind == ZoneKind::Library
+            && let Some(in_flight) = self.in_flight.as_ref()
+            && in_flight.address == query.address()
+            && self.decision_authority(in_flight.decision_player) == Some(viewer)
+            && let Some(subject) = in_flight.subject.object_opt()
+            && let Some((searched, candidates)) =
+                crate::game::target_hand_search::current_group_choice(self, subject)
+                    .map(|(player, candidates)| (player, candidates.to_vec()))
+                    .or_else(|| {
+                        crate::game::resolution_evaluation::basic_land_search_choice(self, subject)
+                    })
+            && owner == Some(searched)
+            && candidates.iter().all(|object| {
+                query
+                    .object(*object)
+                    .is_some_and(|object| object.location.region == region.id)
+            })
+        {
+            return candidates;
+        }
+        if region.kind == ZoneKind::Hand && self.hand_revealed_to_all(owner) {
+            return region.loose_objects.clone();
+        }
+        // A currently controlled decision may expose the subject's hand even
+        // before its resolution commits an object knowledge grant. Keep that
+        // temporary access in the current view, outside committed memory.
+        if owner.is_some_and(|player| self.viewer_controls_player(viewer, player))
+            && region.visibility == VisibilityPolicy::OwnerOnly
+        {
+            return region.loose_objects.clone();
+        }
+        let mut visible = self.retained_region_objects(region.id, viewer);
+        if let Some(object) = crate::game::land_entry_values::announced(self)
+            && region.loose_objects.contains(&object)
+            && !visible.contains(&object)
+        {
+            visible.push(object);
+        }
+        if region.kind == ZoneKind::Exile {
+            visible.retain(|object| {
+                query
+                    .object(*object)
+                    .and_then(|state| state.representation.card_like())
+                    .is_none_or(|card| card.face.face_down.is_none())
+                    || self
+                        .object_knowledge(viewer, *object)
+                        .contains(crate::state::KnowledgeMask::DEFINITION)
+            });
+        }
+        if region.kind == ZoneKind::Hand
+            && let Some((player, objects)) =
+                crate::game::resolution_evaluation::evaluated_hand_inspection(self, viewer)
+            && owner == Some(player)
+        {
+            visible = region
+                .loose_objects
+                .iter()
+                .copied()
+                .filter(|object| visible.contains(object) || objects.contains(object))
+                .collect();
+        }
+        if region.kind == ZoneKind::Library {
+            // Retained knowledge may know a member's identity without its
+            // position. Keep that fact in the knowledge export, but never
+            // render the card as an ordered library row.
+            let baseline = region_policy_objects(self, region, owner, viewer);
+            let ordered = self.region_order_known(viewer, region);
+            visible.retain(|object| {
+                ordered
+                    || baseline.contains(object)
+                    || query
+                        .object_knowledge(viewer, *object)
+                        .contains(crate::state::KnowledgeMask::POSITION)
+            });
+        }
+        if region.kind == ZoneKind::Library
+            && let Some(player) = owner
+            && self.decision_authority(player) == Some(viewer)
+            && let Some(top) = region.loose_objects.last()
+            && (crate::game::library_top_permission::can_look(self, player)
+                || crate::game::library_top_permission::announced_cast(self, viewer, *top))
+            && !visible.contains(top)
+        {
+            visible.push(*top);
+        }
+        if region.kind == ZoneKind::Library
+            && let Some(revealed) = crate::game::skip_replacement::pending_revealed_draws(self)
+        {
+            for card in revealed {
+                if region.loose_objects.contains(&card) && !visible.contains(&card) {
+                    visible.push(card);
+                }
+            }
+        }
+        if region.kind == ZoneKind::Library
+            && let Some((player, objects)) =
+                crate::game::resolution_evaluation::evaluated_library_inspection(self, viewer)
+            && owner == Some(player)
+        {
+            // Preserve earlier permitted positions outside the current window.
+            visible = region
+                .loose_objects
+                .iter()
+                .copied()
+                .filter(|object| visible.contains(object) || objects.contains(object))
+                .collect();
+        }
+        if region.kind == ZoneKind::Library
+            && let Some((player, objects)) =
+                crate::game::draw_selection_replacement::inspected_library_objects(self, viewer)
+            && owner == Some(player)
+        {
+            visible = region
+                .loose_objects
+                .iter()
+                .copied()
+                .filter(|object| visible.contains(object) || objects.contains(object))
+                .collect();
+        }
+        if region.kind == ZoneKind::Hand
+            && let Some(cursor) = &self.in_flight
+            && cursor.assist.is_some()
+            && matches!(
+                cursor.subject,
+                crate::game::in_flight::InFlightSubject::Cast(_)
+                    | crate::game::in_flight::InFlightSubject::CastBack(_)
+            )
+            && let Some(object) = cursor.subject.object_opt()
+            && region.loose_objects.contains(&object)
+            && !visible.contains(&object)
+        {
+            visible.push(object);
+        }
+        visible
+    }
+
+    pub(in crate::game) fn region_order_known(
+        &self,
+        viewer: PlayerId,
+        region: &crate::state::RegionState,
+    ) -> bool {
+        self.active_game()
+            .knowledge
+            .viewers
+            .get(&viewer)
+            .is_some_and(|knowledge| {
+                knowledge.region_grants.iter().any(|grant| {
+                    grant.region == region.id
+                        && grant.container.is_none()
+                        && grant.identity_epoch == region.identity_epoch
+                        && grant.facts.contains(crate::state::KnowledgeMask::ORDER)
+                        && self.rules_query().duration_active(&grant.duration)
+                })
+            })
+    }
+
+    /// Whether a static rule reveals `owner`'s hand to every player: their
+    /// own "play with your hand revealed", or any permanent's "players play
+    /// with their hands revealed".
+    pub(in crate::game) fn hand_revealed_to_all(&self, owner: Option<PlayerId>) -> bool {
+        use vizier_content_magic::StaticRestriction;
+        let Some(owner) = owner else {
+            return false;
+        };
+        self.live_static_restrictions().is_ok_and(|restrictions| {
+            restrictions
+                .into_iter()
+                .any(|restriction| match restriction.restriction {
+                    StaticRestriction::PlayWithHandRevealed => {
+                        self.controller(restriction.source) == Some(owner)
+                    }
+                    StaticRestriction::PlayersHandsRevealed => true,
+                    StaticRestriction::IncreaseLifeGain { .. }
+                    | StaticRestriction::Dredge { .. }
+                    | StaticRestriction::AdditionalBlockCapacity { .. }
+                    | StaticRestriction::CanBlockAnyNumber
+                    | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
+                    | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
+                    | StaticRestriction::CantActivateAbilities
+                    | StaticRestriction::CantBeBlockedExceptByThreeOrMore
+                    | StaticRestriction::CantBeBlockedByMoreThanOne
+                    | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                    | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::CantBeBlockedByLowerPower
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
+                    | StaticRestriction::ExileSourceInsteadOfGraveyard
+                    | StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard
+                    | StaticRestriction::SplitSecond
+                    | StaticRestriction::CantAttack
+                | StaticRestriction::AttacksEachCombatIfAble
+                    | StaticRestriction::CantBeBlocked
+                    | StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
+                    | StaticRestriction::CantBeBlockedByWalls
+                    | StaticRestriction::BlockableOnlyByWallsOrFlying
+                    | StaticRestriction::ProtectionFromArtifacts
+                    | StaticRestriction::ProtectionFromInstants
+                    | StaticRestriction::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand { .. }
+                    | StaticRestriction::CantBlock
+                    | StaticRestriction::CanBlockOnlyFlying
+                    | StaticRestriction::CantBlockAttackerPowerAtLeast { .. }
+                    | StaticRestriction::CantBlockAttackerColorPowerAtLeast { .. }
+                    | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
+                    | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }
+                    | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
+                    | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
+                    | StaticRestriction::MayChooseNotToUntapSource
+                    | StaticRestriction::UntapMaximum { .. }
+                    | StaticRestriction::PlayersSkipUntapSteps
+                    | StaticRestriction::OptionalSkipTurnWhileTapped
+                    | StaticRestriction::OptionalSkipDrawDuringDrawStep
+                    | StaticRestriction::SkipDrawDuringDrawStep
+                    | StaticRestriction::OptionalSkipDrawStepGainLife { .. }
+                    | StaticRestriction::ReplaceDrawWithRevealTopCreature
+                    | StaticRestriction::MaximumHandSize { .. }
+                    | StaticRestriction::EffectDiscardMayTopdeck
+                    | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::CantLoseForLifeTotal
+                    | StaticRestriction::PlayersCantGainLife
+                    | StaticRestriction::OpponentsMustChooseFlagbearer
+                | StaticRestriction::ReplaceLifeGainWithDraw
+                    | StaticRestriction::RedirectUnblockedCombatDamageToSource
+                    | StaticRestriction::DamageInterception { .. }
+                    | StaticRestriction::CantBeBlockedByPermanentTypes { .. }
+                    | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
+                    | StaticRestriction::CantBeBlockedByColors { .. }
+                    | StaticRestriction::CantBeBlockedByKeyword { .. }
+                    | StaticRestriction::LandwalkSubtype { .. }
+                    | StaticRestriction::LandwalkLandQuality(_)
+                    | StaticRestriction::SnowLandwalkSubtype { .. }
+                    | StaticRestriction::LandwalkDoesNotApply
+                    | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                    | StaticRestriction::PlayersCantPlayLands
+                    | StaticRestriction::LandsCantEnterBattlefield
+                    | StaticRestriction::FlashWithCleanupSacrifice
+                    | StaticRestriction::SpellCantBeCountered
+                    | StaticRestriction::ControllerCreatureSpellsCantBeCountered
+                | StaticRestriction::DoubleDamageFromControlledOddManaSources
+                    | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
+                    | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                    | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
+                    | StaticRestriction::PermanentsEnterTapped
+                    | StaticRestriction::PermanentTypesEnterTapped { .. }
+                    | StaticRestriction::RevealedDrawDeniableForLife { .. }
+                    | StaticRestriction::DamageSourceColorOverride { .. }
+                    | StaticRestriction::AuraSacrificeForIndestructible
+                    | StaticRestriction::EnchantedCreatureWouldDieReturnToHand => false,
+                })
+        })
+    }
+
+    /// Objects in a region this recipient may see apart from an in-flight
+    /// decision's transient inspection: by region policy, a region grant or
+    /// an object grant.
+    pub(in crate::game) fn retained_region_objects(
+        &self,
+        region: crate::state::RegionId,
+        viewer: PlayerId,
+    ) -> Vec<ObjectId> {
+        use crate::state::KnowledgeMask;
+        let query = self.rules_query();
+        let Some(region) = query.active_game().regions.get(region) else {
+            return Vec::new();
+        };
+        if query.player(viewer).is_none() {
+            return Vec::new();
+        }
+        let owner = match region.scope {
+            RegionScope::Player(player) => Some(player),
+            RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
+        };
+        if owner.is_some_and(|player| {
+            viewer == player
+                || query.has_controlled_player_knowledge(viewer, player)
+                || matches!(query.active_game().decision_authority.get(&player),
+                    Some(crate::state::DecisionAuthority::ControlledBy { player: controller, .. })
+                        if *controller == viewer)
+        }) && region.visibility == VisibilityPolicy::OwnerOnly
+        {
+            return region.loose_objects.clone();
+        }
+        let baseline = region_policy_objects(self, region, owner, viewer);
+        if baseline.len() == region.loose_objects.len() || region.loose_objects.is_empty() {
+            return region.loose_objects.clone();
+        }
+        let required = KnowledgeMask(KnowledgeMask::EXISTENCE.0 | KnowledgeMask::DEFINITION.0);
+        let region_visible = self
+            .active_game()
+            .knowledge
+            .viewers
+            .get(&viewer)
+            .is_some_and(|knowledge| {
+                knowledge.region_grants.iter().any(|grant| {
+                    grant.region == region.id
+                        && grant.container.is_none()
+                        && grant.identity_epoch == region.identity_epoch
+                        && grant.facts.contains(required)
+                        && query.duration_active(&grant.duration)
+                })
+            });
+        region
+            .loose_objects
+            .iter()
+            .copied()
+            .filter(|object| {
+                region_visible
+                    || baseline.contains(object)
+                    || self.object_knowledge(viewer, *object).contains(required)
+            })
+            .collect()
+    }
+
+    pub(super) fn project_permanent_details(
+        &self,
+        projection: &mut ViewerProjection,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+    ) -> Vec<VisiblePermanentDetail> {
+        self.objects_in(self.location(ZoneKind::Battlefield, None))
+            .iter()
+            .filter_map(|object| {
+                let state = self.rules_query().object(*object)?;
+                let ObjectRole::Permanent(permanent) = &state.role else {
+                    return None;
+                };
+                let (rules_text, rules_text_complete) = if projection.needs_rendered_text() {
+                    self.project_rules_text_with_query(*object, state, None, query)
+                } else {
+                    (Vec::new(), false)
+                };
+                Some(VisiblePermanentDetail {
+                    handle: projection.handle(*object),
+                    counters: state
+                        .counters
+                        .iter()
+                        .map(|(kind, amount)| VisibleCounter {
+                            kind: kind.0,
+                            amount: amount.get(),
+                        })
+                        .collect(),
+                    phased_out: permanent.phased_out,
+                    summoning_sick: self.is_current_creature(*object)
+                        && self.controller(*object).is_some_and(|controller| {
+                            !self
+                                .continuously_controlled_since_controllers_turn(*object, controller)
+                                && !self.object_has_keyword(*object, "Haste")
+                        }),
+                    cant_be_blocked: crate::game::unblockable::cant_be_blocked(self, *object),
+                    blocking_restrictions: self.project_blocking_restrictions(*object),
+                    protection_colors: crate::state::protection_grants(
+                        &self.state,
+                        self.pack.catalog(),
+                        &crate::game::command::characteristic_rules(&self.pack),
+                        *object,
+                    )
+                    .ok()
+                    .map(|grants| {
+                        let mut colors = vizier_content_magic::ColorSet::default();
+                        for grant in grants {
+                            match grant.quality {
+                                crate::state::ProtectionQuality::Color(color) => {
+                                    colors.insert(color);
+                                }
+                                crate::state::ProtectionQuality::Multicolored
+                                | crate::state::ProtectionQuality::Artifacts
+                                | crate::state::ProtectionQuality::Instants => {}
+                            }
+                        }
+                        colors
+                    }),
+                    attachments: self.project_attachments(*object, projection),
+                    rules_text,
+                    rules_text_complete,
+                })
+            })
+            .collect()
+    }
+
+    fn project_blocking_restrictions(&self, object: ObjectId) -> Vec<String> {
+        use vizier_content_magic::StaticRestriction;
+        let mut labels = Vec::new();
+        for restriction in self.static_restrictions(object).unwrap_or_default() {
+            match restriction {
+                StaticRestriction::CantBlock => labels.push("Can't block".into()),
+                StaticRestriction::CantBeBlockedByWalls => {
+                    labels.push("Can't be blocked by Walls".into());
+                }
+                StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => {
+                    labels.push(
+                        "Can't be blocked unless attacking its owner or a permanent its owner controls"
+                            .into(),
+                    );
+                }
+                StaticRestriction::CantBeBlockedByPermanentTypes { permanent_types } => labels
+                    .push(format!(
+                        "Can't be blocked by {} permanents",
+                        permanent_types
+                            .iter()
+                            .map(|kind| kind.oracle_name())
+                            .collect::<Vec<_>>()
+                            .join(" or ")
+                    )),
+                StaticRestriction::CantBeBlockedByColors { colors } => labels.push(format!(
+                    "Can't be blocked by {} creatures",
+                    colors
+                        .iter()
+                        .map(|color| match color {
+                            vizier_content_magic::ManaColor::White => "white",
+                            vizier_content_magic::ManaColor::Blue => "blue",
+                            vizier_content_magic::ManaColor::Black => "black",
+                            vizier_content_magic::ManaColor::Red => "red",
+                            vizier_content_magic::ManaColor::Green => "green",
+                            vizier_content_magic::ManaColor::Colorless => "colorless",
+                        })
+                        .collect::<Vec<_>>()
+                        .join(" or ")
+                )),
+                StaticRestriction::CantBeBlockedByKeyword { keyword } => labels.push(format!(
+                    "Can't be blocked by creatures with {}",
+                    keyword.oracle_name().to_ascii_lowercase()
+                )),
+                StaticRestriction::CantBeBlockedExceptByThreeOrMore => {
+                    labels.push("Can't be blocked except by three or more creatures".to_owned());
+                }
+                StaticRestriction::CantBeBlockedByMoreThanOne => {
+                    labels.push("Can't be blocked by more than one creature".to_owned());
+                }
+                StaticRestriction::AdditionalBlockCapacity { .. }
+                | StaticRestriction::CanBlockAnyNumber
+                | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
+                | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast {
+                    ..
+                }
+                | StaticRestriction::CantActivateAbilities
+                | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::CantBeBlockedByLowerPower
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
+                | StaticRestriction::ExileSourceInsteadOfGraveyard
+                | StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard
+                | StaticRestriction::SplitSecond
+                | StaticRestriction::CantAttack
+                | StaticRestriction::AttacksEachCombatIfAble
+                | StaticRestriction::CantBeBlocked
+                | StaticRestriction::BlockableOnlyByWallsOrFlying
+                | StaticRestriction::ProtectionFromArtifacts
+                | StaticRestriction::ProtectionFromInstants
+                | StaticRestriction::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand {
+                    ..
+                }
+                | StaticRestriction::CanBlockOnlyFlying
+                | StaticRestriction::CantBlockAttackerPowerAtLeast { .. }
+                | StaticRestriction::CantBlockAttackerColorPowerAtLeast { .. }
+                | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
+                | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }
+                | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
+                | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
+                | StaticRestriction::MayChooseNotToUntapSource
+                | StaticRestriction::UntapMaximum { .. }
+                | StaticRestriction::PlayersSkipUntapSteps
+                | StaticRestriction::OptionalSkipTurnWhileTapped
+                | StaticRestriction::OptionalSkipDrawDuringDrawStep
+                | StaticRestriction::SkipDrawDuringDrawStep
+                | StaticRestriction::OptionalSkipDrawStepGainLife { .. }
+                | StaticRestriction::PlayWithHandRevealed
+                | StaticRestriction::ReplaceDrawWithRevealTopCreature
+                | StaticRestriction::MaximumHandSize { .. }
+                | StaticRestriction::EffectDiscardMayTopdeck
+                | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::PlayersCantGainLife
+                | StaticRestriction::OpponentsMustChooseFlagbearer
+                | StaticRestriction::ReplaceLifeGainWithDraw
+                | StaticRestriction::RedirectUnblockedCombatDamageToSource
+                | StaticRestriction::DamageInterception { .. }
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
+                | StaticRestriction::LandwalkSubtype { .. }
+                | StaticRestriction::LandwalkLandQuality(_)
+                | StaticRestriction::SnowLandwalkSubtype { .. }
+                | StaticRestriction::LandwalkDoesNotApply
+                | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                | StaticRestriction::PlayersCantPlayLands
+                | StaticRestriction::LandsCantEnterBattlefield
+                | StaticRestriction::FlashWithCleanupSacrifice
+                | StaticRestriction::SpellCantBeCountered
+                | StaticRestriction::ControllerCreatureSpellsCantBeCountered
+                | StaticRestriction::DoubleDamageFromControlledOddManaSources
+                | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
+                | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
+                | StaticRestriction::PermanentsEnterTapped
+                | StaticRestriction::PermanentTypesEnterTapped { .. }
+                | StaticRestriction::PlayersHandsRevealed
+                | StaticRestriction::RevealedDrawDeniableForLife { .. }
+                | StaticRestriction::IncreaseLifeGain { .. }
+                | StaticRestriction::Dredge { .. }
+                | StaticRestriction::DamageSourceColorOverride { .. }
+                | StaticRestriction::AuraSacrificeForIndestructible
+                | StaticRestriction::EnchantedCreatureWouldDieReturnToHand => {}
+            }
+        }
+        if crate::state::blockable_only_by_walls(
+            &self.state,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            object,
+        )
+        .unwrap_or(false)
+        {
+            labels.push("Can be blocked only by Walls".into());
+        }
+        for types in crate::state::cant_be_blocked_by_permanent_types(
+            &self.state,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            object,
+        )
+        .unwrap_or_default()
+        {
+            labels.push(format!(
+                "Can't be blocked by {} permanents",
+                types
+                    .iter()
+                    .map(|kind| kind.oracle_name())
+                    .collect::<Vec<_>>()
+                    .join(" or ")
+            ));
+        }
+        for color in crate::state::cant_be_blocked_by_colors(
+            &self.state,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            object,
+        )
+        .unwrap_or_default()
+        {
+            labels.push(format!(
+                "Can't be blocked by {} creatures",
+                match color {
+                    vizier_content_magic::ManaColor::White => "white",
+                    vizier_content_magic::ManaColor::Blue => "blue",
+                    vizier_content_magic::ManaColor::Black => "black",
+                    vizier_content_magic::ManaColor::Red => "red",
+                    vizier_content_magic::ManaColor::Green => "green",
+                    vizier_content_magic::ManaColor::Colorless => "colorless",
+                }
+            ));
+        }
+        labels.sort();
+        labels.dedup();
+        labels
+    }
+
+    pub(super) fn project_rules_text(
+        &self,
+        object: ObjectId,
+        state: &crate::state::ObjectState,
+        stack_ability: Option<vizier_content_magic::AbilityDefId>,
+    ) -> (Vec<VisibleRulesTextBlock>, bool) {
+        self.project_rules_text_with_query(
+            object,
+            state,
+            stack_ability,
+            &mut self.characteristic_query(),
+        )
+    }
+
+    fn project_rules_text_with_query(
+        &self,
+        object: ObjectId,
+        state: &crate::state::ObjectState,
+        stack_ability: Option<vizier_content_magic::AbilityDefId>,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+    ) -> (Vec<VisibleRulesTextBlock>, bool) {
+        let Some(card_like) = state.representation.card_like() else {
+            return (Vec::new(), false);
+        };
+        if card_like.face.face_down.is_some() {
+            return (Vec::new(), true);
+        }
+        let Ok(current) = query.derive_shared(object) else {
+            return (Vec::new(), false);
+        };
+        self.project_characteristic_rules_text(state, &current, stack_ability)
+    }
+
+    pub(in crate::game) fn project_characteristic_rules_text(
+        &self,
+        state: &crate::state::ObjectState,
+        current: &crate::state::CurrentCharacteristics,
+        stack_ability: Option<vizier_content_magic::AbilityDefId>,
+    ) -> (Vec<VisibleRulesTextBlock>, bool) {
+        let substitutions = current
+            .text_substitutions
+            .iter()
+            .copied()
+            .map(project_substitution)
+            .collect::<Vec<_>>();
+        let renderer = RulesTextRenderer::new(self.pack.catalog(), ReminderPolicy::None);
+        let stack_ability = stack_ability.as_ref().map(std::slice::from_ref);
+        let abilities: &[vizier_content_magic::AbilityDefId] =
+            stack_ability.unwrap_or(current.abilities.as_slice());
+        let keywords: &[vizier_content_magic::KeywordAbilityId] = if stack_ability.is_some() {
+            &[]
+        } else {
+            current.keywords.as_slice()
+        };
+        let report = self
+            .rules_text_cache
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .render_current(
+                self.pack.canonical_hash(),
+                &renderer,
+                current.name,
+                abilities,
+                keywords,
+                &substitutions,
+            );
+        crate::game::player_view_render::render_report(self.pack.catalog(), &report, |source| {
+            rules_text_provenance(self.pack.catalog(), state, source)
+        })
+    }
+
+    pub(super) fn project_attachments(
+        &self,
+        permanent: ObjectId,
+        projection: &mut ViewerProjection,
+    ) -> Vec<u64> {
+        self.rules_query()
+            .attachments(permanent)
+            .into_iter()
+            .map(|object| projection.handle(object))
+            .collect()
+    }
+
+    pub(super) fn project_combat(
+        &self,
+        projection: &mut ViewerProjection,
+    ) -> Option<VisibleCombat> {
+        self.active_flow()
+            .combat
+            .as_ref()
+            .map(|combat| VisibleCombat {
+                id: combat.id.0,
+                stage: combat.stage,
+                defenders: combat.defending_players.clone(),
+                attackers: combat
+                    .attackers
+                    .iter()
+                    .map(|value| VisibleAttacker {
+                        attack_defender: value.current_defender.as_ref().and_then(|defender| {
+                            crate::game::attack_defenders::project(defender, projection)
+                        }),
+                        attacker: projection.handle(value.attacker),
+                        defender: value.defending_player,
+                        band: value.band.map(|band| band.0),
+                    })
+                    .collect(),
+                blockers: combat
+                    .blockers
+                    .iter()
+                    .map(|value| VisibleBlocker {
+                        blocker: projection.handle(value.blocker),
+                        attackers: value
+                            .attackers
+                            .iter()
+                            .map(|object| projection.handle(*object))
+                            .collect(),
+                    })
+                    .collect(),
+            })
+    }
+
+    pub(in crate::game) fn project_terminal(&self) -> Option<VisibleTerminal> {
+        let MatchStatus::Ended {
+            outcomes, reason, ..
+        } = &self.state.status
+        else {
+            return None;
+        };
+        Some(VisibleTerminal {
+            winners: outcomes
+                .iter()
+                .filter(|outcome| outcome.result == WinLossDraw::Win)
+                .map(|outcome| outcome.player)
+                .collect(),
+            reason: *reason,
+        })
+    }
+}
+
+pub(in crate::game) fn project_substitution(value: TextWordSubstitution) -> RulesTextSubstitution {
+    match value {
+        TextWordSubstitution::BasicLandType { from, to } => {
+            RulesTextSubstitution::BasicLandType { from, to }
+        }
+        TextWordSubstitution::Color { from, to } => RulesTextSubstitution::Color {
+            from: project_color(from),
+            to: project_color(to),
+        },
+    }
+}
+
+const fn project_color(value: Color) -> vizier_content_magic::ManaColor {
+    match value {
+        Color::White => vizier_content_magic::ManaColor::White,
+        Color::Blue => vizier_content_magic::ManaColor::Blue,
+        Color::Black => vizier_content_magic::ManaColor::Black,
+        Color::Red => vizier_content_magic::ManaColor::Red,
+        Color::Green => vizier_content_magic::ManaColor::Green,
+    }
+}
+
+fn region_policy_objects<'a>(
+    engine: &MagicEngine,
+    region: &'a crate::state::RegionState,
+    owner: Option<PlayerId>,
+    viewer: PlayerId,
+) -> &'a [ObjectId] {
+    let visibility = if region.kind == ZoneKind::Library
+        && owner
+            .is_some_and(|owner| crate::game::library_top_permission::reveals_top(engine, owner))
+    {
+        match region.visibility {
+            VisibilityPolicy::Public => VisibilityPolicy::Public,
+            VisibilityPolicy::OwnerOnly if owner == Some(viewer) => VisibilityPolicy::OwnerOnly,
+            VisibilityPolicy::OwnerOnly
+            | VisibilityPolicy::Hidden
+            | VisibilityPolicy::TopPublic => VisibilityPolicy::TopPublic,
+        }
+    } else {
+        region.visibility
+    };
+    vizier_engine::region_visibility::visible_objects(
+        &region.loose_objects,
+        region.order,
+        visibility,
+        owner,
+        viewer,
+    )
+}
+
+/// A library card's ordered identity can also be public by zone policy,
+/// without an individual knowledge grant.
+pub(in crate::game) fn library_position_visible_by_policy(
+    region: &crate::state::RegionState,
+    viewer: PlayerId,
+    index: usize,
+) -> bool {
+    if region.kind != ZoneKind::Library || index >= region.loose_objects.len() {
+        return false;
+    }
+    match region.visibility {
+        VisibilityPolicy::Public => true,
+        VisibilityPolicy::OwnerOnly => region.scope == RegionScope::Player(viewer),
+        VisibilityPolicy::TopPublic => match region.order {
+            RegionOrder::TopAtStart => index == 0,
+            RegionOrder::Unordered | RegionOrder::TopAtEnd | RegionOrder::Cyclic => {
+                index + 1 == region.loose_objects.len()
+            }
+        },
+        VisibilityPolicy::Hidden => false,
+    }
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DIS.haazda-exonerator";
+case = "Haazda Exonerator sacrifices itself to destroy a target Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Haazda Exonerator", "activated-ability", "tap", "sacrifice", "destroy", "Aura"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Haazda Exonerator" as $exonerator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Eel Umbra" as $target { owner = B; zone = hand; }
+  mana B = { blue: 1, colorless: 1 };
+  mana A = { green: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $target targeting $host;
+  A activate $exonerator ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

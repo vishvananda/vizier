@@ -1,0 +1,10 @@
+legal;
+$target.power = 3;
+$target.toughness = 3;
+$target.tapped = false;
+$blocker.zone = B.graveyard;
+$favor.zone = battlefield;
+stack.objects = [];
+$target.zone = battlefield;
+$target.damage = 0;
+B.life = 20;

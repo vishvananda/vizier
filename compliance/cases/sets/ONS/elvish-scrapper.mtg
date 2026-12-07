@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ONS.elvish-scrapper";
+case = "Elvish Scrapper sacrifices itself to destroy a target artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Elvish Scrapper", "activated-ability", "mana", "tap", "sacrifice", "destroy", "artifact"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Elvish Scrapper" as $scrapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $scrapper ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

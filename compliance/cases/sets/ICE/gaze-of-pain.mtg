@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.ICE.gaze-of-pain";
+case = "Gaze of Pain has an unblocked attacker deal its power to a chosen creature instead of combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Gaze of Pain", "combat", "damage", "delayed-trigger", "optional-choice", "targeting", "unblocked"];
+covers = ["508.1", "509.1h", "510.1", "510.1a", "603.1", "603.2", "603.3", "608.2c", "609.1"];
+
+state {
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana A = { black: 5, colorless: 10 };
+}
+
+actions {
+  A cast "Gaze of Pain" as $gaze;
+  A attack [$attacker] at B hold;
+  B block [];
+  A choose for $gaze choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $gaze choice 0 = $gaze;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

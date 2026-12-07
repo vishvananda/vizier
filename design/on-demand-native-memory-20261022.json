@@ -1,0 +1,136 @@
+{
+  "platform": "macOS x86_64, native debug content loader, separate processes",
+  "fixture": "Beta White Weenie including sideboard",
+  "roots": [
+    700,
+    1509,
+    2037,
+    2184,
+    2215,
+    2318,
+    2798,
+    3094,
+    3576,
+    3752,
+    3786,
+    4309,
+    4882,
+    5149,
+    5474,
+    5881,
+    6467,
+    6496,
+    6828,
+    7304
+  ],
+  "results": [
+    {
+      "mode": "full",
+      "run": 0,
+      "rss_bytes": 87429120,
+      "counts": {
+        "abilities": 9452,
+        "cards": 7457,
+        "components": 1523,
+        "costs": 10884,
+        "faces": 7585,
+        "input_bytes": 0,
+        "measurement": "native resident definition counts; process RSS is measured externally",
+        "printings": 7457,
+        "programs": 11339,
+        "tokens": 157
+      }
+    },
+    {
+      "mode": "full",
+      "run": 1,
+      "rss_bytes": 85520384,
+      "counts": {
+        "abilities": 9452,
+        "cards": 7457,
+        "components": 1523,
+        "costs": 10884,
+        "faces": 7585,
+        "input_bytes": 0,
+        "measurement": "native resident definition counts; process RSS is measured externally",
+        "printings": 7457,
+        "programs": 11339,
+        "tokens": 157
+      }
+    },
+    {
+      "mode": "full",
+      "run": 2,
+      "rss_bytes": 84008960,
+      "counts": {
+        "abilities": 9452,
+        "cards": 7457,
+        "components": 1523,
+        "costs": 10884,
+        "faces": 7585,
+        "input_bytes": 0,
+        "measurement": "native resident definition counts; process RSS is measured externally",
+        "printings": 7457,
+        "programs": 11339,
+        "tokens": 157
+      }
+    },
+    {
+      "mode": "match",
+      "run": 0,
+      "rss_bytes": 17022976,
+      "counts": {
+        "abilities": 67,
+        "cards": 24,
+        "components": 6,
+        "costs": 187,
+        "faces": 24,
+        "input_bytes": 913076,
+        "measurement": "native resident definition counts; process RSS is measured externally",
+        "printings": 24,
+        "programs": 69,
+        "tokens": 157
+      }
+    },
+    {
+      "mode": "match",
+      "run": 1,
+      "rss_bytes": 16896000,
+      "counts": {
+        "abilities": 67,
+        "cards": 24,
+        "components": 6,
+        "costs": 187,
+        "faces": 24,
+        "input_bytes": 913076,
+        "measurement": "native resident definition counts; process RSS is measured externally",
+        "printings": 24,
+        "programs": 69,
+        "tokens": 157
+      }
+    },
+    {
+      "mode": "match",
+      "run": 2,
+      "rss_bytes": 16961536,
+      "counts": {
+        "abilities": 67,
+        "cards": 24,
+        "components": 6,
+        "costs": 187,
+        "faces": 24,
+        "input_bytes": 913076,
+        "measurement": "native resident definition counts; process RSS is measured externally",
+        "printings": 24,
+        "programs": 69,
+        "tokens": 157
+      }
+    }
+  ],
+  "fixture_sha256": "ba91938ff22df82072a96e50fbdea06041b7d4eed112988f4bd409d033c7df1d",
+  "base_main": "e50bac0685a2f5c73c2df1245d9d846c30ded4b7",
+  "core_bytes": 847613,
+  "descriptor_bytes": 8304,
+  "scope": "Native content-loader peak RSS; not runtime simulation, retained heap, or WASM linear-memory capacity.",
+  "tool": "target/debug/examples/content_parts, /usr/bin/time -l"
+}

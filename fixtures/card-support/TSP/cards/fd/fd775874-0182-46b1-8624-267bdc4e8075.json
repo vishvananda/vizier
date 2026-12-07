@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Liege of the Pit",
+  "oracle_id": "fd775874-0182-46b1-8624-267bdc4e8075",
+  "collector_numbers": [
+    "113"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.morph_black_turn_up",
+    "foundation.casting.morph_face_down",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.turn.upkeep_sacrifice_fallback_damages_controller",
+    "foundation.turn.upkeep_sacrifices_another_creature"
+  ],
+  "set_cases": [
+    "set.TSP.liege-of-the-pit"
+  ]
+}

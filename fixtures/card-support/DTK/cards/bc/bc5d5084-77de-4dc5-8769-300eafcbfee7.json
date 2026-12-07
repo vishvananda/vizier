@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Flatten",
+  "oracle_id": "bc5d5084-77de-4dc5-8769-300eafcbfee7",
+  "collector_numbers": [
+    "100"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.DTK.flatten",
+    "set.DTK.flatten.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.flatten",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DTK.flatten.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 3 }",
+        "power_change": -4,
+        "toughness_change": -4
+      }
+    }
+  ]
+}

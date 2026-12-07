@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.CHK.scuttling-death";
+case = "Scuttling Death sacrifices itself to shrink combat damage until cleanup and soulshifts a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Scuttling Death", "sacrifice", "minus-one-minus-one", "until-end-of-turn", "soulshift"];
+covers = ["602.2b", "608.2c", "611.2a", "702.46a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Scuttling Death" as $death { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scuttling Death" as $second_death { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $fragile { owner = B; controller = B; zone = battlefield; }
+  card "Wandering Ones" as $declined_target { owner = A; zone = A.graveyard; }
+  card "Barbarian Horde" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card "Wandering Ones" as $return_target { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $death ability printed 1 targeting $target;
+  A choose for $death choice 0 = $return_target;
+  A pass priority;
+  B pass priority;
+  A choose for $death choice 0 = $death;
+  A pass priority;
+  B pass priority;
+  A activate $second_death ability printed 1 targeting $fragile;
+  A choose for $second_death choice 0 = $declined_target;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B;
+  B attack [] at A;
+}

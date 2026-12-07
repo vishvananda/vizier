@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Shorecomber Crab",
+  "oracle_id": "6c8f4d50-c8a6-4ee7-bef2-d91fb595c384",
+  "collector_numbers": [
+    "356"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.J25.shorecomber-crab"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J25.shorecomber-crab",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Crab\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

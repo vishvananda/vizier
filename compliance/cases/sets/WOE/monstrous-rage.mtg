@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.WOE.monstrous-rage";
+case = "Monstrous Rage pumps its subject and gives it a trampling Monster Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  card "Blanchwood Treefolk" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast "Monstrous Rage" as $rage targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, B: 5];
+}

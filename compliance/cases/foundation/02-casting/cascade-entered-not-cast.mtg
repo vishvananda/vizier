@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.casting.cascade_entered_not_cast";
+case = "A cascade permanent already on the battlefield does not cascade when another spell is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cascade"];
+covers = ["702.85a", "702.85b", "702.85c", "601.2", "603.3", "608.2"];
+
+
+state {
+  card oracle "3f0c9466-5ab9-4205-a84f-b4b27b5a678e" as $subject { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, green: 1 };
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $untouched; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ordinary { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $ordinary;
+}

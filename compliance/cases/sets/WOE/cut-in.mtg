@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.WOE.cut-in";
+case = "Cut In deals four damage then attaches a Young Hero Role to its independent optional target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-young-hero", "aura", "counter"];
+covers = ["111.10", "303.4", "603.4", "608.2c", "122.1", "704.5y"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Staunch Shieldmate" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cut In" as $source { owner = A; zone = hand; }
+  card "Gloom Pangolin" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 3 };
+}
+actions {
+  A cast $source choosing { target_group 1 = [$victim]; target_group 2 = [$host]; };
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Bear Cub",
+  "oracle_id": "ed206651-3d9b-4546-8d45-0682817192fd",
+  "collector_numbers": [
+    "552"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FDN.bear-cub",
+    "set.P02.bear-cub"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FDN.bear-cub",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

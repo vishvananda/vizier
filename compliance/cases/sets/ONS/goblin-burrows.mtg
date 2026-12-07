@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ONS.goblin-burrows";
+case = "Goblin Burrows gives a target Goblin +2/+0 this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Goblin Burrows", "land", "activated-ability", "mana", "tap", "goblin", "power", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Goblin Burrows" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Burrows" as $burrows { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $goblin { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $turn_draw { owner = B; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A activate $burrows ability printed 2 targeting $goblin;
+  A attack [$goblin] at B;
+  B attack [] at A;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.dies_draw_controller";
+case = "The dying creature draws for its last controller rather than its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "death", "draw", "control", "trigger"];
+covers = ["121.1", "603.2", "603.6a", "608.2c", "700.4"];
+
+state {
+  mana B = { colorless: 1, black: 1 };
+  card "Feral Prowler" as $dier { owner = A; controller = B; zone = battlefield; }
+  card "Island" as $b_drawn { owner = B; zone = library; }
+  card "Swamp" as $a_top { owner = A; zone = library; }
+}
+
+actions {
+  B cast "Fell" as $destroy targeting $dier;
+}

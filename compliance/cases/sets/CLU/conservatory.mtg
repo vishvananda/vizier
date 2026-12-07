@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.CLU.conservatory";
+case = "Conservatory enters tapped, produces both of its colors, and investigates for a Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Conservatory", "land", "enters-tapped", "mana", "green", "white", "investigate", "Clue", "sacrifice", "draw"];
+covers = ["106.1", "106.3", "111.1", "111.10", "305.1", "614.1c", "614.12", "602.2b", "605.1a", "605.3a", "701.16a", "701.17a", "704.5d"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Conservatory" as $entrant { owner = A; zone = hand; }
+  card "Conservatory" as $first_mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Conservatory" as $second_mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Conservatory" as $investigator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Conservatory" as $second_investigator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Charge Through" as $first_spell { owner = A; zone = hand; }
+  card "Bandage" as $second_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $second_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $clue_draw { owner = A; zone = library; }
+  mana A = { colorless: 10 };
+}
+
+actions {
+  A play $entrant;
+  A activate $first_mana_source ability printed 2 producing green;
+  A cast $first_spell targeting $witness;
+  A activate $second_mana_source ability printed 2 producing white;
+  A cast $second_spell targeting A;
+  A activate $investigator ability printed 3 creating $lasting_clue;
+  A activate $second_investigator ability printed 3 creating $clue;
+  A activate $clue ability printed 1;
+}

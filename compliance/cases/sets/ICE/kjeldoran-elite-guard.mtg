@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.ICE.kjeldoran-elite-guard";
+case = "Kjeldoran Elite Guard's combat-only +2/+2 wins a block, then it sacrifices itself when that creature leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Kjeldoran Elite Guard", "activated-ability", "combat", "pump", "delayed-trigger", "zone-change", "sacrifice"];
+covers = ["509.1b", "602.2b", "608.2c", "603.7b", "603.7d", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Kjeldoran Elite Guard" as $guard {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Centaur Courser" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $guard ability printed 1 targeting $target hold;
+  A block [$target -> $attacker];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Unsummon" as $bounce targeting $target hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

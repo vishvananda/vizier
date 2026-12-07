@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KLD.elegant-edgecrafters";
+case = "Elegant Edgecrafters chooses counters or two Servos and admits a power-three blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Elegant Edgecrafters", "fabricate", "block", "restriction", "power"];
+covers = ["509.1b", "509.1c", "702.123a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Elegant Edgecrafters" as $fabricator { owner = A; controller = A; zone = A.hand; }
+  card "Elegant Edgecrafters" as $edgecrafters { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Axebane Beast" as $large { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elegant Edgecrafters" as $servos { owner = A; controller = A; zone = A.hand; };
+  mana A = { green: 4, colorless: 8 };
+}
+
+actions {
+  A cast $fabricator;
+  A choose for $fabricator choice 0 = true;
+  A cast $servos;
+  A choose for $servos choice 0 = false;
+  A attack [$edgecrafters] at B hold;
+  B block [$large -> $edgecrafters];
+}

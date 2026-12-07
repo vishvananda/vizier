@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.attached_tap_life_loss_source_departure";
+case = "Each attached tap trigger uses its own amount and the departed land controller, ignoring unrelated lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "oracle", "packet-counterexample", "persistence:attached-tap-life-loss"];
+covers = ["303.4a", "603.2", "603.3", "608.2h", "701.8a", "119.3"];
+
+definitions {
+  card @aura { name = "Generic Attached Tap Life Loss"; mana_cost = [colored black 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant land\nWhenever enchanted land becomes tapped, its controller loses 3 life.\n{3}{B}: Destroy enchanted land."; }
+  card @other_aura { name = "Generic Other Tap Life Loss"; mana_cost = [colored black 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant land\nWhenever enchanted land becomes tapped, its controller loses 4 life."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 3, colorless: 3 };
+  card "Forest" as $land { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $unrelated { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @aura as $aura targeting $land;
+  A cast @other_aura as $other targeting $land;
+  A pass priority;
+  B activate $unrelated ability printed 1;
+  B activate $land ability printed 1;
+  A choose for $aura choice 0 = ordered [1, 2];
+  checkpoint;
+  B pass priority;
+  A activate $aura ability printed 3;
+}

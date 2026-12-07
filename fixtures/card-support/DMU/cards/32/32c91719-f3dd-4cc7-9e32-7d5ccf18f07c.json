@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Radiant Grove",
+  "oracle_id": "32c91719-f3dd-4cc7-9e32-7d5ccf18f07c",
+  "collector_numbers": [
+    "253"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.permanent_enters_tapped",
+    "foundation.mana.dual_land_pays_either_color"
+  ],
+  "set_cases": [
+    "set.DMU.radiant-grove",
+    "set.DMU.radiant-grove.land-enters-tapped"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.radiant-grove",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Land\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Forest\", \"Plains\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.DMU.radiant-grove.land-enters-tapped",
+      "template": "foundation.effects.land_enters_tapped_when_played",
+      "bindings": {}
+    }
+  ]
+}

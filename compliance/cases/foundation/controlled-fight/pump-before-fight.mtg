@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.controlled_fight.pump_before_fight";
+case = "Epic Confrontation uses the boosted creature's power and toughness for the fight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "fight", "temporary-modifier"];
+covers = ["608.2c", "611.2a", "613.4c", "701.14a", "704.5g"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "31123cb5-2dd5-4f2b-a2fd-8f87095972c6" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$ally]; target_group 2 = [$other]; };
+}

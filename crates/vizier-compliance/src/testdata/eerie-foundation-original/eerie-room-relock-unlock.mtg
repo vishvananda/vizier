@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.eerie_room_relock_unlock";
+case = "Eerie room relock unlock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "eerie", "room", "persistence:eerie-room-relock-unlock"];
+covers = ["207.2c", "603.2", "700.11", "709.5"];
+definitions {
+  card @noise { name = "Generic Nonenchantment"; types = [artifact]; }
+  card @observer { name = "Generic Eerie Observer"; types = [creature]; power = 1; toughness = 4; oracle_text = "Eerie — Whenever an enchantment you control enters and whenever you fully unlock a Room, you gain 2 life."; }
+  card @unlock { name = "Generic Full Unlock"; types = [instant]; abilities { spell set_all_room_doors unlocked; } }
+  card @lock { name = "Generic Door Lock"; types = [instant]; abilities { spell set_all_room_doors locked; } }
+}
+state {
+  mana A = { colorless: 2 };
+  card @observer as $source { owner = B; controller = A; zone = battlefield; }
+  card @observer as $opponent_source { owner = A; controller = B; zone = battlefield; }
+  card "Generic Left Door // Generic Right Door" as $room { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast @unlock as $first targeting $room hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast @lock as $lock targeting $room;
+  A cast @unlock as $second targeting $room hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast @noise as $noise;
+}

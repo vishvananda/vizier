@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.DKA.wild-hunger";
+case = "Wild Hunger grants +3/+1 and trample through the turn after normal casting and flashback, then is exiled after the second cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Wild Hunger", "flashback", "trample", "power-toughness", "until-end-of-turn", "exile"];
+covers = ["508.1a", "509.1h", "601.2a", "601.2b", "608.2c", "611.2a", "613.4c", "702.19a", "702.34a"];
+
+definitions {
+  card @creature {
+    name = "Generic Attacker";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+  }
+  card @blocker {
+    name = "Generic One One Blocker";
+    types = [creature];
+    power = 1;
+    toughness = 1;
+  }
+}
+
+state {
+  card "Wild Hunger" as $flashback { owner = A; controller = A; zone = hand; }
+  card @creature as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 5, green: 1, red: 1 };
+}
+
+actions {
+  A cast $flashback as $normal targeting $target;
+  A cast $flashback as $cast targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A assign combat_damage from $target = [$blocker: 1, B: 7];
+}

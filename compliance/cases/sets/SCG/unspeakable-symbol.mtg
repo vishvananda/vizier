@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.SCG.unspeakable-symbol";
+case = "Unspeakable Symbol pays 3 life and puts one +1/+1 counter on its target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Unspeakable Symbol", "activation", "counter", "life-payment", "target"];
+covers = ["122.1a", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  card "Unspeakable Symbol" as $symbol { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $symbol ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

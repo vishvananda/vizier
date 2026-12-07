@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.formidable.activation_near_miss";
+case = "Seven controlled battlefield power does not count opposing creatures or cards in other zones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["formidable", "total-power", "activation-condition"];
+covers = ["207.2c", "602.1b", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f720f80a-74bc-4681-ad4f-d33152ff988b" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $helper { owner = A; controller = A; zone = battlefield;  }
+  card oracle "50fa6a63-e031-47cb-8fd5-a6c235203722" as $opponent { owner = B; controller = B; zone = battlefield;  }
+  card oracle "50fa6a63-e031-47cb-8fd5-a6c235203722" as $hand { owner = A; controller = A; zone = A.hand;  }
+  card oracle "50fa6a63-e031-47cb-8fd5-a6c235203722" as $dead { owner = A; controller = A; zone = A.graveyard;  }
+}
+
+actions {
+  A activate $subject ability printed 2;
+}

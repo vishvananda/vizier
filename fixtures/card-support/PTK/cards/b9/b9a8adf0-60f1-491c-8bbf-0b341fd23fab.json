@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Independent Troops",
+  "oracle_id": "b9a8adf0-60f1-491c-8bbf-0b341fd23fab",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.independent-troops"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.independent-troops",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

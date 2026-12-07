@@ -1,0 +1,50 @@
+compliance = 5;
+id = "foundation.combat.block_delayed_counter_retains_host";
+case = "Moving the Aura leaves the delayed combat counter bound to the original host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "boundary:recipient-root-order", "persistence:delayed-counter-host", "aura", "combat", "blocking", "delayed-trigger", "destruction", "counter"];
+covers = ["303.4", "509.1h", "603.2", "603.7c", "603.7e", "701.8"];
+
+state {
+  mana A = { white: 3, blue: 1 };
+  card oracle "c80935bf-c17f-4940-ad9f-3f4e3e8f71bc" as $alteration { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new_host { owner = A; controller = A; zone = battlefield; }
+  card oracle "b4faba1a-23db-4678-9ce6-a7816105f22a" as $authority_small { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enchanted {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $small_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $authority_small targeting $enchanted;
+  A attack [$enchanted] at B hold;
+  B block [$small_blocker -> $enchanted];
+  A cast $alteration targeting $authority_small hold;
+  A pass priority;
+  B pass priority;
+  A choose for $alteration choice 0 = $new_host;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

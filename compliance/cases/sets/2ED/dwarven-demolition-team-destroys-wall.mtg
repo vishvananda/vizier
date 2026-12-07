@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.dwarven_demolition_team_destroys_wall";
+case = "Dwarven Demolition Team destroys a target Wall";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Dwarven Demolition Team", "activated-ability", "destroy", "subtype"];
+covers = ["107.5", "115.1a", "302.6", "602.1", "602.2b", "602.5a", "608.2c", "701.8a"];
+
+state {
+  card "Dwarven Demolition Team" as $team {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Wall of Wood" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $team ability printed 1 targeting $target;
+}

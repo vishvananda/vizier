@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.SNC.rooftop-nuisance";
+case = "Rooftop Nuisance copies after its casualty cost and the copy can freeze a new creature through its next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rooftop Nuisance", "casualty", "optional", "copy", "new-target", "tap", "draw"];
+covers = ["702.153a", "601.2b", "601.2h", "603.2", "707.10", "608.2c", "701.21a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card "Rooftop Nuisance" as $nuisance { owner = A; controller = A; zone = A.hand; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Dune Beetle" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Dune Beetle" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Dune Beetle" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Tormod's Crypt" as $draw1 { owner = A; zone = library; }
+  card "Tormod's Crypt" as $draw2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $nuisance hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; sacrifice = $fodder; };
+  A pass priority;
+  B pass priority;
+  A choose for $nuisance choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

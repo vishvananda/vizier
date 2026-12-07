@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.manifest_creature_turn_up";
+case = "A manifested creature can be turned face up for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "manifest", "face-down", "face-up", "creature"];
+covers = ["701.40", "708.2"];
+
+
+state {
+  card oracle "b58722c5-84f2-43c2-be7e-3577c2f2a60a" as $subject { owner = A; zone = library; }
+  mana A = { white: 1, colorless: 3 };
+}
+
+actions {
+  A cast oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $spell;
+  A activate $subject ability printed 1;
+}

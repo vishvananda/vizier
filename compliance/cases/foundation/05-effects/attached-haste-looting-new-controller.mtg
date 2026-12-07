@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.attached_haste_looting_new_controller";
+case = "A keyword and activated ability grant permits both attacking and paying a tap cost immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "generic-granted-looting", "aura", "haste", "activated ability", "discard", "draw"];
+covers = ["302.6", "303.4a", "602.2b", "608.2c", "611.3b", "702.10a", "701.9a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, green: 2, colorless: 2 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $new_creature { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ready_creature { owner = A; controller = A; zone = hand; }
+  card oracle "69af7bff-fb8c-4f59-88a1-6bfa87ba400a" as $haste_ravings { owner = A; zone = hand; }
+  card oracle "69af7bff-fb8c-4f59-88a1-6bfa87ba400a" as $draw_ravings { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+
+actions {
+  A cast $new_creature;
+  A cast $ready_creature;
+  A cast $haste_ravings targeting $new_creature;
+  A cast $draw_ravings targeting $ready_creature;
+  A activate $ready_creature ability printed 1 choosing { discard = $discard; };
+  A attack [$new_creature] at B hold;
+  B block [];
+}

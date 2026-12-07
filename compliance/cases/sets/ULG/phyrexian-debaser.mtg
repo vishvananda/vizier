@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ULG.phyrexian-debaser";
+case = "Phyrexian Debaser flies and sacrifices itself for lethal, temporary and expiring target-only shrink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Phyrexian Debaser", "flying", "activated-ability", "power-toughness", "duration", "sacrifice"];
+covers = ["702.9", "602.2b", "608.2c", "611.2a", "613.4c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Phyrexian Debaser" as $lethal_debaser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phyrexian Debaser" as $expiry_debaser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phyrexian Debaser" as $flying_debaser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phyrexian Debaser" as $live_debaser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bonebreaker Giant" as $live_target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $lethal_target { owner = B; controller = B; zone = battlefield; }
+  card "Bonebreaker Giant" as $expiry_target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $expiry_debaser ability printed 2 targeting $expiry_target;
+  A activate $lethal_debaser ability printed 2 targeting $lethal_target;
+  A attack [$flying_debaser] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $live_debaser ability printed 2 targeting $live_target;
+}

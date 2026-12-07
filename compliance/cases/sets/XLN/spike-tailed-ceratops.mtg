@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.XLN.spike-tailed-ceratops";
+case = "Spike-Tailed Ceratops can block two attackers in one combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Spike-Tailed Ceratops", "creature", "combat", "blocking", "additional-blocker"];
+covers = ["509.1", "702.9a"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Spike-Tailed Ceratops" as $ceratops { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $attacker_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker_one, $attacker_two] at B hold;
+  B block [$ceratops -> $attacker_one, $ceratops -> $attacker_two];
+}

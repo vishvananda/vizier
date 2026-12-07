@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.combat.flanking_expires_at_cleanup";
+case = "Flanking reductions expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "combat", "flanking", "trigger", "until-end-of-turn"];
+covers = ["509.1", "603.2", "608.2", "611.2a", "613.4c", "702.25"];
+
+state {
+  card "Benalish Cavalry" as $subject { counters = {"-1/-1": 2, "+0/+1": 4}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $advance { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority; B pass priority;
+  B attack [$advance] at A hold;
+}

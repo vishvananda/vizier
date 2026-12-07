@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.persist.noncreature";
+case = "Persist returns after a creature with Persist becomes an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persist", "parsed-oracle", "zone-change", "counter", "type-change"];
+covers = ["702.79", "702.79a", "303.4a", "613.1d", "603.4", "603.10a", "400.7"];
+
+state {
+  mana A = { blue: 1, white: 1, colorless: 4 };
+  card oracle "2141b48d-5a04-40dd-a76b-457ac06b56c2" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "0ab43fc3-53ec-4686-873d-8dbeee2634f4" as $stars { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $stars targeting $subject;
+  A cast oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant targeting $subject;
+}

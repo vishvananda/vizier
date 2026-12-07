@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.aura_granted_poison_uses_host";
+case = "A combat poison grant applies to the enchanted creature's damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "poison", "combat", "class-template"];
+covers = ["303.4", "510.1", "702.70", "702.164a"];
+
+template {
+  subject @aura from "Snake Cult Initiation";
+  parameters { pool = { black: 1, colorless: 3 }; poison = 3; }
+}
+
+state {
+  mana A = %{pool};
+  player A { counters = {"poison": 1}; }
+  player B { counters = {"poison": 2}; }
+  card @aura as $aura { owner = A; zone = hand; }
+  card "Balduvian Bears" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A attack [$host, $other] at B;
+}

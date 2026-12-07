@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Gnarled Mass",
+  "oracle_id": "18202185-f9d4-446a-b34e-fae9800240f9",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BOK.gnarled-mass"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BOK.gnarled-mass",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

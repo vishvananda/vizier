@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Suntail Hawk",
+  "oracle_id": "a8d31e2f-7b2e-4135-8074-9e6ef778bd80",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.suntail-hawk",
+    "set.10E.suntail-hawk.flying",
+    "set.8ED.suntail-hawk",
+    "set.8ED.suntail-hawk.flying",
+    "set.JUD.suntail-hawk",
+    "set.JUD.suntail-hawk.flying",
+    "set.M14.suntail-hawk",
+    "set.M14.suntail-hawk.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.suntail-hawk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M14.suntail-hawk.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

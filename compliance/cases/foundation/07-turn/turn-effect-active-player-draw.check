@@ -1,0 +1,8 @@
+legal;
+A.cards_drawn = 0;
+B.cards_drawn = 3;
+$normal_draw.zone = B.hand;
+$first_extra.zone = B.hand;
+$second_extra.zone = B.hand;
+stack.objects = [];
+turn.step = draw;

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Seraph of the Masses",
+  "oracle_id": "5d6f75f1-dd9c-4d94-aea8-3bdec41eaa29",
+  "collector_numbers": [
+    "32"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.creature_count.creature_leaves",
+    "foundation.creature_count.mixed_permanents",
+    "foundation.mana.convoke_casts_with_creature",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_pays_colored_cost"
+  ],
+  "set_cases": [
+    "set.M15.seraph-of-the-masses"
+  ]
+}

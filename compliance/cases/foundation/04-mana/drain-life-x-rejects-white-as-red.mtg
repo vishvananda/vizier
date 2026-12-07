@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.mana.drain_life_x_rejects_white_as_red";
+case = "Sunglasses of Urza cannot use white mana for Drain Life's black-only X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "restriction", "as-though"];
+covers = ["107.3a", "601.2f", "601.2h", "609.4b"];
+state {
+  card "Drain Life" as $drain { owner = A; zone = hand; }
+  card "Sunglasses of Urza" as $permission { owner = A; zone = battlefield; }
+  mana A = { black: 1, white: 2, colorless: 1 };
+}
+actions {
+  A cast $drain choosing { target_group 1 = [B]; variable x = 2; };
+}

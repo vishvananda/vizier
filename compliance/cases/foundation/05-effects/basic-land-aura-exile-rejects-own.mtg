@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.basic_land_aura_exile_rejects_own";
+case = "Exile trigger refuses the own target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "oracle-parser", "attachment"];
+covers = ["303.4", "603.3d", "115.1d"];
+
+state {
+  mana A = { white: 2 };
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Ossification" as $aura targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = $own;
+}

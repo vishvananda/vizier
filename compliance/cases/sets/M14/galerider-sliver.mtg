@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.M14.galerider-sliver";
+case = "Galerider Sliver gives only your Slivers flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Galerider Sliver", "sliver", "flying"];
+covers = ["611.3b", "613.1f", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Island" as $draw { owner = B; zone = library; }
+  card "Metallic Sliver" as $enemy_sliver { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Squire" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Galerider Sliver" as $galerider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sliver Construct" as $sliver { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Squire" as $ordinary { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloud Sprite" as $flyer_blocker_0 { counters = {"-1/-1": 1, "+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloud Sprite" as $flyer_blocker_1 { counters = {"-1/-1": 1, "+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$galerider, $sliver, $ordinary] at B hold;
+  B block [$flyer_blocker_0 -> $galerider, $flyer_blocker_1 -> $sliver, $ground_blocker -> $ordinary];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$enemy_sliver] at A hold;
+  A block [$guard -> $enemy_sliver];
+}

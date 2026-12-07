@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.casualty_variable.copy-zero";
+case = "Variable casualty copy has copiable nonlegendary status and announced starting loyalty 0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casualty", "variable-x", "spell-copy", "loyalty"];
+covers = ["702.153a", "707.9", "707.10", "306.5b", "704.5i"];
+state {
+  mana A = { colorless: 1, black: 1, red: 1 };
+  card oracle "a6abb6af-7ea2-43f3-8718-2a077ad0c947" as $subject { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2]; variable x = 0; sacrifice = $fodder; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

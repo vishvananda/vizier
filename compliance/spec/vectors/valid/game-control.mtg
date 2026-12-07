@@ -1,0 +1,18 @@
+compliance = 3;
+id = "vector.valid.game_control";
+case = "Operand-free mulligan and concession actions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["grammar", "game-control"];
+covers = ["103.5", "104.3a"];
+
+state {
+  player A { life = 20; }
+}
+
+actions {
+  A mulligan;
+  B concede;
+  A keep opening_hand;
+}

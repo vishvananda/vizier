@@ -1,0 +1,100 @@
+compliance = 5;
+id = "foundation.companion.condition-9";
+case = "Yorion companion with 80 cards against a 60-card minimum";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "companion", "special-action"];
+covers = ["702.139", "116.2g"];
+state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $payment0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $payment1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $payment2 { owner = A; controller = A; zone = battlefield; }
+  player A { outside_game = [oracle "e15504a7-2b67-4185-b916-172145f10b19"]; companion = oracle "e15504a7-2b67-4185-b916-172145f10b19"; companion_deck_minimum = 60; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main14;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main18;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main19;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main20;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main21;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main22;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main23;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main24;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main25;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main26;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main27;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main28;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main29;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main30;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main31;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main32;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main33;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main34;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main35;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main36;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main37;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main38;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main39;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main40;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main41;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main42;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main43;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main44;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main45;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main46;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main47;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main48;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main49;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main50;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main51;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main52;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main53;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main54;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main55;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main56;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main57;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main58;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main59;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main60;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main61;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main62;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main63;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main64;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main65;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main66;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main67;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main68;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main69;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main70;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main71;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main72;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main73;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main74;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main75;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main76;
+  }
+}
+actions {
+  A take special_action;
+  A payment activate $payment0;
+  A payment activate $payment1;
+  A payment activate $payment2;
+  A payment commit;
+}

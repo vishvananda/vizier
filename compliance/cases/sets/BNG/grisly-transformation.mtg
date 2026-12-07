@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.BNG.grisly-transformation";
+case = "Grisly Transformation draws on entry and grants intimidate that excludes a different-colored nonartifact blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Grisly Transformation", "aura", "enters", "draw", "intimidate"];
+covers = ["303.4", "603.2", "702.13a", "702.13b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 3, green: 2 };
+  card "Falkenrath Reaver" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Imperial Outrider" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Grisly Transformation" as $aura { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A cast "Lure" as $lure targeting $host;
+  A attack [$host] at B hold;
+  B block [];
+}

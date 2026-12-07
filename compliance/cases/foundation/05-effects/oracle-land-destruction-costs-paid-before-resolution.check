@@ -1,0 +1,9 @@
+legal;
+$source.zone = battlefield;
+$source.tapped = false;
+$first.zone = A.graveyard;
+$second.zone = B.graveyard;
+$land_source.zone = A.graveyard;
+$self_source.zone = A.graveyard;
+$target.zone = battlefield;
+stack.objects = [$first_activation, $second_activation, $land_activation, $self_activation];

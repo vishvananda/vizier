@@ -1,0 +1,11 @@
+legal;
+$creature.power = 2;
+$creature.toughness = 5;
+$creature.zone = battlefield;
+$blocker.zone = B.graveyard;
+$artifact.zone = B.graveyard;
+$destroy_creature.zone = B.graveyard;
+$enchantment.zone = B.graveyard;
+stack.objects = [];
+turn.active_player = B;
+turn.number = 3;

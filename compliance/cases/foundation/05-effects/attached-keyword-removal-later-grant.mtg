@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.attached-keyword-removal-later-grant";
+case = "Scoped keyword removal respects later grant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["303.4", "509.1b", "613.1f", "613.7", "702.9b"];
+
+
+state {
+  card oracle "cca3557c-c911-494e-95e7-cebec3442d63" as $removal { owner = A; zone = hand; }
+  card oracle "6a4068b0-fb4f-429c-a94e-47849f3eb7ef" as $grant { owner = A; zone = hand; }
+
+  mana A = { green: 1, blue: 1, white: 1, colorless: 1 };
+  card oracle "f8219a99-1620-40aa-a257-fc3dfb239d51" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f8219a99-1620-40aa-a257-fc3dfb239d51" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $removal targeting $attacker;
+  A cast $grant targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

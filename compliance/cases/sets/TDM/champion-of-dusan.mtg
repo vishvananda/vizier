@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TDM.champion-of-dusan";
+case = "Champion of Dusan renews from the graveyard with its exact printed counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "renew", "activated-ability", "counters"];
+covers = ["207.2c", "113.6m", "122.1b", "602.2b", "307.5"];
+
+state {
+  card "Champion of Dusan" as $subject { owner = A; zone = graveyard; }
+  mana A = { colorless: 1, green: 1 };
+  card "Alaborn Trooper" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Champion of Dusan" as $live { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker1 { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+  A attack [$target, $live] at B hold;
+  B block [$blocker1 -> $target, $blocker2 -> $live];
+  A assign combat_damage from $target = [$blocker1: 1, B: 2];
+  A assign combat_damage from $live = [$blocker2: 1, B: 3];
+}

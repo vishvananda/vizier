@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.craft.activated_once_control";
+case = "One crafted activated ability is paid and copied legally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "activated-ability", "persistence:crafted-first-paid-activation"];
+covers = ["106.6", "602.1", "614.1c", "702.167a", "707.10", "707.10c", "712.14"];
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 25, white: 2, blue: 4 };
+  card oracle "c0d2bdd9-1e68-4d3a-83f8-ec2ba440a494" as $host { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $untap { owner = A; zone = hand; }
+  card oracle "2a6a1e58-85a9-436e-b1a0-373baa44d6f2" as $payment { owner = A; controller = A; zone = battlefield; }
+  card oracle "4d27a90b-dae4-48a0-9eb2-e199ff548867" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "4d27a90b-dae4-48a0-9eb2-e199ff548867" as $two { owner = A; zone = graveyard; }
+  card oracle "544c4cb3-cd43-4670-9883-e9545dad9cd6" as $three { owner = A; controller = A; zone = battlefield; }
+  card oracle "544c4cb3-cd43-4670-9883-e9545dad9cd6" as $four { owner = A; zone = graveyard; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $original { owner = B; controller = B; zone = battlefield; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $replacement { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $host;
+  A cast $untap targeting $host;
+  A choose for $untap choice 0 = untap;
+  A activate $host ability printed 2;
+  A activate $payment ability printed 1;
+  A payment spend colorless from $host;
+  A payment spend colorless from $host;
+  A payment commit;
+  A activate $host ability printed 3 choosing { exile = $one; exile = $two; exile = $three; exile = $four; };
+  checkpoint;
+  A activate $host ability printed 3;
+}

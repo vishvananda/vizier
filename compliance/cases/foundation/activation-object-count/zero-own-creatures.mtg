@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.activation-object-count.zero-own-creatures";
+case = "Security Detail can activate with only an opponent's creature present";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "activation-legality", "persistence:activation-count-zero-own-creatures"];
+covers = ["602.2b", "602.5"];
+
+state {
+  card oracle "2a26dee4-b4b6-489d-99e5-6dbd8d19419d" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.vivid.power_distinct_colors";
+case = "Power is the union of permanent colors rather than their count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["vivid", "foundation"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+
+state {
+  card oracle "14fa0771-cf2b-4563-98b2-ff4ee24bce21" as $wu { owner = B; controller = A; zone = battlefield; }
+  card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $brg { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $duplicate { owner = A; controller = A; zone = battlefield; }
+  card oracle "6b79404b-2fae-41fb-994c-d4cd895e8f09" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

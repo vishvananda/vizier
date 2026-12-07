@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.2ED.power_leak";
+case = "Power Leak damages the enchanted enchantment's controller after that player pays any amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Power Leak", "attachment", "aura", "damage", "optional-payment", "prevention", "upkeep"];
+covers = ["107.1c", "117.5", "120.3a", "303.4", "503.1", "603.1", "603.2", "603.3", "608.2h", "615.1a", "615.6"];
+
+state {
+  card "Aegis Turtle" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fervor" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+  mana A = { blue: 2 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A cast "Power Leak" as $aura targeting $enchantment;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B variables x = 1;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TLE.ruthless-waterbender";
+case = "Ruthless Waterbender taps an artifact and creature to pay its waterbend cost on your turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Ruthless Waterbender", "waterbend", "artifact", "creature", "payment", "pump", "your turn"];
+covers = ["701.67a", "701.67b", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Ruthless Waterbender" as $water { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $water ability printed 1;
+}

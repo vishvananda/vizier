@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.FEM.merseine";
+case = "Merseine enters with net counters and its enchanted creature pays to remove one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Merseine", "aura", "attachment", "counter", "untap-step", "activation-authority"];
+covers = ["303.4", "303.4a", "602.1", "602.2b", "611.2a", "701.5", "122.1"];
+
+state {
+  mana A = { colorless: 2, blue: 2 };
+  mana B = { colorless: 1, green: 1 };
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Merseine" as $merseine { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $merseine targeting $target;
+  A pass priority;
+  B activate $merseine ability printed 4;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Archweaver",
+  "oracle_id": "2ceb76e2-1692-48fc-ab20-9587d1374172",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.RTR.archweaver",
+    "set.RTR.archweaver.reach",
+    "set.RTR.archweaver.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.archweaver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.RTR.archweaver.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.archweaver.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

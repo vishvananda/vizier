@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ARN.dancing_scimitar";
+case = "A ground creature cannot block Dancing Scimitar";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Dancing Scimitar", "artifact-creature", "combat", "flying"];
+covers = ["509.1b", "702.9b"];
+
+state {
+  card "Dancing Scimitar" as $scimitar {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$scimitar] at B hold;
+  B block [$bear -> $scimitar];
+}

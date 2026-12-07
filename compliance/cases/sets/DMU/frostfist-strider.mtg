@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.frostfist-strider";
+case = "Frostfist Strider taps an opponent creature and places stun that replaces the next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "stun", "entry-trigger", "counter", "targeting"];
+covers = ["122.1d", "603.2", "603.6a", "608.2b", "608.2c", "702.21a"];
+state {
+  mana A = { blue: 3, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "4e4a21a8-9332-4aeb-8519-949feb211294" as $subject { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $target { owner = B; zone = battlefield; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $device { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt targeting $subject;
+  B payment cancel;
+  A activate $device ability printed 1 targeting $target;
+}

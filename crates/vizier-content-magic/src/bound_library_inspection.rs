@@ -1,0 +1,230 @@
+//! Bind an observed top window as the candidate set for a resolving choice.
+
+use vizier_rules::{
+    ActionKind, LibrarySelectionPolicy, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, RegionKind,
+    Register, SELECTED_OBJECTS_CAPTURE, SelectorKind, ValueType,
+};
+
+use crate::{
+    bound_inspection_filter::{self, InspectionFilter},
+    bound_library_search::SelectionBinding,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InspectedSelection {
+    pub inspected_count: u16,
+    pub maximum: u16,
+    pub require_count: bool,
+    pub filter: InspectionFilter,
+    pub battlefield_eligibility: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct InspectionDomain {
+    pub region: Register,
+    pub objects: Register,
+}
+
+impl InspectedSelection {
+    /// Expose the observation registers to later instructions when needed.
+    #[must_use]
+    pub fn prefix(
+        &self,
+        viewer: Register,
+        owner: Register,
+        result: Register,
+        first: u16,
+        domain: Option<InspectionDomain>,
+    ) -> Option<Vec<Operation>> {
+        if !(1..=MAXIMUM_BOUNDED_ITEMS).contains(&self.inspected_count)
+            || !(1..=self.inspected_count).contains(&self.maximum)
+        {
+            return None;
+        }
+        first.checked_add(5)?;
+        let InspectionDomain {
+            region,
+            objects: observed,
+        } = domain.unwrap_or_else(|| InspectionDomain {
+            region: Register::new(first, ValueType::Region),
+            objects: Register::new(first + 2, ValueType::ObjectSet),
+        });
+        let inspected = Register::new(first + 1, ValueType::Int);
+        let count = Register::new(first + 3, ValueType::Int);
+        let mut operations = vec![
+            Operation::ResolveRegion {
+                out: region,
+                kind: RegionKind::Library,
+                owner: Some(owner),
+            },
+            Operation::ConstInt {
+                out: inspected,
+                value: i64::from(self.inspected_count),
+            },
+            Operation::Select {
+                out: observed,
+                selector: SelectorKind::TopObjectsInRegion,
+                inputs: vec![region, inspected],
+                maximum: self.inspected_count,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::InspectLibraryTop,
+                inputs: vec![viewer, owner, observed],
+                continuation_slot: None,
+                item_bound: self.inspected_count,
+            },
+            Operation::ConstInt {
+                out: count,
+                value: i64::from(self.maximum),
+            },
+        ];
+        let mut next = first + 4;
+        let mut candidates =
+            self.filter
+                .emit(observed, self.inspected_count, &mut next, &mut operations)?;
+        if self.battlefield_eligibility {
+            let destination = Register::new(next, ValueType::Region);
+            let eligible = Register::new(next.checked_add(1)?, ValueType::ObjectSet);
+            next = next.checked_add(2)?;
+            operations.extend([
+                Operation::ResolveRegion {
+                    out: destination,
+                    kind: RegionKind::Battlefield,
+                    owner: None,
+                },
+                Operation::Select {
+                    out: eligible,
+                    selector: SelectorKind::ObjectsInSetCanMoveToRegion,
+                    inputs: vec![candidates, destination, viewer],
+                    maximum: self.inspected_count,
+                },
+            ]);
+            candidates = eligible;
+        }
+        SelectionBinding {
+            chooser: viewer,
+            owner,
+            result,
+            maximum: self.maximum,
+            policy: LibrarySelectionPolicy {
+                require_count: self.require_count,
+                ordered: false,
+            },
+            slot: 0,
+        }
+        .emit(candidates, count, next, &mut operations)?;
+        Some(operations)
+    }
+}
+
+pub(crate) struct DecodedInspection<'a> {
+    pub(crate) selection: InspectedSelection,
+    pub(crate) domain: InspectionDomain,
+    pub(crate) selected: Register,
+    pub(crate) effects: &'a [Operation],
+}
+
+pub(crate) fn decode_prefix(
+    operations: &[Operation],
+    viewer: Register,
+    owner: Register,
+) -> Option<DecodedInspection<'_>> {
+    let [
+        Operation::ResolveRegion { out: region, .. },
+        Operation::ConstInt {
+            out: look,
+            value: inspected,
+        },
+        Operation::Select { out: observed, .. },
+        Operation::ApplyAction { .. },
+        Operation::ConstInt { value: count, .. },
+        body @ ..,
+    ] = operations
+    else {
+        return None;
+    };
+    let (filter, rest) = bound_inspection_filter::decode(body, *observed)?;
+    let (battlefield_eligibility, rest) = match rest {
+        [
+            Operation::ResolveRegion {
+                kind: RegionKind::Battlefield,
+                ..
+            },
+            Operation::Select {
+                selector: SelectorKind::ObjectsInSetCanMoveToRegion,
+                ..
+            },
+            rest @ ..,
+        ] => (true, rest),
+        rest => (false, rest),
+    };
+    let (require_count, rest) = match rest {
+        [
+            Operation::ConstBool {
+                value: require_count,
+                ..
+            },
+            Operation::ConstBool { value: false, .. },
+            rest @ ..,
+        ] => (*require_count, rest),
+        rest => (false, rest),
+    };
+    let [
+        Operation::ApplyAction {
+            kind: ActionKind::BindLibrarySelection,
+            ..
+        },
+        Operation::LoadCapture {
+            out: selected,
+            capture_tag: SELECTED_OBJECTS_CAPTURE,
+        },
+        effects @ ..,
+    ] = rest
+    else {
+        return None;
+    };
+    let selection = InspectedSelection {
+        inspected_count: u16::try_from(*inspected).ok()?,
+        maximum: u16::try_from(*count).ok()?,
+        require_count,
+        filter,
+        battlefield_eligibility,
+    };
+    let domain = InspectionDomain {
+        region: *region,
+        objects: *observed,
+    };
+    let prefix = selection.prefix(
+        viewer,
+        owner,
+        *selected,
+        look.index.checked_sub(1)?,
+        Some(domain),
+    )?;
+    (operations.get(..operations.len() - effects.len())? == prefix).then_some(DecodedInspection {
+        selection,
+        domain,
+        selected: *selected,
+        effects,
+    })
+}
+
+/// Inspect an optional public reveal of the exact chosen set.
+pub(crate) fn reveal(effects: &[Operation], selected: Register) -> (bool, &[Operation]) {
+    match effects {
+        [
+            Operation::Select {
+                out: viewers,
+                selector: SelectorKind::PlayersInTurnOrder,
+                inputs,
+                maximum: MAXIMUM_BOUNDED_ITEMS,
+            },
+            Operation::ProposeEvent {
+                kind: ProposalKind::Reveal,
+                inputs: revealed,
+            },
+            rest @ ..,
+        ] if inputs.is_empty() && revealed.as_slice() == [selected, *viewers] => (true, rest),
+        rest => (false, rest),
+    }
+}

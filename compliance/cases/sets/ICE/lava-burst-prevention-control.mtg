@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ICE.lava-burst-prevention-control";
+case = "Lava Burst damages a warded creature anyway while its player damage still redirects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Lava Burst", "sorcery", "damage", "variable-cost", "prevention", "redirection"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "120.3e", "614.1a", "615.1", "615.8"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card "Inviolability" as $ward { owner = A; zone = hand; }
+  card "Pariah" as $pariah { owner = A; zone = hand; }
+  card "Yoked Ox" as $redirector { owner = A; controller = A; zone = battlefield; }
+  card "Durkwood Boars" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain3 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain4 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain5 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain6 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain7 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $mountain8 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $drawn { owner = B; zone = library; }
+}
+actions {
+  A cast $ward targeting $target;
+  A cast $pariah targeting $redirector;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B cast "Lightning Bolt" as $bolt targeting $target;
+}

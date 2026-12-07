@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.equip_only_does_not_attach_on_entry";
+case = "Ordinary Equip does not attach its source on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equipment", "attachment", "near-miss"];
+covers = ["702.6a", "701.3b"];
+state {
+  mana A = { colorless: 1 };
+  card "Leonin Scimitar" as $equipment { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $carrier { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $equipment;
+  A pass priority;
+  B pass priority;
+}

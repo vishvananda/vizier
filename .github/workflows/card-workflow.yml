@@ -1,0 +1,59 @@
+name: Card workflow
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workflow:
+    # Keep this check present for engine-only PRs; only execution is conditional.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select the workflow lane
+        id: selection
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          base = os.environ['PR_BASE'] or os.environ['PUSH_BASE']
+          if os.environ['EVENT'] == 'workflow_dispatch' or not base or set(base) == {'0'}:
+              required = True
+          else:
+              selection = json.loads(subprocess.check_output([
+                  'python3', 'scripts/workflow_test_lane.py', 'changed', '--base', base]))
+              print(json.dumps(selection, indent=2))
+              required = selection['required']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('required=' + str(required).lower() + '\n')
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.selection.outputs.required == 'true'
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        if: steps.selection.outputs.required == 'true'
+        with:
+          node-version: '26.0.0'
+      - name: Test workflow tooling
+        if: steps.selection.outputs.required == 'true'
+        run: python3 scripts/run-python-tests.py --lane workflow --report target/workflow-tests/report.json
+      - name: Require the complete tooling receipt
+        if: steps.selection.outputs.required == 'true'
+        run: python3 scripts/workflow_test_lane.py require target/workflow-tests/report.json
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.selection.outputs.required == 'true'
+        with:
+          name: workflow-test-receipt
+          path: target/workflow-tests/report.json
+          if-no-files-found: error

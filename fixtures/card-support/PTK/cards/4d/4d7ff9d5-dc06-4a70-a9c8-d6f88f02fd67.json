@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Shu Foot Soldiers",
+  "oracle_id": "4d7ff9d5-dc06-4a70-a9c8-d6f88f02fd67",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.shu-foot-soldiers"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.shu-foot-soldiers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

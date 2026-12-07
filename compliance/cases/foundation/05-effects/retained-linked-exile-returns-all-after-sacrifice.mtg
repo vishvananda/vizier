@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.effects.retained_linked_exile_returns_all_after_sacrifice";
+case = "Sacrificing the exile source returns both linked creatures to their owners";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "linked", "return", "sacrifice", "upkeep"];
+covers = ["400.7", "503.1", "607.2a", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 4, blue: 1 };
+  card "Safe Haven" as $haven { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $second { owner = B; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $unrelated { owner = B; zone = exile; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Island" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A activate $haven ability printed 1 targeting $first;
+  B pass priority;
+  A cast "Twiddle" as $untap targeting $haven;
+  A choose for $untap choice 0 = untap;
+  B pass priority;
+  A activate $haven ability printed 1 targeting $second;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $haven choice 0 = $haven;
+}

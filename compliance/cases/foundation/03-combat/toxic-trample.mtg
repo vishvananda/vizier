@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.combat.toxic_trample";
+case = "Any positive trample damage gives the full toxic value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "toxic", "poison"];
+covers = ["120.3g", "702.164a", "702.164b", "702.164c"];
+
+
+state {
+  mana A = { green: 1 };
+  card oracle "7832b90a-23b9-448c-9019-8ee2e8dfab31" as $herder { owner = A; zone = battlefield; };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "08261b68-b261-4e47-a085-c489ba394108" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $herder ability printed 1 targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 3, B: 1];
+}

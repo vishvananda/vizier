@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SHM.oona-s-gatewarden";
+case = "Oona's Gatewarden blocks a flyer and gives it -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Oona's Gatewarden", "defender", "flying", "wither", "combat"];
+covers = ["702.3a", "702.9b", "702.80a", "702.80b", "120.3b"];
+
+state {
+  card "Oona's Gatewarden" as $gatewarden {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Transdimensional Bovine" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$gatewarden -> $attacker];
+}

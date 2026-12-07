@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.paradox.draw_exile_reset";
+case = "A foretell cast counts itself from exile while the previous turn’s non-hand cast is forgotten";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "paradox", "cast-origin"];
+covers = ["207.2c", "601.2", "603.2", "608.2c"];
+
+# Owner: turn usage retains completed cast origin; ordinary query/proposal IR consumes it.
+# Positive and negative origin proof is paired with the canonical WHO exemplars.
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, green: 1 };
+  card "Sol Ring" as $mana { owner = A; zone = battlefield; }
+  card "Island" as $blue { owner = A; zone = battlefield; }
+  card "Moment's Peace" as $prior { owner = A; zone = graveyard; }
+  card "Surge of Brilliance" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Forest" as $bottom; card "Island" as $drawn; card "Mountain" as $turn_draw; }
+}
+actions {
+  A cast $prior;
+  A activate $subject ability printed 2;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $mana ability printed 1;
+  A activate $blue ability printed 1;
+  A cast $subject;
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Cleansing",
+  "oracle_id": "46b83657-1699-4162-a4bb-b792da396fe6",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_lands",
+    "foundation.effects.resolution_life_payment_uses_target_owner",
+    "foundation.turn.revealed_draw_denial_passes_to_each_other_player"
+  ],
+  "set_cases": [
+    "set.DRK.cleansing"
+  ]
+}

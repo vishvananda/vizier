@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.converge.discard_small_hand";
+case = "Target player chooses the converge discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:converge-discard-small-hand", "converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+
+state {
+  card oracle "863cbd12-da20-456e-8698-06fba4d9bd5c" as $subject { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = B; zone = hand; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A cast $subject targeting B;
+  checkpoint;
+  B choose for $subject choice 0 = [$first, $second];
+}

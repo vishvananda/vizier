@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TMP.krakilin";
+case = "Krakilin enters with X counters and regenerates itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Krakilin", "creature", "X", "counter", "regeneration"];
+covers = ["107.3a", "122.1", "701.15a", "701.15b"];
+
+state {
+  card "Krakilin" as $krakilin { owner = A; controller = A; zone = A.hand; }
+  card "Krakilin" as $second_krakilin { owner = A; controller = A; zone = A.hand; }
+  mana A = { green: 9, colorless: 4, black: 2 };
+}
+
+actions {
+  A cast $krakilin choosing { variable x = 4; };
+  A cast $second_krakilin choosing { variable x = 2; };
+  A activate $krakilin ability printed 2;
+  A cast "Murder" as $destroy targeting $krakilin;
+}

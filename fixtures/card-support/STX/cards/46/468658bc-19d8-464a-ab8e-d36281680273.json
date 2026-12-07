@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Ageless Guardian",
+  "oracle_id": "468658bc-19d8-464a-ab8e-d36281680273",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.STX.ageless-guardian"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STX.ageless-guardian",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Soldier\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

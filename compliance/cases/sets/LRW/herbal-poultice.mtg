@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.LRW.herbal-poultice";
+case = "Herbal Poultice spends three mana and sacrifices itself to regenerate a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Herbal Poultice", "activated-ability", "artifact", "sacrifice", "regeneration", "replacement-effect", "target"];
+covers = ["602.2b", "608.2c", "701.8a", "701.15a", "701.15b", "701.17a"];
+
+state {
+  card "Herbal Poultice" as $poultice { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; damage = 1; }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A activate $poultice ability printed 1 targeting $creature;
+  A cast "Murder" as $destroy targeting $creature;
+}

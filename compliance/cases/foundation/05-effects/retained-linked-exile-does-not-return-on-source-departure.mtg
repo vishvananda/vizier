@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.retained_linked_exile_does_not_return_on_source_departure";
+case = "A retained linked exile stays exiled when its source leaves without its return condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "linked", "return", "source-departure"];
+covers = ["400.7", "607.1", "610.3"];
+
+
+state {
+  mana A = { colorless: 5, red: 1 };
+  card "Safe Haven" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $creature;
+  A cast "Volcanic Upheaval" as $destroy targeting $source;
+}

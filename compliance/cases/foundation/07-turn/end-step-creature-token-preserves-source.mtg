@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.turn.end_step_creature_token_preserves_source";
+case = "An opponent's creature token prevents the empty battlefield trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "end-step", "intervening-if", "sacrifice", "token", "parsed-oracle"];
+covers = ["111.1", "513.1", "603.4"];
+
+template {
+  subject @subject from "Pestilence";
+  parameters { }
+}
+
+state {
+  mana B = { green: 1 };
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B cast "Sprout" as $spell;
+  B pass priority;
+  A pass priority;
+}

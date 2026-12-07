@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.effects.activated_land_type_counter_rejects_wrong_time";
+case = "A mire marker cannot be activated outside its controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "illegal", "timing", "upkeep"];
+covers = ["503.1", "602.5"];
+
+state {
+  card oracle "1edee40f-d153-4d67-aee7-ef08e11e4a79" as $marker { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions { A activate $marker ability printed 1 targeting $land; }

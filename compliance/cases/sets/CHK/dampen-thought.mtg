@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.CHK.dampen-thought";
+case = "Dampen Thought mills exactly four when spliced, can be omitted, then casts from the retained hand card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Dampen Thought", "mill", "splice"];
+covers = ["701.13a", "702.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Dampen Thought" as $dampen { owner = A; controller = A; zone = A.hand; }
+  card "Vital Surge" as $host { owner = A; zone = A.hand; }
+  card "Vital Surge" as $unspliced { owner = A; zone = A.hand; }
+  card "Mind Rot" as $lib1 { owner = B; zone = B.library; }
+  card "Mind Rot" as $lib2 { owner = B; zone = B.library; }
+  card "Mind Rot" as $lib3 { owner = B; zone = B.library; }
+  card "Mind Rot" as $lib4 { owner = B; zone = B.library; }
+  card "Mind Rot" as $lib5 { owner = B; zone = B.library; }
+  card "Mind Rot" as $self1 { owner = A; zone = A.library; }
+  card "Mind Rot" as $self2 { owner = A; zone = A.library; }
+  card "Mind Rot" as $self3 { owner = A; zone = A.library; }
+  card "Mind Rot" as $self4 { owner = A; zone = A.library; }
+  card "Mind Rot" as $self5 { owner = A; zone = A.library; }
+  mana A = { colorless: 4, blue: 2, green: 2 };
+}
+
+actions {
+  A begin_cast $host;
+  A payment splice $dampen;
+  A choose for $host choice 0 = B;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast $unspliced;
+  A cast $dampen targeting A;
+}

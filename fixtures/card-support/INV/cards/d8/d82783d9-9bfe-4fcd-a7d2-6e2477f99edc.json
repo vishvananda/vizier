@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Sleeper's Robe",
+  "oracle_id": "d82783d9-9bfe-4fcd-a7d2-6e2477f99edc",
+  "collector_numbers": [
+    "273"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fear_allows_artifact_blocker",
+    "foundation.combat.fear_allows_black_blocker",
+    "foundation.combat.fear_rejects_nonartifact_nonblack_blocker",
+    "foundation.effects.attached_combat_triggers_ignore_noncombat",
+    "foundation.effects.attached_opponent_combat_draw_accept",
+    "foundation.effects.attached_opponent_combat_draw_controller_and_decline"
+  ],
+  "set_cases": [
+    "set.INV.sleeper-s-robe"
+  ]
+}

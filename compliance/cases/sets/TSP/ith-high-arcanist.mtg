@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.TSP.ith-high-arcanist";
+case = "Ith suspends for its printed cost and uses vigilance to prevent an attacking creature's combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Ith, High Arcanist", "vigilance", "untap", "combat prevention", "suspend"];
+covers = ["702.20a", "702.62", "506.4", "615.1a"];
+
+state {
+  card "Ith, High Arcanist" as $ith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ith, High Arcanist" as $suspended { owner = A; controller = A; zone = A.hand; }
+  card "Barbarian Horde" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bonebreaker Giant" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, blue: 1 };
+}
+
+actions {
+  A activate $suspended ability printed 3;
+  A attack [$ith, $attacker] at B hold;
+  A activate $ith ability printed 2 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

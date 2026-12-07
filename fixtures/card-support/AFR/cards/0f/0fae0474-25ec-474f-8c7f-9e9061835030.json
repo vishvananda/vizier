@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Eyes of the Beholder",
+  "oracle_id": "0fae0474-25ec-474f-8c7f-9e9061835030",
+  "collector_numbers": [
+    "101"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.AFR.eyes-of-the-beholder",
+    "set.AFR.eyes-of-the-beholder.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AFR.eyes-of-the-beholder",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.AFR.eyes-of-the-beholder.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 2, colorless: 4 }",
+        "power_change": -11,
+        "toughness_change": -11
+      }
+    }
+  ]
+}

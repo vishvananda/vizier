@@ -1,0 +1,67 @@
+compliance = 3;
+id = "set.MSH.dependable-quinjet";
+case = "Dependable Quinjet produces all five colors and crews while another instance crews to block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Dependable Quinjet", "flying", "mana-ability", "crew", "tap", "type-change"];
+covers = ["302.6", "605.1a", "611.2a", "613.1d", "702.9a", "702.122a", "702.122b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0, colorless: 3 };
+  card "Dependable Quinjet" as $mana_white { owner = A; controller = A; zone = battlefield; }
+  card "Disenchant" as $spell_white { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $target_white { owner = B; controller = B; zone = battlefield; }
+  card "Dependable Quinjet" as $mana_blue { owner = A; controller = A; zone = battlefield; }
+  card "Blue Elemental Blast" as $spell_blue { owner = A; zone = A.hand; }
+  card "Boots of Speed" as $target_blue { owner = B; controller = B; zone = battlefield; }
+  card "Dependable Quinjet" as $mana_black { owner = A; controller = A; zone = battlefield; }
+  card "Dark Betrayal" as $spell_black { owner = A; zone = A.hand; }
+  card "Monoist Sentry" as $target_black { owner = B; controller = B; zone = battlefield; }
+  card "Dependable Quinjet" as $mana_red { owner = A; controller = A; zone = battlefield; }
+  card "Smelt" as $spell_red { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $target_red { owner = B; controller = B; zone = battlefield; }
+  card "Dependable Quinjet" as $mana_green { owner = A; controller = A; zone = battlefield; }
+  card "Verdigris" as $spell_green { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $target_green { owner = B; controller = B; zone = battlefield; }
+  card "Dependable Quinjet" as $vehicle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Piker" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Piker" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Cloud Sprite" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dependable Quinjet" as $defender { owner = B; controller = B; zone = battlefield; }
+  card "Goblin Piker" as $other_pilot { owner = B; controller = B; zone = battlefield; }
+  card "Goblin Piker" as $other_second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $mana_white ability printed 2 producing white;
+  A cast $spell_white targeting $target_white;
+  A payment spend white from $mana_white;
+  A payment spend colorless;
+  A payment commit;
+  A activate $mana_blue ability printed 2 producing blue;
+  A cast $spell_blue targeting $target_blue;
+  A payment spend blue from $mana_blue;
+  A payment commit;
+  A activate $mana_black ability printed 2 producing black;
+  A cast $spell_black targeting $target_black;
+  A payment spend black from $mana_black;
+  A payment commit;
+  A activate $mana_red ability printed 2 producing red;
+  A cast $spell_red targeting $target_red;
+  A payment spend red from $mana_red;
+  A payment commit;
+  A activate $mana_green ability printed 2 producing green;
+  A cast $spell_green targeting $target_green;
+  A payment spend green from $mana_green;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A activate $vehicle ability printed 3 choosing { sacrifice = $pilot; sacrifice = $second; };
+  A pass priority;
+  B activate $defender ability printed 3 choosing { sacrifice = $other_pilot; sacrifice = $other_second; };
+  A attack [$vehicle, $flyer] at B hold;
+  B block [$defender -> $flyer];
+}

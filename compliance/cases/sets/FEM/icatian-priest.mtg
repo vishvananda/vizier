@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.FEM.icatian-priest";
+case = "Icatian Priest repeatedly gives a target creature +1/+1 through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Icatian Priest", "activated-ability", "payment", "target", "power-toughness", "duration"];
+covers = ["115.1c", "602.2b", "608.2c", "611.2a", "613.4c", "514.2"];
+
+state {
+  mana A = { colorless: 10, white: 4 };
+  card "Icatian Priest" as $priest { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Valakut Invoker" as $probe { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $priest ability printed 1 targeting $attacker;
+  A activate $priest ability printed 1 targeting $attacker;
+  A activate $probe ability printed 1 targeting $attacker;
+  A attack [$attacker] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

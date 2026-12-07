@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Cursed Ronin",
+  "oracle_id": "23e98711-0b3f-446d-abcc-9b0378178feb",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bushido_becomes_blocked",
+    "foundation.combat.bushido_blocks",
+    "foundation.combat.bushido_expires_at_end_of_turn",
+    "foundation.combat.bushido_unblocked_near_miss",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats"
+  ],
+  "set_cases": [
+    "set.CHK.cursed-ronin"
+  ]
+}

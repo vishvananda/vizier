@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.mana.target_count_cost_rejects_underpayment";
+case = "A spell cannot omit its additional per-target mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "illegal", "mana", "multi-target", "variable-cost"];
+covers = ["601.2f", "601.2g", "601.2h"];
+
+template {
+  subject @scaled_damage from "Fireball";
+  parameters { pool = { red: 1, colorless: 3 }; }
+}
+
+state {
+  card @scaled_damage as $damage_card { owner = A; zone = hand; }
+  card "Kraken Hatchling" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $damage_card as $spell choosing {
+    target_group 1 = [B, $target];
+    variable x = 3;
+  };
+}

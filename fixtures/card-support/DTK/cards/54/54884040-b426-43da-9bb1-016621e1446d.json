@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Dragon Whisperer",
+  "oracle_id": "54884040-b426-43da-9bb1-016621e1446d",
+  "collector_numbers": [
+    "137"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.activated_self_flying",
+    "foundation.effects.activated_self_keyword_expires_at_cleanup",
+    "foundation.effects.activated_self_pump",
+    "foundation.formidable.activation_near_miss",
+    "foundation.formidable.activation_threshold",
+    "foundation.formidable.current_power",
+    "foundation.formidable.negative_power",
+    "foundation.formidable.pump_not_rechecked"
+  ],
+  "set_cases": [
+    "set.DTK.dragon-whisperer"
+  ]
+}

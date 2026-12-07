@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Gorilla Chieftain",
+  "oracle_id": "4137ee86-bbf0-49dc-87c5-b48a384baac4",
+  "collector_numbers": [
+    "235"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.6ED.gorilla-chieftain",
+    "set.6ED.gorilla-chieftain.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.gorilla-chieftain",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Ape\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.6ED.gorilla-chieftain.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

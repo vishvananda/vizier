@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LGN.cloudreach-cavalry";
+case = "Cloudreach Cavalry gains +2/+2 and flying from a controlled Bird and dies when the bonus ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Cloudreach Cavalry", "Bird", "flying", "+2/+2", "conditional static ability"];
+covers = ["704.5g", "109.5", "611.3b", "611.3a", "613.4c", "702.9a"];
+
+state {
+  mana A = { colorless: 4, black: 2, red: 3 };
+  card "Dukhara Peafowl" as $opponent_bird { owner = A; controller = B; zone = battlefield; }
+  card "Dukhara Peafowl" as $hand_bird { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dukhara Peafowl" as $bird { owner = B; controller = A; zone = battlefield; }
+  card "Cloudreach Cavalry" as $cavalry {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ancient Crab" as $plain { owner = B; controller = B; zone = battlefield; }
+  card "Fault Line" as $flight_probe { owner = A; zone = hand; }
+  card "Steam Blast" as $pulse { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$cavalry] at B;
+  A cast $flight_probe choosing { variable x = 1; };
+  A cast $pulse;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $bird;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.prowl.other_controller";
+case = "An opposing Rogue causing redirected combat damage does not unlock prowl for its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "prowl", "persistence:prowl-other-controller", "casting", "combat", "redirection"];
+covers = ["702.76a", "601.2b", "601.2f", "120.3", "614.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b58878ce-dd5a-4c43-882c-639de4f4a111" as $subject { owner = A; zone = hand; }
+  card oracle "b7902113-9ddf-4d81-a76a-b54b8a36c154" as $aura { owner = A; zone = hand; }
+  card oracle "4f87252e-3218-4759-accc-a4f186fa8857" as $rogue { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $wing { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land0 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land1 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land2 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land3 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land4 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land5 { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $wing;
+  A attack [$wing] at B hold;
+  B block [$rogue -> $wing];
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

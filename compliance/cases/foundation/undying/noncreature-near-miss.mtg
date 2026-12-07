@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.undying.noncreature-near-miss";
+case = "A noncreature with undying does not die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "undying", "dies", "counters"];
+covers = ["702.93a", "603.4", "400.7", "122.1a"];
+
+state {
+  mana A = { colorless: 4, blue: 1, white: 1 };
+  card oracle "8791adf7-16b5-4692-9eaa-0d0c58867d9d" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $destroy { owner = A; zone = A.hand; }
+}
+actions {
+  A cast oracle "0ab43fc3-53ec-4686-873d-8dbeee2634f4" as $type_change targeting $subject;
+  A cast $destroy targeting $subject;
+}

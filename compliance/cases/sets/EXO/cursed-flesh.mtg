@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EXO.cursed-flesh";
+case = "Cursed Flesh gives -1/-1 and fear permits a black blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Cursed Flesh", "aura", "attachment", "continuous-effect", "fear", "blocking"];
+covers = ["303.4", "303.4a", "509.1b", "608.3b", "611.3b", "613.4c", "613.1f", "702.36a", "702.36b"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast oracle "96e244ef-21b9-4795-a881-c3db23b60cc9" as $aura targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

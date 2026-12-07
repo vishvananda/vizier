@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Rushwood Herbalist",
+  "oracle_id": "2e35bcef-505a-4559-a1fe-f42f4543197f",
+  "collector_numbers": [
+    "265"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.discard_self_pump_stacks",
+    "foundation.effects.mass_destruction_regenerates_two_blockers",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.MMQ.rushwood-herbalist"
+  ]
+}

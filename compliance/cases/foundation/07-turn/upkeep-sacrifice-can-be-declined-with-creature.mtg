@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.turn.upkeep_sacrifice_can_be_declined_with_creature";
+case = "Minion of Leshrac allows declining a sacrifice and taps only after damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "Minion of Leshrac", "protection", "upkeep", "sacrifice", "destroy", "land"];
+covers = ["702.16", "503.1", "603.1", "603.2", "603.3", "602.2b", "608.2c", "701.8a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card "Minion of Leshrac" as $minion {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $fodder {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

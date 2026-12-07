@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.constellation_tap_rejects_own_creature";
+case = "The entry trigger cannot target its controller creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "constellation", "enchantment", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c"];
+
+
+state {
+  mana A = { green: 1 };
+
+  card oracle "22005b01-84b1-4d4b-9193-3c561bd422ce" as $source { owner = A; zone = battlefield; }
+  card oracle "22005b01-84b1-4d4b-9193-3c561bd422ce" as $opponent { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $source;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Rustrazor Butcher",
+  "oracle_id": "58fd5a3c-83ca-4f6a-99db-21d5e03f2345",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.wither_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.SHM.rustrazor-butcher",
+    "set.SHM.rustrazor-butcher.first-strike",
+    "set.SHM.rustrazor-butcher.wither"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SHM.rustrazor-butcher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.SHM.rustrazor-butcher.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SHM.rustrazor-butcher.wither",
+      "template": "foundation.combat.wither_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

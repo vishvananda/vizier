@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.destroy-gain-life.invoke-indestructible";
+case = "Invoke the Divine gains life from resolving with a legal indestructible target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "destroy", "life-gain", "boundary:recipient-root-order", "indestructible"];
+covers = ["608.2b", "608.2c", "609.3", "702.12b"];
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  card oracle "87bd0fdb-c5b9-46ea-9858-1a870960351f" as $removal { owner = A; zone = hand; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $citadel { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $removal targeting $citadel;
+}

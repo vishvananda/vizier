@@ -1,0 +1,16 @@
+legal;
+$ironclad.card_types = ["Artifact", "Creature"];
+$ironclad.subtypes = ["Vehicle"];
+$ironclad.power = 6;
+$ironclad.toughness = 3;
+$ironclad.damage = 1;
+$helper_one.tapped = true;
+$helper_two.tapped = true;
+$helper_one.zone = battlefield;
+$helper_two.zone = battlefield;
+$helper_one.damage = 0;
+$helper_two.damage = 0;
+$cycler.zone = A.graveyard;
+$drawn_card.zone = A.hand;
+A.cards_drawn = 1;
+stack.objects = [];

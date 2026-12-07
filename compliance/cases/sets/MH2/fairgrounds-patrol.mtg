@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MH2.fairgrounds-patrol";
+case = "Fairgrounds Patrol exiles itself at sorcery speed to make a colorless flying Thopter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Fairgrounds Patrol", "graveyard", "sorcery-speed", "token", "artifact", "flying"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2, white: 1, red: 2 };
+  card "Fairgrounds Patrol" as $patrol { owner = A; controller = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $patrol ability printed 1 creating $thopter;
+  A cast "Fault Line" as $flying_witness choosing { variable x = 1; };
+}

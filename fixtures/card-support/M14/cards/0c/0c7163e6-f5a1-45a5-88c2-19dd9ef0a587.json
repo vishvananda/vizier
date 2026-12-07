@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "Canyon Minotaur",
+  "oracle_id": "0c7163e6-f5a1-45a5-88c2-19dd9ef0a587",
+  "collector_numbers": [
+    "131"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CON.canyon-minotaur",
+    "set.M10.canyon-minotaur",
+    "set.M11.canyon-minotaur",
+    "set.M13.canyon-minotaur",
+    "set.M14.canyon-minotaur"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.canyon-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Minotaur\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

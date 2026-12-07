@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Assassinate",
+  "oracle_id": "ce979f36-84f2-4419-b400-971263494cc6",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_tapped_indestructible",
+    "foundation.effects.destroy_tapped_opponent",
+    "foundation.effects.destroy_tapped_own",
+    "foundation.effects.destroy_tapped_rechecks",
+    "foundation.effects.destroy_tapped_regeneration",
+    "foundation.effects.destroy_tapped_reject_noncreature",
+    "foundation.effects.destroy_tapped_reject_untapped",
+    "foundation.effects.destroy_tapped_without_regeneration"
+  ],
+  "set_cases": [
+    "set.TSP.assassinate"
+  ]
+}

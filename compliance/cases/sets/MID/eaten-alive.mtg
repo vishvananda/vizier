@@ -1,0 +1,15 @@
+compliance = 5;
+id = "set.MID.eaten-alive";
+case = "Eaten Alive exiles a planeswalker after the caster pays its colored alternative";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "additional-cost", "exile", "targeting"];
+covers = ["601.2f", "601.2h", "701.17", "608.2c"];
+
+state {
+  mana A = { black: 2, colorless: 3 };
+  card oracle "d437ecc2-2fd3-4ad3-b23e-217f55e58dae" as $subject { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions { A cast $subject targeting $target; }

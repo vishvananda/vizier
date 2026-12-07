@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Pirate Ship",
+  "oracle_id": "c6b3f924-806d-47d3-b044-72b48470196c",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_allows_matching_defender_land",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.effects.activated_tap_source_tapped",
+    "foundation.effects.activated_tap_summoning_sick",
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.state_trigger_sacrifices_source_without_subtype"
+  ],
+  "set_cases": [
+    "set.2ED.activated_damage_sources",
+    "set.2ED.island_dependent_creatures_attack",
+    "set.2ED.island_dependent_creatures_sacrifice"
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.attached_cost_rejects_foreign_enchant";
+case = "Generic Cost Power Aura sacrifices its enchanted creature and deals damage equal to its power to each creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Generic Cost Power Aura", "Aura", "additional-cost", "sacrifice", "power", "damage"];
+covers = ["115.1a", "602.2b", "608.2c", "701.17a", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 2 };
+  card "Bloodfire Infusion" as $infusion { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+ A cast $infusion targeting $victim;
+}

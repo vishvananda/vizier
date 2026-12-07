@@ -1,0 +1,17 @@
+legal;
+$player_spell.zone = A.graveyard;
+$creature_spell.zone = A.graveyard;
+$walker_spell.zone = A.graveyard;
+$compound.zone = A.graveyard;
+$creature.damage = 3;
+$walker.counter["loyalty"] = 4;
+A.life = 17;
+B.life = 19;
+$draw1.zone = A.hand;
+$draw2.zone = A.hand;
+$draw3.zone = A.hand;
+$draw4.zone = A.hand;
+$draw5.zone = A.library;
+$remaining.zone = A.library;
+$opponent_library.zone = B.library;
+stack.objects = [];

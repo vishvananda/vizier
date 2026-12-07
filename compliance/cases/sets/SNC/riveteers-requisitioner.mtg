@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.SNC.riveteers-requisitioner";
+case = "Riveteers Requisitioner makes spendable Treasure on normal death and gains haste, delayed sacrifice, and exactly one draw only from blitz";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Riveteers Requisitioner", "blitz", "haste", "dies", "treasure"];
+covers = ["702.152a", "601.2b", "603.2", "111.10a", "605.1a"];
+
+# Recipient impact: existing keyword, death-trigger, token, and payment shapes.
+# vizier-engine owns the shared zone, draw, and payment procedures; vizier-magic
+# supplies the keyword hooks. Linked foundation cases include negative controls.
+# Recipient support remains unverified without a source-bound paired report;
+# native observations alone make no PlayerView admission claim.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Riveteers Requisitioner" as $normal { owner = A; zone = A.hand; }
+  card "Riveteers Requisitioner" as $subject { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $spare;
+    card "Urza's Bauble" as $draw;
+    card "Welding Jar" as $payment_draw;
+  }
+  mana A = { red: 2, black: 2, colorless: 4 };
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast "Murder" as $destroy targeting $normal;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast "Reach Through Mists" as $payment;
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

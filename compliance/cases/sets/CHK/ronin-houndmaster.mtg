@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.CHK.ronin-houndmaster";
+case = "Ronin Houndmaster attacks immediately and its Bushido bonus wins combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Ronin Houndmaster", "haste", "Bushido", "combat", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "509.1", "611.2a", "702.10a", "702.45"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 3 };
+  card "Ronin Houndmaster" as $houndmaster {
+    owner = A; zone = hand;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $houndmaster;
+  A attack [$houndmaster] at B hold;
+  B block [$blocker -> $houndmaster];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

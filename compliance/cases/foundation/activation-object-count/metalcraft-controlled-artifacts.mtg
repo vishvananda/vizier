@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.activation-object-count.metalcraft-controlled-artifacts";
+case = "Vedalken Certarch counts the artifacts its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "activation-legality", "persistence:activation-count-metalcraft-controlled-artifacts"];
+covers = ["602.2b", "602.5"];
+
+state {
+  card oracle "337533fb-2783-493c-856f-c41a83cca443" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $petal { owner = A; zone = battlefield; }
+  card oracle "fedbd40b-e3a5-449c-a8a3-b42e9da191a9" as $star { owner = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

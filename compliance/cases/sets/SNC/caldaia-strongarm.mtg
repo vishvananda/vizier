@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.SNC.caldaia-strongarm";
+case = "Caldaia Strongarm casts for blitz, attacks and draws on death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "blitz", "casting", "haste", "death", "delayed-trigger"];
+covers = ["702.152a", "601.2b", "603.7b", "400.7", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Caldaia Strongarm" as $subject { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $recipient { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 3 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2];  };
+  A choose for $subject choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

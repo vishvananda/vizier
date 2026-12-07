@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.SOI.insolent-neonate";
+case = "Insolent Neonate discards and sacrifices to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Insolent Neonate", "menace", "discard", "sacrifice", "draw"];
+covers = ["602.2b", "608.2c", "701.6a", "701.17a", "702.111a"];
+
+state {
+  card "Insolent Neonate" as $neonate { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $pitch { owner = A; zone = hand; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $neonate ability printed 2 hold creating $draw choosing { discard = $pitch; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,128 @@
+//! Stable capture operands; unknown numeric tags remain refused.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::{ArtifactError, Decoder, Encoder, unknown};
+use crate::{ReplicateCost, SquadCost, TriggerCapture};
+
+pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
+    encoder.u8(capture.tag());
+    match capture {
+        TriggerCapture::ReplicatePayments(ReplicateCost::Mana(cost))
+        | TriggerCapture::SquadPayments(SquadCost::Mana(cost)) => encoder.u32(cost.index()),
+        TriggerCapture::ReplicatePayments(ReplicateCost::Energy(count))
+        | TriggerCapture::SquadPayments(SquadCost::ExileGraveyard(count)) => encoder.u16(*count),
+        TriggerCapture::TimesKicked
+        | TriggerCapture::ExploitedBySource
+        | TriggerCapture::EnlistedCreature
+        | TriggerCapture::ActivatedObject
+        | TriggerCapture::ZoneChangeSuccessor
+        | TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
+        | TriggerCapture::DamagedBySourceThisTurnDied
+        | TriggerCapture::LifeLost
+        | TriggerCapture::DefendingPlayer
+        | TriggerCapture::GiftRecipient
+        | TriggerCapture::PriorSpellsCastThisTurn
+        | TriggerCapture::ActivatedStackAbility
+        | TriggerCapture::PaidCounterAmount
+        | TriggerCapture::SpellManaSpent
+        | TriggerCapture::ConspirePaid
+        | TriggerCapture::SourceCastFromHand
+        | TriggerCapture::SourceZoneChangeSuccessor
+        | TriggerCapture::ZoneChangePredecessor
+        | TriggerCapture::DamageRecipientObject
+        | TriggerCapture::StepAttachedObject
+        | TriggerCapture::BattlefieldEntryActor
+        | TriggerCapture::SpellCaster
+        | TriggerCapture::AttackingPlayer => {}
+    }
+}
+
+pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerCapture, ArtifactError> {
+    match decoder.u8()? {
+        14 => Ok(crate::TriggerCapture::SquadPayments(
+            crate::SquadCost::Mana(crate::CostExprId::from_index(decoder.u32()?)),
+        )),
+        15 => Ok(crate::TriggerCapture::SquadPayments(
+            crate::SquadCost::ExileGraveyard(decoder.u16()?),
+        )),
+        17 => Ok(crate::TriggerCapture::ConspirePaid),
+        11 => Ok(crate::TriggerCapture::ReplicatePayments(
+            crate::ReplicateCost::Mana(crate::CostExprId::from_index(decoder.u32()?)),
+        )),
+        21 => Ok(crate::TriggerCapture::ActivatedStackAbility),
+        23 => Ok(crate::TriggerCapture::AttackingPlayer),
+        19 => Ok(crate::TriggerCapture::PaidCounterAmount),
+        22 => Ok(crate::TriggerCapture::SourceZoneChangeSuccessor),
+        24 => Ok(crate::TriggerCapture::DamageRecipientObject),
+        25 => Ok(crate::TriggerCapture::StepAttachedObject),
+        26 => Ok(crate::TriggerCapture::BattlefieldEntryActor),
+        27 => Ok(crate::TriggerCapture::SpellCaster),
+        20 => Ok(crate::TriggerCapture::ReplicatePayments(
+            crate::ReplicateCost::Energy(decoder.u16()?),
+        )),
+        7 => Ok(crate::TriggerCapture::PriorSpellsCastThisTurn),
+        18 => Ok(crate::TriggerCapture::SpellManaSpent),
+        8 => Ok(crate::TriggerCapture::GiftRecipient),
+        9 => Ok(crate::TriggerCapture::ExploitedBySource),
+        10 => Ok(crate::TriggerCapture::TimesKicked),
+        12 => Ok(crate::TriggerCapture::SourceCastFromHand),
+        16 => Ok(crate::TriggerCapture::EnlistedCreature),
+        5 => Ok(crate::TriggerCapture::ActivatedObject),
+        6 => Ok(crate::TriggerCapture::ZoneChangeSuccessor),
+        13 => Ok(crate::TriggerCapture::ZoneChangePredecessor),
+        1 => Ok(crate::TriggerCapture::ActivePlayerUntappedLandsAtTurnStart),
+        2 => Ok(crate::TriggerCapture::DamagedBySourceThisTurnDied),
+        3 => Ok(crate::TriggerCapture::LifeLost),
+        4 => Ok(crate::TriggerCapture::DefendingPlayer),
+        tag => Err(unknown("trigger capture", tag)),
+    }
+}
+
+#[cfg(test)]
+pub(super) mod tests {
+    use super::*;
+
+    pub(crate) fn replicate_operands_roundtrip_with_stable_mana_tag_and_unknown_refusal() {
+        attacking_player_capture_uses_a_stable_roundtrip_tag();
+        crate::rules_text::vocabulary_characteristic_subtype_tests::spirit_characteristic_subtype_round_trips_with_new_stable_tag();
+        crate::rules_text::vocabulary_characteristic_subtype_tests::symbiote_characteristic_subtype_round_trips_with_new_stable_tag();
+        for (capture, expected) in [
+            (
+                TriggerCapture::ReplicatePayments(ReplicateCost::Mana(
+                    crate::CostExprId::from_index(7),
+                )),
+                vec![11, 7, 0, 0, 0],
+            ),
+            (
+                TriggerCapture::ReplicatePayments(ReplicateCost::Energy(3)),
+                vec![20, 3, 0],
+            ),
+            (
+                TriggerCapture::ReplicatePayments(ReplicateCost::Energy(5)),
+                vec![20, 5, 0],
+            ),
+            (TriggerCapture::StepAttachedObject, vec![25]),
+            (TriggerCapture::BattlefieldEntryActor, vec![26]),
+            (TriggerCapture::SpellCaster, vec![27]),
+        ] {
+            let mut encoder = Encoder::default();
+            encode(&mut encoder, &capture);
+            let bytes = encoder.finish();
+            assert_eq!(bytes, expected);
+            assert_eq!(decode(&mut Decoder::new(&bytes).unwrap()).unwrap(), capture);
+        }
+        for bytes in [&[255][..], &[20, 3][..], &[11, 7][..]] {
+            assert!(decode(&mut Decoder::new(bytes).unwrap()).is_err());
+        }
+    }
+
+    fn attacking_player_capture_uses_a_stable_roundtrip_tag() {
+        let capture = TriggerCapture::AttackingPlayer;
+        assert_eq!(capture.tag(), 23);
+        let mut encoder = Encoder::default();
+        encode(&mut encoder, &capture);
+        let bytes = encoder.finish();
+        assert_eq!(bytes, [23]);
+        assert_eq!(decode(&mut Decoder::new(&bytes).unwrap()).unwrap(), capture);
+        assert!(decode(&mut Decoder::new(&[255]).unwrap()).is_err());
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Sudden Shock",
+  "oracle_id": "7b139231-dcd2-4b03-bcf2-fcb040617b69",
+  "collector_numbers": [
+    "179"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_damage_target_creature",
+    "foundation.effects.dies_damage_target_planeswalker",
+    "foundation.effects.dies_damage_target_player",
+    "foundation.effects.split_second_allows_mana_activation",
+    "foundation.effects.split_second_ends_on_resolution",
+    "foundation.effects.split_second_rejects_nonmana_activation",
+    "foundation.effects.split_second_rejects_spell"
+  ],
+  "set_cases": [
+    "set.TSP.sudden-shock"
+  ]
+}

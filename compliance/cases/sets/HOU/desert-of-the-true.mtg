@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.HOU.desert-of-the-true";
+case = "Desert of the True enters tapped, makes white mana and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Desert of the True", "land", "enters-tapped", "mana", "white", "cycling", "discard", "draw"];
+covers = ["305.4", "602.2b", "605.1a", "605.3a", "605.3b", "608.2c", "701.8a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Desert of the True" as $entered { owner = A; controller = A; zone = hand; }
+  card "Desert of the True" as $mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Desert of the True" as $cycling_mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Desert of the True" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Bandage" as $payment { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $spell_drawn { owner = A; zone = library; }
+  card "Welding Jar" as $cycle_drawn { owner = A; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A play $entered;
+  A activate $mana_source ability printed 2;
+  A cast $payment targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $cycling_mana_source ability printed 2;
+  A activate $cycler ability printed 3;
+  A pass priority;
+  B pass priority;
+}

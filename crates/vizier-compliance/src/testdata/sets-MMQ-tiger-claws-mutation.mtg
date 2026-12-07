@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MMQ.tiger-claws";
+case = "Tiger Claws flashes onto an attacker and tramples through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Tiger Claws", "flash", "Aura", "trample", "combat"];
+covers = ["303.4", "303.4a", "510.1c", "601.3", "702.19a", "702.8"];
+
+definitions {
+  card @host { name = "Generic Tiger Host"; types = [creature]; power = 2; toughness = 2; }
+  card @blocker { name = "Generic Tiger Blocker"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Tiger Claws" as $aura { owner = A; zone = hand; }
+  card @host as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 10, blue: 10, black: 10, red: 10, green: 10 };
+}
+
+actions {
+  A cast $aura targeting $host;
+  B pass priority;
+  A pass priority;
+  B attack [$host] at A hold;
+  A block [$blocker -> $host];
+  B assign combat_damage from $host = [$blocker: 2, A: 1];
+}

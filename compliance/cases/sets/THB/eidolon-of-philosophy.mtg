@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.THB.eidolon-of-philosophy";
+case = "Eidolon of Philosophy sacrifices itself to draw three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Eidolon of Philosophy", "activated-ability", "sacrifice", "draw", "three-cards"];
+covers = ["602.2b", "608.2c", "701.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Eidolon of Philosophy" as $eidolon { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = A; zone = library; }
+  card "Urza's Bauble" as $second { owner = A; zone = library; }
+  card "Urza's Bauble" as $third { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 6 };
+}
+
+actions {
+  A activate $eidolon ability printed 1;
+  A pass priority;
+  B pass priority;
+}

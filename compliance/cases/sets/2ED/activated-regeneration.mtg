@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.2ED.activated_regeneration";
+case = "Unlimited creatures create regeneration shields with their printed mana abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Drudge Skeletons", "Living Wall", "Uthden Troll", "Wall of Bone", "Wall of Brambles", "Will-o'-the-Wisp", "activated-ability", "regeneration"];
+covers = ["602.1", "602.2b", "608.2c", "701.15a", "701.15b"];
+
+state {
+  card "Drudge Skeletons" as $skeletons {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Uthden Troll" as $troll {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  card "Wall of Bone" as $bone_wall {
+    owner = A; controller = A; zone = battlefield; damage = 2;
+  }
+  card "Wall of Brambles" as $bramble_wall {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+  }
+  card "Will-o'-the-Wisp" as $wisp {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Living Wall" as $living_wall {
+    owner = A; controller = A; zone = battlefield; damage = 3;
+  }
+  card "Nevinyrral's Disk" as $destroy { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { black: 4, red: 1, green: 1, colorless: 1 };
+}
+
+actions {
+  A activate $skeletons ability printed 1;
+  A activate $troll ability printed 1;
+  A activate $bone_wall ability printed 2;
+  A activate $bramble_wall ability printed 2;
+  A activate $wisp ability printed 2;
+  A activate $living_wall ability printed 2;
+  A activate $destroy ability printed 2;
+}

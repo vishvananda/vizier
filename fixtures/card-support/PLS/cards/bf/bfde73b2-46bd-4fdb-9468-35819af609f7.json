@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Implode",
+  "oracle_id": "bfde73b2-46bd-4fdb-9468-35819af609f7",
+  "collector_numbers": [
+    "62"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land",
+    "foundation.effects.destroy_target_land_rejects_creature",
+    "foundation.effects.destroy_then_draw_surviving_target",
+    "foundation.effects.destroy_then_draw_target_leaves"
+  ],
+  "set_cases": [
+    "set.PLS.implode"
+  ]
+}

@@ -1,0 +1,119 @@
+//! Recipient codec for public state-based death replacements.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use super::{Wired, invalid, proto};
+use std::collections::BTreeSet;
+use vizier_core::PlayerId;
+use vizier_magic::{
+    AnalysisHandle, SemanticDeathAnswer, SemanticDeathOption, SemanticEffectHandle,
+    SemanticPendingDeathReplacement,
+};
+
+const FIELD: &str = "graph.pending_death_replacement";
+
+pub(super) fn encode(
+    value: &SemanticPendingDeathReplacement,
+) -> Wired<proto::PendingDeathReplacement> {
+    validate(value)?;
+    Ok(proto::PendingDeathReplacement {
+        command_player: value.command_player.0,
+        decision_player: value.decision_player.0,
+        target: value.target.0,
+        prior_protections: super::destruction_protection::encode_answers(&value.prior_protections)?,
+        prior_objects: value.prior_objects.iter().map(|object| object.0).collect(),
+        prior: value
+            .prior
+            .iter()
+            .map(|answer| proto::DeathReplacementAnswer {
+                target: answer.target.0,
+                option: answer.option,
+            })
+            .collect(),
+        options: value
+            .options
+            .iter()
+            .map(|option| match *option {
+                SemanticDeathOption::Exile { effect, source } => proto::DeathReplacementOption {
+                    source: source.map(|source| source.0),
+                    effect: Some(effect.0),
+                },
+                SemanticDeathOption::ReturnToHand(source) => proto::DeathReplacementOption {
+                    source: Some(source.0),
+                    effect: None,
+                },
+            })
+            .collect(),
+    })
+}
+
+pub(super) fn decode(
+    value: proto::PendingDeathReplacement,
+) -> Wired<SemanticPendingDeathReplacement> {
+    let options = value
+        .options
+        .into_iter()
+        .map(|option| match (option.effect, option.source) {
+            (Some(effect), source) => Ok(SemanticDeathOption::Exile {
+                effect: SemanticEffectHandle(effect),
+                source: source.map(AnalysisHandle),
+            }),
+            (None, Some(source)) => Ok(SemanticDeathOption::ReturnToHand(AnalysisHandle(source))),
+            (None, None) => Err(invalid(FIELD)),
+        })
+        .collect::<Wired<Vec<_>>>()?;
+    let result = SemanticPendingDeathReplacement {
+        command_player: PlayerId(value.command_player),
+        decision_player: PlayerId(value.decision_player),
+        target: AnalysisHandle(value.target),
+        prior_protections: super::destruction_protection::decode_answers(value.prior_protections)?,
+        prior_objects: value
+            .prior_objects
+            .into_iter()
+            .map(AnalysisHandle)
+            .collect(),
+        prior: value
+            .prior
+            .into_iter()
+            .map(|answer| SemanticDeathAnswer {
+                target: AnalysisHandle(answer.target),
+                option: answer.option,
+            })
+            .collect(),
+        options,
+    };
+    validate(&result)?;
+    Ok(result)
+}
+
+fn validate(value: &SemanticPendingDeathReplacement) -> Wired<()> {
+    let maximum = vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES;
+    if value.command_player.0 == 0
+        || value.decision_player.0 == 0
+        || value.target.0 == 0
+        || value.prior_objects.len() > maximum
+        || value.prior.len() > maximum
+        || value.options.len() < 2
+        || value.options.len() > maximum
+        || value.prior_objects.iter().any(|object| object.0 == 0)
+        || value
+            .prior
+            .iter()
+            .any(|answer| answer.target.0 == 0 || answer.option == 0)
+    {
+        return Err(invalid(FIELD));
+    }
+    let mut effects = BTreeSet::new();
+    let mut permanents = BTreeSet::new();
+    for option in &value.options {
+        let valid = match *option {
+            SemanticDeathOption::Exile { effect, source } => {
+                effect.0 != 0 && source.is_none_or(|source| source.0 != 0) && effects.insert(effect)
+            }
+            SemanticDeathOption::ReturnToHand(source) => source.0 != 0 && permanents.insert(source),
+        };
+        if !valid {
+            return Err(invalid(FIELD));
+        }
+    }
+    Ok(())
+}

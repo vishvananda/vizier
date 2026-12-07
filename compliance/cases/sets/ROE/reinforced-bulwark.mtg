@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ROE.reinforced-bulwark";
+case = "Reinforced Bulwark prevents exactly one damage dealt to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Reinforced Bulwark", "defender", "activated-ability", "tap", "damage-prevention", "controller"];
+covers = ["120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  card "Reinforced Bulwark" as $bulwark {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $bulwark ability printed 2;
+  A pass priority;
+  B cast "Lightning Bolt" as $blast targeting A;
+}

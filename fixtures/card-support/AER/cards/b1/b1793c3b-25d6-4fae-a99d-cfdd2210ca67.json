@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Druid of the Cowl",
+  "oracle_id": "b1793c3b-25d6-4fae-a99d-cfdd2210ca67",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.AER.druid-of-the-cowl",
+    "set.AER.druid-of-the-cowl.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.druid-of-the-cowl",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Druid\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.AER.druid-of-the-cowl.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

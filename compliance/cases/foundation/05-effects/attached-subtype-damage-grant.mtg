@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.attached_subtype_damage_grant";
+case = "Generic attachment damage grants one damage activation to any enchanted creature and a second to Wizards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "damage", "activation"];
+covers = ["120.3a", "205.3m", "303.4", "602.2", "611.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 6 };
+  card "Lavamancer's Skill" as $wizard_skill_one { owner = A; controller = A; zone = hand; }
+  card "Lavamancer's Skill" as $wizard_skill_two { owner = A; controller = A; zone = hand; }
+  card "Lavamancer's Skill" as $soldier_skill { owner = A; controller = A; zone = hand; }
+  card "Tolarian Scholar" as $wizard_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tolarian Scholar" as $wizard_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $one_damage_target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $two_damage_target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $nonwizard_target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wizard_skill_one targeting $wizard_one;
+  A cast $wizard_skill_two targeting $wizard_two;
+  A cast $soldier_skill targeting $soldier;
+  A activate $wizard_one ability printed 1 targeting $one_damage_target;
+  A activate $wizard_two ability printed 2 targeting $two_damage_target;
+  A activate $soldier ability printed 1 targeting $nonwizard_target;
+}

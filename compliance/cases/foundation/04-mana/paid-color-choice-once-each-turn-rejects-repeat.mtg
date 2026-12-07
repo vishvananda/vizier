@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.paid_color_choice_once_each_turn_rejects_repeat";
+case = "A paid color-choice mana ability refuses a second activation with enough mana to pay again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "activation-limit", "illegal"];
+covers = ["602.5d", "605.1a", "605.3a"];
+
+
+state {
+  card "Salvaged Manaworker" as $converter { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $converter ability printed 1 producing red;
+  A activate $converter ability printed 1 producing blue;
+}

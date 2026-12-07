@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.STX.waterfall-aerialist";
+case = "Waterfall Aerialist's ward two is paid and it blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Waterfall Aerialist", "ward", "flying", "targeting", "mana"];
+covers = ["115.1a", "118.12", "509.1b", "603.3", "702.9a", "702.21a"];
+
+
+state {
+  card "Waterfall Aerialist" as $aerialist {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { green: 1, colorless: 2 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+}
+
+actions {
+  B cast "Mending Touch" as $spell targeting $aerialist;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$aerialist -> $flyer];
+}

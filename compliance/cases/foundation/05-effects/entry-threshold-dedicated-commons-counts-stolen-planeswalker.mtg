@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.entry_threshold_dedicated_commons_counts_stolen_planeswalker";
+case = "Dedicated Commons counts a planeswalker whose controller changed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Dedicated Commons", "entry-replacement", "land-threshold"];
+covers = ["305.2", "613.1b", "614.12"];
+
+state {
+  card oracle "d4e0749a-e179-4c19-8536-bf8f1a198549" as $land { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 4 };
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $walker;
+  A play $land;
+}

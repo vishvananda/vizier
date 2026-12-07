@@ -1,0 +1,263 @@
+use super::{
+    BoundaryPlan, BoundaryTransactionPlan, MagicCommandMeta, MagicEngine, MagicOutcome, PlayerId,
+    RulesSource, faulted, initial_mutations, run_state_based_transaction,
+};
+use crate::game::{
+    discard_replacement, draw_selection_replacement, life_replacement, outside_game_replacement,
+    skip_replacement,
+};
+
+pub(in crate::game) enum BoundaryPreparation {
+    Ready(Box<BoundaryPlan>),
+    Discard {
+        player: PlayerId,
+        source: vizier_core::ObjectId,
+        cards: Vec<vizier_core::ObjectId>,
+        random_witnesses: Vec<crate::game::in_flight::RandomDiscardWitness>,
+    },
+    DrawSelection {
+        effect: crate::state::EffectId,
+        player: PlayerId,
+        spec: crate::game::in_flight::ObjectGroupChoiceSpec,
+    },
+    OutsideCard {
+        effect: crate::state::EffectId,
+        player: PlayerId,
+        source: Option<vizier_core::ObjectId>,
+        candidates: Vec<crate::state::CardComponentId>,
+    },
+    DrawReplacement {
+        proposal: crate::game::in_flight::RuleReplacementProposal,
+        options: Vec<crate::game::PendingReplacementOption>,
+    },
+}
+
+impl MagicEngine {
+    pub(in crate::game) fn commit_with_state_based_plan(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        plan: BoundaryPlan,
+        priority_holder: PlayerId,
+    ) -> MagicOutcome {
+        self.commit_replacement_plan(meta, source, plan, Some(priority_holder))
+    }
+
+    pub(in crate::game) fn commit_plan(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        plan: BoundaryPlan,
+    ) -> MagicOutcome {
+        self.commit_replacement_plan(meta, source, plan, None)
+    }
+
+    fn commit_replacement_plan(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        plan: BoundaryPlan,
+        priority_holder: Option<PlayerId>,
+    ) -> MagicOutcome {
+        let plan = if crate::game::mana_damage::has_damage(self, &plan) {
+            match crate::game::mana_damage::prepare(self, meta, &source, plan) {
+                Ok(crate::game::mana_damage::Plan::Complete(plan)) => *plan,
+                Ok(crate::game::mana_damage::Plan::Choice(choice, progress)) => {
+                    return crate::game::mana_damage::suspend(self, meta, &choice, progress);
+                }
+                Err(error) => return faulted(error),
+            }
+        } else {
+            plan
+        };
+        let plan = super::super::face_down_cast::plan_reveals(self, plan);
+        let (plan, life_order) = match life_replacement::plan_command(self, &source, plan) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        match self.prepare_after_life_replacements(plan) {
+            Ok(BoundaryPreparation::Ready(plan)) => {
+                // A life-order answer can resume this same uncommitted plan.
+                // Another pending procedure retains its own answer history.
+                if let Some(order) = life_order {
+                    return life_replacement::suspend(self, meta, order.proposal, order.options);
+                }
+                self.commit_prepared_plan(meta, source, *plan, priority_holder)
+            }
+            Ok(BoundaryPreparation::Discard {
+                player,
+                source,
+                cards,
+                random_witnesses,
+            }) => discard_replacement::suspend_with_witnesses(
+                self,
+                meta,
+                player,
+                source,
+                cards,
+                random_witnesses,
+            ),
+            Ok(BoundaryPreparation::DrawSelection {
+                effect,
+                player,
+                spec,
+            }) => draw_selection_replacement::suspend(self, meta, effect, player, spec),
+            Ok(BoundaryPreparation::OutsideCard {
+                effect,
+                player,
+                source,
+                candidates,
+            }) => outside_game_replacement::suspend(self, meta, effect, player, source, candidates),
+            Ok(BoundaryPreparation::DrawReplacement { proposal, options }) => {
+                skip_replacement::suspend_draw_choice(self, meta, proposal, options)
+            }
+            Err(error) => faulted(error),
+        }
+    }
+
+    /// Query replacements without opening a decision or committing any events.
+    pub(in crate::game) fn prepare_boundary_plan(
+        &self,
+        plan: BoundaryPlan,
+    ) -> Result<BoundaryPreparation, crate::game::EngineFault> {
+        let plan = super::super::face_down_cast::plan_reveals(self, plan);
+        self.prepare_after_life_replacements(life_replacement::plan(self, plan)?)
+    }
+
+    fn prepare_after_life_replacements(
+        &self,
+        plan: BoundaryPlan,
+    ) -> Result<BoundaryPreparation, super::EngineFault> {
+        let plan = match discard_replacement::plan(self, plan)? {
+            discard_replacement::DiscardReplacementPlan::Complete(plan) => *plan,
+            discard_replacement::DiscardReplacementPlan::Choice {
+                player,
+                source,
+                cards,
+                random_witnesses,
+            } => {
+                return Ok(BoundaryPreparation::Discard {
+                    player,
+                    source,
+                    cards,
+                    random_witnesses,
+                });
+            }
+        };
+        let plan = match draw_selection_replacement::plan(self, plan)? {
+            draw_selection_replacement::Plan::Complete(plan) => *plan,
+            draw_selection_replacement::Plan::Choice {
+                effect,
+                player,
+                spec,
+            } => {
+                return Ok(BoundaryPreparation::DrawSelection {
+                    effect,
+                    player,
+                    spec,
+                });
+            }
+        };
+        let plan = match outside_game_replacement::plan(self, plan)? {
+            outside_game_replacement::Plan::Complete(plan) => *plan,
+            outside_game_replacement::Plan::Choice {
+                effect,
+                player,
+                source,
+                candidates,
+            } => {
+                return Ok(BoundaryPreparation::OutsideCard {
+                    effect,
+                    player,
+                    source,
+                    candidates,
+                });
+            }
+        };
+        Ok(
+            match skip_replacement::plan_draw_replacements(self, plan)? {
+                skip_replacement::DrawReplacementPlan::Complete(plan) => {
+                    BoundaryPreparation::Ready(plan)
+                }
+                skip_replacement::DrawReplacementPlan::Choice { proposal, options } => {
+                    BoundaryPreparation::DrawReplacement { proposal, options }
+                }
+            },
+        )
+    }
+
+    /// Commit a plan whose replacements were queried against its staged prefix.
+    pub(in crate::game) fn commit_prepared_plan(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        plan: BoundaryPlan,
+        priority_holder: Option<PlayerId>,
+    ) -> MagicOutcome {
+        self.commit_prepared_initial(meta, source, initial_mutations(plan), priority_holder)
+    }
+
+    pub(in crate::game) fn commit_prepared_initial(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        initial: super::InitialPlan,
+        priority_holder: Option<PlayerId>,
+    ) -> MagicOutcome {
+        self.commit_prepared_initial_with_prefixes(
+            meta,
+            source,
+            Vec::new(),
+            initial,
+            priority_holder,
+        )
+    }
+
+    pub(in crate::game) fn commit_prepared_initial_with_prefixes(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        initial_prefixes: Vec<Vec<crate::state::ResolutionMutation>>,
+        initial: super::InitialPlan,
+        priority_holder: Option<PlayerId>,
+    ) -> MagicOutcome {
+        let suspended = crate::game::mana_damage::clear_completed_cursor(self)
+            .or_else(|| crate::game::resolution_evaluation::clear_completed_cursor(self))
+            .or_else(|| skip_replacement::clear_completed_draw_cursor(self))
+            .or_else(|| life_replacement::clear_completed_cursor(self))
+            .or_else(|| outside_game_replacement::clear_completed_cursor(self))
+            .or_else(|| draw_selection_replacement::clear_completed_cursor(self))
+            .or_else(|| discard_replacement::clear_completed_cursor(self))
+            .or_else(|| crate::game::draw_choose_cards_pay_life::clear_completed_cursor(self))
+            .or_else(|| crate::game::chosen_hand_discard::clear_completed_cursor(self))
+            .or_else(|| crate::game::resource_equalization::clear_completed_cursor(self))
+            .or_else(|| crate::game::each_player_discard_up_to_damage::clear_completed_cursor(self))
+            .or_else(|| crate::game::each_player_put_permanent::clear_completed_cursor(self));
+        self.invalidate_changed_commit_hash();
+        let base_revision = self.state.revision;
+        let progress = match run_state_based_transaction(
+            &mut self.state,
+            crate::game::query_environment::RulesEnvironment::new(
+                &self.pack,
+                &self.characteristic_rules,
+                self.cost_query_regions.as_deref(),
+            ),
+            BoundaryTransactionPlan {
+                meta,
+                source,
+                initial_prefixes,
+                initial,
+                priority_holder,
+                work_budget: self.work_budget,
+                execution_mode: self.execution_mode,
+            },
+        ) {
+            Ok(progress) => progress,
+            Err(error) => {
+                self.in_flight = suspended;
+                return faulted(error);
+            }
+        };
+        self.finish_boundary_progress(meta, base_revision, progress)
+    }
+}

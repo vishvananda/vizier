@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.combat.entry_cannot_block_land_target_reenters";
+case = "When Smoldering Spires' target leaves before resolution, its recast incarnation can block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "land", "blocking-restriction", "object-identity", "enters-triggered-ability"];
+covers = ["305.1", "400.7", "509.1b", "603.3d", "603.6a", "608.2b", "702.8a"];
+
+state {
+  mana B = { blue: 1, colorless: 3, green: 1 };
+  card oracle "cfa3288d-e521-4a13-bcb3-7950a94e1746" as $spires { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "f9ca35e1-24c5-46f4-a666-0dfe2c920e8b" as $subject { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+}
+
+actions {
+  A play $spires;
+  A choose for $spires choice 0 = $subject;
+  A pass priority;
+  B cast $bounce targeting $subject hold;
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast $subject hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$subject -> $attacker];
+}

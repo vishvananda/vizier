@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.KHM.clarion-spirit";
+case = "Clarion Spirit creates a flying Spirit after your second spell in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "triggered-ability", "second-spell", "token", "flying"];
+covers = ["601.2", "603.2", "110.5", "702.9a"];
+
+state {
+  mana B = { red: 2, white: 2, colorless: 4 };
+  card "Island" as $draw { owner = B; zone = library; }
+  mana A = { white: 7 };
+}
+
+actions {
+  A cast "Clarion Spirit" as $spirit;
+  A cast "Healing Salve" as $second_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast "Healing Salve" as $third_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [] at B;
+  B attack [] at A;
+  B cast "Healing Salve" as $opponent_first choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B cast "Healing Salve" as $opponent_second choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A cast "Healing Salve" as $next_first choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  B pass priority;
+  A cast "Healing Salve" as $next_second choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  B pass priority;
+  A cast "Healing Salve" as $next_third choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  B cast "Fault Line" as $damage choosing { variable x = 4; };
+}

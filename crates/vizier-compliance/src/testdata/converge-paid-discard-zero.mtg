@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.converge.discard_zero";
+case = "Target player chooses the converge discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+definitions {
+  card @subject { name = "Generic Paid Color Subject"; types = [sorcery]; mana_cost = [colorless 3];  oracle_text = "Converge — Target player discards X cards, where X is the number of colors of mana spent to cast this spell."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Mountain" as $first { owner = B; zone = hand; }
+  card "Forest" as $second { owner = B; zone = hand; }
+  card "Island" as $kept { owner = B; zone = hand; }
+  mana A = { colorless: 3, black: 2, blue: 1 };
+}
+
+actions {
+  A cast $subject targeting B;
+
+}

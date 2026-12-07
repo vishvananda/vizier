@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MIR.savage-twister";
+case = "Savage Twister deals chosen X damage to every creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Savage Twister", "spell", "damage", "mass-effect", "all-creatures"];
+covers = ["107.3", "107.3a", "107.3i", "120.3a", "608.2c"];
+
+state {
+  card "Ageless Guardian" as $survivor { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Savage Twister" as $spell { owner = A; zone = hand; }
+  card "Colorful Feiyi Sparrow" as $flyer { owner = A; controller = A; zone = battlefield; }
+  card "Staunch Shieldmate" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { variable x = 3; };
+}

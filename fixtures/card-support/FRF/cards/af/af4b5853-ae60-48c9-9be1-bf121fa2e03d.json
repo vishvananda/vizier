@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Gore Swine",
+  "oracle_id": "af4b5853-ae60-48c9-9be1-bf121fa2e03d",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FRF.gore-swine"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FRF.gore-swine",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

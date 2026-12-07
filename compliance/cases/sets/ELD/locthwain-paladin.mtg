@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ELD.locthwain-paladin";
+case = "Adamant requires three mana of the specified color; Locthwain Paladin gains an Adamant counter and Menace permits only a two-creature block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Locthwain Paladin", "Adamant", "Menace", "blocking", "black-mana"];
+covers = ["509.1b", "509.1c", "601.2h", "702.110", "207.2c", "614.12"];
+
+state {
+  card "Locthwain Paladin" as $paladin { owner = A; zone = A.hand; }
+  card "Locthwain Paladin" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloom Pangolin" as $blocker_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloom Pangolin" as $blocker_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Locthwain Paladin" as $below { owner = A; zone = A.hand; };
+  card "Locthwain Paladin" as $wrong { owner = A; zone = A.hand; };
+  mana A = { black: 6, red: 6 };
+}
+
+actions {
+  A cast $paladin;
+  A payment spend black;
+  A payment spend black;
+  A payment spend black;
+  A payment spend red;
+  A payment commit;
+  A cast $below;
+  A payment spend black;
+  A payment spend black;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A cast $wrong;
+  A payment spend black;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A attack [$attacker] at B hold;
+  B block [$blocker_one -> $attacker, $blocker_two -> $attacker];
+}

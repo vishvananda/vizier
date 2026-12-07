@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.2ED.mind_twist_random_discard";
+case = "Mind Twist makes its target discard X cards at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Mind Twist", "chosen-x", "discard", "random", "targeting"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "601.2c", "601.2f", "608.2c", "701.9a", "701.9b"];
+
+state {
+  card "Mind Twist" as $mind_twist { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $first { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $second { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $third { owner = B; controller = B; zone = hand; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $mind_twist choosing {
+    target_group 1 = [B];
+    variable x = 2;
+  };
+}

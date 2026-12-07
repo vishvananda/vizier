@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.ORI.mage-ring-network";
+case = "Mage-Ring Network stores three counters and spends two for two colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Mage-Ring Network", "land", "activated-ability", "mana", "counter", "tap"];
+covers = ["106.1", "122.1a", "602.2b", "605.1a", "605.3a", "608.2c"];
+
+state {
+  card "Woolly Loxodon" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $generic_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $generic_two { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $draw_mana { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $second_consumer { owner = A; zone = hand; }
+  card "Mage-Ring Network" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Mage-Ring Network" as $storage_source { owner = A; controller = A; zone = battlefield; }
+  card "Twiddle" as $first_untapper { owner = A; zone = hand; }
+  card "Twiddle" as $second_untapper { owner = A; zone = hand; }
+  card "Twiddle" as $third_untapper { owner = A; zone = hand; }
+  card "Spatial Contortion" as $consumer { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 3, colorless: 2 };
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A activate $storage_source ability printed 2;
+  A cast $first_untapper targeting $storage_source;
+  A choose for $first_untapper choice 0 = untap;
+  A activate $storage_source ability printed 2;
+  A cast $second_untapper targeting $storage_source;
+  A choose for $second_untapper choice 0 = untap;
+  A activate $storage_source ability printed 2;
+  A cast $third_untapper targeting $storage_source;
+  A choose for $third_untapper choice 0 = untap;
+  A activate $storage_source ability printed 3 choosing { variable x = 2; };
+  A activate $generic_one ability printed 1;
+  A cast $consumer targeting $witness hold;
+  A payment spend colorless;
+  A payment spend blue;
+  A payment commit;
+  A activate $generic_two ability printed 1;
+  A cast $second_consumer targeting $witness hold;
+  A payment spend colorless;
+  A payment spend blue;
+  A payment commit;
+  A activate $draw_mana ability printed 1;
+  A cast "Reach Through Mists" as $cantrip;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.stack.flying_ward_2_paid";
+case = "Flying with ward 2 preserves a targeting spell only after paying the printed cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "flying", "ward", "waterbend"];
+covers = ["702.9a", "702.21a", "701.67a", "118.12"];
+
+state {
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "cddbd819-4895-4712-b44b-d6b51f3d8646" as $subject { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 2 };
+}
+actions {
+  A cast $bolt targeting $subject;
+  A payment auto;
+  A pass priority; B pass priority;
+}

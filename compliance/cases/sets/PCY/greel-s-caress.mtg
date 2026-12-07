@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.PCY.greel-s-caress";
+case = "Greel's Caress flashes onto an opponent's creature and gives it -3/-0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Greel's Caress", "flash", "aura", "power-toughness"];
+covers = ["303.4", "601.3", "611.3a", "613.4c", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Greel's Caress" as $aura { owner = A; controller = A; zone = hand; }
+  card "Minotaur Abomination" as $host { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $aura targeting $host;
+  B attack [$host] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

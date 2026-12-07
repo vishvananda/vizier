@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.three_target_pumps_reuse_target";
+case = "Three independent target slots may apply their modifiers to one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "targeting", "power-toughness"];
+covers = ["601.2c", "608.2c", "613.4c"];
+
+template {
+  subject @spell from "Seeds of Strength";
+  parameters { pool = {green: 1, white: 1}; power = 13; toughness = 13; }
+}
+
+state {
+  mana A = %{pool};
+  card @spell as $spell { owner = A; zone = hand; }
+  card "Gigantosaurus" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$target];
+    target_group 2 = [$target];
+    target_group 3 = [$target];
+  };
+}

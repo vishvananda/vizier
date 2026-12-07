@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.treasure_paid_graveyard_return_rejects_nontreasure";
+case = "A graveyard return cost cannot sacrifice a non-Treasure artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "sacrifice", "treasure", "activated-ability", "negative-boundary"];
+covers = ["400.3", "602.2b", "608.2c", "701.21a"];
+
+state {
+  card oracle "73da9297-4c7c-4388-820f-1189b5aa0b98" as $source { owner = A; zone = graveyard; }
+  card oracle "56f5ed8d-ef53-4766-9ef3-1e24a10e267b" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = B; controller = A; zone = battlefield; }
+  card oracle "56f5ed8d-ef53-4766-9ef3-1e24a10e267b" as $spare { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 3 choosing { sacrifice = $first; sacrifice = $second; };
+}

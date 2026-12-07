@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.chosen_basic_land_type_pair_rejects_repeat";
+case = "One choice of two basic land types excludes the first type from the second offer after restore";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "choice", "replacement", "persistence:distinct-basic-land-types"];
+covers = ["305.6", "608.3b", "614.1c", "614.12"];
+
+state {
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Illusionary Terrain" as $pair;
+  A choose for $pair choice 0 = island;
+  checkpoint;
+  A choose for $pair choice 1 = island;
+}

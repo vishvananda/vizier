@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.saga.read_ahead_effect_entry";
+case = "An effect entry starts at chapter 2 and resolves only the appropriate chapter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saga", "lore", "chapter", "persistence:saga-read-ahead-effect-entry"];
+covers = ["714.2", "714.3", "714.4", "702.155", "704.5s"];
+
+definitions {
+  card @subject { name = "Generic Effect Entry Saga"; types = [enchantment, creature]; subtypes = [Saga]; power = 1; toughness = 3; oracle_text = "Read ahead\nI — You gain 1 life.\nII — You gain 2 life.\nIII — You gain 3 life."; }
+  card @revival { name = "Generic Revival"; types = [sorcery]; oracle_text = "Return target creature card from your graveyard to the battlefield."; }
+}
+state {
+  card @subject as $subject { owner = A; zone = graveyard; }
+}
+actions {
+  A cast @revival as $revival targeting $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $revival choice 0 = 2;
+  A pass priority; B pass priority;
+}

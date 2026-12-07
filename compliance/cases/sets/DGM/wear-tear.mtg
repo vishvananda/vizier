@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DGM.wear-tear";
+case = "Wear and Tear each alone and fused destroy only the targets of the selected halves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:DGM", "fuse", "casting", "parsed-oracle"];
+covers = ["702.102a", "702.102b", "702.102c", "702.102d", "601.2", "608.2c"];
+
+
+state {
+  card "Wear // Tear" as $left { owner = A; zone = hand; }
+  card "Wear // Tear" as $right { owner = A; zone = hand; }
+  card "Wear // Tear" as $both { owner = A; zone = hand; }
+  card "Tormod's Crypt" as $a1 { owner = B; zone = battlefield; }
+  card "Seal of Cleansing" as $e1 { owner = B; zone = battlefield; }
+  card "Tormod's Crypt" as $a2 { owner = B; zone = battlefield; }
+  card "Seal of Cleansing" as $e2 { owner = B; zone = battlefield; }
+  card "Tormod's Crypt" as $a3 { owner = B; zone = battlefield; }
+  card "Seal of Cleansing" as $e3 { owner = B; zone = battlefield; }
+  mana A = { red: 2, white: 2, colorless: 2 };
+}
+
+actions {
+  A cast $left choosing { mode_group 1 = [mode 1]; target_group 1 = [$a1]; };
+  A cast $right choosing { mode_group 1 = [mode 2]; target_group 1 = [$e2]; };
+  A cast $both choosing { mode_group 1 = [mode 3]; target_group 1 = [$a3]; target_group 2 = [$e3]; };
+}

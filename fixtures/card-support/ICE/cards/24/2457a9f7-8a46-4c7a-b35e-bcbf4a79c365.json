@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Tor Giant",
+  "oracle_id": "2457a9f7-8a46-4c7a-b35e-bcbf4a79c365",
+  "collector_numbers": [
+    "220"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ICE.tor-giant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.tor-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

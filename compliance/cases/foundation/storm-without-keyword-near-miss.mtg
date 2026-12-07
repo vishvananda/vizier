@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.storm.without_keyword_near_miss";
+case = "An ordinary spell is not copied despite earlier casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "storm", "spell-copy", "stack"];
+covers = ["702.40a", "707.10"];
+
+state {
+  mana A = { white: 1 };
+  player A { life = 20; }
+  player B { life = 20; spells_cast = 2; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B pass priority;
+}

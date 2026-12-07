@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.lantern-of-revealing";
+case = "Lantern of Revealing can put the land it inspected onto the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Lantern of Revealing"];
+covers = ["401.2", "401.3", "608.2c", "701.20b"];
+
+state {
+  card oracle "00e25126-b807-4753-ba63-9a533755e5ce" as $lantern { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $lantern ability printed 2;
+  A choose for $lantern choice 0 = $top;
+}

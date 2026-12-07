@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Vampire of the Dire Moon",
+  "oracle_id": "5a938371-8428-48e3-85ed-6a84a39b29c6",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.M20.vampire-of-the-dire-moon",
+    "set.M20.vampire-of-the-dire-moon.deathtouch",
+    "set.M20.vampire-of-the-dire-moon.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.vampire-of-the-dire-moon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M20.vampire-of-the-dire-moon.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M20.vampire-of-the-dire-moon.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Kitesail Scout",
+  "oracle_id": "b365a7dd-fed1-40f8-9544-2b5bc1af761c",
+  "collector_numbers": [
+    "33"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BFZ.kitesail-scout",
+    "set.BFZ.kitesail-scout.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.kitesail-scout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Kor\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.BFZ.kitesail-scout.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

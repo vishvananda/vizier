@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.meld.entry_integer_choice";
+case = "The combined face chooses its entry number before entering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["meld", "parsed-oracle", "boundary:recipient-root-order"];
+covers = ["701.42", "603.6a"];
+definitions {
+  card @return { name = "Generic Grave Entry Return"; types = [instant]; abilities { spell move_target source_controller_battlefield from your graveyard card_type creature; } }
+  card @ally { name = "Generic Meld Companion"; types = [creature]; power = 2; toughness = 4; }
+}
+state {
+  mana A = { colorless: 1 };
+  card "Generic Graveyard Hand Reset" as $reset { owner = A; zone = A.graveyard; }
+  card "Generic Graveyard Hand Reset" as $declined { owner = B; zone = B.graveyard; }
+  card "Generic Graveyard Hand Reset" as $from_hand { owner = A; zone = A.hand; }
+  card "Generic Graveyard Hand Reset" as $old_a { owner = A; zone = A.hand; }
+  card "Generic Graveyard Hand Reset" as $old_b { owner = B; zone = B.hand; }
+  card "Generic Graveyard Hand Reset" as $draw1 { owner = A; zone = A.library; }
+  card "Generic Graveyard Hand Reset" as $draw2 { owner = A; zone = A.library; }
+  card "Generic Graveyard Hand Reset" as $draw3 { owner = A; zone = A.library; }
+
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Generic Integer Meld Front" as $front { owner = A; controller = A; zone = battlefield; }
+  card "Generic Integer Meld Partner" as $partner { owner = A; controller = A; zone = battlefield; }
+  card @ally as $ally { owner = A; controller = A; zone = battlefield; }
+  card @ally as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $from_hand;
+  A cast @return as $return_a targeting $reset;
+  A choose for $reset choice 0 = true;
+  A pass priority;
+  B cast @return as $return_b targeting $declined;
+  B choose for $declined choice 0 = false;
+
+  A activate $front ability printed 1;
+  A choose for $front choice 0 = $partner;
+  A variables x = 2;
+}

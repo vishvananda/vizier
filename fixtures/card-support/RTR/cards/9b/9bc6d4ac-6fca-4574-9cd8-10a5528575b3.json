@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Skyline Predator",
+  "oracle_id": "9bc6d4ac-6fca-4574-9cd8-10a5528575b3",
+  "collector_numbers": [
+    "50"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.RTR.skyline-predator",
+    "set.RTR.skyline-predator.flash",
+    "set.RTR.skyline-predator.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.skyline-predator",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.skyline-predator.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.RTR.skyline-predator.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

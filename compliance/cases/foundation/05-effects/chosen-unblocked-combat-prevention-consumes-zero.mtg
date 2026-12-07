@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.chosen_unblocked_combat_prevention_consumes_zero";
+case = "A chosen combat shield survives a hit it cannot reduce and applies to the next larger hit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "combat", "double-strike", "prevention", "boundary:recipient-root-order", "persistence:partial-combat-shield"];
+covers = ["510.4", "609.7", "609.7b", "615.1a", "615.7", "615.8"];
+
+state {
+  card "Forcefield" as $forcefield { owner = B; controller = B; zone = battlefield; }
+  card "Fencing Ace" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B activate $forcefield ability printed 1;
+  B choose for $forcefield choice 0 = $attacker;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast "Giant Growth" as $pump targeting $attacker;
+  A pass priority;
+  B pass priority;
+}

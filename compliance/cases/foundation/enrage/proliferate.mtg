@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.enrage.proliferate";
+case = "Damage triggers a typed proliferate choice including multiple counter kinds and an empty selection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:enrage", "parsed-oracle", "damage", "trigger"];
+covers = ["207.2c", "120.8", "603.2", "603.3"];
+
+
+state {
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $ping1 { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $ping2 { owner = A; zone = hand; }
+  mana A = { green: 2 };
+  player B { life = 20; counters = {"poison": 2, "charge": 1}; }
+  card oracle "cc545c68-829f-4c57-94d2-cd1edf2667a7" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $marked { owner = A; controller = A; zone = battlefield; counters = {"charge": 2, "+1/+1": 1}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = B; controller = B; zone = battlefield; counters = {"charge": 4}; }
+}
+
+actions {
+  A cast $ping1 targeting $subject;
+  A choose for $subject choice 0 = [$marked, B];
+  A cast $ping2 targeting $subject;
+  A choose for $subject choice 0 = [];
+}

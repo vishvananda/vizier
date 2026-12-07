@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Slaughter",
+  "oracle_id": "37de575d-15d4-42a2-a3d2-3855fb6ab110",
+  "collector_numbers": [
+    "74"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.countered",
+    "foundation.buyback.life_insufficient",
+    "foundation.buyback.life_paid",
+    "foundation.buyback.life_unpaid",
+    "foundation.effects.constrained_destroy_rejects_black_creature",
+    "foundation.effects.destroy_creature_prohibits_regeneration"
+  ],
+  "set_cases": [
+    "set.EXO.slaughter"
+  ]
+}

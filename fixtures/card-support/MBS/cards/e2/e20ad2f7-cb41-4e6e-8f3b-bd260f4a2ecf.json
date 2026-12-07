@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Tine Shrike",
+  "oracle_id": "e20ad2f7-cb41-4e6e-8f3b-bd260f4a2ecf",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.infect_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.MBS.tine-shrike",
+    "set.MBS.tine-shrike.flying",
+    "set.MBS.tine-shrike.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.tine-shrike",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MBS.tine-shrike.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MBS.tine-shrike.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

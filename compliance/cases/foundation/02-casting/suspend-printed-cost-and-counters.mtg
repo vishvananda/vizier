@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.casting.suspend_printed_cost_and_counters";
+case = "Paying the printed suspend cost exiles the card with its printed time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "suspend", "time-counter", "class-template"];
+covers = ["702.62"];
+
+template {
+  subject @subject from "Giant Dustwasp";
+  parameters {
+    pool = { green: 1, colorless: 1 };
+    position = 2;
+    count = 4;
+  }
+}
+
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  mana A = %{pool};
+}
+
+actions { A activate $subject ability printed %{position}; }

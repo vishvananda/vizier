@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Infuriate",
+  "oracle_id": "d23119ca-73d1-4a48-a8d0-dab8919d891f",
+  "collector_numbers": [
+    "145"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.M20.infuriate",
+    "set.M20.infuriate.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.infuriate",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.M20.infuriate.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "power_change": 3,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

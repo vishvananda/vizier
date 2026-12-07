@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ONE.the-fair-basilica";
+case = "The Fair Basilica enters tapped, adds white mana, and sacrifices itself to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "The Fair Basilica", "land", "enters-tapped", "mana", "white", "tap", "sacrifice", "draw"];
+covers = ["106.1", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "701.17a", "121.2a"];
+
+state {
+  card "The Fair Basilica" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "The Fair Basilica" as $mana_spell_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "The Fair Basilica" as $mana_cost_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "The Fair Basilica" as $sacrifice { owner = A; controller = A; zone = battlefield; tapped = false; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Urza's Bauble" as $drawn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A play $entered;
+  A activate $mana_spell_source ability printed 2;
+  A cast "Gerrard's Battle Cry" as $payment_spell;
+  A activate $mana_cost_source ability printed 2;
+  A activate $sacrifice ability printed 3;
+}

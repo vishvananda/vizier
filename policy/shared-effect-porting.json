@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "comment": "Reviewed port families in priority order, not a claim that every game-owned effect must move. Runtime status is family-level and includes retained adapters. Unlisted variants remain explicitly unreviewed.",
+  "families": [
+    {
+      "name": "draw-and-damage",
+      "variants": [
+        "Draw",
+        "DealDamage"
+      ],
+      "runtime": {
+        "status": "partial",
+        "note": "Authoring primitives, draw stepping, damage interception and completion are shared. Magic retains draw event staging and game-specific damage/replacement hooks; a shared AST is not proof that the entire procedure is shared.",
+        "evidence": [
+          "crates/vizier-engine/src/draw.rs",
+          "crates/vizier-engine/src/damage.rs",
+          "crates/vizier-magic/src/game/command_draw.rs",
+          "crates/vizier-magic/src/game/draw.rs",
+          "crates/vizier-magic/src/state/event_damage_completion.rs"
+        ]
+      },
+      "port": "Keep the existing primitives. Treat remaining draw staging as a separate runtime seam with suspension and recipient-root proof."
+    },
+    {
+      "name": "continuous-stat-modification",
+      "variants": [
+        "Pump",
+        "StaticPowerToughness",
+        "ScaleCharacteristics",
+        "ScaleCharacteristicsByCounters",
+        "DefineCharacteristics",
+        "SetBaseCharacteristics",
+        "ModifyCharacteristicsOfSet"
+      ],
+      "runtime": {
+        "status": "partial",
+        "note": "Checked counter/stat arithmetic is shared. Continuous-effect creation, selection, duration and Magic layer application remain game-owned; layer order stays a Magic rule.",
+        "evidence": [
+          "crates/vizier-engine/src/counter.rs",
+          "crates/vizier-magic/src/state/characteristics/counter_designation.rs",
+          "crates/vizier-magic/src/state/characteristics/effect_application.rs",
+          "crates/vizier-magic/src/game/effect_creation_continuous.rs"
+        ]
+      },
+      "port": "Five count-scaled, counter-scaled, definition, base-setting and selected-set forms now use shared characteristic operands with game-owned keys, expressions, selection and riders. Pump and StaticPowerToughness remain pending while worker overlaps settle. Magic retains layer order and count timing. Catalog bytes and semantic tags are preserved. See design/shared-effect-porting.md for validation and landing status.",
+      "legacy_names": {
+        "CountScaledPowerToughness": "ScaleCharacteristics",
+        "PowerToughnessByCounters": "ScaleCharacteristicsByCounters",
+        "StaticDefinePowerToughness": "DefineCharacteristics",
+        "SetBasePowerToughness": "SetBaseCharacteristics",
+        "PumpObjectSet": "ModifyCharacteristicsOfSet"
+      }
+    },
+    {
+      "name": "counters",
+      "variants": [
+        "ChangeSourceCounters",
+        "ChangeObjectCounters",
+        "ApplyPlayerCounters",
+        "DistributeCounters",
+        "EntersWithCounters",
+        "EntersWithVariableCounters"
+      ],
+      "runtime": {
+        "status": "partial",
+        "note": "Counter storage, validation and characteristic deltas are shared. Placement/removal proposals, entry integration and distributions still use Magic procedures.",
+        "evidence": [
+          "crates/vizier-engine/src/counter.rs",
+          "crates/vizier-magic/src/game/source_counter.rs",
+          "crates/vizier-magic/src/game/core_action_counter_distribution.rs",
+          "crates/vizier-magic/src/game/entry_counters.rs"
+        ]
+      },
+      "port": "Player application and distribution now use shared counter-kind and numeric operands with game-owned recipients, admission, allocation and decision timing. Object changes use the shared primitive (5a5474da28); source changes and both entry forms remain pending. Entry forms may remain game envelopes around the primitive; do not turn entering the battlefield into a base rule. See design/shared-effect-porting.md for validation and landing status."
+    },
+    {
+      "name": "prevention-shields",
+      "variants": [
+        "PreventDamage",
+        "ReplaceDamage"
+      ],
+      "runtime": {
+        "status": "partial",
+        "note": "Shield arithmetic and interception ordering are shared. Source/recipient predicates, shield creation and riders remain Magic adapters.",
+        "evidence": [
+          "crates/vizier-engine/src/prevention.rs",
+          "crates/vizier-engine/src/damage_interception.rs",
+          "crates/vizier-magic/src/game/prevention_matching.rs",
+          "crates/vizier-magic/src/game/prevention_interception.rs",
+          "crates/vizier-magic/src/game/effect_creation_prevention.rs"
+        ]
+      },
+      "port": "Authoring extraction implemented with typed game leaves for source, recipient and rider; the enclosing ability retains duration. Magic preserves tags 45 and 91. Runtime ownership remains partial; authoring extraction does not claim a new consumption/resumption procedure. See design/shared-effect-porting.md for packet validation and landing status."
+    },
+    {
+      "name": "keyword-grants",
+      "variants": [
+        "GrantKeyword",
+        "RemoveKeyword",
+        "RelatedObjectsGainKeyword",
+        "RemoveKeywordFromAttachedWhileSource"
+      ],
+      "runtime": {
+        "status": "game_owned",
+        "note": "Captured keyword mutation is currently Magic-owned. The keyword registry and rules stay game-owned even after a neutral grant/remove operation is shared.",
+        "evidence": [
+          "crates/vizier-magic/src/game/effect_creation_keyword.rs"
+        ]
+      },
+      "port": "Share grant/remove operands over game-owned keyword IDs, selectors and durations. Preserve attached/source-lifetime conditions in adapters. Four variants form one coherent packet."
+    },
+    {
+      "name": "zone-moves",
+      "variants": [
+        "MoveTarget",
+        "MoveSource",
+        "MoveObjectSet",
+        "MoveAttachedObject",
+        "MoveResolutionObject"
+      ],
+      "runtime": {
+        "status": "partial",
+        "note": "The zone transition kernel is shared. Magic retains zone names, replacement hooks, follow-up execution and source/attachment selection.",
+        "evidence": [
+          "crates/vizier-magic/src/state/transition.rs",
+          "crates/vizier-magic/src/state/transition_kernel.rs",
+          "crates/vizier-magic/src/state/transition_apply.rs",
+          "crates/vizier-magic/src/game/zone_move.rs"
+        ]
+      },
+      "port": "Target, selected-set, attached-object, source and resolution-object movement use shared primitives with game-owned identity, destination, follow-up and entry-policy leaves. Source follow-ups are a game-owned operand of the shared source move; MoveSourceThen folded into MoveSource (893cbae3be). Runtime transition ownership is unchanged. See design/shared-effect-porting.md for validation and landing status."
+    },
+    {
+      "name": "life",
+      "variants": [
+        "LifeGain",
+        "LoseLife"
+      ],
+      "runtime": {
+        "status": "game_owned",
+        "note": "Life changes and replacement/trigger policy currently remain Magic-owned. A neutral resource delta must not erase gain-versus-loss semantics or treat another game's resource as health.",
+        "evidence": [
+          "crates/vizier-magic/src/state/event.rs",
+          "crates/vizier-magic/src/game/life_replacement.rs",
+          "crates/vizier-magic/src/game/life_change_triggers.rs"
+        ]
+      },
+      "port": "Share only the numeric resource-change authoring operands first, with game recipient/resource policy. LifeGain is shared (b9f19899f5); LoseLife remains pending and keeps its existing tag. Payment is separate."
+    },
+    {
+      "name": "stored-integer-choices",
+      "variants": [
+        "ChooseStoredInteger"
+      ],
+      "runtime": {
+        "status": "game_owned",
+        "note": "Stored object values, chooser admission and decision suspension remain Magic procedures. Only the bounded-choice authoring operand moved.",
+        "evidence": [
+          "crates/vizier-magic/src/game/stored_integer.rs"
+        ]
+      },
+      "port": "Shared bounded integer choice with typed recipient and slot leaves. Magic retains source-only admission, inclusive bounds and the legacy tag. The entry wrapper and ScalarValueChoice remain separate."
+    },
+    {
+      "name": "region-shuffle-and-ownership",
+      "variants": [
+        "ShuffleRegion",
+        "ChangeResolutionObjectOwner"
+      ],
+      "legacy_names": {
+        "ShuffleLibrary": "ShuffleRegion"
+      },
+      "runtime": {
+        "status": "game_owned",
+        "note": "Magic retains entropy consumption, visibility, captured incarnation resolution, region gating and ownership mutation. This packet changes authoring representation only.",
+        "evidence": [
+          "crates/vizier-magic/src/game/core_action_plan.rs",
+          "crates/vizier-content-magic-compiler/src/compiler_resolution_movement.rs"
+        ]
+      },
+      "port": "Shared region shuffle and captured-object ownership operands. MagicLibraryRegion admits only the pre-existing player-selected library, preserving its tag and encoding."
+    }
+  ]
+}

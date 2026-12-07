@@ -1,0 +1,10 @@
+legal;
+$subject.zone = battlefield;
+$subject.counter["+1/+1"] = 1;
+$tied.zone = battlefield;
+$tied.counter["+1/+1"] = absent;
+$lost.zone = battlefield;
+$lost.counter["+1/+1"] = absent;
+A.library.objects = [$a_top, $a_bottom];
+B.library.objects = [$b_bottom, $b_top];
+stack.objects = [];

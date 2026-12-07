@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Snapping Drake",
+  "oracle_id": "e15060c3-3773-4548-8747-ff59dcf2b519",
+  "collector_numbers": [
+    "67",
+    "67d"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.snapping-drake",
+    "set.10E.snapping-drake.flying",
+    "set.M10.snapping-drake",
+    "set.M10.snapping-drake.flying",
+    "set.M19.snapping-drake",
+    "set.M19.snapping-drake.flying",
+    "set.M20.snapping-drake",
+    "set.M20.snapping-drake.flying",
+    "set.POR.snapping-drake",
+    "set.POR.snapping-drake.flying",
+    "set.RAV.snapping-drake",
+    "set.RAV.snapping-drake.flying",
+    "set.S99.snapping-drake",
+    "set.S99.snapping-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.snapping-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.POR.snapping-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

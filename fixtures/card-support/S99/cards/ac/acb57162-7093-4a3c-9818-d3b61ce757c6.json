@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Sea Eagle",
+  "oracle_id": "acb57162-7093-4a3c-9818-d3b61ce757c6",
+  "collector_numbers": [
+    "50"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.8ED.sea-eagle",
+    "set.8ED.sea-eagle.flying",
+    "set.S99.sea-eagle",
+    "set.S99.sea-eagle.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.sea-eagle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.S99.sea-eagle.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ZNR.spoils-of-adventure";
+case = "Spoils of Adventure discounts three controlled party members and draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Spoils of Adventure", "party", "cost-reduction", "draw", "life"];
+covers = ["601.2f", "601.2h", "700.8", "700.8a", "700.8b"];
+
+state {
+  mana A = { colorless: 1, white: 1, blue: 1 };
+  card "Keepers of the Faith" as $cleric { owner = A; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $rogue { owner = A; controller = A; zone = battlefield; }
+  card "Oreskos Swiftclaw" as $warrior { owner = A; controller = A; zone = battlefield; }
+  card "Fugitive Wizard" as $wizard { owner = A; controller = B; zone = battlefield; }
+  card "Spoils of Adventure" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $left;
+    card "Forest" as $draw_one;
+    card "Forest" as $draw_two;
+    card "Forest" as $draw_three;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment spend blue;
+  A pass priority;
+  B pass priority;
+}

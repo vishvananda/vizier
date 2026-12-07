@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.TMP.frog-tongue";
+case = "Frog Tongue draws on entry and lets its enchanted creature block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Frog Tongue", "aura", "attachment", "draw", "reach"];
+covers = ["303.4", "603.2", "603.6a", "608.2c", "611.3b", "702.17a", "702.17b", "702.17c"];
+
+definitions {
+  card @bear { name = "Generic Frog Tongue Bear"; types = [creature]; power = 2; toughness = 2; }
+  card @flyer { name = "Generic Frog Tongue Flyer"; types = [creature]; power = 1; toughness = 3; abilities { keyword flying; } }
+}
+
+state {
+  mana A = { green: 1 };
+  card @bear as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Frog Tongue" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+  card @flyer as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $aura targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$bear -> $flyer];
+}

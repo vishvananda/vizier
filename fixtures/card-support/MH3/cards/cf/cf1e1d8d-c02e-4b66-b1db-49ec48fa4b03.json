@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Wither and Bloom",
+  "oracle_id": "cf1e1d8d-c02e-4b66-b1db-49ec48fa4b03",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_attack_power_toughness_pump_expires",
+    "foundation.effects.target_counter_cantrip_minus_draw",
+    "foundation.renew.rejects_combat",
+    "foundation.renew.rejects_repeat",
+    "foundation.renew.rejects_stack",
+    "foundation.renew.rejects_underpayment",
+    "foundation.renew.unlabelled"
+  ],
+  "set_cases": [
+    "set.MH3.wither-and-bloom"
+  ]
+}

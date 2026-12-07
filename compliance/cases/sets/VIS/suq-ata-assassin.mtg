@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.VIS.suq-ata-assassin";
+case = "Fear allows artifact and black blockers while only the unblocked attacker gives poison even when all combat damage is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Suq'Ata Assassin", "fear", "combat", "unblocked", "poison", "trigger"];
+covers = ["508.1a", "509.1h", "603.1", "603.2", "603.3", "120.3b", "702.36a", "702.36b"];
+
+state {
+  mana A = { green: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Suq'Ata Assassin" as $artifact_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Suq'Ata Assassin" as $black_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Suq'Ata Assassin" as $open_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter" as $artifact_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Drudge Skeletons" as $black_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Fog" as $fog;
+  A attack [$artifact_attacker, $black_attacker, $open_attacker] at B hold;
+  B block [$artifact_blocker -> $artifact_attacker, $black_blocker -> $black_attacker];
+}

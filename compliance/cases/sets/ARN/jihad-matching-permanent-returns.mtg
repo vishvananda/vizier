@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ARN.jihad_matching_permanent_returns";
+case = "Jihad is sacrificed even if a matching permanent returns before its trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Jihad", "choice", "continuous-effect", "state-trigger"];
+covers = ["603.8", "611.3b", "613.1e", "613.4c", "614.12"];
+
+state {
+  mana A = { white: 3, blue: 1, red: 1, colorless: 1 };
+  card "Scepter of Insight" as $match { owner = B; controller = B; zone = battlefield; }
+  card "Marble Chalice" as $replacement { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Jihad" as $jihad;
+  A choose for $jihad choice 0 = 2;
+  A choose for $jihad choice 0 = B;
+  A cast "Shatter" as $destroy targeting $match hold;
+  A pass priority;
+  B pass priority;
+  A cast "Thoughtlace" as $recolor targeting $replacement;
+  A pass priority;
+  B pass priority;
+}

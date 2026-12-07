@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Yeva's Forcemage",
+  "oracle_id": "785e451d-87b6-4772-97e5-d2744818e0fd",
+  "collector_numbers": [
+    "181"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.CLU.yeva-s-forcemage",
+    "set.CLU.yeva-s-forcemage.enters-pump-target",
+    "set.M13.yeva-s-forcemage",
+    "set.M13.yeva-s-forcemage.enters-pump-target",
+    "set.ORI.yeva-s-forcemage",
+    "set.ORI.yeva-s-forcemage.enters-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CLU.yeva-s-forcemage",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Shaman\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CLU.yeva-s-forcemage.enters-pump-target",
+      "template": "foundation.effects.enters_pump_target_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

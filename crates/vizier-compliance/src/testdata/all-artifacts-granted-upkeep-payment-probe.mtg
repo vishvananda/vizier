@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.turn.all_artifacts_granted_upkeep_payment";
+case = "A static grant makes each artifact controller pay exactly one at their own upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "granted-ability", "artifact", "upkeep", "trigger", "sacrifice", "payment"];
+covers = ["503.1", "603.2", "608.2c", "701.21a"];
+
+definitions {
+  card @grant { name = "Generic Artifact Upkeep Grant"; types = [enchantment]; oracle_text = "All artifacts have \"At the beginning of your upkeep, sacrifice this artifact unless you pay {1}.\""; }
+
+  card @artifact { name = "Generic Opposing Artifact"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card @grant as $grant { owner = A; controller = A; zone = battlefield; }
+  card @artifact as $artifact { owner = B; controller = B; zone = battlefield; }
+  card @artifact as $own { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

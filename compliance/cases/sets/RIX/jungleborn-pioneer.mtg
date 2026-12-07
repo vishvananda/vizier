@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RIX.jungleborn-pioneer";
+case = "Jungleborn Pioneer creates a blue 1/1 hexproof Merfolk that its controller can target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Jungleborn Pioneer", "create-token", "Merfolk", "hexproof", "opponent-targeting"];
+covers = ["111.1", "111.2", "603.6a", "608.2c", "601.2c", "702.11a"];
+
+state {
+  mana B = { blue: 1 };
+  mana A = { green: 1, colorless: 2, blue: 1 };
+  card "Jungleborn Pioneer" as $entry { owner = A; zone = hand; }
+  card "Twiddle" as $friendly_spell { owner = A; zone = hand; }
+  card "Twiddle" as $opponent_spell { owner = B; zone = hand; }
+  card "Prodigal Sorcerer" as $opponent_ability { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $entry;
+  A cast $friendly_spell targeting $created_token_1;
+  A choose for $friendly_spell choice 0 = tap;
+}

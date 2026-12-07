@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KHM.brinebarrow-intruder";
+case = "Brinebarrow Intruder enters and reduces only its opposing target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "entry-trigger", "opponent", "power-toughness"];
+covers = ["115.1d", "603.6a", "608.2b", "611.2a", "514.2"];
+
+state {
+  mana B = { red: 1 };
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  card "Brinebarrow Intruder" as $subject { owner = A; zone = hand; }
+  card "Shock" as $probe { owner = B; controller = B; zone = B.hand; }
+  card "Leatherback Baloth" as $target { owner = B; zone = battlefield; }
+  card "Leatherback Baloth" as $ally { owner = A; zone = battlefield; }
+}
+actions {
+  A pass priority;
+  B cast $probe targeting A hold;
+  B pass priority;
+  A cast $subject;
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

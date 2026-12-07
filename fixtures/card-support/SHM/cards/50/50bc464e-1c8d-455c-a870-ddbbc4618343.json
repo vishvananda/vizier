@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Pyre Charger",
+  "oracle_id": "50bc464e-1c8d-455c-a870-ddbbc4618343",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.SHM.pyre-charger",
+    "set.SHM.pyre-charger.activated-pump",
+    "set.SHM.pyre-charger.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SHM.pyre-charger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Elemental\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SHM.pyre-charger.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.SHM.pyre-charger.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

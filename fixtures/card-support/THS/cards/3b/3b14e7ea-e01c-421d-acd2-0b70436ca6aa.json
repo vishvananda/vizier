@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Deathbellow Raider",
+  "oracle_id": "3b14e7ea-e01c-421d-acd2-0b70436ca6aa",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.THS.deathbellow-raider",
+    "set.THS.deathbellow-raider.activated-regenerate",
+    "set.THS.deathbellow-raider.attacks-each-combat"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.deathbellow-raider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Berserker\", \"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.THS.deathbellow-raider.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 2 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.THS.deathbellow-raider.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    }
+  ]
+}

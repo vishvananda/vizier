@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.casting.foretell_colored_cost";
+case = "Foretell exiles a creature for two mana and casts it on a later turn for its blue cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "foretell", "face-down", "exile"];
+covers = ["702.143a", "702.143b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ee05fc58-1356-4b2f-b9ce-bda8cc716aee" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A activate $island ability printed 1;
+  A cast $subject;
+}

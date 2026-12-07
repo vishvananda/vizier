@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.sneak.modal-alternative";
+case = "Sneak cost election is distinct from spell modes and survives checkpoints";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:sneak", "sneak", "modal", "checkpoint", "persistence:sneak-modal-alternative"];
+covers = ["601.2b", "601.2c", "702.190a", "611.2a"];
+
+state {
+  mana A = { white: 1, black: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e53fb128-bf90-4af6-b998-ef9c250001cb" as $spell { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $plus { owner = B; controller = B; zone = battlefield; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $minus { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $spell hold choosing {
+    mode_group 1 = [mode 2];
+    mode_group 2 = [mode 1, mode 2];
+    target_group 1 = [$plus];
+    target_group 2 = [$minus];
+    return = [$attacker];
+  };
+  checkpoint;
+  A pass priority; B pass priority;
+}

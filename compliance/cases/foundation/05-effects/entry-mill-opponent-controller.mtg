@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.entry_mill_opponent_controller";
+case = "Entry mill uses the second controller's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "mill", "entry-trigger"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.13a"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { colorless: 2, black: 1 };
+  card oracle "2f72f111-450a-4da2-81fd-cbc4f9c1ef9d" as $subject { owner = B; controller = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card0;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card1;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card3;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $untouched { owner = A; zone = library; }
+}
+actions { B cast $subject; }

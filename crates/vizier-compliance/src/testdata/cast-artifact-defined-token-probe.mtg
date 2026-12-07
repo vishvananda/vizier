@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.cast_artifact_defined_token";
+case = "Generic cast-artifact-defined-token obeys its printed filters and payload";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast-trigger", "token", "typed-selector"];
+covers = ["603.2", "608.2c", "111.10", "702.9b"];
+
+definitions {
+  card @observer { name = "Generic Cast Observer"; types = [enchantment]; oracle_text = "Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying."; }
+  card @sweep { name = "Generic Ground Sweep"; types = [instant]; abilities { spell deal_damage_each 1 creature without_keyword flying and_players; } }
+  card @ground { name = "Generic Ground Witness"; types = [creature]; power = 0; toughness = 1; }
+  card @artifact { name = "Generic Artifact Spell"; types = [artifact]; abilities { keyword flash; } }
+  card @ordinary { name = "Generic Nonartifact Spell"; types = [instant]; }
+}
+
+state {
+  card @ground as $ground { owner = A; controller = A; zone = battlefield; }
+  card @observer as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @artifact as $artifact;
+  A cast @artifact as $second;
+  A cast @ordinary as $ordinary;
+  A pass priority;
+  B cast @artifact as $opponent;
+  A cast @sweep as $sweep;
+}

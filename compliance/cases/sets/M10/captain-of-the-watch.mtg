@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.M10.captain-of-the-watch";
+case = "Captain of the Watch buffs friendly Soldiers, grants vigilance, and creates three Soldier tokens on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Captain of the Watch", "other", "Soldier", "+1/+1", "vigilance", "token"];
+covers = ["111.1", "603.2", "611.3b", "613.4c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, white: 2 };
+  card "Captain of the Watch" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Captain of the Watch" as $captain { owner = A; controller = A; zone = hand; }
+  card "Eager Cadet" as $soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cylian Elf" as $non_soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $captain hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$ready, $soldier, $non_soldier] at B hold;
+  B block [];
+}

@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.XLN.siren-lookout";
+case = "Siren Lookout explores all reveal outcomes and flying excludes a forced ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Siren Lookout", "flying", "explore", "land", "choice", "counter"];
+covers = ["603.2", "701.44", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 9, green: 2 };
+  player B { life = 20; }
+  card "Siren Lookout" as $land_runner { owner = A; zone = hand; }
+  card "Siren Lookout" as $keep_runner { owner = A; zone = hand; }
+  card "Siren Lookout" as $bin_runner { owner = A; zone = hand; }
+  card "Siren Lookout" as $empty_runner { owner = A; zone = hand; }
+  card "Siren Lookout" as $combatant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Sol Ring" as $nonland;
+    card "Forest" as $land;
+  }
+}
+
+actions {
+  A cast $land_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $keep_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $keep_runner choice 0 = [];
+  A cast $bin_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $bin_runner choice 0 = [$nonland];
+  A cast $empty_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Lure" as $lure targeting $combatant;
+  A attack [$combatant] at B hold;
+  B block [];
+}

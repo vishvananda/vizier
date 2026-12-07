@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.RIX.tendershoot-dryad";
+case = "Tendershoot Dryad earns the city's blessing with its tenth permanent and buffs only its own Saprolings";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Tendershoot Dryad", "Ascend", "upkeep", "create token", "Saproling", "city's blessing", "+2/+2"];
+covers = ["111.1", "111.3", "603.1", "603.2", "702.131", "611.3b"];
+
+state {
+  card "Universal Automaton" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Universal Automaton" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tendershoot Dryad" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land_2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land_3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land_4 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land_5 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land_6 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

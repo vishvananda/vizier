@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.fixed_draw_loss.targeted-upkeep";
+case = "Bloodgift Demon chooses a player on its controller’s upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "draw", "life-loss", "targeting"];
+covers = ["603.3d", "608.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "e64b184d-9746-4723-a928-d459b5c3ee6c" as $source { owner = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = B; zone = B.library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = A; zone = A.library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

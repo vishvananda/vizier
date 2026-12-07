@@ -1,0 +1,55 @@
+compliance = 3;
+id = "set.INV.sapphire-leech";
+case = "Sapphire Leech adds blue mana to blue spells and leaves a red spell untaxed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Sapphire Leech", "flying", "color", "cost-increase", "mana"];
+covers = ["105.2", "118.8", "601.2f", "604.1", "611.3b", "702.9a"];
+
+definitions {
+  card @flying_probe {
+    name = "Sapphire Leech Flying Target Probe";
+    mana_cost = [colored green 1]; colors = [green]; types = [instant];
+    oracle_text = "Target creature with flying gets +1/+1 until end of turn.";
+  }
+  card @blue_probe {
+    name = "Blue Cost Probe";
+    mana_cost = [generic 1, colored blue 1];
+    colors = [blue]; types = [instant];
+  }
+  card @red_probe {
+    name = "Red Colorless-Cost Probe";
+    mana_cost = [colorless 1];
+    colors = [red]; types = [instant];
+  }
+}
+
+state {
+  card "Sapphire Leech" as $leech {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @blue_probe as $blue { owner = A; zone = hand; }
+  card @red_probe as $red { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { green: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast @flying_probe as $probe targeting $leech hold;
+  B pass priority;
+  A pass priority;
+  A cast $blue;
+  A cast $red;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$leech] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

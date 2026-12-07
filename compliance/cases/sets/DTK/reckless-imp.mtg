@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DTK.reckless-imp";
+case = "Reckless Imp dashes into combat and returns at the next end step while an ordinary cast remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "flying", "cannot-block", "dash", "haste", "return"];
+covers = ["702.9a", "509.1b", "702.109a", "302.6", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Reckless Imp" as $imp { owner = A; zone = hand; }
+  card "Reckless Imp" as $ordinary { owner = A; zone = hand; }
+  card "Aegis Turtle" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, black: 2 };
+}
+
+actions {
+  A cast $ordinary choosing { mode_group 1 = [mode 1]; };
+  A cast $imp choosing { mode_group 1 = [mode 2]; };
+  A attack [$imp] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

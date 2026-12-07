@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.coordinated_land_tap_batch";
+case = "Two creatures tapped in the same batch allow one three-Plains choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "plains", "tap", "boundary:recipient-root-order"];
+covers = ["101.4", "602.2b", "608.2c", "701.8a", "701.21a"];
+
+state {
+  card "Raiding Party" as $party { owner = A; controller = A; zone = battlefield; }
+  card "Orcish Conscripts" as $orc { owner = A; controller = A; zone = battlefield; }
+  card "Savannah Lions" as $white { owner = A; controller = A; zone = battlefield; }
+  card "Savannah Lions" as $extra { owner = A; controller = A; zone = battlefield; }
+  card "Savannah Lions" as $white_b { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $chosen { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $unchosen { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $party ability printed 2 choosing { sacrifice = $orc; };
+  A choose for $party choice 0 = [$white, $extra];
+  B choose for $party choice 0 = [$white_b];
+  A choose for $party choice 0 = [$chosen, $second, $third];
+  B choose for $party choice 0 = [$chosen];
+}

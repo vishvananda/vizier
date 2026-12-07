@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.EVE.duergar-assailant";
+case = "Duergar Assailant sacrifices separate sources to deal exactly one damage to an attacking and a blocking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Duergar Assailant", "activated-ability", "sacrifice", "damage", "attacking-creature", "blocking-creature", "targeting"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Duergar Assailant" as $assailant { owner = A; controller = A; zone = battlefield; }
+  card "Duergar Assailant" as $second_source { owner = A; controller = A; zone = battlefield; }
+  card "Staunch Shieldmate" as $idle { owner = B; controller = B; zone = battlefield; }
+  card "Valiant Guard" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $assailant ability printed 1 hold choosing { sacrifice = $assailant; target_group 1 = [$blocker]; };
+  A activate $second_source ability printed 1 choosing { sacrifice = $second_source; target_group 1 = [$attacker]; };
+}

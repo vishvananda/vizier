@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.thoughtleech";
+case = "Thoughtleech may gain life when an opponent's Island becomes tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Thoughtleech", "life", "may", "opponent", "subtype", "tap", "trigger"];
+covers = ["109.5", "119.3", "205.3i", "603.1", "603.2", "603.3", "701.26a"];
+
+state {
+  card "Island" as $accepted_island { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $declined_island { owner = B; controller = B; zone = battlefield; }
+  card "Icy Manipulator" as $accepted_tapper { owner = A; controller = A; zone = battlefield; }
+  card "Icy Manipulator" as $declined_tapper { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2, colorless: 2 };
+}
+
+actions {
+  A cast "Thoughtleech" as $leech;
+  A activate $accepted_tapper ability printed 1 targeting $accepted_island hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $leech choice 0 = $leech;
+  A activate $declined_tapper ability printed 1 targeting $declined_island hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

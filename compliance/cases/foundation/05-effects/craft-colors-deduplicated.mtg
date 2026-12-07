@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.craft.colors_deduplicated";
+case = "Multiple white materials count as one color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "exile", "transform"];
+covers = ["602.2b", "702.167a", "702.167b", "702.167c", "712.14"];
+
+state {
+  mana A = { colorless: 5 };
+  card oracle "c69742bf-f0f5-4216-a602-c21f9c5a6501" as $host { owner = A; controller = A; zone = battlefield;  }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $one { owner = A; zone = battlefield; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $two { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 2 choosing { exile = $one; exile = $two; };
+}

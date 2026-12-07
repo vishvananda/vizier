@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.mana.spend_as_color_permission_payment_plan";
+case = "Spend-as permissions apply to mana abilities nested in spell payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "static-ability", "as-though", "payment-plan"];
+covers = ["117.1d", "118.1", "118.2", "601.2g", "601.2h", "605.3a", "605.3b", "609.4", "609.4b"];
+
+state {
+  card "Sunglasses of Urza" as $permission {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Agent of Stromgald" as $filter {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Plains" as $plains {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { white: 0, red: 0, black: 0 };
+}
+
+actions {
+  A cast "Muck Rats" as $creature;
+}

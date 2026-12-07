@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Ukud Cobra",
+  "oracle_id": "d38cbb37-0ddd-4768-bb05-f35b38730e44",
+  "collector_numbers": [
+    "123"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.DTK.ukud-cobra",
+    "set.DTK.ukud-cobra.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.ukud-cobra",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.DTK.ukud-cobra.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

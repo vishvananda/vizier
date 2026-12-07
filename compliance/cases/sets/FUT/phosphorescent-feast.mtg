@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FUT.phosphorescent-feast";
+case = "Phosphorescent Feast gains life from the chosen revealed subset only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Phosphorescent Feast", "chroma", "mana-symbol-count"];
+covers = ["207.2c", "107.4", "202.1", "604.3"];
+definitions {}
+state {
+  mana A = { colorless: 2, green: 3 };
+  card "Phosphorescent Feast" as $subject { owner = A; zone = hand; }
+  card "Willow Elf" as $first { owner = A; zone = hand; }
+  card "Elvish Warrior" as $second { owner = A; zone = hand; }
+  card "Colossapede" as $kept { owner = A; zone = hand; }
+  card "Troll Ascetic" as $color { owner = A; zone = hand; }
+  card "Colossapede" as $foreign { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$first, $second, $color];
+}

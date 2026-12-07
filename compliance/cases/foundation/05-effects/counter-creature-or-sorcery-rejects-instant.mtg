@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.counter_creature_or_sorcery_rejects_instant";
+case = "Parsed creature or sorcery counter refuses a pure instant spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "targeting"];
+covers = ["115.1a", "400.3", "601.2", "602.2", "608.2b", "608.2c"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $eligible { owner = A; zone = hand; };
+  card oracle "d2bd23a6-4f77-4d6e-bf8f-339cb7a4184d" as $subject { owner = B; controller = B; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $target { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 1, green: 1, blue: 1 };
+  mana B = { colorless: 1, blue: 2 };
+}
+
+actions {
+  A cast $eligible hold;
+  A cast $target hold;
+  A pass priority;
+  B cast $subject targeting $target hold;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.HML.dry-spell";
+case = "Dry Spell deals 1 damage to every creature and both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Dry Spell", "damage", "each-creature", "each-player"];
+covers = ["120.3", "601.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dry Spell" as $spell { owner = A; controller = A; zone = hand; }
+  card "Indomitable Ancients" as $a_creature { owner = A; controller = A; zone = battlefield; }
+  card "Indomitable Ancients" as $b_creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell;
+}

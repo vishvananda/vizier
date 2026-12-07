@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.attached_hexproof_rejects_opponent";
+case = "Attached hexproof rejects an opposing targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura"];
+covers = ["303.4a", "603.10a", "700.6"];
+
+state {
+  mana B = { blue: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, colorless: 4 };
+  card "Urza's Bauble" as $historic { owner = A; controller = A; zone = battlefield; }
+  card "Fervor" as $ordinary { owner = A; controller = A; zone = battlefield; }
+  card "Curator's Ward" as $ward { owner = A; zone = hand; }
+  card "Curator's Ward" as $other_ward { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card "Welding Jar" as $undrawn;
+  card "Welding Jar" as $draw_two;
+  card "Welding Jar" as $draw_one;
+  }
+}
+actions {
+  A cast $ward targeting $historic;
+  A pass priority;
+  B cast "Boomerang" as $rejected targeting $historic;
+}

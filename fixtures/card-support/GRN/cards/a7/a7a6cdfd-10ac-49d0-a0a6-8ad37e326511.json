@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Hired Poisoner",
+  "oracle_id": "a7a6cdfd-10ac-49d0-a0a6-8ad37e326511",
+  "collector_numbers": [
+    "72"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.GRN.hired-poisoner",
+    "set.GRN.hired-poisoner.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.hired-poisoner",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Assassin\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.GRN.hired-poisoner.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

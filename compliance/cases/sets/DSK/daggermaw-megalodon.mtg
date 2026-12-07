@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DSK.daggermaw-megalodon";
+case = "Daggermaw Megalodon attacks untapped and optionally finds an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Daggermaw Megalodon", "vigilance", "islandcycling", "search", "reveal", "shuffle"];
+covers = ["508.1f", "702.20a", "702.20b", "602.2b", "702.29a", "702.29b", "702.29d", "701.23a", "701.24a", "701.21a"];
+
+state {
+  player B { life = 20; }
+  mana A = { colorless: 4 };
+  card "Daggermaw Megalodon" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Daggermaw Megalodon" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Daggermaw Megalodon" as $decliner { owner = A; controller = A; zone = hand; }
+  card "Island" as $island { owner = A; zone = library; }
+  card "Mountain" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $decliner ability printed 2;
+  A choose for $decliner choice 0 = [];
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $island;
+  A attack [$attacker] at B hold;
+  B block [];
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.earthbind_nonflying_does_not_trigger";
+case = "An Earthbind-style Aura does not trigger on a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage", "flying", "intervening-if"];
+covers = ["303.4", "603.4", "608.2a"];
+
+state {
+  card "Bane Alley Blackguard" as $ground { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast "Earthbind" as $bind targeting $ground;
+}

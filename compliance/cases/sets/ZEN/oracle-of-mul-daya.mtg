@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ZEN.oracle-of-mul-daya";
+case = "Oracle of Mul Daya plays a second land from the top of its controller's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "library-top", "land-play", "additional land"];
+covers = ["305.2", "305.3", "401.3"];
+# Review: Existing additional-land count and library_top land permission/reveal compose unchanged. Positive/negative proof: foundation.casting.additional_land_second, foundation.casting.additional_land_limit, foundation.casting.additional_land_opponent_turn and foundation.effects.library_top_reveal_current.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Oracle of Mul Daya" as $oracle { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $first { owner = A; zone = A.hand; }
+  card "Maze of Ith" as $third { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Maze of Ith" as $top;
+  }
+}
+
+actions {
+  A play $first;
+  A play $top;
+}

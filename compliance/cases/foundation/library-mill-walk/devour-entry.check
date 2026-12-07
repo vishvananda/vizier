@@ -1,0 +1,12 @@
+legal;
+$helm.zone = A.graveyard;
+$first.zone = B.graveyard;
+$older.zone = B.graveyard;
+$food.zone = A.graveyard;
+$foreign.zone = battlefield;
+$creature.zone = battlefield;
+$creature.owner = B;
+$creature.controller = A;
+$creature.counter["+1/+1"] = 3;
+B.library.objects = [$untouched];
+stack.objects = [];

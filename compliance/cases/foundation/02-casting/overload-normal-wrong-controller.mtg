@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.overload.normal_wrong_controller";
+case = "Normal casting preserves the controlled-creature target restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "overload", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.96a", "702.96b"];
+
+state {
+  card "Dwarven Trader" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Dynacharge" as $spell { owner = A; zone = hand; }
+  mana A = { red: 9 };
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$enemy]; };
+}

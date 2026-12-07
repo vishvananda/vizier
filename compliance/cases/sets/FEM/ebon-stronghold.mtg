@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FEM.ebon-stronghold";
+case = "Ebon Stronghold enters tapped and produces one or two black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Ebon Stronghold", "land", "enters-tapped", "mana", "tap", "sacrifice"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "608.2c", "701.21a"];
+
+state {
+  card "Ebon Stronghold" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Ebon Stronghold" as $single { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Ebon Stronghold" as $double { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A activate $single ability printed 2;
+  A cast "Phyrexian Reclamation" as $single_spell;
+  A activate $double ability printed 3;
+  A cast "Deathgrip" as $double_spell;
+}

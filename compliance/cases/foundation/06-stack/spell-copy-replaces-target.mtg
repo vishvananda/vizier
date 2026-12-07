@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.stack.spell_copy_replaces_target";
+case = "A spell copy keeps the copied choices unless its controller replaces a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "choice", "copy", "spell", "stack", "targeting", "persistence:target-choice"];
+covers = ["707.10", "707.10c"];
+
+state {
+  mana A = { red: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Lightning Bolt" as $damage targeting B hold;
+  A cast "Fork" as $copy targeting $damage hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $copy choice 0 = A;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

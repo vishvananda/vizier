@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Towering Indrik",
+  "oracle_id": "78bc8b7c-ca94-485c-b7bf-53c3724b7339",
+  "collector_numbers": [
+    "137"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.RTR.towering-indrik",
+    "set.RTR.towering-indrik.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.towering-indrik",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.towering-indrik.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

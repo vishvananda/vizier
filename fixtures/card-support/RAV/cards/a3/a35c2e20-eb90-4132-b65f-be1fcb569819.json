@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Watchwolf",
+  "oracle_id": "a35c2e20-eb90-4132-b65f-be1fcb569819",
+  "collector_numbers": [
+    "239"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RAV.watchwolf"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.watchwolf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 3,
+        "subtypes": "[\"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

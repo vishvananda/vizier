@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MOR.earthbrawn";
+case = "Earthbrawn's spell pump ends at cleanup while its Reinforce counter remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Earthbrawn", "+3/+3", "until end of turn", "reinforce", "discard", "counter"];
+covers = ["611.2a", "613.4c", "702.77a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Earthbrawn" as $spell { owner = A; zone = A.hand; }
+  card "Earthbrawn" as $reinforce { owner = A; zone = A.hand; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Dwarven Trader" as $pump_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $counter_target { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, green: 2, red: 1 };
+}
+
+actions {
+  A cast $spell targeting $pump_target;
+  A activate $reinforce ability printed 2 targeting $counter_target;
+  A cast "Lightning Bolt" as $witness targeting $pump_target;
+  A pass priority;
+  B pass priority;
+  A attack [$pump_target] at B;
+  B attack [] at A;
+}

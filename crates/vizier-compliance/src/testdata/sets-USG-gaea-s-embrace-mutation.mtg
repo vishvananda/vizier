@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.USG.gaea-s-embrace";
+case = "Gaea's Embrace grants its enchanted creature power, toughness, trample, and regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Gaea's Embrace", "aura", "trample", "regeneration"];
+covers = ["303.4", "611.3b", "702.19a", "701.15a", "701.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Gaea's Embrace" as $embrace { owner = A; zone = hand; }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, green: 3, black: 2 };
+}
+
+actions {
+  A cast $embrace targeting $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+  A assign combat_damage from $bear = [$blocker: 4, B: 1];
+  A activate $embrace ability printed 3;
+  A cast "Murder" as $destroy targeting $bear;
+}

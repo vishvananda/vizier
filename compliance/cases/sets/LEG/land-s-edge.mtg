@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.LEG.land-s-edge";
+case = "Land's Edge deals damage only after discarding a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Land's Edge", "activated-ability", "discard", "damage", "world"];
+covers = ["118.6", "602.2b", "609.3", "701.8a", "704.5k"];
+
+state {
+  mana B = { red: 4, colorless: 2 };
+  card "Land's Edge" as $edge {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Forest" as $land { owner = B; zone = hand; }
+  card "Urza's Bauble" as $nonland { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $edge ability printed 1 choosing {
+    target_group 1 = [A];
+    sacrifice = $land;
+  };
+  B activate $edge ability printed 1 choosing {
+    target_group 1 = [A];
+    sacrifice = $nonland;
+  };
+}

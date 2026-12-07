@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Energy Flux",
+  "oracle_id": "7a756cd1-29a8-4edf-bb74-fbb5b4020022",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.static_granted_landwalk",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.ATQ.energy_flux"
+  ]
+}

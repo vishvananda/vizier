@@ -1,0 +1,10 @@
+legal;
+A.life = 17;
+B.life = 18;
+B.cards_drawn = 0;
+A.cards_drawn = 1;
+$obsession.zone = A.graveyard;
+$a_draw.zone = A.hand;
+$b_draw.zone = B.hand;
+stack.objects = [];
+$b_reserve.zone = B.hand;

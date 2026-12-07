@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.sacrificed-power-card-flow.returned-foreign-creature";
+case = "Life's Legacy draws from the power of a controlled creature at sacrifice even after it returns to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "last-known-information", "draw", "undying", "boundary:recipient-root-order", "persistence:paid-power-draw"];
+covers = ["601.2h", "608.2h", "701.21a", "702.93a"];
+
+state {
+  card oracle "cb7baa46-7963-4d45-9a6e-e3c34db3c0e6" as $legacy { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $wolf { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $kept;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fourth;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first;
+  }
+  mana A = { green: 2, colorless: 1 };
+}
+
+actions {
+  A cast $growth targeting $wolf;
+  A cast $legacy hold choosing { sacrifice = $wolf; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.MH2.ethersworn-sphinx";
+case = "Ethersworn Sphinx discounts for artifacts, cascades using printed mana value, declines a second hit, and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Ethersworn Sphinx", "affinity", "flying", "cascade"];
+covers = ["601.2f", "601.2h", "702.9a", "702.41", "702.85a", "702.85b", "702.85c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Ethersworn Sphinx" as $sphinx { owner = A; zone = A.hand; }
+  card "Ethersworn Sphinx" as $second_sphinx { owner = A; zone = A.hand; }
+  card "Jayemdae Tome" as $artifact_one { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact_two { owner = A; controller = A; zone = battlefield; }
+  card "Storm Crow" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ethersworn Sphinx" as $blocker_sphinx {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Boros Recruit" as $declined;
+    card "Void Snare" as $untouched;
+    card "Eldrazi Devastator" as $hit;
+    card "Heroes Remembered" as $equal;
+    card "Forest" as $land;
+  }
+  mana A = { white: 2, blue: 2, colorless: 13 };
+}
+
+actions {
+  A cast $sphinx hold;
+  A pass priority;
+  B pass priority;
+  A choose for $sphinx choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $artifact_one ability printed 1;
+  A cast $second_sphinx hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second_sphinx choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A attack [$flyer] at B hold;
+  B block [$blocker_sphinx -> $flyer];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.fireball";
+case = "Fireball pays for two targets and divides X evenly";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Fireball", "damage", "multi-target", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "120.3a", "601.2c", "601.2f", "601.2g", "601.2h", "608.2c"];
+
+state {
+  mana A = { red: 1, colorless: 6 };
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Fireball" as $fireball choosing {
+    target_group 1 = [A, B];
+    variable x = 5;
+  };
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.2ED.dingus_egg_damages_last_land_controller";
+case = "Dingus Egg damages the last controller of a destroyed land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Dingus Egg", "damage", "last-known-information", "trigger"];
+covers = ["120.3a", "603.1", "603.2", "603.3", "603.6c", "603.10a", "608.2h"];
+
+state {
+  card "Dingus Egg" as $egg {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_three {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Forest" as $land {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Stone Rain" as $stone_rain targeting $land;
+}

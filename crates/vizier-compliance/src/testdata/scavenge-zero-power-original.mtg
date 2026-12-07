@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.scavenge.zero_power";
+case = "Scavenge zero power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:scavenge", "graveyard", "counters", "oracle-parser"];
+covers = ["702.97a", "602.2b", "602.5a", "608.2h"];
+
+definitions {
+  card @source { name = "Generic Scavenger"; types = [creature]; power = 0; toughness = 7; oracle_text = "Scavenge {0}"; }
+  card @target { name = "Generic Scavenge Recipient"; types = [creature]; power = 1; toughness = 8; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @source as $source { owner = A; zone = A.graveyard; }
+  card @source as $other { owner = A; zone = A.graveyard; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 2}; }
+  mana A = { green: 1, colorless: 2 };
+}
+actions {
+  A activate $source ability printed 1 targeting $target;
+}

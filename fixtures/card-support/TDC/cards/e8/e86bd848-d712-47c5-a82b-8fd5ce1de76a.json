@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Tempest Technique",
+  "oracle_id": "e86bd848-d712-47c5-a82b-8fd5ce1de76a",
+  "collector_numbers": [
+    "16",
+    "56"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enchant_creature_you_control_rejects_noncreature",
+    "foundation.effects.enchant_creature_you_control_rejects_opponent",
+    "foundation.storm.both_players_before_cast",
+    "foundation.storm.copies_not_casts",
+    "foundation.storm.countered_original",
+    "foundation.storm.keep_original_target",
+    "foundation.storm.new_copy_target",
+    "foundation.storm.permanent_copy_is_token",
+    "foundation.storm.permanent_copy_rejects_nontoken",
+    "foundation.storm.without_keyword_near_miss",
+    "foundation.storm.zero_prior_casts"
+  ],
+  "set_cases": [
+    "set.TDC.tempest-technique"
+  ]
+}

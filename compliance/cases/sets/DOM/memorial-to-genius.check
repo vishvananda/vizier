@@ -1,0 +1,10 @@
+legal;
+$entered.tapped = true;
+$mana_spell_source.tapped = true;
+$mana_cost_source.tapped = true;
+$sacrifice.zone = A.graveyard;
+$payment_spell.zone = battlefield;
+$first_drawn.zone = A.hand;
+$second_drawn.zone = A.hand;
+$undrawn.zone = A.library;
+stack.objects = [];

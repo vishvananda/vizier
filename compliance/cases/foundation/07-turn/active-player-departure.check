@@ -1,0 +1,14 @@
+legal;
+result.ended = false;
+A.participation = conceded;
+B.participation = playing;
+C.participation = playing;
+turn.active_player = absent;
+turn.number = 2;
+turn.phase = combat;
+turn.step = beginning_of_combat;
+priority.holder = B;
+priority.started_with = B;
+priority.passed = [];
+B.hand.objects = [$hand];
+B.library.objects = [$library];

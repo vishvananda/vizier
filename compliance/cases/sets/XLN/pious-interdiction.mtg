@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.XLN.pious-interdiction";
+case = "Pious Interdiction enchants an opposing creature and gains life for its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Pious Interdiction", "aura", "enters", "life gain", "can't attack", "can't block"];
+covers = ["303.4", "603.6a", "608.2c", "611.3a", "302.6", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Alaborn Trooper" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, white: 1 };
+}
+
+actions {
+  A cast "Pious Interdiction" as $aura targeting $target;
+}

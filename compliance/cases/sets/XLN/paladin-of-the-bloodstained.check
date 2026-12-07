@@ -1,0 +1,16 @@
+legal;
+$entry.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Vampire Token";
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Vampire"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+A.life = 16;
+$fighter.damage = 1;
+$duel.zone = A.graveyard;
+battlefield.objects = [$entry, $fighter, $created_token_1];
+stack.objects = [];

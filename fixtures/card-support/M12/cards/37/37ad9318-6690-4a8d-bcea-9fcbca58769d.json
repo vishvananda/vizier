@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Aven Fleetwing",
+  "oracle_id": "37ad9318-6690-4a8d-bcea-9fcbca58769d",
+  "collector_numbers": [
+    "44"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.M12.aven-fleetwing",
+    "set.M12.aven-fleetwing.flying",
+    "set.M12.aven-fleetwing.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.aven-fleetwing",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M12.aven-fleetwing.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M12.aven-fleetwing.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

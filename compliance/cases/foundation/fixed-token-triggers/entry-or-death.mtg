@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.fixed_token_triggers.entry_or_death";
+case = "Patron of the Arts creates a Treasure on entry and under its last controller on death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "trigger", "boundary:recipient-root-order", "persistence:fixed-entry-death-token"];
+covers = ["111.2", "603.2", "603.3", "603.10a", "700.4"];
+
+state {
+  mana A = { colorless: 3, red: 1, black: 1 };
+  card oracle "47f8df80-abc9-4d46-8078-8fbc23430259" as $entering { owner = A; zone = hand; }
+  card oracle "47f8df80-abc9-4d46-8078-8fbc23430259" as $dying { owner = B; controller = A; zone = battlefield; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $entering hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $removal targeting $dying hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

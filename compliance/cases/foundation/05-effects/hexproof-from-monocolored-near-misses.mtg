@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.hexproof_from_monocolored_near_misses";
+case = "Hexproof from monocolored allows colorless and multicolored opposing spells and friendly monocolored spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof-from", "targeting"];
+covers = ["115.1a", "115.1c", "702.11d", "702.11e"];
+
+state {
+  mana A = { green: 1 };
+  mana B = { colorless: 2, blue: 1, green: 1 };
+  card oracle "5b410473-1df9-4d16-9b4d-c3ca8e4635b7" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $friendly targeting $subject;
+  A pass priority;
+  B cast oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $colorless targeting $subject;
+  A pass priority;
+  B cast oracle "93ee2ea1-4f9b-47dd-b7d4-b0ed5a26d719" as $multicolor choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Balduvian Bears",
+  "oracle_id": "32c10a3e-85b0-49af-9b23-81d0b7e407df",
+  "collector_numbers": [
+    "226"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ICE.balduvian-bears"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.balduvian-bears",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

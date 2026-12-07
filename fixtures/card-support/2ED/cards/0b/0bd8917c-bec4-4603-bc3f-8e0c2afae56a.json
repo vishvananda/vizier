@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "Wooden Sphere",
+  "oracle_id": "0bd8917c-bec4-4603-bc3f-8e0c2afae56a",
+  "collector_numbers": [
+    277
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_cast_declined_payment_gains_no_life",
+    "foundation.effects.spell_cast_payment_by_opponent_gains_life",
+    "foundation.effects.spell_cast_wrong_color_does_not_trigger"
+  ],
+  "set_cases": [
+    "set.2ED.color_spell_life_artifacts"
+  ]
+}

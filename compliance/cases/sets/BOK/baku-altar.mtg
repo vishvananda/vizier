@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.BOK.baku-altar";
+case = "Baku Altar declines a counter, then triggers for Spirit and Arcane spells and spends a ki counter to make a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Baku Altar", "artifact", "trigger", "Spirit", "Arcane", "ki-counter", "token"];
+covers = ["603.2", "603.3", "608.2c", "122.1", "701.21a", "111.10"];
+
+# Recipient impact: Composes existing optional spell-cast counters and token creation;
+# compiler_triggers/spell_cast_counter.rs owns the trigger. This case covers
+# the decision, resolution, and counter payment; linked foundation cases cover
+# independent choices and defined token characteristics.
+# Recipient support is unverified; native evidence does not establish PlayerView
+# admission. No new representation or recipient mapping is introduced.
+
+state {
+  mana A = { blue: 3, colorless: 4 };
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Baku Altar" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wandering Ones" as $spirit { owner = A; zone = A.hand; }
+  card "Wandering Ones" as $declined { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $arcane { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $declined hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A cast $spirit hold;
+  A pass priority; B pass priority;
+  A choose for $altar choice 0 = $altar;
+  A pass priority; B pass priority;
+  A cast $arcane hold;
+  A pass priority; B pass priority;
+  A choose for $altar choice 0 = $altar;
+  A pass priority; B pass priority;
+  A activate $altar ability printed 2 creating $spirit_token;
+}

@@ -1,0 +1,13 @@
+legal;
+$recipient.counter["+1/+1"] = 1;
+$recipient.power = 3;
+$recipient.toughness = 3;
+$recipient.zone = battlefield;
+$ordinary.counter["+1/+1"] = 1;
+$ordinary.power = 3;
+$ordinary.toughness = 2;
+$ordinary.zone = battlefield;
+$champion.zone = A.hand;
+$blocker.zone = B.graveyard;
+B.life = 16;
+stack.objects = [];

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.artifact_protection_detaches_equipment";
+case = "Protection removes an attached equipment when it becomes an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "protection"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16d", "702.16e", "702.16f"];
+
+definitions {
+  card @protected { name = "Generic Protected Carrier"; types = [creature]; power = 3; toughness = 4; abilities { static protection_from artifacts; } }
+  card @attachment {
+    name = "Generic Initially Nonartifact Equipment"; types = [enchantment]; subtypes = [equipment];
+    abilities {
+      static modify_power_toughness 1 1 where attached_creature;
+      activated equip_target_creature { mana_cost = [generic 1]; }
+      activated change_characteristics source card_types [artifact] retain_types duration end_of_turn timing any { mana_cost = [generic 1]; }
+    }
+  }
+}
+
+state {
+  card @protected as $protected { owner = A; controller = A; zone = battlefield; }
+  card @attachment as $attachment { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $attachment ability printed 2 targeting $protected;
+  A activate $attachment ability printed 3;
+}

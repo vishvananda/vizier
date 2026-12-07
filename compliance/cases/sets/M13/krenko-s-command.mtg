@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.M13.krenko-s-command";
+case = "Krenko's Command creates two 1/1 red Goblin creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "create-token", "goblin"];
+covers = ["111.1", "111.2", "608.2c"];
+
+state {}
+
+actions {
+  A cast "Krenko's Command" as $spell;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FUT.bogardan-lancer";
+case = "Bogardan Lancer enters normally before opponent damage and with one counter after it, and exercises flanking in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Bogardan Lancer", "bloodthirst", "entry-counters", "flanking"];
+covers = ["120.3", "614.12", "702.54a", "702.25"];
+state {
+  mana A = { red: 5 };
+  card "Bogardan Lancer" as $early { owner = A; zone = hand; }
+  card "Bogardan Lancer" as $subject { owner = A; zone = hand; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Benalish Cavalry" as $immune { counters = {"-1/-1": 2, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawB { owner = B; zone = library; }
+  card "Urza's Bauble" as $drawA { owner = A; zone = library; }
+}
+actions {
+  A cast $early;
+  A cast "Shock" as $blast targeting B;
+  A cast $subject;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$subject, $early] at B hold;
+  B block [$blocker -> $subject, $immune -> $early];
+  A pass priority; B pass priority;
+}

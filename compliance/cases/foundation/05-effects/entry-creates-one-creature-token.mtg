@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.entry_creates_one_creature_token";
+case = "A permanent's entry trigger creates exactly one creature token with the defined characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry", "create-token", "class-template"];
+covers = ["111.1", "111.2", "603.2", "608.2c"];
+
+template {
+  subject @source from "Attended Knight";
+  parameters {
+    pool = { white: 1, colorless: 2 };
+    token_colors = [white];
+    token_subtypes = ["Soldier"];
+    token_power = 1;
+    token_toughness = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = A.hand; }
+}
+
+actions { A cast $source; }

@@ -1,0 +1,15 @@
+legal;
+A.life = 20;
+$mana_source.tapped = true;
+$quicksand.zone = B.graveyard;
+$ground_attacker.power = 3;
+$ground_attacker.toughness = 4;
+$flying_attacker.power = 2;
+$flying_attacker.toughness = 4;
+$blocker.zone = battlefield;
+B.life = 18;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+$colorless_spell.zone = A.graveyard;
+stack.objects = [];

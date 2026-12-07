@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.destruction_counts_graveyard_arrivals";
+case = "Volcanic Eruption counts only Mountains that went to a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage", "destroy", "replacement-effect"];
+covers = ["614.6", "608.2c"];
+
+state {
+  card "Volcanic Eruption" as $eruption { owner = A; zone = hand; }
+  card "Magma Spray" as $spray { owner = A; zone = hand; }
+  card "Living Plane" as $animation { owner = A; zone = battlefield; }
+  card "Mountain" as $first { owner = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card "Mountain" as $second { owner = B; zone = battlefield; }
+  mana A = { red: 1, blue: 5 };
+}
+actions {
+  A cast $spray targeting $first;
+  A cast $eruption choosing { target_group 1 = [$first, $second]; variable x = 2; };
+}

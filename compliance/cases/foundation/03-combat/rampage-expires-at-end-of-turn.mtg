@@ -1,0 +1,39 @@
+compliance = 3;
+id = "foundation.combat.rampage_expires_at_end_of_turn";
+case = "Rampage bonuses expire after combat and cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "rampage", "duration", "Frost Giant"];
+covers = ["509.1", "510.1", "514.2", "611.2a", "702.23"];
+
+state {
+  card "Balduvian War-Makers" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Frost Giant" as $witness {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $first { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $second { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $third { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $fourth { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $fifth { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$subject, $witness] at B hold;
+  B block [$first -> $subject, $second -> $subject, $third -> $subject,
+           $fourth -> $witness, $fifth -> $witness];
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A assign combat_damage from $subject = [$first: 5, $second: 0, $third: 0];
+  A assign combat_damage from $witness = [$fourth: 6, $fifth: 0];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

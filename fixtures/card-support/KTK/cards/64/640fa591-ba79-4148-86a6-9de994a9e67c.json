@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Alabaster Kirin",
+  "oracle_id": "640fa591-ba79-4148-86a6-9de994a9e67c",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.KTK.alabaster-kirin",
+    "set.KTK.alabaster-kirin.flying",
+    "set.KTK.alabaster-kirin.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.alabaster-kirin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Kirin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KTK.alabaster-kirin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.KTK.alabaster-kirin.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

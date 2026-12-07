@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.glaciers";
+case = "Glaciers preserves itself after its upkeep payment and makes Mountains Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Glaciers", "enchantment", "upkeep", "optional-payment", "sacrifice", "basic-land-type"];
+covers = ["118.12", "118.12a", "305.6", "305.7", "503.1", "603.1", "603.2", "603.3", "608.2c", "611.3b", "613.1d", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Glaciers" as $glaciers {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, blue: 1 };
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

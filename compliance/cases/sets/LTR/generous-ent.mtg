@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.LTR.generous-ent";
+case = "Generous Ent creates and sacrifices Food, blocks a flyer with reach, and Forestcycles a nonbasic Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Generous Ent", "reach", "enters-battlefield", "food", "forestcycling"];
+covers = ["111.1", "111.2", "111.10b", "603.2", "608.2c", "702.29d", "701.23a", "701.24a"];
+
+state {
+  card "Generous Ent" as $reacher { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 8 };
+  card "Generous Ent" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Generous Ent" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Woodland Chasm" as $forest { owner = A; zone = library; }
+  card "Plains" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 3;
+  A choose for $cycler choice 0 = $forest;
+  A cast $entrant;
+  A activate $created_token_1 ability printed 1;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

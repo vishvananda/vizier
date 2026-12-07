@@ -1,0 +1,14 @@
+legal;
+$dawn.zone = A.graveyard;
+$forest.zone = A.graveyard;
+$mine.zone = B.graveyard;
+$my_island.zone = battlefield;
+$opposing_island.controller = B;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Incubator"];
+$created_token_1.counter["+1/+1"] = 1;
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Incubator"];
+$created_token_2.counter["+1/+1"] = 1;
+battlefield.objects = [$my_island, $opposing_island, $created_token_1, $created_token_2];
+stack.objects = [];

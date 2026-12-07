@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.destruction_payment_replacement_choice";
+case = "A destruction replacement choice precedes the payment for the Plains that actually left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "destruction", "optional-payment", "umbra-armor"];
+covers = ["118.12a", "608.2c", "616.1", "701.8a", "702.89a"];
+
+state {
+  card "Living Plane" as $animation { owner = A; zone = battlefield; }
+  mana A = { black: 2, green: 2, colorless: 2 };
+  card "Plains" as $protected { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $victim { owner = A; controller = B; zone = battlefield; }
+  card "Spider Umbra" as $selected { owner = A; zone = A.hand; }
+  card "Spider Umbra" as $remaining { owner = A; zone = A.hand; }
+  card "Stench of Evil" as $spell { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $selected targeting $protected;
+  A cast $remaining targeting $protected;
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  B choose for $spell choice 0 = $selected;
+  B payment cancel;
+}

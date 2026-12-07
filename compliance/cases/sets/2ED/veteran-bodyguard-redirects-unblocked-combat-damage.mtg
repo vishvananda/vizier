@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.veteran_bodyguard_redirects_unblocked_combat_damage";
+case = "Veteran Bodyguard receives combat damage from an unblocked creature instead of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Veteran Bodyguard", "combat", "damage", "replacement", "unblocked"];
+covers = ["510.1b", "614.1a", "614.5", "614.6"];
+
+state {
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Veteran Bodyguard" as $bodyguard {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+}

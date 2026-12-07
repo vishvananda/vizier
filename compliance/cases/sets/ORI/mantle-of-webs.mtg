@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ORI.mantle-of-webs";
+case = "Mantle of Webs gives its creature +1/+3 and lets it block a flying attacker with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Mantle of Webs", "aura", "power-toughness", "reach", "flying", "combat"];
+covers = ["303.4", "611.3b", "613.4c", "509.1b", "702.17"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 2 };
+  card "Balduvian Bears" as $bear { owner = B; controller = B; zone = battlefield; }
+  card "Nimbus of the Isles" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbary Apes" as $ground_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bear Cub" as $ground_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Mantle of Webs" as $mantle targeting $bear;
+  A attack [$ground_attacker, $flyer] at B hold;
+  B block [$ground_blocker -> $ground_attacker, $bear -> $flyer];
+}

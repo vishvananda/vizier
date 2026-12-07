@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.stack.cast_trigger_limit_resets";
+case = "Whispering Wizard can trigger again on a new player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "trigger-limit", "boundary:recipient-root-order", "persistence:cast-trigger-limit-resets"];
+covers = ["603.2", "603.3", "514.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { red: 2 };
+  card oracle "321e101c-a426-4d18-be0b-c26c5348b70d" as $wizard { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $first targeting B;
+  B pass priority;
+  A cast $second targeting B;
+  checkpoint;
+  B pass priority; A pass priority;
+  A activate $mountain ability printed 1;
+  A cast $third targeting B;
+}

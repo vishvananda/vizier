@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Canal Monitor",
+  "oracle_id": "9dadeecc-1d4b-4799-9ac9-4ca492006e46",
+  "collector_numbers": [
+    "63"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RIX.canal-monitor"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.canal-monitor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Lizard\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

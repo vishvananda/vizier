@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Moor Fiend",
+  "oracle_id": "ff1fd718-ee97-425c-b8bf-97fea192c631",
+  "collector_numbers": [
+    "153"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.ICE.moor-fiend",
+    "set.ICE.moor-fiend.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.moor-fiend",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Horror\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ICE.moor-fiend.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

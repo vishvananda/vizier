@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Rust Monster",
+  "oracle_id": "3da90ae6-a8cc-4633-bf49-7413ce91b697",
+  "collector_numbers": [
+    "161",
+    "321"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.sacrifice_artifact_self_pump_stacks",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.AFR.rust-monster"
+  ]
+}

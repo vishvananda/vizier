@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.numeric_activation_condition_hand_size";
+case = "A numeric activation condition accepts the matching hand size";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "condition", "draw", "hand-size"];
+covers = ["602.5", "608.2c"];
+
+definitions {
+  card @archive {
+    name = "Generic Conditional Archive";
+    types = [artifact];
+    abilities {
+      activated draw_cards source_controller 1 {
+        mana_cost = [];
+        taps_source = true;
+        condition = activator_hand_size equal 7;
+      }
+    }
+  }
+}
+
+state {
+  card @archive as $archive { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $hand_one { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_two { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_three { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_four { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_five { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_six { owner = A; zone = hand; }
+  card "Urza's Bauble" as $hand_seven { owner = A; zone = hand; }
+  card "Welding Jar" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $archive ability printed 1;
+}

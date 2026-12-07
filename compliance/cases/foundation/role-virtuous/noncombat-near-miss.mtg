@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.role_virtuous.noncombat_near_miss";
+case = "An enchanted creature noncombat damage does not draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-virtuous", "parsed-oracle"];
+covers = ["120.3a", "603.2"];
+
+state {
+  mana A = { blue: 1 };
+
+  card "Ellivere of the Wild Court" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+
+}
+actions {
+  A cast "Flight" as $aura targeting $pinger;
+  A activate $pinger ability printed 1 targeting B;
+}

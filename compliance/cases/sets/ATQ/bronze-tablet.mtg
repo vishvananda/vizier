@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.bronze_tablet";
+case = "Bronze Tablet exchanges ownership after the target owner declines the life payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Bronze Tablet", "activated-ability", "exile", "life", "optional-payment", "owner", "targeting"];
+covers = ["108.3", "118.12", "400.7", "608.2c"];
+
+state {
+  player B { life = 20; }
+  card "Bronze Tablet" as $tablet {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+  }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $ante_marker { owner = A; controller = A; zone = ante; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $tablet ability printed 3 targeting $target;
+  B payment cancel;
+}

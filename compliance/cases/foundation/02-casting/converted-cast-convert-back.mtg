@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.casting.converted_cast_convert_back";
+case = "The converted permanent exposes its back ability and returns to the front";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "more-than-meets-the-eye", "convert", "casting"];
+covers = ["601.2b", "702.162a", "712.8"];
+
+state {
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $subject { owner = A; zone = hand; }
+  mana A = { blue: 4, colorless: 3 };
+}
+
+actions {
+  A cast $subject face back;
+  A activate $subject ability printed 3;
+}

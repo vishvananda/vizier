@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Goliath Beetle",
+  "oracle_id": "86ab4400-fbdd-4c18-a893-441286a9d7d0",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.UDS.goliath-beetle",
+    "set.UDS.goliath-beetle.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.UDS.goliath-beetle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.UDS.goliath-beetle.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

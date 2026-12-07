@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.prospective_token_entry.copied_devour";
+case = "A copied devour choice binds to the resolving ability until the token enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "copy", "devour", "persistence:copied-devour"];
+covers = ["614.12", "614.12a", "614.13", "702.82a", "707.5"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "83d9a5a2-09b0-44bf-b0b8-82a5fc53b00a" as $viashino { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; zone = A.battlefield; }
+  card oracle "72e1a239-11a7-4dbe-b093-65d395e3ccc9" as $dance { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dance;
+  A choose for $dance choice 0 = $viashino;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $dance choice 0 = [$food];
+}

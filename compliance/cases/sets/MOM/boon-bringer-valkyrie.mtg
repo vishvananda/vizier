@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MOM.boon-bringer-valkyrie";
+case = "Boon-Bringer Valkyrie's Backup grants flying, first strike, and lifelink to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Boon-Bringer Valkyrie", "backup", "other", "flying", "first-strike", "lifelink", "combat"];
+covers = ["509.1b", "603.2", "608.2b", "611.2a", "702.9b", "702.7b", "702.15b", "702.165a", "702.165b", "702.165c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Boon-Bringer Valkyrie" as $valkyrie { owner = A; zone = hand; }
+  card "Barbarian Horde" as $recipient {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Boon-Bringer Valkyrie" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 5 };
+}
+
+actions {
+  A cast $valkyrie;
+  A choose for $valkyrie choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$recipient -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

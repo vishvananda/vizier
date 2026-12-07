@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MID.raze-the-effigy";
+case = "Raze the Effigy destroys an artifact or pumps only an attacking creature until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Raze the Effigy", "choose one", "artifact", "attacking creature", "+2/+2", "until end of turn"];
+covers = ["601.2b", "601.2c", "608.2c", "611.2a", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Raze the Effigy" as $destroy { owner = A; zone = hand; }
+  card "Raze the Effigy" as $pump { owner = A; zone = hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  mana A = { red: 2 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [];
+  B pass priority;
+  A cast $pump choosing { mode_group 1 = [mode 2]; target_group 1 = [$attacker]; };
+  B pass priority;
+  A cast $destroy choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+
+}

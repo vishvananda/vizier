@@ -1,0 +1,59 @@
+compliance = 3;
+id = "foundation.effects.aura_incendiary_typed_contract";
+case = "A generic Aura accumulates fuse counters at its controller's upkeep and damages a target when the enchanted creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Incendiary", "aura", "upkeep", "optional", "fuse counter", "enchanted creature dies", "damage", "target"];
+covers = ["303.4", "603.1", "603.2", "603.3", "608.2c", "608.2h", "121.1"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Incendiary" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $enchanted { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw_a_1 { owner = A; zone = library; }
+  card "Forest" as $draw_a_2 { owner = A; zone = library; }
+  card "Forest" as $draw_b_1 { owner = B; zone = library; }
+  card "Forest" as $draw_b_2 { owner = B; zone = library; }
+  card "Forest" as $draw_b_3 { owner = B; zone = library; }
+  card "Forest" as $draw_a_3 { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 1, black: 2 };
+}
+
+actions {
+  A cast $aura targeting $enchanted;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $aura;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $aura;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = [];
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $enchanted;
+  A choose for $aura choice 0 = B;
+  A pass priority; B pass priority;
+}

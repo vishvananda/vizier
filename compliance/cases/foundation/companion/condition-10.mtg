@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.companion.condition-10";
+case = "Zirda permits a companion hand action when every permanent has an activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "companion", "special-action"];
+covers = ["702.139", "116.2g"];
+
+
+state {
+  mana A = { colorless: 3 };
+  player A { outside_game = [oracle "7b515c56-7b1e-42a8-82b0-1b30201fb162"]; companion = oracle "7b515c56-7b1e-42a8-82b0-1b30201fb162"; }
+  zone A.library bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $deck_subject;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main14;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main18;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $main19;
+  }
+}
+
+actions {
+  A take special_action;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+}

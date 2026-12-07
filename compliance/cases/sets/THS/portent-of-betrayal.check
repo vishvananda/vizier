@@ -1,0 +1,10 @@
+legal;
+$spell.zone = A.graveyard;
+$second_spell.zone = A.graveyard;
+$target.controller = B;
+$other.controller = B;
+$target.tapped = false;
+$other.tapped = false;
+B.life = 16;
+A.library.objects = [$top, $bottom];
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ELD.oakhame-ranger-bring-back";
+case = "Oakhame Ranger taps to pump your creatures, while Bring Back creates tokens and the card is cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Oakhame Ranger", "Bring Back", "tap", "pump", "adventure", "token", "exile"];
+covers = ["602.2b", "611.2a", "613.4c", "715.3", "715.4", "715.5", "111.1", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Oakhame Ranger // Bring Back" as $ranger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Oakhame Ranger // Bring Back" as $adventure { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $observer { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 8 };
+}
+
+actions {
+  A cast $adventure choosing { mode_group 1 = [mode 2]; };
+  A cast $adventure;
+  A activate $ranger ability printed 1;
+  A pass priority;
+  B pass priority;
+}

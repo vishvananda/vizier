@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Withstand",
+  "oracle_id": "ebf2816b-e042-43e9-8734-d3a896334c69",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.any_target_permanent_domain",
+    "foundation.effects.cantrip_unused_shield_expires",
+    "foundation.effects.next_damage_shield_partial_and_depleted"
+  ],
+  "set_cases": [
+    "set.GPT.withstand"
+  ]
+}

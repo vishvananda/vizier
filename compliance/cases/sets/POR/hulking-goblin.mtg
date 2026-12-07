@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.POR.hulking-goblin";
+case = "Hulking Goblin cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR"];
+covers = ["509.1b"];
+
+state {
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hulking Goblin" as $goblin {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$goblin -> $attacker];
+}

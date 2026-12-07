@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ICE.chub-toad";
+case = "Chub Toad triggers once when it blocks or becomes blocked by multiple creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Chub Toad", "combat", "trigger", "blocking", "pump", "until-end-of-turn"];
+covers = ["509.1b", "603.2", "603.3", "611.2a", "613.4c"];
+
+state {
+  player B { life = 20; }
+  card "Chub Toad" as $attacking_toad {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ageless Guardian" as $other_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Chub Toad" as $blocking_toad {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ageless Guardian" as $blocker_one {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ageless Guardian" as $blocker_two {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacking_toad, $other_attacker] at B hold;
+  B block [$blocker_one -> $attacking_toad, $blocker_two -> $attacking_toad, $blocking_toad -> $other_attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

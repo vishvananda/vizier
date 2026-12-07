@@ -1,0 +1,126 @@
+compliance = 3;
+id = "set.PLC.heroes-remembered";
+case = "Heroes Remembered may suspend for white and gains twenty life when cast after ten upkeeps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Heroes Remembered", "life", "suspend", "optional"];
+covers = ["702.62", "119.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A, B, A, B, A, B, A, B, A, B, A, B, A, B, A, B, A]; }
+  player A { life = 5; }
+  card "Spellbook" as $a_limit { owner = A; controller = A; zone = battlefield; }
+  card "Spellbook" as $b_limit { owner = B; controller = B; zone = battlefield; }
+  card "Heroes Remembered" as $heroes { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $a_draw_1 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_1 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_3 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_3 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_4 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_4 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_5 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_5 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_6 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_6 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_7 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_7 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_8 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_8 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_9 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_9 { owner = B; zone = B.library; }
+  card "Forest" as $a_draw_10 { owner = A; zone = A.library; }
+  card "Forest" as $b_draw_10 { owner = B; zone = B.library; }
+  mana A = { white: 4, colorless: 6 };
+  card "Heroes Remembered" as $normal { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $normal;
+  A activate $heroes ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority; B pass priority;
+  A choose for $heroes choice 0 = $heroes;
+  A pass priority; B pass priority;
+}

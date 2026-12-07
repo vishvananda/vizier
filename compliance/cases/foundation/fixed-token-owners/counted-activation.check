@@ -1,0 +1,9 @@
+legal;
+$source.zone = B.graveyard;
+battlefield.objects = [$created_token_1, $created_token_2];
+$created_token_1.owner = A;
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Thopter"];
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Thopter"];
+stack.objects = [];

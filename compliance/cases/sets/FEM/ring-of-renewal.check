@@ -1,0 +1,9 @@
+legal;
+$ring.tapped = true;
+$first_hand.zone = A.hand;
+$second_hand.zone = A.graveyard;
+$first_draw.zone = A.hand;
+$second_draw.zone = A.hand;
+$bottom.zone = A.library;
+A.cards_drawn = 2;
+stack.objects = [];

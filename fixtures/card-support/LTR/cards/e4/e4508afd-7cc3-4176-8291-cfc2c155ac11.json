@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Banish from Edoras",
+  "oracle_id": "e4508afd-7cc3-4176-8291-cfc2c155ac11",
+  "collector_numbers": [
+    "1",
+    "452"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.self_target_discount_colored_still_required",
+    "foundation.mana.self_target_discount_generic_floor",
+    "foundation.mana.self_target_discount_tapped_artifact_no_discount",
+    "foundation.mana.self_target_discount_tapped_insufficient",
+    "foundation.mana.self_target_discount_tapped_three_destroy",
+    "foundation.mana.self_target_discount_tapped_three_exile",
+    "foundation.mana.self_target_discount_tapped_two_exile",
+    "foundation.mana.self_target_discount_untapped_full_price",
+    "foundation.mana.self_target_discount_untapped_no_discount"
+  ],
+  "set_cases": [
+    "set.LTR.banish-from-edoras"
+  ]
+}

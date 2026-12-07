@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ALA.jund-battlemage";
+case = "Jund Battlemage drains a target player and makes a green Saproling token with its separate tap abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Jund Battlemage", "life-loss", "tap", "create-token", "Saproling"];
+covers = ["111.1", "111.3", "602.2b", "608.2c", "119.3"];
+
+state {
+  player B { life = 20; }
+  card "Jund Battlemage" as $battlemage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jund Battlemage" as $battlemage_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, green: 1 };
+}
+
+actions {
+  A activate $battlemage ability printed 1 targeting B;
+  A activate $battlemage_two ability printed 2 creating $saproling;
+}

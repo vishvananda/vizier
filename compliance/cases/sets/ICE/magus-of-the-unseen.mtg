@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.ICE.magus-of-the-unseen";
+case = "Magus of the Unseen untaps a stolen artifact creature, attacks with it through haste, and taps it when control is lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Magus of the Unseen", "activated-ability", "artifact", "control", "haste", "delayed-trigger", "tap", "untap"];
+covers = ["109.5", "302.6", "602.1", "602.2b", "608.2c", "611.2a", "611.2b", "611.3b", "701.21a", "701.26b", "702.10b"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Magus of the Unseen" as $magus {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Yotian Soldier" as $artifact {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Aladdin" as $thief {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 2, colorless: 1 };
+}
+
+actions {
+  A activate $magus ability printed 1 targeting $artifact;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$artifact] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $thief ability printed 1 targeting $artifact;
+}

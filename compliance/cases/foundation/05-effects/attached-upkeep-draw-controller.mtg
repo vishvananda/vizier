@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.attached_upkeep_draw_controller";
+case = "The upkeep draw follows the enchanted creatures controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "trigger", "draw"];
+covers = ["303.4", "603.2", "608.2c"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Orochi Sustainer" as $host { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Super Intelligence" as $aura targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

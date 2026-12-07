@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.APC.goblin-trenches";
+case = "Goblin Trenches sacrifices a land to create two red and white Goblin Soldier tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Goblin Trenches", "sacrifice", "activation-cost", "create-token", "goblin"];
+covers = ["602.2b", "701.17a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { red: 2 };
+  card "Goblin Trenches" as $trenches { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $trenches ability printed 1 choosing { sacrifice = $land; };
+}

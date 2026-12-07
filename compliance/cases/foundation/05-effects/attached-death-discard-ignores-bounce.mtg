@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.attached_death_discard_ignores_bounce";
+case = "attached death discard ignores bounce";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "attachment", "counterexample"];
+covers = ["303.4", "603.6a", "608.2c", "701.8a"];
+
+state {
+  card "Dying Wail" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $discard_one { owner = B; zone = B.hand; }
+  card "Forest" as $discard_two { owner = B; zone = B.hand; }
+  card "Unsummon" as $destroy { owner = A; zone = A.hand; }
+  mana A = { black: 1, colorless: 1, blue: 1 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A cast $destroy targeting $creature;
+}

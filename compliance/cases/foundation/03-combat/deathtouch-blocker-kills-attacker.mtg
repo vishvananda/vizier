@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.deathtouch_blocker_kills_attacker";
+case = "A deathtouch blocker destroys a much tougher attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "deathtouch", "class-template"];
+covers = ["702.2a", "702.2b", "704.5h"];
+
+template {
+  subject @toucher from "Typhoid Rats";
+}
+
+state {
+  card "Arachnoid" as $attacker {
+    owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 20};
+    controlled_since = before_current_turn;
+  }
+  card @toucher as $toucher {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$toucher -> $attacker];
+}

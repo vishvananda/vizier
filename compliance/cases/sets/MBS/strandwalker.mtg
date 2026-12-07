@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MBS.strandwalker";
+case = "Strandwalker creates its Germ, grants its bonus and keywords, and equips at its printed cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Strandwalker", "living weapon", "equip"];
+covers = ["702.92a", "603.6a", "608.2c", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 13 };
+  card "Strandwalker" as $entering { owner = A; zone = hand; }
+  card "Strandwalker" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $bearer { owner = A; controller = A; zone = battlefield; }
+  card "Suntail Hawk" as $hawk1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Suntail Hawk" as $hawk2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $entering;
+  A activate $equipment ability printed 3 targeting $other;
+  A activate $equipment ability printed 3 targeting $bearer;
+  A attack [] at B;
+  B attack [$hawk1, $hawk2] at A hold;
+  A block [$created_token_1 -> $hawk1, $bearer -> $hawk2];
+}

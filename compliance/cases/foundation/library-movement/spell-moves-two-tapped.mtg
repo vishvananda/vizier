@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.spell_moves_two_tapped";
+case = "Move two chosen basic lands together, then shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "zone-move", "shuffle", "enters-tapped", "boundary:recipient-root-order", "persistence:spell-moves-two-tapped"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "50608184-90d3-43d2-a221-deb186c78323" as $goblin;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $other;
+  }
+}
+
+actions {
+  A cast oracle "a0abd957-01a0-4aa9-8fc8-0e6840d21606" as $spell;
+  checkpoint;
+  A choose for $spell choice 0 = [$forest, $plains];
+}

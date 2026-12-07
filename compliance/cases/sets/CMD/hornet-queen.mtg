@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.CMD.hornet-queen";
+case = "Hornet Queen creates four 1/1 green Insects while its flying and deathtouch defend against a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Hornet Queen", "flying", "deathtouch", "four tokens"];
+covers = ["111.1", "603.2", "608.2c", "702.2a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 3, colorless: 4 };
+  card "Hornet Queen" as $queen { owner = A; zone = hand; }
+  card "Hornet Queen" as $defender { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Air Elemental" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $queen;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$defender -> $attacker];
+}

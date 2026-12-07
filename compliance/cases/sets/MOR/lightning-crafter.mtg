@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MOR.lightning-crafter";
+case = "Lightning Crafter champions a Shaman, deals three damage with its tap ability, and returns the exiled card under its owner's control when removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "champion", "shaman", "tap-ability", "damage", "linked-exile"];
+covers = ["702.72a", "702.72b", "607.2k", "603.6c", "120.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 4, black: 2 };
+  card "Lightning Crafter" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lightning Crafter" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Raging Goblin" as $goblin { owner = A; controller = A; zone = battlefield; }
+  card "Orochi Leafcaller" as $shaman { owner = B; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $entering;
+  A choose for $entering choice 0 = $shaman;
+  A activate $ready ability printed 2 targeting $victim;
+  A cast "Murder" as $removal targeting $entering;
+}

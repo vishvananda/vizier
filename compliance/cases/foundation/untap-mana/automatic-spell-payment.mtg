@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.untap-mana.automatic-spell-payment";
+case = "Automatic spell payment uses two Islands to fund Pili-Pala's conversion to white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-ability", "untap-symbol", "casting", "boundary:recipient-root-order", "persistence:untap-mana-source"];
+covers = ["107.6", "601.2g", "601.2h", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "ad97333e-733c-402f-8ca3-e836c96b843c" as $pili { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $two { owner = A; zone = battlefield; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $hero hold;
+  checkpoint;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

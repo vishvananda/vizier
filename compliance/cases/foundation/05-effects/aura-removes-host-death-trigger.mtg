@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.aura_removes_host_death_trigger";
+case = "An Aura removes its host's death trigger and leaves another creature's trigger intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "attachment", "aura", "ability-loss", "death-trigger"];
+covers = ["303.4", "603.10a", "613.1f"];
+
+state {
+  card "Frogify" as $aura { owner = A; zone = hand; }
+  card "Guardian Automaton" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Guardian Automaton" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, red: 2, colorless: 1 };
+}
+
+actions {
+  A cast $aura targeting $host;
+  A cast "Lightning Bolt" as $kill_host targeting $host;
+  A cast "Lightning Bolt" as $kill_other targeting $other;
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "name": "Corrupting Licid",
+  "oracle_id": "503ddd47-4b0c-4a2a-b77a-fb321044b438",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.licid_activation_removed",
+    "foundation.effects.licid_end_wrong_color_rejected",
+    "foundation.effects.licid_form_black",
+    "foundation.effects.licid_form_blue",
+    "foundation.effects.licid_form_green",
+    "foundation.effects.licid_form_red",
+    "foundation.effects.licid_form_white",
+    "foundation.effects.licid_host_leaves",
+    "foundation.effects.licid_lost_source",
+    "foundation.effects.licid_lost_target",
+    "foundation.effects.licid_noncreature_target_rejected",
+    "foundation.effects.licid_paid_ending_from_source",
+    "foundation.effects.licid_self_attachment_fails"
+  ],
+  "set_cases": [
+    "set.STH.corrupting-licid"
+  ]
+}

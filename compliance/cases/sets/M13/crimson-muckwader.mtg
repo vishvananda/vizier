@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.M13.crimson-muckwader";
+case = "Crimson Muckwader regenerates with its Swamp bonus, which ends when its controller loses the land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Crimson Muckwader", "basic-land-type", "conditional", "regeneration", "replacement-effect", "combat"];
+covers = ["305.6", "611.3a", "611.3b", "701.15a", "701.15b", "506.4"];
+
+state {
+  card "Crimson Muckwader" as $muckwader {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Muckwader" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $opposing_land { owner = B; controller = B; zone = battlefield; }
+  card "Sanctuary Cat" as $other_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Strip Mine" as $land_destroy { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { black: 4, colorless: 3 };
+}
+
+actions {
+  A activate $muckwader ability printed 2;
+  A attack [$muckwader, $other_attacker] at B hold;
+  A cast "Murder" as $destroy targeting $muckwader hold;
+  B block [];
+  A activate $land_destroy ability printed 2 targeting $swamp;
+}

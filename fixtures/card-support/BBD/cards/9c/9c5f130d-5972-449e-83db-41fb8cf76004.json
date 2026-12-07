@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Prakhata Club Security",
+  "oracle_id": "9c5f130d-5972-449e-83db-41fb8cf76004",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BBD.prakhata-club-security",
+    "set.KLD.prakhata-club-security"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.prakhata-club-security",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Aetherborn\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

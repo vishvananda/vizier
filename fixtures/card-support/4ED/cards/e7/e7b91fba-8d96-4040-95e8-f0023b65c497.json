@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Battering Ram",
+  "oracle_id": "e7b91fba-8d96-4040-95e8-f0023b65c497",
+  "collector_numbers": [
+    "297"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacker_blocked_by_subtype_delays_destruction",
+    "foundation.combat.nonwall_blocker_survives_battering_ram",
+    "foundation.combat.wall_still_present_before_end_combat",
+    "foundation.effects.combat_step_grants_source_keyword"
+  ],
+  "set_cases": [
+    "set.ATQ.battering_ram"
+  ]
+}

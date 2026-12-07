@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.DKA.reap-the-seagraf";
+case = "Reap the Seagraf creates its token from hand and again with flashback, then exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Reap the Seagraf", "flashback", "token", "black", "Zombie"];
+covers = ["601.2", "701.6a", "702.34a"];
+
+state {
+  card "Reap the Seagraf" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, blue: 1, colorless: 6 };
+}
+
+actions {
+  A cast $spell;
+  A cast $spell;
+}

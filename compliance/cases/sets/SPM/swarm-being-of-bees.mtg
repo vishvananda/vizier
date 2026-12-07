@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SPM.swarm-being-of-bees";
+case = "Swarm, Being of Bees uses Mayhem and its printed creature keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "mayhem", "discard", "casting"];
+covers = ["601.2", "701.9a", "702.187a", "702.187b", "702.187c"];
+
+
+state {
+  card "Tireless Tribe" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Swarm, Being of Bees" as $subject { owner = A; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1 };
+  card "Updraft Elemental" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $device ability printed 1 choosing { discard = $subject; };
+  B pass priority;
+  A cast $subject;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.RAV.copy-enchantment";
+case = "Copy Enchantment chooses an enchantment to copy as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Copy Enchantment", "choice", "copy", "enchantment", "replacement-effect"];
+covers = ["614.12a", "707.2", "707.5"];
+
+state {
+  mana A = { blue: 2, colorless: 4 };
+  card "Seal of Fire" as $candidate { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Copy Enchantment" as $copy;
+  A choose for $copy choice 0 = $candidate;
+  A cast "Copy Enchantment" as $declined;
+  A cancel decision;
+}

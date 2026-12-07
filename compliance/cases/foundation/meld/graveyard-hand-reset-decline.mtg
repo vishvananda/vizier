@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.meld.graveyard_hand_reset_decline";
+case = "Phyrexian Dragon Engine can decline its graveyard-entry hand reset";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "meld", "boundary:recipient-root-order"];
+covers = ["603.6a", "701.9", "121.1"];
+state {
+ mana A = { black: 1, colorless: 1 };
+ card oracle "022b42a6-ee0f-4080-b973-c1b68938c3be" as $subject { owner = A; zone = graveyard; }
+ card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand { owner = A; zone = hand; }
+ zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $left; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw; }
+}
+actions {
+ A cast oracle "c0d8fef4-65f4-4769-982d-b397d2b7e977" as $spell targeting $subject;
+ A choose for $subject choice 0 = false;
+}

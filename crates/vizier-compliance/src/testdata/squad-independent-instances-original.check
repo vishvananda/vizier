@@ -1,0 +1,17 @@
+legal;
+$subject.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Generic Squad Subject";
+$created_token_1.power = 3;
+$created_token_1.toughness = 4;
+$created_token_1.subtypes = ["Robot"];
+$created_token_2.zone = battlefield;
+$created_token_2.controller = A;
+$created_token_2.power = 3;
+$created_token_2.toughness = 4;
+battlefield.objects = [$subject, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];
+$created_token_3.name = "Generic Squad Subject";
+$created_token_3.power = 3;
+$created_token_3.toughness = 4;

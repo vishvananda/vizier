@@ -1,0 +1,58 @@
+{
+  "args": {
+    "ability": {
+      "args": {
+        "affected": {
+          "Objects": {
+            "args": {
+              "filter": {
+                "args": "Creature",
+                "kind": "CardType"
+              },
+              "kind": "Card",
+              "scope": {
+                "Players": {
+                  "players": {
+                    "args": {
+                      "kind": "AbilityController"
+                    },
+                    "kind": "One"
+                  },
+                  "zone": "Graveyard"
+                }
+              }
+            },
+            "kind": "Zone"
+          }
+        },
+        "changes": [
+          {
+            "args": {
+              "args": {
+                "amount": null,
+                "cost": {
+                  "parts": [
+                    {
+                      "ManaCostOf": {
+                        "kind": "Source"
+                      }
+                    }
+                  ]
+                },
+                "filter": null,
+                "mechanic": "Scavenge"
+              },
+              "kind": "Mechanic"
+            },
+            "kind": "GrantAbility"
+          }
+        ],
+        "kind": "Ordinary"
+      },
+      "kind": "Static"
+    },
+    "label": null,
+    "reminder": true
+  },
+  "kind": "WithPresentation"
+}

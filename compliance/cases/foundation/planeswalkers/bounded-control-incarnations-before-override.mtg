@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.planeswalker.bounded_control_incarnations_before_override";
+case = "The first control effect stays active after its source leaves and returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty", "control", "persistence:jace-loyalty-source-departure"];
+covers = ["606.3", "611.2a", "400.7"];
+
+state {
+  mana A = { colorless: 5, blue: 3 };
+  card oracle "05f20087-416f-4928-a0ab-6d0d2ca2ad05" as $coffin { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = battlefield; }
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $first {
+    owner = A; zone = battlefield; counters = {"loyalty": 10};
+  }
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $second {
+    owner = B; zone = battlefield; counters = {"loyalty": 10};
+  }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $recipient { owner = A; controller = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $other { owner = B; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $untouched { owner = B; zone = battlefield; }
+  card oracle "9d8fe3f8-5027-4f9e-999e-e277caa96478" as $recall { owner = A; zone = A.hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn_later; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn_a; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn_b { owner = B; zone = B.library; }
+}
+
+actions {
+  A activate $first ability printed 3 choosing { target_group 1 = [$recipient, $other]; };
+  A cast $recall targeting $first;
+  checkpoint;
+  A cast $first;
+  A activate $first ability printed 1;
+}

@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.BOK.genju-of-the-falls";
+case = "Genju of the Falls animates an Island and may return when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Genju of the Falls", "animation", "flying", "attached-land", "optional-return"];
+covers = ["303.4", "305.7", "603.6c", "611.3b", "702.9b", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 8, black: 2, colorless: 2, green: 2 };
+  card "Genju of the Falls" as $genju { owner = A; controller = A; zone = hand; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Genju of the Falls" as $live_genju { owner = A; controller = A; zone = hand; }
+  card "Island" as $live_land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Border Guard" as $blocker { counters = {"+0/+1": 6}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $genju targeting $island hold;
+  A payment spend blue;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $genju ability printed 2 hold;
+  A payment spend blue;
+  A payment spend blue;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast $live_genju targeting $live_land hold;
+  A payment spend blue;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $live_genju ability printed 2 hold;
+  A payment spend blue;
+  A payment spend blue;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $live_genju ability printed 2 hold;
+  A payment spend blue;
+  A payment spend blue;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast "Lure" as $lure targeting $live_land;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $island;
+  A choose for $genju choice 0 = 1;
+  A pass priority; B pass priority;
+  A attack [$live_land] at B hold;
+  B block [];
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MIR.auspicious-ancestor";
+case = "Auspicious Ancestor gains 3 life when it dies and pays for life when any player casts white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Auspicious Ancestor", "death", "cast", "white", "optional-payment", "life"];
+covers = ["118.12", "119.3", "601.2", "603.1", "603.2", "603.3", "608.2c", "700.4", "701.8"];
+
+state {
+  card "Auspicious Ancestor" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Auspicious Ancestor" as $death { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = { white: 2 };
+}
+
+actions {
+  A cast "Murder" as $destroy targeting $death;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Healing Salve" as $white hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Healing Salve" as $white_declined hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Coalition Flag",
+  "oracle_id": "b45a0a2f-39fd-47b9-bc9d-3d4321b377d3",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_flagbearer_activation",
+    "foundation.effects.attached_flagbearer_activation_rejects_other",
+    "foundation.effects.attached_flagbearer_controller_free",
+    "foundation.effects.attached_flagbearer_rejects_other",
+    "foundation.effects.attached_flagbearer_targeting",
+    "foundation.effects.attached_flagbearer_unable",
+    "foundation.effects.enchant_creature_you_control_rejects_opponent"
+  ],
+  "set_cases": [
+    "set.APC.coalition-flag"
+  ]
+}

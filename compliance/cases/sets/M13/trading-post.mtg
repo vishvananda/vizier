@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.M13.trading-post";
+case = "Trading Post exercises its four activated abilities, including the Goat token, artifact recovery, and draw modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Trading Post", "activated-ability", "discard", "life-gain", "life-payment", "Goat", "token", "sacrifice", "graveyard", "artifact", "draw"];
+covers = ["119.3", "602.2b", "608.2c", "701.8a", "701.17a", "111.10", "121.1"];
+
+state {
+  player A { life = 20; }
+  card "Trading Post" as $post_discard { owner = A; controller = A; zone = battlefield; }
+  card "Trading Post" as $post_life { owner = A; controller = A; zone = battlefield; }
+  card "Trading Post" as $post_return { owner = A; controller = A; zone = battlefield; }
+  card "Trading Post" as $post_draw { owner = A; controller = A; zone = battlefield; }
+  card "Divination" as $discard { owner = A; zone = hand; }
+  card "Dwarven Trader" as $sacrifice_creature { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $sacrifice_artifact { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $recoverable { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $drawn { owner = A; zone = library; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A activate $post_discard ability printed 1 choosing {
+    discard = $discard;
+  };
+  A activate $post_return ability printed 3 choosing {
+    target_group 1 = [$recoverable];
+    sacrifice = $sacrifice_creature;
+  };
+  A activate $post_draw ability printed 4 choosing {
+    sacrifice = $sacrifice_artifact;
+  };
+  A activate $post_life ability printed 2;
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Wild Griffin",
+  "oracle_id": "c643cfe1-5844-4eb1-b1f5-028382411773",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.wild-griffin",
+    "set.10E.wild-griffin.flying",
+    "set.CN2.wild-griffin",
+    "set.CN2.wild-griffin.flying",
+    "set.M11.wild-griffin",
+    "set.M11.wild-griffin.flying",
+    "set.P02.wild-griffin",
+    "set.P02.wild-griffin.flying",
+    "set.S99.wild-griffin",
+    "set.S99.wild-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.wild-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.P02.wild-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

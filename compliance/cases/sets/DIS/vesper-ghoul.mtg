@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DIS.vesper-ghoul";
+case = "Vesper Ghoul taps and pays one life to make mana for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Vesper Ghoul", "mana", "any-color", "life-payment", "creature"];
+covers = ["106.1a", "106.3", "118.4", "302.6", "605.1a", "605.3a"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0 };
+  card "Vesper Ghoul" as $ghoul {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Muck Rats" as $spell { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $ghoul ability printed 1 producing black;
+  A cast $spell;
+}

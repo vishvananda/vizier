@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.damage.simultaneous_creature_sources";
+case = "Common Goal keeps both creatures' damage abilities in the same event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "deathtouch", "lifelink", "boundary:recipient-root-order", "persistence:simultaneous-creature-sources"];
+covers = ["120.1", "120.2b", "120.3f", "608.2b", "702.2b", "702.15b"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "d4030d30-4c24-458c-87a9-c2f80bb68d27" as $spell { owner = A; zone = hand; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rat { owner = A; controller = A; zone = battlefield; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $vampire { owner = A; controller = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$rat, $vampire]; target_group 2 = [$recipient]; };
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

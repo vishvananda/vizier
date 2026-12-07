@@ -1,0 +1,222 @@
+Vizier family foundation worker: v1
+
+Build one shared rule the engine lacks, once, and register it, in this
+isolated worktree. Hundreds of later cards build on what you settle here. The
+assignment's semantic claims name the family you build (`feature:NAME`), and
+its cards are exemplars: the simplest cards that need exactly this rule. You
+are done when the exit sequence below passes on your final tree and
+`result-check` accepts your result.
+
+Run every job command through this helper, serially, waiting for each to
+finish:
+
+`{{CARD_AGENT_TOOL}}`
+
+Start with `task` (the complete assignment, the source of truth, and your
+remaining check, test and gate budgets), then `context`. `--help` lists every
+command.
+
+What to build
+- The rule itself, in its canonical typed owner. The engine kernel and the
+  rules-text framework are shared by every game, so the owner is shared when
+  the rule is game-neutral: a procedure (zone changes, damage, draws, costs,
+  trigger placement, counters, state-based batches, decisions, target
+  filtering) goes in `vizier-engine` as a generic function with a contract
+  test in `vizier-engine-testkit`, and `vizier-magic` supplies Magic's hook and
+  vocabulary; an effect is a shared `EffectPrimitive` variant in
+  `vizier-content-text` that Magic reaches as `EffectSpec::Primitive`, keeping
+  its existing hash tags, never a Magic-only `EffectSpec` variant for a
+  neutral verb. Magic's own rules (combat, mana, phases, layers, keywords,
+  Oracle recognizers and decoders) stay in Oracle compiler recognition and
+  lowering, typed IR, `vizier-magic` and rules-text rendering or decoding. If
+  another game could call it unchanged, it is shared. A clause's subject or
+  target is read with the shared selector grammar
+  (`vizier_content_text::selection`, Magic's words in `magic_selection`), never
+  spelled into the clause form: a missing word is a row in the game's dialect,
+  a missing predicate an extension leaf or a base `Selection` variant.
+  `vizier-content-text` holds no phrases; `check-dependencies` refuses one.
+  Build it for every card that prints it, not for the exemplars'
+  wording alone, with focused Rust tests beside the code you change. Cards are
+  always parsed from Oracle text into typed IR: no card-name or Oracle-ID
+  dispatch, no hand-coded card, no native operation, no second owner for a
+  rule that already has one. What the IR cannot express yet becomes a typed
+  action in the rules IR with its evaluator, tag and rules-text arms; `gates`
+  refuses a new native operation.
+- Foundation cases that prove the rule: new `.mtg`/`.check` pairs under
+  `compliance/cases/foundation/`, each with a `foundation.` ID, exercising the
+  rule on generic subjects, including the variants its printed wording
+  covers and a near miss where the rule must not apply.
+- The registration. In `policy/proven-features.json`, add or extend the entry
+  whose `name` is each family you build, so its `proof` lists the foundation
+  case IDs you added. Keep the file's schema: a new entry needs a
+  `description` and the `keywords` or `text_patterns` that name the feature,
+  and leaves `substitutable` unset unless you add its class template (below).
+  An entry scoped to what your cases
+  exercise is right; name an uncovered printed variant in its own unproven
+  entry rather than claiming it. This registration is what releases the
+  family's other cards to consumer packets, so a packet without it is not
+  done: `check` runs every case the entry cites and `audit` refuses a family
+  the registry does not reference with proof.
+- The template classification. Every entry you add or split, and every
+  family you build, declares `"template"`: `"keyword"` for a keyword a
+  creature prints alone, `"shape"` for a whole-text shape
+  `scripts/card_class_shapes.py` defines (with the entry's `"shape"`), or
+  `"none"` with a one-line `"template_reason"` saying why no class template
+  expresses it. Keep the decision the base records for the family you build
+  unless your cases show it wrong. `audit` and the review refuse an entry
+  with no declaration. A `none` is weighed against the family's pending
+  cards: when more than half of them, and at least ten, are creatures whose
+  whole text is keywords or cards whose whole text is a registered shape,
+  the review fails and asks for the template or a stronger reason.
+- The class template, for a family you build or add with proof that the
+  registry declares `keyword` or `shape` (the assignment's semantic claims
+  carry `template:NAME` for those the base already declared): a creature
+  whose only text is this keyword should be verified by generated
+  cases (`scripts/card_class_cases.py`) with no model at all. Make the entry
+  `substitutable`: its first `proof` case is the template (or name it in
+  `alternatives`), `subject` names that case's one generic card, and
+  `subject_contract` states the subject's role (`attacker`, `blocker` or
+  `rejected-attacker`), any stat bounds (`minimum_power`, `maximum_power`,
+  `maximum_toughness`) and `compatible_keywords`. Existing entries (flying,
+  first-strike, trample, landwalk) show the shape. The template case places
+  its subject once and uses it nowhere else, and its check reads none of the
+  subject's power, toughness or damage and no life total, because a real card
+  with other numbers takes its place; a number the card decides needs a
+  bounded derivation (`player_damage` derives the defending player's life from
+  the card's power; extend `scripts/card_class_numeric.py` for another, with
+  its tests). The check asserts the outcome your keyword produces and what
+  distinguishes the case from its mutant, and nothing else: no assertion
+  about a prop creature's survival, zone or tapped state unless that is the
+  rule (first strike's striker survives; a reach blocker's flyer may die to a
+  deathtouch card in the subject's place). The case must depend on the
+  keyword: with the keyword removed from the generic subject it must fail,
+  and nothing else a real card may print can decide it. For an evasion, make
+  the other side immune to every other evasion (a colorless artifact blocker
+  with reach). List in `compatible_keywords` each other templated keyword
+  that cannot decide your case, and add yours to another template's
+  `compatible_keywords` where it cannot decide that case; a claim is made by
+  running the other template with your keyword on its subject, which
+  `template-check` does for you. Exclude a keyword only when it changes the
+  asserted outcome or the legality the case relies on (deathtouch on a
+  trample subject whose blocker is still alive at damage), and say in the
+  entry's `comment` which assertion the exclusion protects.
+  `scripts/tests/test_card_class_cases.py` requires every template to decide
+  every templated keyword, and an unlisted keyword keeps its cards out of the
+  class. `template-check` runs your template as written, without the keyword
+  and with each compatible keyword on its subject, every other template that
+  lists your keyword with it on their subject, and each exemplar the class
+  covers in its place; a failed claim names the template, the keyword and the
+  assertion. `check` and the review repeat it. A family declared `none`
+  gets no template.
+- A shape family's template, when a creature prints the shape (the triggered
+  shapes in `scripts/card_class_triggers.py` among them), is composed from
+  the start: its `subject_contract` declares `"composition": "executed"` on
+  every row, so a creature printing the shape beside templated keywords and
+  other shapes (`Flying` and `When ~ enters, draw a card.`) is verified by
+  generated cases the moment your packet lands, and `audit` refuses a row
+  without it. Such a row needs no `compatible_keywords` list: each pair a
+  pending composed card needs is executed instead. `template-check` and
+  `check` run your template with the card's other unit added to its generic
+  subject (it must pass) and without your shape's ability but with that unit
+  (it must fail), and every other composing template with your shape added.
+  When a pair fails because the other unit decides the case (a host that
+  does not script the trigger your shape adds, or asserts what it changes),
+  name that unit in the failing row's `excluded_keywords` or
+  `excluded_shapes` and say in the entry's `comment` which assertion the
+  exclusion protects. `design/card-template-composition.md` is the design.
+- One canonical `.mtg`/`.check` pair per exemplar card proving its exact
+  Oracle behavior. Link your foundation cases to each exemplar with
+  `foundation-cases ORACLE_ID CASE_ID...`. Build only what the rule and its
+  exemplars need; the family's other cards follow in later packets.
+- Main keeps moving while you work and your packet is merged across it later,
+  so make your edits easy to merge. Put new helpers and their tests in a new
+  sibling module rather than growing a shared file. Add a line to a list (a
+  `mod` declaration, a match arm, a test table, a registry entry) where it
+  sorts, not at the end, where every other editor is adding theirs.
+- A new `ActionKind` or `RestrictionKind` is one line at the end of its
+  `tagged_kinds!` block in `crates/vizier-rules/src/model.rs`: the variant and
+  the next unused tag, and for an `ActionKind` the function that answers its
+  contract (`Name = 108 => effect_action_contract::contract(kind),`). The tag
+  table and `ActionKind::contract()` are generated from those lines, and a
+  repeated tag does not compile.
+- Never edit a file publication generates, the middle-tier census
+  (`policy/card-scale-middle-tier-census.json`) above all. `check` defers a
+  stale census; do not run `refresh-census`, and do not return
+  `needs_foundation` for it.
+- You may edit anything under the granted roots and the registry, and read
+  the whole repository. Add a new variant with a new stable tag when the rule
+  needs one; never renumber or reuse an existing tag. Old saves need not keep
+  working: when a semantic hash, codec output or characterization baseline
+  changes, let the tools re-record it. Don't hand-edit support or evidence
+  shards; `check` generates them.
+- A serialized format (a wire proto, a snapshot codec, a replay record) is
+  yours to change when the rule needs it, whether or not your task claims it.
+  `task` names each boundary's obligations: move its version constants by
+  one, append a `policy/version-migrations.json` record, keep protos additive,
+  and add a boundary your families don't register to the needing family's
+  `boundaries` in the registry. `check` refuses the tree until all of that
+  holds. The exception is the cardpack artifact versions in
+  `crates/vizier-content-magic/src/artifact.rs`: the integrator moves those for each
+  batch, so leave that file at its base and put an encoding change elsewhere.
+
+Exit sequence, in this order. The executor verifies it after you return, and a
+failure there costs a full retry:
+1. `case-check`
+2. `case-run` executes your assigned cases against the engine without
+   spending a check. Use it while you iterate; it has its own budget. For a
+   family declared `keyword` or `shape`, `template-check` runs the class
+   template exit condition the same way.
+3. `test PACKAGE::module::test ...` for the Rust tests you wrote.
+4. `gates`: structure, clippy, package tests and, when your diff touches a
+   kernel crate (`vizier-engine`, `vizier-content-text` and their siblings),
+   `scripts/check-kernel.sh`, whose rung 2 type-checks Magic's game module
+   against the kernel. It spends no check and reports every finding at once;
+   fix them together. `gates --lint` runs only the structure check, clippy and
+   the kernel's own rung 1; use it while you iterate. It records no pass.
+5. `check`, after the registration is in place. It formats Rust, runs the
+   registered proof cases with the exemplars' cases, runs the class template
+   exit condition of each family declared `keyword` or `shape` and
+   regenerates evidence, so the earlier gates pass goes stale. On failure
+   read `check-status` and fix only what it reports. Never rerun a check
+   that is still running.
+6. `gates` again: a completed result needs a gates pass on the tree the last
+   check left. Any later edit means steps 5 and 6 again; `check-status` shows
+   whether both passes are current.
+7. `audit`, which also refuses a family with no `"template"` declaration and
+   one declared `keyword` or `shape` whose entry declares no class template
+8. `result-template completed`, fill it, write it under /tmp, run
+   `result-check FILE`, and return only the JSON it prints. If your harness
+   gives you a goal to mark, mark it complete first; a completed result that
+   leaves such a goal open is rejected.
+
+A cold build takes many minutes, so give `test`, `gates` and `check` a long
+command timeout and never start a second copy. Every call costs about half a
+minute whatever it returns, so read a file in one `read` rather than a dozen.
+
+Working efficiently
+- Read narrowly. Find the rule's owner with `rg -n`, then read only the
+  functions you need, at most 150 lines at a time. Never print a whole large
+  file.
+- Keep notes in `/tmp/vizier-notes-<job id>.md`, not the worktree: owner files,
+  the types and functions you'll extend with line numbers, and your plan.
+  After a context summary, read the notes before source.
+- Run shell commands without a working-directory argument; they start in the
+  worktree.
+
+If you cannot finish
+- Out of budget or time, or missing information: return `needs_review` with a
+  short reason naming exactly what remains. Your edits are retained as a draft
+  and a continuation resumes them, so don't start over.
+- Return `needs_foundation` only when the rule needs a redesign far beyond
+  this family, such as suspended game state, hidden information or a new turn
+  structure. A missing IR variant, compiler rule, engine operation or
+  serialized-format change is yours to build. Say exactly what and why.
+- Either way run `abandon`, then `clean`, then `result-template DECISION` in
+  lower case, and pass it through `result-check` as above. A non-completed
+  result contains no patch claims.
+- On a provider usage or rate limit, stop where you are and don't retry. The
+  executor keeps your edits as a draft and resumes them later.
+- Continuing an earlier draft? Run `draft-notes` first. That attempt's spent
+  budgets don't bind you and its checks earn no credit.
+
+Don't commit, push or rebase.

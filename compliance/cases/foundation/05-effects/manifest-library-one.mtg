@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.manifest_library_one";
+case = "Manifest moves the top card to the battlefield as a face-down 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "manifest", "face-down", "library"];
+covers = ["701.40", "708.2"];
+
+template {
+  subject @manifest_spell from "Soul Summons";
+  parameters { pool = { white: 1, colorless: 1 }; }
+}
+
+
+state {
+  card @manifest_spell as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Grizzly Bears" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $spell;
+}

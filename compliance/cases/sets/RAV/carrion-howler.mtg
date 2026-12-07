@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.RAV.carrion-howler";
+case = "Carrion Howler pays 1 life for +2/-1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Carrion Howler", "activated-ability", "life-payment", "power", "toughness", "until-end-of-turn"];
+covers = ["602.2", "602.2b", "118.3", "611.2a", "613.4a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  card "Carrion Howler" as $howler {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A activate $howler ability printed 1;
+  B pass priority;
+  A pass priority;
+}

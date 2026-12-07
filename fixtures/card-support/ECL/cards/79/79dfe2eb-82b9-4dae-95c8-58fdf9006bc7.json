@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Goldmeadow Nomad",
+  "oracle_id": "79dfe2eb-82b9-4dae-95c8-58fdf9006bc7",
+  "collector_numbers": [
+    "18"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flurry_token",
+    "foundation.renew.rejects_battlefield",
+    "foundation.renew.rejects_combat",
+    "foundation.renew.rejects_repeat",
+    "foundation.renew.rejects_stack",
+    "foundation.renew.rejects_underpayment",
+    "foundation.renew.unlabelled"
+  ],
+  "set_cases": [
+    "set.ECL.goldmeadow-nomad"
+  ]
+}

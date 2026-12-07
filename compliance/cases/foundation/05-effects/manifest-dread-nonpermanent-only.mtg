@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.manifest_dread_nonpermanent_only";
+case = "Manifest dread supplies the creature profile even in a noncreature-only catalog";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "manifest-dread", "face-down", "nonpermanent"];
+covers = ["701.62", "701.40", "708.2"];
+
+
+state {
+  card oracle "df5a66d1-61f6-44d9-b464-3ee739e78dce" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 1, green: 1 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $subject { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = $subject;
+}

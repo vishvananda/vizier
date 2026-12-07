@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.BRO.rust-goliath";
+case = "Prototype and normal Goliaths retain reach and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Rust Goliath", "prototype", "casting"];
+covers = ["718.2", "718.3", "718.4", "702.160"];
+
+state {
+  card "Rust Goliath" as $prototype { owner = A; zone = hand; }
+  card "Rust Goliath" as $normal { owner = A; zone = hand; }
+  card "Aven Envoy" as $flyer { counters = {"-0/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $large_flyer { counters = {"-0/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $small_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Crimson Kobolds" as $large_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana A = { colorless: 13, green: 2 };
+}
+
+actions {
+  A cast $prototype face back;
+  A cast $normal;
+  A attack [] at B;
+  B attack [$flyer, $large_flyer] at A hold;
+  A block [$prototype -> $flyer, $normal -> $large_flyer];
+  A attack [$prototype, $normal] at B hold;
+  B block [$small_blocker -> $prototype, $large_blocker -> $normal];
+  A assign combat_damage from $prototype = [$small_blocker: 1, B: 2];
+  A assign combat_damage from $normal = [$large_blocker: 1, B: 9];
+}

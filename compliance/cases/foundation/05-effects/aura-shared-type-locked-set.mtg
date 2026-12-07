@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.aura_shared_type_locked_set";
+case = "Shared creature types cross controllers and exclude creatures entering later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules", "attachment"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "702.9a", "611.2c"];
+
+
+state {
+  card oracle "e62ec170-c588-41ff-8be8-b05a125693a1" as $late { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $probe { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 2, blue: 1, green: 1 };
+  card oracle "32ddb0a3-2848-4939-87ad-ebcc5547fd60" as $aura { owner = A; controller = A; zone = hand; }
+  card oracle "e62ec170-c588-41ff-8be8-b05a125693a1" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $shared { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $source;
+  A activate $aura ability printed 3;
+  A cast $late;
+  A cast $probe choosing { variable x = 1; };
+}

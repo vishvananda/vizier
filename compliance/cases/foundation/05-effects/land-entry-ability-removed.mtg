@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.land_entry_ability_removed";
+case = "Setting a nonbasic land's type removes its own entry replacement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "enters-tapped", "continuous-effect", "boundary:recipient-root-order"];
+covers = ["305.7", "614.12"];
+
+state {
+  card "Magus of the Moon" as $magus { owner = B; zone = battlefield; }
+  card "Azorius Chancery" as $land { owner = A; zone = A.hand; }
+}
+
+actions { A play $land; }

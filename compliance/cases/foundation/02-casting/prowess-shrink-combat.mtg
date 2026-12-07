@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.casting.prowess_shrink_combat";
+case = "Prowess cancels a noncreature spell's -1/-1 so the attacker deals its printed power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cast", "combat", "prowess", "trigger", "class-template"];
+covers = ["601.2", "603.2", "702.108a", "611.2a"];
+
+template {
+  subject @prowess_subject from "Nimble-Blade Khenra";
+  parameters { power = 1; }
+}
+
+state {
+  mana A = { black: 1 };
+  player B { life = 20; }
+  card @prowess_subject as $prowess_subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Locust Spray" as $shrink targeting $prowess_subject;
+  A attack [$prowess_subject] at B;
+}

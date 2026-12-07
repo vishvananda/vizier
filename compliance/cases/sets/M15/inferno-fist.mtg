@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.M15.inferno-fist";
+case = "Inferno Fist pumps one enchanted creature and sacrifices another for two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Inferno Fist", "aura", "attachment", "activated-ability", "power-toughness", "sacrifice", "damage", "target"];
+covers = ["303.4", "602.2b", "608.2c", "613.4c", "701.21a", "701.26b"];
+
+state {
+  card "Balduvian Bears" as $buff_target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $activation_target { owner = A; controller = A; zone = battlefield; }
+  card "Inferno Fist" as $buff_fist { owner = A; zone = A.hand; }
+  card "Inferno Fist" as $activation_fist { owner = A; zone = A.hand; }
+  mana A = { red: 6, colorless: 2 };
+}
+
+actions {
+  A cast $buff_fist targeting $buff_target;
+  A cast $activation_fist targeting $activation_target;
+  A activate $activation_fist ability printed 3 targeting B;
+}

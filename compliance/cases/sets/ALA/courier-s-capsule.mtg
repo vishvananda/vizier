@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ALA.courier-s-capsule";
+case = "Courier's Capsule sacrifices itself and draws exactly two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Courier's Capsule", "activated-ability", "artifact", "sacrifice", "draw", "two-cards"];
+covers = ["121.1", "121.2", "602.2b", "608.2c", "701.17a"];
+
+state {
+  card "Courier's Capsule" as $capsule { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $remaining;
+    card "Urza's Bauble" as $drawn_second;
+    card "Urza's Bauble" as $drawn_first;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $capsule ability printed 1;
+}

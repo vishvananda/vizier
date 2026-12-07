@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.EMN.noose-constrictor";
+case = "Noose Constrictor stacks two discard pumps, loses them at cleanup, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Noose Constrictor", "reach", "discard", "+1/+1", "until end of turn"];
+covers = ["702.17a", "701.9a", "613.4", "611.2a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Noose Constrictor" as $constrictor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Noose Constrictor" as $reacher { owner = A; controller = A; zone = battlefield; }
+  card "Bog Imp" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Opt" as $third { owner = A; zone = hand; }
+  card "Opt" as $second { owner = A; zone = hand; }
+  card "Opt" as $b_draw { owner = B; zone = library; }
+  card "Opt" as $discard { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A activate $constrictor ability printed 2 choosing { discard = $discard; };
+  A activate $constrictor ability printed 2 choosing { discard = $second; };
+  A pass priority;
+  B pass priority;
+  A attack [$constrictor] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $reacher ability printed 2 choosing { discard = $third; };
+  B attack [$flyer] at A hold;
+  A block [$reacher -> $flyer];
+}

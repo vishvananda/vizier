@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Bloodthirsty Aerialist",
+  "oracle_id": "ae78b6f9-8334-479e-8111-8e3acb2b7ca7",
+  "collector_numbers": [
+    "136"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.life_gain_source_counter.one_per_event",
+    "foundation.life_gain_source_counter.opponent_gain_near_miss",
+    "foundation.life_gain_source_counter.repeated_gains",
+    "foundation.life_gain_source_counter.source_removed"
+  ],
+  "set_cases": [
+    "set.M20.bloodthirsty-aerialist"
+  ]
+}

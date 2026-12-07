@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.entry-counter-quantity.sheriff-constant-offset";
+case = "Sheriff of Safe Passage has its printed fixed counter on an empty battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "entry", "counters", "boundary:recipient-root-order", "persistence:prospective-entry-count-offset"];
+covers = ["614.1c", "614.12", "122.6", "704.5f"];
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  card oracle "ec16008f-18d6-4461-b99c-0a504f211618" as $sheriff { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sheriff hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

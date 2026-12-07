@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.casting.discover_chained_spell";
+case = "Discover five finds a sorcery of exactly five mana that discovers again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "discover"];
+covers = ["701.57", "601.2", "603.3", "608.2"];
+
+state {
+  card "Trumpeting Carnosaur" as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $returned { owner = A; zone = A.graveyard; }
+  mana A = { colorless: 4, red: 2 };
+  zone A.library bottom_to_top {
+    card "Dwarven Trader" as $untouched; card "Walk with the Ancestors" as $hit; card "Craw Wurm" as $expensive; card "Maze of Ith" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A choose for $hit choice 0 = $returned;
+  A pass priority;
+  B pass priority;
+  A choose for $hit choice 0 = $untouched;
+  A pass priority;
+  B pass priority;
+}

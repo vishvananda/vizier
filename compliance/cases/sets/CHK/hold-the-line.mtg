@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CHK.hold-the-line";
+case = "Hold the Line gives blocking creatures +7/+7 through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Hold the Line", "blocking", "combat", "pump", "until-end-of-turn"];
+covers = ["509.1g", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Hold the Line" as $hold_in_hand { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $second_blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $bystander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker, $second_blocker -> $attacker];
+  B pass priority;
+  A cast "Hold the Line" as $hold;
+}

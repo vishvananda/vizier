@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.upkeep_graveyard_source_return";
+case = "An upkeep-only activation returns only its own graveyard card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "targeting"];
+covers = ["400.7", "503.1", "602.5", "608.2c"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  card oracle "3089bdd7-87e6-4d0e-ad98-c32e6f861c30" as $source { owner = A; controller = A; zone = graveyard; }
+  card oracle "3089bdd7-87e6-4d0e-ad98-c32e6f861c30" as $decoy { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $source ability printed 2;
+}

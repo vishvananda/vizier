@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M15.seraph-of-the-masses";
+case = "Seraph of the Masses uses convoke to pay colored and generic costs and counts creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Seraph of the Masses", "convoke", "flying", "characteristic-defining-ability"];
+covers = ["208.2", "208.2a", "601.2h", "604.3a", "702.9a", "702.51"];
+
+definitions {
+  card @probe { name = "Generic Flight Probe"; types = [artifact]; oracle_text = "{0}: This artifact deals 1 damage to target creature with flying."; }
+}
+
+state {
+  card "Seraph of the Masses" as $seraph { owner = A; zone = hand; }
+  card "Dwarven Trader" as $helper_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $helper_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $helper_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $helper_4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $helper_5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $white_helper_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $white_helper_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @probe as $probe { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A cast $seraph;
+  A activate $probe ability printed 1 targeting $seraph;
+}

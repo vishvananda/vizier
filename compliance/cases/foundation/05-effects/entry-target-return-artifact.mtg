@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.entry_target_return_artifact";
+case = "Trusty Packbeast returns an artifact from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "targeting", "zone-change", "boundary:recipient-root-order", "persistence:entry-target-return-graveyard-choice"];
+covers = ["115.1d", "400.3", "603.3d", "603.6a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, white: 2 };
+  card oracle "12c7289f-da53-403a-a607-227f43c7e171" as $packbeast { owner = A; zone = A.hand; }
+  card oracle "12c7289f-da53-403a-a607-227f43c7e171" as $second { owner = A; zone = A.hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $artifact { owner = A; zone = A.graveyard; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $foreign_artifact { owner = B; zone = B.graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { owner = A; zone = A.graveyard; }
+}
+actions {
+  A cast $packbeast hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $packbeast choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+}

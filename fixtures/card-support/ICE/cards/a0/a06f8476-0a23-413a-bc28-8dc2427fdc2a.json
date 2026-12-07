@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Amulet of Quoz",
+  "oracle_id": "a06f8476-0a23-413a-bc28-8dc2427fdc2a",
+  "collector_numbers": [
+    "308"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.ante_contract_ordering",
+    "foundation.effects.ante_target_rejects_other_zone",
+    "foundation.effects.ante_winner_owns_cards",
+    "foundation.effects.random_binary_outcome_selects_one_branch",
+    "foundation.effects.upkeep_source_counter_rejects_wrong_step"
+  ],
+  "set_cases": [
+    "set.ICE.amulet-of-quoz"
+  ]
+}

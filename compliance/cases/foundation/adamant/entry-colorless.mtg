@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.adamant.entry_colorless";
+case = "Adamant entry-colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adamant", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "603.4", "614.12"];
+
+state {
+  card "Henge Walker" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 3 };
+
+}
+actions {
+  A cast $subject;
+}

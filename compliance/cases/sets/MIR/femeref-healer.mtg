@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.MIR.femeref-healer";
+case = "Femeref Healer prevents the next 1 damage across events to players and creatures, depletes, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Femeref Healer", "activated-ability", "tap", "damage-prevention", "any-target", "duration"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "615.1a", "615.7", "514.2"];
+
+state {
+  mana A = { red: 6 };
+  card "Mountain" as $red_source { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Femeref Healer" as $healer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Femeref Healer" as $creature_healer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Femeref Healer" as $expiry_healer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $patient { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $healer ability printed 1 targeting B;
+  A activate $creature_healer ability printed 1 targeting $patient;
+  A activate $expiry_healer ability printed 1 targeting A;
+  A cast "Spark Spray" as $player_ping targeting B;
+  A cast "Lightning Bolt" as $player_blast targeting B;
+  A cast "Spark Spray" as $player_depleted targeting B;
+  A cast "Spark Spray" as $creature_ping targeting $patient;
+  A cast "Lightning Bolt" as $creature_blast targeting $patient;
+  A cast "Spark Spray" as $creature_depleted targeting $patient;
+  A pass priority;
+  B pass priority;
+  B activate $red_source ability printed 1;
+  B cast "Lightning Bolt" as $expired targeting A;
+}

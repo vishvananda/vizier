@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.void.ordinary_cast_near_miss";
+case = "Only casting for warp enables the Void condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "void", "turn-history"];
+covers = ["207.2c", "603.4", "400.7", "702.185a"];
+
+
+state {
+  mana A = { colorless: 9 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f7afe534-fbb0-4f8b-9e98-aa49d4005465" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $drawn { owner = A; zone = library; }
+  card oracle "1bd584d5-4e11-428c-b51e-462e4292b07f" as $warper { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $warper choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+}

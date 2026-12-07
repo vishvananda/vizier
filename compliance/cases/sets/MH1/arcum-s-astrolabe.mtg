@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.MH1.arcum-s-astrolabe";
+case = "Arcum's Astrolabe draws exactly once on entry and pays for spells in all five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Arcum's Astrolabe", "snow", "artifact", "triggered-ability", "draw", "activated-ability", "mana", "any color", "tap"];
+covers = ["106.3", "106.4", "107.4h", "305.6", "601.2a", "603.2", "608.2c", "605.1a", "605.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Arcum's Astrolabe" as $astrolabe { owner = A; controller = A; zone = A.hand; }
+  card "Arcum's Astrolabe" as $white_astrolabe { owner = A; controller = A; zone = battlefield; }
+  card "Arcum's Astrolabe" as $black_astrolabe { owner = A; controller = A; zone = battlefield; }
+  card "Arcum's Astrolabe" as $red_astrolabe { owner = A; controller = A; zone = battlefield; }
+  card "Arcum's Astrolabe" as $green_astrolabe { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Forest" as $snow_source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A cast $astrolabe;
+  A payment activate $snow_source;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $astrolabe ability printed 2 producing blue;
+  A cast "Secret Door" as $blue_payment;
+  A activate $white_astrolabe ability printed 2 producing white;
+  A cast "Dispeller's Capsule" as $white_payment;
+  A activate $black_astrolabe ability printed 2 producing black;
+  A cast "Executioner's Capsule" as $black_payment;
+  A activate $red_astrolabe ability printed 2 producing red;
+  A cast "Boots of Speed" as $red_payment;
+  A activate $green_astrolabe ability printed 2 producing green;
+  A cast "Incubation Sac" as $green_payment;
+}

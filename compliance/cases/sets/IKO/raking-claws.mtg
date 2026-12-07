@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.IKO.raking-claws";
+case = "Raking Claws gives its target double strike until end of turn and cycles from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Raking Claws", "double strike", "combat", "duration", "cycling"];
+covers = ["510.1", "611.2a", "608.2c", "702.4a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mountain" as $postcombat_land { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 2 };
+  card "Raking Claws" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $cycled_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $turn_draw { owner = A; zone = library; }
+  card "Staunch Shieldmate" as $other {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Armored Warhorse" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A cast "Raking Claws" as $claws targeting $attacker;
+  A attack [$attacker, $other] at B hold;
+  B block [];
+  A play $postcombat_land;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker, $other] at B hold;
+  B block [];
+}

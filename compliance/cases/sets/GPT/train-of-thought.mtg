@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.GPT.train-of-thought";
+case = "Train of Thought pays replicate twice and draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "replicate", "casting", "spell-copy"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 3, colorless: 3 };
+  card "Train of Thought" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $three; card "Urza's Bauble" as $two; card "Urza's Bauble" as $one; }
+}
+
+actions {
+  A cast $subject hold choosing { choice 0 = 2; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+}

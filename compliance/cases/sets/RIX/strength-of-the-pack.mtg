@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RIX.strength-of-the-pack";
+case = "Strength of the Pack puts two +1/+1 counters on each creature its caster controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Strength of the Pack", "sorcery", "counter", "+1/+1", "two", "each", "creature", "you-control"];
+covers = ["608.2c", "122.1", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Strength of the Pack" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $first { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $noncreature { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $in_hand { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $spell;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Court Archers",
+  "oracle_id": "cc1cb63e-5811-44ab-af50-37a96f79fc78",
+  "collector_numbers": [
+    "126"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.ALA.court-archers",
+    "set.ALA.court-archers.exalted",
+    "set.ALA.court-archers.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.court-archers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Archer\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ALA.court-archers.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.court-archers.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

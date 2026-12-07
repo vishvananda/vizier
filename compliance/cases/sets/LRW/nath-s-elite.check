@@ -1,0 +1,12 @@
+legal;
+$nath.zone = battlefield;
+$nath.damage = 0;
+$entering.zone = battlefield;
+$entering.counter["+1/+1"] = 1;
+$first_blocker.zone = B.graveyard;
+$omitted_blocker.zone = battlefield;
+$omitted_blocker.damage = 1;
+$unable_blocker.zone = battlefield;
+A.library.objects = [$a_bottom, $a_top];
+B.library.objects = [$b_top, $b_bottom];
+stack.objects = [];

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ICE.sunstone";
+case = "Sunstone sacrifices a snow land to prevent combat damage for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Sunstone", "artifact", "combat", "damage", "prevention", "sacrifice", "snow"];
+covers = ["120.3", "510.1a", "602.2b", "608.2c", "615.1a", "615.7", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2 };
+  card "Sunstone" as $sunstone {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snow-Covered Forest" as $payment { owner = A; controller = A; zone = battlefield; }
+  card "Hill Giant" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hill Giant" as $direct_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hill Giant" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $sunstone ability printed 1 choosing { sacrifice = $payment; };
+  A attack [$attacker, $direct_attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

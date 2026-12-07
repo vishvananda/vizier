@@ -1,0 +1,12 @@
+legal;
+$jetfire.name = "Jetfire, Air Guardian";
+$jetfire.card_types = ["Artifact", "Creature"];
+$jetfire.counter["+1/+1"] = 2;
+$first.counter["+1/+1"] = 1;
+$second.counter["+1/+1"] = 1;
+$first.zone = battlefield;
+$second.zone = battlefield;
+$small.zone = battlefield;
+$purchase.zone = battlefield;
+$flash.zone = battlefield;
+stack.objects = [];

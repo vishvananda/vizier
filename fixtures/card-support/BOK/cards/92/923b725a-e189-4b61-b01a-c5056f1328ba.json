@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Blessing of Leeches",
+  "oracle_id": "923b725a-e189-4b61-b01a-c5056f1328ba",
+  "collector_numbers": [
+    "62"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.turn.upkeep_life_loss_controller_not_owner",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.BOK.blessing-of-leeches"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Covert Operative",
+  "oracle_id": "c1f33eac-0f85-4f0f-8562-1737b5f6b23a",
+  "collector_numbers": [
+    "33"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss"
+  ],
+  "set_cases": [
+    "set.LGN.covert-operative",
+    "set.LGN.covert-operative.cant-be-blocked"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LGN.covert-operative",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.LGN.covert-operative.cant-be-blocked",
+      "template": "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

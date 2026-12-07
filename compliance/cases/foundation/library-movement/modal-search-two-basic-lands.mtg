@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.modal_search_two_basic_lands";
+case = "The selected mode searches for up to two basic lands, reveals them and puts them into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["modal", "search", "reveal", "zone-move", "shuffle", "boundary:recipient-root-order", "persistence:modal-search-basic-lands"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 2, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $wilds;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+  }
+}
+
+actions {
+  A cast oracle "88e5300d-8339-41cb-85bf-325909116b61" as $spell choosing { mode_group 1 = [mode 1]; };
+  checkpoint;
+  A choose for $spell choice 0 = [$forest, $plains];
+}

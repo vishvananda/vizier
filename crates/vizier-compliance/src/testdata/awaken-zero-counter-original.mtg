@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.awaken.zero_counter";
+case = "Awaken zero draws before its zero toughness land creature dies to state based actions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "awaken", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2b", "608.2c", "702.113a", "702.113b", "613.1d", "613.1f", "613.4b", "122.1"];
+
+definitions {
+  card @land { name = "Generic Awaken Land"; types = [artifact, land]; subtypes = [Forest]; }
+  card @spell { name = "Generic Awaken Spell"; types = [sorcery]; mana_cost = [colored blue 1]; oracle_text = "Draw two cards.\nAwaken 0—{5}{U}"; }
+}
+state {
+  card @land as $land { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $draw1 { owner = A; zone = library; }
+  card "Island" as $draw2 { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 5 };
+}
+actions {
+  A cast @spell as $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+}

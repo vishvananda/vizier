@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Duergar Cave-Guard",
+  "oracle_id": "79d7950b-92c1-4431-a69e-26544eb0c7f0",
+  "collector_numbers": [
+    "51"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.wither_blocker_kills_indestructible",
+    "foundation.combat.wither_damages_player",
+    "foundation.combat.wither_near_miss",
+    "foundation.combat.wither_shrinks_creature",
+    "foundation.effects.wither_full_prevention",
+    "foundation.effects.wither_noncombat",
+    "foundation.effects.wither_partial_prevention",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss",
+    "foundation.source-pump.expires",
+    "foundation.source-pump.hybrid-fire",
+    "foundation.source-pump.ordinary-mana-near-miss",
+    "foundation.source-pump.summoning-near-miss",
+    "foundation.source-pump.tap-boosts",
+    "foundation.source-pump.tapped-near-miss",
+    "foundation.source-pump.wrong-color-near-miss"
+  ],
+  "set_cases": [
+    "set.EVE.duergar-cave-guard"
+  ]
+}

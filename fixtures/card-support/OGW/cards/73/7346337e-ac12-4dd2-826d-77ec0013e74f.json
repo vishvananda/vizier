@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Spatial Contortion",
+  "oracle_id": "7346337e-ac12-4dd2-826d-77ec0013e74f",
+  "collector_numbers": [
+    "8"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.OGW.spatial-contortion",
+    "set.OGW.spatial-contortion.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.OGW.spatial-contortion",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.OGW.spatial-contortion.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ colorless: 2 }",
+        "power_change": 3,
+        "toughness_change": -3
+      }
+    }
+  ]
+}

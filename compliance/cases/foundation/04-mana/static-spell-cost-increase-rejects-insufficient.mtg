@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.mana.static_spell_cost_increase_rejects_insufficient";
+case = "A matching spell cannot be cast without its static cost increase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "cost-increase", "illegal", "mana", "static-ability"];
+covers = ["118.8", "601.2f", "601.2g", "601.2h"];
+
+state {
+  card "Gloom" as $gloom { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions { A cast "Eager Cadet" as $spell; }

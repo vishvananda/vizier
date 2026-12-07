@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.radiance.haste-multicolor";
+case = "Radiance haste multicolor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["radiance", "foundation"];
+covers = ["207.2c", "608.2b", "608.2c", "105.2", "611.2a"];
+
+# Recipient impact: a typed color-relative selection over public current characteristics.
+# Owner: evaluator_radiance.rs; native and paired recipient execution required.
+state {
+  mana A = { colorless: 11, red: 4, blue: 5, green: 2 };
+  card oracle "24dca209-9781-4bde-ad61-18c20e8ccbd8" as $spell { owner = A; zone = hand; }
+  card oracle "7ceec1fd-4af5-40d4-9d17-424e21889d64" as $wrong { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "f667b4b6-c97f-47fa-9146-c5c1f3f47e92" as $target;
+  A cast oracle "cb690399-0fb8-4bd8-a73d-5e0e594ff2ae" as $red;
+  A cast oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $blue;
+  A cast oracle "2ceac1be-32ab-4a04-ade3-852926a5ca45" as $chain;
+  A cast oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $green;
+  A cast oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $none;
+  A cast oracle "093a20e5-ff14-41c7-b16c-1f745ddf6942" as $shroud targeting $red;
+  A cast $spell targeting $target;
+  A attack [$target, $red, $blue, $chain] at B;
+}

@@ -1,0 +1,12 @@
+legal;
+$undying.zone = battlefield;
+$undying.controller = B;
+$undying.power = 6;
+$undying.toughness = 5;
+$undying.counter["+1/+1"] = 1;
+$countered.zone = A.graveyard;
+stack.objects = [];
+B.life = 16;
+$ready.tapped = false;
+$ready.zone = battlefield;
+$blocker.zone = B.graveyard;

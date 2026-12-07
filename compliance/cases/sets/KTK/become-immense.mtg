@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KTK.become-immense";
+case = "Become Immense delves for four generic mana and gives +6/+6 through damage and combat, then expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Become Immense", "delve", "power-toughness", "until-end-of-turn"];
+covers = ["601.2h", "608.2c", "611.2a", "613.4c", "702.66"];
+
+
+state {
+  card oracle "40e5b83e-5f53-4b15-8bfd-c0c0b8355a6f" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $fodder0 { owner = A; zone = graveyard; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $fodder1 { owner = A; zone = graveyard; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $fodder2 { owner = A; zone = graveyard; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $fodder3 { owner = A; zone = graveyard; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { red: 2, colorless: 7 };
+}
+
+actions {
+  A cast $subject targeting $target;
+  A pass priority;
+  B cast oracle "846a4f9c-d955-403f-8a08-5c7c3d32e180" as $probe choosing { variable x = 7; target_group 1 = [$target]; };
+  A attack [$target] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

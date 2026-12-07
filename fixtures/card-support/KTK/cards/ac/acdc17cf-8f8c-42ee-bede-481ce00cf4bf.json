@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "name": "Rakshasa Deathdealer",
+  "oracle_id": "acdc17cf-8f8c-42ee-bede-481ce00cf4bf",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.KTK.rakshasa-deathdealer",
+    "set.KTK.rakshasa-deathdealer.activated-pump",
+    "set.KTK.rakshasa-deathdealer.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.rakshasa-deathdealer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, green]",
+        "power": 2,
+        "subtypes": "[\"Demon\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.KTK.rakshasa-deathdealer.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, green: 1 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.KTK.rakshasa-deathdealer.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, green: 1 }",
+        "position": 2
+      }
+    }
+  ]
+}

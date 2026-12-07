@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Underdark Basilisk",
+  "oracle_id": "3b61b6da-44ed-4766-8134-fca37afd3f2a",
+  "collector_numbers": [
+    "208",
+    "334"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.AFR.underdark-basilisk",
+    "set.AFR.underdark-basilisk.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AFR.underdark-basilisk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Basilisk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.AFR.underdark-basilisk.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

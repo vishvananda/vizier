@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Tobias Andrion",
+  "oracle_id": "55dfe722-7487-4d25-b90c-e6ad2c82a671",
+  "collector_numbers": [
+    "264"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.tobias-andrion"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.tobias-andrion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 4,
+        "subtypes": "[\"Advisor\", \"Human\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 4
+      }
+    }
+  ]
+}

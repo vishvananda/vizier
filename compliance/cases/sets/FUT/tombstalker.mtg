@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FUT.tombstalker";
+case = "Tombstalker pays its generic cost by delve and proves flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "delve", "casting"];
+covers = ["601.2h", "702.66"];
+
+state {
+  card "Tombstalker" as $subject { owner = A; controller = A; zone = hand; }
+  card "Tombstalker" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Bog Imp" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $fodder0 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder1 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder2 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder3 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder4 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder5 { owner = A; zone = graveyard; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $subject;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

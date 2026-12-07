@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.role_virtuous.reject_opponent";
+case = "Virtuous entry target excludes opponents creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-virtuous", "parsed-oracle"];
+covers = ["111.10", "303.4", "613.4c", "704.5y"];
+
+state {
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card oracle "97f9b82f-b3cf-44ff-9abc-2d92d7cbaa27" as $source { owner = A; zone = hand; }
+
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $enemy;
+}

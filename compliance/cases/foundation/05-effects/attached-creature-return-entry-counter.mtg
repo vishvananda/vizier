@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.attached_creature_return_entry_counter";
+case = "Unholy Indenture returns the enchanted creature under its controller's control with a +1/+1 counter after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:M20", "Unholy Indenture", "aura", "death-trigger", "return", "counter"];
+covers = ["303.4", "603.6c", "608.2c", "700.4", "122.1"];
+
+# Recipient impact: new typed Aura return action and delayed host capture; canonical owners
+# are delayed_aura_return, return_with_counter and return_target_and_auras.
+# Local paired recipient proof: vizier-compliance::attached_return_packet_tests.
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 8, blue: 1, black: 4, green: 1 };
+}
+
+actions {
+  A cast oracle "df8fe368-00eb-42fa-89d6-794fc61f8f8c" as $indenture targeting $host;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $host;
+}

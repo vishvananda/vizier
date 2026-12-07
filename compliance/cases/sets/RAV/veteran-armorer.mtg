@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.RAV.veteran-armorer";
+case = "Veteran Armorer buffs other creatures its controller controls without buffing itself or opposing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "continuous-effect", "static-ability", "controller", "other", "power-toughness"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Veteran Armorer" as $source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $ally {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $opponent {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

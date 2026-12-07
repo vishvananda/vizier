@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Knight of Sursi",
+  "oracle_id": "8dfe5fb5-89f1-42be-9038-40d3c71ce59a",
+  "collector_numbers": [
+    "10"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.suspend_last_counter_cast",
+    "foundation.casting.suspend_last_counter_decline",
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.FUT.knight-of-sursi"
+  ]
+}

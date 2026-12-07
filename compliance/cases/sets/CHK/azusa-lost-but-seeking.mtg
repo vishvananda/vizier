@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CHK.azusa-lost-but-seeking";
+case = "Azusa lets its controller play three lands in one turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Azusa, Lost but Seeking", "creature", "land", "additional-land-play"];
+covers = ["116.2a", "305.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Azusa, Lost but Seeking" as $azusa { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $second { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $third { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $fourth { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A play $first;
+  A play $second;
+  A play $third;
+}

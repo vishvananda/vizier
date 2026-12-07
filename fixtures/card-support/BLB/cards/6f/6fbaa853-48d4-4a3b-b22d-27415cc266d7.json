@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Quaketusk Boar",
+  "oracle_id": "6fbaa853-48d4-4a3b-b22d-27415cc266d7",
+  "collector_numbers": [
+    "146"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.BLB.quaketusk-boar",
+    "set.BLB.quaketusk-boar.haste",
+    "set.BLB.quaketusk-boar.reach",
+    "set.BLB.quaketusk-boar.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BLB.quaketusk-boar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Boar\", \"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.BLB.quaketusk-boar.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.quaketusk-boar.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.quaketusk-boar.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

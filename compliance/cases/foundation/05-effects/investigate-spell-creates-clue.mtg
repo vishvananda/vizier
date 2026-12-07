@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.investigate_spell_creates_clue";
+case = "A generic spell investigates by creating a Clue artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "investigate", "spell", "clue", "artifact"];
+covers = ["111.1", "111.2", "608.2c", "701.16a"];
+
+state {
+  player B { life = 20; }
+  mana A = { blue: 1 };
+  card "Hard Evidence" as $spell { owner = A; zone = hand; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

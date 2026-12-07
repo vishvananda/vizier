@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.countered_creatures.flying_opponent";
+case = "Counter qualification does not grant flying to the near miss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["countered-creatures", "counters"];
+covers = ["122.1", "611.3b", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "8b972819-507a-40a9-ab1f-1a674ea56083" as $guide { owner = A; controller = A; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $ally { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$ally] at A hold;
+  A block [$blocker -> $ally];
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.TSP.pentarch-ward";
+case = "Pentarch Ward draws on entry and its chosen white protection keeps this white Aura attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Pentarch Ward", "aura", "enters-draw", "choose-color", "protection"];
+covers = ["303.4", "603.2", "608.2c", "702.16"];
+
+definitions {
+  card @white_damage { name = "Generic White Mass Damage"; types = [instant]; colors = [white]; abilities { spell deal_damage_each 1 creature without_keyword flying and_players; } }
+  card @bear { name = "Pentarch Ward Test Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @white_spell {
+    name = "Pentarch Ward White Destruction Spell";
+    mana_cost = [colored white 1];
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+  card @drawn { name = "Pentarch Ward Drawn Card"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { white: 1 };
+  card "Pentarch Ward" as $ward { owner = A; controller = A; zone = A.hand; }
+  card @bear as $bear { owner = A; controller = A; zone = battlefield; }
+  card @white_spell as $white_spell { owner = B; controller = B; zone = B.hand; }
+  card @drawn as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $ward as $aura targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $ward choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast @white_damage as $damage;
+}

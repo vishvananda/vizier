@@ -1,0 +1,20 @@
+compliance = 4;
+id = "foundation.casting.morph_template_face_down";
+case = "Morph casts for three and masks the printed characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "morph", "face-down", "face-up"];
+covers = ["601.2", "702.37", "702.37a", "708.2"];
+
+template {
+  subject @morpher from "Spined Basher";
+  parameters { pool = { colorless: 3 }; }
+}
+
+state {
+  card @morpher as $still_down { owner = A; controller = A; zone = hand; }
+  mana A = %{pool};
+}
+
+actions { A activate $still_down ability printed 1; }

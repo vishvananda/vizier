@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.BRO.depth-charge-colossus";
+case = "Depth Charge Colossus casts at either size, retains paid untap when prototyped, and neither form untaps normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "prototype", "artifact creature", "doesn't untap", "untap", "activated ability"];
+covers = ["117.3", "302.2", "511.1", "602.2b", "701.21a", "702.160"];
+
+definitions {
+  card @advance { name = "Generic Colossus Turn Advance"; types = [creature]; power = 0; toughness = 2; }
+  card @tap { name = "Generic Colossus Tap"; types = [instant]; oracle_text = "Tap target creature."; }
+  card @ordinary { name = "Generic Untap Control"; types = [artifact]; }
+}
+
+state {
+  card @advance as $advance { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Depth Charge Colossus" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Depth Charge Colossus" as $prototype { owner = A; zone = hand; }
+  card "Depth Charge Colossus" as $full { owner = A; zone = hand; }
+  card @ordinary as $ordinary { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 19, blue: 2 };
+}
+
+actions {
+  A cast $full;
+  A cast $prototype face back;
+  A activate $subject ability printed 2;
+  A cast @tap as $tap targeting $prototype;
+  A activate $prototype ability printed 2;
+  A cast @tap as $retap targeting $prototype;
+  A attack [$subject] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$advance] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

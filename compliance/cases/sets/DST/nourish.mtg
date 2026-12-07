@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.DST.nourish";
+case = "Nourish gains six life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Nourish", "life-gain"];
+covers = ["119.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 13; }
+  card "Nourish" as $spell { owner = A; zone = A.hand; }
+  mana A = { green: 2 };
+}
+
+actions { A cast $spell; }

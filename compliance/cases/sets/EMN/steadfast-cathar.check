@@ -1,0 +1,13 @@
+legal;
+$attacker.tapped = true;
+$attacker.zone = battlefield;
+$attacker.power = 2;
+$attacker.toughness = 1;
+$attacker.damage = 0;
+$idle.zone = A.graveyard;
+$shock.zone = B.graveyard;
+$shock_idle.zone = B.graveyard;
+B.life = 18;
+turn.number = 3;
+turn.active_player = B;
+stack.objects = [];

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.embalm_rejects_unpaid_mana";
+case = "Embalm requires the full printed mana payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "embalm", "token-copy", "graveyard"];
+covers = ["702.128a", "702.128b", "707.2", "602.2b", "307.5"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6fab0fa0-d082-414e-9bcf-edc0fc1f6211" as $source { owner = A; zone = A.graveyard; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $source ability printed 1 creating $token;
+}

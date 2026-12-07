@@ -1,0 +1,15 @@
+legal;
+$aura.zone = battlefield;
+$mountain.zone = battlefield;
+$mountain.card_types = ["Creature", "Land"];
+$mountain.subtypes = ["Mountain", "Treefolk"];
+$mountain.colors = [green];
+$mountain.power = 3;
+$mountain.toughness = 4;
+stack.objects = [];
+$removed_aura.zone = A.graveyard;
+$restored.card_types = ["Land"];
+$restored.subtypes = ["Mountain"];
+$restored.colors = [blue];
+$untouched.card_types = ["Land"];
+$untouched.colors = [blue];

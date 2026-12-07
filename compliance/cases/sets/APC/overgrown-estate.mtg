@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.APC.overgrown-estate";
+case = "Overgrown Estate sacrifices a land to gain 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Overgrown Estate", "activated-ability", "sacrifice", "land", "life-gain"];
+covers = ["119.1", "602.2b", "608.2c", "701.21a"];
+
+state {
+  player A { life = 10; }
+  card "Overgrown Estate" as $estate { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $estate ability printed 1 choosing { sacrifice = $land; };
+  A pass priority;
+  B pass priority;
+}

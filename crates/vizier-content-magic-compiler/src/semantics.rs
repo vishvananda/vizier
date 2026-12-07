@@ -1,0 +1,306 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use vizier_rules::{Capability, Ruleset, RulesetError, SemanticDescriptor, SemanticNamespace};
+
+use crate::{CompiledCard, TextWordDomain};
+
+/// Extends a frozen engine ruleset with the semantic vocabulary required by
+/// compiled cards, then freezes a new content-addressed ruleset.
+///
+/// # Errors
+///
+/// Returns a typed conflict, capacity, dependency, or registry error.
+pub fn ruleset_for_cards(base: &Ruleset, cards: &[CompiledCard]) -> Result<Ruleset, RulesetError> {
+    let mut names = SemanticNames::default();
+    for card in cards {
+        names.card_names.insert(card.card.name.clone());
+        names.keywords.extend(card.card.keywords.iter().cloned());
+        crate::token_vocabulary::extend(
+            &card.tokens,
+            &mut names.card_names,
+            &mut names.card_types,
+            &mut names.subtypes,
+            &mut names.keywords,
+            &mut names.supertypes,
+        );
+        if card
+            .card
+            .keywords
+            .iter()
+            .any(|keyword| keyword == "Changeling")
+        {
+            names.subtypes.extend(
+                vizier_content_magic::CREATURE_SUBTYPES
+                    .lines()
+                    .map(str::to_owned),
+            );
+        }
+        for ability in card.all_abilities() {
+            names.collect_ability(ability);
+        }
+        for face in &card.card.faces {
+            crate::compiler_splice::collect(
+                &face.splice,
+                &mut names.card_types,
+                &mut names.subtypes,
+                &mut names.supertypes,
+            );
+            crate::compiler_suspend::collect_keywords(face.suspend.as_ref(), &mut names.keywords);
+            crate::compiler_buyback::collect(
+                face.buyback.as_ref(),
+                &mut names.card_types,
+                &mut names.subtypes,
+                &mut names.supertypes,
+            );
+            names.card_names.insert(face.name.clone());
+            names
+                .supertypes
+                .extend(face.type_line.supertypes.iter().cloned());
+            names
+                .card_types
+                .extend(face.type_line.card_types.iter().cloned());
+            names
+                .subtypes
+                .extend(face.type_line.subtypes.iter().cloned());
+        }
+        names.card_names.extend(
+            card.card
+                .components
+                .iter()
+                .map(|component| component.name.clone()),
+        );
+    }
+
+    let mut builder = None;
+    if cards
+        .iter()
+        .any(|card| card.card.faces.iter().any(|face| face.mutate.is_some()))
+    {
+        let capability = Capability::CoreAction(vizier_rules::ActionKind::MergeMutatingSpell);
+        if !base.capabilities().contains(&capability) {
+            builder
+                .get_or_insert_with(|| base.to_builder())
+                .provide_capability(capability);
+        }
+    }
+    for capability in cards
+        .iter()
+        .flat_map(CompiledCard::all_abilities)
+        .flat_map(crate::compiled_ability_capabilities::required_capabilities)
+        .chain(
+            cards
+                .iter()
+                .flat_map(crate::compiler_awaken::required_capabilities),
+        )
+        .chain(
+            cards
+                .iter()
+                .flat_map(crate::compiler_initiative::required_capabilities),
+        )
+        .chain(
+            cards
+                .iter()
+                .flat_map(crate::compiler_speed::required_capabilities),
+        )
+        .chain(
+            cards
+                .iter()
+                .flat_map(crate::compiler_ascend::required_capabilities),
+        )
+    {
+        if !base.capabilities().contains(&capability) {
+            builder
+                .get_or_insert_with(|| base.to_builder())
+                .provide_capability(capability);
+        }
+    }
+    for (namespace, external_id, required_capabilities) in names.entries() {
+        let descriptor = SemanticDescriptor {
+            namespace,
+            content_hash: vizier_content_magic::semantic_descriptor_hash(namespace, &external_id),
+            external_id,
+            schema_version: 1,
+            required_capabilities,
+        };
+        if let Some(existing) = base.semantic(namespace, &descriptor.external_id) {
+            if existing == &descriptor {
+                continue;
+            }
+            // A mechanic the base already names is described by the union of the
+            // capabilities its abilities require over the cards it was derived
+            // from; adding cards widens that union, as deriving the ruleset from
+            // all the cards at once would. Any other difference is a conflict.
+            if namespace == SemanticNamespace::Mechanic {
+                if existing.schema_version == descriptor.schema_version
+                    && existing.content_hash == descriptor.content_hash
+                    && descriptor
+                        .required_capabilities
+                        .is_subset(&existing.required_capabilities)
+                {
+                    continue;
+                }
+                builder
+                    .get_or_insert_with(|| base.to_builder())
+                    .extend_semantic(descriptor)?;
+                continue;
+            }
+            return Err(RulesetError::ConflictingSemantic {
+                namespace,
+                external_id: descriptor.external_id,
+            });
+        }
+        builder
+            .get_or_insert_with(|| base.to_builder())
+            .register_semantic(descriptor)?;
+    }
+    builder.map_or_else(|| Ok(base.clone()), vizier_rules::RulesetBuilder::freeze)
+}
+
+#[derive(Default)]
+struct SemanticNames {
+    supertypes: BTreeSet<String>,
+    card_types: BTreeSet<String>,
+    subtypes: BTreeSet<String>,
+    keywords: BTreeSet<String>,
+    mechanics: BTreeMap<String, BTreeSet<Capability>>,
+    card_names: BTreeSet<String>,
+}
+
+impl SemanticNames {
+    fn collect_ability(&mut self, ability: &crate::CompiledAbility) {
+        match ability.mechanic_id.as_str() {
+            "keyword.increment" => {
+                self.keywords.insert("Increment".to_owned());
+            }
+            "keyword.extort" => {
+                self.keywords.insert("Extort".to_owned());
+            }
+            "keyword.prowess" => {
+                self.keywords.insert("Prowess".to_owned());
+            }
+            _ => {}
+        }
+        if ability.spec.effects.iter().any(|effect| {
+            matches!(
+                effect,
+                crate::EffectSpec::ScalarValueChoice(crate::ability_spec::ValueChoiceSpec {
+                    domain: vizier_rules::ScalarChoiceKind::CreatureType,
+                    ..
+                })
+            ) || matches!(effect,
+        crate::EffectSpec::EntersChooseValues { choices: crate::ability_spec::EntryChoiceSpec::Values(choices) }
+            if choices.contains(&crate::EntryValueKind::CreatureType))
+        }) {
+            self.subtypes
+                .extend(vizier_content_magic::CREATURE_SUBTYPES.lines().map(str::to_owned));
+        }
+
+        if ability
+            .spec
+            .changes_text_words(TextWordDomain::BasicLandType)
+        {
+            self.subtypes
+                .extend(["Plains", "Island", "Swamp", "Mountain", "Forest"].map(str::to_owned));
+            self.keywords.extend(
+                [
+                    "Plainswalk",
+                    "Islandwalk",
+                    "Swampwalk",
+                    "Mountainwalk",
+                    "Forestwalk",
+                ]
+                .map(str::to_owned),
+            );
+        }
+        self.card_names.extend(
+            ability
+                .spec
+                .referenced_tokens()
+                .map(|token| token.name.clone()),
+        );
+        self.card_names
+            .extend(ability.spec.referenced_card_names().map(str::to_owned));
+        self.keywords.extend(
+            ability
+                .spec
+                .referenced_keywords()
+                .map(|keyword| keyword.oracle_name().to_owned()),
+        );
+        self.card_types.extend(
+            ability
+                .spec
+                .referenced_permanent_types()
+                .map(|value| value.oracle_name().to_owned()),
+        );
+        self.card_types
+            .extend(ability.spec.referenced_card_type_names().map(str::to_owned));
+        self.subtypes
+            .extend(ability.spec.referenced_subtypes().map(str::to_owned));
+        self.supertypes
+            .extend(ability.spec.referenced_supertypes().map(str::to_owned));
+        if let Some(cleave) = ability
+            .spec
+            .mode_choice
+            .as_ref()
+            .and_then(|choice| choice.extension.cleave.as_ref())
+        {
+            self.mechanics
+                .entry(cleave.mechanic.clone())
+                .or_default()
+                .extend(
+                    ability
+                        .modes
+                        .iter()
+                        .skip(1)
+                        .flat_map(|mode| mode.program.required_capabilities.iter().copied()),
+                );
+        }
+        self.mechanics
+            .entry(ability.mechanic_id.clone())
+            .or_default()
+            .extend(ability.program.required_capabilities.iter().copied());
+    }
+
+    fn entries(self) -> impl Iterator<Item = (SemanticNamespace, String, BTreeSet<Capability>)> {
+        let empty = |namespace, values: BTreeSet<String>| {
+            values
+                .into_iter()
+                .map(move |value| (namespace, value, BTreeSet::new()))
+        };
+        empty(SemanticNamespace::Supertype, self.supertypes)
+            .chain(empty(SemanticNamespace::CardType, self.card_types))
+            .chain(empty(SemanticNamespace::Subtype, self.subtypes))
+            .chain(empty(SemanticNamespace::KeywordAbility, self.keywords))
+            .chain(
+                self.mechanics.into_iter().map(|(value, capabilities)| {
+                    (SemanticNamespace::Mechanic, value, capabilities)
+                }),
+            )
+            .chain(empty(SemanticNamespace::CardName, self.card_names))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::default_ruleset;
+
+    const BEAR: &str = r#"{"oracle_id":"00000000-0000-0000-0000-000000000040","name":"Any Bear","layout":"normal","type_line":"Creature — Bear","power":"2","toughness":"2"}"#;
+
+    #[test]
+    fn semantic_ids_are_frozen_by_ruleset_not_input_order() {
+        let base = default_ruleset().expect("base ruleset");
+        let bear = crate::compile_oracle_fixture(BEAR, &base).expect("bear");
+        let first = ruleset_for_cards(&base, std::slice::from_ref(&bear)).expect("first");
+        let second = ruleset_for_cards(&base, std::slice::from_ref(&bear)).expect("second");
+        let unchanged = ruleset_for_cards(&first, &[bear]).expect("unchanged extension");
+        assert_eq!(unchanged, first.to_builder().freeze().unwrap());
+        assert_eq!(unchanged.semantics().as_ptr(), first.semantics().as_ptr());
+
+        assert_eq!(first.hash(), second.hash());
+        assert!(first.semantic(SemanticNamespace::Subtype, "Bear").is_some());
+
+        crate::compiled_ability_capabilities_tests::
+            assert_modal_program_capabilities_extend_ruleset();
+    }
+}

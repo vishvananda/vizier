@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.activated_target_shrink_expires";
+case = "A parsed negative target pump reduces combat power and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser"];
+covers = ["602.2b", "608.2b", "608.2c", "611.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Grandmother Sengir" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B;
+  B attack [] at A;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BOK.horobi-s-whisper";
+case = "Horobi's Whisper exiles four graveyard cards to splice its conditional nonblack destruction, then casts normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "splice", "casting", "parsed-oracle"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.47"];
+
+state {
+  mana A = { green: 1, black: 3, colorless: 1 };
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Horobi's Whisper" as $text { owner = A; zone = hand; }
+  card "Balduvian Bears" as $one { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $two { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $three { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $four { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $victim { owner = B; zone = battlefield; }
+  card "Balduvian Bears" as $direct { owner = B; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A begin_cast $host;
+  A payment splice $text;
+  A choose for $host choice 0 = [$victim];
+  A choose for $host choice 0 = [$one, $two, $three, $four];
+  A payment auto;
+  A pass priority; B pass priority;
+  A cast $text targeting $direct;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.combat.banding_propagates_and_assigns";
+case = "Banding propagates blocks and gives each player the proper damage authority";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "banding", "blocking", "combat", "damage-assignment"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  card "Mesa Pegasus" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $ground {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Timber Wolves" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$flyer, $ground] at B band [$flyer, $ground] hold;
+  B block [$blocker -> $ground];
+  A assign combat_damage from $blocker = [$flyer: 1, $ground: 0];
+  B assign combat_damage from $flyer = [$blocker: 1];
+  B assign combat_damage from $ground = [$blocker: 2];
+}

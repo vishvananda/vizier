@@ -1,0 +1,43 @@
+compliance = 4;
+id = "foundation.effects.source_entry_gains_life_creature";
+case = "A generic creature gains fixed life for its controller when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "creature", "entry-trigger", "life-gain"];
+covers = ["120.3", "603.1", "603.2", "603.6a"];
+
+template {
+  subject @source;
+  parameters {
+    amount = 2;
+    pool = { white: 1 };  # the subject's printed cost
+  }
+}
+
+definitions {
+  card @source {
+    name = "Generic Entry-Life Creature";
+    mana_cost = [colored white 1];
+    types = [creature];
+    power = 1; toughness = 1;
+    abilities {
+      trigger source_enters effect gain_life source_controller %{amount};
+    }
+  }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = %{pool};
+  card @source as $source { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $source;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

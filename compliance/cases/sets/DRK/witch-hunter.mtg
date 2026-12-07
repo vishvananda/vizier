@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DRK.witch-hunter";
+case = "Witch Hunter pings a player or returns an opposing creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Witch Hunter", "activated-ability", "damage", "return", "tap", "targeting"];
+covers = ["113.7a", "119.3", "400.7", "602.2b", "608.2c", "701.17a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Witch Hunter" as $pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Witch Hunter" as $returner {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { colorless: 1, white: 2 };
+}
+
+actions {
+  A activate $pinger ability printed 1 targeting B;
+  A activate $returner ability printed 2 targeting $target;
+}

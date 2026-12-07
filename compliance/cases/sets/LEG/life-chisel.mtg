@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.LEG.life-chisel";
+case = "Life Chisel gains life equal to the sacrificed creature's toughness during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Life Chisel", "activated-ability", "life-gain", "sacrifice", "toughness", "upkeep"];
+covers = ["113.7a", "119.3", "503.1", "602.2b", "602.5", "608.2h", "701.17a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  player A { life = 8; }
+  card "Life Chisel" as $chisel { owner = A; controller = A; zone = battlefield; }
+  card "Gloom Pangolin" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $chisel ability printed 1 choosing { sacrifice = $fodder; };
+}

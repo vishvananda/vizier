@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.combat-attacker-payment.earlier-decline-survives-payment-restore";
+case = "An earlier declined attacker payment still grants first strike after the next payment is restored";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["optional-payment", "combat", "first-strike", "persistence:combat-attacker-decline", "boundary:recipient-root-order"];
+covers = ["101.4c", "608.2e", "608.2f", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Tidal Flats" as $flats { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Coral Eel" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Coral Eel" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$first, $second] at A hold;
+  A block [$one -> $first, $two -> $second];
+  B pass priority;
+  A activate $flats ability printed 1;
+  B choose for $flats choice 0 = $first;
+  B payment cancel;
+  checkpoint;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

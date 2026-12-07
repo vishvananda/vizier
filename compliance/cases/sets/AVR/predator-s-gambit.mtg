@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.AVR.predator-s-gambit";
+case = "Predator's Gambit gives its lone enchanted creature its stat bonus and allows an artifact creature without a shared color to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Predator's Gambit", "aura", "intimidate", "conditional", "combat"];
+covers = ["303.4", "611.3a", "613.4c", "702.13a", "702.13b", "509.1b"];
+
+state {
+  card "Predator's Gambit" as $gambit { owner = A; zone = A.hand; }
+  card "Falkenrath Reaver" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hermitic Nautilus" as $blocker { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 1}; }
+}
+
+actions {
+  A cast $gambit targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

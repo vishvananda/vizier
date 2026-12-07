@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Frilled Sandwalla",
+  "oracle_id": "3315aa42-d3ae-425e-9c12-191d26e67a0a",
+  "collector_numbers": [
+    "340"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.HOU.frilled-sandwalla",
+    "set.HOU.frilled-sandwalla.activated-pump",
+    "set.HOU.frilled-sandwalla.activated-pump-once-each-turn"
+  ]
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ELD.beanstalk-giant-fertile-footsteps";
+case = "Fertile Footsteps finds an untapped basic land or fails to find, exiles both cards and permits the creature face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Beanstalk Giant", "Adventure", "basic-land", "exile", "land-count"];
+covers = ["715.3", "715.4", "715.5", "701.19", "208.2a", "604.3a", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Beanstalk Giant // Fertile Footsteps" as $giant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Beanstalk Giant // Fertile Footsteps" as $adventure { owner = A; zone = A.hand; }
+  card "Beanstalk Giant // Fertile Footsteps" as $declined { owner = A; zone = A.hand; }
+  card "Forest" as $existing_land { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Wooded Ridgeline" as $nonbasic;
+    card "Urza's Bauble" as $nonland;
+    card "Forest" as $searched_land;
+    card "Island" as $unselected_basic;
+  }
+  mana A = { green: 3, colorless: 10 };
+}
+
+actions {
+  A cast $adventure choosing { mode_group 1 = [mode 2]; };
+  A choose for $adventure choice 0 = [$searched_land];
+  A cast $declined choosing { mode_group 1 = [mode 2]; };
+  A choose for $declined choice 0 = [];
+  A cast $adventure;
+}

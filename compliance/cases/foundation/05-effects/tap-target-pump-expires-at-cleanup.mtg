@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.tap_target_pump_expires_at_cleanup";
+case = "Independent tap pumps expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "duration", "power-toughness"];
+covers = ["107.5", "514.2", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Scale of Chiss-Goria" as $scale { owner = A; controller = A; zone = battlefield; }
+  card "Tooth of Chiss-Goria" as $tooth { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $scale ability printed 3 targeting $target;
+  A activate $tooth ability printed 3 targeting $target;
+  A pass priority;
+  B pass priority;
+}

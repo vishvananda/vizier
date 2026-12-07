@@ -1,0 +1,1201 @@
+syntax = "proto3";
+package vizier.recipient.v1;
+
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/analysis/v8/action.proto";
+import "vizier/mtg/v2/state.proto";
+import "vizier/mtg/v2/boundary.proto";
+import "vizier/recipient/v1/knowledge.proto";
+
+// One recipient's native reference graph. Every identity is a handle local to
+// this graph, never an engine identity. Shared production messages carry the
+// handles in their identity fields: a live object is ObjectId{slot: handle,
+// generation: 1}, a retained snapshot is LastKnownId{handle}, an ability
+// occurrence is AbilityInstanceId{handle}, an effect is EntityId{slot: handle,
+// generation: 1}, a representation component is CardComponentId{handle}, a
+// timestamp, turn or event is its handle, and the active game and flow are the
+// fixed first identities.
+message ReferenceGraph {
+  // The layout of this message and where handles travel in it.
+  uint32 codec_version = 1;
+  // The graph schema this message was exported under.
+  uint32 graph_schema = 2;
+  bytes cardpack_hash = 3;
+  uint32 viewer = 4;
+  repeated StackEntry stack = 5;
+  repeated ObjectRow battlefield = 6;
+  optional vizier.mtg.v2.CombatState combat = 7;
+  vizier.mtg.v2.TurnMachineState turn = 8;
+  Priority priority = 9;
+  bool pending = 10;
+  repeated Player players = 11;
+  repeated PublicZone zones = 12;
+  repeated Relation relations = 13;
+  repeated vizier.mtg.v2.EffectState effects = 14;
+  repeated ObjectRow snapshots = 15;
+  repeated AbilitySnapshot ability_snapshots = 16;
+  repeated uint64 event_order = 17;
+  History history = 18;
+  repeated Region regions = 19;
+  // Recipient-visible hand cards in handle order. No opponent hidden hand row.
+  repeated VisibleHandCard recipient_hand = 20;
+  // Recipient-permitted spell and ability mode choices can be reconstructed.
+  optional PendingModes pending_modes = 21;
+  // Entry declarations without a prepared copy or retained designations.
+  optional PendingEntryValues pending_entry_values = 22;
+  // Chooser-visible spell and ability payment.
+  optional PendingPayment pending_payment = 23;
+  // Chooser-visible spell or ability variables with announcement selections.
+  optional PendingVariables pending_variables = 24;
+  // Chooser-visible spell or ability targets with recipient-bound candidates.
+  optional PendingTargets pending_targets = 25;
+  // Chooser-visible object selection while a spell or stack ability resolves.
+  optional PendingObjectChoice pending_object_choice = 26;
+  optional DrawCastSource draw_cast_source = 65;
+  // Chooser-visible text-word replacement on a bound spell or permanent.
+  optional PendingTextWord pending_text_word = 27;
+  // Chooser-visible forced mana choice while a spell resolves.
+  optional PendingManaAbilityChoice pending_mana_ability_choice = 28;
+  // Chooser-visible tap/untap choice during spell or ability resolution.
+  optional PendingTapState pending_tap_state = 29;
+  // Chooser-visible multi-object selection with already represented rows.
+  optional PendingObjectGroup pending_object_group = 30;
+  // Complete visible ready queue at a trigger-order decision.
+  optional PendingTriggerOrder pending_trigger_order = 31;
+  // Optional untap after recipient-bound skip-turn answers.
+  optional PendingOptionalUntap pending_optional_untap = 32;
+  // Constrained untap after recipient-bound skip-turn answers.
+  optional PendingConstrainedUntap pending_constrained_untap = 33;
+  // Recipient-visible public turn replacement before untap.
+  optional PendingTurnReplacement pending_turn_replacement = 34;
+  // Chooser-only opening-hand bottom decision; candidates are hand handles.
+  optional PendingOpeningBottom pending_opening_bottom = 35;
+  // Public repeated coin-flip stake; no RNG state or result is exported.
+  optional PendingCoinFlip pending_coin_flip = 36;
+  // The public live or retained stack object currently resolving.
+  optional vizier.mtg.v2.ObjectReference resolving = 37;
+  // First spell or combat damage-prevention order, before retained answers.
+  optional PendingDamageOrder pending_damage_order = 38;
+  // Chooser-visible turn or resolving-spell draw replacement.
+  optional PendingDrawReplacement pending_draw_replacement = 39;
+  optional PendingLifeGainReplacement pending_life_gain_replacement = 72;
+  optional PendingDeathReplacement pending_death_replacement = 73;
+  optional PendingDestructionProtection pending_destruction_protection = 78;
+  repeated NamedConjuredCard named_conjured_cards = 79;
+  // Chooser-only turn-boundary hand-size discard, rebound to hand handles.
+  optional PendingCleanupDiscard pending_cleanup_discard = 40;
+  // Scalar stack decision after a read-only prefix and same-chooser answers.
+  optional PendingValueChoice pending_value_choice = 41;
+  // Chooser-visible discard placement; no host RNG transcript is disclosed.
+  optional PendingDiscardPlacement pending_discard_placement = 42;
+  // Rule-relevant past, with identities bound to this recipient's graph.
+  repeated vizier.mtg.v2.HistoryFact rules_history = 43;
+  // The single card revealed by an open draw-denial offer, at its current
+  // depth from the library top; no neighboring library card is disclosed.
+  optional RevealedDrawCard revealed_draw = 44;
+  // Only cards this recipient currently sees in other players' hands.
+  repeated VisibleOtherHandCard visible_other_hands = 45;
+  // Cards revealed earlier in this uncommitted draw request, still at their
+  // original library positions. The current reveal remains field 44.
+  repeated RevealedDrawCard prior_revealed_draws = 46;
+  // Recipient-visible cards at known positions in a private library, apart
+  // from temporary inspection and open-draw reveal rows.
+  repeated RevealedDrawCard visible_library = 47;
+  // This recipient's active-game outside cards, as a multiset of definitions.
+  // Choices can also reach enclosing-game cards; opponents remain count-only.
+  repeated uint32 recipient_outside_game = 48;
+  // A chooser-only outside-card choice, including subgame candidates from
+  // enclosing games. Definitions are sorted; physical identities stay host-side.
+  optional PendingComponentChoice pending_component_choice = 49;
+  // Publicly disclosed setup inventory, not part of either starting deck.
+  repeated ScenarioCard scenario_cards = 50;
+  // Public seat binding; no private subject, stage, command or answer fence.
+  optional DecisionControl decision_control = 51;
+  optional PendingProliferate pending_proliferate = 52;
+  // Chooser-only state-based legend-rule group; no resolving stack subject.
+  optional PendingLegendRule pending_legend_rule = 53;
+  optional PendingVenture pending_venture = 64;
+  // Complete public free-for-all seats and rules-significant turn ring.
+  Topology topology = 54;
+  // Retired resolving ability; mutually exclusive with resolving (field 37).
+  optional uint64 resolving_ability = 55;
+  optional uint64 resolving_since = 69;
+  optional uint32 resolving_draw_floor = 70;
+  // Issued current-top cast occurrences whose printed faces remain hidden.
+  repeated LibraryCastSource library_cast_sources = 56;
+  repeated uint32 library_top_look = 57;
+  // Public game designation persists without a daybound/nightbound permanent.
+  optional vizier.mtg.v2.DayNight day_night = 58;
+  optional PendingClash pending_clash = 59;
+  optional PendingPublicLibraryPiles pending_public_library_piles = 75;
+  optional vizier.mtg.v2.BoundedDrawProgress bounded_draw_progress = 76;
+  optional PendingVoting pending_voting = 67;
+  optional VotingPayoff voting_payoff = 68;
+  repeated CommanderComponent commanders = 66;
+  // Some public Commander history has no current recipient-local card binding.
+  bool commander_history_incomplete = 71;
+  repeated BatchOptionalPaymentAnswer pending_batch_optional_payment_answers = 74;
+  optional EffectCopyEntry effect_copy_entry = 80;
+}
+
+message EffectCopyEntry {
+  repeated EntryCopyAnswer prior = 1;
+}
+
+message EntryCopyAnswer {
+  oneof answer {
+    uint64 copy_from = 1;
+    bool decline = 2;
+  }
+}
+
+// A named definition established by public creation. An unrelated recipient
+// receives only its undisclosed inventory, with no zone, slot or object ID.
+message NamedConjuredCard {
+  uint32 owner = 1;
+  uint32 definition = 2;
+  oneof knowledge {
+    uint64 visible = 3;
+    uint32 anonymous = 4;
+  }
+}
+
+message PendingPublicLibraryPiles {
+  uint64 subject = 1;
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  uint32 controller = 5;
+  bool opponent_separates = 6;
+  repeated uint64 window = 7;
+  vizier.mtg.v2.LibraryPileProgress progress = 8;
+}
+
+message BatchOptionalPaymentAnswer {
+  uint32 player = 1;
+  oneof election {
+    bool decline = 2;
+    bool damage = 3;
+    BatchPaymentSacrifices sacrifice = 4;
+  }
+}
+
+message BatchPaymentSacrifices {
+  repeated uint64 objects = 1;
+}
+
+message LibraryCastSource {
+  uint64 handle = 1;
+  uint32 owner = 2;
+  bool front = 3;
+  bool back = 4;
+}
+
+message Topology {
+  vizier.mtg.v2.ParticipantState participants = 1;
+  repeated uint32 player_ring = 2;
+}
+
+message PendingLegendRule {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  repeated uint64 candidates = 3;
+  repeated uint64 chosen = 4;
+  repeated DestructionProtectionAnswer prior_protections = 5;
+}
+
+message DecisionControl {
+  uint32 subject = 1;
+  uint32 authority = 2;
+}
+
+message ScenarioCard {
+  uint32 slot = 1;
+  uint32 owner = 2;
+  uint32 definition = 3;
+  optional uint64 handle = 4;
+}
+
+message PendingComponentChoice {
+  uint64 effect = 1;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  repeated uint32 candidates = 4;
+  // The candidate set draws on enclosing-game state absent from a root.
+  bool requires_enclosing_game = 5;
+  // Exactly one Learn subject is present instead of a replacement effect.
+  optional uint64 learn_spell = 6;
+  optional uint64 learn_ability = 7;
+  // A draw instruction suspended on the outside-game effect above.
+  optional EvaluatedComponentDraw evaluated_draw = 8;
+}
+
+message EvaluatedComponentDraw {
+  uint64 object = 1;
+  int64 remaining_draws = 2;
+}
+
+message VisibleOtherHandCard {
+  uint64 handle = 1;
+  uint32 definition = 2;
+  uint32 owner = 3;
+}
+
+message RevealedDrawCard {
+  uint64 handle = 1;
+  uint32 definition = 2;
+  uint32 owner = 3;
+  uint32 depth = 4;
+}
+
+message PendingDiscardPlacement {
+  uint64 subject = 1;
+  // 2: resolving spell, or 3: resolving ability for an evaluated request.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  uint64 source = 5;
+  repeated uint64 cards = 6;
+  repeated PriorObjectGroup prior = 7;
+  // Positive for a random discard; zero for Balance.
+  uint32 random_count = 8;
+  // 0: existing Balance/random provenance, 1: evaluated discard,
+  // 2: the last drawn card of a reveal-and-discard instruction.
+  uint32 evaluation_origin = 9;
+  repeated PriorDiscardPlacement prior_placements = 10;
+}
+
+message PriorDiscardPlacement {
+  uint32 decision_player = 1;
+  uint64 source = 2;
+  repeated uint64 cards = 3;
+  repeated uint64 library_top = 4;
+}
+
+message PendingValueChoice {
+  oneof subject {
+    uint64 spell = 1;
+    uint64 ability = 5;
+  }
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  repeated vizier.mtg.v2.DecisionValue candidates = 4;
+  // Prior chooser answers, replayed from the pinned program rather than a host checkpoint.
+  repeated vizier.mtg.v2.DecisionValue prior = 6;
+  // Rebuild a linear life/counter/tap prefix without recommitting its effects.
+  // Export requires exact retained-evaluator agreement after public-query recovery.
+  bool committed_prefix = 7;
+  repeated ScalarQueryObservation historical_queries = 8;
+  optional ScalarPlayerIteration player_iteration = 9;
+  optional TimeTravelProgress time_travel = 10;
+  optional CounterAdjustmentProgress counter_adjustments = 11;
+  optional uint64 called_coin_wins = 12;
+}
+
+message CounterAdjustmentProgress {
+  // The bound stack target supplies the public inventory. The kind at the
+  // current ordinal is authenticated against that inventory on root import.
+  vizier.mtg.v2.CounterKindId current_kind = 1;
+  repeated bool add = 2;
+}
+
+message TimeTravelProgress {
+  uint32 repetition = 1;
+  repeated bool prior = 2;
+}
+
+message ScalarPlayerIteration {
+  // Frozen public turn order, rederived from the pinned independent-loop program.
+  repeated uint32 players = 1;
+  uint32 index = 2;
+}
+
+message ScalarQueryObservation {
+  // Index in the pinned linear program. The program supplies query kind/type.
+  uint32 instruction = 1;
+  // Public controller parameter of the visible resolving source.
+  uint32 player = 2;
+  // Historical public integer result, distinct from the current-state answer.
+  sint64 value = 3;
+}
+
+message PendingCleanupDiscard {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint32 count = 3;
+  repeated uint64 candidates = 4;
+}
+
+message PendingDeathReplacement {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint64 target = 3;
+  repeated DeathReplacementOption options = 4;
+  repeated uint64 prior_objects = 5;
+  repeated DeathReplacementAnswer prior = 6;
+  repeated DestructionProtectionAnswer prior_protections = 8;
+}
+
+message PendingDestructionProtection {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint64 target = 3;
+  repeated DestructionProtectionOption options = 4;
+  repeated uint64 prior_objects = 5;
+  repeated DestructionProtectionAnswer prior = 6;
+  // Absent at a state-based action boundary.
+  optional uint64 stack_object = 7;
+  // Requires the corresponding issued-view history receipt.
+  optional uint32 coin_flip_count = 8;
+}
+
+message DestructionProtectionOption {
+  oneof kind {
+    uint64 regeneration_effect = 1;
+    uint64 umbra_aura = 2;
+    uint64 indestructibility_aura = 3;
+    uint64 damage_removal_effect = 4;
+  }
+}
+
+message DestructionProtectionAnswer {
+  uint64 target = 1;
+  DestructionProtectionOption selected = 2;
+}
+
+message DeathReplacementOption {
+  optional uint64 source = 1;
+  // An effect handle is present for an exile effect. A hand-return
+  // restriction is identified by its permanent.
+  optional uint64 effect = 2;
+}
+
+message DeathReplacementAnswer {
+  uint64 target = 1;
+  uint32 option = 2;
+}
+
+message PendingLifeGainReplacement {
+  uint64 stack_object = 1;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  int64 gain = 4;
+  uint32 occurrence = 5;
+  repeated uint64 options = 6;
+  repeated uint64 prior = 7;
+}
+
+message PendingDrawReplacement {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint32 draw_player = 3;
+  repeated uint64 options = 4;
+  optional uint64 spell = 5;
+  repeated DrawReplacementAnswer prior = 6;
+  uint32 occurrence = 7;
+  optional int64 remaining_draws = 8;
+}
+
+message DrawReplacementAnswer {
+  uint32 player = 1;
+  uint32 occurrence = 2;
+  optional uint64 source = 3;
+}
+
+message PendingDamageOrder {
+  oneof subject {
+    uint64 spell = 1;
+    bool combat_step = 6;
+    CombatDamageAssignments combat_assignment = 7;
+    AbilityDamagePayment ability_payment = 8;
+    uint64 ability = 11;
+    SelectedManaSource mana_activation = 12;
+  }
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  Target affected = 4;
+  repeated DamageOrderOption options = 5;
+  // Each id belongs to the corresponding earlier prompt issued to this recipient.
+  repeated uint32 prior_answers = 10;
+  optional sint64 incoming_spell_damage = 9;
+}
+
+message AbilityDamagePayment {
+  uint64 ability = 1;
+  uint32 payer = 2;
+  repeated DamageOrderOption prior = 3;
+}
+
+message CombatDamageAssignments {
+  repeated CombatDamageDivision divisions = 1;
+}
+
+message CombatDamageDivision {
+  uint64 source = 1;
+  Target recipient = 2;
+  sint64 amount = 3;
+}
+
+message DamageOrderOption {
+  uint32 id = 1;
+  // 1: prevention, 2: redirection, 3: decline.
+  uint32 kind = 2;
+  optional uint64 source = 3;
+  optional vizier.mtg.v2.DamageInterceptionBasis basis = 4;
+}
+
+message PendingCoinFlip {
+  uint64 spell = 1;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  uint32 controller = 4;
+  uint32 target = 5;
+  int64 stake = 6;
+}
+
+message PendingOpeningBottom {
+  bool begins_on_battlefield = 5; // count is the maximum for this optional pregame choice.
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint32 count = 3;
+  repeated uint64 candidates = 4;
+}
+
+message PendingTurnReplacement {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  repeated uint64 options = 3;
+  repeated PriorTurnReplacement turn_replacements = 4;
+  repeated PriorObjectGroup prior_cleanup = 5;
+  optional uint32 hidden_cleanup_discard_count = 6;
+}
+
+message PendingConstrainedUntap {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint64 source = 3;
+  repeated uint64 candidates = 4;
+  repeated uint64 chosen = 5;
+  repeated PriorTurnReplacement turn_replacements = 6;
+  repeated PriorObjectGroup prior_cleanup = 7;
+  optional uint32 hidden_cleanup_discard_count = 8;
+}
+
+message PendingOptionalUntap {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  uint64 target = 3;
+  repeated uint64 constrained_choices = 4;
+  repeated uint64 remaining = 5;
+  repeated uint64 kept_tapped = 6;
+  repeated PriorTurnReplacement turn_replacements = 7;
+  repeated PriorObjectGroup prior_cleanup = 8;
+  optional uint32 hidden_cleanup_discard_count = 9;
+}
+
+message PriorTurnReplacement {
+  // Absence is a declined replacement; otherwise the visible skip source.
+  optional uint64 selected_source = 1;
+}
+
+message PendingTriggerOrder {
+  uint32 command_player = 1;
+  uint32 decision_player = 2;
+  // Queue order is significant. Each References value may contain only source
+  // and triggered; no original trigger or event identity is exported.
+  repeated References queued = 3;
+}
+
+message PendingObjectGroup {
+  uint64 subject = 1;
+  // 2: resolving spell, 3: resolving ability, 7: draw-replacement effect,
+  // 8: combat declaration, 10: interrupted turn draw (subject=0).
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  optional uint64 source = 5;
+  vizier.mtg.v2.ObjectGroupChoiceKind kind = 6;
+  uint32 minimum = 7;
+  uint32 maximum = 8;
+  bool ordered = 9;
+  repeated uint64 candidates = 10;
+  repeated PriorObjectGroup prior = 11;
+  repeated InspectedLibraryCard inspected = 12;
+  optional PendingCombatDeclaration combat_declaration = 13;
+  repeated PriorDiscardPlacement prior_placements = 14;
+  // Completed typed resource instructions, rederived from the program on admission.
+  optional uint32 resource_payment = 15;
+  optional uint32 mode_position = 16;
+  bool mandatory_payment = 17;
+  bool optional_sacrifice_or_damage = 18;
+  // Settled simultaneous sacrifice roles when later state changed eligibility.
+  repeated CompletedSacrificeSlot completed_sacrifice_slots = 19;
+}
+
+message CompletedSacrificeSlot {
+  uint32 player = 1;
+  uint32 role = 2;
+  vizier.mtg.v2.ObjectReference selected = 3;
+  repeated uint64 newly_eligible = 4;
+}
+
+message PriorObjectGroup {
+  optional uint64 source = 1;
+  vizier.mtg.v2.ObjectGroupChoiceKind kind = 2;
+  uint32 minimum = 3;
+  uint32 maximum = 4;
+  bool ordered = 5;
+  repeated uint64 candidates = 6;
+  repeated uint64 selected = 7;
+  // Rule subject of the retained answer, not necessarily its decision authority.
+  uint32 decision_player = 8;
+}
+
+message PendingTapState {
+  uint64 subject = 1;
+  // 2: resolving spell, 3: resolving ability.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  uint64 target = 5;
+}
+
+message PendingManaAbilityChoice {
+  uint64 subject = 1;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  repeated uint64 lands = 4;
+  repeated SelectedManaSource selected_sources = 5;
+  // Schema 82: exact ordered options after the earlier selected sources.
+  repeated SelectedManaSource candidates = 6;
+}
+
+message PendingTextWord {
+  uint64 subject = 1;
+  // 2: resolving spell, 3: resolving ability,
+  // 7: effect-owned random blocking piles (semantics 120).
+  // Other tags are invalid.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  uint64 target = 5;
+  vizier.mtg.v2.TextWordDomain domain = 6;
+}
+
+message PendingObjectChoice {
+  uint64 subject = 1;
+  // 2: resolving spell, 3: resolving ability, 4: static special action,
+  // 7: effect-owned special action. Other tags are invalid.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  repeated uint64 candidates = 5;
+  repeated uint64 chosen = 6;
+  repeated InspectedLibraryCard inspected = 7;
+  // 0: direct resolution selection; 1: evaluated source choice;
+  // 2: evaluated discard choice (graph semantics 104);
+  // 3: evaluated random-hand reveal awaiting life payment (semantics 119);
+  // 4: evaluated connive discard after its draw (semantics 125);
+  // 9: prospective token as-copy selection.
+  uint32 origin = 8;
+  // Existing inspected handles, in current top-to-bottom order. Empty for
+  // unordered inspection; no durable library-position grant is implied.
+  repeated uint64 ordered_inspection = 9;
+  // Zero-based public connive occurrence in the pinned resolving program.
+  // Must be zero for origins other than 4. Never a private interpreter cursor.
+  uint32 connive_occurrence = 10;
+  // Source-choice presentation handles bound to departed, permitted snapshots.
+  // Empty for other origins. No physical successor relationship is disclosed.
+  repeated RetainedSourceCandidate retained_candidates = 11;
+  // Origin 5: remaining repetitions of the pinned populate operation.
+  // Must be zero for every other origin.
+  // Origin 5: positive repetitions remaining for a chooser-scoped populate choice.
+  int64 populate_remaining = 12;
+  // Required for subject kind 4; absent for all other subject kinds.
+  // The ordinal identifies the printed static ability, not an activation.
+  optional uint32 ability_ordinal = 13;
+  // Origin 8: one-based position among the already announced modes.
+  optional uint32 cloak_mode_position = 14;
+  // The recipient explicitly looked at the ordered cards for an instruction.
+  // Other inspections, including searches and destination choices, default false.
+  bool explicit_look = 15;
+}
+
+message RetainedSourceCandidate {
+  uint64 candidate = 1;
+  uint64 snapshot = 2;
+}
+
+// Chooser-visible definition and occurrence identity. PendingObjectChoice
+// carries temporary order separately when the choice discloses it.
+message InspectedLibraryCard {
+  uint64 handle = 1;
+  uint32 definition = 2;
+  uint32 owner = 3;
+  optional uint32 depth = 4;
+}
+
+message PendingEvidenceSelection {
+  uint32 minimum = 1;
+  repeated uint64 selected = 2;
+}
+message EvidenceSelection {
+  uint32 minimum = 1;
+  repeated vizier.mtg.v2.ObjectReference selected = 2;
+}
+
+message PendingModes {
+  PendingEvidenceSelection collect_evidence = 12;
+  SuspendedManaAbility mana_ability = 13;
+  PendingPayment suspended_payment = 14;
+  uint64 subject = 1;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  uint32 minimum = 4;
+  uint32 maximum = 5;
+  repeated uint32 modes = 6;
+  // 1: casting spell, 2: resolving spell, 3: resolving ability,
+  // 9: retained resolving ability (ability-snapshot handle),
+  // 4: activated ability, 5: casting back face, 6: selected split face,
+  // 7: effect-granted special action, 8: combat declaration (subject is zero).
+  // Zero and unknown tags are invalid. Non-combat subjects must be nonzero.
+  uint32 subject_kind = 7;
+  optional uint32 ability_ordinal = 8;
+  optional uint32 cast_face = 9;
+  oneof gift {
+    bool gift_declined = 10;
+    uint32 gift_recipient = 11;
+  }
+}
+
+message PendingEntryValues {
+  repeated EntryValueChoice prior_choices = 9;
+  bool effect_entry = 5;
+  repeated sint64 entry_integers = 6;
+  bool land_play = 7;
+  vizier.mtg.v2.FaceDefinitionId land_face = 8;
+  uint64 spell = 1;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  repeated EntryValueChoice chosen = 4;
+}
+
+message AssistPayment {
+  uint32 caster = 1;
+  uint32 assistant = 2;
+  vizier.analysis.v8.SimulationAction contribution = 3;
+  AssistManaWindows mana_windows = 4;
+}
+
+message AssistManaWindow {
+  repeated SelectedManaSource sources = 1;
+}
+
+message AssistManaWindows {
+  AssistManaWindow assistant = 1;
+  AssistManaWindow caster = 2;
+}
+
+message PendingPayment {
+  AssistPayment assist = 21;
+  bool waterbend = 20;
+  uint64 subject = 1;
+  // 1: casting spell, 2: resolving spell, 3: resolving ability,
+  // 9: retained resolving ability (ability-snapshot handle),
+  // 4: activated ability, 5: casting back face, 6: selected split face,
+  // 7: effect-granted special action, 8: combat declaration (subject is zero).
+  // Zero and unknown tags are invalid. Non-combat subjects must be nonzero.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  References announcement = 5;
+  repeated SelectedManaSource selected_sources = 6;
+  optional uint32 ability_ordinal = 7;
+  // Graph-local effect handles; repeatable life-paid mana may occur twice.
+  repeated uint64 selected_special_sources = 8;
+  // One mana per entry, indexed into the payer's graph mana pool.
+  repeated uint32 selected_floating = 9;
+  optional SuspendedManaAbility mana_ability = 10;
+  // Schema 83: current actionable offers, distinct from staged history.
+  repeated SelectedManaSource offered_sources = 11;
+  repeated EffectManaOffer offered_special_sources = 12;
+  repeated uint64 offered_sacrifices = 13;
+  repeated uint32 choosable_floating = 14;
+  bool cancelable = 15;
+  // Schema 85: the typed cost still unpaid after staged selections.
+  repeated vizier.mtg.v2.ManaRequirement remaining = 16;
+  optional uint32 cast_face = 17;
+  optional PendingCombatDeclaration combat_declaration = 18;
+  // Schema 123: the chooser's remaining ordered drawn-card life settlements.
+  // Current hand handles only; no cursor, completed answers or hidden cards.
+  repeated uint64 drawn_card_life_queue = 19;
+  repeated PendingManaRewards source_rewards = 22;
+  // One-based selected mode occurrence, including repeats, for a fixed counter tax.
+  optional uint32 mode_position = 23;
+}
+
+message PendingManaRewards {
+  uint64 source = 1;
+  TriggeredManaSelections rewards = 2;
+}
+
+message PendingCombatDeclaration {
+  oneof declaration {
+    PendingAttackDeclaration attack = 1;
+    PendingBlockDeclaration block = 2;
+  }
+}
+
+message PendingAttackDeclaration {
+  repeated uint64 attackers = 1;
+  uint32 defender = 2;
+  repeated PendingAttackBand bands = 3;
+  repeated PendingAttackerDefender attacker_defenders = 4;
+}
+
+message PendingAttackerDefender {
+  uint64 attacker = 1;
+  oneof defender { uint64 planeswalker = 2; uint32 player = 3; }
+}
+
+message PendingAttackBand { repeated uint64 attackers = 1; }
+message PendingBlockDeclaration { repeated PendingBlockAssignment blocks = 1; }
+message PendingBlockAssignment { uint64 blocker = 1; uint64 attacker = 2; }
+
+message EffectManaOffer {
+  uint64 effect = 1;
+  vizier.mtg.v2.ManaKind mana_kind = 2;
+}
+
+message SuspendedManaAbility {
+  SelectedManaSource activation = 1;
+  optional TriggeredManaSelections triggered_mana = 2;
+  optional uint32 next_mana_trigger = 3;
+}
+
+message TriggeredManaSelections {
+  repeated TriggeredManaSelection selections = 1;
+}
+
+message TriggeredManaSelection {
+  uint64 source = 1;
+  uint32 ability = 2;
+  uint32 amount = 3;
+  optional vizier.mtg.v2.ManaKind produced_kind = 4;
+}
+
+message SelectedManaSource {
+  uint64 source = 1;
+  uint32 ability_ordinal = 2;
+  optional vizier.mtg.v2.ManaKind mana_kind = 3;
+  optional uint32 counters_removed = 4;
+  optional uint64 sacrifice = 5;
+}
+
+message PendingVariables {
+  uint64 subject = 1;
+  // 1: casting spell, 2: resolving spell, 3: resolving ability,
+  // 9: retained resolving ability (ability-snapshot handle),
+  // 4: activated ability, 5: casting back face, 6: selected split face,
+  // 7: effect-granted special action, 8: combat declaration (subject is zero).
+  // Zero and unknown tags are invalid. Non-combat subjects must be nonzero.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  repeated VariableBound variables = 5;
+  References announcement = 6;
+  optional uint32 ability_ordinal = 7;
+  optional SuspendedManaAbility mana_ability = 8;
+  optional uint32 cast_face = 9;
+  // Graph 118: proved public entry-exile choice before counter assignment.
+  repeated PriorObjectGroup prior = 10;
+  // Graph 151: dry-rebuilt public effect entries, with bounds-checked history.
+  bool effect_entry = 11;
+  repeated sint64 entry_integers = 12;
+  repeated EntryValueChoice entry_values = 13;
+}
+
+message VariableBound {
+  uint32 id = 1;
+  sint64 minimum = 2;
+  sint64 maximum = 3;
+  // Empty for an interval, otherwise the sorted exact allowed values.
+  repeated sint64 allowed_values = 4;
+}
+
+message PendingTargets {
+  uint64 subject = 1;
+  // 1: casting spell, 2: resolving spell, 3: resolving ability,
+  // 9: retained resolving ability (ability-snapshot handle),
+  // 4: activated ability, 5: casting back face, 6: selected split face.
+  // Zero and unknown tags are invalid.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  repeated PendingTargetGroup groups = 5;
+  References announcement = 6;
+  optional uint32 ability_ordinal = 7;
+  optional uint32 cast_face = 8;
+  // Graph 118: 1 targets, 2 player selecting a target chooser,
+  // 3 player selecting a sacrifice chooser, 4 replacement number chooser.
+  // 8 resolution-time counter allocation to untargeted permanents.
+  // Zero and unknown values are invalid.
+  uint32 purpose = 9;
+  // 6: choosing a defender for an effect-created attacker.
+  repeated sint64 entry_integers = 10;
+  repeated Target entry_defenders = 11;
+  repeated EntryValueChoice entry_values = 12;
+  // 7: choosing an attachment for a selected Aura entering from hand.
+  optional uint64 entry_aura = 13;
+  optional uint32 entry_mode_position = 14;
+}
+
+message PendingTargetGroup {
+  uint32 id = 1;
+  uint32 minimum = 2;
+  uint32 maximum = 3;
+  bool ordered = 4;
+  bool allow_repeated = 5;
+  repeated Target legal_targets = 6;
+  optional sint64 division_total = 7;
+  repeated PendingTargetPartition candidate_partitions = 8;
+}
+
+message PendingTargetPartition { repeated Target candidates = 1; }
+
+message EntryValueChoice {
+  // Absent means an opponent declaration was skipped because none remained.
+  optional vizier.mtg.v2.TypedValue selected = 1;
+}
+
+message VisibleHandCard {
+  uint64 handle = 1;
+  uint32 definition = 2;
+}
+
+message StackEntry {
+  uint64 object = 1;
+  References references = 2;
+  optional ObjectRow spell = 3;
+}
+
+message ObjectRow {
+  uint64 handle = 1;
+  oneof incarnation {
+    uint64 present = 2;
+    uint64 departed = 3;
+  }
+  Location location = 4;
+  vizier.mtg.v2.CurrentCharacteristics characteristics = 5;
+  repeated vizier.mtg.v2.CounterEntry counters = 6;
+  repeated vizier.mtg.v2.Designation designations = 7;
+  optional vizier.mtg.v2.PermanentState permanent = 8;
+  repeated vizier.mtg.v2.RelationSnapshot relations = 9;
+  vizier.mtg.v2.CardLikeRepresentation representation = 10;
+  uint32 owner = 11;
+  References references = 12;
+  // Exclusive with representation. The definition, face and components of
+  // this physical card are supplied only by a recipient hypothesis.
+  optional OpaqueFaceDown opaque_face_down = 13;
+  // Required only for a face-down Foretell exile occurrence. Graph-local
+  // timestamp ordered against History.turn_started_at, without native IDs.
+  optional uint64 foretold_at = 14;
+  // Graph-local timestamps for the layer-six grants of live keyword counters.
+  repeated vizier.mtg.v2.KeywordCounterStamp keyword_counter_stamps = 15;
+}
+
+message OpaqueFaceDown {
+  uint32 rule = 1;
+  optional uint32 cast_method = 2;
+  // Public Mask X-spend facts, with no source or event identity. Absent for
+  // face-down exile; an empty payment is distinct from absence.
+  vizier.mtg.v2.FaceDownMaskPayment mask_payment = 3;
+}
+
+message References {
+  optional vizier.mtg.v2.ObjectReference source = 1;
+  optional Choices choices = 2;
+  optional PaidCost paid_cost = 3;
+  optional Activated activated = 4;
+  optional Triggered triggered = 5;
+  repeated TargetGroup target_groups = 6;
+  // Objects an announcement selected that are not its targets: the creature
+  // sacrificed or the card discarded to pay an additional cost. A stack
+  // object's locked choices are the costs its announcer paid, so this is that
+  // player's own selection and is exported to that player alone.
+  repeated Target ordered = 7;
+  optional Inherent inherent = 8;
+  optional NinjutsuDefender sneak_defender = 9;
+  bool spell_is_copy = 10;
+  optional uint64 source_control_epoch = 11;
+}
+message Inherent {
+  uint32 controller = 1;
+  vizier.mtg.v2.InherentAbilityKind kind = 2;
+  vizier.mtg.v2.ObjectReference subject = 3;
+  optional uint32 recipient = 4;
+}
+
+message SplicedText {
+  uint32 face = 1;
+  uint32 ability_ordinal = 2;
+  optional vizier.mtg.v2.ObjectReference source = 3;
+}
+message Choices {
+  uint32 web_slinging = 28; // 0 unpaid, 1 elected/paid; other tags refused.
+  uint32 cast_outside_sorcery_timing = 29; // 0 no penalty, 1 cast outside sorcery timing; other tags refused.
+  optional uint32 main_phase_caster = 26;
+  repeated vizier.mtg.v2.ReplicateElection replicate_payments = 18;
+  uint32 blitzed = 19;
+  uint32 teamwork_paid = 20; // 0 unannounced/unpaid, 1 elected/paid, 2 declined; other tags refused.
+  uint32 casualty_paid = 21;
+  uint32 emerged = 22;
+  EvidenceSelection collect_evidence = 14;
+  uint32 bargained = 13; // 0 not bargained, 1 bargained; other values refused.
+  uint32 offspring = 16;
+  repeated SplicedText splices = 9;
+  vizier.mtg.v2.Empty sneak = 10;
+  oneof gift {
+    bool gift_declined = 11;
+    uint32 gift_recipient = 12;
+  }
+  bool kicked = 5; // Kept for additive compatibility; must agree with times_kicked.
+  uint32 times_kicked = 17;
+  bool buyback_paid = 6;
+  bool evoked = 7;
+  uint32 warped = 8;
+  uint32 dashed = 15;
+  uint32 freerunning = 23;
+  uint32 spectacle = 24;
+  uint32 prowl = 27; // 0 unpaid, 1 paid; other values refused.
+  uint32 surged = 25; // 0 unpaid, 1 paid; other values refused.
+  // 0 unannounced/nonempty, 1 an explicitly elected empty modal set; other values refused.
+  uint32 empty_modes_selected = 30;
+  repeated uint32 modes = 1;
+  repeated Variable variables = 2;
+  repeated uint32 restrictions = 3;
+  repeated Division divisions = 4;
+}
+
+message Variable {
+  uint32 variable = 1;
+  sint64 value = 2;
+}
+
+message Division {
+  uint32 group = 1;
+  uint32 target = 2;
+  sint64 amount = 3;
+}
+
+message PaidCost {
+  optional vizier.mtg.v2.LockedCost locked = 1;
+  vizier.mtg.v2.PaymentRecord payment = 2;
+}
+
+message Activated {
+  bool is_copy = 6;
+  bytes cardpack_hash = 1;
+  uint32 definition = 2;
+  uint32 owner = 3;
+  uint32 controller = 4;
+  NinjutsuDefender ninjutsu = 5;
+  // Exact origin of the linked exiler, including copied ability provenance.
+  optional vizier.mtg.v2.ObjectReference link_origin = 7;
+  // A handle in History.timestamps for the tap that paid the activation cost.
+  optional uint64 source_tap_epoch = 8;
+}
+
+// The defender locked before returning the unblocked attacker as a cost.
+message NinjutsuDefender {
+  Target defender = 1;
+  uint32 defending_player = 2;
+}
+
+message Triggered {
+  bool is_copy = 6;
+  bytes cardpack_hash = 1;
+  uint32 definition = 2;
+  uint32 owner = 3;
+  uint32 controller = 4;
+  repeated TriggerCapture captures = 5;
+}
+
+message TriggerCapture {
+  oneof kind {
+    vizier.mtg.v2.ObjectReference object = 1;
+    uint32 player = 2;
+    sint64 integer = 3;
+    uint32 rule = 4;
+    vizier.mtg.v2.BasicLandType basic_land_type = 5;
+    UnusedObjectCapture unused_object = 6;
+  }
+}
+
+// A capture slot proven unobservable by the pinned source-only trigger program.
+// This carries no historical identity and is revalidated during root construction.
+message UnusedObjectCapture {}
+
+message TargetGroup {
+  repeated Target targets = 1;
+}
+
+message Target {
+  oneof kind {
+    vizier.mtg.v2.ObjectReference object = 1;
+    uint32 player = 2;
+    uint32 team = 3;
+  }
+}
+
+message Priority {
+  oneof kind {
+    vizier.mtg.v2.Empty unavailable = 1;
+    uint32 trigger_placement = 2;
+    Window window = 3;
+  }
+}
+
+message Window {
+  uint32 holder = 1;
+  uint32 started_with = 2;
+  repeated uint32 passed = 3;
+}
+
+message Player {
+  uint32 id = 1;
+  vizier.mtg.v2.PlayerParticipation participation = 2;
+  sint64 starting_life = 3;
+  sint64 life = 4;
+  repeated vizier.mtg.v2.CounterEntry counters = 5;
+  repeated vizier.mtg.v2.Designation designations = 6;
+  bool unlimited_mana = 7;
+  repeated vizier.mtg.v2.ManaUnit mana = 8;
+  uint32 outside_game = 9;
+  vizier.mtg.v2.PlayerTurnUsage turn_usage = 10;
+  uint32 failed_draw_attempts = 11;
+  vizier.mtg.v2.OpeningHandState opening_hand = 12;
+  uint32 speed = 13;
+  // Recipient history turn handle, never a host TurnId.
+  optional uint64 speed_triggered_turn = 14;
+  optional DungeonProgress dungeon = 15;
+}
+
+message PublicZone {
+  Location location = 1;
+  repeated ObjectRow cards = 2;
+  repeated OpeningEmblem emblems = 3;
+}
+
+message OpeningEmblem {
+  uint32 owner = 1;
+  uint32 definition_rule = 2;
+  uint64 handle = 3;
+  vizier.mtg.v2.CardDefinitionId definition = 4;
+}
+
+message Relation {
+  vizier.mtg.v2.RelationKind kind = 1;
+  vizier.mtg.v2.RelationEndpoint from = 2;
+  vizier.mtg.v2.RelationEndpoint to = 3;
+  vizier.mtg.v2.RulesSource source = 4;
+  uint64 created_at = 5;
+  vizier.mtg.v2.Duration duration = 6;
+}
+
+message AbilitySnapshot {
+  uint64 handle = 1;
+  References references = 2;
+}
+
+message History {
+  uint64 current_turn = 1;
+  uint64 turn_started_at = 2;
+  // Chronological order.
+  repeated uint64 timestamps = 3;
+  repeated uint64 turns = 4;
+}
+
+message Region {
+  uint64 handle = 1;
+  vizier.mtg.v2.ZoneKind kind = 2;
+  vizier.mtg.v2.RegionScope scope = 3;
+  vizier.mtg.v2.RegionOrder order = 4;
+  vizier.mtg.v2.VisibilityPolicy visibility = 5;
+  repeated Container containers = 6;
+}
+
+message Container {
+  uint64 handle = 1;
+  vizier.mtg.v2.RegionContainerKind kind = 2;
+  vizier.mtg.v2.RegionOrder order = 3;
+  vizier.mtg.v2.VisibilityPolicy visibility = 4;
+}
+
+message PendingProliferate {
+  uint64 subject = 1;
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  repeated uint64 objects = 5;
+  repeated uint32 players = 6;
+  sint64 remaining = 7;
+  optional uint32 mode_position = 8;
+}
+
+// Both revealed tops and prior APNAP placement answers are public. No evaluator state.
+message PendingClash {
+  uint64 subject = 1;
+  uint32 subject_kind = 7;
+  uint32 command_player = 2;
+  uint32 decision_player = 3;
+  uint32 controller = 4;
+  optional uint32 opponent = 5;
+  repeated ClashCard cards = 6;
+  repeated uint32 opponents = 8;
+}
+message ClashCard {
+  uint32 player = 1;
+  uint64 handle = 2;
+  optional bool bottom = 3;
+}
+message DungeonVisit { uint64 source = 1; vizier.mtg.v2.CardDefinitionId definition = 2; uint32 room = 3; }
+message DungeonProgress { optional DungeonVisit visit = 1; repeated vizier.mtg.v2.CardDefinitionId completed = 2; }
+message PendingVenture { uint64 subject = 1; uint32 subject_kind = 2; uint32 command_player = 3; uint32 decision_player = 4; repeated vizier.mtg.v2.VentureOption options = 5; }
+
+message DrawCastSource { uint64 source = 1; uint32 player = 2; uint32 command_player = 3; uint32 count = 4; repeated uint64 drawn = 5; optional uint64 selected = 6; bool copied = 7; }
+
+// Component position is local to this recipient-visible object, never inventory identity.
+message CommanderComponent {
+  uint64 object = 1;
+  uint32 component_index = 2;
+  uint32 player = 3;
+  repeated CommanderCastCount command_casts = 4;
+  repeated CommanderCombatDamage combat_damage = 5;
+}
+
+message CommanderCastCount { uint32 caster = 1; uint32 count = 2; }
+message CommanderCombatDamage { uint32 damaged = 1; sint64 amount = 2; }
+
+// Object answers index the rebuilt live alternatives followed by historical choices.
+message VotingAnswer { optional uint32 alternative = 1; }
+message PendingVoting {
+  uint64 subject = 1;
+  // 2: live spell, 3: live ability, 9: retained ability, 11: retained spell.
+  uint32 subject_kind = 2;
+  uint32 command_player = 3;
+  uint32 decision_player = 4;
+  repeated uint32 voters = 5;
+  repeated VotingAnswer answers = 6;
+  repeated uint64 objects = 7;
+  repeated vizier.mtg.v2.DecisionValue values = 8;
+  repeated vizier.mtg.v2.ObjectReference historical_objects = 9;
+}
+
+// Completed ballot provenance is an adjunct to the current object decision.
+message VotingPayoff {
+  repeated uint32 voters = 1;
+  repeated uint32 answers = 2;
+  uint32 index = 3;
+  uint32 stage = 4;
+}

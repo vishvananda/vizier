@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ARN.aladdins_ring";
+case = "Aladdin's Ring pays eight mana, taps, and deals four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Aladdin's Ring", "activated-ability", "damage"];
+covers = ["107.5", "120.3a", "602.1", "602.2b", "608.2c"];
+
+state {
+  player B { life = 20; }
+  card "Aladdin's Ring" as $ring { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A activate $ring ability printed 1 targeting B;
+}

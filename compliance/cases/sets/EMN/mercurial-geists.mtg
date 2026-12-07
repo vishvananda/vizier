@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.EMN.mercurial-geists";
+case = "Mercurial Geists stacks instant and sorcery cast boosts stays above lethal ground damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Mercurial Geists", "cast", "trigger", "combat", "power-toughness", "until-end-of-turn", "flying"];
+covers = ["601.2", "603.2", "603.3", "608.2c", "611.2a", "613.4c", "702.9b"];
+
+state {
+  mana A = { red: 4, colorless: 3 };
+  card "Mercurial Geists" as $subject {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+
+}
+
+actions {
+  A cast "Spark Spray" as $instant targeting B;
+  A cast "Scorching Spear" as $sorcery targeting B;
+  A cast "Fault Line" as $ground_damage choosing { variable x = 3; };
+  A attack [$subject] at B;
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Sanctuary Cat",
+  "oracle_id": "c623bc4b-7fc1-4bc1-84e9-71c301dd402f",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DKA.sanctuary-cat"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.sanctuary-cat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

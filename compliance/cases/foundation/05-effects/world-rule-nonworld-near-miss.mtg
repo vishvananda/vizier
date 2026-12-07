@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.world_rule_nonworld_near_miss";
+case = "An ordinary enchantment does not join a world permanent in the world rule";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "world-rule", "state-based-action", "negative"];
+covers = ["205.4", "704.5k"];
+
+state {
+  card "Concordant Crossroads" as $world { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $ordinary { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A pass priority; }

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Aven Wind Mage",
+  "oracle_id": "ad5f9a18-89a5-4bcb-9cd7-5399ffd252d3",
+  "collector_numbers": [
+    "45"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.spell_cast_source_pump_before_resolution",
+    "foundation.casting.spell_cast_source_pump_cleanup",
+    "foundation.casting.spell_cast_source_pump_near_misses",
+    "foundation.casting.spell_cast_source_pump_reentry",
+    "foundation.casting.spell_cast_source_pump_variants",
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M19.aven-wind-mage"
+  ]
+}

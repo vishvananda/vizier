@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Outlaw Medic",
+  "oracle_id": "637be5f7-ab39-4e3a-a5eb-c6e48fca00a9",
+  "collector_numbers": [
+    "23"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.OTJ.outlaw-medic",
+    "set.OTJ.outlaw-medic.dies-draw",
+    "set.OTJ.outlaw-medic.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.OTJ.outlaw-medic",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.OTJ.outlaw-medic.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.OTJ.outlaw-medic.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

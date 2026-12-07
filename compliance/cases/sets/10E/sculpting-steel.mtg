@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.10E.sculpting-steel";
+case = "Sculpting Steel may copy a battlefield artifact or enter unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Sculpting Steel", "artifact", "copy", "enters-as-copy"];
+covers = ["614.12a", "707.2", "707.5", "707.9"];
+
+state {
+  card "Ebony Rhino" as $candidate {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Sculpting Steel" as $steel_card { owner = A; zone = hand; }
+  card "Sculpting Steel" as $declined_card { owner = A; zone = hand; }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A cast "Sculpting Steel" as $steel;
+  A choose for $steel choice 0 = $candidate;
+  A cast "Sculpting Steel" as $declined;
+  A cancel decision;
+}

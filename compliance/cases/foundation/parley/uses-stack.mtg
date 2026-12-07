@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.parley.uses_stack";
+case = "A reveal ability cannot supply mana before it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["parley", "reveal", "draw"];
+covers = ["207.2c", "701.16", "121.2a"];
+
+
+state {
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0, colorless: 0 };
+  card oracle "b628a39b-c923-473d-900a-1617f47ecb76" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_below; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_top; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_below; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_top; }
+}
+
+actions {
+  A activate $subject ability printed 1 hold;
+  A cast oracle "9d5e82d3-79ac-4dbe-80e8-1db6dd6c8767" as $payment;
+}

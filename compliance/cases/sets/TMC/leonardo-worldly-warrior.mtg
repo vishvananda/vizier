@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TMC.leonardo-worldly-warrior";
+case = "Leonardo discounts his cost for creatures and deals combat damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Leonardo, Worldly Warrior", "affinity", "double-strike", "combat"];
+covers = ["510.4", "601.2f", "601.2h", "702.4a", "702.4b", "702.41"];
+
+state {
+  player B { life = 20; }
+  card "Leonardo, Worldly Warrior" as $warrior {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Leonardo, Worldly Warrior" as $copy { owner = A; zone = A.hand; }
+  card "Norwood Ranger" as $friend { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 5 };
+}
+
+actions {
+  A attack [$warrior] at B;
+  A cast $copy;
+  A choose for $copy choice 0 = $copy;
+}

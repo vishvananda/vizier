@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.VOW.child-of-the-pack-savage-packmate";
+case = "Child of the Pack creates a Wolf and its back buffs other creatures only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Child of the Pack // Savage Packmate", "create-token", "other-creatures", "daybound", "nightbound", "trample", "transform"];
+covers = ["111.1", "111.2", "111.3", "602.2b", "608.2c", "702.19a", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 3, green: 1 };
+  card "Child of the Pack // Savage Packmate" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $opponent { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sol Ring" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $block_subject { owner = B; zone = battlefield; }
+  card "Crimson Kobolds" as $block_ally { owner = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A activate $subject ability printed 1 creating $wolf;
+  A pass priority; B pass priority;
+  B attack [$opponent] at A;
+  A attack [$subject, $ally] at B hold;
+  B block [$block_subject -> $subject, $block_ally -> $ally];
+  A assign combat_damage from $subject = [$block_subject: 1, B: 4];
+}

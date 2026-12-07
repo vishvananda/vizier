@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ALA.dawnray-archer";
+case = "Dawnray Archer's lone-attack Exalted trigger pumps the attacker and its tap ability damages a blocking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Dawnray Archer", "activated-ability", "combat", "damage", "exalted", "targeting"];
+covers = ["120.1", "120.3e", "508.1", "509.1a", "509.1b", "602.2b", "608.2c", "702.83a", "702.83b"];
+
+definitions {
+  card @attacker { name = "Dawnray Archer Exalted Attacker"; types = [creature]; power = 0; toughness = 3; }
+  card @blocker { name = "Dawnray Archer Blocking Target"; types = [creature]; power = 0; toughness = 4; }
+}
+
+state {
+  card "Dawnray Archer" as $archer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $archer ability printed 2 choosing { target_group 1 = [$blocker]; };
+  A pass priority;
+  B pass priority;
+}

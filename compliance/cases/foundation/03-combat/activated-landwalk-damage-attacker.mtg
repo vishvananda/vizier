@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.activated_landwalk_damage_attacker";
+case = "Activated landwalk allows the block when the attacker controls the land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "landwalk", "damage", "class-template"];
+covers = ["509.1b", "602.2b", "608.2c", "702.14a"];
+
+template {
+  subject @walker from "Wormwood Dryad";
+  parameters { land_types = [Swamp]; land_card = "Swamp"; pool = {black: 1}; position = 2; damage = 1; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = %{pool};
+  card @walker as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { counters = {"+0/+1": 95}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card %{land_card} as $land { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $walker ability printed %{position};
+  A attack [$walker] at B hold;
+  B block [$blocker -> $walker];
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Grazing Whiptail",
+  "oracle_id": "94399b1f-e66a-422e-ae41-6013fe741e8c",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.GN2.grazing-whiptail",
+    "set.GN2.grazing-whiptail.reach",
+    "set.XLN.grazing-whiptail",
+    "set.XLN.grazing-whiptail.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GN2.grazing-whiptail",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.GN2.grazing-whiptail.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.RAV.divebomber-griffin";
+case = "Divebomber Griffin sacrifices for three damage to attacking or blocking creatures and flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Divebomber Griffin", "flying", "activated-ability", "damage", "attacking", "blocking", "sacrifice"];
+covers = ["702.9", "602.2b", "608.2c", "120.3a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Divebomber Griffin" as $attacker_griffin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Divebomber Griffin" as $blocker_griffin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Divebomber Griffin" as $flying_griffin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $ground_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bog Imp" as $flying_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ground_attacker, $flying_attacker] at B hold;
+  A pass priority;
+  B activate $attacker_griffin ability printed 2 targeting $ground_attacker hold;
+  B block [$flying_griffin -> $flying_attacker, $blocker -> $ground_attacker];
+  A pass priority;
+  B activate $blocker_griffin ability printed 2 targeting $blocker hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

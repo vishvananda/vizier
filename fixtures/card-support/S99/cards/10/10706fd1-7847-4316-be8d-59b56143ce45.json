@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Coral Eel",
+  "oracle_id": "10706fd1-7847-4316-be8d-59b56143ce45",
+  "collector_numbers": [
+    "33"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.8ED.coral-eel",
+    "set.POR.coral-eel",
+    "set.S99.coral-eel"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.coral-eel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Fish\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

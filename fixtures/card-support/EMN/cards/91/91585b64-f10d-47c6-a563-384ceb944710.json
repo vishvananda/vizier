@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Swift Spinner",
+  "oracle_id": "91585b64-f10d-47c6-a563-384ceb944710",
+  "collector_numbers": [
+    "173"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.EMN.swift-spinner",
+    "set.EMN.swift-spinner.flash",
+    "set.EMN.swift-spinner.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EMN.swift-spinner",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.EMN.swift-spinner.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

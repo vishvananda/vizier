@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Infiltrator il-Kor",
+  "oracle_id": "dd491ac7-3c6c-4a47-94af-071d1edc5eb2",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.nonshadow_blocks_nonshadow",
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_flying_still_needs_flying_or_reach",
+    "foundation.combat.shadow_reach_blocks_shadow_flying",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.combat.shadow_rejects_reach_artifact"
+  ],
+  "set_cases": [
+    "set.FUT.infiltrator-il-kor"
+  ]
+}

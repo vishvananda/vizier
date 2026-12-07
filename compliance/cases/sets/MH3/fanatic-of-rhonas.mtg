@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.MH3.fanatic-of-rhonas";
+case = "Fanatic of Rhonas makes one or four green mana with ferocious and eternalizes as a 4/4 black copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Fanatic of Rhonas", "mana", "ferocious", "eternalize", "graveyard"];
+covers = ["106.1", "601.2f", "602.2b", "702.129a", "707.2", "707.9"];
+
+# Proves both mana abilities by spending their output and checks Eternalize's token characteristics.
+# Recipient impact: composes supported shapes, owned by compiler activation conditions and game/eternalize copy; positive/negative proof in surveil_equipment_mana_packet_tests and linked foundation cases.
+# Native proof only; PlayerView admission is unverified on this base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card "Fanatic of Rhonas" as $basic_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Fanatic of Rhonas" as $ferocious_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Fanatic of Rhonas" as $eternalizer { owner = A; controller = A; zone = A.graveyard; }
+  card "Bonebreaker Giant" as $strong { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Forest" as $forest_four { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A activate $basic_source ability printed 1;
+  A cast "Giant Growth" as $green_spell targeting $strong;
+  A activate $ferocious_source ability printed 2;
+  A cast "Hidden Path" as $generic_spell;
+  A activate $forest_one ability printed 1;
+  A activate $forest_two ability printed 1;
+  A activate $forest_three ability printed 1;
+  A activate $forest_four ability printed 1;
+  A activate $eternalizer ability printed 3;
+}

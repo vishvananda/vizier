@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.source_entry_defined_thopters";
+case = "Each source entry creates exactly one colorless artifact Thopter with flying; other entries create none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "create-token", "flying"];
+covers = ["111.1", "603.2", "608.2c", "702.9"];
+
+state {
+  mana A = { colorless: 5, red: 2, green: 5 };
+  card oracle "710dc9b1-7d32-4330-95a8-3e91a668202a" as $first { owner = A; controller = A; zone = hand; }
+  card oracle "710dc9b1-7d32-4330-95a8-3e91a668202a" as $second { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A cast $other;
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" targeting $created_token_1;
+  A cast oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" targeting $created_token_2;
+  A cast oracle "d3d67bf0-2e9e-463f-8df8-990ab906fdec" targeting $created_token_1;
+  A cast oracle "d3d67bf0-2e9e-463f-8df8-990ab906fdec" targeting $created_token_2;
+}

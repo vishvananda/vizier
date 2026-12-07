@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.evil_presence";
+case = "Evil Presence turns its enchanted land into a black-producing Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Evil Presence", "attachment", "aura", "basic-land-type", "mana"];
+covers = ["303.4", "305.6", "305.7", "608.3b", "611.3b", "613.1d"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nighthaze" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast "Evil Presence" as $aura targeting $land;
+  A cast $proof targeting $witness;
+}

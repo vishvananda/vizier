@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Bring Down",
+  "oracle_id": "05d2b89b-acc4-4289-95a3-a09ebb23a5d6",
+  "collector_numbers": [
+    "26"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_greater_equal",
+    "foundation.effects.destroy_power_greater_near_miss",
+    "foundation.effects.destroy_power_greater_rechecks",
+    "foundation.mana.assist_colored_near_miss",
+    "foundation.mana.assist_full",
+    "foundation.mana.assist_partial"
+  ],
+  "set_cases": [
+    "set.BBD.bring-down"
+  ]
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ARN.magnetic_mountain";
+case = "Magnetic Mountain suppresses blue untaps and charges for each chosen recovery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Magnetic Mountain", "choice", "color", "optional-payment", "static-ability", "untap", "upkeep"];
+covers = ["117.5", "502.3", "503.1", "603.1", "603.2", "603.3", "701.26"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Magnetic Mountain" as $magnetic {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Merfolk of the Pearl Trident" as $paid {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Merfolk of the Pearl Trident" as $unpaid {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $green {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 4 };
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $magnetic choice 0 = $paid;
+  B cancel decision;
+  B payment auto;
+}

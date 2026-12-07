@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.grant_islandwalk_and_destroy_source_when_target_dies";
+case = "A target-bound delayed trigger destroys its source when the affected creature dies this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "delayed-trigger", "destruction", "islandwalk", "zone-change"];
+covers = ["602.2b", "603.1", "603.2", "603.3", "603.7c", "608.2c", "611.2a", "701.8"];
+
+state {
+  mana A = { colorless: 3, black: 2 };
+  card "Sandals of Abdallah" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $target { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $target;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.turn.tolarian_serpent_short_library";
+case = "Tolarian Serpent mills the available cards from a short library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["upkeep", "mill", "library", "graveyard"];
+covers = ["401.2", "503.1", "603.2", "608.2c", "609.3", "701.17a", "701.17b"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "684e18bf-1390-4d12-8e7a-e8562db64dbb" as $serpent { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $opponent { owner = B; zone = B.library; }
+}
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

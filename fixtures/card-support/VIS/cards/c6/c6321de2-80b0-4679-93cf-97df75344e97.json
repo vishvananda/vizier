@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Relic Ward",
+  "oracle_id": "c6321de2-80b0-4679-93cf-97df75344e97",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.flash_cleanup.changed_controller",
+    "foundation.flash_cleanup.cleanup_sacrifice",
+    "foundation.flash_cleanup.cleanup_trigger",
+    "foundation.flash_cleanup.nonempty_main_stack",
+    "foundation.flash_cleanup.not_cast_near_miss",
+    "foundation.flash_cleanup.opponent_turn",
+    "foundation.flash_cleanup.plain_near_miss",
+    "foundation.flash_cleanup.repeat_cleanup",
+    "foundation.flash_cleanup.returned_near_miss",
+    "foundation.flash_cleanup.sorcery_near_miss"
+  ],
+  "set_cases": [
+    "set.VIS.relic-ward"
+  ]
+}

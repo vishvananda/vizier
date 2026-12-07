@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Checkpoint Officer",
+  "oracle_id": "03e25120-b4e4-409e-8dbc-7574ea4c78d6",
+  "collector_numbers": [
+    "5"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.IKO.checkpoint-officer",
+    "set.IKO.checkpoint-officer.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.checkpoint-officer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.IKO.checkpoint-officer.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

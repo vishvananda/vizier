@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Orazca Raptor",
+  "oracle_id": "507ffc26-6c45-4167-9e0d-3c88b065720a",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RIX.orazca-raptor"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.orazca-raptor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

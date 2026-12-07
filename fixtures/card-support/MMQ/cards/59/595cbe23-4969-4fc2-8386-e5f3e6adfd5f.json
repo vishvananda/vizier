@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Gerrard's Irregulars",
+  "oracle_id": "595cbe23-4969-4fc2-8386-e5f3e6adfd5f",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.MMQ.gerrard-s-irregulars",
+    "set.MMQ.gerrard-s-irregulars.haste",
+    "set.MMQ.gerrard-s-irregulars.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MMQ.gerrard-s-irregulars",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MMQ.gerrard-s-irregulars.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MMQ.gerrard-s-irregulars.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Servant of Nefarox",
+  "oracle_id": "8740b9be-3ab4-4bd1-8a89-a59397c59e82",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker"
+  ],
+  "set_cases": [
+    "set.M13.servant-of-nefarox",
+    "set.M13.servant-of-nefarox.exalted"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.servant-of-nefarox",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Cleric\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M13.servant-of-nefarox.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    }
+  ]
+}

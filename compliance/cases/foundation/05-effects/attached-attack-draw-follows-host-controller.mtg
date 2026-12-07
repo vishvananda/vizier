@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.attached_attack_draw_follows_host_controller";
+case = "A granted attack trigger draws for the creature controller instead of the Aura controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura"];
+covers = ["303.4a", "508.1m", "613.4c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, colorless: 6 };
+  card "Armored Warhorse" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Take Flight" as $aura { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+  card "Urza's Bauble" as $undrawn;
+  card "Urza's Bauble" as $normal;
+  card "Urza's Bauble" as $extra;
+  }
+}
+actions {
+  A cast $aura targeting $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [$host] at A hold;
+  B pass priority; A pass priority;
+}

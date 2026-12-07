@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.flow-of-maggots";
+case = "Flow of Maggots rejects a non-Wall blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Flow of Maggots", "cumulative-upkeep", "combat", "wall", "blocking"];
+covers = ["115.1a", "118.12", "122.1", "509.1b", "503.1", "603.1", "603.2", "603.3"];
+
+state {
+  card "Flow of Maggots" as $flow {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$flow] at B hold;
+  B block [$blocker -> $flow];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.next-spell-copy.galvanic-flashback";
+case = "Galvanic Iteration copies after its flashback spell has gone to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "delayed-trigger", "spell-copy", "boundary:recipient-root-order", "flashback", "persistence:next-spell-copy-flashback"];
+covers = ["603.7a", "603.7b", "603.7d", "707.10c", "702.34a"];
+
+state {
+  mana A = { blue: 1, red: 2, colorless: 1 };
+  card oracle "c51ed6e3-813b-49c4-b1de-7f92a77f8f6e" as $setup { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $setup;
+  A cast $first targeting B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $setup choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.USG.monk-realist";
+case = "Monk Realist destroys opposing and controlled enchantments on successive entries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "enters", "destroy", "enchantment", "target"];
+covers = ["603.2", "603.3", "608.2c", "701.8a"];
+
+
+state {
+  card "Monk Realist" as $source { owner = A; zone = hand; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $own_enchantment { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 2, blue: 1 };
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $enchantment;
+  A pass priority;
+  B pass priority;
+  A cast "Unsummon" as $bounce targeting $source;
+  A cast $source;
+  A choose for $source choice 0 = $own_enchantment;
+  A pass priority;
+  B pass priority;
+}

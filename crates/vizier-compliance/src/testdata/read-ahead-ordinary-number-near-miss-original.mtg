@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.read_ahead.ordinary_number_near_miss";
+case = "An unrelated bounded entry choice is not read ahead and neither changes lore nor skips chapters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "read-ahead", "saga", "boundary:recipient-root-order", "persistence:read-ahead-ordinary_number_near_miss"];
+covers = ["702.155", "714.2", "714.3", "714.4", "704.5s"];
+
+definitions {
+  card @subject { name = "Generic Forward Chronicle"; types = [enchantment]; subtypes = [Saga]; oracle_text = "As this enchantment enters, choose a number between 1 and 3.\nI — You gain 1 life.\nII — You gain 2 life.\nIII — You gain 4 life."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 3;
+  A pass priority; B pass priority;
+}

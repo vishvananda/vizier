@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.THB.sweet-oblivion";
+case = "Sweet Oblivion resolves normally and escapes with its exact printed cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "casting", "escape"];
+covers = ["601.2", "702.138a", "702.138b"];
+
+state {
+  card "Sweet Oblivion" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 4, blue: 2 };
+  card "Urza's Bauble" as $f1 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $f2 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $f3 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $f4 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $mill1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill3 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill4 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill5 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill6 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill7 { owner = B; zone = library; }
+  card "Urza's Bauble" as $mill8 { owner = B; zone = library; }
+}
+actions {
+  A cast $subject targeting B;
+  A cast $subject choosing { target_group 1 = [B]; exile = $f1; exile = $f2; exile = $f3; exile = $f4; };
+}

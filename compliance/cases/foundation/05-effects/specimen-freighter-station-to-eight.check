@@ -1,0 +1,14 @@
+legal;
+$pilot.tapped = true;
+$pilot.counter["+1/+1"] = absent;
+$ship.tapped = false;
+$ship.counter["charge"] = 8;
+$ship.card_types = ["Artifact"];
+$ship.power = absent;
+$ship.toughness = absent;
+$mill_1.zone = B.library;
+$mill_2.zone = B.library;
+$mill_3.zone = B.library;
+$mill_4.zone = B.library;
+$bottom.zone = B.library;
+stack.objects = [];

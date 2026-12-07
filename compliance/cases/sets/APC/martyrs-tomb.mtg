@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.APC.martyrs-tomb";
+case = "Martyrs' Tomb pays 2 life to prevent exactly the next 1 damage to its chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Martyrs' Tomb", "activation", "damage", "life-payment", "prevention", "target"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  player A { life = 20; }
+  card "Martyrs' Tomb" as $tomb { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $patient { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana B = { red: 2 };
+}
+
+actions {
+  A activate $tomb ability printed 1 targeting $patient;
+  A pass priority;
+  B cast "Shock" as $blast targeting $patient;
+}

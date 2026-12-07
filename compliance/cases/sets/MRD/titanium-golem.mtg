@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MRD.titanium-golem";
+case = "Titanium Golem gains first strike to defeat a blocker before combat damage returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Titanium Golem", "activated-ability", "first-strike", "combat"];
+covers = ["510.4", "602.2b", "611.2a", "702.7a", "702.7b"];
+
+state {
+  card "Titanium Golem" as $golem {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Alaborn Trooper" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A activate $golem ability printed 1;
+  A attack [$golem] at B hold;
+  B block [$blocker -> $golem];
+}

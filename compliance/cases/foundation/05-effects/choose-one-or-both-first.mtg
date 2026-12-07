@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.choose_one_or_both_first";
+case = "The first mode can be chosen without applying the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "exile", "artifact", "enchantment"];
+covers = ["601.2b", "601.2c", "608.2c"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, white: 1 };
+}
+
+actions {
+  A cast oracle "ecbc234d-e1d3-4bcc-81d4-fffc2c7ea16a" as $spell choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$artifact];
+  };
+}

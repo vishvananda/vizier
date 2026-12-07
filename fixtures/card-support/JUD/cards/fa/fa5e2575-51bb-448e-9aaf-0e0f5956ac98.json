@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Border Patrol",
+  "oracle_id": "fa5e2575-51bb-448e-9aaf-0e0f5956ac98",
+  "collector_numbers": [
+    "6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.JUD.border-patrol",
+    "set.JUD.border-patrol.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JUD.border-patrol",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Nomad\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.JUD.border-patrol.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

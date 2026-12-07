@@ -1,0 +1,1511 @@
+use super::additional_cost::evidence;
+#[path = "activation_cost_mana_sources.rs"]
+mod cost_mana_sources;
+#[path = "activation_face_down_morph.rs"]
+mod face_down_morph;
+#[path = "activation_forecast_source.rs"]
+mod forecast_source;
+#[path = "activation_grant_origin.rs"]
+mod grant_origin;
+pub(super) use grant_origin::graveyard as graveyard_activation_origin;
+pub(in crate::game) use grant_origin::needs_origin as needs_grant_origin;
+pub(in crate::game) use grant_origin::token_text_uses_grant;
+#[path = "activation_room.rs"]
+mod room;
+use crate::state::MagicCost as _;
+use vizier_content_magic::{ActivationAuthority, ActivationManaCost};
+
+use super::command::{BoundaryPlan, faulted, rejected};
+use super::mana::spend_mana;
+use super::{
+    AbilityActivation, CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
+    ManaAbilityActivation,
+};
+use crate::state::{
+    AbilityInstanceId, DesignationKindId, DesignationOccurrenceId, DesignationState, DiscardCause,
+    Duration, LastKnownId, LockedCost, MagicEventKind, ManaRequirement, ManaUnit, ObjectReference,
+    ObjectRole, RegionPlacement, RulesSource, StackAbilityKind, StackAbilityState, StackChoices,
+    TargetRef, TurnIdRef, TypedValue, ZoneChangeRequest, ZoneKind, ZoneMoveReason,
+};
+
+pub(super) const ACTIVATION_MARKER: DesignationKindId = DesignationKindId(2);
+pub(super) const GRAVEYARD_ACTIVATION_MARKER: DesignationKindId = DesignationKindId(32);
+
+include!("activation_phyrexian_payment.rs");
+
+#[cfg(test)]
+pub(super) fn activation_count(
+    engine: &MagicEngine,
+    source: &ObjectReference,
+    ability: vizier_content_magic::AbilityDefId,
+) -> u32 {
+    engine.rules_query().activation_count(source, ability)
+}
+
+fn ability_disposes_source(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+    ability
+        .activation
+        .as_ref()
+        .is_some_and(|activation| activation.source_disposition.leaves_battlefield())
+}
+
+impl MagicEngine {
+    pub(super) fn effective_activated_abilities(
+        &self,
+        source: vizier_core::ObjectId,
+    ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+            self.pack.catalog(),
+            &self.state.active_object(source)?.representation,
+        )?;
+        let zone = match self.source_ability_zone(source)? {
+            ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
+            ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
+            ZoneKind::Library => vizier_content_magic::AbilityZone::Library,
+            ZoneKind::Hand => vizier_content_magic::AbilityZone::Hand,
+            ZoneKind::Stack => vizier_content_magic::AbilityZone::Stack,
+            ZoneKind::Exile => vizier_content_magic::AbilityZone::Exile,
+            ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
+            ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
+        };
+        let current = self.current_characteristics_shared(source).ok()?;
+        let mut abilities = self
+            .activated_abilities_from_characteristics_in_zone(&current, zone, &intrinsic, source)?;
+        abilities.extend(self.face_down_morph_activated_abilities(source, zone));
+        Some(abilities)
+    }
+
+    pub(super) fn effective_activated_abilities_with_query(
+        &self,
+        source: vizier_core::ObjectId,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+    ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+            self.pack.catalog(),
+            &self.state.active_object(source)?.representation,
+        )?;
+        let zone = match self.source_ability_zone(source)? {
+            ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
+            ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
+            ZoneKind::Library => vizier_content_magic::AbilityZone::Library,
+            ZoneKind::Hand => vizier_content_magic::AbilityZone::Hand,
+            ZoneKind::Stack => vizier_content_magic::AbilityZone::Stack,
+            ZoneKind::Exile => vizier_content_magic::AbilityZone::Exile,
+            ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
+            ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
+        };
+        let current = query.derive_shared(source).ok()?;
+        let mut abilities = self
+            .activated_abilities_from_characteristics_in_zone(&current, zone, &intrinsic, source)?;
+        abilities.extend(self.face_down_morph_activated_abilities(source, zone));
+        Some(abilities)
+    }
+
+    pub(super) fn activated_abilities_from_characteristics(
+        &self,
+        source: &crate::state::ObjectState,
+        current: &crate::state::CurrentCharacteristics,
+        intrinsic_ability_ids: &[vizier_content_magic::AbilityDefId],
+    ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        self.activated_abilities_from_characteristics_in_zone(
+            current,
+            vizier_content_magic::AbilityZone::Battlefield,
+            intrinsic_ability_ids,
+            source.id,
+        )
+    }
+
+    fn activated_abilities_from_characteristics_in_zone(
+        &self,
+        current: &crate::state::CurrentCharacteristics,
+        zone: vizier_content_magic::AbilityZone,
+        intrinsic_ability_ids: &[vizier_content_magic::AbilityDefId],
+        source: vizier_core::ObjectId,
+    ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        let expanded = grant_origin::expanded(self, source, &current.abilities)?;
+        let definitions = super::effective_ability_identity::with_effective_ordinals(
+            self.pack.catalog(),
+            &expanded,
+            intrinsic_ability_ids,
+        )?;
+        let mut effective = Vec::new();
+        for (ordinal, ability) in definitions {
+            if ability.kind == vizier_content_magic::AbilityKind::Activated
+                && ability.active_zones.zones.contains(&zone)
+                && ability.activation.as_ref().is_some_and(|activation| {
+                    !activation.is_mana_ability || mana_ability_needs_activation(ability)
+                })
+                && ability.programs.resolution.is_some()
+            {
+                effective.push((ordinal, ability));
+            }
+        }
+        Some(effective)
+    }
+
+    pub(super) fn source_ability_zone(
+        &self,
+        source: vizier_core::ObjectId,
+    ) -> Option<crate::state::ZoneKind> {
+        let object = self.state.active_object(source)?;
+        self.state
+            .active_instance()
+            .regions
+            .get(object.location.region)
+            .map(|region| region.kind)
+    }
+
+    /// Locate an applicable activated ability granted by one exact permanent.
+    ///
+    /// `slot` is one-based within that grantor's supported activations. The
+    /// initial contract supports one source-mana-cost Scavenge grant; unknown
+    /// slots, inactive grants and ambiguous origins return `None`. This query
+    /// does not check priority, targets, or payment legality.
+    #[must_use]
+    pub fn effective_granted_activation_ordinal(
+        &self,
+        source: vizier_core::ObjectId,
+        grantor: vizier_core::ObjectId,
+        slot: u32,
+    ) -> Option<u32> {
+        if slot != 1 {
+            return None;
+        }
+        let catalog = self.pack.catalog();
+        let current_grantor = self.current_characteristics_shared(grantor).ok()?;
+        let source_object = self.state.active_object(source)?;
+        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+            catalog,
+            &source_object.representation,
+        )?;
+        let mut found = None;
+        for (ordinal, granted) in self.effective_activated_abilities(source)? {
+            if intrinsic.contains(&granted.id) {
+                continue;
+            }
+            let origins = crate::state::characteristics::static_grant_sources(
+                &self.state,
+                catalog,
+                &self.characteristic_rules,
+                source,
+                granted.id,
+            )
+            .ok()?;
+            if origins.as_slice() != [grantor] {
+                continue;
+            }
+            let mut matching = Vec::new();
+            for id in &current_grantor.abilities {
+                let ability = catalog.ability(*id)?;
+                for contribution in &ability.static_contributions {
+                    let program = catalog.program(contribution.program)?;
+                    if let Ok(vizier_content_magic::StaticOperation::GrantAbility {
+                        ordinal: linked,
+                        independent: false,
+                        only_if_no_rampage: false,
+                    }) = vizier_content_magic::decode_static_operation(program)
+                        && catalog.ability_on_owner(ability.owner, linked) == Some(granted.id)
+                    {
+                        matching.push(contribution);
+                    }
+                }
+            }
+            let [contribution] = matching.as_slice() else {
+                continue;
+            };
+            if !vizier_content_magic::is_source_cost_scavenge_grant(catalog, contribution, granted)
+            {
+                continue;
+            }
+            if found.replace(ordinal).is_some() {
+                return None;
+            }
+        }
+        found
+    }
+
+    /// The activated ability `ordinal` of `source`: one announced with
+    /// [`super::MagicCommand::ActivateAbility`], or else a mana ability that
+    /// needs no announcement, whose own cost a payment may be paying.
+    pub fn effective_activated_ability_definition(
+        &self,
+        source: vizier_core::ObjectId,
+        ordinal: u32,
+    ) -> Option<&vizier_content_magic::AbilityDefinition> {
+        self.effective_activated_abilities(source)?
+            .into_iter()
+            .find_map(|(effective, ability)| (effective == ordinal).then_some(ability))
+            .or_else(|| {
+                self.effective_mana_ability_definition(source, ordinal)
+                    .filter(|ability| !mana_ability_needs_activation(ability))
+            })
+    }
+
+    pub(super) fn begin_activation(
+        &mut self,
+        meta: MagicCommandMeta,
+        activation: AbilityActivation,
+    ) -> MagicOutcome {
+        if self.priority_holder() != Some(meta.player) {
+            return rejected(CommandRejection::NoPriority);
+        }
+        if !self.is_card_like(activation.source) {
+            return rejected(CommandRejection::NotCard);
+        }
+        let Some(ability) = self
+            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            .cloned()
+        else {
+            return rejected(CommandRejection::UnknownAbility);
+        };
+        if super::web_slinging::ability(self, activation.source)
+            .is_some_and(|cost| cost.id == ability.id)
+        {
+            return rejected(CommandRejection::UnknownAbility);
+        }
+        if super::surge::ability(self, activation.source)
+            .is_some_and(|surge| surge.id == ability.id)
+        {
+            return rejected(CommandRejection::UnknownAbility);
+        }
+        if super::emerge::ability(self, activation.source)
+            .is_some_and(|emerge| emerge.id == ability.id)
+        {
+            return rejected(CommandRejection::UnknownAbility);
+        }
+        if ability.activation.as_ref().is_none_or(|definition| {
+            definition.is_mana_ability && !mana_ability_needs_activation(&ability)
+        }) {
+            return rejected(CommandRejection::UnknownAbility);
+        }
+        if !self.activation_source_can_pay(meta.player, activation, &ability) {
+            return rejected(CommandRejection::CannotPay);
+        }
+        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
+        if !self.subject_has_variable_cost(subject)
+            && !self.additional_costs_have_completion(
+                meta.player,
+                subject,
+                &StackChoices::default(),
+            )
+        {
+            return rejected(CommandRejection::CannotPay);
+        }
+        let modal = ability.announcement_mode_choice().is_some();
+        if modal && !self.modal_ability_has_completion(subject) {
+            return rejected(CommandRejection::NoLegalTargets);
+        }
+        if self.subject_has_variable_cost(subject) {
+            return if modal {
+                self.suspend_subject_for_modes(meta, subject)
+            } else {
+                self.suspend_activation_for_variables(meta, activation)
+            };
+        }
+        let target_groups = if modal {
+            Vec::new()
+        } else {
+            self.legal_target_groups_for_subject(subject)
+        };
+        let Some(requirements) = self.requirements_for_subject(subject, &StackChoices::default())
+        else {
+            return faulted(EngineFault::AbilityDefinition);
+        };
+        let player = self.player(meta.player).expect("validated player");
+        let permissions = self.mana_spend_permissions_for_subject(meta.player, subject);
+        let pool_can_pay = spend_mana(
+            &player.mana,
+            &requirements,
+            &self.mana_spend_kind_for_subject(subject),
+            &permissions,
+            self.unlimited_mana_for(meta.player),
+        )
+        .is_some();
+        let life_payment = self.phyrexian_life_payment_plan(
+            meta.player,
+            activation,
+            &StackChoices::default(),
+            &[],
+            &[],
+            &[],
+        );
+        if !modal
+            && !pool_can_pay
+            && self
+                .auto_pay_plan_for_subject_with_selected(meta.player, subject, &requirements, &[])
+                .is_none()
+            && life_payment.is_none()
+            && !self.has_legal_targeted_cost_reduction(subject, &target_groups)
+        {
+            return rejected(CommandRejection::CannotPay);
+        }
+        if modal {
+            return self.suspend_subject_for_modes(meta, subject);
+        }
+        if !super::actions::target_groups_have_completion(&target_groups) {
+            return rejected(CommandRejection::NoLegalTargets);
+        }
+        if !target_groups.is_empty() {
+            return self.suspend_for_target(meta, subject, &target_groups);
+        }
+        let choices = StackChoices::default();
+        if self.subject_cost_is_free(meta.player, subject, &choices)
+            && life_payment.is_none()
+            && !self.subject_requires_cost_choice(subject)
+        {
+            self.finish_activation_with_sources(meta, activation, &choices, &[], None, false)
+        } else {
+            self.suspend_subject_for_payment(meta, subject, &choices)
+        }
+    }
+
+    pub(super) fn finish_activation_with_sources(
+        &mut self,
+        meta: MagicCommandMeta,
+        activation: AbilityActivation,
+        choices: &StackChoices,
+        sources: &[ManaAbilityActivation],
+        selected_mana_kind: Option<crate::state::ManaKind>,
+        pay_phyrexian_life: impl Into<super::phyrexian_payment::LifePayment>,
+    ) -> MagicOutcome {
+        let pay_phyrexian_life = pay_phyrexian_life.into();
+        let suspended = self.in_flight.take();
+        if let Some(value) = &suspended
+            && (!super::command::same_transaction(value.meta, meta)
+                || value.subject != super::in_flight::InFlightSubject::ActivatedAbility(activation))
+        {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::InvalidInFlightCast);
+        }
+        let ability = match self.activation_definition_for_payment(meta.player, activation) {
+            Ok(ability) => ability,
+            Err(reason) => {
+                self.in_flight = suspended;
+                return rejected(reason);
+            }
+        };
+        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
+        let before_mana = self
+            .player(meta.player)
+            .expect("validated player")
+            .mana
+            .clone();
+        // Floating mana is spent only as a payment chose it; an activation
+        // that asked for none spends none.
+        let Some(floating) = self.chosen_floating(suspended.as_ref(), meta.player) else {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        };
+        let mut payable_mana = floating.chosen;
+        let special_sources = suspended
+            .as_ref()
+            .map_or(&[][..], |value| value.activated_special_mana.as_slice());
+        let mut source_plan = match self.source_activation_plan_for_subject(
+            meta.player,
+            subject,
+            sources,
+            special_sources,
+            suspended.as_ref().map(|cursor| &cursor.source_mana_rewards),
+            &mut payable_mana,
+        ) {
+            Ok(value) => value,
+            Err(error) => {
+                self.in_flight = suspended;
+                return rejected(error);
+            }
+        };
+        let Some((requirements, static_cost_modifiers, life_amount, mut payment)) = self
+            .select_activation_payment(
+                meta.player,
+                activation,
+                choices,
+                &payable_mana,
+                pay_phyrexian_life,
+            )
+        else {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        };
+        super::payment::waterbend::finalize(&mut payment, self.state.next_event);
+        if activation_costs_conflict(&ability, activation.source, choices, &source_plan) {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        }
+        let Some(additional_plan) = self.additional_cost_plan(
+            meta.player,
+            subject,
+            choices,
+            source_plan.preceding_zone_changes_and_captures(),
+            &source_plan.mutations,
+        ) else {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        };
+        source_plan.mutations.extend(additional_plan.mutations);
+        if !append_phyrexian_life_payment(
+            self,
+            meta.player,
+            life_amount,
+            &mut source_plan.mutations,
+        ) {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        }
+        source_plan
+            .zone_change_batches
+            .extend(additional_plan.zone_change_batches);
+        let locked_choices = additional_plan.locked_choices;
+        if let Err(error) = self.pay_variable_source_counter_cost(
+            activation,
+            &ability,
+            choices,
+            &mut source_plan.mutations,
+        ) {
+            self.in_flight = suspended;
+            return match error {
+                ActivationSourceCostError::CannotPay => rejected(CommandRejection::CannotPay),
+                ActivationSourceCostError::Fault(error) => faulted(error),
+            };
+        }
+        let (object, program) = match super::activation_stack::prepare(self, &ability, choices) {
+            Ok(value) => value,
+            Err(error) => {
+                self.in_flight = suspended;
+                return faulted(error);
+            }
+        };
+        self.append_activation_tracking_unless_face_up(
+            meta.player,
+            activation,
+            &ability,
+            &mut source_plan.mutations,
+        );
+        let (activation_cost, ability_source) = match self.prepare_activation_source_costs(
+            activation,
+            &ability,
+            requirements,
+            &mut source_plan,
+        ) {
+            Ok(cost) => cost,
+            Err(ActivationSourceCostError::CannotPay) => {
+                self.in_flight = suspended;
+                return rejected(CommandRejection::CannotPay);
+            }
+            Err(ActivationSourceCostError::Fault(error)) => {
+                self.in_flight = suspended;
+                return faulted(error);
+            }
+        };
+        if ability
+            .activation
+            .as_ref()
+            .is_some_and(|definition| definition.is_mana_ability)
+        {
+            return self.finish_mana_activation(ManaActivationCommit {
+                meta,
+                activation,
+                choices,
+                selected_mana_kind,
+                ability_source,
+                before_mana,
+                after_mana: floating.kept.into_iter().chain(payment.remaining).collect(),
+                source_plan,
+                random_discards: additional_plan.random_discards,
+                suspended,
+            });
+        }
+        let activation_cost =
+            Self::activation_cost_with_static_modifiers(activation_cost, static_cost_modifiers);
+        let Some(mut captured) =
+            self.activation_captures(&ability, &ability_source, choices, &locked_choices)
+        else {
+            self.in_flight = suspended;
+            return faulted(EngineFault::AbilityDefinition);
+        };
+        if grant_origin::needs_origin(self, &ability) {
+            let Some(origin) = grant_origin::origin(self, activation, &ability) else {
+                self.in_flight = suspended;
+                return faulted(EngineFault::AbilityDefinition);
+            };
+            captured.push(TypedValue::Object(origin));
+        }
+        if super::imprint::is_exiler(&ability) {
+            let Some(origin) = super::imprint::activation_origin(self, activation, &ability) else {
+                self.in_flight = suspended;
+                return faulted(EngineFault::AbilityDefinition);
+            };
+            captured.push(TypedValue::Object(origin));
+        }
+        self.finish_regular_activation(RegularActivationCommit {
+            meta,
+            source: activation.source,
+            ability_source,
+            object,
+            definition: ability.id,
+            program,
+            choices: locked_choices,
+            captured,
+            cost: activation_cost,
+            payment: payment.record,
+            before_mana,
+            after_mana: floating.kept.into_iter().chain(payment.remaining).collect(),
+            source_plan,
+            random_discards: additional_plan.random_discards,
+            suspended,
+        })
+    }
+
+    fn activation_definition_for_payment(
+        &self,
+        player: vizier_core::PlayerId,
+        activation: AbilityActivation,
+    ) -> Result<vizier_content_magic::AbilityDefinition, CommandRejection> {
+        if !self.is_card_like(activation.source) {
+            return Err(CommandRejection::NotCard);
+        }
+        let ability = self
+            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            .ok_or(CommandRejection::UnknownAbility)?;
+        if !self.activation_source_can_pay(player, activation, ability) {
+            return Err(CommandRejection::CannotPay);
+        }
+        Ok(ability.clone())
+    }
+
+    fn finish_regular_activation(&mut self, mut commit: RegularActivationCommit) -> MagicOutcome {
+        if let Err(error) = self.retain_paid_mana_sources(&mut commit.payment, &commit.source_plan)
+        {
+            self.in_flight = commit.suspended;
+            return faulted(error);
+        }
+        if super::room::unlock_selection(self.pack.catalog(), commit.definition).is_some() {
+            return self.finish_room_unlock_as_special_action(commit);
+        }
+        let catalog = self.pack.catalog();
+        let printed_morph = catalog.ability(commit.definition).is_some_and(|ability| {
+            vizier_content_magic::decode_morph(catalog, ability).is_some()
+                && super::face_down_cast::is_face_down(self, commit.source)
+        });
+        if printed_morph
+            || catalog
+                .program(commit.program)
+                .is_some_and(|program| super::program_action::turns_face_up(&program.operations))
+        {
+            return self.finish_face_up_as_special_action(commit);
+        }
+        let forecasts = forecast_source::retain(&mut commit);
+        let RegularActivationCommit {
+            meta,
+            source,
+            ability_source,
+            object,
+            definition,
+            program,
+            choices,
+            captured,
+            cost,
+            payment,
+            before_mana,
+            after_mana,
+            mut source_plan,
+            random_discards,
+            suspended,
+        } = commit;
+        super::mana_damage::retain_cursor(self, &source_plan.mana_activations, suspended.as_ref());
+        source_plan.mutations.push(MagicEventKind::ManaChanged {
+            game: self.state.active_game_id(),
+            player: meta.player,
+            before: before_mana,
+            after: after_mana,
+        });
+        let payment_prefix = source_plan.take_payment_prefix();
+        let mut after = vec![
+            self.activated_ability_created_event(ActivatedAbilityObject {
+                object,
+                player: meta.player,
+                definition,
+                source: ability_source,
+                program,
+                choices,
+                captured,
+                cost,
+                payment,
+            }),
+            self.reset_priority_mutation(meta.player),
+        ];
+        if self
+            .pack
+            .catalog()
+            .ability(definition)
+            .is_some_and(super::ninjutsu::is_ability)
+        {
+            match super::ninjutsu::reveal(self.rules_query(), source, object) {
+                Ok(events) => after.extend(events),
+                Err(error) => {
+                    self.in_flight = suspended;
+                    return faulted(error);
+                }
+            }
+        }
+        if forecasts {
+            match super::forecast::reveal(self.rules_query(), source) {
+                Ok(events) => after.extend(events),
+                Err(error) => {
+                    self.in_flight = suspended;
+                    return faulted(error);
+                }
+            }
+        }
+        evidence::append_event(self, definition, meta.player, &mut after);
+        let outcome = self.commit_plan(
+            meta,
+            RulesSource::Object(ObjectReference::Live(source)),
+            BoundaryPlan {
+                payment_prefix,
+                before: source_plan.mutations,
+                before_zone_change_batches: Vec::new(),
+                middle: Vec::new(),
+                middle_zone_change_batches: Vec::new(),
+                post_middle: Vec::new(),
+                conditional_zone_moves: Vec::new(),
+                library_edits: Vec::new(),
+                draws: Vec::new(),
+                ordered_draws: Vec::new(),
+                random_discards,
+                zone_change_batches: source_plan.zone_change_batches,
+                post_zone_change_library_edits: Vec::new(),
+                after,
+                mana_activations: source_plan.mana_activations,
+            },
+        );
+        self.restore_activation_suspension(outcome.refused(), suspended);
+        outcome
+    }
+
+    fn append_activation_tracking_unless_face_up(
+        &self,
+        player: vizier_core::PlayerId,
+        selected: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        let face_up = ability
+            .programs
+            .resolution
+            .and_then(|id| self.pack.catalog().program(id))
+            .is_some_and(|program| super::program_action::turns_face_up(&program.operations));
+        if !face_up {
+            self.append_activation_tracking(player, selected, ability, mutations);
+        }
+    }
+
+    fn finish_face_up_as_special_action(
+        &mut self,
+        commit: RegularActivationCommit,
+    ) -> MagicOutcome {
+        let RegularActivationCommit {
+            meta,
+            source,
+            before_mana,
+            after_mana,
+            mut source_plan,
+            random_discards,
+            suspended,
+            program,
+            ..
+        } = commit;
+        let Some(reveal) = super::face_down_cast::turn_face_up_mutation(self, source) else {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::UnknownAbility);
+        };
+        super::mana_damage::retain_cursor(self, &source_plan.mana_activations, suspended.as_ref());
+        source_plan.mutations.push(MagicEventKind::ManaChanged {
+            game: self.state.active_game_id(),
+            player: meta.player,
+            before: before_mana,
+            after: after_mana,
+        });
+        source_plan.mutations.push(reveal);
+        if self.pack.catalog().program(program).is_some_and(|program| {
+            super::program_action::contains(
+                &program.operations,
+                vizier_rules::ActionKind::TurnSourceFaceUpWithPlusOneCounter,
+            )
+        }) && let Err(error) =
+            super::core_action_face_up::add_counter(self, source, &mut source_plan.mutations)
+        {
+            self.in_flight = suspended;
+            return faulted(error);
+        }
+        let outcome = self.commit_plan(
+            meta,
+            RulesSource::Object(ObjectReference::Live(source)),
+            BoundaryPlan {
+                payment_prefix: Vec::new(),
+                before: source_plan.mutations,
+                before_zone_change_batches: Vec::new(),
+                middle: Vec::new(),
+                middle_zone_change_batches: Vec::new(),
+                post_middle: Vec::new(),
+                conditional_zone_moves: Vec::new(),
+                library_edits: Vec::new(),
+                draws: Vec::new(),
+                ordered_draws: Vec::new(),
+                random_discards,
+                zone_change_batches: source_plan.zone_change_batches,
+                post_zone_change_library_edits: Vec::new(),
+                after: Vec::new(),
+                mana_activations: source_plan.mana_activations,
+            },
+        );
+        self.restore_activation_suspension(outcome.refused(), suspended);
+        outcome
+    }
+
+    fn restore_activation_suspension(
+        &mut self,
+        refused: bool,
+        suspended: Option<super::in_flight::InFlightAction>,
+    ) {
+        if refused {
+            self.in_flight = suspended;
+        }
+    }
+
+    fn finish_paid_mana_activation(
+        &mut self,
+        meta: MagicCommandMeta,
+        paid: PaidManaActivation,
+    ) -> MagicOutcome {
+        let PaidManaActivation {
+            activation,
+            selected,
+            ability_source,
+            evaluation_choices,
+            mut before_mana,
+            mut after_mana,
+            mut source_plan,
+            random_discards,
+            suspended,
+        } = paid;
+        let produced_mana = if selected.mana_kind.is_some() {
+            self.checked_mana_units(selected)
+        } else {
+            self.checked_mana_units_with_choices(selected, &evaluation_choices)
+        };
+        let mut produced_mana = match produced_mana {
+            Ok(units) => units,
+            Err(error) => {
+                self.in_flight = suspended;
+                return faulted(error);
+            }
+        };
+        if let ObjectReference::LastKnown(last_known) = ability_source {
+            for unit in &mut produced_mana {
+                if unit.source == ObjectReference::Live(activation.source) {
+                    unit.source = ObjectReference::LastKnown(last_known);
+                }
+            }
+        }
+        // Cost moves rebind floating mana in the state before this event is
+        // applied. Its precondition and retained units must name those same
+        // source incarnations, including mana from earlier activations.
+        if let Err(error) = cost_mana_sources::rebind(
+            before_mana.iter_mut().chain(after_mana.iter_mut()),
+            self.state.last_known.len(),
+            &source_plan.zone_change_batches,
+        ) {
+            self.in_flight = suspended;
+            return faulted(error);
+        }
+        let evaluation_choices = selected.mana_kind.is_none().then_some(&evaluation_choices);
+        if let Err(error) =
+            self.append_mana_followups(selected, evaluation_choices, &mut source_plan.mutations)
+        {
+            self.in_flight = suspended;
+            return faulted(error);
+        }
+        after_mana.extend(produced_mana);
+        let mut after = vec![
+            MagicEventKind::ManaChanged {
+                game: self.state.active_game_id(),
+                player: meta.player,
+                before: before_mana,
+                after: after_mana,
+            },
+            self.reset_priority_mutation(meta.player),
+        ];
+        evidence::append_mana_event(self, selected, meta.player, &mut after);
+        source_plan
+            .mana_activations
+            .push(super::command::ManaActivationObservation {
+                address: self.state.active_flow_address(),
+                player: meta.player,
+                activation: selected,
+            });
+        super::mana_damage::retain_cursor(self, &source_plan.mana_activations, suspended.as_ref());
+        let outcome = self.commit_plan(
+            meta,
+            RulesSource::Object(ObjectReference::Live(activation.source)),
+            BoundaryPlan {
+                payment_prefix: Vec::new(),
+                before: source_plan.mutations,
+                before_zone_change_batches: Vec::new(),
+                middle: Vec::new(),
+                middle_zone_change_batches: Vec::new(),
+                post_middle: Vec::new(),
+                conditional_zone_moves: Vec::new(),
+                library_edits: Vec::new(),
+                draws: Vec::new(),
+                ordered_draws: Vec::new(),
+                random_discards,
+                zone_change_batches: source_plan.zone_change_batches,
+                post_zone_change_library_edits: Vec::new(),
+                after,
+                mana_activations: source_plan.mana_activations,
+            },
+        );
+        if outcome.refused() {
+            self.in_flight = suspended;
+        }
+        outcome
+    }
+
+    fn finish_mana_activation(&mut self, commit: ManaActivationCommit<'_>) -> MagicOutcome {
+        let ManaActivationCommit {
+            meta,
+            activation,
+            choices,
+            selected_mana_kind,
+            ability_source,
+            before_mana,
+            after_mana,
+            source_plan,
+            random_discards,
+            suspended,
+        } = commit;
+        let selected = ManaAbilityActivation {
+            source: activation.source,
+            ability_ordinal: activation.ability_ordinal,
+            mana_kind: selected_mana_kind,
+            sacrifice: None,
+            counters_removed: None,
+        };
+        let mana_kind_choices =
+            self.effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal);
+        if selected_mana_kind.is_some_and(|kind| !mana_kind_choices.contains(&kind))
+            || (mana_kind_choices.is_empty() && selected_mana_kind.is_some())
+        {
+            self.in_flight = suspended;
+            return faulted(EngineFault::ManaAbilityShape);
+        }
+        if !mana_kind_choices.is_empty() && selected_mana_kind.is_none() {
+            if let Some(suspended) = suspended {
+                self.in_flight = Some(suspended);
+                return self.pending_payment().map_or_else(
+                    || faulted(EngineFault::PaymentProjection),
+                    MagicOutcome::SuspendedPayment,
+                );
+            }
+            return self.suspend_subject_for_payment(
+                meta,
+                super::in_flight::InFlightSubject::ActivatedAbility(activation),
+                choices,
+            );
+        }
+        self.finish_paid_mana_activation(
+            meta,
+            PaidManaActivation {
+                activation,
+                selected,
+                ability_source,
+                // Evaluate object-derived mana before the cost boundary moves objects.
+                evaluation_choices: choices.clone(),
+                before_mana,
+                after_mana,
+                source_plan,
+                random_discards,
+                suspended,
+            },
+        )
+    }
+
+    fn activation_cost_with_static_modifiers(
+        mut activation_cost: LockedCost,
+        modifiers: super::cost_increase::AppliedStaticCostModifiers,
+    ) -> LockedCost {
+        modifiers.record_in(&mut activation_cost);
+        activation_cost
+    }
+
+    fn activated_ability_created_event(&self, stack: ActivatedAbilityObject) -> MagicEventKind {
+        let source_control_epoch = super::effect_creation::source_control::announcement_epoch(
+            self.rules_query(),
+            stack.program,
+            &stack.source,
+            stack.player,
+        );
+        MagicEventKind::ObjectCreated {
+            object: super::stack_object::ability(
+                &self.state,
+                stack.object,
+                StackAbilityState {
+                    is_copy: false,
+                    instance: ability_instance(stack.object),
+                    owner: stack.player,
+                    controller: stack.player,
+                    kind: StackAbilityKind::Activated,
+                    definition: stack.definition,
+                    source: stack.source,
+                    captured: stack.captured,
+                    program: stack.program,
+                    choices: stack.choices,
+                    activation_cost: Some(stack.cost),
+                    source_tap_epoch: super::program_action::records_source_tap(
+                        self.pack.catalog(),
+                        stack.definition,
+                        stack.program,
+                    )
+                    .then_some(self.state.next_timestamp),
+                    source_control_epoch,
+                    payment: stack.payment,
+                    created_by: self.state.next_event,
+                },
+            ),
+            placement: RegionPlacement::Top,
+        }
+    }
+
+    // Preserve choices whose earlier mana activation actually leaves the
+    // announced source tapped. Stun can replace another untap of that source.
+    pub(super) fn mana_source_keeps_untap_cost(
+        &self,
+        activation: ManaAbilityActivation,
+        source: vizier_core::ObjectId,
+    ) -> bool {
+        if self.mana_activation_disposes_object(activation, source) {
+            return false;
+        }
+        if activation.source != source {
+            return true;
+        }
+        let uses_untap_symbol = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .and_then(|ability| ability.activation.as_ref())
+            .is_some_and(|cost| cost.untaps_source);
+        !uses_untap_symbol || super::stun::count(self.rules_query(), source).get() > 0
+    }
+
+    pub(super) fn plan_activation_source_symbol(
+        &self,
+        source: vizier_core::ObjectId,
+        cost: &vizier_content_magic::ActivationDefinition,
+        actor: Option<vizier_core::PlayerId>,
+        source_plan: &mut super::payment::ManaSourcePaymentPlan,
+    ) -> Result<(), ActivationSourceCostError> {
+        let Some(tapped) = cost.source_symbol_tap_state() else {
+            return Ok(());
+        };
+        // Tap sources are reserved by the outer payment or used only once
+        // by its source executor. An untap can follow an earlier stun payment
+        // on the same source, so it needs the staged state.
+        let mut mutation = super::trigger_tapped::mutation(
+            self.rules_query(),
+            (!tapped).then_some(&*source_plan),
+            &TargetRef::Object(source),
+            tapped,
+        )
+        .map_err(ActivationSourceCostError::Fault)?
+        .ok_or(ActivationSourceCostError::CannotPay)?;
+        if tapped && let MagicEventKind::PermanentChanged { tapped_by, .. } = &mut mutation {
+            *tapped_by = actor;
+        }
+        source_plan.mutations.push(mutation);
+        Ok(())
+    }
+
+    fn lock_activation_source_costs(
+        &self,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        requirements: Vec<crate::state::ManaRequirement>,
+        source_plan: &mut super::payment::ManaSourcePaymentPlan,
+    ) -> Result<LockedCost, ActivationSourceCostError> {
+        let cost = ability
+            .activation
+            .as_ref()
+            .ok_or(ActivationSourceCostError::Fault(
+                EngineFault::AbilityDefinition,
+            ))?;
+        self.plan_activation_source_symbol(
+            activation.source,
+            cost,
+            self.controller(activation.source),
+            source_plan,
+        )?;
+        if let Some(counter) = cost.source_counter_cost {
+            super::source_counter::pay_cost(
+                self,
+                activation.source,
+                counter,
+                &mut source_plan.mutations,
+            )
+            .map_err(ActivationSourceCostError::Fault)?;
+        }
+        Ok(LockedCost::activation(
+            requirements,
+            cost,
+            cost.source_counter_cost.is_some()
+                || cost.loyalty_cost.is_some()
+                || ability.activation_time_source_counter_payment().is_some(),
+            ability.additional_costs.len(),
+        ))
+    }
+
+    fn prepare_activation_source_costs(
+        &self,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        requirements: Vec<ManaRequirement>,
+        source_plan: &mut super::payment::ManaSourcePaymentPlan,
+    ) -> Result<(LockedCost, ObjectReference), ActivationSourceCostError> {
+        let source_disposition = ability
+            .activation
+            .as_ref()
+            .ok_or(ActivationSourceCostError::Fault(
+                EngineFault::AbilityDefinition,
+            ))?
+            .source_disposition;
+        let cost =
+            self.lock_activation_source_costs(activation, ability, requirements, source_plan)?;
+        if let Some(reference) = source_cost_reference(
+            activation.source,
+            self.state.last_known.len(),
+            &source_plan.zone_change_batches,
+        )? {
+            // A chosen additional sacrifice can move the ability's own source.
+            // The stack object must retain the pre-move incarnation.
+            if ability_disposes_source(ability) {
+                return Err(ActivationSourceCostError::CannotPay);
+            }
+            return Ok((cost, reference));
+        }
+        if !ability_disposes_source(ability) {
+            return Ok((cost, ObjectReference::Live(activation.source)));
+        }
+        let last_known_index = self
+            .state
+            .last_known
+            .len()
+            .checked_add(source_plan.zone_change_batches.iter().map(Vec::len).sum())
+            .and_then(|index| u32::try_from(index).ok())
+            .ok_or(ActivationSourceCostError::Fault(EngineFault::ZoneChange))?;
+        let request = self
+            .activation_source_disposition_request(activation.source, source_disposition)
+            .map_err(ActivationSourceCostError::Fault)?
+            .ok_or(ActivationSourceCostError::CannotPay)?;
+        source_plan.zone_change_batches.push(vec![request]);
+        Ok((
+            cost,
+            ObjectReference::LastKnown(LastKnownId::from_index(last_known_index)),
+        ))
+    }
+
+    fn pay_variable_source_counter_cost(
+        &self,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        choices: &StackChoices,
+        mutations: &mut Vec<MagicEventKind>,
+    ) -> Result<(), ActivationSourceCostError> {
+        super::loyalty_activation::pay(self, activation.source, ability, choices, mutations)
+            .map_err(|_| ActivationSourceCostError::CannotPay)?;
+        let Some((counter, variable)) = ability.activation_time_source_counter_payment() else {
+            return Ok(());
+        };
+        let amount = choices
+            .variables
+            .get(&crate::state::VariableId(u32::from(variable)))
+            .map(|value| value.get())
+            .ok_or(ActivationSourceCostError::CannotPay)?;
+        super::source_counter::pay_amount(self, activation.source, counter, amount, mutations)
+            .map_err(|_| ActivationSourceCostError::CannotPay)
+    }
+
+    pub(super) fn activation_source_disposition_request(
+        &self,
+        source: vizier_core::ObjectId,
+        disposition: vizier_content_magic::ActivationSourceDisposition,
+    ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+        let request = match disposition {
+            vizier_content_magic::ActivationSourceDisposition::None => return Ok(None),
+            vizier_content_magic::ActivationSourceDisposition::Sacrifice => {
+                let owner = self.owner(source).ok_or(EngineFault::AbilityDefinition)?;
+                ZoneChangeRequest::move_to(
+                    source,
+                    self.state.active_game_id(),
+                    self.location(ZoneKind::Graveyard, Some(owner)),
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                )
+                .with_reason(crate::state::ZoneMoveReason::Sacrifice)
+            }
+            vizier_content_magic::ActivationSourceDisposition::Exile => ZoneChangeRequest::move_to(
+                source,
+                self.state.active_game_id(),
+                self.location(ZoneKind::Exile, None),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            ),
+            vizier_content_magic::ActivationSourceDisposition::Discard => {
+                let owner = self.owner(source).ok_or(EngineFault::AbilityDefinition)?;
+                ZoneChangeRequest::move_to(
+                    source,
+                    self.state.active_game_id(),
+                    self.location(ZoneKind::Graveyard, Some(owner)),
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                )
+                .with_reason(ZoneMoveReason::Discard(DiscardCause::Cost))
+            }
+        };
+        Ok(Some(request))
+    }
+
+    pub(super) fn activated_abilities_prohibited(
+        &self,
+        source: vizier_core::ObjectId,
+        player: vizier_core::PlayerId,
+    ) -> bool {
+        super::detain::is_detained(self, source)
+            || self
+                .static_restrictions_for_player(source, Some(player))
+                .is_none_or(|restrictions| {
+                    restrictions
+                        .contains(&vizier_content_magic::StaticRestriction::CantActivateAbilities)
+                })
+    }
+
+    pub(super) fn activation_source_can_pay(
+        &self,
+        player: vizier_core::PlayerId,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+    ) -> bool {
+        let Some(source) = self.state.objects().get(activation.source) else {
+            return false;
+        };
+        let Some(activation_definition) = ability.activation.as_ref() else {
+            return false;
+        };
+        let Some(source_zone) = self.source_ability_zone(activation.source) else {
+            return false;
+        };
+        let ability_zone = match source_zone {
+            ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
+            ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
+            ZoneKind::Library => vizier_content_magic::AbilityZone::Library,
+            ZoneKind::Hand => vizier_content_magic::AbilityZone::Hand,
+            ZoneKind::Stack => vizier_content_magic::AbilityZone::Stack,
+            ZoneKind::Exile => vizier_content_magic::AbilityZone::Exile,
+            ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
+            ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
+        };
+        if super::forecast::is_ability(ability)
+            && !super::forecast::can_reveal(
+                self,
+                player,
+                super::in_flight::InFlightSubject::ActivatedAbility(activation),
+            )
+        {
+            return false;
+        }
+        if !ability.active_zones.zones.contains(&ability_zone) {
+            return false;
+        }
+        let activation_player = match activation_definition.authority {
+            ActivationAuthority::Controller => self
+                .controller(activation.source)
+                .or_else(|| self.owner(activation.source)),
+            ActivationAuthority::SourceOwner => self.owner(activation.source),
+            ActivationAuthority::AnyPlayer => Some(player),
+            ActivationAuthority::AttachedController => self
+                .rules_query()
+                .attached_object(activation.source)
+                .and_then(|attached| self.controller(attached)),
+            ActivationAuthority::OpponentsOfSourceController => self
+                .controller(activation.source)
+                .or_else(|| self.owner(activation.source))
+                .filter(|controller| {
+                    self.rules_query()
+                        .players_are_opponents(*controller, player)
+                })
+                .map(|_| player),
+        };
+        if !activation_definition.is_mana_ability && self.split_second_on_stack().unwrap_or(true) {
+            return false;
+        }
+        if activation_player != Some(player) {
+            return false;
+        }
+        if self.activated_abilities_prohibited(activation.source, player) {
+            return false;
+        }
+        if matches!(
+            activation_definition.dynamic_mana_cost,
+            Some(
+                ActivationManaCost::AttachedObjectManaCost
+                    | ActivationManaCost::SourceObjectManaCost
+            )
+        ) && self
+            .activation_dynamic_mana_cost(activation.source, ability)
+            .is_none()
+        {
+            return false;
+        }
+        if !self.activation_limits_hold(player, activation, ability)
+            || !super::craft_activated::available(self, activation, ability)
+        {
+            return false;
+        }
+        if let Some(cost) = ability
+            .activation
+            .as_ref()
+            .and_then(|activation| activation.source_counter_cost)
+        {
+            let amount = source
+                .counters
+                .get(&super::source_counter::kind_id(cost.counter))
+                .copied()
+                .unwrap_or(crate::state::GameInt::ZERO);
+            if amount.get() < i64::from(cost.count) {
+                return false;
+            }
+        }
+        let symbol = activation_definition.source_symbol_tap_state();
+        if source_zone != ZoneKind::Battlefield {
+            return matches!(source.role, ObjectRole::ZoneCard) && symbol.is_none();
+        }
+        let ObjectRole::Permanent(permanent) = &source.role else {
+            return false;
+        };
+        if permanent.phased_out {
+            return false;
+        }
+        source_symbol_is_ready(symbol, permanent.tapped, || {
+            !self.is_current_creature(activation.source)
+                || self.continuously_controlled_since_controllers_turn(activation.source, player)
+                || self.object_has_keyword(activation.source, "Haste")
+        })
+    }
+
+    pub(super) fn append_activation_tracking(
+        &self,
+        player: vizier_core::PlayerId,
+        selected: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        let source = selected.source;
+        super::craft_activated::append(self, selected, ability, mutations);
+        let Some(activation) = &ability.activation else {
+            return;
+        };
+        if activation.tracking == vizier_content_magic::ActivationTracking::None {
+            return;
+        }
+        let duration = if activation.tracking.tracks_object_lifetime() {
+            Duration::WhileSource(ObjectReference::Live(source))
+        } else {
+            Duration::UntilEndOfTurn(TurnIdRef {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                turn: self.active_flow().turn.turn,
+            })
+        };
+        if let Some(origin) = grant_origin::graveyard(self, selected, ability) {
+            let Some(object) = self.state.active_object(source) else {
+                return;
+            };
+            let before = mutations
+                .iter()
+                .rev()
+                .find_map(|event| match event {
+                    MagicEventKind::ObjectDesignationsChanged { object, after, .. }
+                        if *object == source =>
+                    {
+                        Some(after)
+                    }
+                    _ => None,
+                })
+                .unwrap_or(&object.designations)
+                .clone();
+            // Several mana sources may activate in one payment transaction. Pick
+            // an unused occurrence even if an earlier activation used this ID.
+            let mut id = DesignationOccurrenceId(self.state.next_transaction.0);
+            while before.iter().any(|designation| designation.id == id) {
+                id.0 = id.0.wrapping_add(1);
+            }
+            let mut after = before.clone();
+            after.push(DesignationState {
+                id,
+                kind: GRAVEYARD_ACTIVATION_MARKER,
+                slot: 0,
+                value: TypedValue::AbilityDefinition(ability.id),
+                source: RulesSource::Object(origin),
+                created_at: self.state.next_timestamp,
+                duration,
+            });
+            mutations.push(MagicEventKind::ObjectDesignationsChanged {
+                object: source,
+                before,
+                after,
+            });
+            return;
+        }
+        let before = mutations
+            .iter()
+            .rev()
+            .find_map(|event| match event {
+                MagicEventKind::PlayerDesignationsChanged {
+                    game,
+                    player: changed,
+                    after,
+                    ..
+                } if *game == self.state.active_game_id() && *changed == player => Some(after),
+                _ => None,
+            })
+            .unwrap_or(&self.player(player).expect("validated player").designations)
+            .clone();
+        // Several mana sources may activate in one payment transaction. Pick
+        // an unused occurrence even if an earlier activation used this ID.
+        let mut id = DesignationOccurrenceId(self.state.next_transaction.0);
+        while before.iter().any(|designation| designation.id == id) {
+            id.0 = id.0.wrapping_add(1);
+        }
+        let mut after = before.clone();
+        after.push(DesignationState {
+            id,
+            kind: ACTIVATION_MARKER,
+            slot: 0,
+            value: TypedValue::AbilityDefinition(ability.id),
+            source: RulesSource::Object(ObjectReference::Live(source)),
+            created_at: self.state.next_timestamp,
+            duration,
+        });
+        mutations.push(MagicEventKind::PlayerDesignationsChanged {
+            game: self.state.active_game_id(),
+            player,
+            before,
+            after,
+        });
+    }
+}
+
+fn source_cost_reference(
+    source: vizier_core::ObjectId,
+    last_known_count: usize,
+    batches: &[Vec<ZoneChangeRequest>],
+) -> Result<Option<ObjectReference>, ActivationSourceCostError> {
+    let mut moves = batches
+        .iter()
+        .flatten()
+        .enumerate()
+        .filter(|(_, request)| request.object == source);
+    let Some((offset, _)) = moves.next() else {
+        return Ok(None);
+    };
+    if moves.next().is_some() {
+        return Err(ActivationSourceCostError::CannotPay);
+    }
+    let index = last_known_count
+        .checked_add(offset)
+        .and_then(|value| u32::try_from(value).ok())
+        .ok_or(ActivationSourceCostError::Fault(EngineFault::ZoneChange))?;
+    Ok(Some(ObjectReference::LastKnown(LastKnownId::from_index(
+        index,
+    ))))
+}
+
+#[cfg(test)]
+pub(super) mod source_cost_reference_tests {
+    use super::*;
+    use crate::state::ZoneMoveReason;
+    use vizier_core::ObjectId;
+
+    fn retiring(object: ObjectId) -> ZoneChangeRequest {
+        ZoneChangeRequest::retire(object).with_reason(ZoneMoveReason::Sacrifice)
+    }
+
+    pub(in crate::game) fn verify_self_sacrifice_uses_its_snapshot_after_earlier_cost_moves() {
+        cost_mana_sources::tests::cost_moves_preserve_mana_properties_and_distinct_source_incarnations();
+        let other = ObjectId::from_parts(1, 1);
+        let source = ObjectId::from_parts(2, 1);
+        let batches = vec![vec![retiring(other)], vec![retiring(source)]];
+        assert_eq!(
+            source_cost_reference(source, 3, &batches).unwrap(),
+            Some(ObjectReference::LastKnown(LastKnownId::from_index(4)))
+        );
+        assert_eq!(source_cost_reference(source, 3, &[]).unwrap(), None);
+    }
+}
+
+fn activation_costs_conflict(
+    ability: &vizier_content_magic::AbilityDefinition,
+    source: vizier_core::ObjectId,
+    choices: &StackChoices,
+    source_plan: &super::payment::ManaSourcePaymentPlan,
+) -> bool {
+    let leaves_as_cost = ability_disposes_source(ability);
+    if leaves_as_cost
+        && choices
+            .ordered_objects
+            .contains(&ObjectReference::Live(source))
+    {
+        return true;
+    }
+    let untaps_selected = matches!(
+        ability.additional_costs.as_slice(),
+        [vizier_content_magic::AdditionalCostDefinition::UntapPermanentCount { .. }]
+    );
+    (leaves_as_cost || untaps_selected)
+        && source_plan
+            .zone_change_batches
+            .iter()
+            .flatten()
+            .any(|request| {
+                leaves_as_cost && request.object == source
+                    || untaps_selected
+                        && choices
+                            .ordered_objects
+                            .contains(&ObjectReference::Live(request.object))
+            })
+}
+
+/// Mana abilities with announcement choices use the ordinary activation path;
+/// automatic payment can only use fully determined productions and costs.
+#[must_use]
+pub fn mana_ability_needs_activation(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+    !ability.additional_costs.is_empty()
+        || ability.mode_choice.is_some()
+        || ability.activation_time_source_counter_payment().is_some()
+}
+
+pub(super) fn source_symbol_is_ready(
+    symbol: Option<bool>,
+    currently_tapped: bool,
+    ready: impl FnOnce() -> bool,
+) -> bool {
+    symbol.is_none_or(|requested| currently_tapped != requested && ready())
+}
+
+#[derive(Debug)]
+pub(super) enum ActivationSourceCostError {
+    CannotPay,
+    Fault(EngineFault),
+}
+
+/// Production's instance identity for the ability on stack object `object`.
+pub(in crate::game) fn ability_instance(object: vizier_core::ObjectId) -> AbilityInstanceId {
+    AbilityInstanceId((u64::from(object.generation) << 32) | u64::from(object.slot))
+}

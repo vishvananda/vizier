@@ -1,0 +1,11 @@
+legal;
+$spell.zone = A.graveyard;
+$old_hand.zone = A.library;
+$draw_one.zone = A.hand;
+$draw_two.zone = A.hand;
+$draw_three.zone = A.hand;
+$draw_four.zone = A.library;
+$library_bottom.zone = A.library;
+A.library.objects = [$library_bottom, $draw_four, $old_hand];
+A.cards_drawn = 4;
+stack.objects = [];

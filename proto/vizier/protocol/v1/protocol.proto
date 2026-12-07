@@ -1,0 +1,326 @@
+syntax = "proto3";
+
+package vizier.protocol.v1;
+
+import "vizier/core/v1/core.proto";
+import "vizier/mtg/v2/boundary.proto";
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/recipient/v1/player_view.proto";
+
+message ProtocolVersion {
+  uint32 major = 1;
+  uint32 minor = 2;
+}
+
+message ConnectionId {
+  bytes value = 1;
+}
+
+message ContentVersion {
+  vizier.core.v1.Hash256 engine_build = 1;
+  vizier.core.v1.Hash256 ruleset_hash = 2;
+  vizier.core.v1.Hash256 cardpack_hash = 3;
+  vizier.core.v1.Hash256 format_policy_hash = 4;
+  repeated vizier.core.v1.Hash256 extension_hashes = 5;
+  vizier.core.v1.RngState.Algorithm rng_algorithm = 6;
+  uint32 state_codec_version = 7;
+  uint32 event_codec_version = 8;
+  uint32 hash_profile = 9;
+}
+
+enum Capability {
+  CAPABILITY_UNSPECIFIED = 0;
+  CAPABILITY_MTG = 1;
+  CAPABILITY_SNAPSHOT_FALLBACK = 2;
+  // Opt-in single-view transport. Never mix snapshots or DecisionRequest with it.
+  CAPABILITY_PLAYER_VIEW = 3;
+}
+
+message ClientEnvelope {
+  ProtocolVersion protocol = 1;
+  vizier.core.v1.MatchId match_id = 2;
+  ConnectionId connection_id = 3;
+  uint64 client_message_seq = 4;
+
+  oneof payload {
+    ClientHello hello = 10;
+    ClientCommand command = 11;
+    ClientDecision decision = 12;
+    ClientAck ack = 13;
+    ResumeRequest resume = 14;
+    LocalSeatClaim local_seat_claim = 15;
+    StopProfileUpdate stop_profile = 16;
+    YieldPriority yield_priority = 17;
+  }
+}
+
+enum LocalSeat {
+  LOCAL_SEAT_UNSPECIFIED = 0;
+  LOCAL_SEAT_PLAYER_A = 1;
+  LOCAL_SEAT_PLAYER_B = 2;
+}
+
+message LocalSeatClaim {
+  LocalSeat seat = 1;
+  oneof deck {
+    string deck_preset_id = 2;
+    CustomDeck custom_deck = 4;
+  }
+  vizier.core.v1.Hash256 cardpack_hash = 3;
+}
+
+message CustomDeck {
+  repeated vizier.mtg.v2.CardDefinitionId cards = 1;
+}
+
+enum TurnRelation {
+  TURN_RELATION_UNSPECIFIED = 0;
+  TURN_RELATION_OWN = 1;
+  TURN_RELATION_OPPONENT = 2;
+  TURN_RELATION_ANY = 3;
+}
+
+message PhaseStop {
+  TurnRelation turn = 1;
+  vizier.mtg.v2.MagicPhase phase = 2;
+  optional vizier.mtg.v2.MagicStep step = 3;
+}
+
+message StopProfile {
+  uint64 revision = 1;
+  repeated PhaseStop phase_stops = 2;
+  repeated StopCondition conditions = 3;
+  reserved 4, 5;
+  bool auto_pass_without_useful_action = 6;
+}
+
+enum StopCondition {
+  STOP_CONDITION_UNSPECIFIED = 0;
+  STOP_CONDITION_AFTER_OPPONENT_ACTION = 1;
+  STOP_CONDITION_STACK_CHANGE = 2;
+  STOP_CONDITION_RESOLUTION = 3;
+}
+
+message StopProfileUpdate {
+  StopProfile profile = 1;
+}
+
+enum YieldKind {
+  YIELD_KIND_UNSPECIFIED = 0;
+  YIELD_KIND_UNTIL_PHASE = 1;
+  YIELD_KIND_UNTIL_STEP = 2;
+  YIELD_KIND_UNTIL_STACK_CHANGE = 3;
+  YIELD_KIND_UNTIL_OPPONENT_ACTION = 4;
+}
+
+message YieldId { uint64 value = 1; }
+
+message YieldPriority {
+  YieldId yield_id = 1;
+  YieldKind kind = 2;
+  TurnRelation turn = 3;
+  optional vizier.mtg.v2.MagicPhase phase = 4;
+  optional vizier.mtg.v2.MagicStep step = 5;
+}
+
+message ClientHello {
+  ProtocolVersion minimum = 1;
+  ProtocolVersion maximum = 2;
+  repeated Capability capabilities = 3;
+  optional ContentVersion cached_content = 4;
+  // Opaque Meta-to-Game capability. Local development lobbies may omit it.
+  bytes admission_capability = 5;
+}
+
+message ClientCommand {
+  reserved 10;
+
+  vizier.core.v1.CommandMeta meta = 1;
+  vizier.core.v1.EventSeq last_applied_event = 2;
+  // Required in negotiated PlayerView mode. Echo the exact server delivery,
+  // not its engine revision or private event clock. Frozen through retries.
+  optional uint64 player_view_delivery = 3;
+
+  oneof game {
+    vizier.mtg.v2.MagicCommand mtg = 11;
+  }
+}
+
+message ClientDecision {
+  reserved 10;
+
+  vizier.core.v1.CommandMeta meta = 1;
+  vizier.core.v1.EventSeq last_applied_event = 2;
+  // Same issued-view fence as commands, including uncommitted choice stages.
+  optional uint64 player_view_delivery = 3;
+
+  oneof answer {
+    vizier.mtg.v2.TargetSelectionDecision mtg_targets = 11;
+    vizier.mtg.v2.ManaPaymentDecision mtg_payment = 12;
+    vizier.mtg.v2.DecisionCancellation cancel = 13;
+    vizier.mtg.v2.VariableSelectionDecision mtg_variables = 14;
+    vizier.mtg.v2.ObjectSelectionDecision mtg_object = 15;
+    vizier.mtg.v2.ModeSelectionDecision mtg_modes = 16;
+    vizier.mtg.v2.TapStateSelectionDecision mtg_tap_state = 17;
+    vizier.mtg.v2.BasicLandTypeSelectionDecision mtg_basic_land_type = 18;
+    vizier.mtg.v2.DamageInterceptionSelectionDecision mtg_damage_interception = 19;
+    vizier.mtg.v2.ManaAbilitySelectionDecision mtg_mana_ability = 20;
+    vizier.mtg.v2.ReplacementSelectionDecision mtg_replacement = 21;
+    vizier.mtg.v2.ObjectGroupSelectionDecision mtg_object_group = 22;
+    vizier.mtg.v2.DiscardPlacementSelectionDecision mtg_discard_placement = 23;
+    vizier.mtg.v2.TextWordSubstitutionDecision mtg_text_word_substitution = 24;
+    vizier.mtg.v2.ComponentSelectionDecision mtg_component = 25;
+    vizier.mtg.v2.TriggerOrderDecision mtg_trigger_order = 26;
+    vizier.mtg.v2.ValueSelectionDecision mtg_value = 27;
+    vizier.mtg.v2.ProliferateSelectionDecision mtg_proliferate = 28;
+    vizier.mtg.v2.VentureSelectionDecision mtg_venture = 29;
+  }
+}
+
+message ClientAck {
+  uint64 server_message_seq = 1;
+  vizier.core.v1.StateRevision applied_revision = 2;
+  vizier.core.v1.EventSeq applied_event = 3;
+  uint64 projection_epoch = 4;
+}
+
+message ResumeRequest {
+  bytes resume_token = 1;
+  uint64 last_server_message_seq = 2;
+  vizier.core.v1.StateRevision applied_revision = 3;
+  vizier.core.v1.EventSeq applied_event = 4;
+  uint64 projection_epoch = 5;
+}
+
+message ServerEnvelope {
+  ProtocolVersion protocol = 1;
+  vizier.core.v1.MatchId match_id = 2;
+  ConnectionId connection_id = 3;
+  uint64 server_message_seq = 4;
+  vizier.core.v1.StateRevision revision = 5;
+  optional vizier.core.v1.EventSeq first_event = 6;
+  optional vizier.core.v1.EventSeq last_event = 7;
+  optional vizier.core.v1.ClientCommandId command_id = 8;
+
+  oneof payload {
+    ServerWelcome welcome = 10;
+    CommandReceived command_received = 11;
+    CommandRejected command_rejected = 12;
+    CommandCommitted command_committed = 13;
+    DecisionRequest decision = 16;
+    ResumeResult resume = 17;
+    TerminalResult terminal = 18;
+    PlayerError player_error = 19;
+    MagicSnapshotPayload mtg_snapshot = 20;
+    LocalLobbyView local_lobby = 21;
+    StopProfileState stop_profile = 22;
+    PlayerViewPayload player_view = 23;
+  }
+}
+
+message DeckPresetView {
+  string preset_id = 1;
+  string display_name = 2;
+  string summary = 3;
+}
+
+message LocalSeatView {
+  LocalSeat seat = 1;
+  bool occupied = 2;
+  bool own_seat = 3;
+  oneof own_deck {
+    string own_deck_preset_id = 4;
+    CustomDeck own_custom_deck = 5;
+  }
+}
+
+message LocalLobbyView {
+  repeated LocalSeatView seats = 1;
+  repeated DeckPresetView deck_presets = 2;
+  bool match_started = 3;
+}
+
+message StopProfileState {
+  StopProfile acknowledged = 1;
+  optional YieldId active_yield_id = 2;
+}
+
+message ServerWelcome {
+  ProtocolVersion selected = 1;
+  ContentVersion content = 2;
+  repeated Capability capabilities = 3;
+  bytes resume_token = 4;
+  ProtocolLimits limits = 5;
+  vizier.core.v1.ActorId actor = 6;
+}
+
+message ProtocolLimits {
+  uint32 maximum_inbound_bytes = 1;
+  uint32 maximum_snapshot_bytes = 2;
+  uint32 maximum_pending_inputs = 3;
+}
+
+message CommandReceived {}
+
+message CommandRejected {
+  string code = 1;
+  bool retryable = 2;
+  optional vizier.core.v1.EventSeq minimum_resume_event = 3;
+}
+
+message CommandCommitted {}
+
+message MagicSnapshotPayload {
+  vizier.mtg.v2.MagicViewSnapshot snapshot = 1;
+}
+
+message PlayerViewPayload {
+  // Preserve the exact root bytes for rendering, preparation and bot admission,
+  // including extensions a presentation-only decoder need not interpret.
+  bytes view = 1;
+}
+
+message DecisionRequest {
+  reserved 10;
+
+  vizier.core.v1.ClientCommandId parent_command_id = 1;
+  optional uint64 deadline_unix_ms = 2;
+
+  oneof decision {
+    vizier.mtg.v2.TypedDecision mtg = 11;
+  }
+}
+
+enum ResumeMode {
+  RESUME_MODE_UNSPECIFIED = 0;
+  RESUME_MODE_SNAPSHOT = 1;
+  RESUME_MODE_MATCH_ENDED = 2;
+  RESUME_MODE_REJECTED = 3;
+}
+
+message ResumeResult {
+  ResumeMode mode = 1;
+  bytes rotated_resume_token = 2;
+  optional string rejection_code = 3;
+}
+
+message TerminalResult {
+  repeated vizier.core.v1.PlayerId winners = 1;
+  string reason = 2;
+}
+
+enum ErrorCategory {
+  ERROR_CATEGORY_UNSPECIFIED = 0;
+  ERROR_CATEGORY_MALFORMED = 1;
+  ERROR_CATEGORY_INCOMPATIBLE = 2;
+  ERROR_CATEGORY_UNAUTHORIZED = 3;
+  ERROR_CATEGORY_CONFLICT = 4;
+  ERROR_CATEGORY_RATE_LIMITED = 5;
+  ERROR_CATEGORY_INTERNAL = 6;
+}
+
+message PlayerError {
+  ErrorCategory category = 1;
+  string code = 2;
+  optional string correlation_id = 3;
+}

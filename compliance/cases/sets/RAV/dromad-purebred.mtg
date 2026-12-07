@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.RAV.dromad-purebred";
+case = "Dromad Purebred gains 1 life per damage event for its controller, including lethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Dromad Purebred", "damage trigger", "life gain"];
+covers = ["120.3", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dromad Purebred" as $dromad { owner = B; controller = A; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $ping targeting $dromad hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $second_ping targeting $dromad hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

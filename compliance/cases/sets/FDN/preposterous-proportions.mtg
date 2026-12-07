@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FDN.preposterous-proportions";
+case = "Preposterous Proportions affects the resolving controller's existing creatures and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Preposterous Proportions", "power-toughness", "vigilance", "until-end-of-turn"];
+covers = ["508.1f", "611.2a", "611.2c", "514.2", "613.4c", "702.20a"];
+
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 100; }
+  player B { life = 100; }
+  card oracle "1e03aad2-6426-4d18-a0e5-bc3d8e6b7b11" as $spell { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  mana A = { green: 8, red: 1, colorless: 12 };
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $weak { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+  A cast oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late;
+  A cast oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $active_probe choosing { variable x = 11; };
+  A attack [$first, $second, $borrowed] at B hold;
+  B block [];
+  B attack [] at A;
+  A attack [$first] at B hold;
+  B block [];
+}

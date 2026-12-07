@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Gnat Alley Creeper",
+  "oracle_id": "17f930a9-64ee-46f9-8a7c-8877e532c94f",
+  "collector_numbers": [
+    "63"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.cant_be_blocked_by_permanent_types_rejects_artifact_creature",
+    "foundation.combat.cant_be_blocked_by_wall_allows_nonwall",
+    "foundation.combat.cant_be_blocked_by_wall_rejects_wall"
+  ],
+  "set_cases": [
+    "set.DIS.gnat-alley-creeper"
+  ]
+}

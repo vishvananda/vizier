@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.SNC.sleep-with-the-fishes";
+case = "Sleep with the Fishes taps the enchanted creature, creates an unblockable Fish, and keeps the creature tapped through its untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Sleep with the Fishes", "aura", "enters", "tap", "create-token", "can't-be-blocked", "doesn't-untap"];
+covers = ["303.4", "603.2", "608.2c", "701.6a", "701.21a"];
+
+state {
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  card "Sleep with the Fishes" as $fishes { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $fishes targeting $creature;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+}

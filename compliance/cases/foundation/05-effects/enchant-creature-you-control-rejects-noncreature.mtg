@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.enchant_creature_you_control_rejects_noncreature";
+case = "Enchant creature you control rejects noncreature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "targeting"];
+covers = ["115.1a", "400.3", "601.2", "602.2", "608.2b", "608.2c"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card "Etali's Favor" as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $subject targeting $target;
+}

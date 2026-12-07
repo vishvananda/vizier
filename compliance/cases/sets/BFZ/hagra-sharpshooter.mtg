@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.BFZ.hagra-sharpshooter";
+case = "Hagra Sharpshooter gives a target creature -1/-1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Hagra Sharpshooter", "activated-ability", "power-toughness", "until-end-of-turn", "state-based-actions"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "704.5f"];
+
+state {
+  card "Hagra Sharpshooter" as $sharpshooter {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Barbarian Horde" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { black: 5 };
+}
+
+actions {
+  A activate $sharpshooter ability printed 1 targeting $target;
+}

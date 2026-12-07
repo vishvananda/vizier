@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Riptide Turtle",
+  "oracle_id": "cb7e076c-a695-4c79-9f20-498370c81380",
+  "collector_numbers": [
+    "61"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.THB.riptide-turtle",
+    "set.THB.riptide-turtle.defender",
+    "set.THB.riptide-turtle.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THB.riptide-turtle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Turtle\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.THB.riptide-turtle.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.THB.riptide-turtle.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

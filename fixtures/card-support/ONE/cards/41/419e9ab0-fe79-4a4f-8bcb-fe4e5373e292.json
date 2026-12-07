@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Resistance Skywarden",
+  "oracle_id": "419e9ab0-fe79-4a4f-8bcb-fe4e5373e292",
+  "collector_numbers": [
+    "146"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.ONE.resistance-skywarden",
+    "set.ONE.resistance-skywarden.menace",
+    "set.ONE.resistance-skywarden.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ONE.resistance-skywarden",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Ogre\", \"Rebel\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ONE.resistance-skywarden.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ONE.resistance-skywarden.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

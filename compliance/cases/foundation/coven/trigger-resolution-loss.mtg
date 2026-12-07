@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.coven.trigger_resolution_loss";
+case = "Coven intervening condition trigger-resolution-loss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["coven", "distinct-power", "foundation"];
+covers = ["207.2c", "603.4", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+  mana A = { green: 1, black: 2, colorless: 2 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9f4719f2-0eab-464b-9ae5-2b96717ae08d" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = A; controller = A; zone = battlefield;  }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $third { owner = A; controller = A; zone = battlefield;  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A cast $removal targeting $third hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$subject] at B;
+}

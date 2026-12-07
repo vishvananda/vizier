@@ -1,0 +1,13 @@
+legal;
+$entering.tapped = true;
+$blue_source.tapped = true;
+$black_source.tapped = true;
+$draw_source.zone = A.graveyard;
+$blue_spell.zone = A.graveyard;
+$black_spell.zone = A.graveyard;
+$ability_draw.zone = A.hand;
+$blue_draw.zone = A.hand;
+$black_draw.zone = A.hand;
+A.cards_drawn = 3;
+$entering.zone = battlefield;
+stack.objects = [];

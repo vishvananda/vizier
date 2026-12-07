@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Mire Boa",
+  "oracle_id": "e9a3a466-df78-49a0-add3-975b94c5cd09",
+  "collector_numbers": [
+    "135"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.PLC.mire-boa",
+    "set.PLC.mire-boa.activated-regenerate",
+    "set.PLC.mire-boa.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLC.mire-boa",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PLC.mire-boa.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.PLC.mire-boa.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.IKO.neutralize";
+case = "Neutralize cycles and unconditionally counters opposing instants and its controller's creature spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Neutralize", "cycling", "discard", "draw", "counter", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.5a", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana B = { red: 1 };
+  mana A = { blue: 4, colorless: 5, green: 1 };
+  card "Neutralize" as $neutralize { owner = A; controller = A; zone = hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $neutralize ability printed 2;
+  A pass priority;
+  B cast "Lightning Bolt" as $opposing_spell targeting A hold;
+  B pass priority;
+  A cast "Neutralize" as $counter_opposing targeting $opposing_spell;
+  A cast "Balduvian Bears" as $own_spell hold;
+  A cast "Neutralize" as $counter_own targeting $own_spell;
+}

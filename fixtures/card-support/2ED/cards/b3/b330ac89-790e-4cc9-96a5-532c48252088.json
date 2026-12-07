@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "Blaze of Glory",
+  "oracle_id": "b330ac89-790e-4cc9-96a5-532c48252088",
+  "collector_numbers": [
+    6
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.false_orders_rejects_nondefender_creature",
+    "foundation.combat.forced_blocker_blocks_all_attackers",
+    "foundation.combat.forced_blocker_ignores_attacker_it_cannot_block",
+    "foundation.combat.forced_blocker_rejects_after_blockers",
+    "foundation.combat.forced_blocker_rejects_omitted_attacker"
+  ],
+  "set_cases": [
+    "set.2ED.blaze_of_glory"
+  ]
+}

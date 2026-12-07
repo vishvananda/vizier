@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Darksteel Axe",
+  "oracle_id": "3b7ea3ac-ac0a-40aa-b743-d153e1c47d8c",
+  "collector_numbers": [
+    "149"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.effects.modal_destroy_indestructible_artifact"
+  ],
+  "set_cases": [
+    "set.SOM.darksteel-axe"
+  ]
+}

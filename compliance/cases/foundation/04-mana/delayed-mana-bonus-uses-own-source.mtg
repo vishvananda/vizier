@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.mana.delayed_mana_bonus_uses_own_source";
+case = "High Tide's bonus from a Snow-Covered Island cannot pay for a second Icehide Golem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "snow", "delayed-trigger", "illegal"];
+covers = ["106.3", "107.4h", "605.4a"];
+
+state {
+  card "High Tide" as $tide { owner = A; controller = A; zone = hand; }
+  card "Snow-Covered Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Icehide Golem" as $first { owner = A; zone = hand; }
+  card "Icehide Golem" as $payoff { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $tide;
+  A activate $island ability printed 1;
+  A cast $first;
+  A cast $payoff;
+}

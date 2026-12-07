@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.paragon_rejects_itself_as_target";
+case = "Paragon of Fierce Defiance cannot target itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "targeting", "haste"];
+covers = ["115.1c", "602.2b"];
+
+state {
+  card oracle "0f94d1a7-351f-4d37-8dab-1ebf2e8ee213" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $subject;
+}

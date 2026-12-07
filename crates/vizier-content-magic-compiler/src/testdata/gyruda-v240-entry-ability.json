@@ -1,0 +1,157 @@
+{
+  "args": {
+    "announcement": {
+      "modes": null,
+      "targets": []
+    },
+    "body": {
+      "instructions": [
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "amount": {
+                  "args": 4,
+                  "kind": "Constant"
+                },
+                "players": {
+                  "kind": "All"
+                }
+              },
+              "kind": "Mill"
+            },
+            "result": 0
+          },
+          "kind": "Effect"
+        },
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "constraints": [
+                  {
+                    "CanMoveTo": {
+                      "destination": {
+                        "Battlefield": {
+                          "arrival": {
+                            "controller": null,
+                            "counters": [],
+                            "states": [],
+                            "tapped": false
+                          },
+                          "controller": {
+                            "Player": {
+                              "kind": "AbilityController"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "count": {
+                  "AsManyAsCan": {
+                    "args": 1,
+                    "kind": "Constant"
+                  }
+                },
+                "objects": {
+                  "args": {
+                    "filter": {
+                      "args": [
+                        {
+                          "args": "Creature",
+                          "kind": "CardType"
+                        },
+                        {
+                          "args": {
+                            "property": "ManaValue",
+                            "test": {
+                              "args": {
+                                "comparison": "SameParity",
+                                "value": {
+                                  "args": 0,
+                                  "kind": "Constant"
+                                }
+                              },
+                              "kind": "Compare"
+                            }
+                          },
+                          "kind": "Property"
+                        }
+                      ],
+                      "kind": "AllOf"
+                    },
+                    "objects": {
+                      "args": {
+                        "phase": "After",
+                        "result": 0
+                      },
+                      "kind": "Transition"
+                    }
+                  },
+                  "kind": "Matching"
+                },
+                "player": {
+                  "kind": "AbilityController"
+                }
+              },
+              "kind": "ChooseObjects"
+            },
+            "result": 1
+          },
+          "kind": "Effect"
+        },
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "destination": {
+                  "Battlefield": {
+                    "arrival": {
+                      "controller": null,
+                      "counters": [],
+                      "states": [],
+                      "tapped": false
+                    },
+                    "controller": {
+                      "Player": {
+                        "kind": "AbilityController"
+                      }
+                    }
+                  }
+                },
+                "objects": {
+                  "args": 1,
+                  "kind": "Selected"
+                },
+                "qualifiers": []
+              },
+              "kind": "Move"
+            },
+            "result": 4294967295
+          },
+          "kind": "Effect"
+        }
+      ]
+    },
+    "event": {
+      "ZoneChange": {
+        "from": null,
+        "objects": {
+          "args": {
+            "kind": "Source"
+          },
+          "kind": "SameObject"
+        },
+        "to": "Battlefield"
+      }
+    },
+    "intervening_if": null,
+    "limits": {
+      "per_turn": null,
+      "total": null
+    }
+  },
+  "kind": "Triggered"
+}

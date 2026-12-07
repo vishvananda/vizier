@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.RAV.greater-mossdog";
+case = "Greater Mossdog mills three cards instead of drawing and returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Greater Mossdog", "dredge", "draw", "graveyard", "mill"];
+covers = ["702.52a", "702.52b", "121.2", "614.9"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  card "Greater Mossdog" as $subject { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $card0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card2 { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = true;
+}

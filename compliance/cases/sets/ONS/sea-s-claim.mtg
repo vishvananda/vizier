@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ONS.sea-s-claim";
+case = "Sea's Claim makes a Mountain an Island whose blue mana can pay for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Sea's Claim", "Aura", "land-type", "Island"];
+covers = ["303.4", "305.6", "305.7", "613.1d"];
+
+state {
+  card "Sea's Claim" as $aura { owner = A; zone = A.hand; }
+  card "Mountain" as $land { owner = A; controller = A; zone = battlefield; }
+  card "High Tide" as $blue { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $aura targeting $land;
+  A cast $blue;
+}

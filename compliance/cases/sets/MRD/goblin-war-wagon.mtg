@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MRD.goblin-war-wagon";
+case = "Goblin War Wagon skips untapping, then optionally pays to untap at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Goblin War Wagon", "untap", "upkeep", "optional-payment", "mana"];
+covers = ["500.1", "502.1", "503.1", "603.2", "608.2c", "701.21a", "701.26b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Goblin War Wagon" as $wagon {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $ordinary { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

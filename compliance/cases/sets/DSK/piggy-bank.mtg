@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DSK.piggy-bank";
+case = "Piggy Bank dies and its Treasure pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient impact: composes existing source-death and CreateToken shapes.
+# PlayerView recipient support unverified on this lane.
+tags = ["set:DSK", "death", "treasure", "trigger"];
+covers = ["111.10a", "603.2", "603.6c", "608.2c", "700.4"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card "Piggy Bank" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $payment { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $remove targeting $subject;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast $payment;
+  A pass priority;
+  B pass priority;
+}

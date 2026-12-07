@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.MMQ.sizzle";
+case = "Sizzle deals three damage to each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Sizzle", "damage", "opponent"];
+covers = ["120.3a", "608.2c"];
+
+state {
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast "Sizzle" as $sizzle;
+}

@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.XLN.queen-s-agent";
+case = "Queen's Agent explores all reveal outcomes and lifelink gains life on combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Queen's Agent", "lifelink", "explore", "land", "choice", "counter"];
+covers = ["603.2", "701.44", "702.15a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 20 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Queen's Agent" as $land_runner { owner = A; zone = hand; }
+  card "Queen's Agent" as $keep_runner { owner = A; zone = hand; }
+  card "Queen's Agent" as $bin_runner { owner = A; zone = hand; }
+  card "Queen's Agent" as $empty_runner { owner = A; zone = hand; }
+  card "Queen's Agent" as $combatant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Sol Ring" as $nonland;
+    card "Forest" as $land;
+  }
+}
+
+actions {
+  A cast $land_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $keep_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $keep_runner choice 0 = [];
+  A cast $bin_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $bin_runner choice 0 = [$nonland];
+  A cast $empty_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$combatant] at B;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.token_creation_uses_departed_grants_words";
+case = "A granted token ability reads its departed Aura's changed color word";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "token", "text-changing", "granted-ability", "last-known", "boundary:recipient-root-order", "persistence:token-grant-words"];
+covers = ["111.3", "113.7a", "608.2h", "612.2", "612.3"];
+
+state {
+  mana A = { white: 4, blue: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card "Plains" as $land { owner = A; zone = battlefield; }
+  card "Disenchant" as $disenchant { owner = B; zone = hand; }
+  card "Sleight of Mind" as $sleight { owner = A; zone = hand; }
+}
+
+actions {
+  A cast "Caribou Range" as $range targeting $land;
+  A cast $sleight targeting $range;
+  A choose for $sleight choice 0 = color_words white blue;
+  A activate $land ability printed 2 hold;
+  A pass priority;
+  B cast $disenchant targeting $range hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

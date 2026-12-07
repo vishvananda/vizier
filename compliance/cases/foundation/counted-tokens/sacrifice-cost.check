@@ -1,0 +1,8 @@
+legal;
+$source.tapped = true;
+$payment.zone = A.graveyard;
+battlefield.objects = [$source, $remaining, $foreign, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Rat"];
+$created_token_2.controller = A;
+stack.objects = [];

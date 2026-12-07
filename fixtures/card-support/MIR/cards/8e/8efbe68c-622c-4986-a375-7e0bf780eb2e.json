@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Consuming Ferocity",
+  "oracle_id": "8efbe68c-622c-4986-a375-7e0bf780eb2e",
+  "collector_numbers": [
+    "166"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_counter_below_threshold",
+    "foundation.effects.attached_counter_departed_below_threshold",
+    "foundation.effects.attached_counter_departed_threshold",
+    "foundation.effects.attached_counter_no_regeneration",
+    "foundation.effects.attached_counter_rejects_wall",
+    "foundation.effects.attached_counter_threshold"
+  ],
+  "set_cases": [
+    "set.MIR.consuming-ferocity",
+    "set.MIR.consuming-ferocity-host-leaves-in-response",
+    "set.MIR.consuming-ferocity-source-leaves-in-response"
+  ]
+}

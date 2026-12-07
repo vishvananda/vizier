@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.NEO.sky-blessed-samurai";
+case = "Sky-Blessed Samurai's affinity counts enchantments and flying bars a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Sky-Blessed Samurai", "affinity", "enchantment", "cost-reduction", "flying", "combat"];
+covers = ["601.2f", "601.2h", "508.1", "509.1b", "702.41", "702.9b"];
+
+state {
+  card "Sky-Blessed Samurai" as $samurai {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sky-Blessed Samurai" as $cast_samurai { owner = A; zone = A.hand; }
+  card "Seal of Strength" as $enchantment { owner = B; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 3, white: 1, green: 1 };
+}
+
+actions {
+  A cast "Lotus Petal" as $lure_mana_1;
+  A activate $lure_mana_1 ability printed 1 producing green;
+  A cast "Lotus Petal" as $lure_mana_2;
+  A activate $lure_mana_2 ability printed 1 producing green;
+  A cast "Lure" as $lure targeting $samurai;
+  A cast $cast_samurai;
+  A attack [$samurai] at B hold;
+  B block [];
+}

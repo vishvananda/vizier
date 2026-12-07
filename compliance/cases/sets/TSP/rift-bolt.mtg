@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.TSP.rift-bolt";
+case = "Rift Bolt casts normally and waits 1 own upkeeps to cast free with a fresh creature target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Rift Bolt", "damage", "suspend", "targeting"];
+covers = ["601.2", "608.2c", "704.5g", "702.62"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  zone A.library bottom_to_top {
+    card "Forest" as $a_draw_1;
+    card "Forest" as $a_draw_2;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_draw_1;
+    card "Forest" as $b_draw_2;
+  }
+  mana A = { colorless: 4, red: 3 };
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Rift Bolt" as $walker_bolt { owner = A; zone = hand; }
+  card "Rift Bolt" as $normal { owner = A; zone = hand; }
+  card "Rift Bolt" as $suspended { owner = A; controller = A; zone = hand; }
+  card "Kami of Old Stone" as $target { counters = {"+0/+1": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $normal targeting B;
+  A cast $walker_bolt targeting $walker;
+  A activate $suspended ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $suspended choice 0 = $suspended;
+  A choose for $suspended choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

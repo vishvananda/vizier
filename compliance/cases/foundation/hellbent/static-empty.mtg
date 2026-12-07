@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.hellbent.static_empty";
+case = "Empty hand grants the modifier despite an opponent hand and graveyard cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "da67c329-ca12-45fc-a9cd-8fb6f27501a9" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $opponent { owner = B; controller = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $grave { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$subject] at B;
+}

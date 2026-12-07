@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Glory Seeker",
+  "oracle_id": "55c60b29-52c5-428c-9229-11ed0e26bd71",
+  "collector_numbers": [
+    "21",
+    "21★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.8ED.glory-seeker",
+    "set.ONS.glory-seeker",
+    "set.ROE.glory-seeker"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.glory-seeker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

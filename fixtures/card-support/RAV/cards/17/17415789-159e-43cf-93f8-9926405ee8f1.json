@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Goliath Spider",
+  "oracle_id": "17415789-159e-43cf-93f8-9926405ee8f1",
+  "collector_numbers": [
+    "168"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.RAV.goliath-spider",
+    "set.RAV.goliath-spider.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.goliath-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.RAV.goliath-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

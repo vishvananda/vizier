@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Ironclad Krovod",
+  "oracle_id": "bd1c9b5f-3b70-457c-8dd8-2420ce1c0d7c",
+  "collector_numbers": [
+    "308"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M20.ironclad-krovod",
+    "set.WAR.ironclad-krovod"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.ironclad-krovod",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

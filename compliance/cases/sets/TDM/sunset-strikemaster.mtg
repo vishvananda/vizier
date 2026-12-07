@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TDM.sunset-strikemaster";
+case = "Sunset Strikemaster taps for red and sacrifices itself to damage a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sunset Strikemaster", "activated-ability", "mana", "red", "tap", "sacrifice", "damage", "flying"];
+covers = ["106.1a", "118.3", "120.3", "602.2b", "605.1a", "605.3a", "605.3b", "608.2c", "701.21a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sunset Strikemaster" as $mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sunset Strikemaster" as $damage_mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sunset Strikemaster" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Expedite" as $payment { owner = A; controller = A; zone = hand; }
+  card "Goliath Sphinx" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $mana_source ability printed 1;
+  A cast $payment targeting $striker;
+  A pass priority;
+  B pass priority;
+  A activate $damage_mana_source ability printed 1;
+  A activate $striker ability printed 2 targeting $flyer;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DFT.regal-imperiosaur";
+case = "Regal Imperiosaur pumps other Dinosaurs you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Regal Imperiosaur", "other", "Dinosaur", "power-modifier"];
+covers = ["604.1", "611.3b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Regal Imperiosaur" as $imperiosaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Orazca Raptor" as $ally_dinosaur { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Talon Trooper" as $ally_scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Orazca Raptor" as $enemy_dinosaur { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ally_dinosaur] at B hold;
+  B block [];
+}

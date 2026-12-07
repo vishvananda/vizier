@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ROE.halimar-wavewatch";
+case = "Halimar Wavewatch levels into both bands while unrelated counters leave its base stats unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Halimar Wavewatch", "level up", "level counter", "islandwalk"];
+covers = ["711.2", "711.3", "702.87a", "702.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 4 };
+  card "Halimar Wavewatch" as $wavewatch {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn; counters = {"level": 4};
+  }
+  card "Halimar Wavewatch" as $zero { owner = A; controller = A; zone = battlefield; }
+  card "Halimar Wavewatch" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Halimar Wavewatch" as $last { owner = A; controller = A; zone = battlefield; counters = {"level": 4}; }
+  card "Halimar Wavewatch" as $beyond { owner = A; controller = A; zone = battlefield; counters = {"level": 8}; }
+  card "Halimar Wavewatch" as $unrelated { owner = A; controller = A; zone = battlefield; counters = {"charge": 5}; }
+}
+
+actions {
+  A activate $first ability printed 1;
+  A activate $wavewatch ability printed 1;
+}

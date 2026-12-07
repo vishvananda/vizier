@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.noncreature-oil.draw-then-scry";
+case = "An oil activation draws the old top card before scrying and reordering the next two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "noncreature-oil", "boundary:recipient-root-order"];
+covers = ["602.2b", "608.2c", "701.22a", "122.1"];
+
+# Counter placement reuses vizier-engine::counter; Magic binds its cast predicate and counter identity.
+# Paired execution checks both recipient roots and issued actions through the existing typed path.
+state {
+  card "Serum Sovereign" as $subject { owner = A; controller = A; zone = battlefield; counters = {"oil": 1, "charge": 3}; }
+  mana A = { blue: 1 };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $first;
+    card "Urza's Bauble" as $drawn;
+  }
+}
+actions {
+  A activate $subject ability printed 3;
+  A choose for $subject choice 0 = ordered [];
+  A choose for $subject choice 0 = ordered [$second, $first];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.tracker";
+case = "Tracker exchanges power damage with a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Tracker", "activated-ability", "damage", "power", "targeting"];
+covers = ["120.3", "602.2b", "608.2c", "613.4c"];
+
+state {
+  card "Tracker" as $tracker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ageless Guardian" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A activate $tracker ability printed 1 targeting $target;
+}

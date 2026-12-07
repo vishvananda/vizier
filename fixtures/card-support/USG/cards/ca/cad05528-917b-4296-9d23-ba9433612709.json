@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Mana Leech",
+  "oracle_id": "cad05528-917b-4296-9d23-ba9433612709",
+  "collector_numbers": [
+    "141"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.optional_source_untap_multiple",
+    "foundation.turn.target_untap_step_restriction_while_source_tapped",
+    "foundation.turn.untap_restriction_source_departs_before_resolution",
+    "foundation.turn.untap_restriction_untap_retap"
+  ],
+  "set_cases": [
+    "set.USG.mana-leech"
+  ]
+}

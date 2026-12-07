@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MH3.collective-resistance";
+case = "Collective Resistance can destroy one artifact for its ordinary cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Collective Resistance", "escalate", "modal"];
+covers = ["601.2b", "601.2c", "601.2h", "702.120a"];
+state {
+  mana A = { green: 1, colorless: 1 };
+  card "Collective Resistance" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Glorious Anthem" as $enchantment { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+}

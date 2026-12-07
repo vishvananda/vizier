@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Rhox Brute",
+  "oracle_id": "c497c4f2-62c5-44fc-b485-f8d40868d8dc",
+  "collector_numbers": [
+    "227"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ARB.rhox-brute",
+    "set.BBD.rhox-brute"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.rhox-brute",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 4,
+        "subtypes": "[\"Rhino\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

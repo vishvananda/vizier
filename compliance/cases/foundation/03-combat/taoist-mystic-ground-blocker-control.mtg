@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.combat.taoist_mystic_ground_blocker_control";
+case = "Taoist Mystic can be blocked by a creature without horsemanship";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Taoist Mystic", "horsemanship", "blocking-restriction"];
+covers = ["509.1b", "702.31a", "702.31b", "702.31c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Taoist Mystic" as $mystic {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $horse { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$mystic] at A hold;
+  A block [$horse -> $mystic];
+}

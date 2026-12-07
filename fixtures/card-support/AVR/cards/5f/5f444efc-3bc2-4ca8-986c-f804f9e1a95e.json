@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Renegade Demon",
+  "oracle_id": "5f444efc-3bc2-4ca8-986c-f804f9e1a95e",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AVR.renegade-demon",
+    "set.J22.renegade-demon"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.renegade-demon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Demon\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

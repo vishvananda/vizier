@@ -1,0 +1,281 @@
+use crate::{
+    AbilityAst, ActivationSourceDisposition, AdditionalCostSpec, CounterKind, EffectCondition,
+    EffectRecipient, EffectSpec, PermanentType, ProposalKind, TargetSpecPredicate,
+    compile_json_line, default_ruleset,
+};
+use vizier_rules::{Operation, QueryKind};
+
+pub(crate) fn freyalise_supplicant_compiler_assertions() {
+    let source = r#"{"oracle_id":"c28a7641-49e3-43b1-a366-8d6e9c8dab9c","name":"Freyalise Supplicant","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Human Cleric","oracle_text":"{T}, Sacrifice a red or white creature: This creature deals damage to any target equal to half the sacrificed creature's power, rounded down.","power":"1","toughness":"1"}"#;
+    let ruleset = default_ruleset().expect("ruleset");
+    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Freyalise Supplicant");
+    let ability = &compiled.abilities[0];
+    assert!(matches!(
+        ability.spec.additional_costs.as_slice(),
+        [AdditionalCostSpec::Sacrifice(
+            TargetSpecPredicate::PermanentTypeColors {
+                card_types: permanent_types,
+                colors,
+            }
+        )] if permanent_types == &[PermanentType::Creature]
+            && colors == &[crate::ManaColor::White, crate::ManaColor::Red]
+    ));
+    assert_eq!(
+        ability.spec.effects,
+        [EffectSpec::ObjectValueChange {
+            object: EffectRecipient::AdditionalCostObject,
+            player: EffectRecipient::Target,
+            value: crate::ObjectNumericValue::Power,
+            proposal: ProposalKind::Damage,
+            divisor: 2,
+        }]
+    );
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::CheckedDivide {
+            rounding: vizier_rules::IntegerDivisionRounding::Floor,
+            ..
+        }
+    )));
+    assert_rendered(
+        source,
+        compiled,
+        &ruleset,
+        "{T}, Sacrifice a red or white creature: This creature deals damage to any target equal to half the sacrificed creature's power, rounded down.",
+    );
+}
+
+pub(crate) fn sunstone_compiler_assertions() {
+    let source = r#"{"oracle_id":"300ad0f7-92a7-450d-a9de-b658836fe3cb","name":"Sunstone","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{2}, Sacrifice a snow land: Prevent all combat damage that would be dealt this turn."}"#;
+    let ruleset = default_ruleset().expect("ruleset");
+    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Sunstone");
+    let [ability] = compiled.abilities.as_slice() else {
+        panic!("Sunstone activation");
+    };
+    assert!(matches!(
+        ability.spec.additional_costs.as_slice(),
+        [AdditionalCostSpec::Sacrifice(
+            TargetSpecPredicate::PermanentCharacteristics {
+                required_types,
+                required_supertypes,
+                controller: crate::TargetSpecControllerRelation::SourceController,
+                ..
+            }
+        )] if required_types == &[PermanentType::Land]
+            && required_supertypes == &["Snow"]
+    ));
+    assert!(matches!(
+        ability.spec.effects.as_slice(),
+        [EffectSpec::Primitive(
+            crate::EffectPrimitive::PreventDamage {
+                amount: crate::DamagePreventionAmount::All,
+                subject: crate::DamagePreventionSubject::All,
+                source: crate::DamageSourceSpec::Any,
+                kind: crate::PreventedDamageKind::Combat,
+                rider: crate::DamagePreventionRider::None,
+            }
+        )]
+    ));
+    assert_rendered(
+        source,
+        compiled,
+        &ruleset,
+        "{2}, Sacrifice a snow land: Prevent all combat damage that would be dealt this turn.",
+    );
+}
+
+pub(crate) fn gangrenous_zombies_compiler_assertions() {
+    let source = r#"{"oracle_id":"d0d844f2-6cf4-49f2-95db-64e932a15b17","name":"Gangrenous Zombies","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Zombie","oracle_text":"{T}, Sacrifice this creature: This creature deals 1 damage to each creature and each player. If you control a snow Swamp, this creature deals 2 damage to each creature and each player instead.","power":"2","toughness":"2"}"#;
+    let ruleset = default_ruleset().expect("ruleset");
+    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Gangrenous Zombies");
+    let [ability] = compiled.abilities.as_slice() else {
+        panic!("Gangrenous Zombies activation");
+    };
+    assert!(matches!(
+        ability.spec.effects.as_slice(),
+        [EffectSpec::Conditional {
+            condition: EffectCondition::SourceControllerControlsSnowSwamp,
+            ..
+        }]
+    ));
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::PlayerControlsSnowSwamp,
+            ..
+        }
+    )));
+    assert_rendered(
+        source,
+        compiled,
+        &ruleset,
+        "{T}, Sacrifice this creature: This creature deals 1 damage to each creature and each player. If you control a snow Swamp, this creature deals 2 damage to each creature and each player instead.",
+    );
+}
+
+pub(crate) fn hecatomb_compiler_assertions() {
+    let source = r#"{"oracle_id":"0ec153ee-2a91-4196-9105-212dd1864aea","name":"Hecatomb","layout":"normal","mana_cost":"{1}{B}{B}","type_line":"Enchantment","oracle_text":"When this enchantment enters, sacrifice this enchantment unless you sacrifice four creatures.\nTap an untapped Swamp you control: This enchantment deals 1 damage to any target."}"#;
+    let ruleset = default_ruleset().expect("ruleset");
+    let compiled = compile_json_line(source, &ruleset).expect("Hecatomb");
+    let [trigger, activated] = compiled.abilities.as_slice() else {
+        panic!("Hecatomb trigger and activation");
+    };
+    assert!(matches!(
+        trigger.spec.trigger.as_ref(),
+        Some(crate::TriggerSpec {
+            subject: crate::TriggerSubject::Source,
+            object_filter: None,
+            ..
+        })
+    ));
+    assert!(matches!(
+        activated.spec.additional_costs.as_slice(),
+        [AdditionalCostSpec::Exhaust(
+            TargetSpecPredicate::PermanentCharacteristics {
+                required_types,
+                required_subtypes,
+                controller: crate::TargetSpecControllerRelation::SourceController,
+                ..
+            }
+        )] if required_types == &[PermanentType::Land]
+            && required_subtypes == &["Swamp"]
+    ));
+    assert!(matches!(
+        trigger.spec.trigger.as_ref().and_then(|trigger| trigger.resolution_payment.as_ref()),
+        Some(crate::ResolutionPaymentSpec {
+            cost: crate::ResolutionPaymentCostSpec::MoveSelectedPermanents {
+                minimum: 4,
+                maximum: 4,
+                ..
+            },
+            alternate_effects,
+            ..
+        }) if alternate_effects == &[EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
+    ));
+    assert_rendered(
+        source,
+        compiled,
+        &ruleset,
+        "When this enchantment enters, sacrifice this enchantment unless you sacrifice four creatures.\nTap an untapped Swamp you control: This enchantment deals 1 damage to any target.",
+    );
+}
+
+pub(crate) fn goblin_lyre_compiler_assertions() {
+    let source = r#"{"oracle_id":"0709e9c8-dbe7-4806-ae75-d2e2d745d6a4","name":"Goblin Lyre","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"Sacrifice this artifact: Flip a coin. If you win the flip, this artifact deals damage to target opponent or planeswalker equal to the number of creatures you control. If you lose the flip, this artifact deals damage to you equal to the number of creatures that opponent or that planeswalker's controller controls."}"#;
+    let compiled =
+        compile_json_line(source, &default_ruleset().expect("ruleset")).expect("Goblin Lyre");
+    let [primary, linked] = compiled.abilities.as_slice() else {
+        panic!("Goblin Lyre random ability pair");
+    };
+    assert!(matches!(
+        primary
+            .spec
+            .activation
+            .as_ref()
+            .map(|activation| activation.source_disposition),
+        Some(ActivationSourceDisposition::Sacrifice)
+    ));
+    assert!(matches!(
+        primary.spec.targets.as_slice(),
+        [crate::TargetSpec {
+            predicate: TargetSpecPredicate::OpponentPlayerOrPlaneswalker,
+            ..
+        }]
+    ));
+    let Operation::If {
+        then_operations,
+        else_operations,
+        ..
+    } = &linked.program.operations[0]
+    else {
+        panic!("random branch");
+    };
+    let operations = then_operations
+        .iter()
+        .chain(else_operations)
+        .collect::<Vec<_>>();
+    assert!(operations.iter().any(|operation| matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::ObjectSetSize,
+            ..
+        }
+    )));
+    assert!(operations.iter().any(|operation| matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::TargetController,
+            ..
+        }
+    )));
+    assert!(operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: ProposalKind::Damage,
+            ..
+        }
+    )));
+}
+
+pub(crate) fn time_bomb_compiler_assertions() {
+    let source = r#"{"oracle_id":"29062094-594d-4557-9496-11a15d7e3bb0","name":"Time Bomb","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"At the beginning of your upkeep, put a time counter on this artifact.\n{1}, {T}, Sacrifice this artifact: This artifact deals damage equal to the number of time counters on it to each creature and each player."}"#;
+    let compiled =
+        compile_json_line(source, &default_ruleset().expect("ruleset")).expect("Time Bomb");
+    let [trigger, activation] = compiled.abilities.as_slice() else {
+        panic!("Time Bomb trigger and activation");
+    };
+    assert!(matches!(
+        &trigger.ast,
+        AbilityAst::TriggeredEffects { effects, .. }
+            if effects == &[EffectSpec::ChangeSourceCounters {
+                counter: CounterKind::Time,
+                amount: crate::ResolutionNumberExpression::Constant(1),
+                maximum: None,
+            }]
+    ));
+    assert_eq!(
+        activation
+            .spec
+            .activation
+            .as_ref()
+            .map(|activation| activation.source_disposition),
+        Some(ActivationSourceDisposition::Sacrifice)
+    );
+    assert!(matches!(
+        activation.spec.effects.as_slice(),
+        [EffectSpec::SetChangeBySourceCounters {
+            counter: CounterKind::Time,
+            proposal: ProposalKind::Damage,
+            permanent_types,
+            players: true,
+        }] if permanent_types == &[PermanentType::Creature]
+    ));
+    assert!(
+        activation
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::Query {
+                    kind: QueryKind::ObjectCounterCount,
+                    ..
+                }
+            ))
+    );
+}
+
+fn assert_rendered(
+    source: &str,
+    compiled: crate::CompiledCard,
+    ruleset: &vizier_rules::Ruleset,
+    expected: &str,
+) {
+    let linked_ruleset =
+        crate::ruleset_for_cards(ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
+    let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");
+    let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+        .render_card(catalog.cards[0].id);
+    assert!(report.is_complete(), "{:?}", report.errors);
+    assert_eq!(report.plain_text(&catalog).expect(source), expected);
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.combat.bushido_cleanup_template";
+case = "A previous Bushido bonus expires while a fresh blocked copy receives its bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "bushido", "class-template"];
+covers = ["509.1", "603.2", "608.2", "611.2a", "702.45"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Jade Avenger" as $expired { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jade Avenger" as $blocked { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Arachnoid" as $first { counters = {"-1/-1": 2, "+0/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Arachnoid" as $second { counters = {"-1/-1": 2, "+0/+1": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B attack [$expired] at A hold;
+  A block [$first -> $expired];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A attack [$blocked] at B hold;
+  B block [$second -> $blocked];
+  A pass priority; B pass priority;
+}

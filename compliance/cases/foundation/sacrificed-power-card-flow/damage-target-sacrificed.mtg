@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sacrificed-power-card-flow.damage-target-sacrificed";
+case = "Pyrrhic Blast pays its sacrifice and skips the draw if its only target was sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "damage", "target-revalidation", "boundary:recipient-root-order", "persistence:paid-power-damage-fizzle"];
+covers = ["601.2c", "601.2h", "608.2b"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card oracle "98ec58aa-8776-4a19-bff8-e288a9bd6bac" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold choosing { sacrifice = $bear; target_group 1 = [$bear]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

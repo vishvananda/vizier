@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ODY.druid-lyrist";
+case = "Druid Lyrist sacrifices itself to destroy a target enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Druid Lyrist", "activated-ability", "mana", "tap", "sacrifice", "destroy", "enchantment"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Druid Lyrist" as $lyrist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seal of Fire" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $lyrist ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

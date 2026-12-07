@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Shivan Meteor",
+  "oracle_id": "6cf5edd6-1ca2-46a5-83b4-7ddff590ef96",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.suspend_blue_spell",
+    "foundation.casting.suspend_last_counter_cast",
+    "foundation.casting.suspend_last_counter_decline",
+    "foundation.casting.suspend_no_keyword_near_miss",
+    "foundation.life.creature_damage_rejects_player",
+    "foundation.life.joined_drain_without_gain_near_miss"
+  ],
+  "set_cases": [
+    "set.PLC.shivan-meteor"
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FIN.sleep-magic";
+case = "Sleep Magic taps its enchanted creature on entry, keeps it from untapping, and sacrifices itself when damage is dealt to that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Sleep Magic", "aura", "trigger", "tap", "untap", "damage", "sacrifice"];
+covers = ["603.2", "701.17a", "502.2"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sleep Magic" as $sleep { owner = A; controller = A; zone = A.hand; }
+  card "Ancient Carp" as $subject { owner = B; controller = B; zone = battlefield; }
+  card "Prodigal Sorcerer" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Carp" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $sleep targeting $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $pinger ability printed 1 targeting $subject;
+}

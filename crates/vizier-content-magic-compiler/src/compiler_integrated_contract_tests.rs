@@ -1,0 +1,36 @@
+fn assert_integrated_packet_contracts() {
+    crate::compiler_aura_characteristics::attached_compound_effect::tests::combines_attached_pump_keyword_and_additive_subtype();
+    crate::compiler_graveyard_discard::tests::graveyard_discard_permission_requires_the_complete_additional_cost_clause();
+    crate::compiler_source_counters::attached_threshold::tests::attached_counter_sequence_queries_attachment_then_proposes_and_sacrifices_source();
+    crate::compiler_triggers::attached_aura_sacrifice::tests::attached_creature_attack_adds_counter_then_sacrifices_aura_at_threshold();
+    crate::compiler_triggers::attached_aura_sacrifice::tests::sacrificing_source_aura_triggers_two_draws();
+    crate::compiler_triggers::attached_death_discard::tests::enchanted_creature_death_targets_a_player_to_discard_two();
+    crate::compiler_triggers::attached_upkeep_random_discard_untap::tests::attached_upkeep_random_discard_only_untaps_after_the_discard();
+    crate::compiler_activated_aura_type_grant::assert_packet_contracts();
+    crate::compiler_activated_aura_untap::assert_packet_contracts();
+    crate::compiler_investigate_rider::tests::assert_composed_investigate_spells_lower_and_render_the_primary_instruction();
+    crate::compiler_tap_up_to_two_tests::assert_bounded_tap_contract();
+    crate::compiler::composed_draw::tests::assert_composed_draw_contract();
+    crate::compiler_activated::assert_packet_contracts();
+    crate::compiler_aura::assert_packet_contracts();
+    crate::compiler::assert_packet_contracts();
+    crate::compiler_static_damage::assert_packet_contracts();
+    crate::compiler_static::assert_packet_contracts();
+    crate::compiler_split_second_render_tests::assert_split_second_and_intrinsic_keywords_keep_source_clause_order();
+    crate::compiler_triggers::assert_packet_contracts();
+    crate::compiler_granted_ability::assert_packet_contracts();
+
+    crate::compiler_buyback::tests::buyback_compiles_round_trips_and_renders_without_source_identity();
+    crate::compiler_cascade::cascade_compiles_and_roundtrips_without_card_identity();
+    crate::compiler_cipher::tests::cipher_compiles_after_each_exemplar_effect_without_changing_targets();
+    crate::compiler_cipher::tests::cipher_preserves_the_primary_program_and_effect();
+    crate::compiler_class::tests::level_frames_lower_with_typed_gates();
+    crate::compiler_class::tests::skips_and_lookalike_level_headers_are_rejected();
+    crate::compiler_enlist::tests::enlist_compiles_renders_and_roundtrips_without_card_identity();
+    crate::compiler_enlist::tests::enlist_refuses_near_misses_and_mutated_executable_contracts();
+    crate::compiler_exert::tests::exert_variants_compile_render_and_round_trip_without_card_identity();
+    crate::compiler_exert::tests::exert_does_not_accept_unrelated_permissions_or_extra_costs();
+    crate::compiler_rebound::tests::printed_rebound_lowers_and_roundtrips();
+    crate::compiler_saga::prior_tests::chapter_parser_refuses_near_misses();
+    crate::compiler_saga::prior_tests::chapter_symbols_lower_and_round_trip_without_source_text();
+}

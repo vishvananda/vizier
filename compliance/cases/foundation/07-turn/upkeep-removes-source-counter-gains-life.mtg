@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.turn.upkeep_removes_source_counter_gains_life";
+case = "Accepting an upkeep option removes one source counter and gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "counter", "damage", "life", "trigger", "upkeep"];
+covers = ["120.3a", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player B { life = 20; }
+  mana B = { green: 1 };
+  mana A = { red: 1 };
+  card "Living Artifact" as $reservoir { owner = B; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  B cast $reservoir targeting $artifact;
+  B pass priority;
+  A cast "Shock" as $shock targeting B;
+  B attack [] at A;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B choose for $reservoir choice 0 = $reservoir;
+  B pass priority; A pass priority;
+}

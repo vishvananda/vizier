@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.rav-ursapine";
+case = "Ursapine gives itself +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Ursapine", "activated-ability", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Ursapine" as $ursapine {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $ursapine ability printed 1 targeting $ursapine;
+}

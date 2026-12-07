@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.infusion.entry_wrong_player";
+case = "The entry trigger resolves without counters after only an opponent gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "infusion", "life-gain-history"];
+covers = ["207.2c", "119.3", "603.3", "608.2c", "611.3"];
+
+state {
+  mana A = { colorless: 2, black: 1, green: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card "Old-Growth Educator" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast "Blessed Wine" as $gain;
+  A cast $subject;
+}

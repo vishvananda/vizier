@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Grave Robbers",
+  "oracle_id": "6698b059-f1ed-4023-9d44-fbdf39fb159a",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_tap_source_tapped",
+    "foundation.effects.destroy_target_artifact_rejects_enchantment",
+    "foundation.effects.exile_target_gains_current_power",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand"
+  ],
+  "set_cases": [
+    "set.DRK.grave-robbers"
+  ]
+}

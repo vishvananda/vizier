@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.ALL.juniper-order-advocate";
+case = "The untapped Advocate buffs only its controller's green creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "static", "combat", "power", "color"];
+covers = ["604.1", "611.3", "613.4c"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card oracle "ded2fc21-1a69-48f8-865a-467e21b2758b" as $advocate { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $nongreen { owner = A; controller = A; zone = battlefield; }
+}
+actions { A cast $advocate; }

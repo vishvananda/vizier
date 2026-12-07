@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Monster Mashup",
+  "oracle_id": "485e1d84-2867-4c66-a399-cdc2a22f6fc9",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.TMC.monster-mashup",
+    "set.TMC.monster-mashup.menace",
+    "set.TMC.monster-mashup.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMC.monster-mashup",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Fish\", \"Vampire\", \"Werewolf\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TMC.monster-mashup.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.TMC.monster-mashup.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Tusked Colossodon",
+  "oracle_id": "bba11c0e-01a3-45ad-8de4-2148cf660ba8",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KTK.tusked-colossodon"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.tusked-colossodon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

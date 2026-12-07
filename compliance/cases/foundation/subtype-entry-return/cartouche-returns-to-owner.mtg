@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.subtype_entry_return.cartouche_returns_to_owner";
+case = "A controlled Cartouche returns a borrowed Trial to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "subtype", "owner", "boundary:recipient-root-order", "persistence:cartouche-return"];
+covers = ["108.3", "400.3", "603.3a", "603.3b", "603.6a"];
+
+state {
+  mana A = { colorless: 1, green: 1, blue: 1, white: 1 };
+  card oracle "b272cb56-dcba-479e-9fba-5b31e616a95f" as $trial { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6a4068b0-fb4f-429c-a94e-47849f3eb7ef" as $flight { owner = A; zone = hand; }
+  card oracle "b9176173-c4a1-45ae-8f34-bd6b31c141fe" as $cartouche { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $flight targeting $bear;
+  A cast $cartouche targeting $bear;
+  A choose for $trial choice 0 = ordered [1, 2];
+  A pass priority;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

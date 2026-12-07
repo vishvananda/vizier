@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Charging Troll",
+  "oracle_id": "bbc1b96d-5a63-4091-a2c7-08bd289e0bf2",
+  "collector_numbers": [
+    "239"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.INV.charging-troll",
+    "set.INV.charging-troll.activated-regenerate",
+    "set.INV.charging-troll.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.INV.charging-troll",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 3,
+        "subtypes": "[\"Troll\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.INV.charging-troll.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.INV.charging-troll.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

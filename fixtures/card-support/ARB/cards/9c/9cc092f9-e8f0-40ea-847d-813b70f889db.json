@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "name": "Wall of Denial",
+  "oracle_id": "9cc092f9-e8f0-40ea-847d-813b70f889db",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.ARB.wall-of-denial",
+    "set.ARB.wall-of-denial.defender",
+    "set.ARB.wall-of-denial.flying",
+    "set.ARB.wall-of-denial.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.wall-of-denial",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 8
+      }
+    },
+    {
+      "case_id": "set.ARB.wall-of-denial.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ARB.wall-of-denial.flying",
+      "template": "foundation.combat.flying_defender_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ARB.wall-of-denial.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

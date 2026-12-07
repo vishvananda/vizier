@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.THB.nyxborn-courser";
+case = "Nyxborn Courser has its printed enchantment-creature type and 2/4 characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Nyxborn Courser", "characteristics", "enchantment-creature"];
+covers = ["202.2", "205.2", "205.3", "208.1"];
+
+state {
+  card "Nyxborn Courser" as $card {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions { A pass priority; }

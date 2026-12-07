@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DRK.gaea-s-touch";
+case = "Gaea's Touch puts a Forest onto the battlefield and makes two green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Gaea's Touch", "activated-ability", "land", "mana", "sacrifice", "sorcery"];
+covers = ["305.4", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Gaea's Touch" as $touch {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gaea's Touch" as $mana_touch {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = A; zone = hand; }
+  mana A = { green: 0 };
+}
+
+actions {
+  A activate $touch ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $touch choice 0 = $forest;
+  A activate $mana_touch ability printed 2 choosing { sacrifice = $mana_touch; };
+  A cast "Willow Elf" as $consumer;
+}

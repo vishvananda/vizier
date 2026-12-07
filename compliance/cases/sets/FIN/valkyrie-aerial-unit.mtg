@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.FIN.valkyrie-aerial-unit";
+case = "Valkyrie Aerial Unit discounts two controlled artifacts, surveils two, and flies past a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Valkyrie Aerial Unit", "affinity", "artifact", "flying", "surveil", "combat"];
+covers = ["601.2f", "601.2h", "603.2", "701.25a", "702.41", "702.9b"];
+
+state {
+  card "Valkyrie Aerial Unit" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Valkyrie Aerial Unit" as $cast_valkyrie { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $kept;
+    card "Forest" as $discarded;
+  }
+  mana A = { blue: 2, green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $cast_valkyrie hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $cast_valkyrie choice 0 = ordered [$discarded];
+  A cast "Lotus Petal" as $lure_mana_1;
+  A activate $lure_mana_1 ability printed 1 producing green;
+  A cast "Lotus Petal" as $lure_mana_2;
+  A activate $lure_mana_2 ability printed 1 producing green;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

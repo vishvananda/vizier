@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ALL.errand-of-duty";
+case = "Errand of Duty creates a white Knight whose band shares blocking and damage authority";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Errand of Duty", "create-token", "banding", "knight"];
+covers = ["111.1", "111.2", "608.2c", "702.22a", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+
+state {
+  card "Raccoon Rallier" as $haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Errand of Duty" as $errand;
+  A activate $haste ability printed 1 targeting $created_token_1;
+  A attack [$created_token_1, $partner] at B band [$created_token_1, $partner] hold;
+  B block [$blocker -> $partner];
+  A assign combat_damage from $blocker = [$created_token_1: 0, $partner: 1];
+}

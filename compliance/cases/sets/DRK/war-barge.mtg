@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DRK.war-barge";
+case = "War Barge grants islandwalk and destroys the target when it leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "War Barge", "activated-ability", "delayed-trigger", "destruction", "islandwalk"];
+covers = ["302.6", "602.2b", "603.7c", "608.2c", "611.2a", "701.8"];
+
+state {
+  card "War Barge" as $barge {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Smelt" as $destroy { owner = A; zone = hand; }
+  mana A = { colorless: 3, red: 1 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A activate $barge ability printed 1 targeting $target;
+  A attack [$target] at B;
+  A cast $destroy targeting $barge;
+}

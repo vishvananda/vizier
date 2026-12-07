@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.effects.spell_sacrifice_damage_uses_controller";
+case = "The caster can sacrifice a permanent they control and its owner receives it in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "additional-cost", "damage", "class-template"];
+covers = ["601.2h", "701.21a"];
+
+template {
+  subject @spell from "Collateral Damage";
+  parameters { pool = { red: 1 }; payment_type = creature; payment_card = "Grizzly Bears"; amount = 3; }
+}
+
+state {
+  mana A = %{pool};
+  card @spell as $spell { owner = A; zone = hand; }
+  card %{payment_card} as $payment { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; sacrifice = $payment; };
+}

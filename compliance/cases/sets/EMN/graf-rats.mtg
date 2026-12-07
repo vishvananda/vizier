@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.EMN.graf-rats";
+case = "Graf Rats melds at beginning of combat and the Host entry pumps other allies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "meld", "parsed-oracle", "boundary:recipient-root-order"];
+covers = ["701.42", "603.6a"];
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Graf Rats" as $front { owner = A; controller = A; zone = battlefield; }
+  card "Midnight Scavengers" as $partner { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $front choice 0 = $partner;
+  A pass priority; B pass priority;
+}

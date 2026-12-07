@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MH3.fowl-strike";
+case = "Fowl Strike reinforces two from hand and destroys only its flying target when cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Reinforce", "counters"];
+covers = ["702.77a", "701.7a", "115.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Fowl Strike" as $source { owner = A; zone = A.hand; }
+  card "Fowl Strike" as $spell { owner = A; zone = A.hand; }
+  card "Kami of Old Stone" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Gaea's Skyfolk" as $flyer { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, green: 2 };
+}
+actions {
+  A activate $source ability printed 2 targeting $target;
+  A cast $spell targeting $flyer;
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.ante_exchange_empty_library";
+case = "An ante exchange moves the target into an empty library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ante", "empty-library", "exchange", "owner", "zone-change"];
+covers = ["108.3", "400.3", "400.7", "608.2c", "701.12a", "701.12d"];
+
+state {
+  card "Darkpact" as $darkpact { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $ante_target { owner = B; controller = B; zone = ante; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $darkpact targeting $ante_target;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.GPT.restless-bones";
+case = "Restless Bones regenerates itself and gives a creature swampwalk for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Restless Bones", "activated-ability", "regeneration", "replacement-effect", "swampwalk", "duration", "combat", "target"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "701.8a", "701.15a", "701.15b", "702.14a", "702.14b", "702.14c"];
+
+state {
+  card "Restless Bones" as $bones {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $swamp { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 4, colorless: 5 };
+}
+
+actions {
+  A activate $bones ability printed 1 targeting $walker;
+  A activate $bones ability printed 2;
+  A cast "Murder" as $destroy targeting $bones;
+}

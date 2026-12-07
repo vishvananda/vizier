@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.modal_destroy_then_search";
+case = "Entwine destroys the target land, then searches and puts the chosen land onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["modal", "entwine", "search", "destroy", "zone-move", "shuffle", "boundary:recipient-root-order", "persistence:modal-destroy-then-search"];
+covers = ["608.2c", "701.23b", "701.24a", "702.42a"];
+
+state {
+  mana A = { colorless: 4, green: 2 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $target { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $wilds;
+  }
+}
+
+actions {
+  A cast oracle "efce3575-66ee-412f-af5b-961fd242bbde" as $spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$target]; };
+  checkpoint;
+  A choose for $spell choice 0 = [$wilds];
+}

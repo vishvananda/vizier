@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MIR.consuming-ferocity-source-leaves-in-response";
+case = "Consuming Ferocity uses a departed Aura’s last-known attachment for the pending threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Consuming Ferocity", "aura", "upkeep", "counter", "damage", "destroy"];
+covers = ["303.4", "503.1", "122.1", "120.3a", "701.8", "701.15"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Consuming Ferocity" as $ferocity { owner = A; zone = hand; }
+  card "Balduvian Bears" as $bear { owner = B; controller = B; zone = battlefield; counters = { "+1/+0": 2 }; }
+  card "Grizzly Bears" as $drawA { owner = A; zone = library; }
+  card "Grizzly Bears" as $drawB { owner = B; zone = library; }
+  card "Plains" as $plains1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $plains2 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $ferocity targeting $bear;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast "Disenchant" as $removal targeting $ferocity hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

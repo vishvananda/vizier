@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.umbra_armor_artifact";
+case = "Umbra armor protects an enchanted noncreature permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "umbra-armor", "replacement", "destroy"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+definitions {
+  card @armor { name = "Generic Armor Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant artifact\nUmbra armor"; }
+}
+
+state {
+  mana A = { red: 1 };
+  card "Urza's Bauble" as $host { owner = A; controller = A; zone = battlefield; }
+  card @armor as $armor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A cast "Smelt" as $remove targeting $host;
+}

@@ -1,0 +1,53 @@
+compliance = 3;
+id = "foundation.opus.mill";
+case = "Generic Opus mill distinguishes four and five actual mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["opus", "mana-payment", "trigger", "foundation:6"];
+covers = ["207.2c", "601.2h", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Exhibition Tidecaller" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 5, white: 2, green: 2 };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $a0;
+    card "Urza's Bauble" as $a1;
+    card "Urza's Bauble" as $a2;
+    card "Urza's Bauble" as $a3;
+    card "Urza's Bauble" as $a4;
+    card "Urza's Bauble" as $a5;
+    card "Urza's Bauble" as $a6;
+    card "Urza's Bauble" as $a7;
+    card "Urza's Bauble" as $a8;
+    card "Urza's Bauble" as $a9;
+    card "Urza's Bauble" as $a10;
+    card "Urza's Bauble" as $a11;
+  }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $b0;
+    card "Urza's Bauble" as $b1;
+    card "Urza's Bauble" as $b2;
+    card "Urza's Bauble" as $b3;
+    card "Urza's Bauble" as $b4;
+    card "Urza's Bauble" as $b5;
+    card "Urza's Bauble" as $b6;
+    card "Urza's Bauble" as $b7;
+    card "Urza's Bauble" as $b8;
+    card "Urza's Bauble" as $b9;
+    card "Urza's Bauble" as $b10;
+    card "Urza's Bauble" as $b11;
+  }
+
+}
+actions {
+  A cast "Angel's Mercy" as $low;
+  A choose for $subject choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Spring of Eternal Peace" as $high;
+  A choose for $subject choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+}

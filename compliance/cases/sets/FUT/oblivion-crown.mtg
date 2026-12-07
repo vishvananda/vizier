@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FUT.oblivion-crown";
+case = "Oblivion Crown flashes onto a creature, lets the opponent discard twice for +2/+2, and the pumps expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Oblivion Crown", "flash", "aura", "activated-ability", "discard", "power-toughness", "until-end-of-turn"];
+covers = ["303.4", "601.3", "602.2b", "611.2a", "613.4c", "701.9a", "702.8"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Oblivion Crown" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $discard { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $discard2 { owner = B; controller = B; zone = hand; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $aura targeting $host;
+  B activate $host ability printed 1 choosing { discard = $discard; };
+  B activate $host ability printed 1 choosing { discard = $discard2; };
+  B cast "Lightning Bolt" as $probe targeting $host;
+  B attack [$host] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

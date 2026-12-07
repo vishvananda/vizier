@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.FRF.abzan-runemark";
+case = "Abzan Runemark boosts its creature and grants vigilance for a green permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Abzan Runemark", "aura", "conditional-keyword", "vigilance"];
+covers = ["302.6", "303.4", "508.1c", "508.1f", "611.3b", "702.20b"];
+
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  card "Incubation Sac" as $green { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Abzan Runemark" as $aura targeting $subject;
+  A attack [$subject] at B;
+}

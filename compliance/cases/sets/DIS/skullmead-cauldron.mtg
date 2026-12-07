@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DIS.skullmead-cauldron";
+case = "Skullmead Cauldron's two abilities each gain the correct life for their controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Skullmead Cauldron", "activated-ability", "tap", "discard", "life-gain"];
+covers = ["119.3", "602.2b", "701.9a", "701.26a"];
+
+state {
+  player A { life = 16; }
+  player B { life = 12; }
+  card "Skullmead Cauldron" as $cup { owner = B; controller = A; zone = battlefield; }
+  card "Skullmead Cauldron" as $discard_cup { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $discarded { owner = B; zone = B.hand; }
+  card "Island" as $kept { owner = B; zone = B.hand; }
+}
+
+actions {
+  A activate $cup ability printed 1 hold;
+  A pass priority;
+  B activate $discard_cup ability printed 2 hold choosing { discard = $discarded; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Deranged Hermit",
+  "oracle_id": "b9cd714b-2ad8-4fdb-a8aa-82b17730e071",
+  "collector_numbers": [
+    "101"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.defined_creature_tokens_plural",
+    "foundation.effects.static_subtype_buff",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.ULG.deranged-hermit"
+  ]
+}

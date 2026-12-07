@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Razor Swine",
+  "oracle_id": "4d5649a1-5716-4560-a956-84300bf6a2f4",
+  "collector_numbers": [
+    "92"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.infect_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.NPH.razor-swine",
+    "set.NPH.razor-swine.first-strike",
+    "set.NPH.razor-swine.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.razor-swine",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Boar\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.NPH.razor-swine.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.NPH.razor-swine.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

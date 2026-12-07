@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Moonglove Winnower",
+  "oracle_id": "d4870995-f434-4985-a921-1dc9556cee41",
+  "collector_numbers": [
+    "126"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.LRW.moonglove-winnower",
+    "set.LRW.moonglove-winnower.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.moonglove-winnower",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.LRW.moonglove-winnower.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

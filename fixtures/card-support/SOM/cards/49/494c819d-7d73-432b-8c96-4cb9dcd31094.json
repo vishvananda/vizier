@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Grasp of Darkness",
+  "oracle_id": "494c819d-7d73-432b-8c96-4cb9dcd31094",
+  "collector_numbers": [
+    "65"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.SOM.grasp-of-darkness",
+    "set.SOM.grasp-of-darkness.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.grasp-of-darkness",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.SOM.grasp-of-darkness.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 2 }",
+        "power_change": -4,
+        "toughness_change": -4
+      }
+    }
+  ]
+}

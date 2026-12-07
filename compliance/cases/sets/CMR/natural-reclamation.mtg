@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.CMR.natural-reclamation";
+case = "Natural Reclamation cascades into a lesser spell destroys both artifact and enchantment targets and permits declining cascade";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Natural Reclamation", "cascade", "destroy", "artifact", "target"];
+covers = ["702.85a", "702.85b", "601.2", "608.2b", "701.8a"];
+
+state {
+  card "Natural Reclamation" as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Natural Reclamation" as $second { owner = A; zone = hand; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 8, green: 2 };
+  zone A.library bottom_to_top {
+    card "Sol Ring" as $untouched; card "Grizzly Bears" as $hit;
+    card "Gilded Lotus" as $equal; card "Aladdin's Lamp" as $expensive; card "Maze of Ith" as $land;
+  }
+}
+
+actions {
+  A cast $subject targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $enchantment hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

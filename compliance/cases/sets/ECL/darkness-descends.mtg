@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ECL.darkness-descends";
+case = "Darkness Descends puts two -1/-1 counters on every creature, across both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Darkness Descends", "sorcery", "counter", "-1/-1", "two", "each", "all-creatures"];
+covers = ["608.2c", "122.1", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Darkness Descends" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Bonebreaker Giant" as $first { owner = B; controller = A; zone = battlefield; }
+  card "Bonebreaker Giant" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Bonebreaker Giant" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $noncreature { owner = A; controller = A; zone = battlefield; }
+  card "Bonebreaker Giant" as $in_hand { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $spell;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+}

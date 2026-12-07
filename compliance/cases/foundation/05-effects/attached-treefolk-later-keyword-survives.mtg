@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attached-treefolk-later-keyword-survives";
+case = "Lignify makes the enchanted creature a 0/4 Treefolk and removes all its abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attached-treefolk", "Aura", "Treefolk", "base-power-toughness", "ability-loss"];
+covers = ["303.4", "613.1d", "613.1f", "613.1g"];
+
+state {
+  mana A = { colorless: 1, green: 1, blue: 1 };
+  card oracle "6a4068b0-fb4f-429c-a94e-47849f3eb7ef" as $grant { owner = A; zone = A.hand; }
+  card oracle "a33982e4-d7d2-4319-bf04-534b8f253dfb" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "63625b26-3a19-4c3c-b18a-91247bb2a40c" as $aura { owner = A; zone = A.hand; }
+  card oracle "02d50c11-51e3-4b3f-bf3d-3b1775d514f6" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast $grant targeting $target;
+  A attack [$flyer] at B hold;
+  B block [$target -> $flyer];
+}

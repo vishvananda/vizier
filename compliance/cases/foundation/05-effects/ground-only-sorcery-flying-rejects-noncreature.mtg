@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.ground_only_sorcery_flying_rejects_noncreature";
+case = "A noncreature permanent is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability"];
+covers = ["115.1a", "307.5", "602.2b", "602.5"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "84a56740-8563-4ce5-8560-d44998d7f80d" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f8219a99-1620-40aa-a257-fc3dfb239d51" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, white: 1 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting $artifact;
+}

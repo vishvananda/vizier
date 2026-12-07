@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.goblin-caves";
+case = "Goblin Caves buffs Goblins while its enchanted land is a basic Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Goblin Caves", "aura", "attachment", "conditional", "continuous-effect", "goblin", "mountain"];
+covers = ["303.4", "604.1", "611.3a", "611.3b", "613.1d", "613.4c"];
+
+state {
+  card "Mons's Goblin Raiders" as $goblin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast "Goblin Caves" as $caves targeting $mountain;
+}

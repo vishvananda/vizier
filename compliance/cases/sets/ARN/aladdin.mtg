@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ARN.aladdin";
+case = "Aladdin gains control of a target artifact while its controller retains Aladdin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Aladdin", "activated-ability", "artifact", "continuous-effect", "control", "duration"];
+covers = ["109.5", "602.1", "602.2b", "608.2c", "611.2a", "611.2b", "613.1b"];
+
+state {
+  mana A = { red: 2, colorless: 1 };
+  card "Aladdin" as $aladdin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $aladdin ability printed 1 targeting $artifact;
+}

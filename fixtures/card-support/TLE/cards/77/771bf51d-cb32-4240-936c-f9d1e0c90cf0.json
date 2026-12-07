@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "The Terror of Serpent's Pass",
+  "oracle_id": "771bf51d-cb32-4240-936c-f9d1e0c90cf0",
+  "collector_numbers": [
+    "225"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.TLE.the-terror-of-serpent-s-pass",
+    "set.TLE.the-terror-of-serpent-s-pass.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.the-terror-of-serpent-s-pass",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 8,
+        "subtypes": "[\"Serpent\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 8
+      }
+    },
+    {
+      "case_id": "set.TLE.the-terror-of-serpent-s-pass.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

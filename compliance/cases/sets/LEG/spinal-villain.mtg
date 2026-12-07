@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.LEG.spinal-villain";
+case = "Spinal Villain taps to destroy a target blue creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Spinal Villain", "activated-ability", "blue", "destroy", "tap", "targeting"];
+covers = ["105.2a", "115.1a", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Spinal Villain" as $villain {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Triton Shorethief" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $villain ability printed 1 targeting $target;
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MH1.recruit-the-worthy";
+case = "Recruit the Worthy makes a Soldier token and optional Buyback returns it to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Recruit the Worthy", "buyback", "create-token", "soldier"];
+covers = ["111.1", "111.2", "601.2b", "601.2f", "608.2b", "608.2c", "702.27"];
+
+state {
+  mana A = { white: 5 };
+}
+
+actions {
+  A cast "Recruit the Worthy" as $recruit choosing { choice 0 = true; };
+  A cast $recruit choosing { choice 0 = false; };
+}

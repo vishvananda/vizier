@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.JOU.aspect-of-gorgon";
+case = "Aspect of Gorgon buffs its enchanted creature and gives it deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Aspect of Gorgon", "aura", "deathtouch", "power-toughness"];
+covers = ["303.4a", "613.4c", "702.2a", "704.5h"];
+
+state {
+  card "Devoted Hero" as $toucher {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast "Aspect of Gorgon" as $aura targeting $toucher;
+  A attack [$toucher] at B hold;
+  B block [$blocker -> $toucher];
+}

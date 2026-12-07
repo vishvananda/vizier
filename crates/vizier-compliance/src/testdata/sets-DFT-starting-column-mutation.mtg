@@ -1,0 +1,61 @@
+compliance = 3;
+id = "set.DFT.starting-column";
+case = "Starting Column makes green mana and at max speed sacrifices itself to draw two then discard one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Starting Column", "start-your-engines", "max-speed", "mana", "draw", "discard"];
+covers = ["702.179", "605.1a", "601.2b", "121.2a", "701.8a"];
+
+definitions {
+  card @payment { name = "Starting Column Green Payment"; mana_cost = [colored green 1]; types = [instant]; }
+  card @loss { name = "Starting Column Opponent Life Loss"; types = [instant]; oracle_text = "Target player loses 1 life."; }
+  card @filler { name = "Starting Column Library Card"; types = [artifact]; }
+}
+
+state {
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0, colorless: 0 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Starting Column" as $column { owner = A; controller = A; zone = battlefield; }
+  card "Starting Column" as $mana_column { owner = A; controller = A; zone = battlefield; }
+  card @filler as $discard { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card @filler as $undrawn;
+    card @filler as $reserve1;
+    card @filler as $reserve2;
+    card @filler as $reserve3;
+    card @filler as $reserve4;
+    card @filler as $reserve5;
+    card @filler as $reserve6;
+    card @filler as $reserve7;
+    card @filler as $reserve8;
+
+    card @filler as $first_drawn;
+    card @filler as $second_drawn;
+  }
+}
+
+actions {
+  A cast @loss as $loss1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast @loss as $loss2 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast @loss as $loss3 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast @loss as $loss4 targeting B;
+  A activate $column ability printed 3;
+  A choose for $column choice 0 = $discard;
+  A cast @payment as $payment;
+}

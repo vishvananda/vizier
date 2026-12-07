@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Cinderbones",
+  "oracle_id": "8e3c2f44-c4ca-4555-80c6-316e62c338dd",
+  "collector_numbers": [
+    "59"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.wither_blocker_kills_indestructible",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.SHM.cinderbones",
+    "set.SHM.cinderbones.activated-regenerate",
+    "set.SHM.cinderbones.wither"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SHM.cinderbones",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Elemental\", \"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SHM.cinderbones.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.SHM.cinderbones.wither",
+      "template": "foundation.combat.wither_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.M11.jace-s-ingenuity";
+case = "Jace's Ingenuity draws exactly three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Jace's Ingenuity", "draw"];
+covers = ["121.2", "608.2c"];
+
+state {
+  card "Jace's Ingenuity" as $spell { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $a4;
+    card "Urza's Bauble" as $a3;
+    card "Urza's Bauble" as $a2;
+    card "Urza's Bauble" as $a1;
+  }
+  card "Urza's Bauble" as $b1 { owner = B; zone = library; }
+  mana A = { blue: 2, green: 3 };
+}
+
+actions {
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+}

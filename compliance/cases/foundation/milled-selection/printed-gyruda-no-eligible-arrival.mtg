@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.printed_gyruda_no_eligible_arrival";
+case = "Gyruda leaves an even creature in the graveyard when it cannot enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mill", "entry", "graveyard"];
+covers = ["701.17a", "701.17b", "701.17c", "603.2", "608.2d"];
+
+state {
+  mana A = { colorless: 4, blue: 2 };
+  card oracle "25eaa977-ca85-4f8d-8be5-9297a3edb14f" as $gyruda { owner = A; zone = hand; }
+  card oracle "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241" as $worms { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+  }
+  zone B.library bottom_to_top {
+    card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $odd;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $blocked;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0;
+  }
+}
+
+actions {
+  A cast $gyruda;
+}

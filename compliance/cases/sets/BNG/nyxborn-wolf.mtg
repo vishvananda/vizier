@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.BNG.nyxborn-wolf";
+case = "Nyxborn Wolf bestows its size bonus on the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Nyxborn Wolf", "bestow", "Aura", "power-toughness"];
+covers = ["303.4", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f", "613.4"];
+
+state {
+  card "Balduvian Bears" as $lost { owner = A; controller = A; zone = battlefield; }
+  card "Nyxborn Wolf" as $normal { owner = A; zone = hand; }
+  card "Nyxborn Wolf" as $detached { owner = A; zone = hand; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 30, colorless: 2, black: 1 };
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast $detached choosing { mode_group 1 = [mode 2]; target_group 1 = [$lost]; };
+  A cast "Dark Banishing" as $removal targeting $lost;
+
+  A cast "Nyxborn Wolf" as $wolf choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+}

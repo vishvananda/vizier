@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Mistral Charger",
+  "oracle_id": "a084b37a-bfb2-4dde-9faa-4c55ad894300",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DIS.mistral-charger",
+    "set.DIS.mistral-charger.flying",
+    "set.EMA.mistral-charger",
+    "set.EMA.mistral-charger.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EMA.mistral-charger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Pegasus\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.EMA.mistral-charger.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

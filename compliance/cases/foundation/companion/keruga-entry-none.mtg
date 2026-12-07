@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.companion.keruga_entry_draw_none";
+case = "Keruga draws nothing without another qualifying permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "companion", "draw", "enters-battlefield"];
+covers = ["603.6a", "202.3"];
+state {
+  mana A = { colorless: 3, blue: 2 };
+  card oracle "ca5121b2-e6d9-40bc-a2d2-05852c4efbe8" as $subject { owner = A; zone = hand; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $under_three { owner = A; controller = A; zone = battlefield; }
+  card oracle "228ee6b0-2012-4ef8-8aab-552feece801d" as $opponent { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $remaining;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+actions { A cast $subject; }

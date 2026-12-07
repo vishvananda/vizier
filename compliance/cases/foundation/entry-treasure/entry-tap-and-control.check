@@ -1,0 +1,9 @@
+legal;
+battlefield.objects = [$dog, $freebooter, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.tapped = true;
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.tapped = false;
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.activated_two_creature_return_rejects_duplicate";
+case = "A counted sacrifice return rejects duplicate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser"];
+covers = ["602.2b", "608.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "496ab82e-24a9-4a74-ba4b-992c7309b44a" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $fodder { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $spare { owner = A; controller = A; zone = battlefield; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $target { owner = A; zone = graveyard; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $foreign { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target choosing { sacrifice = $fodder; sacrifice = $fodder; };
+}

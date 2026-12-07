@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Draugr Recruiter",
+  "oracle_id": "f854ea0d-aae3-4b6a-9767-6ac1788f2190",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.boast_independent_abilities",
+    "foundation.effects.boast_postcombat",
+    "foundation.effects.boast_rejects_before_attack",
+    "foundation.effects.boast_rejects_other_attacker",
+    "foundation.effects.boast_rejects_second_activation",
+    "foundation.effects.boast_rejects_stale_attack",
+    "foundation.effects.boast_resets_after_new_attack",
+    "foundation.effects.own_graveyard_creature_return.rejects_foreign_graveyard",
+    "foundation.effects.own_graveyard_creature_return.rejects_noncreature",
+    "foundation.effects.own_graveyard_creature_return.returns_creature"
+  ],
+  "set_cases": [
+    "set.KHM.draugr-recruiter"
+  ]
+}

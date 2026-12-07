@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Devout Monk",
+  "oracle_id": "8a0f4e8e-b541-4327-80fe-4fecc23e0df3",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.S99.devout-monk",
+    "set.S99.devout-monk.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.devout-monk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cleric\", \"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.S99.devout-monk.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 1,
+        "pool": "{ white: 1 }"
+      }
+    }
+  ]
+}

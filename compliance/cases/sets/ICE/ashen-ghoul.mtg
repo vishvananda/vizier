@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.ashen-ghoul";
+case = "Ashen Ghoul returns from its graveyard during upkeep when three creatures are above it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Ashen Ghoul", "activated-ability", "graveyard", "haste", "upkeep", "zone-change"];
+covers = ["302.6", "500.4", "602.1", "602.2b", "608.2c", "701.25a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A];
+  }
+  mana A = { black: 1 };
+  zone A.graveyard bottom_to_top {
+    card "Ashen Ghoul" as $ghoul;
+    card "Dwarven Trader" as $above_one;
+    card "Dwarven Trader" as $above_two;
+    card "Dwarven Trader" as $above_three;
+  }
+}
+
+actions {
+  A activate $ghoul ability printed 2;
+}

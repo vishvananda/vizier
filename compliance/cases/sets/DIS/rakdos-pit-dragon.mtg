@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DIS.rakdos-pit-dragon";
+case = "Rakdos Pit Dragon gains flying and power, then deals double-strike damage while hellbent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Rakdos Pit Dragon", "Hellbent", "flying", "pump", "double-strike"];
+covers = ["702.9", "613.4", "611.2a", "702.4a", "702.4b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Rakdos Pit Dragon" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 3, green: 2, blue: 2, colorless: 1 };
+}
+
+actions {
+  A activate $dragon ability printed 1;
+  A activate $dragon ability printed 2;
+  A cast "Mending Touch" as $shield targeting $dragon;
+  A cast "Plummet" as $flying_test targeting $dragon;
+  A cast "Twiddle" as $untap targeting $dragon;
+  A choose for $untap choice 0 = untap;
+  A cast "Mizzium Skin" as $probe choosing { mode_group 1 = [mode 1]; target_group 1 = [$dragon]; };
+  A attack [$dragon] at B;
+}

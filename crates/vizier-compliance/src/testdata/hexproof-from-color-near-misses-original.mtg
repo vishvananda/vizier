@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.hexproof_from_color_near_misses";
+case = "Hexproof from blue allows a red opposing spell and a blue friendly spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof-from", "targeting"];
+covers = ["115.1a", "115.1c", "702.11d", "702.11e"];
+
+definitions {
+  card @subject { name = "Generic Qualified Hexproof Subject"; types = [creature]; power = 2; toughness = 8; oracle_text = "Hexproof from blue"; }
+  card @other { name = "Generic other Spell"; types = [instant]; colors = [red]; oracle_text = "Target creature gets +1/+1 until end of turn."; }
+  card @friendly { name = "Generic friendly Spell"; types = [instant]; colors = [blue]; oracle_text = "Target creature gets +1/+1 until end of turn."; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @friendly as $friendly targeting $subject;
+  A pass priority;
+  B cast @other as $other targeting $subject;
+}

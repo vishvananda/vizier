@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ROE.boar-umbra";
+case = "Boar Umbra enchants creatures, grants its printed bonus, and replaces destruction with Aura destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "umbra-armor", "replacement", "destroy"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+state {
+  mana A = { green: 6, black: 1, red: 1 };
+  card "Colossodon Yearling" as $host { owner = A; controller = A; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card "Boar Umbra" as $armor { owner = A; zone = hand; }
+  card "Boar Umbra" as $remaining { owner = A; zone = hand; };
+  card "Colossodon Yearling" as $boosted { owner = A; controller = A; zone = battlefield; };
+}
+
+actions {
+  A cast $armor targeting $host;
+  A cast $remaining targeting $boosted;
+  A cast "Terminate" as $remove targeting $host;
+}

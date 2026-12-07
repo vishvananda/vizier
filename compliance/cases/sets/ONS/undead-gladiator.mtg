@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ONS.undead-gladiator";
+case = "Undead Gladiator returns from the graveyard only during upkeep and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Undead Gladiator", "graveyard", "upkeep", "discard", "cycling"];
+covers = ["602.2b", "702.29a", "702.29b", "701.9a", "121.1", "503.1", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Undead Gladiator" as $returned { owner = A; controller = A; zone = graveyard; }
+  card "Undead Gladiator" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = hand; }
+  card "Welding Jar" as $drawn { owner = A; zone = library; }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A activate $returned ability printed 1 choosing { discard = $discard; };
+  A activate $cycler ability printed 2;
+}

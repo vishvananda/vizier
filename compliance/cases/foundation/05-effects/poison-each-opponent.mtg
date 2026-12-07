@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.poison_each_opponent";
+case = "A poison spell gives a counter to every opponent and none to its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "poison", "counter", "opponents", "draw"];
+covers = ["121.1", "122.1", "119.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card "Urza's Bauble" as $first { owner = A; zone = library; }
+  card "Urza's Bauble" as $second { owner = A; zone = library; }
+  mana A = { black: 3 };
+}
+
+actions { A cast "Infectious Inquiry" as $inquiry; }

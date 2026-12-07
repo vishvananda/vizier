@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VIS.tar-pit-warrior";
+case = "Tar Pit Warrior is sacrificed for a spell or ability target, but not another creature target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Tar Pit Warrior", "targeting", "sacrifice", "trigger"];
+covers = ["115.1", "603.2", "603.3", "608.2b", "701.17a"];
+
+
+state {
+  mana A = { black: 4 };
+  card oracle "05a7ca83-e820-433f-b9e9-151e817d3708" as $spell_subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "05a7ca83-e820-433f-b9e9-151e817d3708" as $ability_subject { owner = A; controller = B; zone = battlefield; }
+  card oracle "05a7ca83-e820-433f-b9e9-151e817d3708" as $untargeted { owner = A; controller = A; zone = battlefield; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $other { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "195f4bda-a5b9-4ac7-aa32-9ae5e5b0d374" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$spell_subject]; };
+  A activate $pinger ability printed 2 targeting $ability_subject;
+  A cast oracle "ee6e0279-9606-4877-a3a0-5d9dd557ff15" as $other_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$other]; };
+}

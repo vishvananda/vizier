@@ -1,0 +1,15 @@
+legal;
+$toxic.zone = A.graveyard;
+$removal.zone = A.graveyard;
+$attacker.zone = A.graveyard;
+$doomed.zone = B.graveyard;
+$marked.counter["charge"] = 2;
+$marked.counter["+1/+1"] = 2;
+$other.counter["charge"] = 3;
+A.life = 20;
+B.life = 18;
+A.counter["poison"] = 1;
+B.counter["poison"] = 3;
+B.counter["charge"] = 3;
+stack.objects = [];
+combat.present = false;

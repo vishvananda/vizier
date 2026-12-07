@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.CSP.survivor-of-the-unseen";
+case = "Survivor of the Unseen pays cumulative upkeep, draws two, and chooses a drawn card to put on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Survivor of the Unseen", "draw", "topdeck", "activated-ability", "tap", "cumulative-upkeep"];
+covers = ["107.5", "121.1", "121.2", "401.2", "602.1", "602.2b", "608.2c", "701.9", "702.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mountain" as $mana_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mana_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Survivor of the Unseen" as $survivor {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Tormod's Crypt" as $old_top;
+    card "Welding Jar" as $drawn_two;
+    card "Urza's Bauble" as $drawn_one;
+  }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A activate $survivor ability printed 2;
+  A choose for $survivor choice 0 = ordered [$drawn_two];
+}

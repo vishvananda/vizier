@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.KTK.longshot-squad";
+case = "Longshot Squad outlasts and grants reach to itself and a countered ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Longshot Squad", "outlast", "reach", "flying", "combat"];
+covers = ["702.107a", "611.3a", "702.17", "509.1b"];
+
+definitions {
+  card @untap { name = "Generic Longshot Untap"; types = [instant]; oracle_text = "Untap target creature."; }
+  card @ally { name = "Generic Countered Longshot Ally"; types = [creature]; power = 2; toughness = 3; oracle_text = ""; }
+  card @flyer { name = "Generic Longshot Flying Attacker"; types = [creature]; power = 3; toughness = 3; oracle_text = "Flying"; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Longshot Squad" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @ally as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card @flyer as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @flyer as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 1, green: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast @untap as $untap targeting $source;
+  A attack [] at B;
+  B attack [$flyer, $second] at A hold;
+  A block [$ally -> $flyer, $source -> $second];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.DRK.frankenstein-s-monster";
+case = "Frankenstein's Monster exiles two creature cards and enters with chosen counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Frankenstein's Monster", "variable-cost", "exile", "graveyard", "counter", "enters-battlefield"];
+covers = ["107.3a", "122.1", "614.1c", "701.11", "701.17a"];
+
+state {
+  card "Frankenstein's Monster" as $monster { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $first { owner = A; controller = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $second { owner = A; controller = A; zone = A.graveyard; }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A cast $monster choosing { variable x = 2; };
+  A choose for $monster choice 0 = [$first, $second];
+  A variables x = 1, y = 3;
+}

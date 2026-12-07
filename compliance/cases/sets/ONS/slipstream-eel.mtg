@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ONS.slipstream-eel";
+case = "Slipstream Eel attacks when its defending player controls an Island and cycles for one blue and one generic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Slipstream Eel", "attack-restriction", "defending-player", "island", "cycling", "discard", "draw"];
+covers = ["508.1c", "604.1", "611.3a", "611.3b", "602.2b", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Slipstream Eel" as $eel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Slipstream Eel" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A attack [$eel] at B hold;
+}

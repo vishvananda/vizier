@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Lost Leonin",
+  "oracle_id": "c21b5c5b-9191-4748-b111-a51631e0bc5a",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.NPH.lost-leonin",
+    "set.NPH.lost-leonin.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.lost-leonin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cat\", \"Phyrexian\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.NPH.lost-leonin.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

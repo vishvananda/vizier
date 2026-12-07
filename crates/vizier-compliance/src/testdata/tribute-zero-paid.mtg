@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.tribute.zero-paid";
+case = "Tribute 0 paid preserves the opponent decision independently of counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "tribute", "as-enters", "persistence:tribute-zero-paid"];
+covers = ["702.104a", "702.104b", "603.4", "614.12"];
+
+definitions {
+  card @subject { name = "Generic Tribute Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "Tribute 0\nWhen this creature enters, if tribute wasn't paid, you gain 4 life."; }
+}
+state { card @subject as $subject { owner = A; zone = hand; } }
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority; checkpoint;
+  A choose for $subject choice 0 = B; checkpoint;
+  B choose for $subject choice 0 = 1;
+}

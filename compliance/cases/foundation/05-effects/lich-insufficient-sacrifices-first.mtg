@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.lich_insufficient_sacrifices_first";
+case = "A shortfall sacrifices all eligible permanents and then loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "sacrifice", "persistence:lich_insufficient_sacrifices_first"];
+covers = ["603.3a", "608.2c", "609.3", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Lich" as $lich { owner = B; controller = A; zone = battlefield; }
+  card "Lightning Bolt" as $bolt { owner = B; zone = hand; }
+  mana B = { red: 1 };
+  card "Forest" as $forest { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  B cast $bolt targeting A hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.THS.priest-of-iroas";
+case = "Priest of Iroas sacrifices itself to destroy a target enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Priest of Iroas", "activated-ability", "sacrifice", "destroy", "enchantment"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Priest of Iroas" as $priest { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Fire" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 3 };
+}
+
+actions {
+  A activate $priest ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

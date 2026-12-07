@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.OGW.isolation-zone-union-control";
+case = "The opposing target is both an artifact and enchantment before isolation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Isolation Zone", "enchantment", "creature", "enchantment", "enters", "exile", "opponent", "until-leaves", "owner-return"];
+covers = ["303.4", "400.7", "603.2", "603.3d", "610.3", "701.11a"];
+
+
+state {
+  card "Balduvian Bears" as $retained_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature_target { owner = A; controller = B; zone = battlefield; }
+  card "Nyxborn Shieldmate" as $enchantment_target { owner = A; controller = B; zone = battlefield; }
+  card "Ashnod's Transmogrant" as $transmogrant { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 12, colorless: 10 };
+}
+
+actions {
+  A activate $transmogrant ability printed 1 targeting $enchantment_target;
+}

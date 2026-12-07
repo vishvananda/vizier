@@ -1,0 +1,16 @@
+legal;
+$subject.name = "Spellrune Painter";
+$subject.zone = battlefield;
+$subject.power = 2;
+$subject.toughness = 3;
+A.life = 22;
+$subject.damage = 0;
+B.life = 10;
+turn.active_player = B;
+$instant.zone = A.graveyard;
+$artifact.zone = battlefield;
+$sorcery.zone = A.graveyard;
+$night_instant.zone = A.graveyard;
+$night_sorcery.zone = A.graveyard;
+$opponent_instant.zone = B.graveyard;
+stack.objects = [];

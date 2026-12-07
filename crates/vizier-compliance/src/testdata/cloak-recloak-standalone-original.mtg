@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.cloak_recloak_standalone";
+case = "A nonmodal cloak instruction offers the same controlled disguise subset";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 313;
+tags = ["cloak", "disguise", "modal", "exile"];
+covers = ["701.58", "708.2", "608.2c"];
+definitions {
+  card @disguiser { name = "Generic Recloak Subject"; types = [creature]; mana_cost = [generic 1]; power = 4; toughness = 5; oracle_text = "Disguise {2}"; }
+  card @plain { name = "Generic Recloak Decoy"; types = [creature]; power = 3; toughness = 4; }
+  card @source { name = "Generic Reveal and Recloak"; types = [instant]; oracle_text = "Exile any number of face-up creatures you control with disguise in a face-down pile, shuffle that pile, then cloak them. (To cloak a card, put it onto the battlefield face down as a 2/2 creature with ward {2}. Turn it face up any time for its mana cost if it's a creature card.)"; }
+}
+state {
+  card @disguiser as $target { owner = A; controller = A; zone = A.hand; controlled_since = before_current_turn; }
+  card @disguiser as $ally { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card @disguiser as $unchosen { owner = A; controller = A; zone = battlefield; }
+  card @disguiser as $hidden { owner = A; controller = A; zone = A.hand; }
+  card @disguiser as $opponent { owner = B; controller = B; zone = battlefield; }
+  card @plain as $plain { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 7 };
+}
+actions {
+  A activate $target ability printed 1;
+  A activate $hidden ability printed 1;
+  A cast @source as $spell;
+  A choose for $spell choice 0 = $ally;
+  A cancel decision;
+}

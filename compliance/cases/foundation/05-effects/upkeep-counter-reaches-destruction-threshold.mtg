@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.upkeep_counter_reaches_destruction_threshold";
+case = "The upkeep trigger destroys its source after the fifth hunger counter is placed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "upkeep", "counter", "destruction", "boundary:recipient-root-order"];
+covers = ["122.1", "503.1", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Fasting" as $source {
+    owner = A; controller = A; zone = battlefield;
+    counters = { hunger: 4 };
+  }
+  card "Island" as $library { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

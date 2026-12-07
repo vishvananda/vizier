@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.overload.expires";
+case = "Overloaded power toughness and granted keyword expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "overload", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.96a", "702.96b"];
+
+state {
+  mana B = { colorless: 2, black: 1 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dwarven Trader" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Mizzium Skin" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast "Dynacharge" as $pump choosing { mode_group 1 = [mode 2]; };
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  B cast "Dark Banishing" as $removal targeting $two;
+}

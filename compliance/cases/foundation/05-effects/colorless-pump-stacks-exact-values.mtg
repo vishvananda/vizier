@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.colorless_pump_stacks_exact_values";
+case = "Havoc Sower gets exactly +2/+1 per activation while the other Sower stays unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "colorless", "activated-ability", "power-toughness"];
+covers = ["106.1b", "107.4c", "602.2b", "611.2a", "613.4c"];
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  card "Havoc Sower" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Havoc Sower" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A activate $subject ability printed 2;
+}

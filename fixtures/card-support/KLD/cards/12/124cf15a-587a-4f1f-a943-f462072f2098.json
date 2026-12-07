@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wayward Giant",
+  "oracle_id": "124cf15a-587a-4f1f-a943-f462072f2098",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.KLD.wayward-giant",
+    "set.KLD.wayward-giant.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.wayward-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.KLD.wayward-giant.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

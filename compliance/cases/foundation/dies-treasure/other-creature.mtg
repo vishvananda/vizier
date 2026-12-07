@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.dies_treasure.other_creature";
+case = "Another creature dying does not create Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient impact: composes existing source-death and CreateToken shapes.
+# PlayerView recipient support unverified on this lane.
+tags = ["foundation:5", "death", "treasure", "trigger"];
+covers = ["111.10a", "603.2", "603.6c", "608.2c", "700.4"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Dire Fleet Hoarder" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $remove targeting $other;
+}

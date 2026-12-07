@@ -1,0 +1,14 @@
+legal;
+$first.zone = exile;
+$second.zone = exile;
+$transformed.zone = battlefield;
+$transformed.card_types = ["Artifact", "Creature"];
+$transformed.subtypes = ["Phyrexian"];
+$transformed.counter["+1/+1"] = 2;
+$transformed.power = 2;
+$transformed.toughness = 2;
+$front.zone = battlefield;
+$front.card_types = ["Artifact"];
+$front.subtypes = ["Incubator"];
+$front.counter["+1/+1"] = 2;
+stack.objects = [];

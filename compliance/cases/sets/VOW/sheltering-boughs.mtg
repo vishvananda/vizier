@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.VOW.sheltering-boughs";
+case = "Sheltering Boughs draws on entry and gives its enchanted creature +1/+3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Sheltering Boughs", "aura", "attachment", "draw", "power", "toughness"];
+covers = ["303.4", "603.2", "603.6a", "608.2c", "611.3b", "613.4c"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card "Balduvian Bears" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sheltering Boughs" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

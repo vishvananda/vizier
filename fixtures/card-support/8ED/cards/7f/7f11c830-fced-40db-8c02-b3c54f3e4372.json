@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Goblin Raider",
+  "oracle_id": "7f11c830-fced-40db-8c02-b3c54f3e4372",
+  "collector_numbers": [
+    "191",
+    "191★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.7ED.goblin-raider",
+    "set.7ED.goblin-raider.cant-block",
+    "set.8ED.goblin-raider",
+    "set.8ED.goblin-raider.cant-block",
+    "set.P02.goblin-raider",
+    "set.P02.goblin-raider.cant-block",
+    "set.USG.goblin-raider",
+    "set.USG.goblin-raider.cant-block"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.goblin-raider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.8ED.goblin-raider.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

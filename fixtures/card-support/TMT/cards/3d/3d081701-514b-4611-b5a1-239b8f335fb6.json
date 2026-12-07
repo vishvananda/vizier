@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Insectoid Exterminator",
+  "oracle_id": "3d081701-514b-4611-b5a1-239b8f335fb6",
+  "collector_numbers": [
+    "64"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.disappear.end_step_scry",
+    "foundation.disappear.end_step_scry_no_departure",
+    "foundation.disappear.opponent_departure",
+    "foundation.disappear.previous_turn",
+    "foundation.effects.scry_one_bottom"
+  ],
+  "set_cases": [
+    "set.TMT.insectoid-exterminator"
+  ]
+}

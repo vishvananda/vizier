@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Aegis Turtle",
+  "oracle_id": "f84c30e7-2ea8-43ff-9356-1f907558cfd9",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FDN.aegis-turtle",
+    "set.IKO.aegis-turtle",
+    "set.JMP.aegis-turtle"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JMP.aegis-turtle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Turtle\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

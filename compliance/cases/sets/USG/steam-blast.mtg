@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.USG.steam-blast";
+case = "Steam Blast deals 2 damage to every creature and every player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Steam Blast", "damage", "mass-effect"];
+covers = ["120.3a", "120.3e", "608.2c", "704.5g"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Steam Blast" as $spell { owner = A; controller = A; zone = hand; }
+  card "Amphin Cutthroat" as $a_creature { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $b_creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell;
+}

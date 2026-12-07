@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Combat Thresher",
+  "oracle_id": "0c460bdd-460b-4312-9ed2-32f3809a7d36",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.prototype.colored",
+    "foundation.prototype.normal",
+    "foundation.prototype.retains_ability",
+    "foundation.prototype.return_resets",
+    "foundation.prototype.stack",
+    "foundation.prototype.wrong_color"
+  ],
+  "set_cases": [
+    "set.BRO.combat-thresher"
+  ]
+}

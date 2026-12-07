@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.CN2.capital-punishment";
+case = "Capital Punishment applies both tied vote outcomes only to opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "council-s-dilemma", "voting"];
+covers = ["207.2c", "701.32", "608.2c", "701.21a", "701.8a"];
+state {
+  card "Balduvian Bears" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $own_hand { owner = A; zone = hand; }
+  card "Urza's Bauble" as $tax1 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $tax2 { owner = B; zone = hand; }
+  card "Capital Punishment" as $subject { owner = A; zone = hand; }
+  mana A = { black: 6 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = 1;
+  B choose for $subject choice 0 = 2;
+  B choose for $subject choice 0 = [$second];
+  B choose for $subject choice 0 = $tax2;
+}

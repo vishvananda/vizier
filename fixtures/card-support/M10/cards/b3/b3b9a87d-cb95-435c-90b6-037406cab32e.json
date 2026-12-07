@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Elite Vanguard",
+  "oracle_id": "b3b9a87d-cb95-435c-90b6-037406cab32e",
+  "collector_numbers": [
+    "9"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.EMA.elite-vanguard",
+    "set.M10.elite-vanguard",
+    "set.M11.elite-vanguard",
+    "set.M12.elite-vanguard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.elite-vanguard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

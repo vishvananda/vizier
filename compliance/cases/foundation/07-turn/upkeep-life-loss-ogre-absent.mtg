@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.turn.upkeep_life_loss_ogre_absent";
+case = "Upkeep life loss: ogre-absent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "upkeep", "life-loss", "trigger"];
+covers = ["119.3", "503.1", "603.2", "603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "540d1878-7afe-48a5-8b40-3dd1b06a024a" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.prevented_damage_does_not_mark_creature";
+case = "Fully prevented damage does not qualify a creature for a later death trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "damage", "negative-boundary", "prevention", "trigger"];
+covers = ["120.3e", "603.2", "603.10a", "615.1a", "700.4", "701.8"];
+
+state {
+  card "Blood Cultist" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Valiant Guard" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, black: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Healing Salve" as $salve choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$victim];
+  };
+  A activate $source ability printed 1 targeting $victim;
+  A cast "Fell" as $destroy targeting $victim;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.source_exile_tapped_duration_no_effect_at_cleanup";
+case = "Source exile ends a tapped-source duration before it can begin and it remains absent after cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "exile", "continuous-effect", "duration", "power-toughness"];
+covers = ["113.7a", "400.7", "602.2b", "611.2b"];
+
+definitions {
+  card @device {
+    name = "Generic Departing Tapped Device";
+    types = [artifact];
+    abilities {
+      activated target_pump_while_source_tapped creature target 2 2 {
+        mana_cost = [generic 1];
+        taps_source = true;
+        source_disposition = exile;
+      }
+    }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @device as $source { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

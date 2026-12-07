@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.combat.divide_damage_without_blocker_order";
+case = "An attacker divides damage among blockers without ordering them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage-assignment", "multiple-blockers"];
+covers = ["120.3e", "510.1c", "510.1d", "510.1e", "510.2", "704.5g"];
+
+state {
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [
+    $first_blocker -> $attacker,
+    $second_blocker -> $attacker
+  ];
+  A assign combat_damage from $attacker = [
+    $first_blocker: 1,
+    $second_blocker: 4
+  ];
+}

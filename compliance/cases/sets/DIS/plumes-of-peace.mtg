@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DIS.plumes-of-peace";
+case = "Plumes of Peace forecasts a tap and its Aura prevents the enchanted creature from untapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "forecast", "activated-ability", "hand", "upkeep"];
+covers = ["702.57a", "702.57b", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, blue: 2, colorless: 1 };
+  card "Plumes of Peace" as $subject { owner = A; controller = A; zone = hand; }
+  card "Ancient Carp" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+  card "Forest" as $forecast_draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A activate $subject ability printed 3 targeting $target;
+  A attack [] at B;
+  A cast $subject targeting $target;
+  B attack [] at A;
+}

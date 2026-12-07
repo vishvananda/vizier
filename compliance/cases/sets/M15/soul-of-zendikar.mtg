@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M15.soul-of-zendikar";
+case = "Soul of Zendikar blocks a flyer and repeatedly creates Beasts on the opponent's turn, including from its graveyard with a nonempty stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Soul of Zendikar", "reach", "Beast", "graveyard activation", "exile"];
+covers = ["111.10a", "602.2b", "608.2c", "702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Soul of Zendikar" as $soul { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Soul of Zendikar" as $grave_soul { owner = A; zone = A.graveyard; }
+  card "Tormented Angel" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 2}; }
+  mana A = { colorless: 9, green: 6 };
+}
+
+actions {
+  A activate $soul ability printed 2 hold;
+  A activate $grave_soul ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $soul ability printed 2;
+  B attack [$flyer] at A hold;
+  A block [$soul -> $flyer];
+}

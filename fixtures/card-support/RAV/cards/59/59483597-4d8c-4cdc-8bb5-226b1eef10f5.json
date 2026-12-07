@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Grayscaled Gharial",
+  "oracle_id": "59483597-4d8c-4cdc-8bb5-226b1eef10f5",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.RAV.grayscaled-gharial",
+    "set.RAV.grayscaled-gharial.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.grayscaled-gharial",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Crocodile\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.RAV.grayscaled-gharial.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

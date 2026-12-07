@@ -1,0 +1,51 @@
+compliance = 3;
+id = "foundation.effects.aura_festering_wound_typed_contract";
+case = "A generic Aura adds an infection counter at its controller's upkeep and damages the enchanted creature's controller at that player's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Festering Wound", "aura", "upkeep", "optional", "infection counter", "damage"];
+covers = ["303.4", "503.1", "503.1a", "603.1", "603.2", "603.3", "608.2h", "121.1"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Festering Wound" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $enchanted { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw_a_1 { owner = A; zone = library; }
+  card "Forest" as $draw_a_2 { owner = A; zone = library; }
+  card "Forest" as $draw_b_1 { owner = B; zone = library; }
+  card "Forest" as $draw_b_2 { owner = B; zone = library; }
+  card "Forest" as $draw_b_3 { owner = B; zone = library; }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions {
+  A cast $aura targeting $enchanted;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $aura;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = [];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

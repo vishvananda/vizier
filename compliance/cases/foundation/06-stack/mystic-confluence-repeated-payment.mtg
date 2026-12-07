@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.stack.mystic_confluence_repeated_payment";
+case = "Mystic Confluence taxes the same spell twice, then draws after payment and decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "modal", "repeat-modes", "optional-payment", "boundary:recipient-root-order", "persistence:mystic-confluence-repeated-payment"];
+covers = ["115.3", "118.12", "608.2b", "608.2c", "700.2c", "700.2d", "701.5a"];
+
+state {
+  mana A = { colorless: 9, blue: 2, red: 1 };
+  card oracle "cd11c27b-9368-4622-bc5a-2e0b993cc42b" as $spell { owner = A; zone = A.hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $target { owner = A; zone = A.hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $target targeting B hold;
+  A cast $spell hold choosing {
+    mode_group 1 = [mode 1, mode 1, mode 3];
+    target_group 1 = [$target];
+    target_group 2 = [$target];
+  };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A payment auto;
+  checkpoint;
+  A payment cancel;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mercenary-tokens.spree-token-mode";
+case = "Unfortunate Accident's creation mode works with no destruction target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mercenary", "spree", "boundary:recipient-root-order", "persistence:mercenary-spree-mode"];
+covers = ["700.2a", "601.2b", "601.2c", "111.2"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card oracle "011558f3-3c23-430e-a08b-8f91238e7971" as $accident { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $accident hold choosing { mode_group 1 = [mode 2]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

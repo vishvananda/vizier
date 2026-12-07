@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.day_night_night_3_spells";
+case = "3 own-turn spells at night makes day";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "daybound", "nightbound", "transform"];
+covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+
+state {
+  mana A = { red: 1, colorless: 3, black: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8669f2e1-3e98-4fa5-ba4f-a0860b92c609" as $seed { owner = B; controller = B; zone = battlefield; face = back; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b { owner = B; zone = library; }
+  card oracle "73a3b9a1-37a0-469a-9557-8c118a1ee78f" as $subject { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $spell_1 { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $spell_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A cast $spell_1 hold;
+  A pass priority; B pass priority;
+  A cast $spell_2 hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.SNC.strangle";
+case = "Strangle deals three damage to a creature and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Strangle", "damage", "creature-or-planeswalker"];
+covers = ["115.1a", "120.3d", "120.3e", "608.2c"];
+
+state {
+  mana A = { red: 2 };
+  card "Strangle" as $creature_spell { owner = A; zone = hand; }
+  card "Strangle" as $walker_spell { owner = A; zone = hand; }
+  card "Ancient Carp" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $creature_spell targeting $creature;
+  A cast $walker_spell targeting $walker;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.FIN.dwarven-castle-guard";
+case = "Dwarven Castle Guard creates a colorless Hero when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient impact: composes existing source-death, CreateToken and token ability shapes.
+# Owner: vizier-magic token_creation and evaluator_token_creation; no representation change.
+# Positive proof: this set case; negative proof: foundation.dies_treasure.exiled
+# and foundation.dies_treasure.other_creature. PlayerView support unverified on this lane.
+tags = ["set:FIN", "Dwarven Castle Guard", "dies", "Hero", "token"];
+covers = ["111.1", "603.2", "700.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { black: 3, colorless: 1 };
+  card "Dwarven Castle Guard" as $guard { owner = A; controller = A; zone = battlefield; }
+  card "Bilbo's Deadly Slice" as $killer { owner = B; controller = B; zone = B.hand; }
+}
+
+actions {
+  B cast $killer targeting $guard;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

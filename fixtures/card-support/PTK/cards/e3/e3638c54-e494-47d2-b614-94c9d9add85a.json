@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Mountain Bandit",
+  "oracle_id": "e3638c54-e494-47d2-b614-94c9d9add85a",
+  "collector_numbers": [
+    "117"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.PTK.mountain-bandit",
+    "set.PTK.mountain-bandit.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.mountain-bandit",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Rogue\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.PTK.mountain-bandit.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

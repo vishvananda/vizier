@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Hand of Cruelty",
+  "oracle_id": "ddbd4d8c-9763-43d7-882f-6edf8efffb0a",
+  "collector_numbers": [
+    "71"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bushido_becomes_blocked",
+    "foundation.combat.bushido_blocks",
+    "foundation.combat.bushido_expires_at_end_of_turn",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_white_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.SOK.hand-of-cruelty"
+  ]
+}

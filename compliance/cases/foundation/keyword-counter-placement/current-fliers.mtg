@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.keyword-counter-placement.current-fliers";
+case = "Wingspan Mentor includes current fliers from counters and late entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "counter-placement", "flying", "boundary:recipient-root-order", "persistence:keyword-counter-placement"];
+covers = ["122.1b", "602.2b", "603.3d", "608.2c", "608.2h", "702.9a"];
+
+state {
+  mana A = { blue: 3, colorless: 6 };
+  mana B = { blue: 1 };
+  card oracle "2b3b0e56-0b83-403b-bdfd-b5b7c0accf1b" as $ready { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2b3b0e56-0b83-403b-bdfd-b5b7c0accf1b" as $entrant { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grounded { owner = A; zone = battlefield; }
+  card oracle "1a36d2a8-6117-4828-bbe2-bc63212d29d8" as $gull { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $departing { owner = A; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $opposing { owner = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $entrant hold;
+  A pass priority;
+  B pass priority;
+  A choose for $entrant choice 0 = $chosen;
+  A pass priority;
+  B pass priority;
+  A activate $ready ability printed 2 hold;
+  A cast $gull hold;
+  A pass priority;
+  B cast $unsummon targeting $departing hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

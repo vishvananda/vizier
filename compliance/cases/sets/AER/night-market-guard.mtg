@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.AER.night-market-guard";
+case = "Night Market Guard legally blocks two attacking creatures in one combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Night Market Guard", "artifact-creature", "blocking", "combat", "additional-block-capacity"];
+covers = ["509.1a", "510.1d", "604.1", "611.3b"];
+
+state {
+  card "Balduvian Bears" as $first_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $second_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Night Market Guard" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$first_attacker, $second_attacker] at B hold;
+  B block [
+    $guard -> $first_attacker,
+    $guard -> $second_attacker
+  ];
+  B assign combat_damage from $guard = [
+    $first_attacker: 2,
+    $second_attacker: 1
+  ];
+}

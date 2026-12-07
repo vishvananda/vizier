@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Python",
+  "oracle_id": "d8a0c3ff-7042-4b52-a216-15e170c8094f",
+  "collector_numbers": [
+    "150"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.6ED.python",
+    "set.POR.python",
+    "set.VIS.python"
+  ],
+  "instances": [
+    {
+      "case_id": "set.6ED.python",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

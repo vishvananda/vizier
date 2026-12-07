@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EMN.borrowed-hostility";
+case = "Borrowed Hostility pays escalate only for both modes and applies each printed effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "escalate", "modal"];
+covers = ["601.2b", "601.2f", "608.2c", "611.2a", "514.2", "702.120a"];
+state {
+  card oracle "b45fc33b-0658-4fe1-89da-54a07a12ebd4" as $firstspell { owner = A; zone = hand; }
+  card oracle "b45fc33b-0658-4fe1-89da-54a07a12ebd4" as $secondspell { owner = A; zone = hand; }
+  card oracle "b45fc33b-0658-4fe1-89da-54a07a12ebd4" as $bothspell { owner = A; zone = hand; }
+  mana A = { red: 3, colorless: 3 };
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $bothplus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $bothminus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $untouched { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $block1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $block2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $block3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $firstspell choosing { mode_group 1 = [mode 1]; target_group 1 = [$first]; };
+  A cast $secondspell choosing { mode_group 1 = [mode 2]; target_group 1 = [$second]; };
+  A cast $bothspell choosing { mode_group 1 = [mode 2, mode 1]; target_group 1 = [$bothplus]; target_group 2 = [$bothplus]; };
+  A attack [$first, $second, $bothplus] at B hold;
+  B block [$block1 -> $first, $block2 -> $second, $block3 -> $bothplus];
+}

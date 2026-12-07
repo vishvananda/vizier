@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.casting.flash_artifact_opponent_turn";
+case = "A printed artifact with flash can be cast on an opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "flash", "timing"];
+covers = ["601.3", "702.8"];
+
+
+state {
+  mana A = { colorless: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+}
+
+actions { A cast "Bear Trap" as $artifact; }

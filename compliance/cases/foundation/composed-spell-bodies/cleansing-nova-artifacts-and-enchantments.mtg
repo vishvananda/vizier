@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.composed_spell_bodies.cleansing-nova-artifacts-and-enchantments";
+case = "Cleansing Nova destroys artifacts and enchantments while leaving creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:composed-spell-bodies", "spell", "modal", "destruction"];
+covers = ["601.2b", "608.2c", "701.8"];
+
+state {
+  mana A = { colorless: 3, white: 2 };
+  card oracle "aff34f28-f707-4458-8af3-1bd5b13a6b10" as $spell { owner = A; zone = hand; }
+  card oracle "b166b670-febc-4821-855e-f8d465644c03" as $artifact { owner = A; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $enchantment { owner = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $creature { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+}

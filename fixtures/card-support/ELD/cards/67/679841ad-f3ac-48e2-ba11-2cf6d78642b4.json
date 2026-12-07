@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Raging Redcap",
+  "oracle_id": "679841ad-f3ac-48e2-ba11-2cf6d78642b4",
+  "collector_numbers": [
+    "134"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice"
+  ],
+  "set_cases": [
+    "set.ELD.raging-redcap",
+    "set.ELD.raging-redcap.double-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ELD.raging-redcap",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Goblin\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ELD.raging-redcap.double-strike",
+      "template": "foundation.combat.double_strike_one_power_blocked_hits_twice",
+      "bindings": {}
+    }
+  ]
+}

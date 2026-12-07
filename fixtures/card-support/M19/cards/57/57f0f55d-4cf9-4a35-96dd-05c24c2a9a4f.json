@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Loxodon Line Breaker",
+  "oracle_id": "57f0f55d-4cf9-4a35-96dd-05c24c2a9a4f",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M19.loxodon-line-breaker"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.loxodon-line-breaker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Elephant\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.PCY.sword-dancer";
+case = "Sword Dancer gives an attacking creature -1/-0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Sword Dancer", "activated-ability", "attacking", "power-toughness", "duration", "until-end-of-turn"];
+covers = ["506.4", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Sword Dancer" as $dancer { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 2 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $dancer ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+}

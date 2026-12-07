@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ATQ.ivory_tower";
+case = "Ivory Tower gains life equal to its controller's hand size above four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Ivory Tower", "computed-amount", "hand", "life", "trigger", "upkeep"];
+covers = ["119.3", "503.1", "603.1", "603.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ivory Tower" as $tower {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $first { owner = B; zone = hand; }
+  card "Urza's Bauble" as $second { owner = B; zone = hand; }
+  card "Urza's Bauble" as $third { owner = B; zone = hand; }
+  card "Urza's Bauble" as $fourth { owner = B; zone = hand; }
+  card "Urza's Bauble" as $fifth { owner = B; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

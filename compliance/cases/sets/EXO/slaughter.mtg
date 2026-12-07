@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.EXO.slaughter";
+case = "Slaughter ignores regeneration on a nonblack artifact creature and can decline life buyback on reuse";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Slaughter", "buyback", "life-payment", "nonblack", "destroy", "regeneration"];
+covers = ["601.2b", "601.2f", "608.2b", "701.8", "702.27"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Slaughter" as $spell { owner = A; zone = hand; }
+  card "Swooping Lookout" as $target { owner = B; zone = battlefield; }
+  card "Slaughter Drone" as $colorless { owner = B; zone = battlefield; }
+  card "Scathe Zombies" as $black { owner = B; zone = battlefield; }
+  mana A = { black: 8, white: 1 };
+}
+
+actions {
+  A cast "Death Ward" as $shield targeting $target;
+  A cast $spell choosing { choice 0 = true; target_group 1 = [$target]; };
+  A cast $spell targeting $colorless;
+}

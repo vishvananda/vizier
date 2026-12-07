@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.THS.temple-of-mystery";
+case = "Temple of Mystery enters tapped, scries one, and taps for either of its colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Temple of Mystery", "land", "enters-tapped", "scry", "optional-choice", "two-color-mana", "tap"];
+covers = ["106.1", "305.1", "305.4", "305.6", "603.2", "603.6a", "608.2c", "605.1a", "605.3b", "701.22a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Temple of Mystery" as $entrant { owner = A; controller = A; zone = A.hand; }
+  card "Temple of Mystery" as $green_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Temple of Mystery" as $blue_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $extra_bottom;
+    card "Plains" as $extra_top;
+    card "Island" as $first;
+  }
+  card "Charge Through" as $green_spell { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $blue_spell { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $entrant;
+  A pass priority;
+  B pass priority;
+  A choose for $entrant choice 0 = ordered [$first];
+  A activate $green_source ability printed 3 producing green;
+  A cast $green_spell targeting $witness hold;
+  A payment spend green;
+  A payment commit;
+  A activate $blue_source ability printed 3 producing blue;
+  A cast $blue_spell targeting A hold;
+  A payment spend blue;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

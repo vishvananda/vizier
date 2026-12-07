@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.attached_return_requires_graveyard_incarnation";
+case = "The return ignores a new exile incarnation of the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "aura", "death", "choice", "zone-change", "trigger"];
+covers = ["303.4", "603.2", "603.3", "400.7", "608.2c"];
+
+state {
+  card "Tormod's Crypt" as $crypt { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $dead { owner = B; controller = B; zone = battlefield; }
+  card "Pincher Beetles" as $replacement { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { black: 4, colorless: 3 };
+}
+
+actions {
+  A cast "Takklemaggot" as $maggot targeting $dead;
+  A cast "Murder" as $destroy targeting $dead hold;
+  A pass priority;
+  B pass priority;
+  A activate $crypt ability printed 1 targeting A hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

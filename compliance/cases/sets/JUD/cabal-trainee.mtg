@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.JUD.cabal-trainee";
+case = "Cabal Trainee sacrifices itself to give a target creature -2/-0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Cabal Trainee", "activated-ability", "sacrifice", "power", "duration"];
+covers = ["602.1", "602.2b", "608.2c", "701.21a", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Cabal Trainee" as $trainee { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $other {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A activate $trainee ability printed 1 targeting $target;
+  B attack [$target] at A;
+  A attack [$other] at B;
+}

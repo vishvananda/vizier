@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Quilled Slagwurm",
+  "oracle_id": "5114f3e0-339d-46d6-9d44-97fa0afbd7c5",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MBS.quilled-slagwurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.quilled-slagwurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 8,
+        "subtypes": "[\"Phyrexian\", \"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 8
+      }
+    }
+  ]
+}

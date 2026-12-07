@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Norwood Ranger",
+  "oracle_id": "e62ec170-c588-41ff-8be8-b05a125693a1",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.8ED.norwood-ranger",
+    "set.P02.norwood-ranger",
+    "set.S99.norwood-ranger"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.norwood-ranger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Elf\", \"Ranger\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

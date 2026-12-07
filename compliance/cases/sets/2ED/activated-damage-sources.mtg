@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.2ED.activated_damage_sources";
+case = "Unlimited activated damage permanents pay their costs and deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Orcish Artillery", "Pirate Ship", "Prodigal Sorcerer", "Rod of Ruin", "activated-ability", "damage"];
+covers = ["107.5", "115.1a", "120.3a", "120.3e", "602.1", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Prodigal Sorcerer" as $sorcerer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Orcish Artillery" as $artillery {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Rod of Ruin" as $rod { owner = A; controller = A; zone = battlefield; }
+  card "Pirate Ship" as $pirate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+  card "Llanowar Elves" as $elves {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $sorcerer ability printed 1 targeting B;
+  A activate $artillery ability printed 1 targeting B;
+  A activate $rod ability printed 1 targeting $elves;
+  A activate $pirate ability printed 2 targeting B;
+}

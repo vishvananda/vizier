@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.stack.counter_observed_spell_departed";
+case = "Jin-Gitaxias's counter trigger still uses its allowance when the observed spell leaves first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "trigger-limit", "counter", "boundary:recipient-root-order", "persistence:counter-observed-spell-departed"];
+covers = ["603.2", "608.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { red: 2 };
+  card oracle "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e" as $jin { owner = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $crypt;
+  A pass priority;
+  B cast $first targeting A hold;
+  B pass priority;
+  A cast $counter targeting $first hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $second targeting A;
+}

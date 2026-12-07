@@ -1,0 +1,15 @@
+compliance = 3;
+id = "set.TMP.chill-fully-paid";
+case = "Chill makes a red creature spell require two additional mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Chill", "color", "cost-increase", "static-ability"];
+covers = ["105.2", "118.8", "601.2f", "604.1", "611.3b"];
+
+state {
+  card "Chill" as $chill { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions { A cast "Raging Goblin" as $red_spell; }

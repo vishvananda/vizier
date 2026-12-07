@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.combat.toxic_1";
+case = "Toxic 1 gives its printed value independently of damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "toxic", "poison"];
+covers = ["120.3g", "702.164a", "702.164b", "702.164c"];
+
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "6abf433e-27da-4abb-b262-3af792a1db23" as $subject { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B;
+}

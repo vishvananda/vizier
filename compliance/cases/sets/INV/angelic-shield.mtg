@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.INV.angelic-shield";
+case = "Angelic Shield boosts a creature's toughness, then sacrifices itself to return a creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Angelic Shield", "enchantment", "toughness", "sacrifice", "return", "target"];
+covers = ["602.2b", "608.2b", "608.2c", "613.4", "701.17a", "701.19a"];
+
+state {
+  mana A = { white: 3, blue: 3 };
+  card "Angelic Shield" as $shield { owner = A; controller = A; zone = A.hand; }
+  card "Angelic Shield" as $shield2 { owner = A; controller = A; zone = A.hand; }
+  card "Angelic Shield" as $remaining_shield { owner = A; controller = A; zone = A.hand; }
+  card "Dwarven Trader" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = A; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $foreign { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $opponent_probe { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shield;
+  A cast $shield2;
+  A cast $remaining_shield;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $shield ability printed 2 targeting $target;
+  A activate $shield2 ability printed 2 targeting $foreign;
+}

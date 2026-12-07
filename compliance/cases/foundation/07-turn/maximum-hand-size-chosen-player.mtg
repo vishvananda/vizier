@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.turn.maximum_hand_size_chosen_player";
+case = "The latest applicable maximum-hand-size effect makes the chosen player discard during cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "cleanup", "designation", "discard", "hand-size", "static-effect", "timestamp"];
+covers = ["109.5", "402.2", "514.1", "613.11", "614.12"];
+
+state {
+  card "Urza's Bauble" as $b1 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b2 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b3 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b4 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b5 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b6 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A cast "Cursed Rack" as $limit;
+  A choose for $limit choice 0 = B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $limit choice 0 = [$b1, $b2, $b3];
+}

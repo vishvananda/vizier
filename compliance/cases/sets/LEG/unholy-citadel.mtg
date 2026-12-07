@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.LEG.unholy-citadel";
+case = "Unholy Citadel filters its legendary band grant, gives damage authority, and stops granting on departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Unholy Citadel", "bands-with-other", "legendary", "black"];
+covers = ["508.1e", "702.22c"];
+
+state {
+  mana A = { colorless: 3, red: 1, black: 2 };
+  card "Pestilence" as $pestilence { owner = A; controller = A; zone = battlefield; }
+  card "Unholy Citadel" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Whisper, Blood Liturgist" as $black_legend { counters = {"+0/+1": 2};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jori En, Ruin Diver" as $other_legend {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Whisper, Blood Liturgist" as $opponent_legend { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $nonlegend { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Moss Monster" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $pestilence ability printed 2;
+  A attack [$black_legend, $other_legend] at B band [$black_legend, $other_legend] hold;
+  B block [$blocker -> $other_legend];
+  A assign combat_damage from $blocker = [$black_legend: 1, $other_legend: 2];
+  A cast "Volcanic Upheaval" as $removal targeting $source;
+  A activate $pestilence ability printed 2;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Spineless Thug",
+  "oracle_id": "78bbd213-e8f4-40da-aef5-853244e95756",
+  "collector_numbers": [
+    "166",
+    "166★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.10E.spineless-thug",
+    "set.10E.spineless-thug.cant-block",
+    "set.7ED.spineless-thug",
+    "set.7ED.spineless-thug.cant-block",
+    "set.8ED.spineless-thug",
+    "set.8ED.spineless-thug.cant-block",
+    "set.NEM.spineless-thug",
+    "set.NEM.spineless-thug.cant-block"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.spineless-thug",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Mercenary\", \"Phyrexian\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.8ED.spineless-thug.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

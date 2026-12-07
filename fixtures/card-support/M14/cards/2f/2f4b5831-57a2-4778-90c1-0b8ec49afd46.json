@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Seacoast Drake",
+  "oracle_id": "2f4b5831-57a2-4778-90c1-0b8ec49afd46",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M14.seacoast-drake",
+    "set.M14.seacoast-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.seacoast-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M14.seacoast-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

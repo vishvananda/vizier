@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.effects.oracle_activated_haste_expires";
+case = "A parsed haste grant ends at cleanup after enabling an immediate attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting"];
+covers = ["302.6", "602.2b", "602.5a", "611.2a", "702.10a", "702.10b"];
+
+definitions {
+  card @probe {
+    name = "Generic Haste Damage Probe"; types = [instant];
+    abilities { spell deal_damage_each 2 creature with_keyword haste and_players; }
+  }
+  card @subject { name = "Generic Oracle Haste"; types = [creature]; power = 1; toughness = 3; oracle_text = "{T}: Target creature you control gains haste until end of turn. Activate only as a sorcery."; }
+}
+
+state {
+  card "Raging Cougar" as $hasty { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  card @subject as $rallier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $new_creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $rallier ability printed 1 targeting $new_creature;
+  A attack [$new_creature] at B hold;
+  B block [];
+  B attack [] at A hold;
+  B cast @probe as $probe;
+}

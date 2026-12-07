@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.chosen_entry_mana.excluded_color";
+case = "A land's entry choice refuses the color excluded by its rule";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "land", "chosen-color", "mana"];
+covers = ["105.1", "305.4", "614.12"];
+
+template {
+  subject @subject from "Thriving Heath";
+  parameters { excluded = 1; }
+}
+
+
+state {
+  card @subject as $subject { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $subject;
+  A choose for $subject choice 0 = %{excluded};
+}

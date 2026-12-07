@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.graveyard_count.type_union";
+case = "Cosmic Epiphany counts a split instant and sorcery once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "draw", "resolution"];
+covers = ["608.2h", "709.4c"];
+
+state {
+  mana A = { colorless: 4, blue: 2 };
+  card oracle "fad32e19-2eda-46b7-8d3c-b95a7dbeabc2" as $spell { owner = A; zone = hand; }
+  card oracle "8fe7436b-2467-486e-8a2d-7cbf21a65da9" as $split { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $opponent_instant { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions { A cast $spell; }

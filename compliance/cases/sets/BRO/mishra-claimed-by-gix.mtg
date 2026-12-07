@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BRO.mishra-claimed-by-gix";
+case = "Mishra drains attackers and melds into a tapped attacker whose entry chooses three modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "meld", "parsed-oracle", "boundary:recipient-root-order"];
+covers = ["701.42", "508.4", "603.6a", "608.2c"];
+state {
+ turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+ priority { holder = A; started_with = A; passed = []; }
+ card "Mishra, Claimed by Gix" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card "Phyrexian Dragon Engine" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card "Colossodon Yearling" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card "Colossodon Yearling" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+ A attack [$front, $partner, $ally] at B hold;
+ A pass priority; B pass priority;
+ A choose for $front choice 0 = $partner;
+ A choose for $partner choice 0 = [4, 5, 6];
+ A pass priority; B pass priority;
+}

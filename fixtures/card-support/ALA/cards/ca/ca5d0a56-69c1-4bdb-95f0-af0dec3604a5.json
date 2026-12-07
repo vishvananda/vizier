@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Steward of Valeron",
+  "oracle_id": "ca5d0a56-69c1-4bdb-95f0-af0dec3604a5",
+  "collector_numbers": [
+    "198"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.ALA.steward-of-valeron",
+    "set.ALA.steward-of-valeron.activated-tap-mana",
+    "set.ALA.steward-of-valeron.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.steward-of-valeron",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 2,
+        "subtypes": "[\"Druid\", \"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ALA.steward-of-valeron.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    },
+    {
+      "case_id": "set.ALA.steward-of-valeron.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

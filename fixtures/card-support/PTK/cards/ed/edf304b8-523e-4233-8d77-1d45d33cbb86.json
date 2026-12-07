@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Shu Elite Companions",
+  "oracle_id": "edf304b8-523e-4233-8d77-1d45d33cbb86",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.PTK.shu-elite-companions",
+    "set.PTK.shu-elite-companions.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.shu-elite-companions",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PTK.shu-elite-companions.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

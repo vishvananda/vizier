@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.combat.banding_bands_with_nonbander";
+case = "A creature with banding forms a band with one creature without banding";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "banding", "combat", "class-template"];
+covers = ["508.1e", "702.22c"];
+
+template {
+  subject @bander from "Benalish Infantry";
+}
+
+state {
+  card @bander as $bander {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $partner {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$bander, $partner] at B band [$bander, $partner] hold;
+}

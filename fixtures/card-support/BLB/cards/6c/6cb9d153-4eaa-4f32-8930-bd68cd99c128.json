@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Three Tree Mascot",
+  "oracle_id": "6cb9d153-4eaa-4f32-8930-bd68cd99c128",
+  "collector_numbers": [
+    "251"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.changeling_every_creature_type",
+    "foundation.effects.changeling_in_hand",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.mana.any_color_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.BLB.three-tree-mascot",
+    "set.BLB.three-tree-mascot-one-payment-control"
+  ]
+}

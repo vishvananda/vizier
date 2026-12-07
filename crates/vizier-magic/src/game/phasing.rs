@@ -1,0 +1,452 @@
+use std::collections::BTreeSet;
+
+use vizier_core::ObjectId;
+
+use super::{EngineFault, MagicEngine};
+use crate::state::{
+    EffectId, EffectKind, EffectKindId, EffectState, MagicEventKind, ObjectReference, ObjectRole,
+    RelationEndpoint, RelationKind, RuleTag, RulesSource, ScheduledEffect, StackAbilityState,
+    TargetRef, TypedValue, ZoneChangeBatch,
+};
+
+pub(super) const PHASING_RULE: RuleTag = RuleTag(702_026);
+pub(super) const NEXT_TURN_PHASE_IN: crate::state::DesignationKindId =
+    crate::state::DesignationKindId(11);
+pub(super) const SOURCE_BOUND_PHASING_OPERATION: EffectKindId = EffectKindId(7);
+
+pub(super) fn begin(
+    engine: &MagicEngine,
+    effect_ids: &mut std::vec::IntoIter<EffectId>,
+    ability: &StackAbilityState,
+    target: &TargetRef,
+    phase_in_tapped: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let ObjectReference::Live(source) = &ability.source else {
+        return Ok(Vec::new());
+    };
+    if !matches!(
+        engine
+            .state
+            .objects()
+            .get(*source)
+            .map(|object| &object.role),
+        Some(ObjectRole::Permanent(_))
+    ) {
+        return Ok(Vec::new());
+    }
+    let target = &crate::game::object_target(target)?;
+    let Some(ObjectRole::Permanent(target_permanent)) = engine
+        .state
+        .objects()
+        .get(*target)
+        .map(|object| &object.role)
+    else {
+        return Ok(Vec::new());
+    };
+    if target_permanent.phased_out {
+        return Ok(Vec::new());
+    }
+
+    let group = attachment_closure(&engine.state, *target);
+    let marker = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+    let mut mutations = phase_out_mutations(engine, &group)?;
+    mutations.push(MagicEventKind::EffectCreated(EffectState {
+        id: marker,
+        game: engine.state.active_game_id(),
+        flow: Some(engine.active_flow_id()),
+        source: RulesSource::Object(ObjectReference::Live(*source)),
+        controller: Some(ability.controller),
+        created_at: engine.state.next_timestamp,
+        duration: crate::state::Duration::Permanent,
+        program: ability.program,
+        kind: EffectKind::Scheduled(ScheduledEffect {
+            operation: SOURCE_BOUND_PHASING_OPERATION,
+            event_kind: PHASING_RULE,
+            armed_at: engine.state.next_event,
+            tracked: group.iter().copied().map(ObjectReference::Live).collect(),
+        }),
+        captured: vec![TypedValue::Bool(phase_in_tapped)],
+    }));
+    Ok(mutations)
+}
+
+pub(crate) fn phase_out_mutations(
+    engine: &MagicEngine,
+    group: &[ObjectId],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    phase_out_mutations_for_state(engine, &engine.state, group)
+}
+
+pub(super) fn phase_out_mutations_for_state(
+    engine: &MagicEngine,
+    state: &crate::state::MagicState,
+    group: &[ObjectId],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    use crate::state::{
+        DesignationOccurrenceId, DesignationState, Duration, LastKnownId,
+        capture_object_information, object_information::LAST_AVAILABLE_INFORMATION,
+    };
+    let mut snapshots = Vec::with_capacity(group.len());
+    let mut changes = Vec::new();
+    for (offset, id) in group.iter().enumerate() {
+        let object = state
+            .objects()
+            .get(*id)
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        let ObjectRole::Permanent(before) = &object.role else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        if before.phased_out
+            || object
+                .designations
+                .iter()
+                .any(|value| value.kind == LAST_AVAILABLE_INFORMATION)
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        let index = state
+            .last_known
+            .len()
+            .checked_add(offset)
+            .and_then(|value| u32::try_from(value).ok())
+            .ok_or(EngineFault::EffectIdentity)?;
+        let snapshot = capture_object_information(
+            state,
+            engine.pack.catalog(),
+            &engine.characteristic_rules,
+            object,
+            state.next_event,
+            LastKnownId::from_index(index),
+        )
+        .map_err(|_| EngineFault::InvalidResolutionEffect)?;
+        let mut designations = object.designations.clone();
+        designations.push(DesignationState {
+            id: DesignationOccurrenceId(state.next_transaction.0),
+            kind: LAST_AVAILABLE_INFORMATION,
+            slot: 0,
+            value: TypedValue::Object(ObjectReference::LastKnown(snapshot.id)),
+            source: RulesSource::Rule(PHASING_RULE),
+            created_at: state.next_timestamp,
+            duration: Duration::Permanent,
+        });
+        snapshots.push(MagicEventKind::ObjectInformationCaptured(Box::new(
+            snapshot,
+        )));
+        changes.push(MagicEventKind::ObjectDesignationsChanged {
+            object: *id,
+            before: object.designations.clone(),
+            after: designations,
+        });
+        let mut after = before.clone();
+        after.phased_out = true;
+        changes.push(MagicEventKind::PermanentChanged {
+            object: *id,
+            before: before.clone(),
+            after,
+            tapped_by: None,
+        });
+    }
+    // Observe the whole group before removing any pair. Indirectly phased
+    // attachments and simultaneous blockers must see the same pre-event graph.
+    snapshots.extend(changes);
+    for (game, instance) in state.instances.iter() {
+        for (flow, state) in instance.flows.iter() {
+            if let Some(before) = &state.combat {
+                let mut after = before.clone();
+                for object in group {
+                    super::regeneration::remove_from_combat(&mut after, *object);
+                }
+                if after != *before {
+                    snapshots.push(MagicEventKind::CombatChanged {
+                        game,
+                        flow,
+                        before: Some(before.clone()),
+                        after: Some(after),
+                    });
+                }
+            }
+        }
+    }
+    Ok(snapshots)
+}
+
+/// Phase out every currently controlled permanent simultaneously, including
+/// attachments that phase out indirectly. `state` is the staged state at this
+/// operation, so earlier effects such as token creation are visible.
+pub(super) fn phase_out_controlled_permanents_for_state(
+    engine: &MagicEngine,
+    state: &crate::state::MagicState,
+    player: vizier_core::PlayerId,
+    maximum: u16,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let query = super::query::RulesQuery::new(state, &engine.pack, &engine.characteristic_rules);
+    if !query.player_is_playing(player) {
+        return Ok(Vec::new());
+    }
+    let targets = query
+        .rules_objects_in(query.location(crate::state::ZoneKind::Battlefield, None))
+        .filter(|object| query.controller(*object) == Some(player))
+        .collect::<Vec<_>>();
+    let members: BTreeSet<_> = targets
+        .iter()
+        .flat_map(|target| attachment_closure(state, *target))
+        .collect();
+    if members.len() > usize::from(maximum) {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    phase_out_until_next_turn_for_state(engine, state, &targets, player)
+}
+
+pub(super) fn phase_out_until_next_turn_mutations(
+    engine: &MagicEngine,
+    targets: &[ObjectId],
+    phase_in_player: vizier_core::PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    phase_out_until_next_turn_for_state(engine, &engine.state, targets, phase_in_player)
+}
+
+pub(super) fn phase_out_until_next_turn_for_state(
+    engine: &MagicEngine,
+    state: &crate::state::MagicState,
+    targets: &[ObjectId],
+    phase_in_player: vizier_core::PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    use crate::state::{DesignationOccurrenceId, DesignationState, Duration};
+    let mut group = Vec::new();
+    let mut seen = BTreeSet::new();
+    for target in targets {
+        for member in attachment_closure(state, *target) {
+            if seen.insert(member) {
+                group.push(member);
+            }
+        }
+    }
+    let mut mutations = phase_out_mutations_for_state(engine, state, &group)?;
+    for mutation in &mut mutations {
+        let MagicEventKind::ObjectDesignationsChanged { after, .. } = mutation else {
+            continue;
+        };
+        after.push(DesignationState {
+            id: DesignationOccurrenceId(state.next_transaction.0 + 1),
+            kind: NEXT_TURN_PHASE_IN,
+            slot: 0,
+            value: TypedValue::Player(phase_in_player),
+            source: RulesSource::Rule(PHASING_RULE),
+            created_at: state.next_timestamp,
+            duration: Duration::Permanent,
+        });
+    }
+    Ok(mutations)
+}
+
+pub(super) fn next_turn_phase_in_mutations(
+    state: &crate::state::MagicState,
+    player: vizier_core::PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let result = next_turn_phase_in_candidates(state, player);
+    if crate::state::verifying_memos() {
+        assert_eq!(
+            result,
+            next_turn_phase_in_reference(state, player),
+            "indexed phase-in must match the complete scan"
+        );
+    }
+    result
+}
+
+fn next_turn_phase_in_candidates(
+    state: &crate::state::MagicState,
+    player: vizier_core::PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let objects = state.objects_with_designations_in(state.active_game_id());
+    #[cfg(any(test, feature = "runtime-profiling"))]
+    crate::state::profile::record_phase_in_query(objects.len());
+    let mut mutations = Vec::new();
+    for id in objects {
+        let Some(object) = state.active_object(id) else {
+            continue;
+        };
+        if object.game != state.active_game_id()
+            || !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
+            || !object.designations.iter().any(|designation| {
+                designation.kind == NEXT_TURN_PHASE_IN
+                    && designation.value == TypedValue::Player(player)
+            })
+        {
+            continue;
+        }
+        mutations.extend(phase_in_mutations(state, id, false)?);
+    }
+    Ok(mutations)
+}
+
+// Keep the previous full-match traversal as the independent selection oracle.
+pub(super) fn next_turn_phase_in_reference(
+    state: &crate::state::MagicState,
+    player: vizier_core::PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut mutations = Vec::new();
+    for (id, object) in state.objects().iter() {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_phase_in_reference_object();
+        if object.game != state.active_game_id()
+            || !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
+            || !object.designations.iter().any(|designation| {
+                designation.kind == NEXT_TURN_PHASE_IN
+                    && designation.value == TypedValue::Player(player)
+            })
+        {
+            continue;
+        }
+        mutations.extend(phase_in_mutations(state, id, false)?);
+    }
+    Ok(mutations)
+}
+
+fn attachment_closure(state: &crate::state::MagicState, target: ObjectId) -> Vec<ObjectId> {
+    let mut group = vec![target];
+    let mut seen = BTreeSet::from([target]);
+    let mut cursor = 0;
+    while let Some(attached_to) = group.get(cursor).copied() {
+        cursor += 1;
+        let mut attached = state
+            .relations()
+            .iter()
+            .filter_map(|(_, relation)| {
+                if relation.kind != RelationKind::Attachment
+                    || relation.to != RelationEndpoint::Object(attached_to)
+                {
+                    return None;
+                }
+                let RelationEndpoint::Object(object) = relation.from else {
+                    return None;
+                };
+                matches!(
+                    state.objects().get(object).map(|state| &state.role),
+                    Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out
+                )
+                .then_some(object)
+            })
+            .collect::<Vec<_>>();
+        attached.sort_unstable();
+        for object in attached {
+            if seen.insert(object) {
+                group.push(object);
+            }
+        }
+    }
+    group
+}
+
+pub(super) fn source_departure_markers(
+    state: &crate::state::MagicState,
+    batch: &ZoneChangeBatch,
+) -> Vec<EffectId> {
+    let departing = batch
+        .transitions
+        .iter()
+        .map(|transition| transition.old_object)
+        .collect::<BTreeSet<_>>();
+    state
+        .effects()
+        .iter()
+        .filter(|(_, effect)| effect.game == batch.game)
+        .filter_map(|(id, effect)| {
+            let RulesSource::Object(ObjectReference::Live(source)) = &effect.source else {
+                return None;
+            };
+            matches!(
+                &effect.kind,
+                EffectKind::Scheduled(scheduled)
+                    if scheduled.operation == SOURCE_BOUND_PHASING_OPERATION
+                        && scheduled.event_kind == PHASING_RULE
+                        && departing.contains(source)
+            )
+            .then_some(id)
+        })
+        .collect()
+}
+
+pub(super) fn release_mutations(
+    state: &crate::state::MagicState,
+    markers: &[EffectId],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut mutations = Vec::new();
+    for marker in markers {
+        let effect = state
+            .effects()
+            .get(*marker)
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        let EffectKind::Scheduled(scheduled) = &effect.kind else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        let [TypedValue::Bool(phase_in_tapped)] = effect.captured.as_slice() else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        if scheduled.operation != SOURCE_BOUND_PHASING_OPERATION
+            || scheduled.event_kind != PHASING_RULE
+            || scheduled.tracked.is_empty()
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        for (index, reference) in scheduled.tracked.iter().enumerate() {
+            let ObjectReference::Live(object) = reference else {
+                continue;
+            };
+            mutations.extend(phase_in_mutations(
+                state,
+                *object,
+                index == 0 && *phase_in_tapped,
+            )?);
+        }
+        mutations.push(MagicEventKind::EffectRemoved {
+            effect: *marker,
+            before: effect.clone(),
+        });
+    }
+    Ok(mutations)
+}
+
+pub(super) fn phase_in_mutations(
+    state: &crate::state::MagicState,
+    id: ObjectId,
+    tapped: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let object = state
+        .objects()
+        .get(id)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let ObjectRole::Permanent(before) = &object.role else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    if !before.phased_out {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    let mut after = before.clone();
+    after.phased_out = false;
+    after.tapped |= tapped;
+    let retained = object
+        .designations
+        .iter()
+        .filter(|value| {
+            value.kind != crate::state::object_information::LAST_AVAILABLE_INFORMATION
+                && value.kind != NEXT_TURN_PHASE_IN
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    let mut mutations = Vec::new();
+    if retained != object.designations {
+        mutations.push(MagicEventKind::ObjectDesignationsChanged {
+            object: id,
+            before: object.designations.clone(),
+            after: retained,
+        });
+    }
+    mutations.push(MagicEventKind::PermanentChanged {
+        object: id,
+        before: before.clone(),
+        after,
+        tapped_by: None,
+    });
+    Ok(mutations)
+}

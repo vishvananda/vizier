@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.tapped-creature-tokens.graveyard-source-spirit";
+case = "Illustrious Historian pays its own graveyard exile and creates a tapped Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "self-exile", "boundary:recipient-root-order", "persistence:graveyard-source-tapped-spirit"];
+covers = ["110.5b", "111.2", "113.6", "602.2b", "601.2h"];
+
+state {
+  mana A = { colorless: 5 };
+  card oracle "5a131407-c217-48fc-aa15-9e3392445768" as $historian { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $historian ability printed 1 hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

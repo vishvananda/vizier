@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Dune Beetle",
+  "oracle_id": "3f79603a-3173-404e-8c69-b2254c1270dc",
+  "collector_numbers": [
+    "407"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AKH.dune-beetle",
+    "set.J22.dune-beetle"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J22.dune-beetle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

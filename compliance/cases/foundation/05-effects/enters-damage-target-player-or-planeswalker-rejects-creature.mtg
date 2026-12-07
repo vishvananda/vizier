@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.enters_damage_target_player_or_planeswalker_rejects_creature";
+case = "An entry trigger restricted to a player or planeswalker rejects an ordinary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "damage", "player-or-planeswalker", "illegal"];
+covers = ["115.1a", "603.6a", "603.3d"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card "Viashino Pyromancer" as $damager { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $damager;
+  A choose for $damager choice 0 = $creature;
+}

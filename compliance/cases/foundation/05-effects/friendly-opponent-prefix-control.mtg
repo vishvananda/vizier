@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.friendly_neighborhood_opponent_turn_prefix_control";
+case = "The count pump is unavailable on another player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura-packet"];
+covers = ["602.5", "307.5"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Wastes" as $payment { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 5, white: 1 };
+}
+actions {
+  A cast "Friendly Neighborhood" as $aura targeting $source;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $payment ability printed 1;
+}

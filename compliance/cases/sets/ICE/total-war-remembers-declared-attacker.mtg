@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ICE.total-war-remembers-declared-attacker";
+case = "Total War excludes an attacker removed from combat before its trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "combat", "attack-history", "regeneration"];
+covers = ["508.1", "603.2", "608.2c", "701.15a"];
+
+state {
+  mana B = { black: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Total War" as $war { owner = A; zone = battlefield; }
+  card "Mountain" as $red { owner = A; zone = battlefield; }
+  card "Lightning Bolt" as $bolt { owner = A; zone = hand; }
+  card "Drudge Skeletons" as $declared { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Drudge Skeletons" as $idle { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aphetto Alchemist" as $untapper { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $declared ability printed 1;
+  B attack [$declared] at A hold;
+  B pass priority;
+  A cast $bolt targeting $declared hold;
+  A pass priority;
+  B pass priority;
+  B activate $untapper ability printed 1 targeting $declared hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

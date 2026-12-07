@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.source_entry_damage.enchantment_source";
+case = "Circle of Protection matches Trial of Zeal through an intervening red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry-trigger", "damage", "prevention", "boundary:recipient-root-order", "persistence:entry-damage-source"];
+covers = ["120.2b", "603.3d", "609.7a", "615.1a"];
+
+state {
+  mana A = { colorless: 2, red: 2 };
+  mana B = { colorless: 1 };
+  card oracle "0798eb13-83f1-4b7c-b537-83a9da2915a6" as $trial { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "df2738fe-9cd1-4347-8808-105fcfde1190" as $circle { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $trial;
+  A choose for $trial choice 0 = B;
+  A pass priority;
+  checkpoint;
+  B activate $circle ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  B choose for $circle choice 0 = $trial;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

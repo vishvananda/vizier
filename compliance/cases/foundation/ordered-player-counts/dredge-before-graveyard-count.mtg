@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.ordered_player_counts.dredge_before_graveyard_count";
+case = "Accumulated Knowledge counts the copy dredge mills during its first draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "draw", "dredge", "graveyard", "boundary:recipient-root-order", "persistence:dredge-before-counted-draw"];
+covers = ["121.2", "608.2c", "608.2h", "702.52a"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "1ca25379-d194-4670-a7bf-525ad11cf436" as $spell { owner = A; zone = hand; }
+  card oracle "1ca25379-d194-4670-a7bf-525ad11cf436" as $other_graveyard { owner = B; zone = B.graveyard; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $dredger { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $extra;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn_two;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn_one;
+    card oracle "1ca25379-d194-4670-a7bf-525ad11cf436" as $milled;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $dredger choice 0 = true;
+}

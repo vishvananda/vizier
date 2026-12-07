@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.activated_targeted_three_prevention_expires";
+case = "An unused next-three-damage activated shield expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "activated-ability", "prevention", "duration"];
+covers = ["602.2b", "615.1a", "615.7", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9d405e5b-0cee-4c8f-b3ef-65765853b8a4" as $healer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = B; zone = library; }
+}
+actions {
+  A activate $healer ability printed 1 targeting A;
+  B attack [$attacker] at A;
+}

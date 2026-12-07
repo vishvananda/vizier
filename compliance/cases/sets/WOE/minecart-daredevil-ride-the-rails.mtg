@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.WOE.minecart-daredevil-ride-the-rails";
+case = "Ride the Rails grants +2/+1, then Minecart Daredevil can be cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Minecart Daredevil", "adventure", "exile", "pump"];
+covers = ["715.3", "715.4", "715.5"];
+
+state {
+  card "Minecart Daredevil // Ride the Rails" as $daredevil { owner = A; zone = hand; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2, colorless: 3 };
+}
+
+actions {
+  A cast $daredevil choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$ally];
+  };
+  A cast $daredevil;
+}

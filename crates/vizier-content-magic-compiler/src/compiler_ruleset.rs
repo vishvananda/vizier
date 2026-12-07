@@ -1,0 +1,313 @@
+use vizier_rules::{ActionKind, Capability, Ruleset, RulesetBuilder, RulesetError};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RulesetProfile {
+    Full,
+    Stable,
+}
+
+/// Builds the reviewed MTG ruleset used by the compiler.
+///
+/// # Errors
+///
+/// Returns a typed error if a built-in contract is internally inconsistent.
+pub fn default_ruleset() -> Result<Ruleset, RulesetError> {
+    build_ruleset(RulesetProfile::Full)
+}
+
+/// Builds the stable ruleset used as the base for unchanged cardpack artifacts.
+///
+/// Cardpack linking adds a compiler extension only when a compiled card
+/// actually requires it.
+pub(crate) fn stable_base_ruleset() -> Result<Ruleset, RulesetError> {
+    build_ruleset(RulesetProfile::Stable)
+}
+
+fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
+    let mut builder = RulesetBuilder::default();
+    for capability in [
+        Capability::TargetValidation,
+        Capability::DamageProposal,
+        Capability::LifeChangeProposal,
+        Capability::DamagePrevention,
+        Capability::ControllerQuery,
+        Capability::CandidateSelection,
+        Capability::CostCalculation,
+        Capability::CostPayment,
+        Capability::PlayerDecision,
+        Capability::ZoneMoveProposal,
+        Capability::DrawProposal,
+        Capability::CounterChangeProposal,
+        Capability::CreateTokenProposal,
+        Capability::DiscardProposal,
+        Capability::TapStateProposal,
+        Capability::RevealProposal,
+        Capability::ChoiceRecordProposal,
+        Capability::OwnerQuery,
+        Capability::RegionQuery,
+        Capability::StateQuery,
+        Capability::Subgames,
+        Capability::CoreAction(ActionKind::AddResource),
+        Capability::CoreAction(ActionKind::AddValidatedResource),
+        Capability::CoreAction(ActionKind::DiscardRandom),
+        Capability::CoreAction(ActionKind::DiscardChosen),
+        Capability::CoreAction(ActionKind::DrawThenDiscardChosen),
+        Capability::CoreAction(ActionKind::DrawRevealDiscardUnlessCardTypes),
+        Capability::CoreAction(ActionKind::SetObjectTapped),
+        Capability::CoreAction(ActionKind::CounterStackObject),
+        Capability::CoreAction(ActionKind::DestroyObject),
+        Capability::CoreAction(ActionKind::DestroyObjects),
+        Capability::CoreAction(ActionKind::ObjectSetZoneChange),
+        Capability::CoreAction(ActionKind::RegenerateObject),
+        Capability::CoreAction(ActionKind::CreateContinuousEffect),
+        Capability::CoreAction(ActionKind::CreateReplacementEffect),
+        Capability::CoreAction(ActionKind::RestrictObjectUntap),
+        Capability::CoreAction(ActionKind::ScheduleProgram),
+        Capability::CoreAction(ActionKind::ProgramForObjectControllerSchedule),
+        Capability::CoreAction(ActionKind::ScheduleCancellableProgram),
+        Capability::CoreAction(ActionKind::CreateDelayedTriggeredAbility),
+        Capability::CoreAction(ActionKind::DeferSpellAbility),
+        Capability::CoreAction(ActionKind::ProduceColoredMana),
+        Capability::CoreAction(ActionKind::PhaseOutUntilSourceLeaves),
+        Capability::CoreAction(ActionKind::PhaseOutAttachedObjectUntilNextUntap),
+        Capability::CoreAction(ActionKind::ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps),
+        Capability::CoreAction(ActionKind::ConsultLibraryForNamedCard),
+        Capability::CoreAction(ActionKind::ReturnTargetAndOwnedAurasToOwnersHands),
+        Capability::CoreAction(ActionKind::GrantExtraTurn),
+        Capability::CoreAction(ActionKind::InspectHand),
+        Capability::CoreAction(ActionKind::RelocateObject),
+        Capability::CoreAction(ActionKind::CounteredObjectRelocation),
+        Capability::CoreAction(ActionKind::ArmDelayedTriggerAfterTargetDestruction),
+        Capability::CoreAction(ActionKind::LoseGame),
+        Capability::CoreAction(ActionKind::SearchBasicLandToBattlefield),
+        Capability::CoreAction(ActionKind::SearchRegion),
+        Capability::CoreAction(ActionKind::ExileTopForPlay),
+        Capability::CoreAction(ActionKind::RegisterTopExilePlayGrant),
+        Capability::CoreAction(ActionKind::PayResourceOrLoseLife),
+        Capability::CoreAction(ActionKind::RandomlyExileTopCards),
+        Capability::CoreAction(ActionKind::ShuffleLibrary),
+        Capability::CoreAction(ActionKind::SacrificeObject),
+        Capability::CoreAction(ActionKind::ReorderRegionTop),
+        Capability::CoreAction(ActionKind::ChooseInspectedLibraryTopPlacement),
+        Capability::CoreAction(ActionKind::InspectedLibraryCardToHand),
+        Capability::CoreAction(ActionKind::MayShuffleLibrary),
+        Capability::CoreAction(ActionKind::MoveTargetsToRegionInChosenOrder),
+        Capability::CoreAction(ActionKind::MayDrawCards),
+        Capability::CoreAction(ActionKind::OptionalLifeGain),
+        Capability::CoreAction(ActionKind::OrderRegionCardsIntoRegion),
+        Capability::CoreAction(ActionKind::RepeatedRegionCardChoiceWithOptionalManaPayment),
+        Capability::CoreAction(ActionKind::DiscardHands),
+        Capability::CoreAction(ActionKind::MoveHandsToLibraries),
+        Capability::CoreAction(ActionKind::TapTargetForManaValue),
+        Capability::CoreAction(ActionKind::PutEntryCounters),
+        Capability::CoreAction(ActionKind::CreatePreventionShield),
+        Capability::CoreAction(ActionKind::PreventionShieldWithCounterRider),
+        Capability::CoreAction(ActionKind::CreateCombatDamagePrevention),
+        Capability::CoreAction(ActionKind::CreateObjectCombatDamagePrevention),
+        Capability::CoreAction(ActionKind::MayCreateObjectCombatDamagePrevention),
+        Capability::CoreAction(ActionKind::CreateDamageRedirectionToPlayer),
+        Capability::CoreAction(ActionKind::CreateChosenSourceDamagePrevention),
+        Capability::CoreAction(ActionKind::SpecialDamagePrevention),
+        Capability::CoreAction(ActionKind::InstallObjectDamagePrevention),
+        Capability::CoreAction(ActionKind::InstallAttackingCreaturesWithoutFlyingDamagePrevention),
+        Capability::CoreAction(ActionKind::CreateChosenSourceDamageRedirection),
+        Capability::CoreAction(ActionKind::CreateChosenSourceDamageReflection),
+        Capability::CoreAction(ActionKind::CreateUnblockedCombatDamagePrevention),
+        Capability::CoreAction(ActionKind::ChooseTextWordSubstitution),
+        Capability::CoreAction(ActionKind::ChooseTappedState),
+        Capability::CoreAction(ActionKind::ChooseEntryValue),
+        Capability::CoreAction(ActionKind::ChooseEntryCopy),
+        Capability::CoreAction(ActionKind::DefineEntryCharacteristicsOption),
+        Capability::CoreAction(ActionKind::ChooseEntryCharacteristics),
+        Capability::CoreAction(ActionKind::ChooseEntryObjectInteger),
+        Capability::CoreAction(ActionKind::ChooseObjectInteger),
+        Capability::CoreAction(ActionKind::CopyStackObject),
+        Capability::CoreAction(ActionKind::CopyTargetSpell),
+        Capability::CoreAction(ActionKind::MayBecomeCopyOfTarget),
+        Capability::CoreAction(ActionKind::CounterTargetUnlessControllerPays),
+        Capability::CoreAction(ActionKind::DealTargetDamageUnpreventableIfCreature),
+        Capability::CoreAction(ActionKind::DamageEachPlayerUnlessPlayerPays),
+        Capability::CoreAction(ActionKind::TapLandsControlledByTargetPlayer),
+        Capability::CoreAction(ActionKind::EmptyTargetPlayerManaPool),
+        Capability::CoreAction(ActionKind::ReassignCombatBlocks),
+        Capability::CoreAction(ActionKind::ForceTargetBlocksAllAttackers),
+        Capability::CoreAction(ActionKind::ReassignSpellTarget),
+        Capability::CoreAction(ActionKind::AttachTargetToTarget),
+        Capability::CoreAction(ActionKind::CombatTargetPaymentChoice),
+        Capability::CoreAction(ActionKind::CreateLifePaidManaPermission),
+        Capability::CoreAction(ActionKind::CreateRuleEffect),
+        Capability::CoreAction(ActionKind::ChangeCombatMembership),
+        Capability::CoreAction(ActionKind::DiscardHand),
+        Capability::CoreAction(ActionKind::ChangeObjectOwner),
+        Capability::CoreAction(ActionKind::MayMoveObject),
+        Capability::CoreAction(ActionKind::CreateDyingCreatureExileReplacement),
+        Capability::CoreAction(ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient),
+        Capability::CoreAction(ActionKind::ChooseAndDestroyOneObject),
+        Capability::CoreAction(ActionKind::MoveAttachedObject),
+        Capability::CoreAction(ActionKind::PositionAttachedObjectInLibrary),
+        Capability::CoreAction(ActionKind::RelocateAttachedObjectWithTapState),
+        Capability::CoreAction(ActionKind::MayAttachObject),
+        Capability::CoreAction(ActionKind::MayCastCreatureCardFaceDown),
+        Capability::CoreAction(ActionKind::EqualizeLandHandCreatureCounts),
+        Capability::CoreAction(ActionKind::LibraryTopChoiceAfterDraw),
+        Capability::CoreAction(ActionKind::TargetHandDiscardByChooser),
+        Capability::CoreAction(ActionKind::LoseLifeDiscardAndSacrificeFraction),
+        Capability::CoreAction(ActionKind::EachPlayerResourceSequence),
+        Capability::CoreAction(ActionKind::ForceLandManaAbilitiesAndTransferPool),
+        Capability::CoreAction(ActionKind::MarkLandWithCounteredBasicLandType),
+        Capability::CoreAction(ActionKind::CreateMarkedLandCounterCleanup),
+        Capability::CoreAction(ActionKind::PartitionDefendersAndRestrictBlocks),
+        Capability::CoreAction(ActionKind::CreateRandomPileBlockDeclarationReplacement),
+        Capability::CoreAction(ActionKind::ControlPlayerToPlayChosenHandCard),
+        Capability::CoreAction(ActionKind::SetObjectTappedIfDamageDealtToTarget),
+        Capability::CoreAction(ActionKind::ResolveRandomBinaryOutcome),
+        Capability::CoreAction(ActionKind::CoinFlipTargetSacrifice),
+        Capability::CoreAction(
+            ActionKind::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount,
+        ),
+        Capability::CoreAction(ActionKind::DistributeCounters),
+        Capability::CoreAction(ActionKind::PayOrTakeDamageForDestroyedObjects),
+        Capability::CoreAction(ActionKind::ColorChoice),
+        Capability::CoreAction(ActionKind::ResolveCoinFlipLifeStakes),
+    ] {
+        builder.provide_capability(capability);
+    }
+    register_profile_capabilities(&mut builder, profile);
+    builder.freeze()
+}
+
+fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetProfile) {
+    if profile == RulesetProfile::Full {
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::GraveyardAttachmentChoice,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::ReanimateTargetOnSourceHost,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::TargetHandOptionalNonlandDiscardByChooser,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::ShieldObjectFromChosenSource,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::RedirectAttachedDamageToTarget,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::PreventChosenSourceDamageToTarget,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::WinIfArtifactNameGroupAtLeast,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Phasing));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::CreationBatchWithDelayedEffect,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::AttackingTokenBatchWithDelayedSacrifice,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RequireAttackAtPlayer));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Bolster));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Clash));
+        builder.provide_capability(Capability::CoreAction(ActionKind::ConductVote));
+        builder.provide_capability(Capability::CoreAction(ActionKind::ObjectSelection));
+        builder.provide_capability(Capability::CoreAction(ActionKind::StartCalledCoinSeries));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::SampleUncalledCoinsPerObject,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PublicLibraryPileChoice));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::MillAllThenReturnEvenCreature,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::AdjustExistingCounters));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::DistributeCountersAtResolution,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::BoundedPlayerDraws));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::RequireSourceAttackAtRandomOpponent,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::BatchSacrifice));
+        builder.provide_capability(Capability::CoreAction(ActionKind::SimultaneousSacrifice));
+        builder.provide_capability(Capability::CoreAction(ActionKind::BindReanimatedAura));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Embalm));
+        builder.provide_capability(Capability::CoreAction(ActionKind::ProducePhaseMana));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RevealedDraw));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::RevealHandDiscardByChooser,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::RevealHandSpellDiscardByChooser,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::VentureIntoDungeon));
+        builder.provide_capability(Capability::CoreAction(ActionKind::TakeExclusiveDesignation));
+        builder.provide_capability(Capability::CoreAction(ActionKind::VentureIntoUndercity));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::RevealCreatureWithCountersAndHexproof,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::TokenCopyWithKeywordException,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::TokenCreationWithSourceAttachment,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::TokenCreationAttached));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::CreateTokenWithAttachmentCounters,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Awaken));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Airbend));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Earthbend));
+        builder.provide_capability(Capability::CoreAction(ActionKind::FlipObject));
+        builder.provide_capability(Capability::CoreAction(ActionKind::MergeMutatingSpell));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Populate));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PerformBlight));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Proliferate));
+        builder.provide_capability(Capability::CoreAction(ActionKind::GrantEntryKeyword));
+        builder.provide_capability(Capability::CoreAction(ActionKind::MadnessChoice));
+        builder.provide_capability(Capability::CoreAction(ActionKind::MiracleChoice));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Cascade));
+        builder.provide_capability(Capability::CoreAction(ActionKind::CipherEncode));
+        builder.provide_capability(Capability::CoreAction(ActionKind::CipherCastCopy));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Discover));
+        builder.provide_capability(Capability::CoreAction(ActionKind::ReboundChoice));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RegionCardSelection));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Connive));
+        builder.provide_capability(Capability::CoreAction(ActionKind::DestructionPayment));
+        builder.provide_capability(Capability::CoreAction(ActionKind::ReversibleAuraForm));
+        builder.provide_capability(Capability::CoreAction(ActionKind::AttachSourceToTarget));
+        builder.provide_capability(Capability::CoreAction(ActionKind::DetachSource));
+        builder.provide_capability(Capability::CoreAction(ActionKind::DetachAttachedObject));
+        builder.provide_capability(Capability::CoreAction(ActionKind::SubsetPhaseOut));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::PhaseOutControlledPermanents,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::ZoneMoveWithTapState));
+        builder.provide_capability(Capability::CoreAction(ActionKind::Copy));
+        builder.provide_capability(Capability::CoreAction(ActionKind::InstantiateCopy));
+        builder.provide_capability(Capability::CoreAction(ActionKind::WarpExileSource));
+    }
+    for action in [
+        ActionKind::ColorChoice,
+        ActionKind::ResolveCoinFlipLifeStakes,
+        ActionKind::ManageLinkedExile,
+        ActionKind::RandomHandProcedure,
+        ActionKind::AnyPlayerMaySacrificePermanentsOrTakeDamage,
+    ] {
+        builder.provide_capability(Capability::CoreAction(action));
+    }
+    if profile == RulesetProfile::Full {
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::BatchOptionalSacrificeOrDamage,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RequireAttackAtPlayer));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RepeatCoinFlipDamage));
+    }
+    if profile == RulesetProfile::Full {
+        builder.provide_capability(Capability::CoreAction(ActionKind::RequireAttackAtPlayer));
+        builder.provide_capability(Capability::CoreAction(ActionKind::InspectLibraryTop));
+        builder.provide_capability(Capability::CoreAction(ActionKind::InspectObject));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PlotCard));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PlotLibraryTop));
+    }
+}

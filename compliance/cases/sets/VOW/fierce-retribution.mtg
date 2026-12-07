@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.VOW.fierce-retribution";
+case = "Fierce Retribution destroys an attacker for its printed cost and a nonattacker for cleave";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Fierce Retribution", "cleave", "casting", "destroy"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2b", "701.8a", "702.148a", "702.148b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Fierce Retribution" as $printed { owner = A; zone = hand; }
+  card "Fierce Retribution" as $cleaved { owner = A; zone = hand; }
+  card "Alaborn Trooper" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 6 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $printed choosing { mode_group 1 = [mode 1]; target_group 1 = [$attacker]; };
+  B pass priority;
+  A cast $cleaved choosing { mode_group 1 = [mode 2]; target_group 1 = [$idle]; };
+}

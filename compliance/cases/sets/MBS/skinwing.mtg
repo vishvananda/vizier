@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MBS.skinwing";
+case = "Skinwing creates and equips a Germ, and its equip ability grants +2/+2 and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "living-weapon", "equipment", "flying", "equip"];
+covers = ["301.5", "603.6a", "608.2c", "702.9a", "702.92a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 14 };
+  card "Skinwing" as $skinwing { owner = A; zone = hand; }
+  card "Skinwing" as $other_equipment { owner = A; zone = hand; }
+  card "Eager Cadet" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 2, "+0/+1": 3}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $skinwing;
+  A cast $other_equipment;
+  A activate $skinwing ability printed 3 targeting $carrier;
+  A pass priority; B pass priority;
+  A attack [$carrier] at B hold;
+  B block [$blocker -> $carrier];
+}

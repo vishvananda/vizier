@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.M12.lord-of-the-unreal";
+case = "Lord of the Unreal gives only your Illusions +1/+1 and hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Lord of the Unreal", "illusion", "hexproof", "power-toughness", "continuous-effect"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c", "702.11b"];
+
+state {
+  mana A = { colorless: 6, black: 2 };
+  mana B = { colorless: 8, black: 4 };
+  card "Rod of Ruin" as $friendly_pinger { owner = A; controller = A; zone = battlefield; }
+  card "Rod of Ruin" as $opponent_pinger { owner = B; controller = B; zone = battlefield; }
+  card "Rod of Ruin" as $other_pinger { owner = B; controller = B; zone = battlefield; }
+  card "Lord of the Unreal" as $lord { owner = A; zone = graveyard; }
+  card "Mistfolk" as $friendly_illusion { owner = B; controller = A; zone = battlefield; }
+  card "Mistfolk" as $opposing_illusion { owner = A; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $other_creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast "Murder" as $first_removal targeting $friendly_illusion hold;
+  B activate $opponent_pinger ability printed 1 targeting $friendly_illusion hold;
+  B pass priority;
+  A cast "Live or Die" as $reanimation choosing { mode_group 1 = [mode 1]; target_group 1 = [$lord]; };
+  A activate $friendly_pinger ability printed 1 targeting $friendly_illusion;
+  A pass priority;
+  B activate $other_pinger ability printed 1 targeting $other_creature;
+  A pass priority;
+  B cast "Murder" as $removal targeting $opposing_illusion;
+}

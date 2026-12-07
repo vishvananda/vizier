@@ -1,0 +1,53 @@
+compliance = 3;
+id = "set.BRO.the-mightstone-and-weakstone";
+case = "The Mightstone and Weakstone chooses both entry modes across entries and spends exactly two restricted mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "The Mightstone and Weakstone", "choose one", "-5/-5", "until end of turn", "restricted mana"];
+covers = ["106.6", "603.6a", "608.2c", "611.2a", "613.4c", "700.2"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  mana A = { colorless: 5, blue: 2 };
+  card "Sol Ring" as $ring1 { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $ring2 { owner = A; controller = A; zone = battlefield; }
+  card "The Mightstone and Weakstone" as $stone { owner = A; zone = A.hand; }
+  card "Mind Stone" as $payment { owner = A; zone = A.hand; }
+  card "Cowl Prowler" as $victim { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A cast $stone;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A choose for $stone choice 0 = [1];
+  A pass priority; B pass priority;
+  A activate $stone ability printed 2;
+  A cast $payment;
+  A payment spend colorless from $stone;
+  A payment spend colorless from $stone;
+  A payment commit;
+  A cast "Boomerang" as $return targeting $stone;
+  A activate $ring1 ability printed 1;
+  A activate $ring2 ability printed 1;
+  A activate $payment ability printed 1;
+  A cast $stone;
+  A choose for $stone choice 0 = [2];
+  A choose for $stone choice 0 = $victim;
+  A pass priority; B pass priority;
+}

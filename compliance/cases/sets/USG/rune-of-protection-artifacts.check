@@ -1,0 +1,16 @@
+legal;
+$rune.zone = battlefield;
+$rune.tapped = false;
+$ordinary_source.tapped = true;
+$ordinary_source.card_types = ["Creature"];
+$artifact_source.card_types = ["Artifact", "Creature"];
+$other_artifact.card_types = ["Artifact", "Creature"];
+$artifact_source.tapped = true;
+$cycler.zone = A.graveyard;
+$drawn.zone = A.hand;
+A.life = 12;
+stack.objects = [];
+B.life = 18;
+$other_artifact.tapped = true;
+turn.step = upkeep;
+$new_turn_mana.tapped = true;

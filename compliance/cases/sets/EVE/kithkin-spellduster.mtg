@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.EVE.kithkin-spellduster";
+case = "Kithkin Spellduster sacrifices itself to destroy an enchantment, then persists and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Kithkin Spellduster", "flying", "sacrifice", "destroy-enchantment", "persist"];
+covers = ["702.9a", "602.2b", "608.2c", "701.8a", "701.17a", "702.79", "702.79a"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card "Kithkin Spellduster" as $spellduster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gaea's Anthem" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $spellduster ability printed 2 hold creating $activation choosing {
+    sacrifice = $spellduster;
+    target_group 1 = [$target];
+  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [$flyer] at A hold;
+  A block [$spellduster -> $flyer];
+}

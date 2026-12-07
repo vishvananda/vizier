@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Slinking Serpent",
+  "oracle_id": "23875679-5c08-44ff-90b3-13a1a758e5f7",
+  "collector_numbers": [
+    "274"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.INV.slinking-serpent",
+    "set.INV.slinking-serpent.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.INV.slinking-serpent",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, blue]",
+        "power": 2,
+        "subtypes": "[\"Serpent\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.INV.slinking-serpent.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

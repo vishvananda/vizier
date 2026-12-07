@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.crew_equipment_detaches_and_expires";
+case = "Crew at instant timing detaches creature Equipment and expires without restoring its attachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "crew", "equipment", "attachment", "duration", "cleanup"];
+covers = ["301.5c", "301.7", "514.2", "702.6a", "702.122a"];
+
+
+state {
+  card oracle "0394846e-bc27-4d67-988e-b08a389690de" as $vehicle { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $helper { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $vehicle ability printed 3 targeting $bearer;
+  A attack [$bearer] at B;
+  A activate $vehicle ability printed 4 choosing { sacrifice = $helper; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

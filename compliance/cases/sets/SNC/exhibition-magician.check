@@ -1,0 +1,15 @@
+legal;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [green, white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Citizen"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.name = "Treasure";
+$created_token_2.colors = [];
+$created_token_2.card_types = ["Artifact"];
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.zone = battlefield;
+$spell.zone = A.graveyard;
+battlefield.objects = [$created_token_1, $created_token_2, $first, $second, $third];
+stack.objects = [];

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.jade_statue";
+case = "Jade Statue becomes a 3/6 Golem artifact creature during combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Jade Statue", "activated-ability", "combat", "continuous-effect", "type-change"];
+covers = ["205.1b", "205.3m", "602.5", "611.2a", "613.1d", "613.4b"];
+
+definitions {}
+
+state {
+  card "Jade Statue" as $statue { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A attack [] at B hold;
+  A activate $statue ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

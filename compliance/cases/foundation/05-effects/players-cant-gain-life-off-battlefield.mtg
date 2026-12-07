@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.players_cant_gain_life_off_battlefield";
+case = "Cards in hand and graveyard do not prohibit life gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "life-gain", "static-restriction"];
+covers = ["101.2", "119.3", "611.3b"];
+
+state {
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card oracle "bd0c0e85-ff24-46c9-a547-4f633355c131" as $hand_ban { owner = A; zone = hand; }
+  card oracle "bd0c0e85-ff24-46c9-a547-4f633355c131" as $grave_ban { owner = B; zone = graveyard; }
+}
+actions {
+  A cast oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $gain_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $gain_b choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

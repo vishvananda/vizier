@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.unlimited_land_plays_and_later_damage";
+case = "An unlimited-land permission damages its controller after the first play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "damage", "land-play", "static-ability", "trigger"];
+covers = ["120.3a", "305.2", "305.2a", "603.1", "603.2", "603.3", "604.1", "608.2h", "611.3a", "611.3b"];
+
+state {
+  player A { life = 20; }
+  card "Fastbond" as $fastbond { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; zone = hand; }
+  card "Mountain" as $second { owner = A; zone = hand; }
+  card "Plains" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A play $second;
+  A pass priority;
+  B pass priority;
+  A play $third;
+  A pass priority;
+  B pass priority;
+}

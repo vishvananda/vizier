@@ -1,0 +1,16 @@
+legal;
+$subject.power = 3;
+$subject.toughness = 4;
+$other.power = 1;
+$other.toughness = 4;
+$created_token_1.name = "Royal";
+$created_token_1.zone = battlefield;
+$created_token_1.card_types = ["Enchantment"];
+$created_token_1.subtypes = ["Aura", "Role"];
+$created_token_1.colors = [];
+A.library.objects = [$bottom, $top];
+stack.objects = [];
+
+$draw.zone = A.hand;
+$maker.zone = A.graveyard;
+$royal.zone = exile;

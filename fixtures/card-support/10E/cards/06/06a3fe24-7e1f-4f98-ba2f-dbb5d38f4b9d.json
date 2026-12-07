@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Bloodrock Cyclops",
+  "oracle_id": "06a3fe24-7e1f-4f98-ba2f-dbb5d38f4b9d",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission"
+  ],
+  "set_cases": [
+    "set.10E.bloodrock-cyclops",
+    "set.10E.bloodrock-cyclops.attacks-each-combat",
+    "set.JMP.bloodrock-cyclops",
+    "set.JMP.bloodrock-cyclops.attacks-each-combat",
+    "set.WTH.bloodrock-cyclops",
+    "set.WTH.bloodrock-cyclops.attacks-each-combat"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.bloodrock-cyclops",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Cyclops\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.10E.bloodrock-cyclops.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    }
+  ]
+}

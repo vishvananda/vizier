@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Goobbue Gardener",
+  "oracle_id": "b5c64331-2ba5-43ad-b77c-979875cc39e3",
+  "collector_numbers": [
+    "188"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.FIN.goobbue-gardener",
+    "set.FIN.goobbue-gardener.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FIN.goobbue-gardener",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Beast\", \"Plant\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.FIN.goobbue-gardener.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

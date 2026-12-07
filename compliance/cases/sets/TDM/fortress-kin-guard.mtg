@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TDM.fortress-kin-guard";
+case = "Fortress Kin-Guard endures one with a counter or a white Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "endure", "enters", "counter", "spirit"];
+covers = ["701.63a", "603.2", "608.2c"];
+state {
+  mana A = { white: 2, colorless: 2 };
+  card "Fortress Kin-Guard" as $counters { owner = A; zone = hand; }
+  card "Fortress Kin-Guard" as $spirit { owner = A; zone = hand; }
+}
+actions {
+  A cast $counters;
+  A choose for $counters choice 0 = true;
+  A cast $spirit;
+  A choose for $spirit choice 0 = false;
+}

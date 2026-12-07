@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.NPH.moltensteel-dragon";
+case = "Moltensteel Dragon casts with red, mixed and life payments, stacks two self pumps for six combat damage, expires at cleanup and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Moltensteel Dragon", "flying", "phyrexian-mana", "life", "power", "until-end-of-turn"];
+covers = ["702.9", "107.4f", "602.2b", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  card "Moltensteel Dragon" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moltensteel Dragon" as $mana_cast { owner = A; zone = hand; }
+  card "Moltensteel Dragon" as $mixed_cast { owner = A; zone = hand; }
+  card "Moltensteel Dragon" as $life_cast { owner = A; zone = hand; }
+  card "Updraft Elemental" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  mana A = { red: 4, colorless: 12 };
+}
+
+actions {
+  A activate $dragon ability printed 2;
+  A cast $mana_cast;
+  A cast $mixed_cast;
+  A cast $life_cast;
+  A activate $dragon ability printed 2;
+  A attack [$dragon] at B;
+  B attack [$attacker] at A hold;
+  A block [$mixed_cast -> $attacker];
+}

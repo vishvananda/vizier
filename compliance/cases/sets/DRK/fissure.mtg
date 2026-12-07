@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.DRK.fissure";
+case = "Fissure destroys a creature or land without allowing regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Fissure", "instant", "destroy", "creature", "land", "regeneration"];
+covers = ["115.1a", "601.2c", "608.2c", "701.8a", "701.15c"];
+
+state {
+  card "Balduvian Bears" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Fissure" as $creature_fissure { owner = A; controller = A; zone = hand; }
+  card "Fissure" as $land_fissure { owner = A; controller = A; zone = hand; }
+  mana A = { red: 10, colorless: 10, green: 10 };
+}
+
+actions {
+  A cast "Mending Touch" as $shield targeting $creature;
+  A cast $creature_fissure targeting $creature;
+  A cast $land_fissure targeting $land;
+}

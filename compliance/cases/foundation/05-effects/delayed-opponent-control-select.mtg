@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.effects.delayed_opponent_control_select";
+case = "The delayed ability controller chooses a later opponent on another player’s turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "delayed-trigger", "multiplayer", "control", "boundary:recipient-root-order"];
+covers = ["603.7", "605.1a", "608.2d"];
+
+template {
+  subject @subject from "Rainbow Vale";
+  parameters { position = 1; color = red; }
+}
+
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [C, A, B]; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority; C pass priority;
+  A activate $subject ability printed %{position} producing %{color};
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  A choose for $subject choice 0 = C;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.combat.false_orders_keeps_multiple_blocker_history";
+case = "False Orders keeps an attacker blocked when an earlier second blocker has left combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocker-history", "False Orders", "boundary:recipient-root-order"];
+covers = ["506.4", "509.1h", "510.1c", "608.2c"];
+state {
+  mana A = { colorless: 1, black: 2, red: 1 };
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $remaining { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $departed { owner = B; controller = B; zone = battlefield; }
+  card "False Orders" as $orders { owner = A; controller = A; zone = hand; }
+  player B { life = 20; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [$remaining -> $attacker, $departed -> $attacker];
+  A cast "Murder" as $destroy targeting $departed hold;
+  A pass priority;
+  B pass priority;
+  A cast $orders targeting $remaining hold;
+  A pass priority;
+  B pass priority;
+  A choose for $orders choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

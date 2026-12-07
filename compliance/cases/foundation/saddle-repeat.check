@@ -1,0 +1,10 @@
+legal;
+$created_token_1.name = "Treasure";
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+stack.objects = [];
+$one.tapped = true;
+$untap.tapped = true;
+$untap2.tapped = true;
+battlefield.objects = [$subject, $one, $untap, $untap2, $created_token_1];

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ISD.battleground-geist";
+case = "Flying permits blocking a flyer while Battleground Geist boosts other Spirits you control, but not itself or opposing Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Battleground Geist", "flying", "other", "Spirit", "power"];
+covers = ["604.1", "611.3", "613.4c", "702.9a"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Talonrend" as $probe { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Battleground Geist" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "River Kaijin" as $ally { counters = {"-0/-2": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Squire" as $human { owner = A; controller = A; zone = battlefield; }
+  card "River Kaijin" as $opponent_spirit { counters = {"-0/-2": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B attack [$probe] at A hold;
+  A block [$subject -> $probe];
+}

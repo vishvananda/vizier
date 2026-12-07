@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.prospective_token_entry.departed_target";
+case = "A departed copy target opens no prospective token entry choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "copy", "targeting"];
+covers = ["400.7", "608.2b", "614.12a"];
+
+state {
+  mana A = { blue: 3 };
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  card oracle "72e1a239-11a7-4dbe-b093-65d395e3ccc9" as $dance { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dance;
+  A choose for $dance choice 0 = $clone;
+  A cast $bounce targeting $clone hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

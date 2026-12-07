@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.initial_day_at_night";
+case = "The conditional entry leaves an existing night unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "day-night-entry"];
+covers = ["614.1c", "614.12", "730.1", "730.2", "603.2"];
+
+state {
+  mana A = { colorless: 6, blue: 1, red: 1 };
+  card "Firmament Sage" as $subject { owner = A; zone = hand; }
+  card "Harvesttide Infiltrator // Harvesttide Assailant" as $night { owner = A; controller = A; zone = battlefield; face = back; }
+  card "Tavern Ruffian // Tavern Smasher" as $probe { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A cast $probe;
+}

@@ -1,0 +1,9 @@
+legal;
+$spell.zone = A.graveyard;
+$target.zone = battlefield;
+$target.power = 2;
+$target.toughness = 2;
+$target.tapped = true;
+B.life = 10;
+turn.step = upkeep;
+stack.objects = [];

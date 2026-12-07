@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Soaring Drake",
+  "oracle_id": "6bc14f1e-1df8-4e72-b05a-a848faa3b080",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DMU.soaring-drake",
+    "set.DMU.soaring-drake.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.soaring-drake",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DMU.soaring-drake.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

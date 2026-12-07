@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.converge_consumers.draw_colorless";
+case = "Brilliant Spectrum cascaded without mana draws nothing but still discards two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+state {
+  mana A = { green: 1, white: 1, colorless: 4 };
+  card "Enlisted Wurm" as $cascade { owner = A; zone = hand; }
+
+  card "Brilliant Spectrum" as $subject { owner = A; zone = library; }
+  card "Forest" as $keep_down { owner = A; zone = library; }
+  card "Mountain" as $discard1 { owner = A; zone = hand; }
+  card "Island" as $discard2 { owner = A; zone = hand; }
+}
+actions {
+  A cast $cascade hold;
+  A pass priority; B pass priority;
+  A choose for $cascade choice 0 = $subject;
+
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $discard1;
+  A choose for $subject choice 0 = $discard2;
+  A pass priority; B pass priority;
+}

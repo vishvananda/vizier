@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.CON.sylvan-bounty";
+case = "Sylvan Bounty gains eight life and basic landcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Sylvan Bounty", "life-gain", "basic-landcycling", "search"];
+covers = ["119.3", "701.23", "701.24", "702.29"];
+
+state {
+  card "Sylvan Bounty" as $bounty { owner = A; controller = A; zone = hand; }
+  card "Sylvan Bounty" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Maze of Ith" as $nonbasic { owner = A; zone = library; }
+  mana A = { green: 8 };
+}
+
+actions {
+  A cast $bounty targeting B;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+}

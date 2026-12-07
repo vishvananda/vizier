@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.TSP.bonesplitter-sliver";
+case = "Bonesplitter Sliver gives all Sliver creatures +2/+0, including itself and Slivers another player controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Bonesplitter Sliver", "continuous-effect", "subtype", "power-toughness"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Bonesplitter Sliver" as $bonesplitter { owner = A; controller = A; zone = battlefield; }
+  card "Metallic Sliver" as $sliver { owner = B; controller = B; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $outsider { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

@@ -1,0 +1,252 @@
+//! Compile cardpack evidence and artifacts with Oracle Grammar.
+
+use std::{
+    collections::BTreeSet,
+    ffi::OsString,
+    fs,
+    iter::Peekable,
+    num::NonZeroUsize,
+    path::{Path, PathBuf},
+    thread,
+};
+use vizier_content_magic_compiler::{
+    CardCoverage, CardSource, CompiledCard, CoverageReport, EvidenceManifest,
+    OracleGrammarCompiler, OracleGrammarSnapshot, default_ruleset, load_cardpack,
+};
+use vizier_rules::Ruleset;
+
+use super::{
+    ToolError, create_parent, format_hash, path_argument, print_audit, read_source, require_end,
+    source_evidence, write_evidence,
+};
+
+fn published_snapshot(source: &str, archive: &Path) -> Result<OracleGrammarSnapshot, ToolError> {
+    let ids = source_ids(source).collect::<Result<_, _>>()?;
+    OracleGrammarSnapshot::load(archive, &ids)
+        .map_err(|error| ToolError::OracleGrammar(error.to_string()))
+}
+
+enum Frontend {
+    Live(Box<OracleGrammarCompiler>),
+    Published(OracleGrammarSnapshot),
+}
+
+impl Frontend {
+    fn compile(&self, line: &str, ruleset: &Ruleset) -> Result<CompiledCard, Box<CardCoverage>> {
+        match self {
+            Self::Live(compiler) => compiler.compile_json_line(line, ruleset),
+            Self::Published(snapshot) => snapshot.compile_json_line(line, ruleset),
+        }
+    }
+}
+
+pub(super) fn command(
+    command: &str,
+    arguments: &mut Peekable<impl Iterator<Item = OsString>>,
+) -> Result<(), ToolError> {
+    let published_faces = if arguments
+        .peek()
+        .is_some_and(|arg| arg == "--published-faces")
+    {
+        arguments.next();
+        Some(path_argument(arguments.next())?)
+    } else {
+        None
+    };
+    if matches!(command, "refresh-set" | "refresh-sets") {
+        let archive = published_faces.ok_or(ToolError::Usage)?;
+        return super::refresh::published_command(arguments, command == "refresh-sets", &archive);
+    }
+    if command == "build-packs" {
+        let archive = published_faces.ok_or(ToolError::Usage)?;
+        return build_packs(arguments, &archive);
+    }
+    if command == "catalog-identity" {
+        let archive = published_faces.ok_or(ToolError::Usage)?;
+        return super::catalog_identity::command(arguments, &archive);
+    }
+    if command == "class-coverage" && published_faces.is_none() {
+        return super::class_coverage::command(arguments);
+    }
+    if command == "audit" && published_faces.is_none() {
+        let source = read_source(&path_argument(arguments.next())?)?;
+        require_end(arguments)?;
+        let compiler = OracleGrammarCompiler::load()
+            .map_err(|error| ToolError::OracleGrammar(error.to_string()))?;
+        let ruleset = default_ruleset()?;
+        let report =
+            CoverageReport::from_cards(source.lines().filter(|line| !line.trim().is_empty()).map(
+                |line| {
+                    compiler
+                        .compile_json_line(line, &ruleset)
+                        .map_or_else(|coverage| *coverage, |card| card.coverage)
+                },
+            ));
+        print_audit(&report, OracleGrammarCompiler::compiler_hash().0);
+        return Ok(());
+    }
+    if command == "compiler-hash" && published_faces.is_none() {
+        require_end(arguments)?;
+        println!("{}", format_hash(OracleGrammarCompiler::compiler_hash().0));
+        return Ok(());
+    }
+    if !matches!(command, "evidence" | "build" | "verify") {
+        return Err(ToolError::Usage);
+    }
+    let source = path_argument(arguments.next())?;
+    let evidence = path_argument(arguments.next())?;
+    let artifact = if command == "evidence" {
+        None
+    } else {
+        Some(path_argument(arguments.next())?)
+    };
+    require_end(arguments)?;
+
+    let source = fs::read_to_string(source)?;
+    let frontend = if let Some(path) = published_faces {
+        Frontend::Published(published_snapshot(&source, &path)?)
+    } else {
+        let compiler = OracleGrammarCompiler::load()
+            .map_err(|error| ToolError::OracleGrammar(error.to_string()))?;
+        Frontend::Live(Box::new(compiler))
+    };
+    let Some(artifact) = artifact else {
+        return write_evidence(&source, &evidence, |line, ruleset| {
+            frontend.compile(line, ruleset)
+        })
+        .map(drop);
+    };
+    let evidence = EvidenceManifest::from_text(&fs::read_to_string(evidence)?)?;
+    let expected = match frontend {
+        Frontend::Live(compiler) => compiler.compile_cardpack_artifact(&source, &evidence)?,
+        Frontend::Published(snapshot) => snapshot.compile_cardpack_artifact(&source, &evidence)?,
+    };
+    if command == "verify" {
+        let actual = fs::read(artifact)?;
+        if actual != expected {
+            return Err(ToolError::ArtifactOutOfDate);
+        }
+        load_cardpack(&actual)?;
+    } else {
+        create_parent(&artifact)?;
+        fs::write(artifact, expected)?;
+    }
+    Ok(())
+}
+
+fn source_ids(source: &str) -> impl Iterator<Item = Result<String, serde_json::Error>> {
+    source
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| serde_json::from_str::<CardSource>(line).map(|card| card.oracle_id))
+}
+
+pub(super) fn draft_published_artifact(
+    source: &str,
+    evidence_path: &Path,
+    archive: &Path,
+) -> Result<Vec<u8>, ToolError> {
+    draft_artifact(source, evidence_path, &published_snapshot(source, archive)?)
+}
+
+fn draft_artifact(
+    source: &str,
+    evidence_path: &Path,
+    snapshot: &OracleGrammarSnapshot,
+) -> Result<Vec<u8>, ToolError> {
+    let evidence = write_evidence(source, evidence_path, |line, ruleset| {
+        snapshot.compile_json_line(line, ruleset)
+    })?;
+    Ok(snapshot.compile_cardpack_artifact(source, &evidence)?)
+}
+
+struct PackBuild {
+    source_path: PathBuf,
+    source: String,
+    evidence: PathBuf,
+    artifact: PathBuf,
+}
+
+impl PackBuild {
+    fn compile(&self, snapshot: &OracleGrammarSnapshot) -> Result<(String, Vec<u8>), ToolError> {
+        let evidence = source_evidence(&self.source, |line, ruleset| {
+            snapshot.compile_json_line(line, ruleset)
+        })?;
+        let artifact = snapshot.compile_cardpack_artifact(&self.source, &evidence)?;
+        Ok((evidence.to_text(), artifact))
+    }
+
+    fn publish(&self, output: Result<(String, Vec<u8>), ToolError>) -> Result<(), ToolError> {
+        let result = (|| {
+            let (evidence, artifact) = output?;
+            create_parent(&self.evidence)?;
+            fs::write(&self.evidence, evidence)?;
+            create_parent(&self.artifact)?;
+            fs::write(&self.artifact, artifact)?;
+            Ok::<_, ToolError>(())
+        })();
+        result.map_err(|error| {
+            ToolError::OracleGrammar(format!("{}: {error}", self.source_path.display()))
+        })
+    }
+}
+
+fn build_packs(
+    arguments: &mut Peekable<impl Iterator<Item = OsString>>,
+    archive: &Path,
+) -> Result<(), ToolError> {
+    let jobs = if arguments.peek().is_some_and(|flag| flag == "--jobs") {
+        arguments.next();
+        arguments
+            .next()
+            .and_then(|value| value.to_str()?.parse::<NonZeroUsize>().ok())
+            .ok_or(ToolError::Usage)?
+    } else {
+        NonZeroUsize::MIN
+    };
+    let jobs = jobs.min(thread::available_parallelism().unwrap_or(NonZeroUsize::MIN));
+    let mut packs = Vec::new();
+    let mut ids = BTreeSet::new();
+    while let Some(source) = arguments.next() {
+        let source_path = path_argument(Some(source))?;
+        let evidence = path_argument(arguments.next())?;
+        let artifact = path_argument(arguments.next())?;
+        let source = fs::read_to_string(&source_path)?;
+        for id in source_ids(&source) {
+            ids.insert(id?);
+        }
+        packs.push(PackBuild {
+            source_path,
+            source,
+            evidence,
+            artifact,
+        });
+    }
+    if packs.is_empty() {
+        return Err(ToolError::Usage);
+    }
+    let snapshot = OracleGrammarSnapshot::load(archive, &ids)
+        .map_err(|error| ToolError::OracleGrammar(error.to_string()))?;
+    for batch in packs.chunks(jobs.get()) {
+        if let [pack] = batch {
+            pack.publish(pack.compile(&snapshot))?;
+            continue;
+        }
+        // Only the CPU work runs in parallel. Writes and reported errors keep
+        // argument order, including callers sharing output paths.
+        thread::scope(|scope| {
+            let workers = batch
+                .iter()
+                .map(|pack| scope.spawn(|| pack.compile(&snapshot)))
+                .collect::<Vec<_>>();
+            for (pack, worker) in batch.iter().zip(workers) {
+                let output = worker.join().unwrap_or_else(|_| {
+                    Err(ToolError::OracleGrammar("cardpack worker panicked".into()))
+                });
+                pack.publish(output)?;
+            }
+            Ok::<_, ToolError>(())
+        })?;
+    }
+    Ok(())
+}

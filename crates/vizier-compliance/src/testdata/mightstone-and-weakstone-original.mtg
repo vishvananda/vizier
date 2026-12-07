@@ -1,0 +1,48 @@
+compliance = 3;
+id = "set.BRO.the-mightstone-and-weakstone";
+case = "The Mightstone and Weakstone chooses both entry modes across entries and spends exactly two restricted mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "The Mightstone and Weakstone", "choose one", "-5/-5", "until end of turn", "restricted mana"];
+covers = ["106.6", "603.6a", "608.2c", "611.2a", "613.4c", "700.2"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+definitions {
+  card @artifact { name = "Generic Artifact Payment"; mana_cost = [colorless 2]; types = [artifact]; oracle_text = "{T}: Add {C}{C}{C}{C}{C}."; }
+  card @bounce { name = "Generic Return"; types = [instant]; oracle_text = "Return target permanent to its owner's hand."; }
+  card @victim { name = "Generic Shrink Target"; types = [creature]; power = 6; toughness = 6; }
+  card @ability { name = "Generic Nonspell Payment"; types = [artifact]; oracle_text = "{C}{C}: You gain 1 life."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  mana A = { colorless: 5 };
+  card "The Mightstone and Weakstone" as $stone { owner = A; zone = A.hand; }
+  card @artifact as $payment { owner = A; zone = A.hand; }
+  card @victim as $victim { owner = B; controller = B; zone = battlefield; }
+  card @ability as $ability { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A cast $stone;
+  A choose for $stone choice 0 = [1];
+  A pass priority; B pass priority;
+  A activate $stone ability printed 2;
+  A cast $payment;
+  A cast @bounce as $return targeting $stone;
+  A activate $payment ability printed 1;
+  A cast $stone;
+  A choose for $stone choice 0 = [2];
+  A choose for $stone choice 0 = $victim;
+  A pass priority; B pass priority;
+}

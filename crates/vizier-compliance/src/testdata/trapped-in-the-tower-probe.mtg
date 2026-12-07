@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ELD.trapped-in-the-tower";
+case = "Trapped in the Tower falls off when its host gains flying and restrictions end";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Trapped in the Tower", "Aura", "flying restriction", "attack", "block", "activated ability"];
+covers = ["303.4", "508.1c", "509.1b", "602.2", "611.3b"];
+
+definitions {
+  card @host { name = "Tower Ground Host"; types = [creature]; power = 2; toughness = 4; oracle_text = "{0}: This creature gets +1/+1 until end of turn.\n{T}: Add {G}."; }
+  card @flight { name = "Tower Flight"; types = [instant]; oracle_text = "Target creature gains flying until end of turn."; }
+  card @flyer { name = "Tower Flying Near Miss"; types = [creature]; power = 1; toughness = 1; abilities { keyword flying; } }
+}
+
+state {
+  card "Trapped in the Tower" as $aura { owner = A; zone = A.hand; }
+  card @host as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $aura targeting $host;
+  A cast @flight as $flight targeting $host;
+  A activate $host ability printed 1;
+  A attack [$host] at B;
+}

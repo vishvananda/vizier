@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.INV.yavimaya-barbarian";
+case = "Yavimaya Barbarian rejects blue spells as targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Yavimaya Barbarian", "color", "protection", "targeting"];
+covers = ["601.2c", "702.16a", "702.16b"];
+
+state {
+  card "Grizzly Bears" as $legal_target { owner = B; controller = B; zone = battlefield; }
+  card "Yavimaya Barbarian" as $barbarian { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 1 };
+}
+
+actions { A cast "Unsummon" as $spell targeting $barbarian; }

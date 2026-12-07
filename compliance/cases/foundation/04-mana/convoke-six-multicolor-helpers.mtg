@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana.convoke_six_multicolor_helpers";
+case = "Six multicolor creatures can each pay one generic cost of a convoke spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "convoke", "casting", "multicolor"];
+covers = ["601.2h", "702.51"];
+
+
+state {
+  card oracle "25fb0396-7355-4ff1-8ad3-d5a82adf6cc1" as $convoker { owner = A; controller = A; zone = hand; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $helper6 { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions { A cast $convoker; }

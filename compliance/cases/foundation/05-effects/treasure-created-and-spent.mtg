@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.treasure_created_and_spent";
+case = "Strike It Rich creates a Treasure that pays for Reach Through Mists";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "treasure", "artifact", "create-token", "mana", "sacrifice"];
+covers = ["106.1", "111.10a", "602.2b", "605.1a", "605.3a", "701.21a"];
+
+state {
+  card "Strike It Rich" as $maker { owner = A; zone = hand; }
+  card "Reach Through Mists" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $maker;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast $spell;
+}

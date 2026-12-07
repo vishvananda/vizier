@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Moonwing Moth",
+  "oracle_id": "6501b3c7-fd21-4668-b647-db12f0cc23f7",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.SOK.moonwing-moth",
+    "set.SOK.moonwing-moth.activated-pump",
+    "set.SOK.moonwing-moth.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOK.moonwing-moth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SOK.moonwing-moth.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 0,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.SOK.moonwing-moth.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

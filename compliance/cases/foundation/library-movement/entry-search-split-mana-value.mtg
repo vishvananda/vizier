@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.library_movement.entry_search_split_mana_value";
+case = "A split card in the library uses the combined mana value of its halves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "mana-value", "shuffle", "split-card", "trigger", "optional", "boundary:recipient-root-order"];
+covers = ["202.3", "608.2c", "701.23b", "701.24a", "709.4b", "709.4c"];
+
+state {
+  mana A = { colorless: 2, blue: 1 };
+  zone A.library bottom_to_top {
+    card oracle "433fcba3-06b8-4f1a-a709-300838251439" as $split;
+  }
+}
+
+actions {
+  A cast oracle "47a785ed-8095-4685-8daa-02c4e2b0ffcd" as $source;
+  A choose for $source choice 0 = $source;
+}

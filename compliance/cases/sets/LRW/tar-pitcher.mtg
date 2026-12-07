@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.LRW.tar-pitcher";
+case = "Tar Pitcher sacrifices Goblins to damage a player and a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Tar Pitcher", "activated-ability", "tap", "sacrifice", "Goblin", "damage", "any-target"];
+covers = ["602.2b", "608.2c", "701.12a", "701.17a"];
+
+state {
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tar Pitcher" as $pitcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tar Pitcher" as $other_pitcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mons's Goblin Raiders" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $pitcher ability printed 1 choosing {
+    target_group 1 = [B];
+    sacrifice = $sacrifice;
+  };
+  A activate $other_pitcher ability printed 1 choosing {
+    target_group 1 = [$other];
+    sacrifice = $other_pitcher;
+  };
+}

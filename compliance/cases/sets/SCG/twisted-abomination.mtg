@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.SCG.twisted-abomination";
+case = "Twisted Abomination regenerates out of combat, consumes separate shields, expires unused shields, and optionally Swampcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Twisted Abomination", "regeneration", "swampcycling", "search", "shuffle"];
+covers = ["602.2b", "701.8a", "701.15a", "701.15b", "514.2", "702.29d", "701.23a", "701.24a"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 12, colorless: 8 };
+  card "Twisted Abomination" as $regenerator {
+    owner = A; controller = A; zone = battlefield; damage = 1;
+    controlled_since = before_current_turn;
+  }
+  card "Twisted Abomination" as $spent { owner = A; controller = A; zone = battlefield; }
+  card "Twisted Abomination" as $expiring { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $advance { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  card "Twisted Abomination" as $declining_cycler { owner = A; controller = A; zone = hand; }
+  card "Twisted Abomination" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Woodland Chasm" as $swamp { owner = A; zone = library; }
+  card "Forest" as $other_land { owner = A; zone = library; }
+}
+
+actions {
+  A activate $declining_cycler ability printed 2;
+  A choose for $declining_cycler choice 0 = [];
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $swamp;
+  A activate $spent ability printed 1;
+  A activate $spent ability printed 1;
+  A cast "Murder" as $first targeting $spent;
+  A choose for $spent choice 0 = 1;
+  A cast "Murder" as $second targeting $spent;
+  A cast "Murder" as $third targeting $spent;
+  A activate $expiring ability printed 1;
+  A activate $regenerator ability printed 1;
+  A attack [$regenerator] at B hold;
+  B block [];
+  A cast "Murder" as $destroy targeting $regenerator;
+  B attack [$advance] at A;
+  B cast "Murder" as $expired_destroy targeting $expiring;
+}

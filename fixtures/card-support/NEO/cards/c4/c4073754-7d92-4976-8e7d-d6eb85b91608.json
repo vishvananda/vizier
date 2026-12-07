@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Mothrider Patrol",
+  "oracle_id": "c4073754-7d92-4976-8e7d-d6eb85b91608",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.NEO.mothrider-patrol",
+    "set.NEO.mothrider-patrol.activated-tap-target",
+    "set.NEO.mothrider-patrol.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NEO.mothrider-patrol",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Fox\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.NEO.mothrider-patrol.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 3 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.NEO.mothrider-patrol.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

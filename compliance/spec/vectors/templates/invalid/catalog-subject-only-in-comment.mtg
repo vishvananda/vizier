@@ -1,0 +1,7 @@
+compliance = 4;
+id = "foundation.turn.catalog_subject_only_in_comment";
+template { subject @subject from "Reckless Waif // Merciless Predator"; }
+state {
+  # card @subject as $subject { owner = A; zone = battlefield; }
+}
+actions { }

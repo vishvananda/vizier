@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.mana.phyrexian_double_green_mixed";
+case = "Repeated Phyrexian symbols can be split between green mana and life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "phyrexian-mana", "life"];
+covers = ["107.4f", "601.2h"];
+
+state {
+  player A { life = 10; }
+  mana A = { colorless: 4, green: 1 };
+}
+
+actions { A cast oracle "487382ea-0050-4a3f-bcf6-0ce41d6f4ebf" as $subject; }

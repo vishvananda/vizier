@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.fixed_token_owners.source_taps";
+case = "Emmara makes just one Soldier when she and another attacker tap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "tap-trigger", "persistence:tap-fixed-token"];
+covers = ["111.2", "508.1f", "603.2", "603.3a"];
+
+state {
+  card oracle "c65ba242-3369-48a9-864f-1b1f85238f67" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$source, $other] at B;
+  checkpoint;
+  A pass priority; B pass priority;
+}

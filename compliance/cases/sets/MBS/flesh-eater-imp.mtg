@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MBS.flesh-eater-imp";
+case = "Flesh-Eater Imp stacks two sacrifice pumps and deals infect poison damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Flesh-Eater Imp", "flying", "infect", "activated-ability", "sacrifice", "power"];
+covers = ["602.2b", "608.2c", "611.2a", "701.6a", "702.9a", "702.90a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Flesh-Eater Imp" as $imp {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $second_food { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $food { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $imp ability printed 3 hold choosing { sacrifice = $food; };
+  A pass priority;
+  B pass priority;
+  A activate $imp ability printed 3 choosing { sacrifice = $second_food; };
+  A attack [$imp] at B;
+}

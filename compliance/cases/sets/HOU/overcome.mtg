@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.HOU.overcome";
+case = "Overcome affects the resolving controller's existing creatures and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Overcome", "power-toughness", "trample", "until-end-of-turn"];
+covers = ["510.1c", "611.2a", "611.2c", "514.2", "613.4c", "702.19b", "702.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 100; }
+  player B { life = 100; }
+  card "Overcome" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Crimson Kobolds" as $late_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $expiry_blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 5, colorless: 5, black: 2, red: 2 };
+  card "Dwarven Trader" as $weak { owner = A; controller = A; zone = battlefield; }
+  card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+  A cast "Goblin War Buggy" as $late;
+  A cast "Lightning Bolt" as $weak_removal targeting $weak;
+  A attack [$first, $second, $borrowed, $late] at B hold;
+  B block [$blocker -> $first, $late_blocker -> $late];
+  A cast "Bilbo's Deadly Slice" as $removal targeting $blocker;
+  B attack [] at A;
+
+}

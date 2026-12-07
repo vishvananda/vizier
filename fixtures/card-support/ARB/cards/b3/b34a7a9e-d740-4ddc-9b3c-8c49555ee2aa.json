@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Ethercaste Knight",
+  "oracle_id": "b34a7a9e-d740-4ddc-9b3c-8c49555ee2aa",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker"
+  ],
+  "set_cases": [
+    "set.ARB.ethercaste-knight",
+    "set.ARB.ethercaste-knight.exalted"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.ethercaste-knight",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ARB.ethercaste-knight.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    }
+  ]
+}

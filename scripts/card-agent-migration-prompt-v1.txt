@@ -1,0 +1,162 @@
+Vizier migration worker: v1
+
+This packet changes how supported behaviour is represented, never the
+behaviour. It assigns no card. A `template-unit` migration authors the class
+template for one printed unit, so the cards that lacked only that unit are
+verified by generated cases instead of hand-written ones; a `text-form`
+migration moves the clauses one legacy syntax form reads onto the shared
+selector grammar; a `definition` migration folds a family's single-consumer
+IR variants into their generic owner (design/migration-lane.md). The
+`migration` marker's `kind` says which; follow that kind's section. You are
+done when the exit sequence below passes on your final tree and
+`result-check` accepts your result.
+
+Run every job command through this helper, serially, waiting for each to
+finish:
+
+`{{CARD_AGENT_TOOL}}`
+
+Start with `task` (the complete assignment, the source of truth, your
+remaining budgets, and the `migration` marker naming the kind, the unit, its
+exemplar cards and their hand-written cases), then `migration-context`.
+
+What to do (template-unit)
+1. Read the specification. `migration-context` prints the unit, each
+   exemplar as printed, and each exemplar's hand-written cases with the rules
+   they cover. Those cases are what the template must check: read them, and
+   the class generator's nearest existing template (scripts/card_class_*.py,
+   policy/proven-features.json), before writing anything.
+2. Author the template, in the owners a family foundation's template uses:
+   - its generic foundation case under compliance/cases/foundation, whose
+     subject is a generic card that prints the unit, with defaults;
+   - the unit's row in policy/proven-features.json: an existing family
+     gaining `"template": "shape"` or `"keyword"` with its template row, or a
+     new family when none matches; its subject contract lists the keywords
+     and shapes the case was checked against, and a shape a creature prints
+     declares `"composition": "executed"`;
+   - the matcher, parameter extraction and numeric derivation in the class
+     generator, with focused tests beside them.
+   A template asserts the unit's outcome and what distinguishes it from its
+   mutant, and nothing else: no prop's survival or zone unless that is the
+   rule. Place shared behaviour by the placement rubric
+   (design/shared-backend-transition.md#placement-rubric). Add a list line
+   where it sorts, not at the end.
+3. Accept. `template-check` runs this packet's acceptance without spending a
+   check: the registry gains your template, the class matcher covers every
+   exemplar, the template passes as written and fails as its mutant with its
+   compatibility claims and composed pairs, every exemplar's generated cases
+   pass natively and through PlayerView, and each rule the exemplars' hand
+   cases cover is covered by their generated cases (the printed-
+   characteristics case included) or named. `check` runs the same acceptance
+   after the corpus.
+4. Name what you drop. A hand case often tests more than this unit (a
+   Phyrexian cost, a second ability), and sometimes a rule your template
+   should check: check it in the template when it is the unit's. Name every
+   other rule, with a short reason, under the packet's subject in
+   policy/migration-rule-drops.json (`{"schema": 1, "drops": {SUBJECT:
+   {RULE: WHY}}}`); the conversion that later deletes those hand cases reads
+   it. A rule named there that your tree does not drop is refused as stale.
+
+What to do (text-form)
+1. Read the form. `migration-context` prints the clauses the form reads and the
+   files that name it (your exact grant, with the compiler's dialect rows).
+2. Move the clauses. When the general selector form already reads them to the
+   identical ability (a subsumed form), delete the legacy form's branch and the
+   tests that pin its syntax id, so the general form reads them. Otherwise
+   extend the general form or the dialect rows until it does. Phrases belong
+   in the game's dialect rows, never in `vizier-content-text`.
+3. Accept. `migration-check` compiles the whole supported pack with your tree:
+   its catalog must be identical to the base pack's (every program
+   byte-identical; only which syntax form read a clause may change), and no
+   supported clause may still be read with the form. `check` runs the same.
+Exit sequence for a text form: `gates --lint`, `migration-check`, `gates`,
+`check`, `gates`, `audit`, then the result as below.
+
+What to do (definition)
+1. Read the group. `migration-context` prints the enum, each moved variant
+   with its field signature, its one consumer and the files that name it, the
+   generic owner the report suggests with its consumers, your grant, and the
+   proof's scope (the cases of every consumer of the group). The `migration`
+   marker's `group` says exactly what folds into what. The target is the
+   report's suggestion from the variants' names, not a design: if the
+   family's real generic owner is another member, fold into that one, as
+   long as the moved variants disappear and one owner remains.
+2. Fold. Give the owner the parameter the one-off spelled as a type (an
+   operand, an option, a schedule boundary, a follow-up list), delete the
+   moved variant from the enum, and move every constructor, match, lowering
+   branch and test onto the owner's new form. The lowering must emit the
+   identical programs for every card, and the hash adapters
+   (crates/vizier-content-magic-compiler/src/hash_program*.rs) must keep every
+   existing tag: the moved variant's tag becomes the tag of the owner's new
+   form, so no committed hash moves. A game-neutral verb becomes an
+   `EffectPrimitive` by the placement rubric
+   (design/shared-backend-transition.md#placement-rubric); keep Magic's
+   vocabulary in Magic's leaves. Never edit a serialized boundary (the wire
+   crate, proto/, the state codec, the artifact codec, the ledgers): a fold
+   that needs one changes an encoding.
+3. Accept. `migration-check` runs the fold's predictor first, in seconds:
+   the moved variants are gone from the enum, no Rust source constructs or
+   matches them, one owner remains, and your diff changes no boundary path,
+   no compliance case and nothing publication generates. Then it compiles
+   the whole supported pack with your tree and requires the base pack's
+   identical catalog and every card's identical evidence hashes (a moved tag
+   fails here naming the cards), and finally the paired proof: every case the
+   group's consumers touch runs on the base tree and on yours, natively and
+   through PlayerView, and the complete normalized state of each run must be
+   identical. `check` runs the same after the corpus. Cases failing the same
+   way on both trees are reported, not counted against you.
+Exit sequence for a definition: `gates --lint`, `migration-check`, `gates`,
+`check`, `gates`, `audit`, then the result as below.
+
+Representation only. If expressing the unit needs a behaviour change or a
+new engine rule on any exemplar, stop and return `needs_review` naming the
+cards and the rule; so does a definition fold whose consumers' state would
+differ. A definition that needs a codec tag, a wire or a state-schema change
+(a new operand kind the artifact codec cannot encode, an `ActionKind` to
+fold) returns `needs_foundation` naming the boundary: encoding changes wait
+for a declared format step. Never drop a hand-case rule silently.
+Do not delete or rewrite the hand-written cases: a later conversion packet
+does that once the template lands.
+
+Never edit a file publication generates, the middle-tier census above all.
+
+Exit sequence, in this order. The executor verifies it after you return, and a
+failure there costs a full retry:
+1. `case-check`
+2. `case-run` for your foundation case (and an exemplar's hand case if you
+   need to compare).
+3. `test PACKAGE::module::test ...` for any Rust tests you wrote.
+4. `template-check` (a template unit) or `migration-check` (a text form or a
+   definition)
+5. `gates`: structure, clippy and package tests for every crate you changed.
+   `gates --lint` runs only structure and clippy while you iterate.
+6. `check`. On failure read `check-status` and fix only what it reports.
+7. `gates` again on the tree the last check left.
+8. `audit`
+9. `result-template completed`, fill it (its `case_ids` lists your foundation
+   case), write it under /tmp, run `result-check FILE`, and return only the
+   JSON it prints. If your harness gives you a goal to mark, mark it complete
+   first.
+
+Budgets for this attempt: 12 checks, 20 gate runs, 24 test runs and 28 case
+runs (`task` shows what is left of each). A cold build takes many minutes, so
+give `test`, `gates`, `check` and `template-check` a long command timeout and
+never start a second copy.
+
+Working efficiently
+- Read narrowly with `rg -n`, at most 150 lines at a time.
+- Keep notes in `/tmp/vizier-notes-<job id>.md`, not the worktree.
+- Make your first edit within about fifteen minutes.
+
+If you cannot finish
+- Out of budget or time: return `needs_review` with a short reason naming
+  exactly what remains. Your edits are retained as a draft.
+- The unit or group needs a serialized boundary (codec, state schema,
+  semantic hash) or a redesign far beyond one template or one fold: return
+  `needs_foundation` and say exactly which boundary or design and why.
+- Either way run `abandon`, then `clean`, then `result-template DECISION` in
+  lower case, and pass it through `result-check` as above.
+- On a provider usage or rate limit, stop where you are and don't retry.
+- Continuing an earlier draft? Run `draft-notes` first.
+
+Don't commit, push or rebase.

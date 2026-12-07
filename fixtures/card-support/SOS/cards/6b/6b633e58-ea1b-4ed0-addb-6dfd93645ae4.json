@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Banishing Betrayal",
+  "oracle_id": "6b633e58-ea1b-4ed0-addb-6dfd93645ae4",
+  "collector_numbers": [
+    "38"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.return_nonland_artifact_owner",
+    "foundation.effects.return_nonland_creature",
+    "foundation.effects.return_nonland_enchantment",
+    "foundation.effects.return_nonland_planeswalker",
+    "foundation.effects.return_nonland_rejects_graveyard",
+    "foundation.effects.return_nonland_rejects_land",
+    "foundation.effects.return_nonland_rejects_land_creature",
+    "foundation.effects.return_nonland_then_surveil"
+  ],
+  "set_cases": [
+    "set.SOS.banishing-betrayal"
+  ]
+}

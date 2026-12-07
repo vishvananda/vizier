@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ATQ.tawnos_weaponry";
+case = "Tawnos's Weaponry pumps a creature while it remains tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Tawnos's Weaponry", "activated-ability", "continuous-effect", "duration", "power-toughness", "tap-cost", "targeting"];
+covers = ["115.1a", "502.3", "602.2b", "608.2c", "611.2a", "611.3b", "613.4c"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Tawnos's Weaponry" as $weaponry {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $weaponry ability printed 2 targeting $target;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TLE.sledding-otter-penguin";
+case = "Sledding Otter-Penguin pays three mana to put a +1/+1 counter on itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Sledding Otter-Penguin", "activated-ability", "+1/+1-counter"];
+covers = ["121.1", "122.1", "602.1"];
+
+state {
+  card "Sledding Otter-Penguin" as $otter {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $otter ability printed 1;
+}

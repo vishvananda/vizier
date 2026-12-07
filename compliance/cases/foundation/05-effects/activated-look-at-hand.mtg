@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.activated_look_at_hand";
+case = "Hand inspection reveals current cards only to the ability controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "hidden-information", "knowledge", "target", "persistence:hidden-exposure"];
+covers = ["115.1c", "400.2", "602.2b", "608.2c"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card "Glasses of Urza" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $known_one { owner = B; controller = B; zone = hand; }
+  card "Eager Cadet" as $known_two { owner = B; controller = B; zone = hand; }
+  card "Seal of Cleansing" as $future { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B;
+  checkpoint;
+  A cast "Oona's Grace" as $draw targeting B;
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.SHM.revelsong-horn";
+case = "Revelsong Horn taps itself and another creature to pump an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Revelsong Horn", "artifact", "activation", "tap another creature", "pump"];
+covers = ["106.1", "302.6", "602.1", "608.2c", "613.4", "514.2", "508.1"];
+
+definitions {}
+
+# Recipient impact: composes existing Exhaust creature payments and temporary target Pump.
+# Owners: compiler_activated_cost_exhaust.rs and compiler_activated_additional_cost.rs.
+# Foundation positive: foundation.cohort.unlabelled.
+# Foundation negative: foundation.cohort.rejects_source_self.
+# Native evidence includes payment/resolution and any cleanup or zone-change boundaries.
+# Recipient support is unverified on this base; native proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  mana A = { colorless: 1 };
+  card "Revelsong Horn" as $horn { owner = A; controller = A; zone = battlefield; }
+  card "Memnite" as $helper { owner = A; zone = A.hand; }
+  card "Loam Dryad" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $helper;
+  A activate $horn ability printed 1 targeting $attacker choosing { sacrifice = $helper; };
+  A pass priority; B pass priority;
+  A attack [$attacker] at B;
+  B attack [] at A;
+
+}

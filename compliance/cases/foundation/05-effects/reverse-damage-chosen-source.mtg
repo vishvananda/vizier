@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.reverse_damage_chosen_source";
+case = "Reverse Damage ignores other sources, then prevents and gains life for the chosen source's next damage event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "damage", "life-gain", "prevention", "source"];
+covers = ["115.1a", "120.3", "608.2c", "609.7", "615.1a", "615.7"];
+
+state {
+  mana B = { colorless: 8 };
+  mana A = { colorless: 1, white: 2 };
+  card "Aladdin's Ring" as $chosen_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Psionic Entity" as $other_source { counters = {"+0/+1": 2};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Reverse Damage" as $reverse_damage;
+  A choose for $reverse_damage choice 0 = $chosen_source;
+  A pass priority;
+  B activate $other_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+}

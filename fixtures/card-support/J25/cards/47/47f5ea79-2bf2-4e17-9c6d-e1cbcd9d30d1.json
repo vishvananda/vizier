@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Repel the Darkness",
+  "oracle_id": "47f5ea79-2bf2-4e17-9c6d-e1cbcd9d30d1",
+  "collector_numbers": [
+    "242"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_up_to_two_all_illegal",
+    "foundation.effects.tap_up_to_two_counts",
+    "foundation.effects.tap_up_to_two_duplicate",
+    "foundation.effects.tap_up_to_two_noncreature",
+    "foundation.effects.tap_up_to_two_partial_illegal",
+    "foundation.effects.tap_up_to_two_too_many",
+    "foundation.effects.tap_up_to_two_zero_draw"
+  ],
+  "set_cases": [
+    "set.ROE.repel-the-darkness"
+  ]
+}

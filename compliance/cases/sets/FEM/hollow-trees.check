@@ -1,0 +1,10 @@
+legal;
+$tapped.tapped = true;
+$tapped.counter["storage"] = absent;
+$untapped.tapped = false;
+$untapped.counter["storage"] = absent;
+$entered.tapped = true;
+$untapper.zone = A.graveyard;
+$proof.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wu Elite Cavalry",
+  "oracle_id": "7dc5d729-0553-46fb-aff7-2f0d9573837b",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.PTK.wu-elite-cavalry",
+    "set.PTK.wu-elite-cavalry.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wu-elite-cavalry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PTK.wu-elite-cavalry.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

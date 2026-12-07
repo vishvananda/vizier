@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.chosen_source_half_keeps_zero";
+case = "A half-damage shield survives rounding down to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "prevention", "source", "boundary:recipient-root-order"];
+covers = ["609.7a", "609.7b", "615.8", "615.9"];
+
+template { subject @shield from "Dark Sphere"; }
+
+
+state {
+  player A { life = 20; }
+  mana A = { red: 3, blue: 2, green: 1, colorless: 3 };
+  zone A.library bottom_to_top { card "Ornithopter" as $bottom; card "Ornithopter" as $top; }
+  card @shield as $shield { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spikeshot Goblin" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $shield ability printed 1;
+  A choose for $shield choice 0 = $pinger;
+  A activate $pinger ability printed 1 targeting A;
+  A cast "Titanic Growth" as $boost targeting $pinger;
+  A cast "Refocus" as $untap_one targeting $pinger;
+  A activate $pinger ability printed 1 targeting A;
+  A cast "Refocus" as $untap_two targeting $pinger;
+  A activate $pinger ability printed 1 targeting A;
+}

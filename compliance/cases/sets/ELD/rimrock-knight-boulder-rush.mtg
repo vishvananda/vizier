@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ELD.rimrock-knight-boulder-rush";
+case = "Boulder Rush pumps its target, exiles the Adventure card, and Rimrock Knight cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Rimrock Knight", "Boulder Rush", "adventure", "exile", "pump", "cant-block"];
+covers = ["302.6", "509.1b", "611.2a", "613.4c", "715.3", "715.4", "715.5"];
+
+state {
+  card "Rimrock Knight // Boulder Rush" as $adventure { owner = A; zone = hand; }
+  card "Rimrock Knight // Boulder Rush" as $knight {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Devoted Hero" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 2, green: 2, colorless: 2 };
+}
+
+actions {
+  A cast $adventure choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$target];
+  };
+  A cast $adventure;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+}

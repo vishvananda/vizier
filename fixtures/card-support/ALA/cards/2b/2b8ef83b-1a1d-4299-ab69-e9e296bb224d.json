@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Akrasan Squire",
+  "oracle_id": "2b8ef83b-1a1d-4299-ab69-e9e296bb224d",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker"
+  ],
+  "set_cases": [
+    "set.ALA.akrasan-squire",
+    "set.ALA.akrasan-squire.exalted"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.akrasan-squire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALA.akrasan-squire.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    }
+  ]
+}

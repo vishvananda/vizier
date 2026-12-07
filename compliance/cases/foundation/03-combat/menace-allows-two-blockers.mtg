@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.menace_allows_two_blockers";
+case = "Two creatures can block a menace attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "menace"];
+covers = ["509.1b", "702.111a"];
+
+state {
+  card "Boggart Brute" as $menacer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arachnoid" as $first { counters = {"-1/-1": 2};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Arachnoid" as $second { counters = {"-1/-1": 2};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$menacer] at B hold;
+  B block [$first -> $menacer, $second -> $menacer];
+}

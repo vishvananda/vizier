@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Concordia Pegasus",
+  "oracle_id": "93c35f9e-3346-4269-b1af-df9f216bfd7a",
+  "collector_numbers": [
+    "304"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M20.concordia-pegasus",
+    "set.M20.concordia-pegasus.flying",
+    "set.M21.concordia-pegasus",
+    "set.M21.concordia-pegasus.flying",
+    "set.RNA.concordia-pegasus",
+    "set.RNA.concordia-pegasus.flying",
+    "set.RTR.concordia-pegasus",
+    "set.RTR.concordia-pegasus.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.concordia-pegasus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Pegasus\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M20.concordia-pegasus.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

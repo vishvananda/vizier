@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.HOU.manticore-eternal";
+case = "Manticore Eternal attacks while a tapped copy stays back and Afflict resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "combat", "afflict", "life-loss"];
+covers = ["509.1h", "603.2", "603.3", "608.2", "702.130", "508.1d"];
+
+state {
+  card "Manticore Eternal" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $blocker { counters = {"-1/-1": 1, "+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  card "Manticore Eternal" as $unable { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority; B pass priority;
+}

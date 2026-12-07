@@ -1,0 +1,14 @@
+legal;
+$creature_arrest.zone = A.graveyard;
+$walker_arrest.zone = A.graveyard;
+$creature_removal.zone = A.graveyard;
+$walker_removal.zone = A.graveyard;
+$creature_target.zone = battlefield;
+$creature_target.controller = A;
+$walker_target.zone = battlefield;
+$walker_target.controller = A;
+$walker_target.counter["loyalty"] = 3;
+$opponent_artifact.zone = battlefield;
+stack.objects = [];
+$retained_target.zone = exile;
+$retaining_arrest.zone = battlefield;

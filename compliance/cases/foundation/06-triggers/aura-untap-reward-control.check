@@ -1,0 +1,11 @@
+legal;
+$aura.zone = battlefield;
+$creature.zone = battlefield;
+$creature.counter["+1/+1"] = 2;
+$creature.power = 4;
+$creature.toughness = 4;
+$drawn.zone = B.hand;
+A.life = 20;
+B.life = 22;
+stack.objects = [];
+$creature.controller = A;

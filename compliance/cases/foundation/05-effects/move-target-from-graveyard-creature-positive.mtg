@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.move_target_from_graveyard_creature_positive";
+case = "A creature card returns from the graveyard to its owner’s hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "creature", "graveyard", "targeting"];
+covers = ["108.3", "115.1a", "601.2c"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $eligible { owner = A; zone = graveyard; };
+  mana A = { black: 1 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast oracle "cbc9c731-181a-4f00-a7b0-eb7e56eac2ea" as $return_spell targeting $eligible;
+}

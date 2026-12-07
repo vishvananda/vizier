@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.LCI.poison-dart-frog";
+case = "Poison Dart Frog pays all five colored costs, kills with temporary deathtouch, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Poison Dart Frog", "reach", "mana ability", "any color", "deathtouch", "duration"];
+covers = ["702.17a", "605.1a", "605.3a", "702.2a", "611.2a"];
+
+state {
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Poison Dart Frog" as $mana_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $expiry_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $white_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $black_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $red_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $green_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $toucher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Poison Dart Frog" as $reacher { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $late_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wind Drake" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $mana_source ability printed 2 producing blue;
+  A activate $white_source ability printed 2 producing white;
+  A activate $black_source ability printed 2 producing black;
+  A activate $red_source ability printed 2 producing red;
+  A activate $green_source ability printed 2 producing green;
+  A cast "Fusion Elemental" as $payment_spell;
+  A activate $toucher ability printed 3;
+  A activate $expiry_source ability printed 3;
+  A attack [$toucher, $flyer] at B hold;
+  B block [$blocker -> $toucher, $reacher -> $flyer];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$late_attacker] at A hold;
+  A block [$expiry_source -> $late_attacker];
+}

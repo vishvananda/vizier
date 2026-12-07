@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.FEM.hollow-trees";
+case = "Hollow Trees adds a storage counter only while tapped and spends it for green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Hollow Trees", "land", "storage-counter", "mana", "upkeep", "tap"];
+covers = ["122.1", "305.4", "503.1", "603.1", "603.2", "603.3", "602.2b", "605.1a", "608.2c"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card "Hollow Trees" as $tapped {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Hollow Trees" as $untapped {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Hollow Trees" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Twiddle" as $untapper { owner = A; zone = hand; }
+  card "Vitalize" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $tapped choice 0 = tap;
+  A pass priority;
+  B pass priority;
+  A cast $untapper targeting $tapped;
+  A choose for $untapper choice 0 = untap;
+  A activate $tapped ability printed 4 choosing { variable x = 1; };
+  A cast $proof;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $entered;
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.threshold.loss";
+case = "Leaving seven cards removes both the Threshold bonus and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "threshold", "graveyard", "continuous-effect"];
+covers = ["207.2c", "604.1", "611.3a", "613.4c", "702.9a"];
+# Owners: compiler_threshold.rs; permanent-condition evaluation; static_render_modifier.rs.
+# Recipient support is unverified on this base; native evidence is not admission.
+
+state {
+  card "Petrified Field" as $retriever { owner = B; controller = A; zone = battlefield; }
+  card "Mystic Zealot" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mystic Zealot" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = A; zone = graveyard; }
+  card "Annul" as $A1 { owner = A; zone = A.graveyard; }
+  card "Annul" as $A2 { owner = A; zone = A.graveyard; }
+  card "Annul" as $A3 { owner = A; zone = A.graveyard; }
+  card "Annul" as $A4 { owner = A; zone = A.graveyard; }
+  card "Annul" as $A5 { owner = A; zone = A.graveyard; }
+  card "Annul" as $A6 { owner = A; zone = A.graveyard; }
+  card "Annul" as $B1 { owner = B; zone = B.graveyard; }
+  card "Annul" as $B2 { owner = B; zone = B.graveyard; }
+  card "Annul" as $B3 { owner = B; zone = B.graveyard; }
+  card "Annul" as $B4 { owner = B; zone = B.graveyard; }
+  card "Annul" as $B5 { owner = B; zone = B.graveyard; }
+  card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $retriever ability printed 2 targeting $land;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

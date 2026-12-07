@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Dauthi Embrace",
+  "oracle_id": "b19a7ae7-3af5-4aa6-80e1-8888054427de",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.effects.activated_target_banding_rejects_noncreature",
+    "foundation.effects.target_banding_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TMP.dauthi-embrace"
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ONS.essence-fracture";
+case = "Essence Fracture returns two target creatures to their owners' hands and cycles for two generic and one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Essence Fracture", "bounce", "targeting", "two targets", "cycling"];
+covers = ["608.2c", "701.10a", "702.29a"];
+
+state {
+  mana A = { blue: 6, colorless: 2 };
+  card "Essence Fracture" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+  card "Balduvian Bears" as $first {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Barbarian Horde" as $second {
+    owner = B; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A cast "Essence Fracture" as $fracture choosing { target_group 1 = [$first, $second]; };
+}

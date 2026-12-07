@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M11.ember-hauler";
+case = "Ember Hauler sacrifices itself to deal 2 damage to a player or creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Ember Hauler", "activated-ability", "sacrifice", "damage", "any-target"];
+covers = ["115.1a", "602.2b", "608.2c", "701.17a", "120.3a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Ember Hauler" as $hauler_player { owner = A; controller = A; zone = battlefield; }
+  card "Ember Hauler" as $hauler_creature { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $hauler_player ability printed 1 targeting B;
+  A activate $hauler_creature ability printed 1 targeting $creature;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.AKH.limits-of-solidarity";
+case = "Limits of Solidarity untaps and lends haste and control until cleanup and cycles to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Limits of Solidarity", "control", "untap", "haste", "cleanup"];
+covers = ["115.1a", "302.6", "608.2b", "608.2c", "611.2a", "613.1b", "701.21a", "702.10a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Steadfast Sentinel" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Steadfast Sentinel" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  mana A = { colorless: 5, red: 1 };
+  card "Limits of Solidarity" as $cycler { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A cast "Limits of Solidarity" as $spell targeting $target;
+  A attack [$target] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

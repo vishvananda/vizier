@@ -1,0 +1,16 @@
+legal;
+$pilot1.tapped = true;
+$pilot2.tapped = true;
+$pilot1.zone = battlefield;
+$pilot2.zone = battlefield;
+$first.zone = battlefield;
+$second.zone = battlefield;
+$first.tapped = true;
+$second.tapped = true;
+$first.card_types = ["Artifact"];
+$second.card_types = ["Artifact"];
+$idle.card_types = ["Artifact"];
+$idle.tapped = false;
+$first.subtypes = ["Vehicle"];
+$second.subtypes = ["Vehicle"];
+stack.objects = [];

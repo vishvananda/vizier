@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "The Wandering Rescuer",
+  "oracle_id": "b8ef65df-f8e7-44e3-9864-9c127232a2b6",
+  "collector_numbers": [
+    "41",
+    "351",
+    "406"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.casting.flash_near_miss",
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.effects.oracle-controlled-subtype-hexproof-opponent-spell",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost"
+  ],
+  "set_cases": [
+    "set.DSK.the-wandering-rescuer"
+  ]
+}

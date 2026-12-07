@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.multikicker.generic_once";
+case = "Generic multikicker generic-once preserves elected payments and their entry outcome";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "multikicker", "casting", "trigger", "life"];
+covers = ["601.2b", "601.2f", "603.2", "702.33"];
+
+definitions {
+  card @subject {
+    name = "Generic Repeated Cost Creature";
+    mana_cost = [colored white 1]; colors = [white];
+    types = [creature]; power = 2; toughness = 3;
+    oracle_text = "Multikicker {2}\nWhen this creature enters, you gain 3 life for each time it was kicked.";
+  }
+}
+state {
+  player A { life = 20; }
+  mana A = { white: 3 };
+  card @subject as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject choosing { choice 0 = 1; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

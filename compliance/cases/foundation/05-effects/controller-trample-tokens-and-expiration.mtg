@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.effects.controller_trample_tokens_and_expiration";
+case = "Printed Conclave Guildmage grants trample and a vigilant token, then its grants expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "trample", "token", "vigilance", "duration", "controller"];
+covers = ["611.2a", "611.2c", "514.2", "702.19", "702.20", "111.2"];
+
+
+state {
+  card "Forest" as $green_land { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $later_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $scout { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Silent Attendant" as $retaliator { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = A.library; }
+  card "Forest" as $b_draw { owner = B; zone = B.library; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, colorless: 5, white: 1, red: 1 };
+  card "Conclave Guildmage" as $trample_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Conclave Guildmage" as $token_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Durkwood Boars" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $trample_source ability printed 1;
+  A activate $token_source ability printed 2 creating $elf_knight;
+  A cast "Unnatural Speed" as $haste targeting $elf_knight;
+  A attack [$attacker, $scout, $elf_knight] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 3];
+  B attack [$retaliator] at A hold;
+  A block [$elf_knight -> $retaliator];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$later_blocker -> $attacker];
+}

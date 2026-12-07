@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.KLD.impeccable-timing";
+case = "Impeccable Timing deals exactly 3 damage to attacking and blocking creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "damage", "targeting", "white"];
+covers = ["115.1a", "120.3", "509.1a"];
+
+state {
+  mana B = { white: 4 };
+  card "Kraken Hatchling" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Kraken Hatchling" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$target -> $attacker];
+  B cast "Impeccable Timing" as $spell targeting $target hold;
+  B cast "Impeccable Timing" as $second_spell targeting $attacker;
+}

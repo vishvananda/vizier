@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.case.opponent_end";
+case = "A Case does not solve at an opponent end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "case", "solved"];
+covers = ["719.2", "719.3a", "719.3b", "719.3c", "702.169"];
+
+state {
+  card "Forest" as $forest0 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest3 { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Case of the Locked Hothouse" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+}

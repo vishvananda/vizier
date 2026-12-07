@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TMT.putrid-pals";
+case = "Putrid Pals gets exactly two entry counters after a departure and its deathtouch kills a larger blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "disappear", "departure-history"];
+covers = ["207.2c", "400.7", "603.4", "614.12"];
+# Owner: compiler_revolt, existing typed departure query and game/revolt history.
+# Positive and negative proof: foundation.disappear.entry_counters, foundation.disappear.no_departure.
+# Recipient impact: existing entry replacement and trigger/choice shapes; recipient support unverified on this base.
+
+
+state {
+  mana A = { black: 8 };
+  card "Putrid Pals" as $ordinary { owner = A; zone = hand; }
+  card "Putrid Pals" as $enabled { owner = A; zone = hand; }
+  card "Putrid Pals" as $fighter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lotus Petal" as $relic { owner = A; controller = A; zone = battlefield; }
+  card "Suntail Hawk" as $blocker { counters = {"+0/+1": 9}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ordinary;
+  A activate $relic ability printed 1 producing black;
+  A cast $enabled;
+  A attack [$fighter] at B hold;
+  B block [$blocker -> $fighter];
+}

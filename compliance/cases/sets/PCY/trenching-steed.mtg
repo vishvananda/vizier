@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.PCY.trenching-steed";
+case = "Trenching Steed sacrifices a land to get +0/+3 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Trenching Steed", "activated-ability", "sacrifice", "land", "self-pump", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  card "Trenching Steed" as $steed {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $steed ability printed 1 choosing { sacrifice = $land; };
+  A pass priority;
+  B pass priority;
+}

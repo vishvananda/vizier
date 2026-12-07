@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.TSP.liege-of-the-pit";
+case = "Liege of the Pit casts normally or face down, morphs, sacrifices another creature, and tramples over a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Liege of the Pit", "flying", "trample", "upkeep", "sacrifice", "morph"];
+covers = ["603.2", "701.21a", "702.9a", "702.19", "702.37", "708.2"];
+
+state {
+  card "Liege of the Pit" as $morph { owner = A; controller = A; zone = hand; }
+  card "Liege of the Pit" as $normal { owner = A; controller = A; zone = hand; }
+  card "Liege of the Pit" as $face_down { owner = A; controller = A; zone = hand; }
+  card "Liege of the Pit" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $advance { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $fodder { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $blocker { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { black: 18 };
+}
+
+actions {
+  A cast $normal;
+  A activate $face_down ability printed 3;
+  A activate $morph ability printed 3;
+  A activate $morph ability printed 3;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $source choice 0 = $fodder;
+  B attack [$source] at A hold;
+  A block [$blocker -> $source];
+  B assign combat_damage from $source = [$blocker: 2, A: 5];
+}

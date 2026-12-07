@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.TMT.karai-s-technique";
+case = "Karai's Technique uses Sneak to choose both pumps on different creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Karai's Technique", "sneak", "choose-one-or-both", "pump", "until-end-of-turn"];
+covers = ["601.2b", "601.2c", "608.2c", "611.2a", "702.190a", "702.190b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, black: 1 };
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $plus { owner = B; controller = B; zone = battlefield; }
+  card "Bonebreaker Giant" as $minus { owner = B; controller = B; zone = battlefield; }
+  card "Karai's Technique" as $technique { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $technique hold choosing {
+    mode_group 1 = [mode 2];
+    mode_group 2 = [mode 1, mode 2];
+    target_group 1 = [$plus];
+    target_group 2 = [$minus];
+    sacrifice = $attacker;
+  };
+  A pass priority; B pass priority;
+}

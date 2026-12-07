@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Centaur Healer",
+  "oracle_id": "ff435f84-73ab-4a16-8af6-6576af4e4edb",
+  "collector_numbers": [
+    "219"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.RTR.centaur-healer",
+    "set.RTR.centaur-healer.enters-gain-life"
+  ]
+}

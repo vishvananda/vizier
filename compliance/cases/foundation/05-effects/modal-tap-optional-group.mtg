@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.modal_tap_optional_group";
+case = "Urza's Rebuff taps both creatures chosen for its second mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "tap", "targeting"];
+covers = ["115.1a", "601.2b", "601.2c", "701.26a", "700.2"];
+
+state {
+  mana A = { colorless: 1, blue: 2 };
+  card oracle "db3b294a-87b1-4dda-b1f6-ea63a9722faf" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = battlefield; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $second { owner = B; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$first, $second]; };
+}

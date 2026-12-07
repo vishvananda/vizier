@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.conditional_haste_printed_prefix";
+case = "A red opponent creature and a controlled red land do not grant conditional haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "conditional-keyword", "color", "controller"];
+covers = ["302.6", "508.1c", "508.1f", "611.3b", "702.80a"];
+
+state {
+  mana A = { colorless: 5, red: 1 };
+  card oracle "08842aa3-f923-46e9-a106-f542331e9cc1" as $lace { owner = A; zone = hand; }
+  card oracle "7efd5d62-6da2-428a-98e3-5b842f668656" as $red { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "5f7a4ffb-83f7-46e5-b0a7-c8b068af6969" as $subject { owner = A; controller = A; zone = hand; }
+}
+actions { A cast $lace targeting $land; A cast $subject; }

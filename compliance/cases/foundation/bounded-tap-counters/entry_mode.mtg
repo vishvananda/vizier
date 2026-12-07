@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.bounded_tap_counters.entry_mode";
+case = "Subcommander T'Pol taps and stuns an artifact through its chosen entry mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:bounded-tap-counters", "entry-trigger", "modal", "stun"];
+covers = ["122.1d", "603.3c", "603.3d", "608.2b", "608.2c", "701.26a"];
+
+state {
+  mana A = { colorless: 2, blue: 1 };
+  card oracle "e6973668-4ea7-4920-82a5-73abfc1c9fd5" as $tpol { owner = A; zone = hand; }
+  card oracle "f2c43b85-8c42-4b23-84c2-bec8d6230039" as $skiff { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $tpol;
+  A choose for $tpol choice 0 = 2;
+  A choose for $tpol choice 0 = $skiff;
+  A pass priority;
+  B pass priority;
+}

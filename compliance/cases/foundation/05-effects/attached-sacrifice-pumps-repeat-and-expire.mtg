@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.effects.attached_sacrifice_pumps_repeat_and_expire";
+case = "Repeated attached pumps and controller mass pumps expire after their sources leave";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability"];
+covers = ["303.4", "602.2", "608.2", "611.2", "701.17"];
+
+
+state {
+  mana A = { red: 2, green: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "77849657-c872-4d54-9149-a08bbe90f787" as $repeat { owner = A; zone = hand; }
+  card oracle "77849657-c872-4d54-9149-a08bbe90f787" as $mass { owner = A; zone = hand; }
+  card oracle "9d437391-d476-4976-8714-6a1d3185ab52" as $shield { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $sacrificed { owner = B; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $paid_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $paid_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $shielded { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $friendly { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $repeat targeting $host;
+  A cast $mass targeting $sacrificed;
+  A cast $shield targeting $shielded;
+  A activate $repeat ability printed 2 choosing { sacrifice = $paid_one; };
+  A activate $repeat ability printed 2 choosing { sacrifice = $paid_two; };
+  A activate $mass ability printed 3 choosing { sacrifice = $sacrificed; };
+  A activate $shield ability printed 3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

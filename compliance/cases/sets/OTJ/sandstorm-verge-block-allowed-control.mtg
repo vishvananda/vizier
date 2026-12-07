@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.OTJ.sandstorm-verge-block-allowed-control";
+case = "Sandstorm Verge makes colorless mana and prevents a target creature from blocking this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Sandstorm Verge", "colorless", "block", "sorcery-speed", "this-turn"];
+covers = ["106.1a", "605.1a", "509.1b", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0, colorless: 4 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Yoked Ox" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Sandstorm Verge" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Sandstorm Verge" as $block_source { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $mana_source ability printed 1;
+  A cast "Spatial Contortion" as $payment targeting $witness;
+  A payment spend colorless from $mana_source;
+  A payment spend colorless;
+  A payment commit;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.escalate.resistance_indestructible_active";
+case = "The selected creature survives a destroy effect while an unprotected control does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+state {
+  mana A = { green: 1, black: 4, colorless: 3 };
+  card oracle "bffdfe7b-f17a-41b6-a460-80280fe497d4" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $recipient { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $first { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $second { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 3]; target_group 1 = [$recipient]; };
+  A cast $first targeting $recipient;
+  A cast $second targeting $other;
+}

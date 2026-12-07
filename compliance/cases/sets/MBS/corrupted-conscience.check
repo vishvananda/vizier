@@ -1,0 +1,18 @@
+legal;
+$aura.zone = A.graveyard;
+$remaining_aura.zone = battlefield;
+$creature.owner = B;
+$creature.controller = B;
+$creature.zone = battlefield;
+$remaining_creature.owner = B;
+$remaining_creature.controller = A;
+$other.controller = A;
+$blocker.counter["-1/-1"] = 1;
+$blocker.damage = 1;
+$blocker.power = -1;
+$blocker.toughness = 7;
+B.counter["poison"] = 1;
+B.life = 20;
+A.life = 19;
+A.counter["poison"] = absent;
+stack.objects = [];

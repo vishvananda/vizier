@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.pooling_venom_departure_control";
+case = "Pooling Venom alone applies two to the departed land controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "oracle", "packet-counterexample"];
+covers = ["303.4a", "603.2", "603.3", "608.2h", "701.8a", "119.3"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, blue: 1, colorless: 5 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $unrelated { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "4933c2a9-0ef7-4b59-8c55-faa1cb3abbc2" as $aura targeting $land;
+  A pass priority;
+  B activate $unrelated ability printed 1;
+  B activate $land ability printed 1;
+  B pass priority;
+  A activate $aura ability printed 3;
+}

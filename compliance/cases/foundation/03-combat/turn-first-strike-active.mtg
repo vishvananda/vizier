@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.combat.turn_first_strike_active";
+case = "A turn-scoped first striker survives its equal blocker without granting first strike to a nearby creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "first-strike", "controller-turn"];
+covers = ["109.5", "611.3a", "510.4", "702.7a", "702.7b"];
+
+state {
+  card "Pouncing Lynx" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Coral Eel" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Coral Eel" as $bystander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Coral Eel" as $other_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject, $bystander] at B hold;
+  B block [$blocker -> $subject, $other_blocker -> $bystander];
+}

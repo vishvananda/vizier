@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Ogre Resister",
+  "oracle_id": "d626bd7f-c993-49ff-b05b-262330d8540c",
+  "collector_numbers": [
+    "72"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MBS.ogre-resister"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.ogre-resister",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Ogre\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

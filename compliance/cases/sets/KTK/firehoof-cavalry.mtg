@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.KTK.firehoof-cavalry";
+case = "Firehoof Cavalry gains +2/+0 and trample for the turn and tramples excess combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Firehoof Cavalry", "activated-ability", "combat", "power-toughness", "trample", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "611.2a", "613.4c", "702.19a"];
+
+state {
+  card "Firehoof Cavalry" as $cavalry { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, red: 1 };
+}
+
+actions {
+  A activate $cavalry ability printed 1;
+  A attack [$cavalry] at B hold;
+  B block [$blocker -> $cavalry];
+  A assign combat_damage from $cavalry = [$blocker: 1, B: 2];
+}

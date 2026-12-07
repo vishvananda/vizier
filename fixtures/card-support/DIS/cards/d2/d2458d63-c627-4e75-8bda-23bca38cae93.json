@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Psychic Possession",
+  "oracle_id": "d2458d63-c627-4e75-8bda-23bca38cae93",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_opponent_draw_accept",
+    "foundation.effects.aura_opponent_draw_decline",
+    "foundation.effects.aura_opponent_draw_wrong_chooser",
+    "foundation.effects.aura_opponent_ignores_controller",
+    "foundation.effects.aura_opponent_rejects_self",
+    "foundation.effects.aura_opponent_skip_draw"
+  ],
+  "set_cases": [
+    "set.DIS.psychic-possession"
+  ]
+}

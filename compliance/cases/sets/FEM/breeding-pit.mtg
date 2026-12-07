@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.FEM.breeding-pit";
+case = "Breeding Pit creates a Thrull token at your end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Breeding Pit", "trigger", "upkeep", "end-step", "create-token", "sacrifice"];
+covers = ["111.1", "111.3", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Breeding Pit" as $pit {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

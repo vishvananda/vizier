@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOI.geier-reach-bandit-vildin-pack-alpha";
+case = "Bandit transforms after a spellless turn and Alpha transforms the next Werewolf you cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "werewolf", "transform", "upkeep", "enters-the-battlefield"];
+covers = ["603.2", "603.4", "701.27a", "701.28a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { spells_cast = 0; }
+  player B { spells_cast = 0; }
+  card oracle "64720167-b88b-47f7-bfc1-d5e005c9fd68" as $bandit { owner = A; controller = A; zone = battlefield; face = front; controlled_since = before_current_turn; }
+  card oracle "29b22d41-4c6e-46de-8553-983d05f12f0f" as $werewolf { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $werewolf;
+  A choose for $bandit choice 0 = true;
+}

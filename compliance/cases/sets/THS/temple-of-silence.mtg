@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.THS.temple-of-silence";
+case = "Temple of Silence enters tapped, scries one, and taps for either of its colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Temple of Silence", "land", "enters-tapped", "scry", "optional-choice", "two-color-mana", "tap"];
+covers = ["106.1", "305.1", "305.4", "305.6", "603.2", "603.6a", "608.2c", "605.1a", "605.3b", "701.22a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Temple of Silence" as $entrant { owner = A; controller = A; zone = A.hand; }
+  card "Temple of Silence" as $white_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  card "Temple of Silence" as $black_source {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $extra_bottom;
+    card "Plains" as $extra_top;
+    card "Island" as $first;
+  }
+  card "Bandage" as $white_spell { owner = A; zone = A.hand; }
+  card "Nighthaze" as $black_spell { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $entrant;
+  A pass priority;
+  B pass priority;
+  A choose for $entrant choice 0 = ordered [$first];
+  A activate $black_source ability printed 3 producing black;
+  A cast $black_spell targeting $witness hold;
+  A payment spend black;
+  A payment commit;
+  A activate $white_source ability printed 3 producing white;
+  A cast $white_spell targeting A hold;
+  A payment spend white;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

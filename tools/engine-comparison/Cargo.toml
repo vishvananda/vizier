@@ -1,0 +1,36 @@
+[package]
+name = "engine-comparison"
+version = "0.1.0"
+edition = "2024"
+publish = false
+default-run = "engine-comparison"
+
+[workspace]
+
+[features]
+allocations = []
+instruction-counts = []
+scan-profiling = ["vizier-magic/scan-profiling"]
+
+[[bin]]
+name = "engine-scan-profile"
+path = "src/bin/engine-scan-profile.rs"
+required-features = ["scan-profiling"]
+
+[dependencies]
+vizier-magic = { path = "../../crates/vizier-magic", features = ["search-journal-experiment"] }
+vizier-core = { path = "../../crates/vizier-core" }
+vizier-content-magic = { path = "../../crates/vizier-content-magic" }
+vizier-content-magic-compiler = { path = "../../crates/vizier-content-magic-compiler", features = ["oracle-grammar"] }
+vizier-engine = { path = "../../crates/vizier-engine" }
+cantrip-engine = { path = "../../../cantrip-rs/crates/cantrip-engine" }
+cantrip-script = { path = "../../../cantrip-rs/crates/cantrip-script" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = { version = "0.2", default-features = false }
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+debug = 0
+incremental = false

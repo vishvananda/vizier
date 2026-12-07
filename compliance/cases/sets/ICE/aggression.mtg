@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ICE.aggression";
+case = "Aggression grants first strike and trample and destroys its enchanted creature at its controller's end step only when that creature did not attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Aggression", "attachment", "aura", "boundary:recipient-root-order", "combat", "destruction", "end-step", "first-strike", "trample", "trigger"];
+covers = ["303.4", "508.1", "510.4", "513.1", "603.1", "603.2", "603.3", "603.3b", "608.2c", "701.8", "702.7a", "702.7b", "702.19a", "702.19b"];
+
+state {
+  card "Centaur Courser" as $raider {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $idler {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dakmor Scorpion" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player B { life = 20; }
+  mana A = { red: 6 };
+}
+
+actions {
+  A cast "Aggression" as $raider_aura targeting $raider;
+  A cast "Aggression" as $idler_aura targeting $idler;
+  A attack [$raider] at B hold;
+  B block [$blocker -> $raider];
+  A assign combat_damage from $raider = [$blocker: 1, B: 2];
+  A pass priority;
+  B pass priority;
+  A choose for $raider_aura choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

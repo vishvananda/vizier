@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.WOE.gingerbread-hunter-puny-snack";
+case = "Gingerbread Hunter creates a Food on entry and Puny Snack gives its target -2/-2 for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Gingerbread Hunter", "Puny Snack", "food", "adventure", "minus-two-minus-two", "until-end-of-turn"];
+covers = ["701.4a", "701.16a", "613.4b", "611.2a", "715.3d"];
+
+state {
+  player B { life = 20; }
+  card "Gingerbread Hunter // Puny Snack" as $snack { owner = A; controller = A; zone = A.hand; }
+  card "Kalonian Tusker" as $target { owner = B; controller = B; zone = battlefield; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 5, green: 1, black: 2 };
+}
+
+actions {
+  A cast $snack choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$target];
+  };
+  A cast $snack;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

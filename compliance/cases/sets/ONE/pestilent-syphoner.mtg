@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ONE.pestilent-syphoner";
+case = "Pestilent Syphoner deals combat damage and gives its toxic value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "combat", "toxic", "poison"];
+covers = ["510.1", "702.164a", "702.164b", "702.164c", "702.9", "509.1b", "509.1c"];
+
+state {
+  mana A = { green: 3 };
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Pestilent Syphoner" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [];
+}

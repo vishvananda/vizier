@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.LRW.eyeblight-s-ending";
+case = "Eyeblight's Ending destroys a non-Elf creature and leaves an Elf creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Eyeblight's Ending", "destroy", "targeting", "non-Elf", "creature"];
+covers = ["115.1a", "608.2c", "701.8a"];
+
+state {
+  card "Cabal Evangel" as $human { owner = B; controller = B; zone = battlefield; }
+  card "Cylian Elf" as $elf { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast "Eyeblight's Ending" as $spell targeting $human;
+  A pass priority;
+  B pass priority;
+}

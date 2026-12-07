@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "name": "Shrike Force",
+  "oracle_id": "d014b02f-a8b8-4b97-96e0-f588792069f0",
+  "collector_numbers": [
+    "31"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice",
+    "foundation.combat.double_strike_one_power_blocked_hits_twice",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.BLB.shrike-force",
+    "set.BLB.shrike-force.double-strike",
+    "set.BLB.shrike-force.flying",
+    "set.BLB.shrike-force.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BLB.shrike-force",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.BLB.shrike-force.double-strike",
+      "template": "foundation.combat.double_strike_one_power_blocked_hits_twice",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.shrike-force.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BLB.shrike-force.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

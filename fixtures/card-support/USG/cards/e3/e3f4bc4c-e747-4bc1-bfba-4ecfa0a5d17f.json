@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Hawkeater Moth",
+  "oracle_id": "e3f4bc4c-e747-4bc1-bfba-4ecfa0a5d17f",
+  "collector_numbers": [
+    "259"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.USG.hawkeater-moth",
+    "set.USG.hawkeater-moth.flying",
+    "set.USG.hawkeater-moth.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.hawkeater-moth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.USG.hawkeater-moth.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.USG.hawkeater-moth.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

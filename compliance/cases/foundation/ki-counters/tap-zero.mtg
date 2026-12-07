@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.ki-counters.tap-zero";
+case = "X may be zero while the fixed mana cost is still paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "ki-counters", "boundary:recipient-root-order"];
+covers = ["122.1", "603.2", "603.3", "608.2d", "601.2b", "602.2b"];
+# Shared counter changes: vizier-engine::counter; exact payments: counter_cost::plan_quantities.
+# Paired execution and recipient-root-order audit cover the issued action and payment boundaries.
+
+state {
+  card oracle "bb23221a-f1d0-421d-9769-132e2b26b804" as $subject { owner = A; controller = A; zone = battlefield; counters = {"ki": 2, "charge": 4}; }
+  mana A = { colorless: 3 };
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $third { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $subject ability printed 2 choosing { variable x = 0; target_group 1 = []; };
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M19.prodigious-growth";
+case = "Prodigious Growth gives +7/+7 and trample, pushing excess combat damage through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Prodigious Growth", "aura", "power-toughness", "trample", "combat", "damage"];
+covers = ["303.4", "611.3b", "613.4c", "702.19a", "702.19b"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 6 };
+  card "Balduvian Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Prodigious Growth" as $growth targeting $bear;
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+  A assign combat_damage from $bear = [$blocker: 1, B: 8];
+}

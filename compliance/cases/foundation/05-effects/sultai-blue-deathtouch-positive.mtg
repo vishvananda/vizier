@@ -1,0 +1,50 @@
+compliance = 5;
+id = "foundation.auras.sultai_blue_deathtouch_positive";
+case = "Attached color conditions lose conditional deathtouch while blue support remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5",  "aura",  "conditional-keyword",  "color",  "controller"];
+covers = ["303.4",  "611.3b",  "702.2a"];
+
+state {
+  mana A = { red: 1,  black: 1,  colorless: 2 };
+  card oracle "59410454-93ff-41f0-ab62-cdaf156163d0" as $aura {
+    owner = A;
+    zone = A.hand;
+  }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $target {
+    counters = { "+1/+1": 1 };
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "37688720-03de-4eca-a82d-a0afe8d58adc" as $support {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "37688720-03de-4eca-a82d-a0afe8d58adc" as $opponent_support {
+    owner = A;
+    controller = B;
+    zone = battlefield;
+  }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $other {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker {
+    counters = { "-1/-1": 1 };
+    owner = B;
+    controller = B;
+    zone = battlefield;
+  }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

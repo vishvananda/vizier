@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.combat.delayed_sacrifice_requires_control";
+case = "The ability controller can't sacrifice the creature after another player takes control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "sacrifice", "delayed-trigger", "control", "boundary:recipient-root-order", "persistence:delayed-sacrifice"];
+covers = ["113.7a", "603.7e", "609.3", "701.21a"];
+
+state {
+  card "Time Elemental" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Old Man of the Sea" as $stealer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $stealer ability printed 2 targeting $attacker hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

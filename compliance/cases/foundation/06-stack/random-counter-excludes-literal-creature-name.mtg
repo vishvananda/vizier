@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.stack.random_counter_excludes_literal_creature_name";
+case = "The Goblin Artisans name excludes a spell from a Necrotic Ooze borrowing the same ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "boundary:recipient-root-order", "activation", "targeting", "card-name", "stack"];
+covers = ["201.5", "602.2b", "601.2c", "608.2b"];
+
+state {
+  card oracle "ec85a375-fe38-4b11-af0e-f2b466181dd7" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fdeb920-2e48-4308-9517-743eec219c04" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec85a375-fe38-4b11-af0e-f2b466181dd7" as $donor { owner = B; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $relic { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $relic hold;
+  A activate $first ability printed 1 targeting $relic hold;
+  A activate $second ability printed 2 targeting $relic;
+}

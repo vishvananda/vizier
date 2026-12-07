@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.JOU.felhide-petrifier";
+case = "Felhide Petrifier grants deathtouch only to other Minotaurs you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Felhide Petrifier", "deathtouch", "Minotaur", "other", "you control"];
+covers = ["702.2a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Felhide Petrifier" as $petrifier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Felhide Petrifier" as $minotaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $non_minotaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Craw Wurm" as $large_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $minotaur_target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzled Leotau" as $non_minotaur_target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $petrifier_target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Felhide Minotaur" as $opponent_minotaur { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$petrifier, $minotaur, $non_minotaur, $large_attacker] at B hold;
+  B block [$petrifier_target -> $petrifier, $minotaur_target -> $minotaur, $non_minotaur_target -> $non_minotaur, $opponent_minotaur -> $large_attacker];
+  A pass priority;
+  B pass priority;
+}

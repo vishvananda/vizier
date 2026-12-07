@@ -1,0 +1,268 @@
+syntax = "proto3";
+
+package vizier.recipient.v1;
+
+import "vizier/recipient/v1/knowledge.proto";
+import "vizier/mtg/v2/state.proto";
+
+// Recipient-permitted compact history, not the authoritative event journal.
+// These component messages do not admit a PlayerView or a pending boundary.
+// A containing delivery must authenticate its source and bind the component
+// to the same view, decision, identity epoch and issued delivery.
+message HistoryReference {
+  oneof kind {
+    uint64 present = 1;
+    uint64 snapshot = 2;
+  }
+}
+
+message HistoryRecipient {
+  oneof kind {
+    uint32 player = 1;
+    HistoryReference object = 2;
+  }
+}
+
+message HistoryDamage {
+  HistoryReference source = 1;
+  uint32 source_types = 2;
+  HistoryRecipient recipient = 3;
+  sint64 amount = 4;
+  uint32 recipient_types = 5;
+}
+
+message HistoryDamagedThisGame {
+  HistoryReference source = 1;
+  HistoryRecipient recipient = 2;
+}
+
+message HistoryDiscarded { uint32 player = 1; HistoryReference card = 2; }
+
+message HistoryControlAcquisition {
+  HistoryReference permanent = 1;
+  uint32 controller = 2;
+}
+
+message HistoryDeath {
+  HistoryReference snapshot = 1;
+  repeated HistoryReference arrivals = 2;
+}
+
+// An empty entry is an observed draw whose card is concealed, not no draw.
+message HistoryDrawCard { HistoryReference card = 1; }
+message HistoryDraws {
+  uint32 player = 1;
+  repeated HistoryDrawCard cards = 2;
+}
+message HistoryDrawFact {
+  uint32 player = 1;
+  HistoryReference card = 2;
+  uint32 ordinal = 3;
+}
+
+message HistoryTap {
+  HistoryReference permanent = 1;
+  HistoryReference source = 2;
+}
+message HistoryTurnBegan {
+  uint64 ending = 1;
+  uint32 player = 2;
+}
+message HistoryDeparture {
+  HistoryReference old = 1;
+  HistoryReference snapshot = 2;
+}
+
+message HistoryObservation {
+  uint64 flow = 1;
+  uint64 turn = 2;
+  oneof kind {
+    HistoryDamage damage = 3;
+    HistoryDeath died = 4;
+    HistoryReference friendly_targeted = 15;
+    HistoryControlAcquisition permanent_acquired = 16;
+    HistoryDraws drawn = 5;
+    HistoryTap tapped = 6;
+    HistoryTurnBegan turn_began = 7;
+    HistoryDeparture departed = 8;
+    uint32 permanent_left_controller = 9;
+    uint32 life_gained_player = 13;
+    uint32 nonland_permanent_entered_controller = 14;
+    HistoryDiscarded discarded = 10;
+    bool nonland_permanent_left = 11;
+    bool spell_warped = 12;
+  }
+}
+
+enum HistoryStart {
+  HISTORY_START_UNSPECIFIED = 0;
+  HISTORY_START_GAME = 1;
+  HISTORY_START_TURN = 2;
+  HISTORY_START_ABSENT_BASELINE = 3;
+  HISTORY_START_MISSING_SEGMENT = 4;
+}
+message HistoryBaseline {
+  uint64 flow = 1;
+  uint64 turn = 2;
+  repeated uint32 players = 3;
+  // Bits 0..7: damage, damaged-this-game, died, drew, tapped, turn-ended, permanent-left, discarded.
+  // Unknown capability bits reject rather than silently asserting coverage.
+  uint32 capabilities = 4;
+  HistoryStart start = 5;
+}
+message HistoryRecord {
+  oneof kind {
+    HistoryBaseline flow_opened = 1;
+    HistoryObservation observed = 2;
+  }
+}
+
+enum HistoryCoverage {
+  HISTORY_COVERAGE_UNSPECIFIED = 0;
+  HISTORY_COVERAGE_COMPLETE = 1;
+  HISTORY_COVERAGE_ABSENT_BASELINE = 2;
+  HISTORY_COVERAGE_MISSING_SEGMENT = 3;
+  HISTORY_COVERAGE_UNSUPPORTED_EVIDENCE = 4;
+}
+message HistoryFamilyCoverage {
+  // Stable family tags 1..13, in the capability-bit order above.
+  uint32 family = 1;
+  HistoryCoverage coverage = 2;
+}
+enum HistorySpan {
+  HISTORY_SPAN_UNSPECIFIED = 0;
+  HISTORY_SPAN_TURN = 1;
+  HISTORY_SPAN_GAME = 2;
+}
+message HistoryFact {
+  uint64 flow = 1;
+  uint64 turn = 2;
+  HistorySpan span = 3;
+  oneof kind {
+    HistoryDamage damage = 4;
+    HistoryDamagedThisGame damaged_this_game = 5;
+    HistoryDeath died = 6;
+    HistoryReference friendly_targeted = 16;
+    HistoryControlAcquisition permanent_acquired = 17;
+    HistoryDrawFact drew = 7;
+    HistoryTap tapped = 8;
+    uint32 turn_ended_player = 9;
+    uint32 permanent_left_controller = 10;
+    uint32 life_gained_player = 14;
+    uint32 nonland_permanent_entered_controller = 15;
+    HistoryDiscarded discarded = 11;
+    bool nonland_permanent_left = 12;
+    bool spell_warped = 13;
+  }
+}
+message HistoryFlowCheckpoint {
+  HistoryBaseline baseline = 1;
+  repeated HistoryFamilyCoverage coverage = 2;
+  repeated HistoryFact facts = 3;
+}
+
+// Version 1. Checkpoint summaries must come from a trusted permitted source;
+// reconstruction tests start at a game baseline and fold primitive batches.
+message HistoryCheckpoint {
+  uint32 schema_version = 1;
+  Cursor cursor = 2;
+  uint64 projection_epoch = 3;
+  repeated uint32 players = 4;
+  repeated HistoryFlowCheckpoint flows = 5;
+}
+
+// Version 1. The header digest is the native canonical HistoryBatch digest,
+// not a digest of protobuf bytes. Record and draw occurrence order matters.
+message HistoryBatchDelivery {
+  uint32 schema_version = 1;
+  StreamScope scope = 2;
+  Position previous = 3;
+  Position next = 4;
+  uint64 projection_epoch = 5;
+  repeated HistoryRecord records = 6;
+}
+
+message HistoryViewDecision {
+  uint64 id = 1;
+  uint64 revision = 2;
+  uint32 subject = 3;
+  uint32 authority = 4;
+}
+message HistoryViewBoundary {
+  StreamScope scope = 1;
+  uint64 projection_epoch = 2;
+  uint64 delivery = 3;
+  uint64 revision = 4;
+  uint64 projected_event = 5;
+  HistoryViewDecision decision = 6;
+  optional uint64 decision_parent = 7;
+}
+message HistoryAnchorMapping {
+  uint64 graph = 1;
+  uint64 stream = 2;
+}
+message HistoryGraphRebind {
+  Cursor position = 1;
+  uint64 projection_epoch = 2;
+  uint64 flow = 3;
+  // Ascending graph-local handles, with injective stream values.
+  repeated HistoryAnchorMapping turns = 4;
+  repeated HistoryAnchorMapping snapshots = 5;
+}
+enum HistoryViewSummary {
+  HISTORY_VIEW_SUMMARY_UNSPECIFIED = 0;
+  HISTORY_VIEW_SUMMARY_EXPLICIT = 1;
+  HISTORY_VIEW_SUMMARY_RECOVER = 2;
+}
+// Version 1; at most 1 MiB, 64 batch receipts and 1,024 aggregate evidence
+// slots. Pending bytes extend only the committed base, never an older overlay.
+// Bootstrap and delta components retain their own canonical versioned codecs.
+message HistoryViewDelivery {
+  uint32 schema_version = 1;
+  HistoryViewBoundary boundary = 2;
+  HistoryGraphRebind rebind = 3;
+  optional bytes bootstrap = 4;
+  repeated bytes committed = 5;
+  optional bytes pending = 6;
+  HistoryViewSummary summary = 7;
+  optional ObjectCoinReceipt object_coin_receipt = 8;
+  optional CalledCoinReceipt called_coin_receipt = 9;
+  optional LibraryMillReceipt library_mill_receipt = 10;
+  optional MilledSelectionReceipt milled_selection_receipt = 11;
+}
+
+message MilledSelectionReceipt {
+  uint64 stack_object = 1;
+  uint32 player = 2;
+  // Canonically sorted graph-local handles of public, face-up mill arrivals.
+  repeated uint64 arrivals = 3;
+}
+
+message LibraryMillReceipt {
+  uint64 stack_object = 1;
+  uint32 player = 2;
+  uint64 creature = 3;
+  uint64 visits = 4;
+  sint64 arrivals = 5;
+}
+
+message CalledCoinReceipt {
+  uint64 stack_object = 1;
+  uint32 player = 2;
+  uint64 wins = 3;
+  optional bool last_call_heads = 4;
+  optional bool last_landed_heads = 5;
+  // Uses the same graph-local present or retained identity as References.source.
+  vizier.mtg.v2.ObjectReference source = 6;
+}
+
+message ObjectCoinReceipt {
+  uint64 stack_object = 1;
+  uint32 player = 2;
+  repeated ObjectCoinReceiptRow flips = 3;
+}
+
+message ObjectCoinReceiptRow {
+  uint64 object = 1;
+  bool heads = 2;
+}

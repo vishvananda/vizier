@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.unearth_two_colors_cant_block";
+case = "A creature that cannot block unearths for two colored mana, attacks with haste and is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "unearth", "haste", "exile", "cant-block", "parsed-oracle"];
+covers = ["602.2b", "702.84a", "302.6", "603.7b"];
+
+state {
+  mana A = { black: 1, red: 1 };
+  card "Shambling Remains" as $subject { owner = A; controller = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A attack [$subject] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

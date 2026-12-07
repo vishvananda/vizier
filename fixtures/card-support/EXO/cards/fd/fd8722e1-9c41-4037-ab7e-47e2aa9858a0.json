@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Paladin en-Vec",
+  "oracle_id": "fd8722e1-9c41-4037-ab7e-47e2aa9858a0",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.10E.paladin-en-vec"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.wither_full_prevention";
+case = "Prevention reduces wither counters to the damage actually dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "wither", "damage", "counter"];
+covers = ["702.80a", "702.80b", "120.3b", "120.3d"];
+
+state {
+  card "Corrosive Mentor" as $mentor { owner = A; controller = A; zone = battlefield; }
+  card "Guardians of Meletis" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, red: 1, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Spikeshot Goblin" as $withering { counters = {"+1/+1": 2};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Healing Salve" as $healer choosing { mode_group 1 = [mode 2]; target_group 1 = [$victim]; };
+  A cast "Deathlace" as $grant targeting $withering;
+  A activate $withering ability printed 1 targeting $victim;
+}

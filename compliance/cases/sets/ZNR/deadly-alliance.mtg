@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ZNR.deadly-alliance";
+case = "Deadly Alliance discounts each cast and destroys both a creature and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "party", "parsed-oracle"];
+covers = ["700.8", "601.2f", "701.7"];
+
+state {
+  card "Cabal Evangel" as $cleric { owner = A; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $rogue { owner = A; controller = A; zone = battlefield; }
+  card "Elvish Warrior" as $warrior { owner = A; controller = A; zone = battlefield; }
+  card "Fugitive Wizard" as $wizard { owner = A; controller = A; zone = battlefield; }
+  card "Deadly Alliance" as $first { owner = A; zone = A.hand; }
+  card "Deadly Alliance" as $second { owner = A; zone = A.hand; }
+  card "Armored Warhorse" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $first targeting $victim;
+  A cast $second targeting $walker;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.UDS.trumpet-blast";
+case = "Trumpet Blast gives only attacking creatures two power until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Trumpet Blast", "combat", "instant", "attacking", "power-toughness", "duration"];
+covers = ["508.1", "611.2a", "613.4c"];
+
+state {
+  card oracle "d3b408e7-4d39-47a3-b00c-846903f8ae77" as $blast { owner = A; controller = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $nonattacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A cast $blast hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

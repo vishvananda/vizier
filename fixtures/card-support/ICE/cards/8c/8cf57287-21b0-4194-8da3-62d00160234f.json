@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Knight of Stromgald",
+  "oracle_id": "8cf57287-21b0-4194-8da3-62d00160234f",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.ICE.knight-of-stromgald"
+  ]
+}

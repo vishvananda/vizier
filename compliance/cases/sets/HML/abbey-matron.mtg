@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.HML.abbey-matron";
+case = "Abbey Matron pays white and taps to survive four damage with +0/+3, which expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Abbey Matron", "activated ability", "toughness", "until end of turn"];
+covers = ["602.5", "611.2a", "514.2"];
+
+state {
+  turn { number = 3; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { red: 3 };
+  card "Abbey Matron" as $matron { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Abbey Matron" as $boosted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plains" as $plains_one { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $matron ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Flame Javelin" as $damage targeting $matron hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $boosted ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

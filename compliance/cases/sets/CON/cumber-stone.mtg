@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.CON.cumber-stone";
+case = "Cumber Stone reduces the power of opposing creatures only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Cumber Stone", "continuous-effect", "opponents", "power-toughness"];
+covers = ["604.1", "611.3b", "613.4c"];
+
+state {
+  card "Cumber Stone" as $stone { owner = A; zone = hand; }
+  card "Axebane Beast" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $friendly { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3, blue: 1 };
+}
+
+actions { A cast $stone; }

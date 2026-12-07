@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.move_target_from_graveyard_enchantment_filter";
+case = "An enchantment-card graveyard return rejects a nonenchantment card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enchantment", "graveyard", "illegal", "targeting"];
+covers = ["108.3", "115.1a", "601.2c"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card oracle "410ce48e-d907-4bc5-ad90-2067161a0e04" as $spell { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = A; zone = graveyard; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $valid { owner = A; zone = graveyard; }
+}
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; };
+}

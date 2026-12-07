@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LEG.winds-of-change";
+case = "Winds of Change shuffles each player's hand into their library, then draws that many cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Winds of Change", "sorcery", "hand", "shuffle", "draw", "each-player"];
+covers = ["101.4", "121.1", "121.2", "608.2c", "701.20"];
+
+state {
+  card "Winds of Change" as $winds { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $a_hand { owner = A; zone = hand; }
+  card "Urza's Bauble" as $b_hand_one { owner = B; zone = hand; }
+  card "Urza's Bauble" as $b_hand_two { owner = B; zone = hand; }
+  card "Urza's Bauble" as $a_library { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_library { owner = B; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $winds;
+}

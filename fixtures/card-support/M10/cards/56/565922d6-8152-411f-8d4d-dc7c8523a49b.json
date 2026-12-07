@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Nature's Spiral",
+  "oracle_id": "565922d6-8152-411f-8d4d-dc7c8523a49b",
+  "collector_numbers": [
+    "196"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_from_graveyard_to_owner_hand",
+    "foundation.effects.permanent_card_return_rejects_battlefield",
+    "foundation.effects.permanent_card_return_rejects_instant",
+    "foundation.effects.permanent_card_return_rejects_opponent",
+    "foundation.effects.permanent_card_return_rejects_sorcery"
+  ],
+  "set_cases": [
+    "set.M10.nature-s-spiral"
+  ]
+}

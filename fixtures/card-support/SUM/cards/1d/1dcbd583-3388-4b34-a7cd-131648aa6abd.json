@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Winter Orb",
+  "oracle_id": "1dcbd583-3388-4b34-a7cd-131648aa6abd",
+  "collector_numbers": [
+    "280"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.untap_maximum_chooses_land",
+    "foundation.turn.untap_maximum_multiple_sources",
+    "foundation.turn.untap_maximum_no_eligible_land",
+    "foundation.turn.untap_maximum_phased_source",
+    "foundation.turn.untap_maximum_rejects_nonland_choice",
+    "foundation.turn.untap_maximum_single_land",
+    "foundation.turn.untap_maximum_tapped_source"
+  ],
+  "set_cases": [
+    "set.2ED.winter_orb_chooses_land"
+  ]
+}

@@ -1,0 +1,6 @@
+legal;
+$spell.zone = A.graveyard;
+$target.tapped = true;
+$target.counter["+1/+1"] = 1;
+$target.counter["stun"] = 1;
+stack.objects = [];

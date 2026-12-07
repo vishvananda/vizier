@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.fixed-step-counters.upkeep-controller-poison";
+case = "Phyrexian Vatmother gives poison to its controller at their upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["upkeep", "poison", "boundary:recipient-root-order", "persistence:upkeep-controller-poison"];
+covers = ["109.5", "122.1d", "503.1", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; counters = {"poison": 8}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  card oracle "e9162478-0b10-422a-a11c-7b39b00f026e" as $vatmother { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

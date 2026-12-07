@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Scarecrow Guide",
+  "oracle_id": "cf7bb5d4-c33f-4879-a793-6d6f2a4d94be",
+  "collector_numbers": [
+    "250"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.effects.self_pump_once_each_turn_expires_and_resets",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.paid_color_choice_once_each_turn_rejects_repeat",
+    "foundation.mana.paid_mana_ability"
+  ],
+  "set_cases": [
+    "set.WOE.scarecrow-guide"
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ZNR.zof-consumption-zof-bloodbog";
+case = "Zof Consumption drains the opponent and Zof Bloodbog enters tapped as a black mana source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Zof Consumption", "Zof Bloodbog", "modal double-faced", "life loss", "life gain", "enters tapped", "mana"];
+covers = ["106.1b", "106.3", "120.3", "305.2", "605.1a", "712.10", "712.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Zof Consumption // Zof Bloodbog" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Zof Consumption // Zof Bloodbog" as $land { owner = A; controller = A; zone = A.hand; }
+  card "Zof Consumption // Zof Bloodbog" as $source {
+    owner = A; controller = A; zone = battlefield; face = "back";
+  }
+  mana A = { colorless: 4, black: 1 };
+}
+
+actions {
+  A play $land face back;
+  A activate $source ability printed 2;
+  A cast $spell;
+  A pass priority;
+  B pass priority;
+}

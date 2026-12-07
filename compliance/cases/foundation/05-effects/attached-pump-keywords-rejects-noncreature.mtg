@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.attached_pump_keywords_rejects_noncreature";
+case = "An Aura granting a pump, flying and lifelink cannot enchant a noncreature land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attached-pump", "flying", "lifelink", "illegal"];
+covers = ["303.4a", "611.3b", "613.4c", "702.9b"];
+
+state {
+  mana A = { white: 2, colorless: 3 };
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Glasswing Grace // Age-Graced Chapel" as $aura targeting $land;
+}

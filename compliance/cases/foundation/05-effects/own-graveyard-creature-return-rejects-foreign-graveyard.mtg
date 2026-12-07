@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.own_graveyard_creature_return.rejects_foreign_graveyard";
+case = "A creature-return spell rejects a creature card in the opponent's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "hand", "creature", "targeting", "zone-change"];
+covers = ["115.1a", "400.3", "601.2c", "608.2c"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card "Wildwood Rebirth" as $spell { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $target { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

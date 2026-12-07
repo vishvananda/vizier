@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.control_ends_when_relative_power_becomes_zero";
+case = "A relative power duration uses zero for a source or target that becomes a noncreature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "control", "duration", "power"];
+covers = ["107.2", "208.3", "611.2a", "611.2b", "613.1b", "613.1d"];
+
+state {
+  mana A = { blue: 4 };
+  card oracle "cce84cf1-5574-43b0-9d75-72e6451403a7" as $first_source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "cce84cf1-5574-43b0-9d75-72e6451403a7" as $second_source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "2829ae08-9964-4679-80e8-46d5d33d10b9" as $first_aura { owner = A; zone = hand; }
+  card oracle "2829ae08-9964-4679-80e8-46d5d33d10b9" as $second_aura { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $first_source ability printed 2 targeting $first_target;
+  A activate $second_source ability printed 2 targeting $second_target;
+  A cast $first_aura targeting $first_target;
+  A cast $second_aura targeting $second_source;
+}

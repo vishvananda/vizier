@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.VOW.weary-prisoner-wrathful-jailbreaker";
+case = "Weary Prisoner transforms and the night side attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Weary Prisoner // Wrathful Jailbreaker", "defender", "attacks each combat", "daybound", "nightbound", "transform"];
+covers = ["508.1c", "702.3a", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Weary Prisoner // Wrathful Jailbreaker" as $subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $spell_one { owner = B; zone = hand; }
+  card "Urza's Bauble" as $spell_two { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $spell_one hold;
+  B pass priority; A pass priority;
+  B cast $spell_two hold;
+  B pass priority; A pass priority;
+  B attack [$subject] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

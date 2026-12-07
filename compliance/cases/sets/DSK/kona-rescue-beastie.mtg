@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DSK.kona-rescue-beastie";
+case = "Kona Rescue Beastie optionally puts a permanent from hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "survival", "trigger"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kona, Rescue Beastie" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $chosen { owner = A; zone = hand; }
+  card "Reach Through Mists" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$chosen];
+}

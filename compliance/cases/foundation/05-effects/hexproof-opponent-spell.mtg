@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.effects.hexproof_opponent_spell";
+case = "Hexproof rejects an opponent's targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof", "targeting", "illegal", "class-template"];
+covers = ["115.1a", "702.11b"];
+
+template {
+  subject @hexproof from "Gladecover Scout";
+}
+
+state {
+  mana B = { black: 2, colorless: 1 };
+  card @hexproof as $hexproof { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast "Murder" as $removal targeting $hexproof;
+}

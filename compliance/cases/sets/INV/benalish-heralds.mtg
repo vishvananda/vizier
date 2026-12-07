@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.INV.benalish-heralds";
+case = "Benalish Heralds pays its blue activation cost to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Benalish Heralds", "activated-ability", "draw", "tap"];
+covers = ["121.1", "302.6", "602.2b", "608.2c"];
+
+state {
+  card "Benalish Heralds" as $heralds {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $drawn { owner = A; controller = A; zone = library; }
+  mana A = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A activate $heralds ability printed 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.SOS.interjection";
+case = "Interjection gives its target +2/+2 and first strike to win combat, then expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Interjection", "target", "power-toughness", "first-strike", "combat", "until-end-of-turn"];
+covers = ["115.1a", "608.2c", "611.2a", "613.4c", "510.4", "702.7a", "702.7b"];
+
+state {
+  card "Interjection" as $spell { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

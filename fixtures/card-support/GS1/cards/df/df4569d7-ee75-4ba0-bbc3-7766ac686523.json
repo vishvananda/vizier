@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Purple-Crystal Crab",
+  "oracle_id": "df4569d7-ee75-4ba0-bbc3-7766ac686523",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.GS1.purple-crystal-crab",
+    "set.GS1.purple-crystal-crab.dies-draw",
+    "set.J25.purple-crystal-crab",
+    "set.J25.purple-crystal-crab.dies-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GS1.purple-crystal-crab",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Crab\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.GS1.purple-crystal-crab.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    }
+  ]
+}

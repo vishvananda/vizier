@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.sacrificed-power-damage.modal-front-target-leaves";
+case = "Kazuul's Fury can sacrifice its only target, and the back face can be played as a tapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "target-revalidation", "modal-double-faced"];
+covers = ["601.2c", "601.2h", "608.2b", "701.21a"];
+
+state {
+  card oracle "f8410804-632b-4f18-9a73-6dccc7e4582d" as $fury { owner = A; zone = hand; }
+  card oracle "f8410804-632b-4f18-9a73-6dccc7e4582d" as $cliffs { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A play $cliffs face back;
+  A cast $fury choosing { sacrifice = $bear; target_group 1 = [$bear]; };
+}

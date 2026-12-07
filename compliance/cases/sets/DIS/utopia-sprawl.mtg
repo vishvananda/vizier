@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DIS.utopia-sprawl";
+case = "Utopia Sprawl gives its enchanted Forest's controller both the land's mana and the chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Utopia Sprawl", "aura", "mana", "color-choice", "forest"];
+covers = ["303.4", "106.12", "605.1b", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card "Utopia Sprawl" as $sprawl { owner = A; zone = hand; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Soul Warden" as $warden { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $other_forest { owner = B; controller = B; zone = battlefield; }
+  card "Shambleshark" as $consumer { owner = B; zone = hand; }
+}
+actions {
+  A cast $sprawl targeting $forest;
+  A choose for $sprawl choice 0 = 2;
+  A pass priority;
+  B activate $forest ability printed 1;
+  B cast $consumer;
+  B payment spend green from $forest;
+  B payment spend blue from $sprawl;
+  B payment commit;
+  A pass priority;
+  B cast "Sprout" as $sprout;
+}

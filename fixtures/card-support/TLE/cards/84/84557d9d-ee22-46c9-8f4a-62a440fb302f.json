@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Elephant-Rat",
+  "oracle_id": "84557d9d-ee22-46c9-8f4a-62a440fb302f",
+  "collector_numbers": [
+    "228"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.TLE.elephant-rat",
+    "set.TLE.elephant-rat.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.elephant-rat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Elephant\", \"Rat\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TLE.elephant-rat.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

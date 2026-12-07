@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MOR.ink-dissolver";
+case = "Ink Dissolver: kinship accept and each opponent mills three cards.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "kinship", "upkeep", "library", "reveal"];
+covers = ["207.2c", "503.1", "603.2", "608.2c", "701.16a"];
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Ink Dissolver" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fugitive Wizard" as $top { owner = A; zone = library; }
+  card "Urza's Bauble" as $discard { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $b3; card "Urza's Bauble" as $b2; card "Urza's Bauble" as $b1; }
+}
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = true;
+}

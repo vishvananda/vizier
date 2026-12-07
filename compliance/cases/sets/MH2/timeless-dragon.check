@@ -1,0 +1,16 @@
+legal;
+$subject.zone = exile;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Timeless Dragon";
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Dragon", "Zombie"];
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+stack.objects = [];
+$cycler.zone = A.graveyard;
+$plains.zone = A.hand;
+$flyer.damage = 5;
+A.life = 20;

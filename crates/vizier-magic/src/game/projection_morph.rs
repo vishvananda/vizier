@@ -1,0 +1,98 @@
+use super::{
+    MagicEngine, ObjectId, OfferBuilder, PlayerId, ViewerProjection, VisibleActionKind, ZoneKind,
+};
+use crate::game::morph::{ability, cast_allowed};
+
+pub(super) fn project_hand_action(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+    object: ObjectId,
+    projection: &mut ViewerProjection,
+    builder: &mut OfferBuilder,
+) {
+    let Some(ability) = ability(engine, object) else {
+        return;
+    };
+    let subject =
+        crate::game::in_flight::InFlightSubject::ActivatedAbility(crate::game::AbilityActivation {
+            source: object,
+            ability_ordinal: ability.ordinal,
+        });
+    if !cast_allowed(engine, viewer, object)
+        || !engine.subject_can_pay(viewer, subject, &crate::state::StackChoices::default())
+    {
+        return;
+    }
+    builder.push(
+        VisibleActionKind::ActivateAbility,
+        Some(projection.handle(object)),
+        "Cast face down",
+    );
+    let offer = builder.offers.last_mut().expect("inserted offer");
+    offer.ability_ordinal = Some(ability.ordinal);
+    offer.ability_definition = Some(ability.id);
+}
+
+pub(super) fn project_turn_up_actions(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+    projection: &mut ViewerProjection,
+    builder: &mut OfferBuilder,
+) {
+    for &object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
+        if engine.controller(object) != Some(viewer) {
+            continue;
+        }
+        if crate::game::manifest::face_up_payment(engine, viewer, object).is_some() {
+            builder.push(
+                VisibleActionKind::ActivateAbility,
+                Some(projection.handle(object)),
+                "Turn face up",
+            );
+            builder
+                .offers
+                .last_mut()
+                .expect("inserted offer")
+                .ability_ordinal = Some(if ability(engine, object).is_some() {
+                u32::MAX
+            } else {
+                0
+            });
+        }
+        if !crate::game::face_down_cast::is_face_down(engine, object) {
+            continue;
+        }
+        let Some(ability) = ability(engine, object) else {
+            continue;
+        };
+        let activation = crate::game::AbilityActivation {
+            source: object,
+            ability_ordinal: ability.ordinal,
+        };
+        if engine
+            .effective_activated_ability_definition(object, ability.ordinal)
+            .is_none()
+        {
+            continue;
+        }
+        let subject = crate::game::in_flight::InFlightSubject::ActivatedAbility(activation);
+        let can_pay = if engine.subject_has_variable_cost(subject) {
+            engine
+                .payable_variable_range(viewer, subject)
+                .is_ok_and(|range| range.is_some())
+        } else {
+            engine.subject_can_pay(viewer, subject, &crate::state::StackChoices::default())
+        };
+        if !can_pay {
+            continue;
+        }
+        builder.push(
+            VisibleActionKind::ActivateAbility,
+            Some(projection.handle(object)),
+            "Turn face up",
+        );
+        let offer = builder.offers.last_mut().expect("inserted offer");
+        offer.ability_ordinal = Some(ability.ordinal);
+        offer.ability_definition = Some(ability.id);
+    }
+}

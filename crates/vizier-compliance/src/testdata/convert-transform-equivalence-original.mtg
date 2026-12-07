@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.convert_transform_equivalence";
+case = "Transform can turn a converting card and convert can turn it back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "convert", "transform", "activated-ability"];
+covers = ["701.28a", "701.28b", "712.8a"];
+
+state {
+  card "Generic Reciprocal Robot // Generic Reciprocal Device" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A activate $subject ability printed 1;
+}

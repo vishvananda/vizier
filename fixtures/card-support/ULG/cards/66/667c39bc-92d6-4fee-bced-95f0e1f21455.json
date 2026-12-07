@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Pygmy Pyrosaur",
+  "oracle_id": "667c39bc-92d6-4fee-bced-95f0e1f21455",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_block_rejects_block",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.7ED.pygmy-pyrosaur",
+    "set.7ED.pygmy-pyrosaur.activated-pump",
+    "set.7ED.pygmy-pyrosaur.cant-block",
+    "set.ULG.pygmy-pyrosaur",
+    "set.ULG.pygmy-pyrosaur.activated-pump",
+    "set.ULG.pygmy-pyrosaur.cant-block"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ULG.pygmy-pyrosaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Lizard\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ULG.pygmy-pyrosaur.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.ULG.pygmy-pyrosaur.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.EMN.midnight-scavengers";
+case = "Midnight Scavengers can return a qualifying graveyard creature or decline its optional trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Midnight Scavengers", "optional", "graveyard", "creature", "mana-value-three"];
+covers = ["603.2", "608.2c", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 8 };
+  card "Midnight Scavengers" as $scavengers { owner = A; controller = A; zone = hand; }
+  card "Midnight Scavengers" as $scavengers_decline { owner = A; controller = A; zone = hand; }
+  card "Graf Rats" as $graf_rats { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Centaur Courser" as $eligible { owner = A; zone = graveyard; }
+  card "Centaur Courser" as $declined_target { owner = A; zone = graveyard; }
+  card "Hill Giant" as $too_expensive { owner = A; zone = graveyard; }
+  card "Balduvian Bears" as $foreign { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $scavengers hold;
+  A pass priority; B pass priority;
+  A choose for $scavengers choice 0 = $eligible;
+  A pass priority; B pass priority;
+  A choose for $scavengers choice 0 = $created_ability_1;
+
+  A cast $scavengers_decline hold;
+  A pass priority; B pass priority;
+  A choose for $scavengers_decline choice 0 = $declined_target;
+  A pass priority; B pass priority;
+  A choose for $scavengers_decline choice 0 = [];
+
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $graf_rats choice 0 = $scavengers;
+  A pass priority; B pass priority;
+}

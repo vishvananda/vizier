@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.spell_target_reduction_excludes_other_target";
+case = "A spell targeting another creature cannot use a source's targeting discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "cost-reduction", "targeting", "illegal"];
+covers = ["601.2c", "601.2f", "601.2h", "611.3b"];
+
+
+state {
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Spellwild Ouphe" as $ouphe { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Repulse" as $bounce { owner = A; zone = A.hand; }
+  mana A = { colorless: 1, blue: 1 };
+}
+
+actions { A cast $bounce targeting $other; }

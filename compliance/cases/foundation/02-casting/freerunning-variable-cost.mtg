@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.casting.freerunning_variable_cost";
+case = "Monastery Raid uses the announced X on its printed Freerunning cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "freerunning", "casting", "combat"];
+covers = ["702.173a", "601.2b", "601.2f", "120.3", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "62f4a2db-6d7c-487b-be37-22f06c1e779e" as $subject { owner = A; zone = hand; }
+  card oracle "29ef90ac-2396-4488-970d-d440297ba5ee" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mana_0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bottom { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $middle { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$attacker] at B;
+  A cast $subject choosing { mode_group 1 = [mode 2]; variable x = 1; };
+}

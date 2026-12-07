@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ELD.henge-walker";
+case = "Henge Walker gets an Adamant counter for either green or blue payment, but not mixed or colorless payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Henge Walker", "Adamant", "mana-spent", "enters-with-counter"];
+covers = ["601.2h", "122.1a", "207.2c", "614.12"];
+
+state {
+  card "Henge Walker" as $walker { owner = A; zone = A.hand; }
+  card "Henge Walker" as $blue { owner = A; zone = A.hand; }
+  card "Henge Walker" as $mixed { owner = A; zone = A.hand; }
+  card "Henge Walker" as $colorless { owner = A; zone = A.hand; }
+  mana A = { green: 5, blue: 3, white: 1, colorless: 3 };
+}
+
+actions {
+  A cast $walker;
+  A payment spend green;
+  A payment spend green;
+  A payment spend green;
+  A payment commit;
+  A cast $blue;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend blue;
+  A payment commit;
+  A cast $mixed;
+  A payment spend green;
+  A payment spend green;
+  A payment spend white;
+  A payment commit;
+  A cast $colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+}

@@ -1,0 +1,15 @@
+legal;
+$entrant.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Food"];
+$cycler.zone = A.graveyard;
+$basic.zone = A.hand;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];
+A.life = 23;
+battlefield.objects = [$entrant, $created_token_1];
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.colors = [];

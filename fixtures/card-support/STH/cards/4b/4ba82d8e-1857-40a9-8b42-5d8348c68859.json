@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "name": "Honor Guard",
+  "oracle_id": "4ba82d8e-1857-40a9-8b42-5d8348c68859",
+  "collector_numbers": [
+    "7"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.10E.honor-guard",
+    "set.10E.honor-guard.activated-pump",
+    "set.7ED.honor-guard",
+    "set.7ED.honor-guard.activated-pump",
+    "set.8ED.honor-guard",
+    "set.8ED.honor-guard.activated-pump",
+    "set.STH.honor-guard",
+    "set.STH.honor-guard.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STH.honor-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.STH.honor-guard.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1,
+        "power": 1,
+        "power_change": 0,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

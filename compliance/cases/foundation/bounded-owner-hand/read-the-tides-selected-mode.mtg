@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.bounded_owner_hand.read_the_tides_selected_mode";
+case = "Read the Tides returns the chosen pair in its second mode and draws three in its first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:bounded-owner-hand", "choose-one", "target-group", "boundary:recipient-root-order", "persistence:bounded-owner-hand-modal"];
+covers = ["115.1a", "400.3", "601.2b", "601.2c", "700.2"];
+
+state {
+  mana A = { colorless: 10, blue: 2 };
+  card oracle "e5c4ed40-5069-4606-81f2-59dcfa1345bd" as $bounce { owner = A; zone = hand; }
+  card oracle "e5c4ed40-5069-4606-81f2-59dcfa1345bd" as $draw { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $first { owner = B; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $second { owner = A; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $two;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $three;
+  }
+}
+
+actions {
+  A cast $bounce hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$first, $second]; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $draw choosing { mode_group 1 = [mode 1]; };
+}

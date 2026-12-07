@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Moss Kami",
+  "oracle_id": "3ddd58a3-85f6-40ba-812f-057c0c4417a7",
+  "collector_numbers": [
+    "228"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.CHK.moss-kami",
+    "set.CHK.moss-kami.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.moss-kami",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.CHK.moss-kami.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

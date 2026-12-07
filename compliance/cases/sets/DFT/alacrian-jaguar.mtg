@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DFT.alacrian-jaguar";
+case = "Alacrian Jaguar gets +2/+2 only when it attacks saddled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Alacrian Jaguar", "saddle", "attack-trigger", "power-toughness"];
+covers = ["702.171a", "702.171b", "702.171c", "602.2b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Alacrian Jaguar" as $saddled { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alacrian Jaguar" as $unsaddled { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $helper { owner = A; controller = A; zone = battlefield; }
+  card "Colossapede" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  player A { life = 20; } player B { life = 20; }
+}
+
+actions {
+  A activate $saddled ability printed 3 choosing { sacrifice = $helper; };
+  A attack [$saddled, $unsaddled] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $saddled];
+  B attack [] at A;
+  A attack [$saddled, $unsaddled] at B hold;
+  A pass priority; B pass priority;
+}

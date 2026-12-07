@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Order of the Sacred Bell",
+  "oracle_id": "0e3099ca-ac2b-4163-bef7-e62a84567744",
+  "collector_numbers": [
+    "232"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.CHK.order-of-the-sacred-bell"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.order-of-the-sacred-bell",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DST.barbed-lightning";
+case = "Barbed Lightning uses each single mode and entwines both for creature, player and planeswalker damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Barbed Lightning", "modal", "entwine", "damage"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.42a"];
+
+state {
+  card "Barbed Lightning" as $lightning { owner = A; controller = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Barbed Lightning" as $creature_mode { owner = A; zone = A.hand; }
+  card "Barbed Lightning" as $walker_mode { owner = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $single_creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3, colorless: 8 };
+}
+
+actions {
+  A cast $creature_mode choosing { mode_group 1 = [mode 1]; target_group 1 = [$single_creature]; };
+  A cast $walker_mode choosing { mode_group 1 = [mode 2]; target_group 1 = [$walker]; };
+  A cast $lightning choosing {
+    mode_group 1 = [mode 1, mode 2];
+    target_group 1 = [$creature];
+    target_group 2 = [B];
+  };
+  A pass priority;
+  B pass priority;
+}

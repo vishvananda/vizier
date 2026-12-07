@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.MH2.arcbound-whelp";
+case = "Arcbound Whelp enters with two counters, transfers them on death, flies, and stacks red pumps that expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Arcbound Whelp", "flying", "red", "activation", "power", "modular", "plus-one-plus-one-counters"];
+covers = ["702.9a", "602.2b", "611.2a", "514.2", "702.43a", "608.2d", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $turn_draw { owner = B; zone = library; }
+  mana A = { colorless: 4, red: 4, black: 3 };
+  card "Arcbound Whelp" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Arcbound Whelp" as $whelp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card "Arcbound Whelp" as $probe { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card "Sliver Construct" as $receiver { owner = B; controller = B; zone = battlefield; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $entrant hold;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $entrant;
+  A choose for $entrant choice 0 = $receiver;
+  A pass priority;
+  B pass priority;
+  A choose for $entrant choice 0 = $entrant;
+  A activate $probe ability printed 2;
+  A cast "Disfigure" as $shrink targeting $probe;
+  A choose for $probe choice 0 = $receiver;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A activate $whelp ability printed 2;
+  A activate $whelp ability printed 2;
+  A attack [$whelp] at B hold;
+  B block [$blocker -> $whelp];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

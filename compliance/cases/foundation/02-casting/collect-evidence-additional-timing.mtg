@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.casting.collect_evidence_additional_timing";
+case = "Mandatory evidence exiles its evidence and triggers once before the spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["collect-evidence", "additional-cost", "foundation:2"];
+covers = ["601.2c", "601.2f", "601.2h", "701.59a", "701.59b"];
+
+state {
+  card "Urgent Necropsy" as $subject { owner = A; zone = hand; }
+  card "Hill Giant" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Evidence Examiner" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Evidence Examiner" as $opposing { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2, black: 1, green: 1 };
+  card "Millstone" as $first { owner = A; zone = graveyard; }
+  card "Millstone" as $second { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $zero { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = []; target_group 2 = [$target]; target_group 3 = []; target_group 4 = []; sacrifice = $zero; sacrifice = $first; sacrifice = $second; };
+  A pass priority; B pass priority;
+}

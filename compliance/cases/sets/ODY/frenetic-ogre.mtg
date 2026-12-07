@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ODY.frenetic-ogre";
+case = "Frenetic Ogre randomly discards a card to get plus three power until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Frenetic Ogre", "activated-ability", "creature", "discard", "power-toughness", "random"];
+covers = ["118.6", "118.11", "602.2b", "611.2a", "613.4c", "701.9a"];
+
+state {
+  mana A = { red: 1 };
+  card "Frenetic Ogre" as $ogre {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $first { owner = A; zone = hand; }
+  card "Island" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $ogre ability printed 1;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.target-graveyard-return.misery-charm-modes";
+case = "Misery Charm keeps each mode's target and effect distinct";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "modal", "graveyard", "targeted-life-loss"];
+covers = ["115.1a", "601.2b", "608.2b", "700.2"];
+
+state {
+  mana A = { black: 3 };
+  card oracle "46aa8dca-2a7d-4bff-9323-5f6933ca95f2" as $destroy { owner = A; zone = A.hand; }
+  card oracle "46aa8dca-2a7d-4bff-9323-5f6933ca95f2" as $recover { owner = A; zone = A.hand; }
+  card oracle "46aa8dca-2a7d-4bff-9323-5f6933ca95f2" as $lose_life { owner = A; zone = A.hand; }
+  card oracle "067b54e4-18f3-48e3-b824-3aba7fcf2408" as $opponent_cleric { owner = B; zone = battlefield; }
+  card oracle "067b54e4-18f3-48e3-b824-3aba7fcf2408" as $own_cleric { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $destroy choosing { mode_group 1 = [mode 1]; target_group 1 = [$opponent_cleric]; };
+  A cast $recover choosing { mode_group 1 = [mode 2]; target_group 1 = [$own_cleric]; };
+  A cast $lose_life choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+}

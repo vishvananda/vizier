@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.TMT.splinter-s-technique";
+case = "Splinter's Technique uses Sneak on an unblocked attacker and searches a card into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Splinter's Technique", "sneak", "unblocked-attacker", "search", "shuffle"];
+covers = ["509.1h", "601.2", "608.2c", "701.23", "701.24", "702.190a", "702.190b"];
+
+state {
+  card "Splinter's Technique" as $technique { owner = A; zone = hand; }
+  card "Staunch Shieldmate" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $found { owner = A; zone = library; }
+  card "Welding Jar" as $left { owner = A; zone = library; }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $technique choosing { mode_group 1 = [mode 2]; sacrifice = $attacker; };
+  A choose for $technique choice 0 = $found;
+}

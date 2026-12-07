@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ARN.rukh_egg";
+case = "Rukh Egg creates its Bird token at the beginning of the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Rukh Egg", "create-token", "death", "delayed-trigger", "end-step"];
+covers = ["111.1", "111.2", "111.4", "603.1", "603.6c", "603.7b", "608.2c"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rukh Egg" as $egg { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Murder" as $destroy targeting $egg;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

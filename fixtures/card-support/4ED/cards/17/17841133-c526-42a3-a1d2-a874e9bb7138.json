@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Sunken City",
+  "oracle_id": "17841133-c526-42a3-a1d2-a874e9bb7138",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.static_buff_ends_with_source",
+    "foundation.effects.static_buff_follows_color",
+    "foundation.effects.static_color_buff",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.DRK.sunken-city"
+  ]
+}

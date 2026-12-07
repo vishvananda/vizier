@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.JUD.elephant-guide";
+case = "Elephant Guide buffs its enchanted creature and creates an Elephant when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Elephant Guide", "aura", "dies", "create-token", "Elephant"];
+covers = ["303.4a", "603.6a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5, green: 2, black: 2 };
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $survivor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elephant Guide" as $guide { owner = A; zone = hand; }
+  card "Elephant Guide" as $guide_two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $guide as $aura targeting $host;
+  A cast $guide_two as $aura_two targeting $survivor;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $host;
+}

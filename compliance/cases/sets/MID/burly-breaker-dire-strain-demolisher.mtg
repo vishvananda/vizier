@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.MID.burly-breaker-dire-strain-demolisher";
+case = "Ward costs one by day and three by night, own targets bypass ward, and spell counts transform both faces";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "ward", "daybound", "nightbound", "transform"];
+covers = ["603.3", "702.21a", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Burly Breaker // Dire-Strain Demolisher" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Burly Breaker // Dire-Strain Demolisher" as $ward_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Burly Breaker // Dire-Strain Demolisher" as $ward_three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Burly Breaker // Dire-Strain Demolisher" as $own_subject { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  mana B = { colorless: 8, black: 8 };
+}
+
+actions {
+  A pass priority;
+  B cast "Murder" as $own_probe targeting $own_subject;
+  A pass priority;
+  B cast "Murder" as $day_probe targeting $ward_one;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast "Murder" as $night_probe targeting $ward_three;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast "Murder" as $declined_probe targeting $subject;
+  B payment cancel;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

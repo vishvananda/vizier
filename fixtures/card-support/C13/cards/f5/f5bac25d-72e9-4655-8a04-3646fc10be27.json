@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Fissure Vent",
+  "oracle_id": "f5bac25d-72e9-4655-8a04-3646fc10be27",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.modal_destroy_artifact_modes",
+    "foundation.effects.modal_destroy_indestructible_artifact",
+    "foundation.effects.modal_destroy_one_or_both",
+    "foundation.effects.modal_destroy_rejects_basic_land",
+    "foundation.effects.modal_destroy_rejects_nonartifact"
+  ],
+  "set_cases": [
+    "set.ROE.fissure-vent"
+  ]
+}

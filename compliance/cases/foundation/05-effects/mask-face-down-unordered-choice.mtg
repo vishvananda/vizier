@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.casting.mask_face_down_unordered_choice";
+case = "A two-card Mask offer survives independent root reconstruction and the chosen creature fights face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:mask-unordered-creature-choice", "Illusionary Mask", "alternative-cast", "choice", "face-down", "fight", "hidden-information"];
+covers = ["608.2c", "701.14", "702.2", "708.2a"];
+
+state {
+  card "Illusionary Mask" as $mask { owner = A; controller = A; zone = battlefield; }
+  card "Typhoid Rats" as $chosen { owner = A; controller = A; zone = hand; }
+  card "Fume Spitter" as $other { owner = A; zone = hand; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+  mana A = { black: 1, white: 1, green: 1, colorless: 2 };
+}
+actions {
+  A activate $mask ability printed 1 choosing { variable x = 1; };
+  A payment spend black;
+  A payment commit;
+  checkpoint;
+  A choose for $mask choice 0 = $chosen;
+  A pass priority;
+  B pass priority;
+  A cast "Bandage" as $protection targeting $chosen;
+  A cast "Atzocan Archer" as $fighter hold;
+  A pass priority;
+  B pass priority;
+  A choose for $fighter choice 0 = $chosen;
+  A pass priority;
+  B pass priority;
+  A choose for $fighter choice 0 = true;
+}

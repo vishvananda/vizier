@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.PLC.dunerider-outlaw";
+case = "Dunerider Outlaw gains one counter per end step with damage to an opponent, including on the opposing turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Dunerider Outlaw", "end-step", "intervening-if", "this-turn", "counter"];
+covers = ["603.4", "500.1", "121.1"];
+
+state {
+  mana A = { green: 1, blue: 3, colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dunerider Outlaw" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dunerider Outlaw" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dunerider Outlaw" as $late { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dunerider Outlaw" as $self_damage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Hermetic Study" as $idle_aura targeting $idle;
+  A cast "Hermetic Study" as $late_aura targeting $late;
+  A cast "Hermetic Study" as $self_aura targeting $self_damage;
+  A activate $idle ability printed 3 targeting B;
+  A cast "Vitalize" as $untapper;
+  A activate $idle ability printed 3 targeting B;
+  A activate $self_damage ability printed 3 targeting A;
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A activate $late ability printed 3 targeting B hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Coordinated Charge",
+  "oracle_id": "688a0b7d-bf00-45ab-ab3f-9d19f52f019a",
+  "collector_numbers": [
+    "6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.controller_mass_pump_snapshot_and_expiration",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_rejects_graveyard",
+    "foundation.effects.cycling_rejects_insufficient_mana"
+  ],
+  "set_cases": [
+    "set.IKO.coordinated-charge"
+  ]
+}

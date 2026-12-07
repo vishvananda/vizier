@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Hovermyr",
+  "oracle_id": "b58722c5-84f2-43c2-be7e-3577c2f2a60a",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.NPH.hovermyr",
+    "set.NPH.hovermyr.flying",
+    "set.NPH.hovermyr.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.hovermyr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.NPH.hovermyr.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.NPH.hovermyr.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

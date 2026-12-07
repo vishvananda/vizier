@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Lightning Dragon",
+  "oracle_id": "be0fc708-b205-4307-85f3-f8fd1efd4cf6",
+  "collector_numbers": [
+    "202"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.oracle_activated_shrink_expires",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.USG.lightning-dragon"
+  ]
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.JOU.squelching-leeches";
+case = "Squelching Leeches updates its Swamp count in all zones after a controlled land leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Squelching Leeches", "characteristic-defining-ability", "power", "toughness", "swamp-count"];
+covers = ["208.2", "208.2a", "604.3", "604.3a", "611.3a", "613.4a"];
+
+state {
+  mana A = { black: 2 };
+  card "Sinkhole" as $removal { owner = A; zone = hand; }
+  card "Squelching Leeches" as $in_hand { owner = A; zone = hand; }
+  card "Squelching Leeches" as $in_graveyard { owner = A; zone = A.graveyard; }
+  card "Squelching Leeches" as $leeches {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $a_swamp_one { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_two { owner = B; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $graveyard_swamp { owner = A; zone = A.graveyard; }
+  card "Forest" as $nonmatching { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $removal targeting $a_swamp_one;
+  A attack [$leeches] at B hold;
+}

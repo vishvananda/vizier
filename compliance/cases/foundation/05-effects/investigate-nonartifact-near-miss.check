@@ -1,0 +1,7 @@
+legal;
+$other.zone = battlefield;
+$other.name = "Human Token";
+$other.card_types = ["Creature"];
+$other.subtypes = ["Human"];
+battlefield.objects = [$source, $other];
+stack.objects = [];

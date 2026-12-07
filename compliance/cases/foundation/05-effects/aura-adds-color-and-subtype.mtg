@@ -1,0 +1,33 @@
+compliance = 4;
+id = "foundation.effects.aura_adds_color_and_subtype";
+case = "An additive Aura changes the host's stats, color, and creature subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "color", "creature-type", "class-template"];
+covers = ["205.1b", "303.4a", "611.3b", "613.1d", "613.1e", "613.4c"];
+
+template {
+  subject @aura from "Ghoulflesh";
+  parameters {
+    pool = { black: 1, blue: 2 }; base_color = blue; base_subtype = "Thopter";
+    added_color = black; added_subtype = "Zombie"; power_change = -1; toughness_change = -1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card "Ornithopter" as $target { owner = B; zone = battlefield; counters = {"+1/+1": 1, "+1/+0": 2}; }
+  card "Ornithopter" as $other { owner = B; zone = battlefield; counters = {"+1/+1": 1, "+1/+0": 2}; }
+}
+
+actions {
+  A cast "Prismatic Lace" as $paint_target targeting $target;
+  A choose for $paint_target choice 0 = 2;
+  A choose for $paint_target choice 0 = false;
+  A cast "Prismatic Lace" as $paint_other targeting $other;
+  A choose for $paint_other choice 0 = 2;
+  A choose for $paint_other choice 0 = false;
+  A cast $aura targeting $target;
+}

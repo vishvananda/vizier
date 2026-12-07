@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.FRF.fruit-of-the-first-tree";
+case = "Fruit of the First Tree gains life and draws cards equal to the enchanted creature's toughness when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Fruit of the First Tree", "Aura", "dies", "toughness", "life gain", "draw"];
+covers = ["303.4", "603.2", "603.6c", "608.2c", "120.3a"];
+
+
+state {
+  player A { life = 10; }
+  mana A = { green: 5, colorless: 1, black: 2 };
+  card "Fruit of the First Tree" as $fruit { owner = A; zone = A.hand; }
+  card "Colossodon Yearling" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $draw_f { owner = A; zone = library; }
+  card "Island" as $draw_g { owner = A; zone = library; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Island" as $draw_b { owner = A; zone = library; }
+  card "Mountain" as $draw_c { owner = A; zone = library; }
+  card "Plains" as $draw_d { owner = A; zone = library; }
+  card "Swamp" as $draw_e { owner = A; zone = library; }
+}
+
+actions {
+  A cast $fruit targeting $host;
+  A cast "Elvish Fury" as $pump targeting $host;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $host;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

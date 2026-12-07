@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.channel_destroy_flyer";
+case = "Channel destroys a flying creature after discarding its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["channel", "activated-ability", "discard"];
+covers = ["207.2c", "113.6j", "602.2b", "701.9a", "611.2a"];
+
+
+state {
+  card oracle "657f6318-aa09-46f1-ab69-896b17a48950" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4, green: 1 };
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $flyer;
+}

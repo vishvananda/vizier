@@ -1,0 +1,15 @@
+legal;
+$source.power = 3;
+$source.toughness = 3;
+$ally.power = 3;
+$ally.toughness = 3;
+$opponent.power = 2;
+$opponent.toughness = 2;
+A.life = 20;
+B.life = 17;
+stack.objects = [];
+$late.power = 2;
+$late.toughness = 1;
+$late.zone = battlefield;
+$draw.zone = A.hand;
+turn.active_player = A;

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DST.krark-clan-stoker";
+case = "Krark-Clan Stoker sacrifices an artifact for two red mana that pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Krark-Clan Stoker", "activated-ability", "tap", "sacrifice", "artifact", "mana", "red"];
+covers = ["602.2b", "608.2c", "701.17a", "106.1"];
+
+
+state {
+  mana A = {};
+  card "Island" as $draw_mana { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $cantrip { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Krark-Clan Stoker" as $stoker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Blood Knight" as $payment_spell { owner = A; zone = hand; }
+  card "Welding Jar" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $stoker ability printed 1 choosing { sacrifice = $artifact; };
+  A cast $payment_spell;
+  A activate $draw_mana ability printed 1;
+  A cast $cantrip targeting A;
+}

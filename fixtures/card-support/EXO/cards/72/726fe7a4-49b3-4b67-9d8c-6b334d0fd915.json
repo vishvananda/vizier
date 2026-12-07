@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Spike Hatcher",
+  "oracle_id": "726fe7a4-49b3-4b67-9d8c-6b334d0fd915",
+  "collector_numbers": [
+    "126"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.counter_paid_regeneration_rejects_zero",
+    "foundation.effects.counter_paid_regeneration_replaces_destruction",
+    "foundation.effects.entry_fixed_plus_and_minus_counters",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.EXO.spike-hatcher"
+  ]
+}

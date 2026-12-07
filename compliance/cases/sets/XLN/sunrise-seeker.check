@@ -1,0 +1,17 @@
+legal;
+$land.zone = A.hand;
+$nonland.zone = A.graveyard;
+$keep_runner.counter["+1/+1"] = 1;
+$bin_runner.counter["+1/+1"] = 1;
+$empty_runner.counter["+1/+1"] = 1;
+B.life = 17;
+$combatant.tapped = false;
+$land_runner.power = 3;
+$land_runner.toughness = 3;
+$land_runner.zone = battlefield;
+$keep_runner.zone = battlefield;
+$bin_runner.zone = battlefield;
+$empty_runner.zone = battlefield;
+A.cards_drawn = 0;
+A.library.objects = [];
+stack.objects = [];

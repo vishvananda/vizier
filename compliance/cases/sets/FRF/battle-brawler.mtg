@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.FRF.battle-brawler";
+case = "Battle Brawler uses either controlled color and loses both benefits when its last qualifying permanent leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Battle Brawler", "red permanent", "conditional power", "first strike"];
+covers = ["302.6", "611.3b", "702.7a", "508.1c", "509.1b"];
+
+# Recipient impact: Composes permanent_set color alternatives, static_program and combat first strike. Both colors and loss of the last controlled color are exercised; opposing colors do not qualify.
+# Recipient support is unverified on the unified integration base; native proof is not admission.
+
+
+state {
+  mana A = { red: 1 };
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+  card "Marble Chalice" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Battle Brawler" as $white_subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $white_blocker { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $small { owner = B; controller = B; zone = battlefield; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Jackhammer" as $red { owner = A; controller = A; zone = battlefield; }
+  card "Battle Brawler" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  # Finish first-strike, normal damage and end of combat before removal.
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Smelt" as $removal targeting $red;
+  B attack [$white_subject] at A hold;
+  A block [$white_blocker -> $white_subject];
+  A attack [$subject] at B hold;
+  B block [$small -> $subject];
+}

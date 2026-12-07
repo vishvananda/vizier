@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.airbend.cast_not_play_land";
+case = "Airbend can exile a land creature but cannot let its owner play that land from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  mana A = { colorless: 1, white: 1 };
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "64e3791b-de99-4eed-af49-cbec218c28aa" as $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$subject]; };
+  A play $subject;
+}

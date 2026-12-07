@@ -1,0 +1,10 @@
+legal;
+$berserker.zone = A.graveyard;
+$recipient.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];
+$second_draw.zone = A.hand;
+$self.zone = battlefield;
+$self.counter["+1/+1"] = 1;
+$self.power = 1;
+$self.toughness = 2;

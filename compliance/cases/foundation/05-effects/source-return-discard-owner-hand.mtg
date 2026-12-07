@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.source_return_discard_owner_hand";
+case = "Each stacked self-return activation pays its discard cost; resolution returns only that source to its owner after restoration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "discard", "owner", "source-departure", "persistence:source-return-discard"];
+covers = ["118.11", "113.7a", "602.2b", "608.2c", "701.9a", "701.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balshan Griffin" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Balshan Griffin" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $second { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = A.hand; }
+  mana A = { colorless: 2, blue: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 hold choosing { discard = $first; };
+  A activate $source ability printed 2 hold choosing { discard = $second; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

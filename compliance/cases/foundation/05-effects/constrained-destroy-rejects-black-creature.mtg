@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.constrained_destroy_rejects_black_creature";
+case = "A nonblack creature target restriction rejects a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "black", "color", "destroy", "illegal", "targeting"];
+covers = ["105.2a", "115.1a", "601.2c"];
+
+state {
+  card "Wall of Bone" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions { A cast "Terror" as $destroy targeting $creature; }

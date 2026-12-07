@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Nether Horror",
+  "oracle_id": "d4647f16-b287-46a2-9c38-93881c290f76",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M11.nether-horror"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.nether-horror",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Horror\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

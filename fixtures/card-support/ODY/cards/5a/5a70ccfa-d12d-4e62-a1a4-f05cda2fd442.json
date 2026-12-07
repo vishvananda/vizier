@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Abandoned Outpost",
+  "oracle_id": "5a70ccfa-d12d-4e62-a1a4-f05cda2fd442",
+  "collector_numbers": [
+    "312"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.basic_land_pays_for_spell",
+    "foundation.mana.multiple_sacrificed_mana_abilities",
+    "foundation.mana.sacrificed_mana_ability",
+    "foundation.mana.sacrificed_mana_ability_leaves_mana"
+  ],
+  "set_cases": [
+    "set.ODY.abandoned-outpost"
+  ]
+}

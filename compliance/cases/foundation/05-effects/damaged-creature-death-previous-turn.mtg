@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.damaged_creature_death_previous_turn";
+case = "A death next turn ignores damage from the previous turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "duration"];
+covers = ["120.3", "603.2", "514.2", "704.5g"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Blood Cultist" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $victim { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B activate $source ability printed 1 targeting $victim;
+  B pass priority;
+  A pass priority;
+  A cast "Breath of Fire" as $blast targeting $victim;
+}

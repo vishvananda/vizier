@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.mind-ravel";
+case = "Mind Ravel makes a player discard and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Mind Ravel", "delayed-trigger", "discard", "draw", "targeting"];
+covers = ["121.1", "603.7", "608.2c", "701.8"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, black: 1 };
+  card "Mountain" as $discard_card { owner = B; controller = B; zone = hand; }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Mind Ravel" as $ravel targeting B;
+  B choose for $ravel choice 0 = $discard_card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

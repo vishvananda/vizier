@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "name": "Archangel",
+  "oracle_id": "9971697b-2acc-4bc2-a44e-074d03a51df7",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.6ED.archangel",
+    "set.6ED.archangel.flying",
+    "set.6ED.archangel.vigilance",
+    "set.AVR.archangel",
+    "set.AVR.archangel.flying",
+    "set.AVR.archangel.vigilance",
+    "set.C13.archangel",
+    "set.C13.archangel.flying",
+    "set.C13.archangel.vigilance",
+    "set.P02.archangel",
+    "set.P02.archangel.flying",
+    "set.P02.archangel.vigilance",
+    "set.POR.archangel",
+    "set.POR.archangel.flying",
+    "set.POR.archangel.vigilance",
+    "set.S99.archangel",
+    "set.S99.archangel.flying",
+    "set.S99.archangel.vigilance",
+    "set.VIS.archangel",
+    "set.VIS.archangel.flying",
+    "set.VIS.archangel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.archangel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 5,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.POR.archangel.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.POR.archangel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

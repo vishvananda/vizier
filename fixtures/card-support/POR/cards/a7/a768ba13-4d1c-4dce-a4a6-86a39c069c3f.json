@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Foot Soldiers",
+  "oracle_id": "a768ba13-4d1c-4dce-a4a6-86a39c069c3f",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.POR.foot-soldiers",
+    "set.S99.foot-soldiers"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.foot-soldiers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

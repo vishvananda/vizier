@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.GTC.skygames";
+case = "Skygames gives its target flying during its sorcery-speed activation turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Skygames", "attachment", "aura", "land", "activated-ability", "flying", "sorcery-speed", "until-end-of-turn"];
+covers = ["303.4", "302.6", "602.2b", "608.2c", "611.2a", "702.9a"];
+
+state {
+  card "Island" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Skygames" as $skygames targeting $land;
+  A activate $land ability printed 2 targeting $target;
+  A attack [$target] at B hold;
+  B block [$ground_blocker -> $target];
+}

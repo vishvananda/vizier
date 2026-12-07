@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.KHM.draugr-recruiter";
+case = "Draugr Recruiter may boast after attacking to return a creature card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Draugr Recruiter", "Boast", "attacked-this-turn", "once-each-turn", "graveyard", "return-to-hand"];
+covers = ["508.1", "602.2", "400.3", "608.2c", "702.142"];
+
+state {
+  card "Draugr Recruiter" as $recruiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $victim { owner = A; zone = A.graveyard; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A attack [$recruiter] at B hold;
+  A activate $recruiter ability printed 1 targeting $victim;
+}

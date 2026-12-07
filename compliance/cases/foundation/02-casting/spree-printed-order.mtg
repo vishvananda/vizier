@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.spree.printed_order";
+case = "Explosive Derailment damages the Raptor before destroying it as an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spree", "modal", "additional-cost", "printed-mode-order"];
+covers = ["601.2b", "608.2c", "702.172a"];
+
+state {
+  mana A = { red: 1, colorless: 4 };
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $transmogrant { owner = A; controller = A; zone = battlefield; }
+  card oracle "b23dc81d-01bb-4bf0-9932-5d32a6b22cf7" as $subject { owner = A; zone = hand; }
+  card oracle "80bb9ce4-1f3c-42ca-b75f-9a6b2f42073b" as $raptor { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $transmogrant ability printed 1 targeting $raptor;
+  A cast $subject choosing { mode_group 1 = [mode 2, mode 1]; target_group 1 = [$raptor]; target_group 2 = [$raptor]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.attached_poisonous_after_ability_loss";
+case = "Only the poisonous grant after ability removal still triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "poisonous"];
+covers = ["702.70", "611.3b"];
+
+
+state {
+  mana A = { colorless: 7, black: 2, blue: 1 };
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $target { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "b6a64b19-e312-4e98-91bd-3bedca84eed3" as $aura targeting $target;
+  A cast oracle "a9be16d1-5e53-4b85-8921-c6fe9473f923" as $loss targeting $target;
+  A cast oracle "b6a64b19-e312-4e98-91bd-3bedca84eed3" as $second targeting $target;
+  A attack [$target] at B;
+}

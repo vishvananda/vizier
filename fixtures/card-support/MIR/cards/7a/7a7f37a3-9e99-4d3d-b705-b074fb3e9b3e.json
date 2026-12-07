@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Cerulean Wyvern",
+  "oracle_id": "7a7f37a3-9e99-4d3d-b705-b074fb3e9b3e",
+  "collector_numbers": [
+    "57"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_green_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.MIR.cerulean-wyvern"
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.counted_tokens.entry_and_zero";
+case = "Great Desert Prospector excludes itself and creates tapped Powerstones only for other controlled creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "create-token", "count-objects", "boundary:recipient-root-order", "persistence:counted-token-trigger"];
+covers = ["110.5b","111.2","603.3","608.2h"];
+
+state {
+  mana A = { colorless: 8, white: 2 };
+  card oracle "37278877-e7d8-47b6-a65f-37c7f85e3a0a" as $first { owner = A; zone = hand; }
+  card oracle "37278877-e7d8-47b6-a65f-37c7f85e3a0a" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

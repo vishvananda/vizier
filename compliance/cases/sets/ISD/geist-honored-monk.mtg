@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ISD.geist-honored-monk";
+case = "Geist-Honored Monk creates two flying Spirits, counts creatures, and attacks with vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Geist-Honored Monk", "vigilance", "characteristic-defining-ability", "enters", "Spirit"];
+covers = ["208.2", "208.2a", "302.6", "508.1", "603.2", "604.3a", "702.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Geist-Honored Monk" as $old_monk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Geist-Honored Monk" as $monk { owner = A; zone = hand; }
+  card "Storm Crow" as $flyer_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 2, "-1/-1": 1}; }
+  card "Storm Crow" as $flyer_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 2, "-1/-1": 1}; }
+  card "Plains" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 3, white: 2 };
+}
+
+actions {
+  A cast $monk hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$old_monk] at B hold;
+  B block [];
+  B attack [$flyer_one, $flyer_two] at A hold;
+  A block [$created_token_1 -> $flyer_one, $created_token_2 -> $flyer_two];
+}

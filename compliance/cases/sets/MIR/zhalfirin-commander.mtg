@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.MIR.zhalfirin-commander";
+case = "Commander stacks pumps to survive a flanked blocker, protects an opposing Knight from damage, and the pumps expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Zhalfirin Commander", "flanking", "targeted-pump", "activated-ability"];
+covers = ["602.2b", "611.2a", "613.4c", "702.25"];
+
+state {
+  card "Zhalfirin Commander" as $commander {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Trokin High Guard" as $enemy_knight { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { white: 8, colorless: 1, red: 1 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting $enemy_knight hold;
+  A activate $commander ability printed 2 targeting $enemy_knight;
+  A activate $commander ability printed 2 targeting $commander;
+  A activate $commander ability printed 2 targeting $commander;
+  A pass priority;
+  B pass priority;
+  A attack [$commander] at B hold;
+  B block [$blocker -> $commander];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+}

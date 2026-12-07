@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Lost Soul",
+  "oracle_id": "1c68e877-ee47-42bf-a867-3f7f479eae1c",
+  "collector_numbers": [
+    "145"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.4ED.lost-soul",
+    "set.4ED.lost-soul.swampwalk",
+    "set.5ED.lost-soul",
+    "set.5ED.lost-soul.swampwalk",
+    "set.6ED.lost-soul",
+    "set.6ED.lost-soul.swampwalk",
+    "set.LEG.lost-soul",
+    "set.LEG.lost-soul.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.4ED.lost-soul",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Minion\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.4ED.lost-soul.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

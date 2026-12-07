@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Cabal Evangel",
+  "oracle_id": "a4fed66f-ef3c-4547-8612-46e65d63ef1f",
+  "collector_numbers": [
+    "78"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DOM.cabal-evangel"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.cabal-evangel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Cleric\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

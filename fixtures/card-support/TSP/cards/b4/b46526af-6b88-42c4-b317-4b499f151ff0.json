@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Detainment Spell",
+  "oracle_id": "b46526af-6b88-42c4-b317-4b499f151ff0",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_allows_combat",
+    "foundation.effects.aura_activation_lock_rejects_mana",
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.effects.aura_activation_lock_tracks_reattachment",
+    "foundation.effects.aura_source_reattaches_to_other_creature"
+  ],
+  "set_cases": [
+    "set.TSP.detainment-spell"
+  ]
+}

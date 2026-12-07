@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.casting.rebound_free_x_untargeted";
+case = "Hurricane deals damage when paid and none when recast free with rebound";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "rebound", "delayed-trigger", "casting"];
+covers = ["702.88a", "603.7", "601.2", "608.2"];
+
+state {
+  card oracle "0a911cb2-caae-4378-bf09-1c5b0751dd35" as $grant { owner = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_draw { owner = B; zone = library; }
+  card oracle "9c021685-4017-49c7-9f58-2ae0243361a0" as $subject { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mana_source { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $not_drawn;
+  }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $subject choosing { variable x = 2; };
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $subject;
+  A variables x = 0;
+  A pass priority;
+  B pass priority;
+}

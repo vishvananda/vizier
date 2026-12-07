@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Killing Glare",
+  "oracle_id": "7b47891f-130a-4d76-b262-53f5e3bb6b95",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_less_rechecks",
+    "foundation.effects.destroy_power_x_less_equal",
+    "foundation.effects.destroy_power_x_less_near_miss",
+    "foundation.effects.destroy_power_x_less_negative",
+    "foundation.effects.destroy_power_x_less_zero"
+  ],
+  "set_cases": [
+    "set.GTC.killing-glare"
+  ]
+}

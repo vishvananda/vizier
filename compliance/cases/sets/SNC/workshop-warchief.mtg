@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.SNC.workshop-warchief";
+case = "Workshop Warchief gains life on both casting routes, tramples with blitz haste, and sacrifices only the blitzed incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Workshop Warchief", "blitz", "haste", "trample", "enters-gain-life", "dies", "Rhino-token"];
+covers = ["702.152a", "702.19", "603.2", "603.7b", "120.3", "302.6"];
+
+# Recipient impact: existing keyword, death-trigger, token, and payment shapes.
+# vizier-engine owns the shared zone, draw, and payment procedures; vizier-magic
+# supplies the keyword hooks. Linked foundation cases include negative controls.
+# Recipient support remains unverified without a source-bound paired report;
+# native observations alone make no PlayerView admission claim.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Workshop Warchief" as $normal { owner = A; zone = A.hand; }
+  card "Workshop Warchief" as $subject { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = A.library; }
+  card "Norwood Ranger" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 4, colorless: 7 };
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, B: 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

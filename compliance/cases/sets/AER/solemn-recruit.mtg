@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AER.solemn-recruit";
+case = "Solemn Recruit gets a counter at end step after a permanent leaves under your control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Solemn Recruit", "double strike", "Revolt", "end step", "permanent left"];
+covers = ["603.4", "611.3a", "702.4a", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Solemn Recruit" as $recruit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wild Cantor" as $faerie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+}
+
+actions {
+  A attack [$recruit] at B;
+  A activate $faerie ability printed 1 producing green choosing { sacrifice = $faerie; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

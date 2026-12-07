@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.POR.scorching-winds";
+case = "Scorching Winds is cast after its controller is attacked and damages every attacker but no idle creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "casting-restriction", "attacking", "damage"];
+covers = ["601.3b", "508.4", "120.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { red: 1 };
+  card "Amphin Cutthroat" as $attacker1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $attacker2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Amphin Cutthroat" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scorching Winds" as $spell { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  B attack [$attacker1, $attacker2] at A hold;
+  B pass priority;
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SHM.hungry-spriggan";
+case = "Hungry Spriggan pumps only the attacking instance, tramples through a blocker, and loses +3/+3 at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Hungry Spriggan", "trample", "attacking", "trigger", "until-end-of-turn", "+3/+3"];
+covers = ["508.1", "509.1b", "510.1c", "603.2", "611.2a", "702.19a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $next_draw { owner = B; zone = library; }
+  card "Hungry Spriggan" as $spriggan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hungry Spriggan" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blade of the Sixth Pride" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$spriggan] at B hold;
+  B block [$blocker -> $spriggan];
+  A assign combat_damage from $spriggan = [$blocker: 1, B: 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MIR.teferi-s-curse";
+case = "Teferi's Curse enchants an artifact, which phases out with its Aura before untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "aura", "phasing", "untap-step"];
+covers = ["702.26a", "702.26f", "702.26i", "502.1"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Teferi's Curse" as $aura { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $subject { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Welding Jar" as $plain { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  A cast $aura targeting $subject;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.BOK.ninja-of-the-deep-hours";
+case = "Ninja of the Deep Hours replaces an unblocked attacker and may draw after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Ninja of the Deep Hours", "ninjutsu", "unblocked", "return-to-hand", "tapped-attacking", "combat-damage", "optional", "draw"];
+covers = ["702.49a", "702.49b", "702.49c", "508.4", "509.1h", "120.3a", "121.2"];
+
+# Review: Existing typed combat-draw, attachment, keyword, and choice owners compose unchanged.
+# Positive and negative card-specific proof: combat_draw_packet_review_tests, with the selected per-card foundation cases.
+# Recipient support on a separately pinned unified integration base remains unverified.
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ninja of the Deep Hours" as $ninja { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A activate $ninja ability printed 1 hold choosing { sacrifice = $attacker; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $ninja choice 0 = 1;
+}

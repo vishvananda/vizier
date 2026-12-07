@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ORI.war-horn";
+case = "War Horn gives +1/+0 to your attackers without changing nonattacking or opposing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "War Horn", "artifact", "attacking", "continuous-effect", "power-toughness"];
+covers = ["508.1", "604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "War Horn" as $horn { owner = A; controller = A; zone = battlefield; }
+  card "War Horn" as $opponent_horn { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $second_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $nonattacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $opponent_creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker, $second_attacker] at B hold;
+}

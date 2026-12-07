@@ -1,0 +1,17 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+$a_top.zone = A.hand;
+$b_top.zone = B.hand;
+$a_below.zone = A.library;
+$b_below.zone = B.library;
+stack.objects = [];
+$subject.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elephant"];
+battlefield.objects = [$created_token_1];

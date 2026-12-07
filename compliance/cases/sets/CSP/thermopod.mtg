@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.CSP.thermopod";
+case = "Thermopod gains haste from snow mana, attacks the turn it enters, and sacrifices a creature for red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Thermopod", "snow", "haste", "activated-ability", "sacrifice", "red mana"];
+covers = ["106.1", "106.3", "107.4h", "302.6", "602.2b", "605.1a", "611.2a", "701.17a", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thermopod" as $thermopod { owner = A; controller = A; zone = hand; }
+  card "Snow-Covered Forest" as $snow { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $thermopod;
+  A pass priority;
+  B pass priority;
+  A activate $thermopod ability printed 1;
+  A payment activate $snow;
+  A payment commit;
+  A attack [$thermopod] at B;
+  A activate $thermopod ability printed 2 choosing { sacrifice = $fodder; };
+  A cast "Unnatural Speed" as $red_spell targeting $thermopod;
+}

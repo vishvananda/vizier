@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Charity Extractor",
+  "oracle_id": "f18a1a99-8363-4edf-9807-2e23fa007ce8",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.WAR.charity-extractor",
+    "set.WAR.charity-extractor.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WAR.charity-extractor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.WAR.charity-extractor.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

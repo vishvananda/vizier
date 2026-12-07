@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.planeswalker.bounded-control-incarnations";
+case = "Bounded control effects survive their source and release departed targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty", "control"];
+covers = ["606.3", "611.2a", "400.7"];
+
+definitions {
+  card @subject { name = "Generic Control Subject"; types = [planeswalker]; loyalty = 5; oracle_text = "−1: Gain control of up to three target creatures."; }
+  card @coffin { name = "Generic Incarnation Coffin"; types = [artifact]; oracle_text = "You may choose not to untap this artifact during your untap step.\n{0}, {T}: Exile target creature and all Auras attached to it. Note the number and kind of counters that were on that creature. When this artifact leaves the battlefield or becomes untapped, return that exiled card to the battlefield under its owner's control tapped with the noted number and kind of counters on it. If you do, return the other exiled cards to the battlefield under their owner's control attached to that permanent.\n{0}: Untap this artifact."; }
+}
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card @coffin as $coffin { owner = A; controller = A; zone = battlefield; }
+  card @subject as $first { owner = A; controller = A; zone = battlefield; }
+  card @subject as $second { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $recipient { owner = B; controller = B; zone = battlefield; }
+  card "Colossodon Yearling" as $other { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $first ability printed 1 choosing { target_group 1 = [$recipient, $other]; };
+  A activate $second ability printed 1 choosing { target_group 1 = [$recipient]; };
+  A cast "Disperse" as $recall1 targeting $first;
+  A activate $coffin ability printed 2 targeting $recipient;
+  A activate $coffin ability printed 3;
+  A cast $first;
+  A activate $first ability printed 1 choosing { target_group 1 = []; };
+}

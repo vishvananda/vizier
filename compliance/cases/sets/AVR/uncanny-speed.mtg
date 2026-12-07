@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.AVR.uncanny-speed";
+case = "Uncanny Speed grants haste and power so its newly controlled target can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Uncanny Speed", "instant", "combat", "continuous-effect", "haste", "power-toughness", "until-end-of-turn"];
+covers = ["115.1a", "304.1", "302.6", "508.1c", "510.4", "601.2", "608.2c", "611.2a", "613.4c", "702.10a"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Fortress Crab" as $blocker { counters = {"-1/-1": 1, "+0/+1": 15};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Uncanny Speed" as $speed targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

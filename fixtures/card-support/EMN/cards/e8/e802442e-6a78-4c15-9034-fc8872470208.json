@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Exultant Cultist",
+  "oracle_id": "e802442e-6a78-4c15-9034-fc8872470208",
+  "collector_numbers": [
+    "59"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.EMN.exultant-cultist",
+    "set.EMN.exultant-cultist.dies-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EMN.exultant-cultist",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.EMN.exultant-cultist.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    }
+  ]
+}

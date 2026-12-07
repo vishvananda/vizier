@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Lady Orca",
+  "oracle_id": "fcae9e87-50af-46b4-ab48-42ed92985e10",
+  "collector_numbers": [
+    "241"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.lady-orca"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.lady-orca",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, red]",
+        "power": 7,
+        "subtypes": "[\"Demon\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 4
+      }
+    }
+  ]
+}

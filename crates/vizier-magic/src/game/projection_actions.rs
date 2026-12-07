@@ -1,0 +1,1227 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::{
+    ActionOffer, ExecutionState, MagicEngine, MatchStatus, ObjectId, ObjectRole, OfferBuilder,
+    PhaseKind, PlayerId, PriorityState, ViewerProjection, VisibleActionKind, ZoneKind,
+    mana_add_label, mana_output_label, priority_grant,
+};
+use vizier_content_magic::CardCastingRestriction;
+
+impl MagicEngine {
+    pub(super) fn project_actions(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+    ) -> Vec<ActionOffer> {
+        if !matches!(self.state.status, MatchStatus::InProgress) {
+            return Vec::new();
+        }
+        let mut builder = OfferBuilder::new(self.state.revision, priority_grant(self));
+        if self.in_flight.is_some()
+            || !matches!(self.active_game().execution, ExecutionState::Ready)
+        {
+            self.project_concession_action(viewer, &mut builder);
+            return builder.finish();
+        }
+        if let Some(chooser) = crate::game::opening_start::chooser(self) {
+            if viewer == chooser {
+                builder.push(VisibleActionKind::PlayFirst, None, "Play first");
+                builder.push(VisibleActionKind::DrawFirst, None, "Draw first");
+            }
+            self.project_concession_action(viewer, &mut builder);
+            return builder.finish();
+        }
+        if crate::game::turn::opening_hands_pending(&self.state) {
+            if crate::game::mulligan::next_player(self) == Some(viewer) {
+                builder.push(VisibleActionKind::KeepOpeningHand, None, "Keep hand");
+                if self.active_game().players[&viewer]
+                    .opening_hand
+                    .can_mulligan()
+                {
+                    builder.push(VisibleActionKind::Mulligan, None, "Mulligan");
+                }
+            }
+            self.project_concession_action(viewer, &mut builder);
+            return builder.finish();
+        }
+        if self.priority_holder() == Some(viewer) {
+            self.project_priority_actions(viewer, projection, &mut builder, query);
+        } else {
+            self.project_declaration_action(viewer, projection, &mut builder);
+        }
+        self.project_concession_action(viewer, &mut builder);
+        builder.finish()
+    }
+
+    /// Whether `viewer`, holding priority, would be offered a mana ability:
+    /// the cheapest offer besides a pass to find, read exactly as
+    /// [`Self::project_actions`] reads it, so that a search asking only
+    /// whether anything but a pass is offered need not build every offer.
+    pub(super) fn priority_mana_offer(&self, viewer: PlayerId) -> bool {
+        matches!(self.state.status, MatchStatus::InProgress)
+            && self.in_flight.is_none()
+            && matches!(self.active_game().execution, ExecutionState::Ready)
+            && !crate::game::turn::opening_hands_pending(&self.state)
+            && self.priority_holder() == Some(viewer)
+            && self
+                .available_priority_mana_abilities(viewer)
+                .into_iter()
+                .any(|activation| {
+                    self.can_offer_mana_source(viewer, activation.source)
+                        && self.mana_production(activation).is_ok_and(|production| {
+                            production
+                                != crate::game::payment::ManaProductionQuery::UnavailableChoice
+                        })
+                })
+    }
+
+    fn project_concession_action(&self, viewer: PlayerId, builder: &mut OfferBuilder) {
+        // Concession is available independently of priority or a pending choice.
+        // Search deliberately excludes this match control from game moves.
+        if self.rules_query().player_is_playing(viewer) {
+            builder.push(VisibleActionKind::Concede, None, "Concede");
+        }
+    }
+
+    pub(super) fn project_priority_actions(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+        builder: &mut OfferBuilder,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+    ) {
+        builder.push(VisibleActionKind::PassPriority, None, "Pass priority");
+        let prohibited_expansions = {
+            let _span = crate::state::profile::span("offers_expansions");
+            self.prohibited_original_expansions().ok()
+        };
+        let lands_allowed = self.players_can_play_lands().unwrap_or(false)
+            && self.lands_can_enter_battlefield().unwrap_or(false);
+        let span_hand = crate::state::profile::span("offers_hand");
+        let span_playable = crate::state::profile::span("offers_hand_playable");
+        let playable_cards = self
+            .objects_in(self.location(ZoneKind::Hand, Some(viewer)))
+            .iter()
+            .copied()
+            .chain(
+                self.objects_in(self.location(ZoneKind::Exile, None))
+                    .iter()
+                    .copied()
+                    .filter(|object| {
+                        super::super::exile_play_permission::allows(self, viewer, *object)
+                    }),
+            )
+            .chain(
+                self.objects_in(self.location(ZoneKind::Library, Some(viewer)))
+                    .last()
+                    .copied()
+                    .filter(|object| {
+                        super::super::library_top_permission::can_play_land(self, viewer, *object)
+                            || super::super::library_top_permission::can_cast(
+                                self, viewer, *object, false,
+                            )
+                            || super::super::library_top_permission::can_cast(
+                                self, viewer, *object, true,
+                            )
+                    }),
+            )
+            .chain(
+                self.objects_in(self.location(ZoneKind::Graveyard, Some(viewer)))
+                    .iter()
+                    .copied()
+                    .filter(|object| graveyard_play_allowed(self, *object, viewer)),
+            )
+            .chain(super::super::commander_cast::castable_cards(self, viewer))
+            .collect::<Vec<_>>();
+        drop(span_playable);
+        for object in playable_cards {
+            let _span_card = crate::state::profile::span("offers_hand_card");
+            let Some(definition) = self.card_definition(object) else {
+                continue;
+            };
+            let is_land = self.pack.is_land(definition);
+            let back = self.pack.cast_back_face(definition);
+            let back_is_land = back.is_some_and(|face| self.pack.is_land_face(face));
+            if back_is_land
+                && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
+                && lands_allowed
+                && prohibited_expansions.as_deref().is_some_and(|prohibited| {
+                    self.can_offer_land_with(viewer, definition, prohibited)
+                })
+            {
+                builder.push(
+                    VisibleActionKind::PlayBackFace,
+                    Some(projection.handle(object)),
+                    "Play back face",
+                );
+            }
+            if back.is_some()
+                && !back_is_land
+                && prohibited_expansions.as_deref().is_some_and(|prohibited| {
+                    self.can_offer_cast_subject_with(viewer, object, prohibited, true)
+                })
+            {
+                builder.push(
+                    VisibleActionKind::PlayBackFace,
+                    Some(projection.handle(object)),
+                    if vizier_content_magic::prototype_face(self.pack.catalog(), definition)
+                        .is_some()
+                    {
+                        "Cast prototype"
+                    } else {
+                        "Cast back face"
+                    },
+                );
+            }
+            if is_land
+                && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
+                && lands_allowed
+                && prohibited_expansions.as_deref().is_some_and(|prohibited| {
+                    self.can_offer_land_with(viewer, definition, prohibited)
+                })
+            {
+                builder.push(
+                    VisibleActionKind::PlayLand,
+                    Some(projection.handle(object)),
+                    "Play land",
+                );
+            } else if !is_land
+                && prohibited_expansions
+                    .as_deref()
+                    .is_some_and(|prohibited| self.can_offer_cast_with(viewer, object, prohibited))
+            {
+                // Search and the recipient client plan their own payments;
+                // production validates the commit.
+                let subject = crate::game::in_flight::InFlightSubject::Cast(object);
+                let auto_payment_sources = if self.subject_has_variable_cost(subject)
+                    || !projection.needs_host_payment_plan()
+                {
+                    Vec::new()
+                } else {
+                    self.requirements_options_with_static_modifiers(
+                        subject,
+                        &self.preflight_additional_cost_choices(
+                            viewer,
+                            subject,
+                            &crate::state::StackChoices::default(),
+                        ),
+                    )
+                    .and_then(|options| {
+                        options.into_iter().find_map(|(requirements, _)| {
+                            self.auto_pay_plan_for_subject_with_selected(
+                                viewer,
+                                subject,
+                                &requirements,
+                                &[],
+                            )
+                        })
+                    })
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|activation| projection.handle(activation.source))
+                    .collect()
+                };
+                builder.push(
+                    VisibleActionKind::CastSpell,
+                    Some(projection.handle(object)),
+                    "Cast spell",
+                );
+                builder
+                    .offers
+                    .last_mut()
+                    .expect("inserted offer")
+                    .auto_payment_sources = auto_payment_sources;
+            }
+            super::morph::project_hand_action(self, viewer, object, projection, builder);
+            super::suspend::project_hand_action(self, viewer, object, projection, builder);
+            if self.object_in_player_region(object, ZoneKind::Hand, viewer) {
+                super::foretell::project_hand_action(self, viewer, object, projection, builder);
+            }
+            super::plot::project_hand_action(self, viewer, object, projection, builder);
+        }
+        drop(span_hand);
+        let span_mana = crate::state::profile::span("offers_mana");
+        for activation in self.available_priority_mana_abilities(viewer) {
+            if self.can_offer_mana_source(viewer, activation.source) {
+                let production = {
+                    let _span = crate::state::profile::span("mana_unit");
+                    self.mana_production(activation).ok()
+                };
+                // Producing no mana is still a legal activation. Its costs can
+                // matter independently of the amount, such as tapping a source.
+                let Some(production) = production else {
+                    continue;
+                };
+                if production == crate::game::payment::ManaProductionQuery::UnavailableChoice {
+                    continue;
+                }
+                let _span = crate::state::profile::span("mana_push");
+                let label = match production.units() {
+                    [] => std::borrow::Cow::Borrowed("Add no mana"),
+                    [unit] if unit.amount.get() == 1 => {
+                        std::borrow::Cow::Borrowed(mana_add_label(unit.kind))
+                    }
+                    units => std::borrow::Cow::Owned(format!(
+                        "Add {}",
+                        units
+                            .iter()
+                            .map(|unit| mana_output_label(unit.kind, unit.amount.get()))
+                            .collect::<Vec<_>>()
+                            .join(" + ")
+                    )),
+                };
+                builder.push(
+                    VisibleActionKind::ActivateManaAbility,
+                    Some(projection.handle(activation.source)),
+                    &label,
+                );
+                let offer = builder.offers.last_mut().expect("inserted offer");
+                offer.ability_ordinal = Some(activation.ability_ordinal);
+                offer.ability_definition = self
+                    .effective_mana_ability_definition(
+                        activation.source,
+                        activation.ability_ordinal,
+                    )
+                    .map(|ability| ability.id);
+                offer.mana_kind = activation.mana_kind;
+                offer.triggered_mana_options =
+                    self.project_optional_triggered_mana(activation, projection);
+            }
+        }
+        drop(span_mana);
+        self.project_activated_ability_actions(viewer, projection, builder, query);
+        super::morph::project_turn_up_actions(self, viewer, projection, builder);
+        super::restriction_ignore::project(self, viewer, projection, builder);
+        self.project_special_action_offers(viewer, builder);
+    }
+
+    pub(super) fn project_optional_triggered_mana(
+        &self,
+        activation: crate::ManaAbilityActivation,
+        projection: &mut ViewerProjection,
+    ) -> Vec<crate::VisibleTriggeredManaSelection> {
+        self.optional_triggered_mana_selections(activation)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|option| crate::VisibleTriggeredManaSelection {
+                source: projection.handle(option.source),
+                ability: option.ability,
+                amount: option.amount,
+                produced_kind: option.produced_kind,
+            })
+            .collect()
+    }
+
+    fn project_special_action_offers(&self, viewer: PlayerId, builder: &mut OfferBuilder) {
+        for (effect, _) in self.rules_query().effects() {
+            if let Some(permission) = super::super::life_paid_mana::permission(self, effect) {
+                if permission.controller == viewer
+                    && super::super::life_paid_mana::can_pay_life(
+                        self,
+                        viewer,
+                        u64::from(permission.life_cost),
+                    )
+                {
+                    let label = super::super::life_paid_mana::action_label(&permission);
+                    builder.push(VisibleActionKind::TakeSpecialAction, None, &label);
+                    builder.offers.last_mut().expect("inserted offer").effect = Some(effect);
+                }
+                continue;
+            }
+            let Some(permission) = super::super::effect_action::payment_permission(self, effect)
+            else {
+                continue;
+            };
+            let subject = crate::game::in_flight::InFlightSubject::SpecialAction(effect);
+            if permission.controller != viewer
+                || !self.subject_can_pay(viewer, subject, &crate::state::StackChoices::default())
+            {
+                continue;
+            }
+            builder.push(
+                VisibleActionKind::TakeSpecialAction,
+                None,
+                super::super::effect_action::payment_action_label(&permission),
+            );
+            builder.offers.last_mut().expect("inserted offer").effect = Some(effect);
+        }
+    }
+
+    fn project_activated_ability_actions(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+        builder: &mut OfferBuilder,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+    ) {
+        let _span = crate::state::profile::span("offers_abilities");
+        let battlefield_sources = self
+            .objects_in(self.location(ZoneKind::Battlefield, None))
+            .to_vec();
+        let graveyard_sources = self
+            .objects_in(self.location(ZoneKind::Graveyard, Some(viewer)))
+            .to_vec();
+        let hand_sources = self
+            .objects_in(self.location(ZoneKind::Hand, Some(viewer)))
+            .to_vec();
+        for source in battlefield_sources
+            .into_iter()
+            .chain(graveyard_sources)
+            .chain(hand_sources)
+        {
+            let span_derive = crate::state::profile::span("offers_abilities_derive");
+            let Ok(current) = query.derive_shared(source) else {
+                continue;
+            };
+            let Some(abilities) = self.effective_activated_abilities_with_query(source, query)
+            else {
+                continue;
+            };
+            drop(span_derive);
+            for (ability_ordinal, ability) in abilities {
+                let activation = crate::game::AbilityActivation {
+                    source,
+                    ability_ordinal,
+                };
+                if super::super::blitz::ability(self, source)
+                    .is_some_and(|blitz| blitz.id == ability.id)
+                    || super::super::emerge::ability(self, source)
+                        .is_some_and(|emerge| emerge.id == ability.id)
+                    || super::super::surge::ability(self, source)
+                        .is_some_and(|surge| surge.id == ability.id)
+                    || super::super::dash::ability(self, source)
+                        .is_some_and(|dash| dash.id == ability.id)
+                    || super::super::warp::ability(self, source)
+                        .is_some_and(|warp| warp.id == ability.id)
+                    || super::super::morph::is_morph_ability(self, ability)
+                    || super::super::foretell::is_action(self, activation)
+                    || super::super::plot::is_plot_action(self, activation)
+                {
+                    continue;
+                }
+                let subject = crate::game::in_flight::InFlightSubject::ActivatedAbility(activation);
+                // Every check here is a conjunct, so they are ordered cheapest
+                // first and the payment plan -- a search of its own -- runs
+                // only for an ability that has already passed the rest. It
+                // used to run first, for every ability of every permanent,
+                // and on a Shandalar board that made this the single largest
+                // cost of a search: 215,000 characteristic lookups a searched
+                // decision, most of them planning payments for abilities whose
+                // source was tapped or that had nothing to target.
+                let span_source = crate::state::profile::span("offers_abilities_source");
+                if !self.activation_source_can_pay(viewer, activation, ability) {
+                    continue;
+                }
+                drop(span_source);
+                let span_costs = crate::state::profile::span("offers_abilities_costs");
+                let variable_cost = self.subject_has_variable_cost(subject);
+                if !variable_cost
+                    && !self.additional_costs_have_completion(
+                        viewer,
+                        subject,
+                        &crate::state::StackChoices::default(),
+                    )
+                {
+                    continue;
+                }
+                drop(span_costs);
+                let span_targets = crate::state::profile::span("offers_abilities_targets");
+                if !super::super::actions::target_groups_have_completion(
+                    &self.legal_target_groups_for_subject(subject),
+                ) {
+                    continue;
+                }
+                drop(span_targets);
+                let _span_payment = crate::state::profile::span("offers_abilities_payment");
+                let auto_payment_sources = if variable_cost {
+                    self.payable_variable_range(viewer, subject)
+                        .is_ok_and(|range| range.is_some())
+                        .then(Vec::new)
+                } else {
+                    let Some(options) = self.requirements_options_with_static_modifiers(
+                        subject,
+                        &crate::state::StackChoices::default(),
+                    ) else {
+                        continue;
+                    };
+                    options
+                        .into_iter()
+                        .find_map(|(requirements, _)| {
+                            if projection.needs_host_payment_plan() {
+                                self.auto_pay_plan_for_subject_with_selected(
+                                    viewer,
+                                    subject,
+                                    &requirements,
+                                    &[],
+                                )
+                            } else {
+                                // Recipient offers need a legality witness;
+                                // the recipient ranks its own payments.
+                                self.subject_has_plan(viewer, subject, &requirements)
+                                    .then(Vec::new)
+                            }
+                        })
+                        .or_else(|| {
+                            self.phyrexian_life_payment_plan(
+                                viewer,
+                                activation,
+                                &crate::state::StackChoices::default(),
+                                &[],
+                                &[],
+                                &[],
+                            )
+                            .map(|(plan, _)| plan)
+                        })
+                        .or_else(|| {
+                            // Announcement precedes target selection. A legal
+                            // target-dependent reduction can make the chosen
+                            // cost payable even when the unchosen cost is not.
+                            self.has_legal_targeted_cost_reduction(
+                                subject,
+                                &self.legal_target_groups_for_subject(subject),
+                            )
+                            .then(Vec::new)
+                        })
+                        .map(|plan| {
+                            plan.into_iter()
+                                .map(|activation| projection.handle(activation.source))
+                                .collect()
+                        })
+                };
+                if auto_payment_sources.is_none() {
+                    continue;
+                }
+                // Action labels have no recipient-side text recipe yet. Keep the
+                // existing typed renderer for human offers; only search may
+                // omit them. Permanent/stack prose still uses client recipes.
+                let label = if projection.is_search() {
+                    String::new()
+                } else if let Some(vizier_content_magic::RoomUnlock::Door(door)) =
+                    vizier_content_magic::room_unlock_selection(self.pack.catalog(), ability.id)
+                {
+                    format!(
+                        "Unlock {} door",
+                        match door {
+                            vizier_content_magic::RoomDoor::Left => "left",
+                            vizier_content_magic::RoomDoor::Right => "right",
+                        }
+                    )
+                } else {
+                    self.project_activation_label(source, &current, ability.id, ability_ordinal)
+                };
+                builder.push(
+                    VisibleActionKind::ActivateAbility,
+                    Some(projection.handle(source)),
+                    &label,
+                );
+                let offer = builder.offers.last_mut().expect("inserted offer");
+                offer.ability_ordinal = Some(ability_ordinal);
+                offer.ability_definition = Some(ability.id);
+                offer.auto_payment_sources = auto_payment_sources.unwrap_or_default();
+                // Mana abilities with announcement costs still accept an
+                // explicit color. Expose those exact producer-owned choices
+                // alongside the interactive activation, without treating a
+                // payment search cutoff as absence of this capability.
+                if ability
+                    .activation
+                    .as_ref()
+                    .is_some_and(|cost| cost.is_mana_ability)
+                {
+                    let choices = self.effective_mana_ability_kind_choices(source, ability_ordinal);
+                    let choices = if choices.is_empty() {
+                        vec![None]
+                    } else {
+                        choices.into_iter().map(Some).collect()
+                    };
+                    let source_handle = projection.handle(source);
+                    for mana in choices {
+                        if builder.offers.iter().any(|offer| {
+                            offer.kind == VisibleActionKind::ActivateManaAbility
+                                && offer.source == Some(source_handle)
+                                && offer.ability_ordinal == Some(ability_ordinal)
+                                && offer.mana_kind == mana
+                        }) {
+                            continue;
+                        }
+                        builder.push(
+                            VisibleActionKind::ActivateManaAbility,
+                            Some(projection.handle(source)),
+                            mana.map_or("Activate mana ability", mana_add_label),
+                        );
+                        let offer = builder.offers.last_mut().expect("inserted offer");
+                        offer.ability_ordinal = Some(ability_ordinal);
+                        offer.ability_definition = Some(ability.id);
+                        offer.mana_kind = mana;
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) fn project_declaration_action(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+        builder: &mut OfferBuilder,
+    ) {
+        use crate::state::{CombatStage, StepKind};
+        if !matches!(self.active_flow().priority, PriorityState::Unavailable) {
+            return;
+        }
+        let Some(combat) = &self.active_flow().combat else {
+            return;
+        };
+        if self.active_player() == Some(viewer)
+            && self.active_flow().turn.step == Some(StepKind::DeclareAttackers)
+            && combat.stage == CombatStage::Beginning
+        {
+            let candidates = self
+                .creatures()
+                .into_iter()
+                .filter(|object| self.can_attack(*object, viewer))
+                .map(|object| projection.handle(object))
+                .collect();
+            builder.push_selection(
+                VisibleActionKind::DeclareAttackers,
+                "Declare attackers",
+                candidates,
+                combat.defending_players.clone(),
+            );
+            builder
+                .offers
+                .last_mut()
+                .expect("inserted offer")
+                .banding_candidates = self
+                .creatures()
+                .into_iter()
+                .filter(|object| {
+                    self.can_attack(*object, viewer)
+                        && (self.object_has_keyword(*object, "Banding")
+                            || self.object_has_bands_with_other(*object))
+                })
+                .map(|object| projection.handle(object))
+                .collect();
+        } else if match crate::game::rule_query_effect::blocker_controller(self) {
+            Some(player) => player == viewer,
+            None => combat.defending_players.contains(&viewer),
+        } && self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
+            && combat.stage == CombatStage::AttackersDeclared
+        {
+            let candidates = self
+                .creatures()
+                .into_iter()
+                .filter(|object| {
+                    combat
+                        .attackers
+                        .iter()
+                        .any(|attack| self.can_block(*object, attack.defending_player))
+                })
+                .map(|object| projection.handle(object))
+                .collect();
+            builder.push_selection(
+                VisibleActionKind::DeclareBlockers,
+                "Declare blockers",
+                candidates,
+                Vec::new(),
+            );
+        } else if matches!(
+            self.active_flow().turn.step,
+            Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage)
+        ) && combat.stage == CombatStage::Damage
+            && let Ok(sources) = self.remaining_combat_damage_sources(combat, viewer)
+            && !sources.is_empty()
+        {
+            for source in sources {
+                let Ok((recipients, players)) = self.combat_damage_recipients(combat, source)
+                else {
+                    continue;
+                };
+                builder.push_selection(
+                    VisibleActionKind::AssignCombatDamage,
+                    "Assign combat damage",
+                    recipients
+                        .into_iter()
+                        .map(|recipient| projection.handle(recipient))
+                        .collect(),
+                    players,
+                );
+                builder.offers.last_mut().expect("inserted offer").source =
+                    Some(projection.handle(source));
+                builder
+                    .offers
+                    .last_mut()
+                    .expect("inserted offer")
+                    .damage_defaults = self.suggested_combat_damage(combat, source, projection);
+            }
+        }
+    }
+
+    /// Whether this player may take a sorcery-speed action right now: their
+    /// own main phase, between steps, with an empty stack.
+    ///
+    /// This is only the timing half. Playing a land also consumes the one land
+    /// drop a turn allows, which is a separate limit and must not restrict
+    /// anything else that shares the timing.
+    pub(crate) fn sorcery_timing(&self, viewer: PlayerId) -> bool {
+        let turn = &self.active_flow().turn;
+        self.active_player() == Some(viewer)
+            && matches!(
+                turn.phase,
+                PhaseKind::PrecombatMain | PhaseKind::PostcombatMain
+            )
+            && turn.step.is_none()
+            && self.stack_objects().is_empty()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn can_offer_land(
+        &self,
+        viewer: PlayerId,
+        definition: vizier_content_magic::CardDefId,
+    ) -> bool {
+        self.prohibited_original_expansions()
+            .is_ok_and(|prohibited| self.can_offer_land_with(viewer, definition, &prohibited))
+    }
+
+    fn can_offer_land_with(
+        &self,
+        viewer: PlayerId,
+        definition: vizier_content_magic::CardDefId,
+        prohibited: &[vizier_content_magic::ExpansionCode],
+    ) -> bool {
+        self.sorcery_timing(viewer)
+            && self.land_play_allowed(viewer)
+            && self
+                .original_expansion_action_allowed_with(definition, prohibited)
+                .unwrap_or(false)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn can_offer_cast(&self, viewer: PlayerId, object: ObjectId) -> bool {
+        self.prohibited_original_expansions()
+            .is_ok_and(|prohibited| self.can_offer_cast_with(viewer, object, &prohibited))
+    }
+
+    fn can_offer_cast_with(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        prohibited: &[vizier_content_magic::ExpansionCode],
+    ) -> bool {
+        self.can_offer_cast_form_with(viewer, object, prohibited)
+            || super::super::sneak::can_offer(self, viewer, object, prohibited)
+            || super::super::bestow::can_offer(self, viewer, object, prohibited)
+            || super::super::mutate::can_offer(self, viewer, object, prohibited)
+            || super::super::adventure_layout::can_offer_adventure_spell(
+                self, viewer, object, prohibited,
+            )
+            || self.can_offer_split_spell(viewer, object, prohibited)
+    }
+
+    pub(in crate::game) fn can_offer_cast_form_with(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        prohibited: &[vizier_content_magic::ExpansionCode],
+    ) -> bool {
+        self.can_offer_cast_subject_with(viewer, object, prohibited, false)
+    }
+
+    fn disturb_requires_back_face(&self, viewer: PlayerId, object: ObjectId) -> bool {
+        super::super::disturb::can_cast(self, object, viewer)
+            && !super::super::escape::can_cast(self, object, viewer)
+            && !super::super::flashback::can_cast(self, object, viewer)
+            && !super::super::graveyard_power_cast::can_cast(self, object, viewer)
+            && !super::super::blitz::graveyard_allowed(self, object, viewer)
+            && !super::super::jump_start::can_cast(self, object, viewer)
+            && !super::super::graveyard_discard::can_cast(self, object, viewer)
+            && !super::super::retrace::can_cast(self, object, viewer)
+            && !super::super::warp::graveyard_allowed(self, object, viewer)
+            && !super::super::mutate::definition(self.rules_query(), object)
+                .is_some_and(|value| value.from_graveyard)
+    }
+
+    pub(in crate::game) fn can_offer_cast_subject_with(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        prohibited: &[vizier_content_magic::ExpansionCode],
+        back: bool,
+    ) -> bool {
+        if super::super::commander_cast::blocks_cast(self, viewer, object) {
+            return false;
+        }
+        let Some(definition) = self.card_definition(object) else {
+            return false;
+        };
+        if !super::super::aftermath::selected_allowed(self, object, viewer)
+            || !super::super::fuse::selected_allowed(self, object, viewer)
+        {
+            return false;
+        }
+        if self.object_in_player_region(object, ZoneKind::Graveyard, viewer)
+            && !graveyard_cast_allowed(self, object, viewer)
+            && !super::super::graveyard_spell_permission::can_start(
+                self,
+                viewer,
+                object,
+                back,
+                &crate::state::StackChoices::default(),
+            )
+        {
+            return false;
+        }
+        let span_restrictions = crate::state::profile::span("offers_cast_restrictions");
+        if !self.card_casting_restrictions_allow(viewer, definition) {
+            return false;
+        }
+        if !self
+            .original_expansion_action_allowed_with(definition, prohibited)
+            .unwrap_or(false)
+        {
+            return false;
+        }
+        drop(span_restrictions);
+        if self.object_in_player_region(object, ZoneKind::Library, viewer)
+            && !super::super::library_top_permission::can_cast(self, viewer, object, back)
+        {
+            return false;
+        }
+        // The offer must agree with the rule `begin_cast` enforces, or the
+        // client shows a cast the server will refuse.
+
+        if back && !self.can_offer_back_cast(viewer, object, definition) {
+            return false;
+        }
+        if !back && self.disturb_requires_back_face(viewer, object) {
+            return false;
+        }
+        let selected_back = back.then(|| self.pack.cast_back_face(definition)).flatten();
+        if back && selected_back.is_none() {
+            return false;
+        }
+        let instant_speed = self.selected_cast_is_instant(object, definition, selected_back);
+        if !super::super::sneak::selected(self, object)
+            && !instant_speed
+            && super::super::resolution_evaluation::draw_cast::cast_context(self, object, viewer)
+                .is_none()
+            && !super::super::additional_cost::behold::can_offer_flash(self, viewer, object)
+            && !super::super::paid_flash::available(self, object, back)
+            && !super::super::rule_query_effect::cast_spells_as_flash(self, viewer)
+            && !self.sorcery_timing(viewer)
+        {
+            return false;
+        }
+        let subject = if back {
+            crate::game::in_flight::InFlightSubject::CastBack(object)
+        } else {
+            crate::game::in_flight::InFlightSubject::Cast(object)
+        };
+        if (super::super::casting_form::cost_id(self, subject).is_some()
+            || super::super::spree::has_cost(self, subject))
+            && !self.in_flight.as_ref().is_some_and(|cursor| {
+                cursor.subject == subject
+                    && matches!(
+                        cursor.stage,
+                        crate::game::in_flight::InFlightStage::Payment(_)
+                    )
+            })
+        {
+            if super::super::spree::has_cost(self, subject) {
+                return super::super::spree_offer::can_offer(self, viewer, subject, prohibited);
+            }
+            return super::super::casting_form_offer::can_offer(self, viewer, subject, prohibited);
+        }
+        let default_choices = crate::state::StackChoices::default();
+        let choices = self
+            .cast_payment_choices(subject)
+            .unwrap_or(&default_choices);
+        if !self.subject_has_variable_cost(subject)
+            && !self.additional_costs_have_completion(viewer, subject, choices)
+        {
+            return false;
+        }
+        let payable = if self.subject_has_variable_cost(subject) {
+            self.payable_variable_range(viewer, subject)
+                .is_ok_and(|range| range.is_some())
+        } else {
+            let mut options = self
+                .spell_payment_options_with_static_modifiers(
+                    subject,
+                    &self.preflight_additional_cost_choices(viewer, subject, choices),
+                )
+                .unwrap_or_default();
+            if !back && super::super::blitz::can_elect(self, object, viewer) {
+                options.extend(
+                    self.spell_payment_options_with_static_modifiers(
+                        subject,
+                        &super::super::blitz::minimum_choices(self, object),
+                    )
+                    .unwrap_or_default(),
+                );
+            }
+            options.extend(super::super::web_slinging::offer_options(
+                self, subject, object, viewer,
+            ));
+            options.extend(super::super::surge::offer_options(
+                self, subject, object, viewer,
+            ));
+            options.extend(super::super::freerunning::offer_options(
+                self, subject, object, viewer,
+            ));
+            options.extend(super::super::prowl::offer_options(
+                self, subject, object, viewer,
+            ));
+            options.extend(super::super::spectacle::offer_options(
+                self, subject, object, viewer,
+            ));
+            let elections = [
+                (
+                    !back && super::super::dash::can_elect(self, object, viewer),
+                    crate::state::StackChoices {
+                        dashed: crate::state::DashCost::Paid,
+                        ..Default::default()
+                    },
+                ),
+                (
+                    !back && super::super::warp::can_elect(self, object, viewer),
+                    crate::state::StackChoices {
+                        warped: crate::state::WarpCost::Paid,
+                        dashed: crate::state::DashCost::Unpaid,
+                        freerunning: crate::state::FreerunningCost::Unpaid,
+                        prowl: crate::state::ProwlCost::Unpaid,
+                        spectacle: crate::state::SpectacleCost::Unpaid,
+                        ..Default::default()
+                    },
+                ),
+                (
+                    !back && super::super::evoke::can_elect(self, object, viewer),
+                    crate::state::StackChoices {
+                        evoked: true,
+                        ..Default::default()
+                    },
+                ),
+            ];
+            for (_, choices) in elections.iter().filter(|(elected, _)| *elected) {
+                options.extend(
+                    self.spell_payment_options_with_static_modifiers(subject, choices)
+                        .unwrap_or_default(),
+                );
+            }
+            let Some(player) = self.player(viewer) else {
+                return false;
+            };
+            let permissions = self.mana_spend_permissions_for_subject(viewer, subject);
+            options.into_iter().any(|(requirements, _, life)| {
+                if !super::super::life_paid_mana::can_pay_life(
+                    self.rules_query(),
+                    viewer,
+                    u64::from(life),
+                ) {
+                    return false;
+                }
+                super::super::mana::spend_mana(
+                    &player.mana,
+                    &requirements,
+                    &self.mana_spend_kind_for_subject(subject),
+                    &permissions,
+                    self.unlimited_mana_for(viewer),
+                )
+                .is_some()
+                    || self.subject_has_plan(viewer, subject, &requirements)
+                    || self.can_pay_with_special_sources(viewer, subject, &requirements)
+                    || super::super::payment::assist::could_pay(
+                        self,
+                        viewer,
+                        subject,
+                        &requirements,
+                    )
+            })
+        };
+        (payable
+            || super::super::cost_tapped_target::can_offer(self, viewer, subject, choices)
+            || super::super::emerge::has_payable_election(self, viewer, subject)
+            || super::super::graveyard_power_cast::has_payable_election(
+                self, viewer, subject, choices,
+            )
+            || super::super::bargain::has_payable_election(self, viewer, subject, choices)
+            || self.has_legal_targeted_cost_reduction(
+                subject,
+                &self.legal_target_groups_for_subject(subject),
+            ))
+            && if let Some(completion) = super::super::teamwork_announcement::target_completion(
+                self, viewer, subject, choices,
+            )
+            .or_else(|| self.gift_cast_has_target_completion(viewer, subject, choices))
+            {
+                completion
+            } else if self
+                .ability_for_subject(subject)
+                .and_then(vizier_content_magic::AbilityDefinition::announcement_mode_choice)
+                .is_some()
+            {
+                self.modal_ability_has_completion(subject)
+            } else {
+                super::super::actions::target_groups_have_completion(
+                    &self.legal_target_groups_for_subject(subject),
+                )
+            }
+    }
+
+    fn selected_cast_is_instant(
+        &self,
+        object: ObjectId,
+        definition: vizier_content_magic::CardDefId,
+        selected_back: Option<vizier_content_magic::FaceDefId>,
+    ) -> bool {
+        if let Some(face) =
+            selected_back.or_else(|| super::super::prepared::cast_face(self.rules_query(), object))
+        {
+            self.pack.can_cast_face_at_instant_speed(face)
+        } else if self.chose_adventure_face(object) {
+            super::super::adventure_layout::is_instant_face(&self.pack, definition)
+        } else if self.pack.split_halves(definition).is_some() {
+            self.selected_spell_face(object)
+                .is_some_and(|face| self.pack.split_half_is_instant(face))
+        } else {
+            self.pack.can_cast_at_instant_speed(definition)
+        }
+    }
+
+    fn can_offer_back_cast(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        definition: vizier_content_magic::CardDefId,
+    ) -> bool {
+        self.pack.modal_back_face(definition).is_some()
+            || vizier_content_magic::prototype_face(self.pack.catalog(), definition).is_some()
+            || super::super::disturb::can_cast(self, object, viewer)
+            || super::super::converted_cast::can_elect(self, object, viewer)
+    }
+
+    fn cast_payment_choices(
+        &self,
+        subject: crate::game::in_flight::InFlightSubject,
+    ) -> Option<&crate::state::StackChoices> {
+        self.in_flight
+            .as_ref()
+            .filter(|cursor| cursor.subject == subject)
+            .and_then(|cursor| match &cursor.stage {
+                crate::game::in_flight::InFlightStage::Payment(choices) => Some(choices),
+                crate::game::in_flight::InFlightStage::ValueChoice { .. }
+                | crate::game::in_flight::InFlightStage::CoinFlipDecision { .. }
+                | crate::game::in_flight::InFlightStage::TriggerOrder { .. }
+                | crate::game::in_flight::InFlightStage::Modes { .. }
+                | crate::game::in_flight::InFlightStage::Variables { .. }
+                | crate::game::in_flight::InFlightStage::Targets { .. }
+                | crate::game::in_flight::InFlightStage::ObjectChoice { .. }
+                | crate::game::in_flight::InFlightStage::PlayerChoice { .. }
+                | crate::game::in_flight::InFlightStage::TapStateChoice { .. }
+                | crate::game::in_flight::InFlightStage::TextWordChoice { .. }
+                | crate::game::in_flight::InFlightStage::ManaAbilityChoice { .. }
+                | crate::game::in_flight::InFlightStage::DamageOrder { .. }
+                | crate::game::in_flight::InFlightStage::ReplacementChoice { .. }
+                | crate::game::in_flight::InFlightStage::ObjectGroupChoice { .. }
+                | crate::game::in_flight::InFlightStage::ProliferateChoice { .. }
+                | crate::game::in_flight::InFlightStage::VentureChoice { .. }
+                | crate::game::in_flight::InFlightStage::ComponentChoice { .. }
+                | crate::game::in_flight::InFlightStage::DiscardPlacementChoice { .. }
+                | crate::game::in_flight::InFlightStage::EntryValues(_) => None,
+            })
+    }
+
+    pub(in crate::game) fn card_casting_restrictions_allow(
+        &self,
+        player: PlayerId,
+        definition: vizier_content_magic::CardDefId,
+    ) -> bool {
+        if !super::super::spell_casting_prohibition::allowed(self.rules_query())
+            || self.split_second_on_stack().unwrap_or(true)
+        {
+            return false;
+        }
+        let before_attackers = !self.pack.has_casting_restriction(
+            definition,
+            CardCastingRestriction::OpponentTurnBeforeAttackers,
+        ) || self.opponent_turn_before_attackers(player);
+        let opponent_upkeep = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::OpponentUpkeep)
+            || self.active_player().is_some_and(|active| {
+                self.legal_defenders(player).contains(&active)
+                    && self.active_flow().turn.phase == PhaseKind::Beginning
+                    && self.active_flow().turn.step == Some(crate::state::StepKind::Upkeep)
+            });
+        let declare_blockers = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::DeclareBlockersStep)
+            || (self.active_flow().turn.phase == PhaseKind::Combat
+                && self.active_flow().turn.step == Some(crate::state::StepKind::DeclareBlockers));
+        let declare_attackers = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::DeclareAttackersStep)
+            || (self.active_player() == Some(player)
+                && self.active_flow().turn.phase == PhaseKind::Combat
+                && self.active_flow().turn.step == Some(crate::state::StepKind::DeclareAttackers));
+        let attacked_this_step = !self.pack.has_casting_restriction(
+            definition,
+            CardCastingRestriction::DeclareAttackersStepIfAttacked,
+        ) || crate::game::combat_casting_restriction::allows(self, player);
+        let combat_before_blockers = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::CombatBeforeBlockers)
+            || (self.active_flow().turn.phase == PhaseKind::Combat
+                && matches!(
+                    self.active_flow().turn.step,
+                    Some(
+                        crate::state::StepKind::BeginningOfCombat
+                            | crate::state::StepKind::DeclareAttackers
+                    )
+                ));
+        let combat_on_your_turn_before_blockers = !self.pack.has_casting_restriction(
+            definition,
+            CardCastingRestriction::CombatOnYourTurnBeforeBlockers,
+        ) || (self.active_player() == Some(player)
+            && self.active_flow().turn.phase == PhaseKind::Combat
+            && matches!(
+                self.active_flow().turn.step,
+                Some(
+                    crate::state::StepKind::BeginningOfCombat
+                        | crate::state::StepKind::DeclareAttackers
+                )
+            ));
+        let before_blockers = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::BeforeBlockers)
+            || matches!(
+                (self.active_flow().turn.phase, self.active_flow().turn.step),
+                (PhaseKind::Beginning, _)
+                    | (PhaseKind::PrecombatMain, None)
+                    | (
+                        PhaseKind::Combat,
+                        Some(
+                            crate::state::StepKind::BeginningOfCombat
+                                | crate::state::StepKind::DeclareAttackers
+                        )
+                    )
+            );
+        let before_combat_damage = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::BeforeCombatDamage)
+            || matches!(
+                (self.active_flow().turn.phase, self.active_flow().turn.step),
+                (PhaseKind::Beginning, _)
+                    | (PhaseKind::PrecombatMain, None)
+                    | (
+                        PhaseKind::Combat,
+                        Some(
+                            crate::state::StepKind::BeginningOfCombat
+                                | crate::state::StepKind::DeclareAttackers
+                                | crate::state::StepKind::DeclareBlockers
+                        )
+                    )
+            );
+        let no_named_permanent = !self.pack.has_casting_restriction(
+            definition,
+            CardCastingRestriction::NoPermanentNamedOnBattlefield,
+        ) || self.pack.get(definition).is_some_and(|card| {
+            self.objects_in(self.location(ZoneKind::Battlefield, None))
+                .iter()
+                .copied()
+                .all(|object| {
+                    self.current_characteristics_shared(object)
+                        .is_ok_and(|characteristics| characteristics.name != card.name)
+                })
+        });
+        let controlled_snow_land = !self
+            .pack
+            .has_casting_restriction(definition, CardCastingRestriction::ControlledSnowLand)
+            || self
+                .rules_query()
+                .controlled_snow_land_count(player)
+                .is_ok_and(|count| count > 0);
+        let controller_spell_casting = !self.pack.is_card_type(definition, "Creature")
+            || self.controller_may_cast_creature_spell(player);
+        let opponents_turn_casting = self.opponents_turn_cast_allowed(player).unwrap_or(false)
+            && self
+                .bounded_opponent_spell_allowed(player, definition)
+                .unwrap_or(false);
+        before_attackers
+            && opponent_upkeep
+            && declare_blockers
+            && declare_attackers
+            && attacked_this_step
+            && combat_before_blockers
+            && combat_on_your_turn_before_blockers
+            && before_blockers
+            && before_combat_damage
+            && no_named_permanent
+            && controlled_snow_land
+            && controller_spell_casting
+            && opponents_turn_casting
+    }
+
+    pub(in crate::game) fn before_attackers_window(&self) -> bool {
+        self.active_player().is_some_and(|active| {
+            self.player(active)
+                .is_some_and(|state| state.turn_usage.attacks_declared == 0_i64.into())
+                && (matches!(
+                    self.active_flow().turn.phase,
+                    PhaseKind::Beginning | PhaseKind::PrecombatMain
+                ) || (self.active_flow().turn.phase == PhaseKind::Combat
+                    && self.active_flow().turn.step
+                        == Some(crate::state::StepKind::BeginningOfCombat)))
+        })
+    }
+
+    pub(in crate::game) fn opponent_turn_before_attackers(&self, player: PlayerId) -> bool {
+        self.active_player().is_some_and(|active| {
+            self.legal_defenders(player).contains(&active) && self.before_attackers_window()
+        })
+    }
+
+    pub(super) fn can_offer_mana_source(&self, viewer: PlayerId, object: ObjectId) -> bool {
+        let _span = crate::state::profile::span("mana_can_offer");
+        let Some(state) = self.rules_query().object(object) else {
+            return false;
+        };
+        // The available-ability owner checks tapping and summoning sickness
+        // against each ability's cost. A sacrifice ability can use a tapped
+        // permanent; source state alone must not hide that legal activation.
+        matches!(&state.role, ObjectRole::Permanent(value) if !value.phased_out)
+            && self.controller(object) == Some(viewer)
+            && !self.effective_mana_ability_definitions(object).is_empty()
+    }
+}
+
+/// A graveyard card some casting or play permission lets the viewer use.
+fn graveyard_play_allowed(engine: &MagicEngine, object: ObjectId, viewer: PlayerId) -> bool {
+    crate::game::graveyard_land_play::allows(engine, viewer, object)
+        || graveyard_cast_allowed(engine, object, viewer)
+        || [false, true].into_iter().any(|back| {
+            crate::game::graveyard_spell_permission::can_start(
+                engine,
+                viewer,
+                object,
+                back,
+                &crate::state::StackChoices::default(),
+            )
+        })
+}
+
+fn graveyard_cast_allowed(engine: &MagicEngine, object: ObjectId, viewer: PlayerId) -> bool {
+    crate::game::blitz::graveyard_allowed(engine, object, viewer)
+        || crate::game::warp::graveyard_allowed(engine, object, viewer)
+        || crate::game::escape::can_cast(engine, object, viewer)
+        || crate::game::disturb::can_cast(engine, object, viewer)
+        || crate::game::flashback::can_cast(engine, object, viewer)
+        || crate::game::graveyard_power_cast::can_cast(engine, object, viewer)
+        || crate::game::jump_start::can_cast(engine, object, viewer)
+        || crate::game::graveyard_discard::can_cast(engine, object, viewer)
+        || crate::game::retrace::can_cast(engine, object, viewer)
+        || crate::game::mayhem::can_play(engine, object, viewer)
+        || crate::game::aftermath::can_cast(engine, object, viewer)
+        || crate::game::mutate::definition(engine.rules_query(), object)
+            .is_some_and(|value| value.from_graveyard)
+}

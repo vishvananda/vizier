@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.state_trigger_sacrifices_source_without_subtype";
+case = "A state trigger sacrifices its source while its controller has no matching subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "state-trigger", "sacrifice", "subtype"];
+covers = ["603.8", "701.21a"];
+
+state {
+  card oracle "88929373-b2c8-4a81-a809-fed87fd5b0d7" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+}

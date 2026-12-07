@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOI.hinterland-logger-timber-shredder";
+case = "Timber Shredder tramples through a lethal block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Hinterland Logger", "transform", "trample", "combat-damage"];
+covers = ["508.1", "510.1", "702.19b", "701.28a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Hinterland Logger // Timber Shredder" as $logger {
+    owner = A; controller = A; zone = battlefield; face = back;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$logger] at B hold;
+  B block [$blocker -> $logger];
+  A assign combat_damage from $logger = [$blocker: 2, B: 2];
+}

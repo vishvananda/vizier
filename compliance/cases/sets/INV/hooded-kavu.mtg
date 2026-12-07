@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.INV.hooded-kavu";
+case = "Hooded Kavu gains fear and can be blocked by a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Hooded Kavu", "activated-ability", "fear", "combat"];
+covers = ["509.1b", "602.2b", "611.2a", "702.36a", "702.36b"];
+
+state {
+  mana A = { black: 1 };
+  card "Hooded Kavu" as $kavu {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Muck Rats" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $kavu ability printed 1;
+  A attack [$kavu] at B hold;
+  B block [$blocker -> $kavu];
+}

@@ -1,0 +1,58 @@
+compliance = 5;
+id = "foundation.emblem.separate_markers";
+case = "Two Ob Nixilis emblems give each recipient an independent draw trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "multiple-sources", "boundary:recipient-root-order", "persistence:distinct-emblem-markers"];
+covers = ["114.1", "114.2", "114.3", "121.2", "603.2", "603.3b", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $first_source {
+    owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8};
+  }
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $second_source {
+    owner = B; controller = B; zone = battlefield; counters = {"loyalty": 8};
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $draw { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = B; zone = library; }
+}
+
+actions {
+  A activate $first_source ability printed 3 targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $second_source ability printed 3 targeting A;
+  checkpoint;
+  B activate $island1 ability printed 1;
+  B activate $island2 ability printed 1;
+  B activate $island3 ability printed 1;
+  B cast $draw hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B choose for $draw choice 0 = ordered [1, 2];
+  A choose for $draw choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

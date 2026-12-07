@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.FEM.icatian-phalanx";
+case = "Icatian Phalanx uses banding through grouped blocks and damage assignment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:FEM", "Icatian Phalanx", "banding", "combat"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  card "Icatian Phalanx" as $phalanx {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mesa Pegasus" as $pegasus {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Timber Wolves" as $wolves {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$phalanx, $pegasus, $bear] at B band [$phalanx, $pegasus, $bear] hold;
+  B block [$wolves -> $bear];
+  A assign combat_damage from $wolves = [$phalanx: 1, $pegasus: 0, $bear: 0];
+  B assign combat_damage from $phalanx = [$wolves: 2];
+  B assign combat_damage from $pegasus = [$wolves: 1];
+  B assign combat_damage from $bear = [$wolves: 2];
+}

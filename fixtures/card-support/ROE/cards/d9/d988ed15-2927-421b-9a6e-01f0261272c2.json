@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Skeletal Wurm",
+  "oracle_id": "d988ed15-2927-421b-9a6e-01f0261272c2",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.ROE.skeletal-wurm",
+    "set.ROE.skeletal-wurm.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.skeletal-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 7,
+        "subtypes": "[\"Skeleton\", \"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.ROE.skeletal-wurm.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

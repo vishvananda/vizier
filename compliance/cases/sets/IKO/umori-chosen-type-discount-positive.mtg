@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.IKO.umori-chosen-type-discount-positive";
+case = "Umori's entry choice discounts an Instant while preserving its colored pip";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "chosen-card-type", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  mana A = { colorless: 2, black: 2, green: 2 };
+  card oracle "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6" as $subject { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $instant { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend black;
+  A payment spend black;
+  A payment commit;
+  A choose for $subject choice 0 = Instant;
+  A cast $instant targeting $artifact;
+  A payment spend green;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

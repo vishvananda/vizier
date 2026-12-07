@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KLD.aradara-express";
+case = "Aradara Express crews and rejects a single blocker through menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Aradara Express", "menace", "crew", "tap", "type-change"];
+covers = ["302.6", "611.2a", "613.1d", "702.110a", "702.122a", "702.122b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Aradara Express" as $vehicle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Coral Eel" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card "Coral Eel" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $vehicle ability printed 2 choosing { sacrifice = $pilot; sacrifice = $second; };
+  A pass priority;
+  B pass priority;
+  A attack [$vehicle] at B hold;
+  B block [$blocker -> $vehicle];
+}

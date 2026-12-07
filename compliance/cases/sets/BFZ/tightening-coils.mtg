@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.BFZ.tightening-coils";
+case = "Tightening Coils reduces power and removes flying while leaving ground blocking available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Tightening Coils", "aura", "attachment", "combat", "flying", "power-toughness"];
+covers = ["303.4", "506.1", "509.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 1 };
+  card "Tightening Coils" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Goliath Sphinx" as $target { counters = {"-0/-1": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$target -> $attacker];
+}

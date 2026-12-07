@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Blistering Barrier",
+  "oracle_id": "8783533d-dd98-4b80-b348-29051e1b5c28",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.MIR.blistering-barrier",
+    "set.MIR.blistering-barrier.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.blistering-barrier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MIR.blistering-barrier.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.attack_grants_flying_to_attacking_humans";
+case = "Cavalry Pegasus gives flying to its attacking Human companion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "attack-trigger", "flying", "subtype"];
+covers = ["508.1m", "509.1b", "603.2", "702.9b"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "1f6fd5d9-d123-4986-a18b-206cc2dfb3f1" as $pegasus { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $human { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $blocker { owner = B; zone = battlefield; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $removal { owner = A; zone = A.hand; }
+}
+
+actions {
+  A attack [$pegasus, $human, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A cast $removal targeting $human hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $bear];
+}

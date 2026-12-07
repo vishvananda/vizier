@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ARN.jihad_reentry_chooses_again";
+case = "Jihad chooses new values after leaving and returning";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Jihad", "choice", "continuous-effect", "state-trigger"];
+covers = ["400.7", "603.8", "611.3b", "613.1b", "614.12", "702.26b"];
+
+state {
+  mana A = { white: 10, green: 2 };
+  card "Blind Phantasm" as $blue { owner = B; controller = B; zone = battlefield; }
+  card "Hurloon Minotaur" as $red { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Jihad" as $jihad;
+  A choose for $jihad choice 0 = 2;
+  A choose for $jihad choice 0 = B;
+  A cast "Disenchant" as $disenchant targeting $jihad;
+  A cast "Regrowth" as $regrowth targeting $jihad;
+  A cast $jihad;
+  A choose for $jihad choice 0 = 4;
+  A choose for $jihad choice 0 = B;
+  A cast "Purelace" as $recolor targeting $blue;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SHM.foxfire-oak";
+case = "Foxfire Oak pays mixed hybrid mana twice for +6/+0, hits for nine, then loses the bonus at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Foxfire Oak", "activated-ability", "hybrid-mana", "power-toughness", "combat", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "510.1", "107.4e"];
+
+state {
+  card "Foxfire Oak" as $oak {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 3, green: 3 };
+}
+
+actions {
+  A activate $oak ability printed 1;
+  A activate $oak ability printed 1;
+  A pass priority; B pass priority;
+  A attack [$oak] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

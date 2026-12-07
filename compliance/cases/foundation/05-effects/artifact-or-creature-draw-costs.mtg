@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.artifact_or_creature_draw_costs";
+case = "A tapless sacrifice union draws after artifact payment and self-sacrifice, including checkpoint restoration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "activation", "draw", "persistence:union-sacrifice-draw"];
+covers = ["602.2b", "701.17a", "121.2"];
+
+state {
+  mana A = { colorless: 2, black: 2 };
+  card "Dockside Chef" as $source { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; zone = library; }
+  card "Mountain" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 hold creating $activation1 choosing { sacrifice = $artifact; };
+  A activate $source ability printed 1 hold creating $activation2 choosing { sacrifice = $source; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

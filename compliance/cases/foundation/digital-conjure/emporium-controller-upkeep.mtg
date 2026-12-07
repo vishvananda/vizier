@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.digital_conjure.emporium_controller_upkeep";
+case = "Emporium Thopterist conjures for the upkeep controller and pumps that controller's Thopters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "conjure", "digital", "upkeep", "boundary:recipient-root-order", "persistence:conjure-upkeep"];
+covers = ["503.1", "603.2", "603.3", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "a178d2de-3f1b-4e98-b657-003dff6a9171" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "a178d2de-3f1b-4e98-b657-003dff6a9171" as $other { owner = A; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $ordinary { owner = A; zone = A.hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $opposing_thopter { owner = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

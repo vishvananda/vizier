@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.GRN.swiftblade-vindicator";
+case = "Swiftblade Vindicator's first-strike damage clears its blocker so its second trample damage reaches the player while it remains untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Swiftblade Vindicator", "double-strike", "vigilance", "trample", "combat-damage"];
+covers = ["508.1f", "510.4", "702.4a", "702.4b", "702.19d", "702.20a", "702.20b", "702.20c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Swiftblade Vindicator" as $vindicator {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$vindicator] at B hold;
+  B block [$blocker -> $vindicator];
+}

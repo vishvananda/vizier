@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.planeswalker.variable_insufficient";
+case = "Chandra cannot choose more than her available loyalty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty"];
+covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
+
+state {
+  card oracle "0c2a9131-f3d7-4f71-8bcc-3c169574b2e3" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "b7c0bb85-fb87-4c73-bc1b-7b4dc763c7e8" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "b7c0bb85-fb87-4c73-bc1b-7b4dc763c7e8" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 3 choosing { variable x = 5; };
+}

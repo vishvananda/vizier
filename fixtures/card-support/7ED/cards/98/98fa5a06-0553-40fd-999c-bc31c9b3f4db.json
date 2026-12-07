@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Volcanic Hammer",
+  "oracle_id": "98fa5a06-0553-40fd-999c-bc31c9b3f4db",
+  "collector_numbers": [
+    "226",
+    "226★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_damage",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.volcanic-hammer",
+    "set.7ED.volcanic-hammer.spell-damage-any-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.volcanic-hammer",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Sorcery\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.7ED.volcanic-hammer.spell-damage-any-target",
+      "template": "foundation.effects.spell_damage_any_target_damages_player",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ red: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

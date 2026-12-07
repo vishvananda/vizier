@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Pilgrim of the Fires",
+  "oracle_id": "53390f91-a159-482f-9f64-f5adc812680b",
+  "collector_numbers": [
+    "162"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.FRF.pilgrim-of-the-fires",
+    "set.FRF.pilgrim-of-the-fires.first-strike",
+    "set.FRF.pilgrim-of-the-fires.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FRF.pilgrim-of-the-fires",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 6,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.FRF.pilgrim-of-the-fires.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.FRF.pilgrim-of-the-fires.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 6
+      }
+    }
+  ]
+}

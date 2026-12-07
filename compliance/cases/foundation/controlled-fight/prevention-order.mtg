@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.controlled_fight.prevention_order";
+case = "Epic Confrontation resumes the boosted fight after the defender orders its prevention";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "fight", "prevention", "boundary:recipient-root-order", "persistence:controlled-fight-prevention"];
+covers = ["608.2c", "615.7", "616.1", "701.14a"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "31123cb5-2dd5-4f2b-a2fd-8f87095972c6" as $spell { owner = A; zone = hand; }
+  card oracle "95a0ca48-d924-47f4-86ed-42c673ee778c" as $healer_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95a0ca48-d924-47f4-86ed-42c673ee778c" as $healer_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $healer_one ability printed 1 targeting $other;
+  A activate $healer_two ability printed 1 targeting $other;
+  A cast $spell hold choosing { target_group 1 = [$ally]; target_group 2 = [$other]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $spell choice 0 = 1;
+}

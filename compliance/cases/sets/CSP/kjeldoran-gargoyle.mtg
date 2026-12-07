@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.CSP.kjeldoran-gargoyle";
+case = "Kjeldoran Gargoyle gains life from first-strike and noncombat damage, only from itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Kjeldoran Gargoyle", "flying", "first-strike", "damage-trigger", "life-gain", "combat"];
+covers = ["510.1", "510.2", "603.2", "603.3", "702.7a", "702.9a"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card "Rivals' Duel" as $duel { owner = A; zone = hand; }
+  card "Willow Elf" as $fighter { counters = {"+0/+2": 2}; owner = B; controller = B; zone = battlefield; }
+  player A { life = 15; }
+  player B { life = 20; }
+  card "Kjeldoran Gargoyle" as $gargoyle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $duel choosing { target_group 1 = [$gargoyle]; target_group 2 = [$fighter]; };
+  A pass priority;
+  B pass priority;
+  A attack [$gargoyle] at B;
+  A pass priority;
+  B pass priority;
+}

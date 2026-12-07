@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.source-pump.concurrent-reentry";
+case = "A pending source modifier ignores the returned incarnation while another source retains its repeated boosts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "trigger", "power-toughness", "boundary:recipient-root-order"];
+covers = ["400.7", "603.3", "608.2h", "611.2a"];
+
+state {
+  card oracle "f281c47f-3587-4a3f-8726-ec59568fef94" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f281c47f-3587-4a3f-8726-ec59568fef94" as $neighbor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, blue: 2, black: 3 };
+  mana B = { colorless: 1, black: 2 };
+}
+actions {
+  A activate $neighbor ability printed 1;
+  A activate $neighbor ability printed 1;
+  A activate $subject ability printed 1 hold;
+  A pass priority;
+  B cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy targeting $subject hold;
+  B pass priority; A pass priority;
+  A cast oracle "dc367b23-d1f4-4c5c-b300-a44a726e3f74" as $return hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

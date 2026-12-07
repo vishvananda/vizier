@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.effects.conditional_enters_tapped_high_life";
+case = "A land enters tapped while every player has more than the threshold life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "replacement-effect", "tapped", "life"];
+covers = ["614.1c", "614.12"];
+
+template {
+  subject @land from "Abandoned Campground";
+  parameters { threshold = 13; }
+}
+
+state {
+  player A { life = %{threshold + 1}; }
+  player B { life = %{threshold + 7}; }
+  card @land as $land { owner = A; controller = A; zone = A.hand; }
+}
+
+actions { A play $land; }

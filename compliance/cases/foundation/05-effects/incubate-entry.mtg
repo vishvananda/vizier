@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.incubate_entry";
+case = "Source entry creates an Incubator through a typed trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "incubate", "token", "transform"];
+covers = ["111.10i", "701.53a", "701.27a", "122.1a"];
+
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  card oracle "7fbb9547-a805-4768-8574-e283e64600a4" as $subject { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $subject;
+}

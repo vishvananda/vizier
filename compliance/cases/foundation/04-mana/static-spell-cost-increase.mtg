@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.mana.static_spell_cost_increase";
+case = "A global static effect increases a matching spell's total cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "cost-increase", "mana", "static-ability"];
+covers = ["105.2", "118.8", "601.2f", "601.2g", "601.2h", "604.1", "611.3b"];
+
+state {
+  card "Gloom" as $gloom { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 3 };
+}
+
+actions {
+  A cast "Eager Cadet" as $spell hold;
+}

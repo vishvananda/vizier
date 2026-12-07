@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.LCI.staggering-size";
+case = "Staggering Size gives an attacker +3/+3 and trample through combat and wears off at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Staggering Size", "instant", "power-toughness", "trample", "combat", "duration"];
+covers = ["115.1a", "510.1c", "514.2", "608.2c", "611.2a", "613.4c", "702.19b"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 2 };
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Staggering Size" as $boost { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A cast $boost targeting $attacker;
+  A assign combat_damage from $attacker = [$blocker: 2, B: 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

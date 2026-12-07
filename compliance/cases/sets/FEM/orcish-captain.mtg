@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.FEM.orcish-captain";
+case = "Orcish Captain flips for a targeted Orc pump or penalty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["set:FEM", "Orcish Captain", "activated-ability", "random", "coin-flip", "power-toughness", "targeting"];
+covers = ["602.2b", "608.2c", "613.4c"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Orcish Captain" as $captain { owner = A; controller = A; zone = battlefield; }
+  card "Orcish Veteran" as $loser { owner = A; controller = A; zone = battlefield; }
+  card "Orcish Veteran" as $winner { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $captain ability printed 1 targeting $loser;
+  A activate $captain ability printed 1 targeting $winner;
+}

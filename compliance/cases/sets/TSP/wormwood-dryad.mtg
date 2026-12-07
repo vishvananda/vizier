@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TSP.wormwood-dryad";
+case = "Wormwood Dryad gains forestwalk and swampwalk and loses 1 life for each activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Wormwood Dryad", "activated-ability", "continuous-effect", "damage", "forestwalk", "landwalk", "swampwalk", "until-end-of-turn"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "613.4c", "702.14a", "702.14b", "702.14c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, black: 1 };
+  card "Wormwood Dryad" as $dryad {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $swamp { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $dryad ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $dryad ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+}

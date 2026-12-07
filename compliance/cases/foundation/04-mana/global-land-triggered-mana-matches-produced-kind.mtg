@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.mana.global_land_triggered_mana_matches_produced_kind";
+case = "A global land trigger adds the mana kind selected for the land ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "choice", "land", "mana", "trigger"];
+covers = ["106.12", "106.12a", "605.1b", "605.3b"];
+
+template {
+  subject @field from "Mana Flare";
+}
+
+
+state {
+  card @field as $field { owner = B; controller = B; zone = battlefield; }
+  card "Simic Guildgate" as $land { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { blue: 0 };
+}
+
+actions {
+  A cast "Lord of Atlantis" as $spell;
+}

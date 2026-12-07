@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attached_upkeep_random_discard_empty";
+case = "attached upkeep random discard empty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "attachment", "counterexample"];
+covers = ["303.4", "502.2", "603.2", "701.8a", "701.21a"];
+
+state {
+  card "Apathy" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Savannah Lions" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

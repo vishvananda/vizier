@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.target_face_up_exile.archon_of_justice_exiles_land_on_death";
+case = "Archon of Justice can exile a land when its death trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-face-up-exile", "targeting", "exile", "zone-change"];
+covers = ["113.7a", "115.1d", "406.3", "603.3d", "603.6c"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card oracle "d551931d-4ebe-4acc-9e87-6c628897071a" as $source { owner = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $destroy targeting $source;
+  A choose for $source choice 0 = $target;
+  A pass priority; B pass priority;
+}

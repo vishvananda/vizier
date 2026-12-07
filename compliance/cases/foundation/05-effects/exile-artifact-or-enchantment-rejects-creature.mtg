@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.exile_artifact_or_enchantment_rejects_creature";
+case = "Parsed type-union exile rejects a type outside its union";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "type-union", "targeting"];
+covers = ["115.1a", "601.2c", "602.2b", "608.2c", "701.11a"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $eligible { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "289e1a7c-b301-4395-baf8-e9a1c6d38aab" as $spell targeting $target;
+}

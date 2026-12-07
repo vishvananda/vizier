@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.SHM.watchwing-scarecrow";
+case = "Watchwing Scarecrow gains vigilance from white and flying from blue creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Watchwing Scarecrow", "conditional-ability", "vigilance", "flying", "combat"];
+covers = ["508.1m", "509.1b", "611.2c", "702.9b", "702.20a"];
+
+state {
+  card "Staunch Shieldmate" as $white_witness { owner = A; controller = A; zone = battlefield; }
+  card "Watchwing Scarecrow" as $vigilant_scarecrow {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lumengrid Warden" as $blue_witness { owner = B; controller = B; zone = battlefield; }
+  card "Watchwing Scarecrow" as $flying_scarecrow {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Silent Observer" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$vigilant_scarecrow, $flyer] at B hold;
+  B block [$flying_scarecrow -> $flyer];
+}

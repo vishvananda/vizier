@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.M12.garruk-s-horde";
+case = "Garruk's Horde pays for a creature from the top of its library and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "library-top", "creature spell", "casting restriction"];
+covers = ["401.3", "601.2a", "601.2e"];
+# Review: Existing library_top static permissions and visibility, normal spell payment/timing and trample compose unchanged. Positive/negative proof: foundation.effects.library_top_cast_subtype, foundation.effects.library_top_cast_near_miss, foundation.effects.library_top_cast_timing and foundation.effects.library_top_reveal_current/changing/departure.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, green: 1 };
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Garruk's Horde" as $horde { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $other;
+    card "Balduvian Bears" as $creature;
+  }
+}
+
+actions {
+  A cast $creature;
+  A pass priority; B pass priority;
+  A attack [$horde] at B hold;
+  B block [$blocker -> $horde];
+  A assign combat_damage from $horde = [$blocker: 1, B: 6];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

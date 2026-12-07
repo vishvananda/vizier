@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.combat.required_block_competing";
+case = "One blocker can choose either of two required attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "blocking", "requirement"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  card "Gaea's Protector" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phyrexian Walker" as $first { counters = {"+0/+1": 1, "+0/+2": 1}; owner = B; controller = B; zone = battlefield;  }
+  card "Gaea's Protector" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $other] at B hold;
+  B block [$first -> $other];
+}

@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.MOM.khenra-spellspear-gitaxian-spellstalker";
+case = "Khenra Spellspear transforms at sorcery speed, pays life for phyrexian blue, and both sides trample with separate prowess";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "transform", "sorcery-speed", "phyrexian-mana", "trample", "prowess", "ward", "parsed-oracle"];
+covers = ["701.28a", "602.5", "118.3c", "702.108a", "702.19a", "702.21a", "611.2a"];
+
+state {
+  mana A = { colorless: 4, white: 1 };
+  mana B = { red: 1 };
+  card "Khenra Spellspear // Gitaxian Spellstalker" as $front {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Khenra Spellspear // Gitaxian Spellstalker" as $transformed {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $front_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $back_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $transformed ability printed 3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Lightning Bolt" as $ward_bolt targeting $transformed;
+  B payment cancel;
+  A cast "Blessed Wine" as $prowess_spell;
+  A choose for $front choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$front, $transformed] at B hold;
+  B block [$front_blocker -> $front, $back_blocker -> $transformed];
+  A assign combat_damage from $front = [$front_blocker: 2, B: 1];
+  A assign combat_damage from $transformed = [$back_blocker: 2, B: 3];
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.WOE.obyra-s-attendants-desperate-parry";
+case = "Desperate Parry gives a target -4/-0 until end of turn, then casts the creature from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Obyra's Attendants", "Adventure", "power reduction", "until end of turn", "exile"];
+covers = ["611.3b", "613.4c", "715.3", "715.4", "715.5"];
+
+state {
+  card "Obyra's Attendants // Desperate Parry" as $attendants { owner = A; controller = A; zone = hand; }
+  card "Alpha Tyrranax" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 2, colorless: 6, red: 2 };
+}
+
+actions {
+  A cast $attendants choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$victim];
+  };
+  A cast $attendants;
+  A cast "Fault Line" as $damage choosing { variable x = 1; };
+}

@@ -1,0 +1,15 @@
+compliance = 3;
+id = "set.GS1.nine-tail-white-fox";
+case = "Nine-Tail White Fox draws once when it deals combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GS1", "Nine-Tail White Fox", "combat", "damage", "draw", "trigger"];
+covers = ["120.3a", "510.2", "603.2", "603.3", "121.2"];
+
+state {
+  card "Nine-Tail White Fox" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $opponent_draw { owner = B; zone = library; }
+}
+actions { A attack [$subject] at B; }

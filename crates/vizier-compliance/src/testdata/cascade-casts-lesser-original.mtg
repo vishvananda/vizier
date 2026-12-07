@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.casting.cascade_casts_lesser_nonland";
+case = "Cascade skips lands and equal or greater mana values, casts the first lesser nonland for free and bottoms the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cascade"];
+covers = ["702.85a", "702.85b", "702.85c", "601.2", "603.3", "608.2"];
+
+definitions {
+  card @subject { name = "Generic Cascade Subject"; types = [creature]; mana_cost = [generic 4]; power = 2; toughness = 2; oracle_text = "Cascade"; }
+  card @hit { name = "Generic Cascade Hit"; types = [creature]; mana_cost = [generic 2]; power = 2; toughness = 2; }
+  card @equal { name = "Generic Cascade Equal"; types = [creature]; mana_cost = [generic 4]; power = 2; toughness = 2; }
+  card @expensive { name = "Generic Cascade Expensive"; types = [creature]; mana_cost = [generic 8]; power = 2; toughness = 2; }
+  card @untouched { name = "Generic Cascade Untouched"; types = [creature]; mana_cost = [generic 1]; power = 2; toughness = 2; }
+  card @land { name = "Generic Cascade Land"; types = [land]; mana_cost = [generic 0]; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4 };
+  zone A.library bottom_to_top {
+    card @untouched as $untouched; card @hit as $hit; card @equal as $equal; card @expensive as $expensive; card @land as $land;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

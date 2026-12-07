@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.source_power_combat_rejects_idle";
+case = "Source-power combat damage refuses a noncombat creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "targeting", "oracle-parser"];
+covers = ["115.1a", "602.2b"];
+state {
+  mana A = { colorless: 3, white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast oracle "98e7b75b-f24d-4317-8b45-9397a4742081" as $aura targeting $source;
+  A activate $source ability printed 1 targeting $target; }

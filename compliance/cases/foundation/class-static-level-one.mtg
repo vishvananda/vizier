@@ -1,0 +1,96 @@
+compliance = 5;
+id = "foundation.class.static_level_one";
+case = "At level one Wizard Class draws without a level-three counter and retains a large hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation",  "class",  "level"];
+covers = ["716.2",  "716.3",  "716.4",  "602.5d"];
+
+state {
+  turn {
+    number = 2;
+    active = A;
+    phase = postcombat_main;
+    step = none;
+    upcoming = [B,  A];
+  }
+  priority {
+    holder = A;
+    started_with = A;
+    passed = [];
+  }
+  card oracle "36f68aa3-9955-46f1-bc87-497f16ef5222" as $subject {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw_spell {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_library {
+    owner = B;
+    zone = library;
+  }
+  mana A = { blue: 1 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand1 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand2 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand3 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand4 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand5 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand6 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $hand7 {
+    owner = A;
+    zone = hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1 {
+    owner = A;
+    zone = library;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2 {
+    owner = A;
+    zone = library;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw3 {
+    owner = A;
+    zone = library;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw4 {
+    owner = A;
+    zone = library;
+  }
+}
+
+actions {
+  A cast $draw_spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

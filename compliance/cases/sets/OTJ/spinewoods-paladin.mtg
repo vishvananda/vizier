@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.OTJ.spinewoods-paladin";
+case = "Paladin plots and casts later, gains three life and tramples a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "plot"];
+covers = ["116.2", "702.170"];
+
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $a_draw_extra { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Forest" as $b_draw_extra { owner = B; zone = library; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinewoods Paladin" as $subject { owner = A; zone = hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A activate $subject ability printed 3;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $subject;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 1, B: 4];
+}

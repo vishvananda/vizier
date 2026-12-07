@@ -1,0 +1,47 @@
+compliance = 3;
+id = "foundation.casualty_variable.loyalty-clauses";
+case = "Ob Nixilis pays chosen casualty, makes a nonlegendary loyalty copy, and executes every loyalty ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casualty", "planeswalker", "loyalty", "discard", "token", "draw"];
+covers = ["702.153a", "601.2b", "601.2h", "707.9", "707.10", "306.5b", "606.3", "608.2c", "701.8a", "603.6c"];
+state {
+  mana A = { colorless: 6, black: 9, red: 3 };
+  card "Ob Nixilis, the Adversary" as $first { owner = A; zone = hand; }
+  card "Ob Nixilis, the Adversary" as $second { owner = A; zone = hand; }
+  card "Ob Nixilis, the Adversary" as $third { owner = A; zone = hand; }
+  card "Bramble Wurm" as $fodder { owner = A; controller = A; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $reserve;
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw4;
+    card "Urza's Bauble" as $draw5;
+    card "Urza's Bauble" as $draw6;
+    card "Urza's Bauble" as $draw7;
+  }
+}
+actions {
+  A cast $first hold choosing { mode_group 1 = [mode 2]; variable x = 7; sacrifice = $fodder; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 4 targeting B;
+  A activate $first ability printed 3 creating $devil;
+  A cast "Hero's Downfall" as $remove_first targeting $first;
+  A cast $second choosing { mode_group 1 = [mode 1]; };
+  A activate $second ability printed 2 hold;
+  A pass priority; B pass priority;
+  B choose for $second choice 0 = [$draw7];
+  A cast "Hero's Downfall" as $remove_devil targeting $devil hold;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority; B pass priority;
+  A cast "Hero's Downfall" as $remove_second targeting $second;
+  A cast $third choosing { mode_group 1 = [mode 1]; };
+  A activate $third ability printed 2 hold;
+  A pass priority; B pass priority;
+  B choose for $third choice 0 = [];
+}

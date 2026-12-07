@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.BFZ.gideon-s-reproach";
+case = "Gideon's Reproach deals 4 damage to an attacking creature and a blocking creature, but not a creature outside combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Gideon's Reproach", "damage", "combat", "targeting"];
+covers = ["115.1a", "120.3e", "506.3", "509.1g", "601.2c", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Fortress Crab" as $attacker { counters = {"-1/-1": 1, "+0/+1": 3};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $blocker { counters = {"-1/-1": 1, "+0/+1": 3};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Rotting Mastodon" as $bystander {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Gideon's Reproach" as $attacker_reproach { owner = B; controller = B; zone = hand; }
+  card "Gideon's Reproach" as $blocker_reproach { owner = B; controller = B; zone = hand; }
+  mana B = { white: 2, colorless: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B cast $attacker_reproach targeting $attacker hold;
+  B cast $blocker_reproach targeting $blocker;
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.combat.flying_block_prohibition_rejects_flying";
+case = "A flying block prohibition rejects a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "parsed-oracle", "blocking", "flying", "restriction"];
+covers = ["509.1b", "611.3b", "702.9b"];
+
+state {
+  card "Stone Spirit" as $subject { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Suntail Hawk" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

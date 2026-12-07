@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SHM.presence-of-gond";
+case = "Presence of Gond lets its enchanted creature tap to create a green Elf Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Presence of Gond", "aura", "attachment", "activated-ability", "tap", "token"];
+covers = ["303.4", "602.2b", "608.2c", "111.1", "111.2", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 2 };
+  card "Balduvian Bears" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Presence of Gond" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A cast $aura targeting $enchanted;
+  A pass priority;
+  B pass priority;
+  A activate $enchanted ability printed 1 creating $elf;
+}

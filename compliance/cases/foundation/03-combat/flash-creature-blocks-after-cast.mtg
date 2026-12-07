@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.combat.flash_creature_blocks_after_cast";
+case = "Flash allows a creature to be cast after attackers are declared and block that combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "flash", "combat", "casting-timing", "blocking"];
+covers = ["601.3", "702.8a"];
+
+state {
+  card "Dwarven Trader" as $attacker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast "Entity Tracker" as $blocker hold;
+  A pass priority;
+  B pass priority;
+  A block [$blocker -> $attacker];
+}

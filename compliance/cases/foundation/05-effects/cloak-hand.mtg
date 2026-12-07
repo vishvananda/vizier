@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.cloak_hand";
+case = "Cloak chooses one card from its controller's hand and places it face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cloak", "face-down", "hand", "choice"];
+covers = ["701.58", "708.2"];
+
+state {
+  card "Vannifar, Evolved Enigma" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seal of Cleansing" as $subject { owner = A; controller = A; zone = hand; }
+  card "Devilthorn Fox" as $other { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $engine choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $engine choice 0 = $subject;
+}

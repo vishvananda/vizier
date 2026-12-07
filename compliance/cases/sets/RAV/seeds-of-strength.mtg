@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.RAV.seeds-of-strength";
+case = "Seeds of Strength applies three temporary +1/+1 instructions, including two to the same creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Seeds of Strength", "continuous-effect", "power-toughness", "targeting", "until-end-of-turn"];
+covers = ["115.1a", "601.2", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Dwarven Trader" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Seeds of Strength" as $spell { owner = A; controller = A; zone = hand; }
+  mana A = { green: 1, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$first];
+    target_group 2 = [$first];
+    target_group 3 = [$second];
+  };
+}

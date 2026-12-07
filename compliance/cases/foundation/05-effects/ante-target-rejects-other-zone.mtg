@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.ante_target_rejects_other_zone";
+case = "An ante-card target rejects a card outside the ante zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ante", "illegal", "targeting"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  card "Darkpact" as $darkpact { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $not_ante { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $existing_ante { owner = B; controller = B; zone = ante; }
+  mana A = { black: 3 };
+}
+
+actions { A cast $darkpact targeting $not_ante; }

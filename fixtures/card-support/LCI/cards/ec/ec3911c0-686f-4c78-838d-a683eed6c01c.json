@@ -1,0 +1,73 @@
+{
+  "schema": 2,
+  "name": "Cenote Scout",
+  "oracle_id": "ec3911c0-686f-4c78-838d-a683eed6c01c",
+  "collector_numbers": [
+    "178",
+    "408"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_explore_bin_template",
+    "foundation.effects.enters_explore_empty_template",
+    "foundation.effects.enters_explore_keep_template",
+    "foundation.effects.enters_explore_land_template",
+    "foundation.effects.explore_empty_library",
+    "foundation.effects.explore_land_to_hand",
+    "foundation.effects.explore_near_miss_draw",
+    "foundation.effects.explore_nonland_on_top",
+    "foundation.effects.explore_nonland_to_graveyard"
+  ],
+  "set_cases": [
+    "set.LCI.cenote-scout",
+    "set.LCI.cenote-scout.enters-explore",
+    "set.LCI.cenote-scout.enters-explore-bin-template",
+    "set.LCI.cenote-scout.enters-explore-empty-template",
+    "set.LCI.cenote-scout.enters-explore-keep-template"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LCI.cenote-scout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Merfolk\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LCI.cenote-scout.enters-explore",
+      "template": "foundation.effects.enters_explore_land_template",
+      "bindings": {
+        "pool": "{ green: 1 }",
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LCI.cenote-scout.enters-explore-bin-template",
+      "template": "foundation.effects.enters_explore_bin_template",
+      "bindings": {
+        "pool": "{ green: 1 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.cenote-scout.enters-explore-empty-template",
+      "template": "foundation.effects.enters_explore_empty_template",
+      "bindings": {
+        "pool": "{ green: 1 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.cenote-scout.enters-explore-keep-template",
+      "template": "foundation.effects.enters_explore_keep_template",
+      "bindings": {
+        "pool": "{ green: 1 }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TST.real-typed.face";
+case = "Real Typed in the place of the generic card of foundation.vectors.typed_face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TST", "class:instance"];
+covers = ["202.2", "602.2b"];
+
+definitions {
+  card @consumer { name = "Generic Consumer"; mana_cost = [colored white 1]; types = [enchantment]; }
+}
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  card "Real Typed" as $typed { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $typed ability printed 1;
+}

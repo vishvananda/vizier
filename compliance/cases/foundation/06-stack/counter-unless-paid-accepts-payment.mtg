@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.stack.counter_unless_paid_accepts_payment";
+case = "A target spell's controller may pay the chosen X with a mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "counter", "mana", "optional-payment", "stack", "variable-cost", "persistence:resolution-payment"];
+covers = ["107.3", "107.3a", "115.1a", "118.12", "605.1a", "608.2b", "608.2c", "701.5a"];
+
+state {
+  card "Island" as $payment_land {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting B hold;
+  A pass priority;
+  B cast "Clash of Wills" as $counter choosing {
+    target_group 1 = [$bolt];
+    variable x = 1;
+  };
+  checkpoint;
+  A payment auto;
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.JOU.dictate-of-karametra";
+case = "Dictate of Karametra flashes in and adds the produced mana type for either player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Dictate of Karametra", "flash", "land", "mana", "trigger"];
+covers = ["106.12", "601.2f", "603.1", "603.3", "702.8"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, green: 2 };
+  card "Dictate of Karametra" as $dictate { owner = A; controller = A; zone = hand; }
+  card "Forest" as $green_land { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $white_land { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $black_land { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $blue_land { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $red_land { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $colorless_land { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $murder_target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $bolt_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $colorless_target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Welding Jar" as $drawn { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $dictate;
+  A activate $green_land ability printed 1;
+  A cast "Nourish" as $green_spell;
+  A activate $white_land ability printed 1;
+  A cast "Rally" as $white_spell;
+  A activate $black_land ability printed 1;
+  A cast "Murder" as $black_spell targeting $murder_target;
+  A pass priority;
+  B activate $blue_land ability printed 1;
+  B cast "Glimpse of Freedom" as $blue_spell;
+  A pass priority;
+  B activate $red_land ability printed 1;
+  B cast "Lightning Bolt" as $red_spell targeting $bolt_target;
+  A pass priority;
+  B activate $colorless_land ability printed 1;
+  B cast "Spatial Contortion" as $colorless_spell targeting $colorless_target;
+}

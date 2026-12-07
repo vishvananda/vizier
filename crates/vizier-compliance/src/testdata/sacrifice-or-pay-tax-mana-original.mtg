@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.sacrifice-or-pay.tax-mana";
+case = "Sacrifice or pay: tax-mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "additional-cost", "sacrifice-or-pay"];
+covers = ["601.2f", "601.2h", "701.17", "608.2c"];
+definitions {
+  card @subject { name = "Generic Sacrifice Or Pay"; types = [instant]; mana_cost = [generic 1, colored black 1]; oracle_text = "As an additional cost to cast this spell, sacrifice a creature or enchantment or pay {2}.\nGeneric Sacrifice Or Pay deals 5 damage to target creature. If that creature would die this turn, exile it instead."; }
+  card @target { name = "Generic Target"; types = [creature]; power = 2; toughness = 6; }
+  card @payment { name = "Generic Payment"; types = [creature]; power = 1; toughness = 2; }
+  card @tax { name = "Generic Sacrifice Tax"; types = [enchantment]; oracle_text = "Spells cost an additional \"Sacrifice a Swamp\" to cast for each black mana symbol in their mana costs."; }
+}
+state {
+  mana A = { black: 1, colorless: 3 };
+  card @subject as $subject { owner = A; zone = hand; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; }
+  card @payment as $payment { owner = A; controller = A; zone = battlefield; }
+  card @tax as $tax { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+actions { A cast $subject choosing { sacrifice = $swamp; target_group 1 = [$target]; }; }

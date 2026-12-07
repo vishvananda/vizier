@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.NEO.befriending-the-moths-imperial-moth";
+case = "Befriending the Moths grants temporary power and flying in both early chapters and returns transformed in chapter III";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Befriending the Moths", "Saga", "lore", "chapter", "transform", "flying"];
+covers = ["603.2", "701.10", "712.14", "714.2", "714.3", "714.4"];
+
+
+state {
+  card oracle "9fb8cd81-403a-4988-8f1c-b8eccf8abd9c" as $bastion { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 4, colorless: 4 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2ee5f5ad-2f16-40d9-831a-2aefece31b36" as $early { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2ee5f5ad-2f16-40d9-831a-2aefece31b36" as $saga {
+    owner = A; controller = A; zone = battlefield;
+    counters = {"lore": 2};
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $early;
+  A choose for $early choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A activate $bastion ability printed 2;
+  A choose for $bastion choice 0 = [$early];
+  A choose for $early choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

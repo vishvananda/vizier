@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Dragon Bell Monk",
+  "oracle_id": "83f7e8e5-d485-4571-9fa6-47b5e962d221",
+  "collector_numbers": [
+    "10"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.FRF.dragon-bell-monk",
+    "set.FRF.dragon-bell-monk.prowess",
+    "set.FRF.dragon-bell-monk.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FRF.dragon-bell-monk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.FRF.dragon-bell-monk.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 2
+      }
+    },
+    {
+      "case_id": "set.FRF.dragon-bell-monk.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

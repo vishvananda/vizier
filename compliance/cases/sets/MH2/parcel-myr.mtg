@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.MH2.parcel-myr";
+case = "Parcel Myr sacrifices itself to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Parcel Myr", "activated-ability", "mana", "sacrifice", "draw"];
+covers = ["602.2b", "608.2c", "701.17a", "121.1"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Parcel Myr" as $myr { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $myr ability printed 1;
+  A pass priority;
+  B pass priority;
+}

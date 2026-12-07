@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attached_death_targeted_discard";
+case = "attached death targeted discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "attachment", "counterexample"];
+covers = ["303.4", "603.6a", "608.2c", "701.8a"];
+
+state {
+  card "Dying Wail" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $discard_one { owner = B; zone = B.hand; }
+  card "Forest" as $discard_two { owner = B; zone = B.hand; }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; zone = A.hand; }
+  mana A = { black: 3, colorless: 2 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A cast $destroy targeting $creature;
+  A choose for $aura choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $aura choice 0 = [$discard_one, $discard_two];
+}

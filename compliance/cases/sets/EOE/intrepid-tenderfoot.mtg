@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.EOE.intrepid-tenderfoot";
+case = "Intrepid Tenderfoot's controller cannot activate its counter ability during an opponent's main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Intrepid Tenderfoot", "activated-ability", "+1/+1-counter", "sorcery-speed"];
+covers = ["121.1", "122.1", "602.1", "602.5a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Intrepid Tenderfoot" as $tenderfoot {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $tenderfoot ability printed 1;
+}

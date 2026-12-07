@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.converge_consumers.damage_colorless";
+case = "Damage reaches both sides creatures but excludes players and noncreatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "converge", "mana-payment"];
+covers = ["207.2c", "601.2h", "608.2c", "121.2"];
+
+definitions {
+  card @subject { name = "Generic Color Flame"; types = [sorcery]; mana_cost = [generic 3]; oracle_text = "Converge — Generic Color Flame deals X damage to each creature, where X is the number of colors of mana spent to cast this spell."; }
+  card @creature { name = "Generic Damage Witness"; types = [creature]; power = 1; toughness = 4; }
+}
+state {
+  mana A = { colorless: 3 };
+  card @subject as $subject { owner = A; zone = hand; }
+  card @creature as $own { owner = A; controller = A; zone = battlefield; }
+  card @creature as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+}

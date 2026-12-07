@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RAV.leave-no-trace";
+case = "Radiance destroy multicolor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "radiance"];
+covers = ["207.2c", "608.2b", "608.2c", "105.2", "611.2a"];
+
+# Recipient impact: a typed color-relative selection over public current characteristics.
+# Owner: evaluator_radiance.rs; native and paired recipient execution required.
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target_host { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blue_host { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9367efe-82f2-43e4-9692-205567be6a0c" as $spell { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 2, red: 1, colorless: 2 };
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $red { owner = B; controller = B; zone = battlefield; }
+  card oracle "871e4c4e-8105-4cb9-b1cd-53c5f8e64494" as $chain { owner = B; controller = B; zone = battlefield; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $green { owner = A; controller = A; zone = battlefield; }
+  card oracle "660d44a2-391a-416c-b46c-ddcc3739f527" as $none { owner = A; controller = A; zone = battlefield; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $wrong { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "ea8c4a7d-f7fb-4620-b3a4-ae8280dd60d9" as $target targeting $target_host;
+  A cast oracle "f1a3153c-0200-4ff2-b7d5-48d23920bb3c" as $blue targeting $blue_host;
+  A cast $spell targeting $target;
+}

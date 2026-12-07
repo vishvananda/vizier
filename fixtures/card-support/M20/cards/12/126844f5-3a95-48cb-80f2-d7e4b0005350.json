@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Lightning Stormkin",
+  "oracle_id": "126844f5-3a95-48cb-80f2-d7e4b0005350",
+  "collector_numbers": [
+    "213"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.M20.lightning-stormkin",
+    "set.M20.lightning-stormkin.flying",
+    "set.M20.lightning-stormkin.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.lightning-stormkin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, red]",
+        "power": 2,
+        "subtypes": "[\"Elemental\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M20.lightning-stormkin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M20.lightning-stormkin.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

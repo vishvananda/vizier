@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.life.sacrifice_toughness_life";
+case = "A sacrifice ability gains life equal to the sacrificed creature's modified last-known toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "sacrifice", "toughness", "life-gain", "activated-ability"];
+covers = ["119.1", "602.2b", "608.2c", "701.21a"];
+
+template {
+  subject @well from "Miren, the Moaning Well";
+  parameters {
+    pool = { colorless: 3 }; position = 2; source_tapped = true;
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = %{pool};
+  card @well as $well { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Spider" as $body { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $well ability printed %{position} choosing { sacrifice = $body; };
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Cogwork Wrestler",
+  "oracle_id": "db27e3f0-5750-4c4b-9da9-70c3ab627f9c",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_opponent_reduction_expires",
+    "foundation.effects.entry_opponent_reduction_other_entry",
+    "foundation.effects.entry_opponent_reduction_reject_artifact",
+    "foundation.effects.entry_opponent_reduction_reject_controller",
+    "foundation.effects.entry_opponent_reduction_source_leaves",
+    "foundation.effects.entry_opponent_reduction_variants",
+    "foundation.effects.entry_opponent_reduction_zero_toughness"
+  ],
+  "set_cases": [
+    "set.LCI.cogwork-wrestler"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Viashino Runner",
+  "oracle_id": "ac7e317b-387c-403f-bcf1-403f96302f21",
+  "collector_numbers": [
+    "245"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.10E.viashino-runner",
+    "set.10E.viashino-runner.menace",
+    "set.USG.viashino-runner",
+    "set.USG.viashino-runner.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.viashino-runner",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Lizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.10E.viashino-runner.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

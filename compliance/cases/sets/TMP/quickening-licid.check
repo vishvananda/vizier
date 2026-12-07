@@ -1,0 +1,14 @@
+legal;
+$restored.card_types = ["Creature"];
+$restored.subtypes = ["Licid"];
+$restored.tapped = true;
+$subject.card_types = ["Enchantment"];
+$subject.subtypes = ["Aura"];
+$subject.tapped = true;
+$host.zone = battlefield;
+$blocker.zone = B.graveyard;
+$old_host.zone = A.graveyard;
+$old_blocker.zone = B.graveyard;
+$restored.zone = battlefield;
+$subject.zone = battlefield;
+stack.objects = [];

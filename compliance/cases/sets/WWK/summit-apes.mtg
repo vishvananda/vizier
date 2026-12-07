@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.WWK.summit-apes";
+case = "Summit Apes allows two blockers with a controlled Mountain and loses menace when that Mountain leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Summit Apes", "Mountain", "menace", "conditional static ability"];
+covers = ["109.5", "611.3b", "508.1", "509.1", "611.3a", "702.111a"];
+
+
+state {
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  mana A = { colorless: 3, red: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $opponent_mountain { owner = A; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $hand_mountain { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $other_blocker { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = A; zone = battlefield; }
+  card oracle "01799149-4bca-417b-9e89-14493fd46c79" as $apes {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$apes] at B hold;
+  B block [$blocker -> $apes, $other_blocker -> $apes];
+  A assign combat_damage from $apes = [$blocker: 4, $other_blocker: 1];
+  A cast oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $removal targeting $mountain;
+  B attack [] at A;
+  A attack [$apes] at B hold;
+  B block [$other_blocker -> $apes];
+}

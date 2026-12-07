@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Boreal Centaur",
+  "oracle_id": "2b548f9a-c160-427d-9bb4-1fe940f8ab28",
+  "collector_numbers": [
+    "104"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.self_pump_once_each_turn_expires_and_resets",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.mana.ordinary_source_rejects_snow_cost",
+    "foundation.mana.snow_source_pays_snow_cost",
+    "foundation.source-pump.concurrent-reentry",
+    "foundation.source-pump.expires",
+    "foundation.source-pump.snow-boost"
+  ],
+  "set_cases": [
+    "set.CSP.boreal-centaur"
+  ]
+}

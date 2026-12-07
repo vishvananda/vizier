@@ -1,0 +1,33 @@
+compliance = 4;
+id = "foundation.casting.opponent_graveyard_sparse_x_first_count";
+case = "The first opponent’s distinct graveyard count is an available X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "boundary:recipient-root-order", "variable-cost", "multiplayer"];
+covers = ["107.3", "107.3a", "107.3i", "122.1", "115.1a", "608.2c"];
+
+template {
+  subject @subject from "Spoils of War";
+}
+
+state {
+  card @subject as $spoils { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; zone = graveyard; }
+  player C { life = 20; }
+  card "Urza's Bauble" as $c_artifact { owner = C; zone = graveyard; }
+  card "Grizzly Bears" as $c_creature { owner = C; zone = graveyard; }
+  card "Sliver Construct" as $c_dual { owner = C; zone = graveyard; }
+  card "Forest" as $land { owner = B; zone = graveyard; }
+  card "Dwarven Trader" as $target_a { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $target_b { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spoils choosing {
+    target_group 1 = [$target_a];
+    divisions 1 = [1];
+    variable x = 1;
+  };
+}

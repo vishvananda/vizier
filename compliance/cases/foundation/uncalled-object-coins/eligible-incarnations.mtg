@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.uncalled_object_coins.eligible_incarnations";
+case = "Rakdos assigns separate flips to eligible creatures and leaves excluded types alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["foundation", "coin-flip", "destroy", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.8", "705.2"];
+
+state {
+  mana A = { black: 5, red: 1 };
+  card oracle "03a4b997-4738-41a9-933f-e1f765e3a75a" as $rakdos { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "25c04be3-f2e0-4f45-a1ca-9e75ffffa9b5" as $imp { owner = A; zone = battlefield; }
+  card oracle "b582e485-c024-47f0-ad6f-b918d32288ba" as $devil { owner = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lion { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $phased { owner = A; zone = battlefield; phased_out = true; }
+}
+
+actions {
+  A cast $rakdos;
+}

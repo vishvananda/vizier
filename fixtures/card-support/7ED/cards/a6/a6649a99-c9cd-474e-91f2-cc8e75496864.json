@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Vizzerdrix",
+  "oracle_id": "a6649a99-c9cd-474e-91f2-cc8e75496864",
+  "collector_numbers": [
+    "110",
+    "110★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.vizzerdrix",
+    "set.8ED.vizzerdrix",
+    "set.S99.vizzerdrix"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.vizzerdrix",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 6,
+        "subtypes": "[\"Beast\", \"Rabbit\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

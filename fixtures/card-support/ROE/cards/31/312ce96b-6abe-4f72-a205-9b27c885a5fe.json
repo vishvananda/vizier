@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Bramblesnap",
+  "oracle_id": "312ce96b-6abe-4f72-a205-9b27c885a5fe",
+  "collector_numbers": [
+    "180"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_boundaries.tap_creature_opponent",
+    "foundation.activation_boundaries.tap_creature_tapped",
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage"
+  ],
+  "set_cases": [
+    "set.ROE.bramblesnap"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.morbid.end_step_decline";
+case = "Morbid each end step lets its controller decline the draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "morbid", "death-history"];
+covers = ["207.2c", "603.4", "614.12", "700.4"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Deathreap Ritual" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $victim { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

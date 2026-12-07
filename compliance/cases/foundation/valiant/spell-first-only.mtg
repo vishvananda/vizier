@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.valiant.spell_first_only";
+case = "spell first only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persistence:valiant-spell-first-only", "valiant", "targeting", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "115.1"];
+
+template {
+  subject @subject from "Seedglaive Mentor";
+  parameters { count = 1; power = 3; restore = checkpoint; }
+}
+
+
+state {
+  mana A = { blue: 2 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Jump" as $first targeting $subject;
+  %{restore?};
+  A cast "Jump" as $second targeting $subject;
+}

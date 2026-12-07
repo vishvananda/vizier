@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ZEN.merfolk-seastalkers";
+case = "Merfolk Seastalkers can target a creature without flying and leaves a flyer untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Merfolk Seastalkers", "islandwalk", "tap", "target restriction", "flying"];
+covers = ["702.14a", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2, blue: 1 };
+  card "Merfolk Seastalkers" as $seastalkers {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $grounded { owner = B; controller = B; zone = battlefield; }
+  card "Wind Drake" as $flyer { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $seastalkers ability printed 2 targeting $grounded;
+  A pass priority;
+  B pass priority;
+}

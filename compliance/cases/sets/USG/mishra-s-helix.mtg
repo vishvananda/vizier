@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.USG.mishra-s-helix";
+case = "Mishra's Helix taps X lands of either controller, including nonbasic lands, and allows zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Mishra's Helix", "activated-ability", "X", "tap", "target", "land"];
+covers = ["107.3a", "602.2b", "608.2c", "701.26a"];
+
+state {
+  card "Mishra's Helix" as $helix { owner = A; controller = A; zone = battlefield; }
+  card "Mishra's Helix" as $zero_helix { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first_land { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $second_land { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $other_land { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A activate $helix ability printed 1 hold choosing {
+    target_group 1 = [$first_land, $second_land];
+    variable x = 2;
+  };
+  # A second instance can activate for zero after the first pays all the mana.
+  A activate $zero_helix ability printed 1 hold choosing { variable x = 0; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

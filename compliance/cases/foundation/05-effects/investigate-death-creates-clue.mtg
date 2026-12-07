@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.investigate_death_creates_clue";
+case = "A printed creature dying investigates immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "investigate", "death-trigger", "clue", "artifact"];
+covers = ["111.1", "603.6a", "608.2c", "700.4", "701.16a"];
+
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  player B { life = 20; }
+  card oracle "e186cc6f-8c11-4475-a704-0b4c3a9eade9" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "a2558476-5506-4a09-93fc-b8ab33c98985" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $destroy targeting $source;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.ordered_target_group_zone_move_rejects_other_player";
+case = "Dependent zone targets reject cards outside the selected player's zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "illegal", "relative-player", "targeting", "zone-change"];
+covers = ["115.1a", "400.3", "601.2c"];
+
+state {
+  mana A = { blue: 1 };
+  card "Urza's Bauble" as $artifact { owner = A; zone = graveyard; }
+  card "Welding Jar" as $eligible { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast "Drafna's Restoration" as $restore choosing {
+    target_group 1 = [B];
+    target_group 2 = [$artifact];
+  };
+}

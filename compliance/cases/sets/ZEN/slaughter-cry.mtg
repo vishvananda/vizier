@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ZEN.slaughter-cry";
+case = "Slaughter Cry gives the target +3/+0 and first strike for the turn and the bonus expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Slaughter Cry", "combat", "first-strike", "power-toughness", "targeting", "until-end-of-turn"];
+covers = ["510.4", "514.2", "608.2c", "611.2a", "613.4c", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dwarven Trader" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 2, red: 1 };
+}
+
+actions {
+  A cast "Slaughter Cry" as $spell targeting $striker;
+  A pass priority;
+  B pass priority;
+  A attack [$striker] at B hold;
+  B block [$blocker -> $striker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

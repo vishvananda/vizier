@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.casting.mayhem_instant";
+case = "Mayhem casts an instant during the opponent turn and it returns to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mayhem", "discard", "casting"];
+covers = ["601.2", "701.9a", "702.187a", "702.187b", "702.187c"];
+
+
+state {
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $device { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0e471b6d-4ba4-46aa-a802-81e401cbfa56" as $subject { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $device ability printed 1 choosing { discard = $subject; };
+  B pass priority;
+  A cast $subject targeting $target;
+}

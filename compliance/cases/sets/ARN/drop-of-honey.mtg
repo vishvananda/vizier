@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ARN.drop_of_honey";
+case = "Drop of Honey destroys the creature with the least power during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Drop of Honey", "choice", "destroy", "power", "trigger", "upkeep"];
+covers = ["603.1", "603.2", "603.3", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Drop of Honey" as $drop {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Devoted Hero" as $low {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bonebreaker Giant" as $high {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $drop choice 0 = $low;
+}

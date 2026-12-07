@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.elemental_blasts_counter_colored_spells";
+case = "Blue and Red Elemental Blast counter spells of their opposing colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Blue Elemental Blast", "Red Elemental Blast", "color", "counter", "modal"];
+covers = ["601.2b", "601.2c", "608.2b", "701.5a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, red: 1 };
+  mana B = { blue: 1, red: 1 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting B hold;
+  A pass priority;
+  B cast "Blue Elemental Blast" as $blue_blast targeting $bolt;
+  A cast "Ancestral Recall" as $recall targeting A hold;
+  A pass priority;
+  B cast "Red Elemental Blast" as $red_blast targeting $recall;
+}

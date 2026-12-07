@@ -1,0 +1,15 @@
+legal;
+$white_thopter.tapped = true;
+$blue_thopter.tapped = true;
+$black_thopter.tapped = true;
+$red_thopter.tapped = true;
+$green_thopter.tapped = true;
+$spell.zone = battlefield;
+$cantrip.zone = A.graveyard;
+$drawn_card.zone = A.hand;
+stack.objects = [];
+$flying_source.zone = battlefield;
+$flying_source.tapped = false;
+$flying_source.damage = 1;
+$flyer.zone = battlefield;
+B.life = 20;

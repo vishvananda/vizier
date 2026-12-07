@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ARN.flying_carpet";
+case = "Flying Carpet lets its target block a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Flying Carpet", "activated-ability", "combat", "flying"];
+covers = ["509.1b", "602.1", "602.2b", "611.2a", "702.9b"];
+
+state {
+  card "Phantom Monster" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Flying Carpet" as $carpet { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 2 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $carpet ability printed 1 targeting $blocker hold;
+  B block [$blocker -> $attacker];
+}

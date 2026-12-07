@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.opus.maestro-menace";
+case = "Molten-Core Maestro distinguishes four and five actual mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["opus", "mana-payment", "trigger", "set:SOS"];
+covers = ["207.2c", "601.2h", "603.2", "603.3", "608.2c"];
+
+definitions {
+  card @low { name = "Generic Four Mana Instant"; types = [instant]; mana_cost = [generic 4]; oracle_text = "You gain 1 life."; }
+  card @high { name = "Generic Five Mana Sorcery"; types = [sorcery]; mana_cost = [generic 5]; oracle_text = "You gain 1 life."; }
+  card @sink { name = "Generic Red Payment Witness"; types = [artifact]; mana_cost = [colored red 4]; }
+  card @blocker { name = "Generic Menace Blocker"; types = [creature]; power = 0; toughness = 1; }
+
+}
+state {
+  card "Molten-Core Maestro" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 9 };
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+
+}
+actions {
+  A cast @low as $low;
+  A cast @high as $high;
+  A cast @sink as $sink;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+
+}

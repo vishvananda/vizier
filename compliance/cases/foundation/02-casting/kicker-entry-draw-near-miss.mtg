@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.kicker.entry_draw_near_miss";
+case = "Declining an affordable printed kicker leaves the entry draw trigger inactive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "kicker", "casting", "trigger", "near-miss"];
+covers = ["603.2", "702.33"];
+
+state {
+  mana A = { green: 2, colorless: 4 };
+  card "Citanul Woodreaders" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = false; };
+  A pass priority;
+  B pass priority;
+}

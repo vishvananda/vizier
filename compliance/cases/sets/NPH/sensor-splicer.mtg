@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.NPH.sensor-splicer";
+case = "Sensor Splicer creates a Phyrexian Golem token and grants vigilance to controlled Golems";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Sensor Splicer", "enters", "Golem", "token", "vigilance"];
+covers = ["603.2", "701.6a", "111.1", "604.1", "702.20b"];
+
+definitions {}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sensor Splicer" as $sensor { owner = A; zone = hand; }
+  card "Gilded Sentinel" as $old_golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Squire" as $non_golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, colorless: 4 };
+}
+
+actions {
+  A cast $sensor as $sensor_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$old_golem, $non_golem] at B hold;
+}

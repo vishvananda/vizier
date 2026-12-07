@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.DST.viridian-acolyte";
+case = "Viridian Acolyte chooses each color and spends its mana on matching spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Viridian Acolyte", "activated-ability", "any-color", "mana", "mana-ability", "tap"];
+covers = ["602.2b", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Viridian Acolyte" as $white_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Viridian Acolyte" as $blue_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Viridian Acolyte" as $black_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Viridian Acolyte" as $red_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Viridian Acolyte" as $green_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $white_source ability printed 1 producing white;
+  A activate $blue_source ability printed 1 producing blue;
+  A activate $black_source ability printed 1 producing black;
+  A activate $red_source ability printed 1 producing red;
+  A activate $green_source ability printed 1 producing green;
+  A cast "Fusion Elemental" as $payment;
+}

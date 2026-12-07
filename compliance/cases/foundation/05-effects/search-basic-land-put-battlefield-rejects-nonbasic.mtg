@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.effects.search_basic_land_put_battlefield_rejects_nonbasic";
+case = "A basic land search leaves a nonbasic-only library unchanged and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "basic-land", "negative"];
+covers = ["701.19a", "701.19b"];
+
+state { mana A = { green: 1, colorless: 2 }; card oracle "9cdc9f99-c6fa-40cd-90b0-e47d43a8cc3c" as $subject { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $nonbasic { owner = A; zone = library; }
+}
+actions {
+  A cast $subject;
+}

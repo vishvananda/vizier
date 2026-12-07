@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_movement.spell_selected_top";
+case = "A spell places the revealed creature on top after shuffling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "reveal", "shuffle", "reorder", "persistence:spell-library-selection"];
+covers = ["608.2c", "701.23b", "701.24b"];
+
+state {
+  mana A = { green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $chosen;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+  }
+}
+
+actions {
+  A cast oracle "e8863518-0bfa-49c3-8c6e-6c9116a81051" as $spell;
+  checkpoint;
+  A choose for $spell choice 0 = [$chosen];
+}

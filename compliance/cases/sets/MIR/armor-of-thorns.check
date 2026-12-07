@@ -1,0 +1,14 @@
+legal;
+$stable.zone = battlefield;
+$stable_host.power = 4;
+$stable_host.toughness = 4;
+$black_restricted.zone = A.graveyard;
+$black_host.power = 2;
+$black_host.toughness = 2;
+$flash_cast.zone = A.graveyard;
+$flash_host.power = 2;
+$flash_host.toughness = 2;
+$blacken.zone = A.graveyard;
+$probe.zone = A.graveyard;
+turn.step = cleanup;
+stack.objects = [];

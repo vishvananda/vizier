@@ -1,0 +1,54 @@
+compliance = 3;
+id = "foundation.mana.chosen_x_filter_payment_plan";
+case = "Chosen-X payability uses paid filters and spend-as permissions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "payment-plan", "as-though"];
+covers = ["107.3a", "117.1d", "601.2b", "601.2f", "601.2g", "601.2h", "605.3a", "609.4b"];
+
+definitions {
+  card @permission {
+    name = "Generic Red Lenses for X";
+    types = [artifact];
+    abilities { static mana_spend_as white red; }
+  }
+  card @filter {
+    name = "Generic Red-to-Green X Filter";
+    types = [artifact];
+    abilities {
+      mana add green {
+        mana_cost = [colored red 1];
+        taps_source = true;
+      }
+    }
+  }
+  card @white_source {
+    name = "Generic White Mana Source for X";
+    types = [artifact];
+    abilities { mana add white; }
+  }
+  card @x_draw {
+    name = "Generic Filtered Variable Draw";
+    mana_cost = [variable 1, colored green 1];
+    colors = [green];
+    types = [sorcery];
+    abilities { spell draw_cards chosen_x; }
+  }
+}
+
+state {
+  card @permission as $permission { owner = A; controller = A; zone = battlefield; }
+  card @filter as $filter { owner = A; controller = A; zone = battlefield; }
+  card @white_source as $white_one { owner = A; controller = A; zone = battlefield; }
+  card @white_source as $white_two { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $card { owner = B; controller = B; zone = library; }
+  mana A = { white: 0, red: 0, green: 0 };
+}
+
+actions {
+  A cast @x_draw as $spell choosing {
+    target_group 1 = [B];
+    variable x = 1;
+  };
+}

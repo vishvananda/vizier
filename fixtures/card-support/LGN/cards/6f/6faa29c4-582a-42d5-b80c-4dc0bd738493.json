@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Defiant Elf",
+  "oracle_id": "6faa29c4-582a-42d5-b80c-4dc0bd738493",
+  "collector_numbers": [
+    "123"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.LGN.defiant-elf",
+    "set.LGN.defiant-elf.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LGN.defiant-elf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Elf\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.LGN.defiant-elf.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

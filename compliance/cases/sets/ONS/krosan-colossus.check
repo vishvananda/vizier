@@ -1,0 +1,14 @@
+legal;
+$turned_up.zone = battlefield;
+$turned_up.face_down = false;
+$turned_up.power = 9;
+$turned_up.toughness = 9;
+$still_down.zone = battlefield;
+$still_down.face_down = true;
+$still_down.power = 2;
+$still_down.toughness = 2;
+$still_down.colors = [];
+$still_down.card_types = ["Creature"];
+$still_down.subtypes = [];
+$probe.zone = stack;
+stack.objects = [$probe];

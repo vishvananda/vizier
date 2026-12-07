@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Disciple of Tevesh Szat",
+  "oracle_id": "3a09c951-9861-4e95-acf1-5ce1a3778493",
+  "collector_numbers": [
+    "55"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.oracle_activated_shrink_expires",
+    "foundation.effects.oracle_activated_shrink_rejects_insufficient_mana",
+    "foundation.effects.oracle_activated_shrink_rejects_retap",
+    "foundation.effects.oracle_activated_shrink_rejects_wrong_colors",
+    "foundation.effects.oracle_activated_shrink_sacrifice_paid_before_resolution",
+    "foundation.effects.source_sacrifice_target_pump"
+  ],
+  "set_cases": [
+    "set.CSP.disciple-of-tevesh-szat"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Clockwork Avian",
+  "oracle_id": "3d5b71d4-ed5e-4c6d-be70-bebbb1475257",
+  "collector_numbers": [
+    "45"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.participation_removes_source_counter",
+    "foundation.effects.bounded_source_counter_cap_rechecks",
+    "foundation.effects.entry_plus_one_plus_zero_counters",
+    "foundation.mana.bounded_x_counter_activation_payment"
+  ],
+  "set_cases": [
+    "set.ATQ.clockwork_avian"
+  ]
+}

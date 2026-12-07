@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.entry_characteristics.other_creatures";
+case = "Drogskol Shieldmate boosts the toughness of other creatures its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters-triggered-ability", "power-toughness", "until-end-of-turn"];
+covers = ["603.3a", "608.2c", "611.2a", "611.2c", "613.4c"];
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  card oracle "470028cf-0b99-4dd1-bb9d-aba91c52ee28" as $shieldmate { owner = A; zone = hand; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shieldmate;
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.planeswalker.stack_timing";
+case = "Loyalty cannot be activated while the stack is occupied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty"];
+covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
+
+state {
+  mana A = { red: 1 };
+  card "Chandra, Novice Pyromancer" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+A cast "Lightning Bolt" as $held targeting B hold;
+A activate $subject ability printed 1;
+}

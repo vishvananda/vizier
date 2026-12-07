@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Rosemane Centaur",
+  "oracle_id": "54b3ccdc-e5b0-44d9-bc81-a296fc5dc005",
+  "collector_numbers": [
+    "197"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.GRN.rosemane-centaur",
+    "set.GRN.rosemane-centaur.convoke",
+    "set.GRN.rosemane-centaur.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.rosemane-centaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 4,
+        "subtypes": "[\"Centaur\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.GRN.rosemane-centaur.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ white: 1, green: 3 }"
+      }
+    },
+    {
+      "case_id": "set.GRN.rosemane-centaur.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

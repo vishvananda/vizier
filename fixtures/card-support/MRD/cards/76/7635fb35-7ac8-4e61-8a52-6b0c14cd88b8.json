@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Lodestone Myr",
+  "oracle_id": "7635fb35-7ac8-4e61-8a52-6b0c14cd88b8",
+  "collector_numbers": [
+    "200"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.activated_mana_life_pump_repeats_expires",
+    "foundation.effects.tap_artifact_pump_rejects_nonartifact",
+    "foundation.effects.tap_artifact_pump_rejects_opponent",
+    "foundation.effects.tap_artifact_pump_rejects_tapped"
+  ],
+  "set_cases": [
+    "set.MRD.lodestone-myr"
+  ]
+}

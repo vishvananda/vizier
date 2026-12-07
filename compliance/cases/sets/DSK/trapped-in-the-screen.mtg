@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.DSK.trapped-in-the-screen";
+case = "Trapped in the Screen wards opponents, exiles each allowed permanent type, and returns the artifact when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Trapped in the Screen", "ward", "opponent-controls", "temporary-exile", "artifact", "creature", "enchantment"];
+covers = ["603.2", "608.2b", "608.2c", "610.3", "610.3a", "610.3b", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Trapped in the Screen" as $ward_subject { owner = B; controller = B; zone = battlefield; }
+  card "Trapped in the Screen" as $artifact_screen { owner = A; controller = A; zone = hand; }
+  card "Trapped in the Screen" as $creature_screen { owner = A; controller = A; zone = hand; }
+  card "Trapped in the Screen" as $enchantment_screen { owner = A; controller = A; zone = hand; }
+  card "Demystify" as $warded_removal { owner = A; controller = A; zone = hand; }
+  card "Demystify" as $own_removal { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $artifact_victim { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $creature_victim { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Fire" as $enchantment_victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 5, colorless: 8 };
+}
+
+actions {
+  A cast $warded_removal targeting $ward_subject;
+  A payment cancel;
+  A cast $artifact_screen;
+  A choose for $artifact_screen choice 0 = $artifact_victim;
+  A pass priority;
+  B pass priority;
+  A cast $creature_screen;
+  A choose for $creature_screen choice 0 = $creature_victim;
+  A pass priority;
+  B pass priority;
+  A cast $enchantment_screen;
+  A choose for $enchantment_screen choice 0 = $enchantment_victim;
+  A pass priority;
+  B pass priority;
+  A cast $own_removal targeting $artifact_screen;
+  A pass priority;
+  B pass priority;
+}

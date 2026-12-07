@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.activated_graveyard_exile_opponent";
+case = "Crypt Creeper can exile a card from an opponent's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "graveyard", "targeting", "exile"];
+covers = ["115.1c", "602.2b", "608.2b", "701.13a"];
+
+state {
+  card oracle "00b3971b-5bf7-4a3f-9607-6265f9af9098" as $creeper { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $target { owner = B; zone = B.graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = A; zone = A.graveyard; }
+}
+actions {
+  A activate $creeper ability printed 1 targeting $target;
+}

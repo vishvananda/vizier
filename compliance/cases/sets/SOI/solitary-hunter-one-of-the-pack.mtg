@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.SOI.solitary-hunter-one-of-the-pack";
+case = "Solitary Hunter transforms after no spells, attacks as One of the Pack, then transforms back after two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Solitary Hunter", "transform", "upkeep", "zero-spells", "two-spells", "combat"];
+covers = ["603.4", "701.28a"];
+
+state {
+  card "Swamp" as $ritual_mana { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { spells_cast = 0; }
+  player B { spells_cast = 0; }
+  card "Solitary Hunter // One of the Pack" as $subject {
+    owner = A; controller = A; zone = battlefield; face = front;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A cast "Dark Ritual" as $first;
+  A cast "Dark Ritual" as $second;
+  A attack [$subject] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

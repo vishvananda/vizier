@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Defiant Khenra",
+  "oracle_id": "0e6fe04f-b20d-4df9-a7ac-edebc3bcc9be",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.HOU.defiant-khenra"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.defiant-khenra",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Jackal\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.coven.activation_distinct";
+case = "Coven activation needs three distinct powers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["coven", "distinct-power", "foundation"];
+covers = ["207.2c", "603.4", "608.2c", "611.2a", "613.4c"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card oracle "089788ce-d06c-4a85-915c-82e2cb5b0103" as $subject { owner = A; zone = hand; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $third { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $subject targeting $target;
+  A activate $subject ability printed 4;
+}

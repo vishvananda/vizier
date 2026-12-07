@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.USG.rejuvenate";
+case = "Rejuvenate gains six life and its second copy cycles to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Rejuvenate", "cycling", "draw", "life"];
+covers = ["119.3", "121.1", "602.2b", "702.29a", "702.29b"];
+
+state {
+  player A { life = 8; }
+  mana A = { green: 1, colorless: 5 };
+  card "Rejuvenate" as $healer { owner = A; controller = A; zone = hand; }
+  card "Rejuvenate" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Tormod's Crypt" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $healer hold;
+  A pass priority;
+  B pass priority;
+  A activate $cycler ability printed 2;
+}

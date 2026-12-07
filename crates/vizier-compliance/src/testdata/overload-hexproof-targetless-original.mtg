@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.overload.hexproof_targetless";
+case = "Overload reaches opposing hexproof creatures without targeting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "overload", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.96a", "702.96b"];
+
+definitions {
+  card @spell { name = "Generic Overload Spell"; mana_cost = [colored red 1]; types = [instant]; oracle_text = "Target creature gets +2/+0 until end of turn.\nOverload {2}{R}"; }
+}
+
+state {
+  card "Balduvian Bears" as $one { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Gladecover Scout" as $two { owner = B; controller = B; zone = battlefield; }
+  card @spell as $spell { owner = A; zone = hand; }
+  mana A = { red: 9 };
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+}

@@ -1,0 +1,11 @@
+legal;
+$stone.zone = battlefield;
+A.cards_drawn = 2;
+A.library.objects = [];
+$top.zone = A.hand;
+$bottom.zone = A.hand;
+$payment.zone = battlefield;
+$payment.tapped = true;
+$victim.power = 1;
+$victim.toughness = 1;
+stack.objects = [];

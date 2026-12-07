@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Looming Altisaur",
+  "oracle_id": "af5302d3-782b-4d92-bc97-dccbfc76ac95",
+  "collector_numbers": [
+    "23"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.XLN.looming-altisaur"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.looming-altisaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    }
+  ]
+}

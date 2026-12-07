@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Benthic Giant",
+  "oracle_id": "43c449d1-51a9-45e0-8102-823a6811ff54",
+  "collector_numbers": [
+    "41"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.THS.benthic-giant",
+    "set.THS.benthic-giant.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.benthic-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 4,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.THS.benthic-giant.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

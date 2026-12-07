@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.combat.afflict_lifelink_combat_damage";
+case = "Combat damage from an Afflict creature with lifelink gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "afflict", "life-loss"];
+covers = ["509.1h", "603.2", "603.3", "608.2", "702.130"];
+
+state {
+  mana A = { white: 1 };
+  player A { life = 10; }
+  card oracle "55c419e9-43f2-4d2d-8c13-057a48d47b53" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "4fe8316a-9cff-43e9-a1d5-993a0c9daf3a" as $lifelink targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

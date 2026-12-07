@@ -1,0 +1,11 @@
+legal;
+$stolen.zone = B.graveyard;
+$stolen.card_types = ["Artifact"];
+$lost.zone = A.graveyard;
+battlefield.objects = [$source, $created_token_1];
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+stack.objects = [];

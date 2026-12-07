@@ -1,0 +1,9 @@
+legal;
+$ready.counter["oil"] = 2;
+$ready.tapped = true;
+$keeper.counter["oil"] = 2;
+$keeper.tapped = true;
+$entered.zone = battlefield;
+$entered.counter["oil"] = 3;
+A.library.objects = [$top, $bottom];
+stack.objects = [];

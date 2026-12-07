@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ODY.bash-to-bits";
+case = "Bash to Bits destroys one artifact per normal and flashback cast, leaving an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Bash to Bits", "flashback", "artifact", "target"];
+covers = ["702.34", "608.2c", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "894b8375-5d55-4138-8448-c38f83a17e4f" as $spell { owner = A; controller = A; zone = A.hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $normal_target { owner = A; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3, colorless: 7 };
+}
+
+actions {
+  A cast $spell as $normal_cast targeting $normal_target;
+  A cast $spell as $flashback_cast targeting $artifact_target;
+}

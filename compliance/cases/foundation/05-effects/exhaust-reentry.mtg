@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.exhaust_reentry";
+case = "A new battlefield incarnation can activate exhaust again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exhaust", "activated-ability", "counters"];
+covers = ["702.177a", "602.5", "122.1"];
+
+state {
+  mana A = { colorless: 10, black: 3, green: 2 };
+  card oracle "2d8aa053-289d-40d9-baa7-9bd1c5b8e957" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $subject;
+  A cast oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $reanimate targeting $subject;
+  A activate $subject ability printed 2;
+}

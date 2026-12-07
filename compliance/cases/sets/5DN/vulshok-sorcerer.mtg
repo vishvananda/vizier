@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.5DN.vulshok-sorcerer";
+case = "Vulshok Sorcerer attacks and activates immediately against creatures, players and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Vulshok Sorcerer", "haste", "activated-ability", "tap", "damage", "any-target"];
+covers = ["113.7a", "115.1a", "602.2b", "608.2c", "701.17a", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Vulshok Sorcerer" as $sorcerer_creature { owner = A; controller = A; zone = A.hand; }
+  card "Vulshok Sorcerer" as $sorcerer_player { owner = A; controller = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Vulshok Sorcerer" as $sorcerer_walker { owner = A; zone = A.hand; }
+  card "Vulshok Sorcerer" as $attacker { owner = A; zone = A.hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4, red: 8 };
+}
+
+actions {
+  A cast $sorcerer_creature;
+  A cast $sorcerer_player;
+  A cast $sorcerer_walker;
+  A cast $attacker;
+  A activate $sorcerer_creature ability printed 2 targeting $creature;
+  A activate $sorcerer_player ability printed 2 targeting B;
+  A activate $sorcerer_walker ability printed 2 targeting $walker;
+  A attack [$attacker] at B;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.tapped-creature-tokens.exile-cost-creates-tapped";
+case = "Paid Zombies enter tapped while Doomed Dissenter's Zombie enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activation", "exile-cost", "boundary:recipient-root-order", "persistence:creature-exile-tapped-tokens"];
+covers = ["110.5b", "111.2", "602.2b", "601.2h"];
+
+state {
+  mana A = { black: 4, colorless: 6 };
+  card oracle "216c5a72-ef87-4ada-bf52-437e50874be5" as $marshal { owner = A; zone = battlefield; }
+  card oracle "b9d75969-15ac-4509-b95c-a762fc2b99f9" as $caller { owner = B; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = A; zone = graveyard; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $second { owner = A; zone = graveyard; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $foreign { owner = B; zone = graveyard; }
+  card oracle "11cb509d-21af-48f1-b355-135ebd3e4bd1" as $dissenter { owner = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $marshal ability printed 1 hold choosing { exile = $first; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A activate $caller ability printed 1 choosing { exile = $second; };
+  A cast $removal targeting $dissenter;
+}

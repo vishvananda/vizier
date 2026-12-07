@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.modal_destroy_rejects_basic_land";
+case = "A selected modal destruction clause rejects a target outside its predicate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "destroy", "artifact"];
+covers = ["115.1a", "601.2b", "601.2c", "608.2c", "701.8a"];
+
+state {
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $eligible { owner = B; zone = battlefield; }
+  mana A = { colorless: 3, red: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "f5bac25d-72e9-4655-8a04-3646fc10be27" as $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$victim]; };
+}

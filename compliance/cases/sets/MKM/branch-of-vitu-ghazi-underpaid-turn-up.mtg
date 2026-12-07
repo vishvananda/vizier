@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKM.branch-of-vitu-ghazi-underpaid-turn-up";
+case = "Branch of Vitu-Ghazi cannot turn face up when only two of its three generic Disguise mana remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Branch of Vitu-Ghazi", "disguise", "face-down", "turn-face-up", "underpayment"];
+covers = ["702.168", "708.2", "702.21", "601.2f"];
+
+state {
+  card oracle "7a30316b-dcd5-4a4b-b959-eecde7ca92e7" as $branch { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 5 };
+}
+
+actions {
+  A activate $branch ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $branch ability printed 2;
+}

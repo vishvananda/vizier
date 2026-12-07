@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.damage_death_rider_lethal_amounts";
+case = "Fixed amounts replace lethal damage deaths and preserve nonlethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "replacement-effect", "oracle-parser"];
+covers = ["120.3e", "400.7", "608.2b", "608.2c", "611.2a", "614.1", "614.8"];
+
+state {
+  mana A = { colorless: 7, red: 4 };
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $body2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $body4 { owner = B; controller = B; zone = battlefield; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $body5 { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $body6 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "fe16f1ab-58b4-4452-abe4-cbd9addd348f" as $shot2 targeting $body2;
+  A cast oracle "fa71db44-5181-4c51-8b24-7fbedf36e3ca" as $shot4 targeting $body4;
+  A cast oracle "f474d244-d9be-4580-bf62-f97660e9c1a3" as $shot5 targeting $body5;
+  A cast oracle "f474d244-d9be-4580-bf62-f97660e9c1a3" as $nonlethal targeting $body6;
+}

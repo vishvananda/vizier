@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Prized Griffin",
+  "oracle_id": "d383902c-63ba-4714-bfeb-377829950b0d",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ELD.prized-griffin",
+    "set.ELD.prized-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ELD.prized-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ELD.prized-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

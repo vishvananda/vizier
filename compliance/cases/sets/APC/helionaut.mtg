@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.APC.helionaut";
+case = "Helionaut taps for any color to pay a green cost while a second Helionaut flies past a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Helionaut", "flying", "mana", "tap", "any color"];
+covers = ["106.1", "602.2b", "608.2c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, green: 2 };
+  card "Helionaut" as $mana_heli { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Helionaut" as $flying_heli { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Incubation Sac" as $artifact { owner = A; zone = hand; }
+  card "Maritime Guard" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mana_heli ability printed 2 producing green;
+  A cast $artifact;
+  A payment spend green from $mana_heli;
+  A payment commit;
+  A cast "Lure" as $lure targeting $flying_heli;
+  A attack [$flying_heli] at B hold;
+  B block [];
+}

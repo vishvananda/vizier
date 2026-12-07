@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.THS.witches-eye";
+case = "Witches' Eye gives its equipped creature {1}, {T}: Scry 1, including the optional bottom choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Witches' Eye", "equipment", "equip", "scry", "activated-ability"];
+covers = ["602.2b", "602.5a", "701.22a", "702.6a"];
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4 };
+  card oracle "c8d479b8-b96c-4382-97d3-68d85cf371ba" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first;
+  }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $carrier;
+  A activate $carrier ability printed 1;
+  A choose for $carrier choice 0 = $first;
+  A activate $equipment ability printed 2 targeting $other;
+  A activate $other ability printed 1;
+  A choose for $other choice 0 = [];
+}

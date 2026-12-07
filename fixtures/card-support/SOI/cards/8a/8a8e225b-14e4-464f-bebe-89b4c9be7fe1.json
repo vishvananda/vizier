@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Town Gossipmonger // Incited Rabble",
+  "oracle_id": "8a8e225b-14e4-464f-bebe-89b4c9be7fe1",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.effects.transform_back_to_front",
+    "foundation.effects.transform_front_to_back",
+    "foundation.effects.transform_tap_another_vampire",
+    "foundation.mana.additional_tap_creature_pays",
+    "foundation.mana.additional_tap_creature_rejects_fresh_source",
+    "foundation.mana.additional_tap_creature_rejects_self"
+  ],
+  "set_cases": [
+    "set.SOI.town-gossipmonger-incited-rabble"
+  ]
+}

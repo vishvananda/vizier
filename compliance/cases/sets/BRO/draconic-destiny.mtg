@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.BRO.draconic-destiny";
+case = "Draconic Destiny grants its creature an activated pump and returns when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Draconic Destiny", "aura", "granted-ability", "dragon", "death-trigger"];
+covers = ["303.4", "302.6", "702.10b", "702.9b", "603.6c", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 9, black: 2, green: 2, colorless: 2 };
+  card "Draconic Destiny" as $aura { owner = A; controller = A; zone = hand; }
+  card "Eager Cadet" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Draconic Destiny" as $live_aura { owner = A; controller = A; zone = hand; }
+  card "Eager Cadet" as $live_host { owner = A; controller = A; zone = battlefield; }
+  card "Fortress Crab" as $blocker { counters = {"+0/+2": 2}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $host hold;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $host ability printed 1 hold;
+  A payment spend red;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $host;
+  A cast $live_aura targeting $live_host hold;
+  A payment spend red;
+  A payment spend red;
+  A payment spend red;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $live_host ability printed 1 hold;
+  A payment spend red;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $live_host ability printed 1 hold;
+  A payment spend red;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast "Lure" as $lure targeting $live_host;
+  A attack [$live_host] at B hold;
+  B block [];
+}

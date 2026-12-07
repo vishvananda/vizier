@@ -1,0 +1,59 @@
+compliance = 3;
+id = "set.USG.rune-of-protection-blue";
+case = "Rune of Protection: Blue rechecks blue sources, prevents one event only this turn, and cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Rune of Protection: Blue", "choice", "color", "cycling", "damage", "prevention", "source"];
+covers = ["105.2", "115.1a", "120.3", "602.2b", "608.2c", "609.7", "609.7b", "615.9", "514.2", "615.1a", "615.7", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana B = { colorless: 9 };
+  card "Jandor's Saddlebags" as $bag1 { owner = B; controller = B; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag2 { owner = B; controller = B; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag3 { owner = B; controller = B; zone = battlefield; }
+
+  card "Island" as $blue_land { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 2, black: 1, blue: 1 };
+  card "Rune of Protection: Blue" as $rune { owner = A; controller = A; zone = battlefield; }
+  card "Rune of Protection: Blue" as $cycler { owner = A; zone = hand; }
+  card "Prodigal Sorcerer" as $chosen_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Pyromancer" as $other_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Sorcerer" as $same_color_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $chosen_source;
+  A cast "Deathlace" as $wrong_color targeting $chosen_source;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $bag1 ability printed 1 targeting $chosen_source;
+  A cast "Thoughtlace" as $right_color targeting $chosen_source;
+  A pass priority;
+  B activate $same_color_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting B;
+  A pass priority;
+  B activate $bag2 ability printed 1 targeting $chosen_source;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $bag3 ability printed 1 targeting $chosen_source;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $same_color_source;
+  A pass priority;
+  B activate $other_source ability printed 1 targeting A;
+  A activate $cycler ability printed 2;
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $chosen_source;
+  A pass priority;
+  B pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+}

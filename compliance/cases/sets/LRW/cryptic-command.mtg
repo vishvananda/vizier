@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.LRW.cryptic-command";
+case = "Cryptic Command chooses exactly two modes, counters, returns to owner, taps only opposing creatures, and draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "modal", "draw", "typed-foundation"];
+covers = ["121.1", "601.2b", "601.2c", "603.6a", "608.2b", "608.2c"];
+
+state {
+  mana B = { blue: 1 };
+  card "Cryptic Command" as $counter { owner = A; zone = hand; }
+  card "Cryptic Command" as $bounce { owner = A; zone = hand; }
+  card "Cryptic Command" as $tap { owner = A; zone = hand; }
+  card "Opt" as $pending { owner = B; zone = hand; }
+  card "Welding Jar" as $permanent { owner = B; controller = A; zone = battlefield; }
+  card "Welding Jar" as $opposing_artifact { owner = B; controller = B; zone = battlefield; tapped = false; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; tapped = false; }
+  card "Balduvian Bears" as $stolen_enemy { owner = A; controller = B; zone = battlefield; tapped = false; }
+  mana A = { blue: 9, colorless: 3 };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $remaining;
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw3;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $pending hold;
+  B pass priority;
+  A cast $counter choosing { mode_group 1 = [mode 1, mode 4]; target_group 1 = [$pending]; };
+  A cast $bounce choosing { mode_group 1 = [mode 2, mode 4]; target_group 1 = [$permanent]; };
+  A cast $tap choosing { mode_group 1 = [mode 3, mode 4]; };
+}

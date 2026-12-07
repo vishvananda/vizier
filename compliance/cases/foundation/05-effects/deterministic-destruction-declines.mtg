@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.deterministic_destruction_declines";
+case = "A deterministic physical-action replacement may choose no permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "decline", "destroy", "physical-action-replacement"];
+covers = ["101.2", "608.2c", "701.8a"];
+
+state {
+  card "Chaos Orb" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $unchosen { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cancel decision;
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.harmonize.reject_tapped";
+case = "An ineligible helper cannot pay the harmonize reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "harmonize", "casting"];
+covers = ["601.2f", "601.2h", "702.180a", "702.180b"];
+
+state {
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw { owner = A; zone = library; }
+  card oracle "c5da5c31-0cf1-4393-8701-eda7880ecebc" as $subject { owner = A; zone = graveyard; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $helper { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { blue: 1 };
+}
+actions {
+  A cast $subject choosing { sacrifice = $helper; };
+}

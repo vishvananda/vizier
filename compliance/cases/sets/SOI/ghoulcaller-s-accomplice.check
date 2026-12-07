@@ -1,0 +1,11 @@
+legal;
+$accomplice.zone = exile;
+$zombie.zone = battlefield;
+$zombie.power = 2;
+$zombie.toughness = 2;
+$zombie.colors = [black];
+$zombie.card_types = ["Creature"];
+$zombie.subtypes = ["Zombie"];
+stack.objects = [];
+$zombie.controller = A;
+battlefield.objects = [$zombie];

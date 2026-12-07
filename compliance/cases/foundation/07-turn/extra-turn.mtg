@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.turn.extra_turn";
+case = "A resolving spell schedules an extra turn for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "spell", "turn"];
+covers = ["500.7", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast oracle "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86" as $spell;
+}

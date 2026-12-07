@@ -1,0 +1,63 @@
+compliance = 3;
+id = "set.2ED.flying_creatures_reject_ground_blockers";
+case = "Ground creatures cannot block Unlimited flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "combat", "flying", "illegal"];
+covers = ["509.1b", "702.9a", "702.9b"];
+
+state {
+  card "Air Elemental" as $air_elemental {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mahamoti Djinn" as $mahamoti_djinn {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Phantom Monster" as $phantom_monster {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Roc of Kher Ridges" as $roc {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Scryb Sprites" as $scryb_sprites {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $ground_one {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $ground_two {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $ground_three {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $ground_four {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $ground_five {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [
+    $air_elemental,
+    $mahamoti_djinn,
+    $phantom_monster,
+    $roc,
+    $scryb_sprites
+  ] at B hold;
+  B block [
+    $ground_one -> $air_elemental,
+    $ground_two -> $mahamoti_djinn,
+    $ground_three -> $phantom_monster,
+    $ground_four -> $roc,
+    $ground_five -> $scryb_sprites
+  ];
+}

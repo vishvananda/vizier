@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Dakmor Bat",
+  "oracle_id": "724d8247-33b1-42bf-a827-7b66e45504c1",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.P02.dakmor-bat",
+    "set.P02.dakmor-bat.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.dakmor-bat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Bat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.P02.dakmor-bat.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

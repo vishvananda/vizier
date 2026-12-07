@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.cast_payment_rejects_ineligible_floating_assignment";
+case = "A whole payment refuses an ineligible explicit allocation even if another allocation would pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "mana", "payment"];
+covers = ["601.2f", "601.2h", "609.4b", "611.3a"];
+
+state {
+  mana A = { white: 1, red: 1 };
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell;
+  A payment spend white for 1;
+  A payment spend red for 0;
+  A payment commit;
+}

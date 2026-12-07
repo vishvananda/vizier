@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.DFT.wreckage-wickerfolk";
+case = "Wreckage Wickerfolk surveils two and may reorder both cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Wreckage Wickerfolk", "artifact creature", "flying", "surveil", "ordering"];
+covers = ["603.2", "603.6a", "701.25a"];
+
+# Recipient impact: composes existing supported typed shapes; no new representation.
+# Shared owners: compiler_surveil_entry.rs; game/library_top_surveil_plan.rs.
+# Native proof (positive and negative):
+#   foundation.combat.flying_rejects_ground_blocker
+#   foundation.effects.entry_surveil_controller
+#   foundation.effects.entry_surveil_empty_library
+#   foundation.effects.entry_surveil_one_graveyard
+#   foundation.effects.entry_surveil_one_keep
+#   foundation.effects.entry_surveil_short_library
+#   foundation.effects.entry_surveil_two_order
+#   foundation.effects.entry_surveil_unrelated_entry
+# Recipient support is unverified on this base; native evidence is not PlayerView admission.
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card "Wreckage Wickerfolk" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [];
+  A choose for $subject choice 0 = ordered [$second, $first];
+}

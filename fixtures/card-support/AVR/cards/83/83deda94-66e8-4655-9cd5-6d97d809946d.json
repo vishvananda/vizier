@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Wolfir Avenger",
+  "oracle_id": "83deda94-66e8-4655-9cd5-6d97d809946d",
+  "collector_numbers": [
+    "205"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.AVR.wolfir-avenger",
+    "set.AVR.wolfir-avenger.activated-regenerate",
+    "set.AVR.wolfir-avenger.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.wolfir-avenger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Warrior\", \"Wolf\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.AVR.wolfir-avenger.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.AVR.wolfir-avenger.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

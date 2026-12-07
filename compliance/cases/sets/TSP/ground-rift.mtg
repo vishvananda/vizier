@@ -1,0 +1,58 @@
+compliance = 3;
+id = "set.TSP.ground-rift";
+case = "Ground Rift counts earlier casts by both players, excludes a later cast, permits retained and new copy targets, and its blocking restrictions expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Ground Rift", "storm", "new-targets", "without-flying", "can't-block-this-turn"];
+covers = ["509.1h", "514.2", "611.2a", "702.40a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ground Rift" as $rift { owner = A; zone = hand; }
+  card "Healing Salve" as $earlier { owner = A; zone = hand; }
+  card "Healing Salve" as $opponent { owner = B; zone = hand; }
+  card "Healing Salve" as $later { owner = A; zone = hand; }
+  card "Healing Salve" as $a_draw { owner = A; zone = library; }
+  card "Healing Salve" as $b_draw { owner = B; zone = library; }
+  card "Indomitable Ancients" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $first_target { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $second_target { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $third_target { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bog Imp" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 16; }
+  player B { life = 18; }
+  mana A = { green: 2, red: 1, white: 2, colorless: 1 };
+  mana B = { white: 1 };
+}
+
+actions {
+  A cast $earlier hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $opponent hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority; A pass priority;
+  A cast "Lure" as $lure targeting $attacker;
+  A cast $rift as $spell targeting $first_target hold;
+  A cast $later hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority; B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $rift choice 0 = $second_target;
+  A choose for $rift choice 1 = $third_target;
+  A choose for $rift choice 2 = $first_target;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$flyer -> $attacker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  A attack [$attacker] at B hold;
+  B block [$first_target -> $attacker, $second_target -> $attacker, $third_target -> $attacker];
+  A assign combat_damage from $attacker = [$first_target: 2, $second_target: 0, $third_target: 0];
+}

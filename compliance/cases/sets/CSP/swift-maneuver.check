@@ -1,0 +1,8 @@
+legal;
+$swift.zone = A.graveyard;
+$draw.zone = A.hand;
+A.cards_drawn = 1;
+B.life = 16;
+stack.objects = [];
+turn.active_player = B;
+turn.step = upkeep;

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.aura.attached-player-end-step-draw";
+case = "The controller and attached opponent draw at that opponent's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "draw", "boundary:recipient-root-order"];
+covers = ["121.2c", "303.4", "603.2", "603.3", "608.2c"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Forest" as $reserve_A_0;
+    card "Forest" as $reserve_A_1;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $reserve_B_0;
+    card "Forest" as $reserve_B_1;
+  }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1, colorless: 1 };
+  card "Tenuous Truce" as $aura { owner = A; zone = hand; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $aura targeting B;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

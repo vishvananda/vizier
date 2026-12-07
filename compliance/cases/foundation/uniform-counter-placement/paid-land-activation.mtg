@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.uniform-counter-placement.paid-land-activation";
+case = "Gavony Township taps and spends mana to place counters on every creature its activator controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "counter-placement", "boundary:recipient-root-order"];
+covers = ["122.1a", "602.2b", "608.2c"];
+
+state {
+  mana A = { green: 1, white: 1, colorless: 2 };
+  card oracle "8a44e4e7-dfa2-427b-bbff-11c398fa60bb" as $township { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $township ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+}

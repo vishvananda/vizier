@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.WAR.martyr-for-the-cause";
+case = "Martyr for the Cause proliferates after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Martyr for the Cause", "death-trigger", "proliferate"];
+covers = ["701.34", "603.2"];
+
+state {
+  mana B = { red: 1 };
+  card "Martyr for the Cause" as $martyr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $marked { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting $martyr;
+  A choose for $martyr choice 0 = [$marked];
+}

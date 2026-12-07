@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.stack.entry_trigger_same_batch";
+case = "Welcoming Vampire draws once for simultaneous Soldier entries and skips later entries that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["enters-triggered-ability", "trigger-limit", "boundary:recipient-root-order", "persistence:entry-trigger-same-batch"];
+covers = ["603.2", "603.2c", "603.3"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  card oracle "605c1ee0-5e8a-4e0a-a99b-42a38873f822" as $source { owner = A; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $first { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+actions {
+  A cast $first;
+  checkpoint;
+  A cast $second;
+}

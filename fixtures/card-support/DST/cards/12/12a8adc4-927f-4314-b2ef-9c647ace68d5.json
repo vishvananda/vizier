@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Vulshok Morningstar",
+  "oracle_id": "12a8adc4-927f-4314-b2ef-9c647ace68d5",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.DST.vulshok-morningstar",
+    "set.DST.vulshok-morningstar.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DST.vulshok-morningstar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.DST.vulshok-morningstar.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 2
+      }
+    }
+  ]
+}

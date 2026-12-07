@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.LRW.faultgrinder";
+case = "Normal casting preserves the creature; Faultgrinder evokes to destroy a land and is sacrificed on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Faultgrinder", "creature", "trample", "enters", "destroy", "land", "evoke"];
+covers = ["603.2", "608.2c", "701.8a", "702.19", "702.74"];
+
+# Review: Existing typed land-entry destruction, trample and evoke payment/entry sacrifice compose unchanged. Proof: foundation.evoke.normal_cost, foundation.evoke.mana_cost, foundation.evoke.trigger_waits, foundation.evoke.no_keyword and foundation.combat.trample_damages_defending_player.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 10, red: 2 };
+  card "Faultgrinder" as $faultgrinder { owner = A; controller = A; zone = hand; }
+  card "Forest" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Faultgrinder" as $normal { owner = A; controller = A; zone = hand; }
+  card "Forest" as $normal_target { owner = B; controller = B; zone = battlefield; }
+  card "Faultgrinder" as $tramper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $normal hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+  A choose for $normal choice 0 = $normal_target;
+  A pass priority;
+  B pass priority;
+  A cast $faultgrinder hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  A choose for $faultgrinder choice 0 = ordered [2, 1];
+  A choose for $faultgrinder choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 2, B: 2];
+}

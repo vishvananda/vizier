@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.RAV.vedalken-entrancer";
+case = "Vedalken Entrancer mills exactly two cards from its target player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Vedalken Entrancer", "activated-ability", "mill", "library", "targeting", "zone-change"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+state {
+  mana A = { blue: 1 };
+  card "Vedalken Entrancer" as $entrancer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $bottom;
+    card "Island" as $second;
+    card "Mountain" as $top;
+  }
+}
+
+actions {
+  A activate $entrancer ability printed 1 targeting B;
+}

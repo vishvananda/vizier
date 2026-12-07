@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Forced Retreat",
+  "oracle_id": "ccf1336c-2ea5-4582-84a5-0b29b3cca6c2",
+  "collector_numbers": [
+    "44"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.target_owner_library.departed_target",
+    "foundation.target_owner_library.empty_owner_library",
+    "foundation.target_owner_library.noncreature_near_miss",
+    "foundation.target_owner_library.opponent_owner",
+    "foundation.target_owner_library.stolen_owner",
+    "foundation.target_owner_library.token"
+  ],
+  "set_cases": [
+    "set.PTK.forced-retreat"
+  ]
+}

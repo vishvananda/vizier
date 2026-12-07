@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.young_hero_role.activation";
+case = "Embereth Veteran sacrifices itself for a Young Hero Role whose host grows on attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-young-hero", "aura", "counter"];
+covers = ["111.10", "303.4", "603.4", "608.2c", "122.1", "704.5y"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c232056-9dd6-4a78-be08-3bff19daa88d" as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+actions {
+  A activate $source ability printed 1 targeting $host;
+  A attack [$host] at B;
+}

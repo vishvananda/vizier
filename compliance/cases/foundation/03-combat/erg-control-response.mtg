@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.erg_control_response";
+case = "End-step damage stays with the player who controls the trigger when a third player takes its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "end-step", "control", "boundary:recipient-root-order", "persistence:erg-control-response"];
+covers = ["603.3a", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card "Erg Raiders" as $raiders { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ray of Command" as $ray { owner = C; zone = hand; }
+  card "Island" as $island { owner = C; zone = battlefield; }
+  card "Swamp" as $swamp1 { owner = C; zone = battlefield; }
+  card "Swamp" as $swamp2 { owner = C; zone = battlefield; }
+  card "Swamp" as $swamp3 { owner = C; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority;
+  C cast $ray targeting $raiders hold;
+  C pass priority; A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

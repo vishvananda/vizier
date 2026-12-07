@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.LEG.infernal-medusa";
+case = "Infernal Medusa destroys every creature it blocks and every non-Wall creature blocking it at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Infernal Medusa", "combat", "delayed-trigger", "destruction"];
+covers = ["509.1h", "603.2", "603.7", "701.8"];
+
+state {
+  card "Infernal Medusa" as $attacking_medusa {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Infernal Medusa" as $blocking_medusa {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Plated Seastrider" as $nonwall { counters = {"+0/+2": 1, "-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $other_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacking_medusa, $other_attacker] at B hold;
+  B block [$nonwall -> $attacking_medusa, $blocking_medusa -> $other_attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

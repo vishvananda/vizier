@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Kindercatch",
+  "oracle_id": "c690f92f-f34f-4df0-9e01-d2ecf3b8f857",
+  "collector_numbers": [
+    "190"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ISD.kindercatch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.kindercatch",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

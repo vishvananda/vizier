@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.count_scaled_life.target_controls_count";
+case = "Divine Congregation counts the target's creatures and gives the caster life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life", "battlefield", "targeting"];
+covers = ["115.1a", "608.2h"];
+
+state {
+  mana A = { colorless: 3, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "a2fc892b-3840-45a0-bb1c-0d2cf7d14f2f" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $caster_creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $borrowed_creature { owner = A; controller = B; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $opponent_creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A cast $spell targeting B; }

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.LGN.blood-celebrant";
+case = "Blood Celebrant pays life for black mana activation and produces a green mana that casts a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Blood Celebrant", "activated-ability", "mana-ability", "life-payment", "mana"];
+covers = ["106.1", "106.4", "118.4", "602.2b", "605.1a"];
+
+state {
+  player A { life = 20; }
+  mana A = { black: 1 };
+  card "Blood Celebrant" as $celebrant {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Giant Growth" as $growth { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $celebrant ability printed 1 producing green;
+  A cast $growth targeting $bear;
+}

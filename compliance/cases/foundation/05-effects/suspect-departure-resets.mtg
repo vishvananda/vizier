@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.suspect_departure_resets";
+case = "A new incarnation is not suspected and takes the otherwise branch again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+
+
+state {
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy { owner = A; zone = hand; }
+  card oracle "dc367b23-d1f4-4c5c-b300-a44a726e3f74" as $return { owner = A; zone = hand; }
+  mana A = { colorless: 8, black: 6 };
+  card oracle "4d1885d1-212e-47ae-865f-e6dc4148ddf2" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $subject ability printed 1;
+  A cast $destroy targeting $subject;
+  A cast $return choosing { mode_group 1 = [mode 1]; target_group 1 = [$subject]; };
+  A activate $subject ability printed 1;
+}

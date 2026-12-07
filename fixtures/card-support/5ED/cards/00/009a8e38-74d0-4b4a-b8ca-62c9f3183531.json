@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Scaled Wurm",
+  "oracle_id": "009a8e38-74d0-4b4a-b8ca-62c9f3183531",
+  "collector_numbers": [
+    "322"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.5ED.scaled-wurm",
+    "set.6ED.scaled-wurm",
+    "set.CNS.scaled-wurm",
+    "set.ICE.scaled-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5ED.scaled-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

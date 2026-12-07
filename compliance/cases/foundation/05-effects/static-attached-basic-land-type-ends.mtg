@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.static_attached_basic_land_type_ends";
+case = "An attached land regains its normal type after the type-setting Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "basic-land-type", "continuous-effect", "zone-change"];
+covers = ["303.4", "305.7", "400.7", "611.3b", "613.1d"];
+
+state {
+  card "Island" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, white: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Evil Presence" as $aura targeting $land;
+  A cast "Disenchant" as $disenchant targeting $aura;
+}

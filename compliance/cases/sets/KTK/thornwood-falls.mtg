@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.KTK.thornwood-falls";
+case = "Thornwood Falls enters tapped, gains life, and its mana ability produces green or blue for payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Thornwood Falls", "land", "enters-tapped", "triggered-ability", "life", "mana"];
+covers = ["305.1", "603.2", "120.3", "106.4", "605.1a", "601.2f"];
+
+
+state {
+  mana A = { red: 2 };
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $draw_0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_1 { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thornwood Falls" as $entered { owner = A; controller = A; zone = hand; }
+  card "Thornwood Falls" as $green_source { owner = A; controller = A; zone = battlefield; }
+  card "Thornwood Falls" as $blue_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A play $entered;
+  A activate $green_source ability printed 3 producing green;
+  A cast "Charge Through" as $green_spell targeting $witness;
+  A cast "Spark Spray" as $damage_green targeting B;
+  A activate $blue_source ability printed 3 producing blue;
+  A cast "Reach Through Mists" as $blue_spell targeting A;
+  A cast "Spark Spray" as $damage_blue targeting B;
+}

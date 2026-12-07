@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Will-o'-the-Wisp",
+  "oracle_id": "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a",
+  "collector_numbers": [
+    "171"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.regeneration_removes_attacker_from_combat",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.2ED.activated_regeneration"
+  ]
+}

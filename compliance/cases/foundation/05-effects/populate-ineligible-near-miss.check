@@ -1,0 +1,8 @@
+legal;
+$subject.zone = A.graveyard;
+stack.objects = [];
+$treasure.zone = A.graveyard;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$opposing_token.controller = B;
+battlefield.objects = [$opposing_maker, $real, $created_token_1, $opposing_token];

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RTR.stonefare-crocodile";
+case = "Stonefare Crocodile gains life for combat damage after activating lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Stonefare Crocodile", "activated-ability", "combat", "lifelink", "until-end-of-turn"];
+covers = ["120.3f", "510.1", "602.2b", "608.2c", "611.2a", "702.15a", "702.15b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Stonefare Crocodile" as $crocodile {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A activate $crocodile ability printed 1;
+  A attack [$crocodile] at B;
+}

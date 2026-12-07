@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "False Orders",
+  "oracle_id": "38c5c952-8153-4d98-89b5-a75260383345",
+  "collector_numbers": [
+    148
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.false_orders_declines_reassignment",
+    "foundation.combat.false_orders_reassigns_blocker",
+    "foundation.combat.false_orders_rejects_nondefender_creature",
+    "foundation.combat.false_orders_rejects_outside_declare_blockers"
+  ],
+  "set_cases": [
+    "set.2ED.false_orders"
+  ]
+}

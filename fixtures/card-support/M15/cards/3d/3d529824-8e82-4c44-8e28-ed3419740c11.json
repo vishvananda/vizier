@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Nimbus of the Isles",
+  "oracle_id": "3d529824-8e82-4c44-8e28-ed3419740c11",
+  "collector_numbers": [
+    "72"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BBD.nimbus-of-the-isles",
+    "set.BBD.nimbus-of-the-isles.flying",
+    "set.M15.nimbus-of-the-isles",
+    "set.M15.nimbus-of-the-isles.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M15.nimbus-of-the-isles",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M15.nimbus-of-the-isles.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

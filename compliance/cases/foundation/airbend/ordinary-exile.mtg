@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.airbend.ordinary_exile";
+case = "Ordinary exile does not grant the airbend alternative cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  card oracle "e77923b9-7c72-4cc3-96dd-084908593a98" as $subject { owner = A; controller = B; zone = battlefield; }
+  mana A = { colorless: 5, black: 1 };
+}
+actions {
+  A cast oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $exile targeting $subject;
+  A cast $subject;
+}

@@ -1,0 +1,55 @@
+syntax = "proto3";
+package vizier.recipient.v1;
+
+import "vizier/recipient/v1/knowledge.proto";
+
+// One recipient's checkpoint. The header names every family present with its
+// version, so an importer can refuse before decoding any family. Each family
+// keeps its own encoding and bounds.
+message RecipientCheckpoint {
+  Header header = 1;
+  // Each family's own encoding, in the order the header names them.
+  repeated bytes families = 2;
+}
+
+message Header {
+  uint32 envelope_version = 1;
+  // The recipient's stream scope; the knowledge cursor carries the same one.
+  StreamScope scope = 2;
+  // The families present, in ascending family order, each once.
+  repeated Capability capabilities = 3;
+}
+
+message Capability {
+  Family family = 1;
+  uint32 version = 2;
+}
+
+enum Family {
+  FAMILY_UNSPECIFIED = 0;
+  // KnowledgeCheckpoint.
+  FAMILY_KNOWLEDGE = 1;
+  // ReferenceGraph.
+  FAMILY_REFERENCE_GRAPH = 2;
+  // HiddenRights.
+  FAMILY_HIDDEN_RIGHTS = 3;
+}
+
+// Hidden cards the recipient currently has a right to see, apart from an
+// in-flight decision's transient inspection. Rights are not memory: a revoked
+// right leaves nothing here.
+message HiddenRights {
+  uint32 schema_version = 1;
+  // One entry per participant, in ascending player order.
+  repeated PlayerRights players = 2;
+}
+
+message PlayerRights {
+  uint32 player = 1;
+  // Library cards with a granted position from the top, ascending.
+  repeated Placed library_positions = 2;
+  // Library cards known without a position, ascending by definition.
+  repeated Member library_members = 3;
+  // Another player's hand cards the recipient sees, ascending by definition.
+  repeated Member hand_members = 4;
+}

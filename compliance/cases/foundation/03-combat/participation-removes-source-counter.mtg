@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.combat.participation_removes_source_counter";
+case = "Attackers and blockers each lose one source counter while a nonparticipant does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "counter", "intervening-condition", "trigger"];
+covers = ["508.1", "509.1", "511.1", "603.2", "603.3", "603.4", "608.2a", "122.1"];
+
+state {
+  mana A = { colorless: 18 };
+  card "Darksteel Myr" as $a_advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Darksteel Myr" as $b_advance {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Clockwork Beast" as $attacker;
+  A cast "Clockwork Beast" as $blocker;
+  A cast "Clockwork Beast" as $idle;
+  A attack [$a_advance] at B;
+  B attack [$b_advance] at A hold;
+  A block [$blocker -> $b_advance];
+  A attack [$attacker] at B;
+}

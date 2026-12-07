@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.TMP.marble-titan";
+case = "Marble Titan restricts untapping at current power three or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "static-ability", "turn", "untap-step", "power"];
+covers = ["502.3", "604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Marble Titan" as $titan {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Bad Moon" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card "Shu Elite Infantry" as $large {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Scathe Zombies" as $grown {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Pearled Unicorn" as $small {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $attacker_a {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gray Ogre" as $attacker_b {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$attacker_a] at B;
+  B attack [$attacker_b] at A;
+}

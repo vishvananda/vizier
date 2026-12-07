@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.library_top_cast_near_miss";
+case = "A nonmatching top card cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "library-top", "static-permission"];
+covers = ["401.2", "401.3", "601.2"];
+
+
+state {
+  mana A = { red: 1, green: 1, colorless: 1 };
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $top; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other_bottom; card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $other_top; }
+  card oracle "2ceac1be-32ab-4a04-ade3-852926a5ca45" as $source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $top;
+}

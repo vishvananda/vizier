@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.BFZ.oran-rief-invoker";
+case = "Oran-Rief Invoker gets +5/+5 and gains trample for the turn to deal excess damage through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Oran-Rief Invoker", "activated-ability", "power", "toughness", "trample", "combat", "duration"];
+covers = ["508.1", "509.1", "510.1c", "602.2b", "608.2c", "611.2a", "613.4c", "702.19b"];
+
+state {
+  card "Oran-Rief Invoker" as $invoker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A activate $invoker ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$invoker] at B hold;
+  B block [$blocker -> $invoker];
+  A assign combat_damage from $invoker = [$blocker: 6, B: 1];
+}

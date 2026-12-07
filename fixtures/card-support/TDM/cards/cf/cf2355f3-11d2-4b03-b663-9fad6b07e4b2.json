@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Roamer's Routine",
+  "oracle_id": "cf2355f3-11d2-4b03-b663-9fad6b07e4b2",
+  "collector_numbers": [
+    "154"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.search_basic_land_put_battlefield_rejects_nonbasic",
+    "foundation.effects.search_basic_land_to_battlefield_tapped",
+    "foundation.harmonize.countered",
+    "foundation.harmonize.normal_hand",
+    "foundation.harmonize.optional_no_tap",
+    "foundation.harmonize.power_reduction",
+    "foundation.harmonize.reject_tapped",
+    "foundation.harmonize.requires_color"
+  ],
+  "set_cases": [
+    "set.TDM.roamer-s-routine"
+  ]
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MMQ.tooth-of-ramos";
+case = "Tooth of Ramos taps for white and sacrifices itself to add white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Tooth of Ramos", "activated-ability", "mana", "white", "tap", "sacrifice"];
+covers = ["106.1a", "118.3", "602.2b", "605.1a", "605.3a", "605.3b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tooth of Ramos" as $tap_source { owner = A; controller = A; zone = battlefield; }
+  card "Bandage" as $tap_payment { owner = A; controller = A; zone = hand; }
+  card "Bandage" as $sac_payment { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $tap_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $sac_draw { owner = A; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $tap_source ability printed 1;
+  A cast $tap_payment targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $tap_source ability printed 2;
+  A cast $sac_payment targeting A;
+  A pass priority;
+  B pass priority;
+}

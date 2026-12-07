@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Might of Oaks",
+  "oracle_id": "8331f281-819b-4a0b-bad7-bd86dbedb877",
+  "collector_numbers": [
+    "277"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.10E.might-of-oaks",
+    "set.10E.might-of-oaks.spell-pump-target",
+    "set.7ED.might-of-oaks",
+    "set.7ED.might-of-oaks.spell-pump-target",
+    "set.8ED.might-of-oaks",
+    "set.8ED.might-of-oaks.spell-pump-target",
+    "set.M10.might-of-oaks",
+    "set.M10.might-of-oaks.spell-pump-target",
+    "set.ULG.might-of-oaks",
+    "set.ULG.might-of-oaks.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.might-of-oaks",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.10E.might-of-oaks.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }",
+        "power_change": 7,
+        "toughness_change": 7
+      }
+    }
+  ]
+}

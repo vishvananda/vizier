@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.CHK.hundred-talon-kami";
+case = "Hundred-Talon Kami's Soulshift 4 returns a Spirit with mana value four and a second Kami blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Hundred-Talon Kami", "flying", "soulshift", "spirit", "mana-value"];
+covers = ["603.2", "608.2d", "702.46a"];
+
+definitions {
+  card @flyer { name = "Generic Flying Attacker"; types = [creature]; power = 0; toughness = 20; abilities { keyword flying; } }
+  card @limit { name = "Generic Spirit at Soulshift Limit"; types = [creature]; subtypes = [spirit]; power = 1; toughness = 1; mana_cost = [generic 4]; }
+  card @above { name = "Generic Spirit Above Soulshift Limit"; types = [creature]; subtypes = [spirit]; power = 1; toughness = 1; mana_cost = [generic 5]; }
+  card @destroy { name = "Generic Creature Destruction"; types = [instant]; oracle_text = "Destroy target creature."; }
+}
+
+state {
+  card "Hundred-Talon Kami" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card @flyer as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hundred-Talon Kami" as $kami { owner = A; controller = A; zone = battlefield; }
+  card @limit as $at_limit { owner = A; zone = A.graveyard; }
+  card @above as $above_limit { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast @destroy as $destroy targeting $kami;
+  A choose for $kami choice 0 = $at_limit;
+  A pass priority;
+  B pass priority;
+  A choose for $kami choice 0 = $kami;
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

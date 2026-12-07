@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ARB.glory-of-warfare";
+case = "Glory of Warfare boosts power on its controller's turn and toughness on another turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Glory of Warfare", "continuous-effect", "turn", "power", "toughness"];
+covers = ["611.3b", "613.4c"];
+
+state {
+  card "Glory of Warfare" as $glory { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $other {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$bear] at B;
+  B attack [$other] at A;
+}

@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.auras.enchant_green_wrong_type";
+case = "An Aura requiring a green creature refuses a nonmatching characteristic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "typed-rules"];
+covers = ["303.4", "611.3b", "613.1", "614.1a", "608.2c"];
+
+state {
+  mana A = { colorless: 4, green: 2 };
+  card oracle "3754dce0-3e97-406f-8807-a4942a222c41" as $host { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "83419229-c266-4022-8297-d1b05ec5ee20" as $aura targeting $host;
+}

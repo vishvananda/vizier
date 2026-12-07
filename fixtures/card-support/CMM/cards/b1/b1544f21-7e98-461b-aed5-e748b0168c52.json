@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Swords to Plowshares",
+  "oracle_id": "b1544f21-7e98-461b-aed5-e748b0168c52",
+  "collector_numbers": [
+    "841"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.exile_target_fizzles_after_target_leaves",
+    "foundation.effects.exile_target_gains_current_power",
+    "foundation.effects.exile_target_negative_power_gains_zero",
+    "foundation.effects.exile_target_rejects_noncreature"
+  ],
+  "set_cases": [
+    "set.2ED.swords_to_plowshares_fizzles",
+    "set.2ED.swords_to_plowshares_gains_current_power",
+    "set.2ED.swords_to_plowshares_uses_current_controller"
+  ]
+}

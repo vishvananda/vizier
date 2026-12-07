@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MSC.living-lies-of-loki";
+case = "Living Lies of Loki counts only other Illusions and draws when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Living Lies of Loki", "illusion", "other", "power", "dies", "draw"];
+covers = ["603.2", "700.4", "611.3a", "613.4c"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Living Lies of Loki" as $loki { owner = A; controller = A; zone = battlefield; }
+  card "Living Lies of Loki" as $survivor { owner = A; controller = A; zone = battlefield; }
+  card "Blind Phantasm" as $illusion1 { owner = A; controller = A; zone = battlefield; }
+  card "Blind Phantasm" as $illusion2 { owner = A; controller = A; zone = battlefield; }
+  card "Blind Phantasm" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Blind Phantasm" as $dead { owner = A; zone = A.graveyard; }
+  card "Eager Cadet" as $plain { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $filler { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $loki;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

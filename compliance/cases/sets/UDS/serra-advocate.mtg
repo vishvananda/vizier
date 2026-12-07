@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.UDS.serra-advocate";
+case = "Serra Advocate gives an attacking creature its exact temporary bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Serra Advocate", "flying", "attacking-or-blocking", "until-end-of-turn"];
+covers = ["702.9", "602.2", "611.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Serra Advocate" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Skirmisher" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A activate $subject ability printed 2 targeting $attacker;
+  A pass priority;
+  B pass priority;
+}

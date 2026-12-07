@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.flip_condition_lost";
+case = "A state flip trigger does not recheck its keyword at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "flip", "layout"];
+covers = ["710.1", "710.2", "603.8"];
+
+state {
+  mana B = { white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Student of Elements // Tobita, Master of Winds" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Levitation" as $grant { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dune Beetle" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast "Demystify" as $destroy targeting $grant hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

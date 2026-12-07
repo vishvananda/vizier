@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TLA.sandbenders-storm";
+case = "Sandbenders’ Storm destroys a creature in one mode and links the return trigger of an earthbent land in the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "earthbend", "modal", "zone-change"];
+covers = ["601.2b", "603.7", "701.66a"];
+
+state {
+  mana A = { white: 2, colorless: 9, black: 1 };
+  card oracle "dfc8b8de-be1d-4f7f-bb21-4761a0e7db4e" as $destroy { owner = A; zone = hand; }
+  card oracle "dfc8b8de-be1d-4f7f-bb21-4761a0e7db4e" as $earthbend { owner = A; zone = hand; }
+  card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $creature { owner = B; zone = battlefield; }
+  card oracle "8b4aa971-b919-4750-8388-33d4f42c9280" as $land { owner = A; zone = battlefield; }
+  card oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $exile { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $destroy choosing { mode_group 1 = [mode 1]; target_group 1 = [$creature]; };
+  A cast $earthbend choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+  A attack [$land] at B;
+  A cast $exile targeting $land;
+}

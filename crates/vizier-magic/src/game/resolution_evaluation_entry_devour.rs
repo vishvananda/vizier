@@ -1,0 +1,705 @@
+//! Entry object selections: devour sacrifices and amplify hand reveals.
+//! The historical `EntryDevour` wire layout also carries amplify answers; typed
+//! replacement programs determine each choice, without storing a second rule.
+use super::entry_integer::{operand::EntryOperandRef, visit};
+use crate::game::command::{InitialPlan, faulted, rejected};
+use crate::game::in_flight::{
+    InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec,
+};
+use crate::game::{
+    CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
+    ObjectGroupChoiceKind,
+};
+use crate::state::{
+    CauseRef, CopyState, DesignationState, DevourEntry, EntryDevourInstruction, EvaluationRequest,
+    GameInt, ObjectReference, ProgramEvaluation, ResolutionMutation, TargetRef, ZoneChangeRequest,
+    ZoneKind,
+};
+use std::collections::{BTreeMap, BTreeSet};
+use vizier_content_magic::AbilityDefId;
+use vizier_core::{ObjectId, PlayerId};
+#[path = "devour_sacrifices.rs"]
+pub(in crate::game) mod sacrifices;
+
+#[derive(Clone)]
+struct Choice {
+    entrant: ObjectId,
+    prospective: bool,
+    player: PlayerId,
+    multiplier: u32,
+    reveal: bool,
+    subtypes: Vec<vizier_content_magic::SubtypeId>,
+}
+
+#[path = "amplify_entry.rs"]
+mod amplify;
+
+#[path = "devour_creation.rs"]
+mod creation;
+
+fn instances(engine: &MagicEngine, abilities: &[AbilityDefId]) -> Vec<(u32, bool)> {
+    engine
+        .pack
+        .devour_multipliers(abilities)
+        .into_iter()
+        .map(|n| (n, false))
+        .chain(
+            engine
+                .pack
+                .amplify_multipliers(abilities)
+                .into_iter()
+                .map(|n| (n, true)),
+        )
+        .collect()
+}
+
+fn spell_abilities(
+    engine: &MagicEngine,
+    object: ObjectId,
+    copy: Option<&CopyState>,
+) -> Option<Vec<AbilityDefId>> {
+    let definition = engine.card_definition(object)?;
+    Some(copy.map_or_else(
+        || crate::game::modal_dfc_entry::abilities_for_entry(engine, object, definition),
+        |copy| copy.copiable.abilities.to_vec(),
+    ))
+}
+
+pub(in crate::game) fn applicable(
+    engine: &MagicEngine,
+    object: ObjectId,
+    copy: Option<&CopyState>,
+) -> bool {
+    spell_abilities(engine, object, copy)
+        .is_some_and(|abilities| !instances(engine, &abilities).is_empty())
+}
+
+fn choices(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Choice>, EngineFault> {
+    let mut result = Vec::new();
+    match entry {
+        DevourEntry::Spell {
+            object,
+            controller,
+            copy,
+            ..
+        } => {
+            let abilities = spell_abilities(engine, *object, copy.as_deref())
+                .ok_or(EngineFault::SpellDefinition)?;
+            result.extend(
+                instances(engine, &abilities)
+                    .into_iter()
+                    .map(|(multiplier, reveal)| Choice {
+                        entrant: *object,
+                        prospective: false,
+                        player: *controller,
+                        multiplier,
+                        reveal,
+                        subtypes: amplify::subtypes(engine, *object, copy.as_deref()),
+                    }),
+            );
+        }
+        DevourEntry::Effects { mutations, .. } => {
+            super::entry_integer::inspect(mutations, &mut |operand| {
+                if let Some((player, abilities)) = operand.entry(engine) {
+                    let subtypes = amplify::operand_subtypes(engine, &operand);
+                    result.extend(instances(engine, &abilities).into_iter().map(
+                        |(multiplier, reveal)| Choice {
+                            entrant: operand.object(),
+                            prospective: matches!(operand, EntryOperandRef::Created(_)),
+                            player,
+                            multiplier,
+                            reveal,
+                            subtypes: subtypes.clone(),
+                        },
+                    ));
+                }
+                Ok(())
+            })?;
+        }
+    }
+    Ok(result)
+}
+
+fn offered(
+    engine: &MagicEngine,
+    choice: &Choice,
+    used: &BTreeSet<ObjectId>,
+) -> Result<ObjectGroupChoiceSpec, EngineFault> {
+    if choice.reveal {
+        return amplify::offered(engine, choice);
+    }
+    let mut candidates = engine
+        .objects_in(engine.location(ZoneKind::Battlefield, None))
+        .iter()
+        .copied()
+        .filter(|object| {
+            !used.contains(object) && engine.controller(*object) == Some(choice.player)
+        })
+        .filter(|object| {
+            engine
+                .rules_query()
+                .object_has_permanent_type(*object, vizier_content_magic::PermanentType::Creature)
+                .unwrap_or(false)
+        })
+        .filter(|object| {
+            crate::game::sacrifice::request(engine.rules_query(), &TargetRef::Object(*object))
+                .is_ok_and(|request| request.is_some())
+        })
+        .collect::<Vec<_>>();
+    candidates.sort_unstable();
+    let maximum = u32::try_from(candidates.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
+    Ok(ObjectGroupChoiceSpec {
+        source: Some(choice.entrant),
+        kind: ObjectGroupChoiceKind::SacrificePermanents,
+        minimum: 0,
+        maximum,
+        ordered: false,
+        candidates,
+    })
+}
+
+pub(in crate::game) fn current(
+    engine: &MagicEngine,
+    resolver: ObjectId,
+    request: &EntryDevourInstruction,
+) -> Result<Option<(PlayerId, ObjectGroupChoiceSpec)>, EngineFault> {
+    next(engine, request).map(|next| {
+        next.map(|(choice, mut offer)| {
+            if choice.prospective {
+                // The entrant's identity is reserved until its entry choices finish.
+                // Bind the decision to the resolving object that creates it.
+                offer.source = Some(resolver);
+            }
+            (choice.player, offer)
+        })
+    })
+}
+
+fn next(
+    engine: &MagicEngine,
+    request: &EntryDevourInstruction,
+) -> Result<Option<(Choice, ObjectGroupChoiceSpec)>, EngineFault> {
+    let choices = choices(engine, &request.entry)?;
+    if request.answers.len() > choices.len() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let mut used = BTreeSet::new();
+    for (choice, answer) in choices.iter().zip(&request.answers) {
+        let expected = offered(engine, choice, &used)?;
+        let policy = vizier_engine::mode_selection::SelectionPolicy {
+            minimum: expected.minimum,
+            maximum: expected.maximum,
+            allow_repetition: false,
+        };
+        if !policy.accepts(&expected.candidates, answer)
+            || (!choice.reveal && answer.iter().any(|object| !used.insert(*object)))
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+    }
+    choices
+        .into_iter()
+        .nth(request.answers.len())
+        .map(|choice| offered(engine, &choice, &used).map(|offered| (choice, offered)))
+        .transpose()
+}
+
+pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
+    engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .is_some_and(|evaluation| {
+            matches!(
+                evaluation.requests.front(),
+                Some(EvaluationRequest::EntryDevour(_))
+            )
+        })
+}
+
+pub(in crate::game) fn prospective_pending(cursor: &InFlightAction) -> bool {
+    matches!(
+        instruction(cursor),
+        Some(EntryDevourInstruction {
+            entry: DevourEntry::Effects { .. },
+            ..
+        })
+    ) && matches!(&cursor.stage, InFlightStage::ObjectGroupChoice { source, .. }
+        if *source == cursor.subject.object_opt())
+}
+
+pub(in crate::game) fn validate_instruction(
+    engine: &MagicEngine,
+    request: &EntryDevourInstruction,
+) -> Result<(), EngineFault> {
+    match &request.entry {
+        DevourEntry::Spell {
+            object, controller, ..
+        } => {
+            let Some(state) = engine.state.objects().get(*object) else {
+                return Err(EngineFault::InvalidInFlightCursor);
+            };
+            if !matches!(&state.role, crate::state::ObjectRole::Spell(spell) if spell.controller == *controller)
+                || crate::game::face_down_cast::is_face_down(engine, *object)
+            {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+        }
+        DevourEntry::Effects {
+            match_id,
+            mutations,
+            ..
+        } => {
+            if *match_id != engine.state.header.match_id
+                || mutations.is_empty()
+                || mutations.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+            {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+        }
+    }
+    next(engine, request)?;
+    Ok(())
+}
+
+pub(in crate::game) fn validate(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Result<(), EngineFault> {
+    let request = instruction(cursor).ok_or(EngineFault::InvalidInFlightCursor)?;
+    validate_instruction(engine, request)?;
+    public::validate_history(engine, cursor)?;
+    let (player, expected) = current(engine, cursor.subject.object(), request)?
+        .ok_or(EngineFault::InvalidInFlightChoices)?;
+    let InFlightStage::ObjectGroupChoice {
+        source,
+        kind,
+        minimum,
+        maximum,
+        ordered,
+        candidates,
+    } = &cursor.stage
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let actual = ObjectGroupChoiceSpec {
+        source: *source,
+        kind: *kind,
+        minimum: *minimum,
+        maximum: *maximum,
+        ordered: *ordered,
+        candidates: candidates.clone(),
+    };
+    if player != cursor.decision_player
+        || actual != expected
+        || cursor.object_group_selections.len() != request.answers.len()
+        || cursor
+            .object_group_selections
+            .iter()
+            .zip(&request.answers)
+            .any(|(selection, answer)| selection.objects != *answer)
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok(())
+}
+
+fn instruction(cursor: &InFlightAction) -> Option<&EntryDevourInstruction> {
+    let EvaluationRequest::EntryDevour(request) = cursor.evaluation.as_ref()?.requests.front()?
+    else {
+        return None;
+    };
+    Some(request)
+}
+
+pub(in crate::game) fn begin_spell(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    controller: PlayerId,
+    copy: Option<CopyState>,
+    designations: Vec<DesignationState>,
+) -> MagicOutcome {
+    let mut evaluation = match spell_evaluation(engine, object, copy.as_ref()) {
+        Ok(evaluation) => evaluation,
+        Err(error) => return faulted(error),
+    };
+    let request = EntryDevourInstruction {
+        entry: DevourEntry::Spell {
+            object,
+            controller,
+            copy: copy.map(Box::new),
+            designations,
+        },
+        answers: Vec::new(),
+    };
+    evaluation
+        .requests
+        .push_back(EvaluationRequest::EntryDevour(request.clone()));
+    open_spell(engine, meta, evaluation, &request)
+}
+
+fn open_spell(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    evaluation: ProgramEvaluation,
+    request: &EntryDevourInstruction,
+) -> MagicOutcome {
+    let DevourEntry::Spell { object, .. } = request.entry else {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    };
+    let Ok(Some((player, choice))) = current(engine, object, request) else {
+        return faulted(EngineFault::InvalidInFlightChoices);
+    };
+    let mut cursor = match InFlightAction::for_object_group_choice(
+        &engine.state,
+        meta,
+        player,
+        InFlightSubject::ResolutionSpell(object),
+        choice,
+    ) {
+        Ok(cursor) => cursor,
+        Err(error) => return faulted(error),
+    };
+    cursor.evaluation = Some(evaluation);
+    cursor.refresh_hash();
+    engine.in_flight = Some(cursor);
+    MagicOutcome::SuspendedObjectGroup(
+        engine
+            .pending_object_group_decision()
+            .expect("devour projects"),
+    )
+}
+
+pub(super) fn freeze_initial(
+    engine: &MagicEngine,
+    initial: InitialPlan,
+    complete: bool,
+) -> Result<Result<InitialPlan, EntryDevourInstruction>, EngineFault> {
+    let InitialPlan {
+        mutations,
+        mana_activations,
+    } = initial;
+    let mut request = EntryDevourInstruction {
+        entry: DevourEntry::Effects {
+            complete,
+            match_id: engine.state.header.match_id,
+            mutations,
+        },
+        answers: Vec::new(),
+    };
+    if choices(engine, &request.entry)?.is_empty() {
+        let DevourEntry::Effects { mutations, .. } = request.entry else {
+            unreachable!("effect entry is retained without a devour choice");
+        };
+        return Ok(Ok(InitialPlan {
+            mutations,
+            mana_activations,
+        }));
+    }
+    if !mana_activations.is_empty() {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    if let DevourEntry::Effects { mutations, .. } = &mut request.entry {
+        for mutation in mutations.iter_mut() {
+            if let ResolutionMutation::Events(events) = mutation {
+                events.retain(|event| {
+                    !matches!(
+                        event,
+                        crate::state::MagicEventKind::StackResolvingChanged {
+                            before: None,
+                            after: Some(_),
+                            ..
+                        }
+                    )
+                });
+            }
+        }
+        mutations.retain(
+            |mutation| !matches!(mutation, ResolutionMutation::Events(events) if events.is_empty()),
+        );
+    }
+    Ok(Err(request))
+}
+
+pub(super) fn step(
+    engine: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    request: &EntryDevourInstruction,
+) -> Result<super::Step, EngineFault> {
+    validate_instruction(engine, request)?;
+    if let Some((player, choice)) = current(engine, object, request)? {
+        let prefix = super::resolution_prefix(engine, object);
+        let (state, initial, events) = super::stage_prepared(engine, object, cause, prefix)?;
+        return Ok(super::Step {
+            state,
+            initial,
+            events,
+            decision: Some((
+                player,
+                InFlightStage::ObjectGroupChoice {
+                    source: choice.source,
+                    kind: choice.kind,
+                    minimum: choice.minimum,
+                    maximum: choice.maximum,
+                    ordered: choice.ordered,
+                    candidates: choice.candidates,
+                },
+            )),
+            pending: None,
+            complete: false,
+            work_required: None,
+        });
+    }
+    let DevourEntry::Effects {
+        complete,
+        mutations,
+        ..
+    } = &request.entry
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let (counters, sacrifices, reveals) = payments(engine, request)?;
+    let mut mutations = mutations.clone();
+    visit(&mut mutations, &mut |operand| {
+        if let Some(&count) = counters.get(&operand.object()) {
+            operand.add_counters(count)?;
+        }
+        Ok(())
+    })?;
+    creation::after_sacrifices(engine, object, cause, &sacrifices, &mut mutations)?;
+    for card in reveals.into_iter().rev() {
+        mutations.insert(0, ResolutionMutation::Reveal(card));
+    }
+    if !sacrifices.is_empty() {
+        mutations.insert(0, ResolutionMutation::ZoneChanges(sacrifices));
+    }
+    let initial = InitialPlan {
+        mutations,
+        mana_activations: Vec::new(),
+    };
+    let (state, events) = engine.preview_initial_mutations(
+        &engine.state,
+        crate::state::RulesSource::Object(ObjectReference::Live(object)),
+        cause,
+        initial.mutations.clone(),
+    )?;
+    evaluation.requests.pop_front();
+    evaluation.entry_copy_answers.clear();
+    Ok(super::Step {
+        state,
+        initial,
+        events,
+        decision: None,
+        pending: None,
+        complete: *complete,
+        work_required: None,
+    })
+}
+
+type EntryPayments = (
+    BTreeMap<ObjectId, GameInt>,
+    Vec<ZoneChangeRequest>,
+    Vec<ObjectId>,
+);
+
+fn payments(
+    engine: &MagicEngine,
+    request: &EntryDevourInstruction,
+) -> Result<EntryPayments, EngineFault> {
+    next(engine, request)?;
+    let mut counters = BTreeMap::<ObjectId, GameInt>::new();
+    let mut sacrifices = Vec::new();
+    let mut reveals = Vec::new();
+    for (choice, answer) in choices(engine, &request.entry)?
+        .iter()
+        .zip(&request.answers)
+    {
+        let count = GameInt::new(
+            i64::try_from(answer.len())
+                .map_err(|_| EngineFault::ProgramEvaluation)?
+                .checked_mul(i64::from(choice.multiplier))
+                .ok_or(EngineFault::ProgramEvaluation)?,
+        );
+        let total = counters.entry(choice.entrant).or_insert(GameInt::ZERO);
+        *total = total
+            .checked_add(count)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        if choice.reveal {
+            reveals.extend(answer.iter().copied());
+        } else {
+            sacrifices.extend(sacrifices::requests(engine, choice.player, answer)?);
+        }
+    }
+    Ok((counters, sacrifices, reveals))
+}
+
+pub(in crate::game) fn handles(engine: &MagicEngine, command: &MagicCommand) -> bool {
+    pending(engine) && matches!(command, MagicCommand::ChooseObjectGroup { .. })
+}
+
+pub(in crate::game) fn resume(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    command: MagicCommand,
+) -> MagicOutcome {
+    let (key, _) = match engine.stored_resume(meta, &command) {
+        Ok(found) => found,
+        Err(outcome) => return *outcome,
+    };
+    if let Err(code) = engine.validate_meta(meta) {
+        return rejected(code);
+    }
+    let Some(mut cursor) = engine.in_flight.clone() else {
+        return rejected(CommandRejection::NoPendingDecision);
+    };
+    let MagicCommand::ChooseObjectGroup {
+        decision_id,
+        decision_revision,
+        ref objects,
+    } = command
+    else {
+        return rejected(CommandRejection::IllegalObjectDecision);
+    };
+    if !cursor.matches_resume_meta(meta)
+        || cursor.decision_player != meta.player
+        || cursor.decision != decision_id
+        || cursor.decision_revision != decision_revision
+        || cursor.validate_fence_in(engine).is_err()
+        || validate(engine, &cursor).is_err()
+        || cursor.select_object_group(objects.clone()).is_err()
+    {
+        return rejected(CommandRejection::IllegalObjectDecision);
+    }
+    let Some(mut evaluation) = cursor.evaluation.clone() else {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    };
+    let Some(EvaluationRequest::EntryDevour(request)) = evaluation.requests.front_mut() else {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    };
+    request.answers.push(objects.clone());
+    let next = match current(engine, cursor.subject.object(), request) {
+        Ok(next) => next,
+        Err(error) => return faulted(error),
+    };
+    let previous = engine.in_flight.clone();
+    let outcome = if let Some((player, choice)) = next {
+        if let Err(error) = cursor.continue_object_group_choice(player, choice) {
+            return faulted(error);
+        }
+        cursor.evaluation = Some(evaluation);
+        cursor.refresh_hash();
+        engine.in_flight = Some(cursor);
+        MagicOutcome::SuspendedObjectGroup(
+            engine
+                .pending_object_group_decision()
+                .expect("devour projects"),
+        )
+    } else if let DevourEntry::Spell {
+        object,
+        controller,
+        copy,
+        designations,
+    } = request.entry.clone()
+    {
+        let (counters, sacrificed, revealed) = match payments(engine, request) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+        let mut entry = crate::game::permanent_resolution::EntryExileResolution {
+            sacrificed,
+            revealed,
+            ..Default::default()
+        };
+        entry.counters.insert(
+            crate::game::PLUS_ONE_PLUS_ONE_COUNTER,
+            counters.get(&object).copied().unwrap_or(GameInt::ZERO),
+        );
+        engine.in_flight = None;
+        engine.commit_permanent_entry_with_exile(
+            meta,
+            object,
+            controller,
+            designations,
+            copy.map(|copy| *copy),
+            entry,
+        )
+    } else {
+        cursor.evaluation = Some(evaluation.clone());
+        cursor.refresh_hash();
+        engine.in_flight = Some(cursor.clone());
+        super::run(
+            engine,
+            cursor.meta,
+            cursor.subject.object(),
+            evaluation,
+            None,
+        )
+    };
+    if outcome.refused() {
+        engine.in_flight = previous;
+        return outcome;
+    }
+    engine.record_resumed_outcome(key, meta, command, outcome)
+}
+
+#[cfg(test)]
+#[path = "amplify_tests.rs"]
+pub(crate) mod amplify_tests;
+
+#[cfg(test)]
+#[path = "devour_tests.rs"]
+pub(crate) mod tests;
+
+fn spell_evaluation(
+    engine: &MagicEngine,
+    object: ObjectId,
+    copy: Option<&CopyState>,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let abilities = spell_abilities(engine, object, copy).ok_or(EngineFault::SpellDefinition)?;
+    let program_id = abilities
+        .iter()
+        .find_map(|id| {
+            let ability = engine.pack.catalog().ability(*id)?;
+            let program = ability.programs.replacement?;
+            matches!(
+                engine.pack.catalog().program(program).and_then(|program| {
+                    vizier_content_magic::decode_static_operation(program).ok()
+                }),
+                Some(
+                    vizier_content_magic::StaticOperation::Devour { .. }
+                        | vizier_content_magic::StaticOperation::Amplify { .. }
+                )
+            )
+            .then_some(program)
+        })
+        .ok_or(EngineFault::AbilityProgram)?;
+    let (program, report) = engine
+        .pack
+        .verified_program(program_id)
+        .ok_or(EngineFault::AbilityProgram)?;
+    Ok(ProgramEvaluation {
+        program: program_id,
+        splice_ordinal: None,
+        mode_ordinal: None,
+        completed_mode_credit: 0,
+        clash_replenished_work: 0,
+        completed_vote: None,
+        entry_copy_answers: Vec::new(),
+        continuation: crate::state::EvaluationContinuation::new(
+            program,
+            vec![crate::state::EvaluationValue::Target(TargetRef::Object(
+                object,
+            ))],
+            report.register_count,
+            report.worst_case_work,
+        )
+        .map_err(|_| EngineFault::ProgramEvaluation)?,
+        requests: std::collections::VecDeque::new(),
+    })
+}
+
+#[path = "devour_public.rs"]
+pub(in crate::game) mod public;

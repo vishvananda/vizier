@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Thunderhead Gunner",
+  "oracle_id": "d9b6656d-d71f-4359-bf6f-b76089741e29",
+  "collector_numbers": [
+    "148"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying-only-reach-blocks-flyer",
+    "foundation.effects.discard_self_pump_expires_and_resets",
+    "foundation.effects.sorcery_discard_draw_rejects_end_step",
+    "foundation.effects.sorcery_discard_draw_rejects_nonempty_stack",
+    "foundation.effects.sorcery_discard_draw_rejects_opponent_turn",
+    "foundation.effects.sorcery_discard_draw_rejects_second_activation",
+    "foundation.mana.activated_discard_chosen_card_cost"
+  ],
+  "set_cases": [
+    "set.DFT.thunderhead-gunner"
+  ]
+}

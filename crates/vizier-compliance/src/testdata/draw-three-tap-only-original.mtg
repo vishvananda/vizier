@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.draw_three_cards.activated";
+case = "Activated ability uses the same counted controller draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:draw-three-cards", "draw"];
+covers = ["121.2", "608.2c"];
+
+definitions {
+  card @subject { name = "Generic Counted Draw artifact"; types = [artifact]; oracle_text = "{T}: Draw three cards."; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $a4;
+    card "Urza's Bauble" as $a3;
+    card "Urza's Bauble" as $a2;
+    card "Urza's Bauble" as $a1;
+  }
+  card "Urza's Bauble" as $b1 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A pass priority;
+  B pass priority;
+}

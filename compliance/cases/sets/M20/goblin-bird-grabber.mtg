@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M20.goblin-bird-grabber";
+case = "Goblin Bird-Grabber cannot activate when its controller has no creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Goblin Bird-Grabber", "activated-ability", "activation-restriction", "continuous-effect", "flying", "until-end-of-turn"];
+covers = ["302.6", "602.2b", "611.2a", "613.4c", "702.9a", "702.9b", "702.9c"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "780f8be6-d477-43ca-92ba-0fe480bbd54d" as $grabber {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $opposing_flyer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $grabber ability printed 1;
+}

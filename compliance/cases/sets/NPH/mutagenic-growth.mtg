@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.NPH.mutagenic-growth";
+case = "Mutagenic Growth uses green mana and life, adds +2/+2 only to its targets through combat, then expires at cleanup before a fresh cast proves the exact boost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Mutagenic Growth", "phyrexian-mana", "pump", "until-end-of-turn"];
+covers = ["107.4f", "601.2h", "611.2a", "613.4c"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  card "Mutagenic Growth" as $green_payment { owner = A; zone = A.hand; }
+  card "Mutagenic Growth" as $life_payment { owner = A; zone = A.hand; }
+  card "Mutagenic Growth" as $fresh_payment { owner = A; zone = A.hand; }
+  card "Grizzly Bears" as $green_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $life_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $untargeted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+A cast $green_payment targeting $green_target;
+  A cast $life_payment targeting $life_target;
+  A attack [$green_target, $life_target, $untargeted] at B hold;
+  B block [$blocker -> $green_target];
+  B attack [] at A;
+  A attack [] at B;
+  A cast $fresh_payment targeting $untargeted;
+}

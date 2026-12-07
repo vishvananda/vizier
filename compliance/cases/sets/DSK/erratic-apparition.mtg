@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.DSK.erratic-apparition";
+case = "Erratic Apparition attacks with its Room and entry bonuses and loses them at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "eerie", "room"];
+covers = ["603.2", "603.6a", "700.11", "709.5"];
+state {
+  mana A = { green: 1, white: 2, colorless: 3 };
+  card "Erratic Apparition" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grand Entryway // Elegant Rotunda" as $room { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $recipient { owner = A; controller = A; zone = battlefield; }
+  mana B = { green: 1, colorless: 2 };
+  card "Turtle Power!" as $foreign { owner = B; zone = hand; }
+  card "Seal of Strength" as $entry { owner = A; zone = hand; }
+}
+actions {
+  A cast $entry hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B cast $foreign hold;
+  B pass priority; A pass priority;
+  A activate $room ability printed 2;
+  A activate $room ability printed 4;
+  A choose for $room choice 0 = ordered [1, 2];
+  A choose for $room choice 0 = [$recipient];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$source] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+}

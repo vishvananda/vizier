@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.legions-of-lim-dul";
+case = "Legions of Lim-Dûl cannot be blocked by a player who controls a snow Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Legions of Lim-Dûl", "combat", "landwalk", "snow", "swampwalk", "illegal"];
+covers = ["509.1b", "702.14a", "702.14b", "702.14c"];
+
+state {
+  card "Legions of Lim-Dûl" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snow-Covered Swamp" as $swamp {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$walker] at B hold;
+  B block [$blocker -> $walker];
+}

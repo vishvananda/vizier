@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Ashen Monstrosity",
+  "oracle_id": "01906aae-fc53-40b0-a386-dae43e4f437f",
+  "collector_numbers": [
+    "93"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_a_partial_attack",
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.BOK.ashen-monstrosity",
+    "set.BOK.ashen-monstrosity.attacks-each-combat",
+    "set.BOK.ashen-monstrosity.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BOK.ashen-monstrosity",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 7,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.BOK.ashen-monstrosity.attacks-each-combat",
+      "template": "foundation.combat.attacks_each_combat_rejects_omission",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.BOK.ashen-monstrosity.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

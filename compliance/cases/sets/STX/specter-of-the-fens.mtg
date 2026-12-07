@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.STX.specter-of-the-fens";
+case = "Specter of the Fens drains its target opponent without tapping or sacrificing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Specter of the Fens", "flying", "activated-ability", "life-loss", "life-gain"];
+covers = ["602.1", "702.9a", "119.3"];
+# Review: composes supported shapes in compiler_activated.rs and the typed life-change/cost procedures.
+# Native boundary proof: this set case plus foundation.effects.target_player_loses_and_controller_gains_four.
+# No representation or continuation change; recipient support is unverified on this pre-cutover base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 10; }
+  player B { life = 20; }
+  mana A = { black: 2, colorless: 10 };
+  card "Specter of the Fens" as $specter { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $specter ability printed 2 targeting B;
+  A activate $specter ability printed 2 targeting B;
+}

@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ICE.marton-stromgald";
+case = "Márton Stromgald pumps other attacking and blocking creatures by their role counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Márton Stromgald", "combat", "trigger", "attacking", "blocking", "continuous-effect", "power-toughness", "until-end-of-turn"];
+covers = ["508.1", "509.1h", "603.2", "603.3", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Márton Stromgald" as $attacking_marton {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $other_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Márton Stromgald" as $blocking_marton {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $other_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacking_marton, $other_attacker] at B hold;
+  B block [$blocking_marton -> $attacking_marton, $other_blocker -> $other_attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

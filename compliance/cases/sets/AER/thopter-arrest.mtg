@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.AER.thopter-arrest";
+case = "Thopter Arrest temporarily exiles opposing artifacts and creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Thopter Arrest", "enchantment", "artifact", "creature", "enters", "exile", "opponent", "until-leaves", "owner"];
+covers = ["303.4", "400.7", "603.2", "603.3d", "610.3", "701.11a"];
+
+state {
+  card "Balduvian Bears" as $retained_target { owner = B; controller = B; zone = battlefield; }
+  card "Seat of the Synod" as $artifact_target { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature_target { owner = A; controller = B; zone = battlefield; }
+  card "Glorious Anthem" as $opponent_enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $own_creature { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 12, colorless: 10 };
+}
+
+actions {
+  A cast "Thopter Arrest" as $retaining_arrest;
+  A choose for $retaining_arrest choice 0 = $retained_target;
+  A pass priority;
+  B pass priority;
+  A cast "Thopter Arrest" as $artifact_arrest;
+  A choose for $artifact_arrest choice 0 = $artifact_target;
+  A pass priority;
+  B pass priority;
+  A cast "Thopter Arrest" as $creature_arrest;
+  A choose for $creature_arrest choice 0 = $creature_target;
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $artifact_removal targeting $artifact_arrest;
+  A cast "Demystify" as $creature_removal targeting $creature_arrest;
+}

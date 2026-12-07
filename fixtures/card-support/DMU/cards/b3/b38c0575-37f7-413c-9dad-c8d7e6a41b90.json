@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Tattered Apparition",
+  "oracle_id": "b38c0575-37f7-413c-9dad-c8d7e6a41b90",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.DMU.tattered-apparition",
+    "set.DMU.tattered-apparition.activated-pump",
+    "set.DMU.tattered-apparition.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.tattered-apparition",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Shade\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DMU.tattered-apparition.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.DMU.tattered-apparition.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

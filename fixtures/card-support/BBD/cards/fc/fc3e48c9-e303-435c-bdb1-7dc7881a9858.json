@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Karametra's Favor",
+  "oracle_id": "fc3e48c9-e303-435c-bdb1-7dc7881a9858",
+  "collector_numbers": [
+    "203"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_aura",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.mana.attached_creature_granted_any_color",
+    "foundation.mana.attached_creature_mana_rejects_colorless",
+    "foundation.mana.attached_creature_mana_rejects_newly_controlled",
+    "foundation.mana.attached_creature_mana_rejects_noncreature"
+  ],
+  "set_cases": [
+    "set.BNG.karametra-s-favor"
+  ]
+}

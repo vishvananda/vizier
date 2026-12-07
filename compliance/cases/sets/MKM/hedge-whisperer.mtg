@@ -1,0 +1,55 @@
+compliance = 3;
+id = "set.MKM.hedge-whisperer";
+case = "hedge whisperer proves its activated costs and every characteristic clause";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "collect-evidence", "activated-ability", "characteristics"];
+covers = ["701.59a", "701.59b", "602.2b", "611.2a", "613.1", "502.3", "702.10b", "702.20b"];
+
+# Uses the collect-evidence owner and typed characteristic contributions.
+# Recipient support is UNVERIFIED on this pre-handoff base.
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Hedge Whisperer" as $kept { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Hedge Whisperer" as $readied { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Hedge Whisperer" as $animator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hedge Whisperer" as $released { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dryad Arbor" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $restored { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana0 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana4 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana5 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana6 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $mana7 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Giant Spider" as $first { owner = A; zone = graveyard; }
+  card "Giant Spider" as $second { owner = A; zone = graveyard; }
+  card "Twiddle" as $untap { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Forest" as $bottom; card "Forest" as $top; }
+}
+actions {
+  A pass priority;
+  A choose for $kept choice 0 = tap;
+  A choose for $readied choice 0 = untap;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $mana0 ability printed 1;
+  A activate $mana1 ability printed 1;
+  A activate $mana2 ability printed 1;
+  A activate $mana3 ability printed 1;
+  A activate $mana4 ability printed 1;
+  A activate $mana5 ability printed 1;
+  A activate $mana6 ability printed 1;
+  A activate $mana7 ability printed 1;
+  A activate $animator ability printed 2 targeting $land choosing { exile = $first; };
+  A activate $released ability printed 2 targeting $restored choosing { exile = $second; };
+  A activate $island ability printed 1;
+  A cast $untap targeting $released;
+  A choose for $untap choice 0 = untap;
+  A attack [$land] at B;
+}

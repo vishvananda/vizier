@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.mana.mana_ability_damage_redirection";
+case = "Damage from a mana ability preserves the choice of redirection at a later prevention choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "damage", "redirection", "boundary:recipient-root-order", "persistence:mana-ability-damage-choice"];
+covers = ["605.3a", "615.7", "616.1"];
+
+state {
+  mana A = { white: 2 };
+  card "Talisman of Conviction" as $talisman { owner = A; zone = battlefield; }
+  card "Martyrs of Korlis" as $first { owner = A; zone = battlefield; }
+  card "Martyrs of Korlis" as $second { owner = A; zone = battlefield; }
+  card "Heal" as $shield1 { owner = A; zone = hand; }
+  card "Heal" as $shield2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shield1 targeting $second;
+  A cast $shield2 targeting $second;
+  A activate $talisman ability printed 2 producing white;
+  checkpoint;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = 1;
+}

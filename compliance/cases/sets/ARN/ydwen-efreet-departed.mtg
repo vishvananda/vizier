@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ARN.ydwen_efreet_departed";
+case = "A departed Ydwen Efreet still makes its formerly sole attacker unblocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:ARN", "combat", "random", "blocker-history"];
+covers = ["506.4", "509.1h", "509.3a", "608.2c", "608.2h"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ydwen Efreet" as $efreet {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$efreet -> $attacker];
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $efreet;
+}

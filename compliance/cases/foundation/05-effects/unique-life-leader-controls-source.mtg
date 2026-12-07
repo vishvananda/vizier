@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.unique_life_leader_controls_source";
+case = "The sole player with the greatest life total gains control during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "control", "life", "trigger", "upkeep"];
+covers = ["503.1", "603.2", "603.3", "603.4", "611.3b", "613.1b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 21; }
+  card oracle "d361bdd4-afb8-493d-9091-ebe22f215834" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

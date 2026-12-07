@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.endure.not-entry";
+case = "A Endure creature already on the battlefield does not endure on another creature entering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "endure", "entry", "counters", "servo"];
+covers = ["701.63a", "701.63b", "603.2", "608.2c", "400.7"];
+
+state {
+  mana A = { red: 1 };
+  card "Sandskitter Outrider" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $other { owner = A; zone = hand; }
+}
+actions {
+  A cast $other;
+}

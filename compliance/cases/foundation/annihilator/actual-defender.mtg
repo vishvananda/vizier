@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.annihilator.actual-defender";
+case = "The defending player chooses one permanent including a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "annihilator", "sacrifice", "persistence:annihilator-actual-defender"];
+covers = ["702.86a", "702.86b", "508.1", "701.17a"];
+state {
+  player C { life = 20; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $walker { owner = C; controller = C; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third { owner = C; controller = C; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "25a73cfc-a40d-47ea-a7b1-61c7b62a9e6c" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $prop2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop3 { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject -> $walker] at B;
+  checkpoint;
+  C choose for $subject choice 0 = [$third];
+}

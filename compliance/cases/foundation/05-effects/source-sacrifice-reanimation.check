@@ -1,0 +1,8 @@
+legal;
+$source.zone = B.graveyard;
+$target.zone = battlefield;
+$target.controller = A;
+$target.tapped = false;
+$opposing.zone = B.graveyard;
+A.life = %{life_after};
+stack.objects = [];

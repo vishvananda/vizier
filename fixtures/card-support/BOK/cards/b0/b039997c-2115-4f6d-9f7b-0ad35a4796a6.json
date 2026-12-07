@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Frost Ogre",
+  "oracle_id": "b039997c-2115-4f6d-9f7b-0ad35a4796a6",
+  "collector_numbers": [
+    "102"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BOK.frost-ogre"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BOK.frost-ogre",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Ogre\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

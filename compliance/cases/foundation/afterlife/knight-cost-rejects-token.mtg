@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.afterlife.knight_cost_rejects_token";
+case = "Knight of the Last Breath rejects token as its sacrifice cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["afterlife", "activated-ability", "sacrifice", "illegal"];
+covers = ["602.2b", "701.17a"];
+state {
+  mana A = { colorless: 3, green: 1 };
+  card oracle "67791323-bf21-4c72-bf57-32197d3d5775" as $knight { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $eligible { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout;
+  A activate $knight ability printed 1 choosing { sacrifice = $created_token_1; };
+}

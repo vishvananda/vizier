@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.FEM.farrel-s-mantle";
+case = "Farrel's Mantle replaces an unblocked enchanted creature's combat damage with power plus two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Farrel's Mantle", "attachment", "aura", "combat", "damage", "optional", "prevention", "target", "unblocked"];
+covers = ["303.4", "508.1", "509.1h", "510.1a", "603.1", "603.2", "603.3", "608.2c", "615.1a"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  card "Farrel's Mantle" as $mantle { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $mantle targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+  A choose for $mantle choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $mantle choice 0 = $mantle;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

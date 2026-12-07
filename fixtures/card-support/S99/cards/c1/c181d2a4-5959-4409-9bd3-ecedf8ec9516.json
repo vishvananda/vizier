@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Giant Octopus",
+  "oracle_id": "c181d2a4-5959-4409-9bd3-ecedf8ec9516",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.giant-octopus",
+    "set.8ED.giant-octopus",
+    "set.POR.giant-octopus",
+    "set.S99.giant-octopus"
+  ],
+  "instances": [
+    {
+      "case_id": "set.S99.giant-octopus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Octopus\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

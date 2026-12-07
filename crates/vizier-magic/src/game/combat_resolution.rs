@@ -1,0 +1,1257 @@
+use super::{
+    BTreeMap, BTreeSet, BlockStatus, CheckedI64, CombatAssignmentError, CombatDamageAssignment,
+    CombatDamageChoice, CombatDamageRecipient, CombatDamageTarget, CombatStage, CommandRejection,
+    DamageDivision, DamageRecipient, DamageSourceAssignment, DamageStepKind, DefenderRef,
+    EngineFault, MagicCommandMeta, MagicEngine, MagicEventKind, MagicOutcome, ObjectId,
+    ObjectReference, ObjectRole, PlayerId, PriorityState, RuleTag, RulesSource, StateRevision,
+    StepKind, faulted,
+};
+use crate::state::DamageAssignmentPhase;
+use vizier_content_magic::{PermanentType, StaticRestriction};
+
+impl MagicEngine {
+    pub(in crate::game) fn combat_damage_assignment_amount(
+        &self,
+        object: ObjectId,
+    ) -> Result<CheckedI64, EngineFault> {
+        if self.assigns_no_combat_damage(object) {
+            return Ok(CheckedI64::ZERO);
+        }
+        let uses_toughness = self
+            .static_restrictions(object)
+            .is_some_and(|restrictions| {
+                restrictions.contains(&StaticRestriction::AssignCombatDamageUsingToughness)
+            });
+        let amount = if uses_toughness {
+            self.toughness(object)
+        } else {
+            self.power(object)
+        };
+        amount.map(nonnegative).ok_or(EngineFault::CombatPower)
+    }
+
+    #[cfg(test)]
+    pub(in crate::game) fn ambiguous_attackers(
+        &self,
+        combat: &crate::state::CombatState,
+    ) -> Result<Vec<ObjectId>, EngineFault> {
+        let attackers = combat
+            .attackers
+            .iter()
+            .map(|assignment| assignment.attacker)
+            .collect::<BTreeSet<_>>();
+        Ok(self
+            .combat_damage_authorities(combat)?
+            .into_keys()
+            .filter(|source| attackers.contains(source))
+            .collect())
+    }
+
+    pub(in crate::game) fn end_combat_damage(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let before_combat = self.active_flow().combat.clone();
+        let allowed = match &before_combat {
+            Some(combat) => {
+                combat.stage == CombatStage::Damage
+                    || (combat.stage == CombatStage::AttackersDeclared && !combat.had_attackers)
+            }
+            None => {
+                self.active_player().is_none()
+                    && self.active_flow().turn.step == Some(StepKind::DeclareAttackers)
+            }
+        };
+        if !allowed {
+            return faulted(EngineFault::CombatStage);
+        }
+        let mut after_combat = before_combat.clone();
+        if let Some(combat) = &mut after_combat {
+            combat.stage = CombatStage::Complete;
+        }
+        let before_turn = self.active_flow().turn.clone();
+        let mut after_turn = before_turn.clone();
+        after_turn.step = Some(StepKind::EndOfCombat);
+        after_turn.step_ordinal = match after_turn.step_ordinal.checked_add(1) {
+            Some(value) => value,
+            None => return faulted(EngineFault::StepOrdinalOverflow),
+        };
+        let active = self.priority_starter();
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        mutations.push(MagicEventKind::CombatChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: before_combat,
+            after: after_combat,
+        });
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.combat_priority(active));
+        self.commit(meta, RulesSource::Rule(RuleTag(33)), mutations)
+    }
+
+    pub(in crate::game) fn combat_damage_authorities(
+        &self,
+        combat: &crate::state::CombatState,
+    ) -> Result<BTreeMap<ObjectId, PlayerId>, EngineFault> {
+        let sources = self.combat_damage_sources(combat)?;
+        let phase = assignment_phase(combat)?;
+        let mut authorities = BTreeMap::new();
+        for attacker in combat
+            .attackers
+            .iter()
+            .filter(|_| phase != DamageAssignmentPhase::Blockers)
+        {
+            if !sources.contains(&attacker.attacker) {
+                continue;
+            }
+            let blockers = blockers_for_attacker(combat, attacker.attacker);
+            let power = self.combat_damage_assignment_amount(attacker.attacker)?;
+            let trample_choice = self.object_has_keyword(attacker.attacker, "Trample")
+                && blockers.len() == 1
+                && power > self.lethal_damage_from(attacker.attacker, blockers[0])?;
+            if power == CheckedI64::ZERO {
+                continue;
+            }
+            let redirectors = match (attacker.block_status, attacker.current_defender.as_ref()) {
+                (BlockStatus::Unblocked, Some(DefenderRef::Player(defender))) => {
+                    self.unblocked_damage_redirectors(*defender)?
+                }
+                _ => Vec::new(),
+            };
+            if redirectors.len() > 1 {
+                let DefenderRef::Player(defender) = attacker
+                    .current_defender
+                    .as_ref()
+                    .ok_or(EngineFault::CombatHasNoDefender)?
+                else {
+                    return Err(EngineFault::UnsupportedCombatRecipient);
+                };
+                authorities.insert(attacker.attacker, *defender);
+                continue;
+            }
+            if let Some(blocker) = combat.blockers.iter().find(|blocker| {
+                blocker.attackers.contains(&attacker.attacker)
+                    && (self.object_has_keyword(blocker.blocker, "Banding")
+                        || self.bands_with_other_damage_authority(&blockers))
+            }) {
+                authorities.insert(attacker.attacker, blocker.controller);
+            } else if blockers.len() > 1
+                || trample_choice
+                || self
+                    .as_unblocked_defender(combat, attacker.attacker)
+                    .is_some()
+            {
+                authorities.insert(attacker.attacker, attacker.controller);
+            }
+        }
+        for blocker in combat
+            .blockers
+            .iter()
+            .filter(|_| phase != DamageAssignmentPhase::Attackers)
+        {
+            if sources.contains(&blocker.blocker)
+                && blocker.attackers.len() > 1
+                && self.combat_damage_assignment_amount(blocker.blocker)? > CheckedI64::ZERO
+            {
+                let authority = combat
+                    .attackers
+                    .iter()
+                    .find(|attacker| {
+                        blocker.attackers.contains(&attacker.attacker)
+                            && (self.object_has_keyword(attacker.attacker, "Banding")
+                                || self.bands_with_other_damage_authority(&blocker.attackers))
+                    })
+                    .map_or(blocker.controller, |attacker| attacker.controller);
+                authorities.insert(blocker.blocker, authority);
+            }
+        }
+        Ok(authorities)
+    }
+
+    pub(in crate::game) fn remaining_combat_damage_sources(
+        &self,
+        combat: &crate::state::CombatState,
+        player: PlayerId,
+    ) -> Result<Vec<ObjectId>, EngineFault> {
+        let assigned = combat
+            .damage_step
+            .as_ref()
+            .ok_or(EngineFault::CombatDamageStep)?
+            .assignments
+            .iter()
+            .map(|assignment| assignment.source)
+            .collect::<BTreeSet<_>>();
+        Ok(self
+            .combat_damage_authorities(combat)?
+            .into_iter()
+            .filter_map(|(source, authority)| {
+                (authority == player && !assigned.contains(&source)).then_some(source)
+            })
+            .collect())
+    }
+
+    pub(in crate::game) fn combat_damage_recipients(
+        &self,
+        combat: &crate::state::CombatState,
+        source: ObjectId,
+    ) -> Result<(Vec<ObjectId>, Vec<PlayerId>), EngineFault> {
+        if let Some(blocker) = combat
+            .blockers
+            .iter()
+            .find(|assignment| assignment.blocker == source)
+        {
+            return Ok((blocker.attackers.clone(), Vec::new()));
+        }
+        if let Some(attacker) = combat
+            .attackers
+            .iter()
+            .find(|assignment| assignment.attacker == source)
+            && attacker.block_status == BlockStatus::Unblocked
+            && let Some(DefenderRef::Player(defender)) = attacker.current_defender.as_ref()
+        {
+            let redirectors = self.unblocked_damage_redirectors(*defender)?;
+            if !redirectors.is_empty() {
+                return Ok((redirectors, Vec::new()));
+            }
+        }
+        let mut blockers = blockers_for_attacker(combat, source);
+        if let Some(defender) = self.as_unblocked_defender(combat, source) {
+            return Ok(match defender {
+                DefenderRef::Player(player) => (blockers, vec![player]),
+                DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
+                    blockers.push(object);
+                    (blockers, Vec::new())
+                }
+                DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+                | DefenderRef::Battle(_) => (blockers, Vec::new()),
+            });
+        }
+        let players = combat
+            .attackers
+            .iter()
+            .find(|assignment| assignment.attacker == source)
+            .and_then(|assignment| assignment.current_defender.as_ref())
+            .and_then(|defender| match defender {
+                DefenderRef::Player(player) if self.object_has_keyword(source, "Trample") => {
+                    Some(vec![*player])
+                }
+                DefenderRef::Player(_) | DefenderRef::Planeswalker(_) | DefenderRef::Battle(_) => {
+                    None
+                }
+            })
+            .unwrap_or_default();
+        Ok((blockers, players))
+    }
+
+    pub(super) fn combat_assignments(
+        &self,
+        combat: &crate::state::CombatState,
+    ) -> Result<(Vec<DamageSourceAssignment>, Vec<CombatDamageAssignment>), CombatAssignmentError>
+    {
+        let assignments = self.collect_combat_assignments(combat)?;
+        let damage = self
+            .damage_events(&assignments)
+            .map_err(CombatAssignmentError::Faulted)?;
+        Ok((damage, assignments))
+    }
+
+    pub(super) fn collect_combat_assignments(
+        &self,
+        combat: &crate::state::CombatState,
+    ) -> Result<Vec<CombatDamageAssignment>, CombatAssignmentError> {
+        let damage_sources = self
+            .combat_damage_sources(combat)
+            .map_err(CombatAssignmentError::Faulted)?;
+        let ambiguous = self
+            .combat_damage_authorities(combat)
+            .map_err(CombatAssignmentError::Faulted)?
+            .into_keys()
+            .collect::<BTreeSet<_>>();
+        let step = combat
+            .damage_step
+            .as_ref()
+            .ok_or(EngineFault::CombatDamageStep)
+            .map_err(CombatAssignmentError::Faulted)?;
+        let phase = step.assignment_phase;
+        let locked_attackers = if phase == DamageAssignmentPhase::Blockers {
+            combat
+                .attackers
+                .iter()
+                .map(|attacker| attacker.attacker)
+                .collect()
+        } else {
+            BTreeSet::new()
+        };
+        let mut supplied = BTreeMap::new();
+        let mut assignments = Vec::new();
+        for assignment in &step.assignments {
+            if locked_attackers.contains(&assignment.source) {
+                assignments.push(assignment.clone());
+            } else {
+                supplied.insert(assignment.source, assignment);
+            }
+        }
+        if supplied.keys().copied().collect::<BTreeSet<_>>() != ambiguous {
+            return Err(CombatAssignmentError::Rejected(
+                CommandRejection::IncompleteCombatDamageAssignment,
+            ));
+        }
+        for attacker in combat
+            .attackers
+            .iter()
+            .filter(|_| phase != DamageAssignmentPhase::Blockers)
+        {
+            if !damage_sources.contains(&attacker.attacker) {
+                continue;
+            }
+            let power = self
+                .combat_damage_assignment_amount(attacker.attacker)
+                .map_err(CombatAssignmentError::Faulted)?;
+            if let Some(chosen) = supplied.get(&attacker.attacker) {
+                assignments.push((*chosen).clone());
+                continue;
+            }
+            let blockers = blockers_for_attacker(combat, attacker.attacker);
+            if blockers.is_empty() {
+                if matches!(attacker.block_status, BlockStatus::Unblocked)
+                    || self.object_has_keyword(attacker.attacker, "Trample")
+                {
+                    let Some(defender) = attacker.current_defender.clone() else {
+                        // CR 506.4: still attacking, but no longer attacking a defender.
+                        continue;
+                    };
+                    let redirectors = match (&attacker.block_status, &defender) {
+                        (BlockStatus::Unblocked, DefenderRef::Player(player)) => self
+                            .unblocked_damage_redirectors(*player)
+                            .map_err(CombatAssignmentError::Faulted)?,
+                        _ => Vec::new(),
+                    };
+                    if let [redirector] = redirectors.as_slice() {
+                        record_combat_division(
+                            &mut assignments,
+                            attacker.attacker,
+                            CombatDamageRecipient::Object(ObjectReference::Live(*redirector)),
+                            power,
+                        );
+                    } else {
+                        record_combat_division(
+                            &mut assignments,
+                            attacker.attacker,
+                            CombatDamageRecipient::Defender(defender),
+                            power,
+                        );
+                    }
+                }
+                continue;
+            }
+            self.record_automatic_attacker_damage(
+                &mut assignments,
+                attacker.attacker,
+                &blockers,
+                power,
+            )
+            .map_err(CombatAssignmentError::Faulted)?;
+        }
+        for blocker in combat
+            .blockers
+            .iter()
+            .filter(|_| phase != DamageAssignmentPhase::Attackers)
+        {
+            if !damage_sources.contains(&blocker.blocker) {
+                continue;
+            }
+            let Some(attacker) = blocker.attackers.first().copied() else {
+                continue;
+            };
+            let power = self
+                .combat_damage_assignment_amount(blocker.blocker)
+                .map_err(CombatAssignmentError::Faulted)?;
+            if let Some(chosen) = supplied.get(&blocker.blocker) {
+                assignments.push((*chosen).clone());
+            } else {
+                record_combat_division(
+                    &mut assignments,
+                    blocker.blocker,
+                    CombatDamageRecipient::Object(ObjectReference::Live(attacker)),
+                    power,
+                );
+            }
+        }
+        Ok(assignments)
+    }
+
+    pub(super) fn validate_combat_damage_choices(
+        &self,
+        combat: &crate::state::CombatState,
+        expected: &[ObjectId],
+        choices: &[CombatDamageChoice],
+    ) -> Result<Vec<CombatDamageAssignment>, CombatAssignmentError> {
+        let expected = expected.iter().copied().collect::<BTreeSet<_>>();
+        let mut supplied = BTreeMap::<ObjectId, Vec<&CombatDamageChoice>>::new();
+        for choice in choices {
+            if choice.amount < 0 || !expected.contains(&choice.source) {
+                return Err(CombatAssignmentError::Rejected(
+                    CommandRejection::IllegalCombatDamageAssignment,
+                ));
+            }
+            supplied.entry(choice.source).or_default().push(choice);
+        }
+        if supplied.keys().copied().collect::<BTreeSet<_>>() != expected {
+            return Err(CombatAssignmentError::Rejected(
+                CommandRejection::IncompleteCombatDamageAssignment,
+            ));
+        }
+        let mut assignments = Vec::new();
+        for source in expected {
+            if let Some(assignment) =
+                self.chosen_as_unblocked_damage(combat, source, &supplied[&source])
+            {
+                assignments.extend(assignment.map_err(CombatAssignmentError::Rejected)?);
+                continue;
+            }
+            let (mut objects, players) = self
+                .combat_damage_recipients(combat, source)
+                .map_err(CombatAssignmentError::Faulted)?;
+            if let Some(DefenderRef::Planeswalker(ObjectReference::Live(object))) =
+                self.as_unblocked_defender(combat, source)
+            {
+                objects.retain(|recipient| *recipient != object);
+            }
+            let defender = players.first().copied().map(DefenderRef::Player);
+            let power = self
+                .combat_damage_assignment_amount(source)
+                .map_err(CombatAssignmentError::Faulted)?;
+            if defender.is_none()
+                && combat.attackers.iter().any(|attacker| {
+                    attacker.attacker == source && attacker.block_status == BlockStatus::Unblocked
+                })
+            {
+                record_chosen_redirection(
+                    &mut assignments,
+                    source,
+                    &objects,
+                    power,
+                    &supplied[&source],
+                )
+                .map_err(CombatAssignmentError::Rejected)?;
+            } else {
+                self.record_chosen_attacker_damage(
+                    &mut assignments,
+                    source,
+                    &objects,
+                    defender.as_ref(),
+                    power,
+                    &supplied[&source],
+                )
+                .map_err(CombatAssignmentError::Rejected)?;
+            }
+        }
+        Ok(assignments)
+    }
+
+    pub(super) fn combat_damage_sources(
+        &self,
+        combat: &crate::state::CombatState,
+    ) -> Result<BTreeSet<ObjectId>, EngineFault> {
+        let damage = combat
+            .damage_step
+            .as_ref()
+            .ok_or(EngineFault::CombatDamageStep)?;
+        let participants = combat_participants(combat);
+        Ok(participants
+            .into_iter()
+            .filter(|object| !self.assigns_no_combat_damage(*object))
+            .filter(|object| match damage.kind {
+                DamageStepKind::FirstStrike => !damage.first_step_non_strikers.contains(object),
+                DamageStepKind::Regular if !damage.first_step_occurred => true,
+                DamageStepKind::Regular => {
+                    damage.first_step_non_strikers.contains(object)
+                        || self.has_double_strike(*object)
+                }
+            })
+            .collect())
+    }
+
+    fn assigns_no_combat_damage(&self, object: ObjectId) -> bool {
+        super::super::rule_query_effect::restricts_object(
+            self.rules_query(),
+            super::super::rule_query_effect::ASSIGNS_NO_COMBAT_DAMAGE,
+            object,
+        )
+    }
+
+    pub(super) fn has_first_or_double_strike(&self, object: ObjectId) -> bool {
+        self.object_has_keyword(object, "First strike")
+            || self.object_has_keyword(object, "Double strike")
+    }
+
+    pub(super) fn has_double_strike(&self, object: ObjectId) -> bool {
+        self.object_has_keyword(object, "Double strike")
+    }
+
+    pub(in crate::game) fn object_has_keyword(&self, object: ObjectId, keyword: &str) -> bool {
+        let Some(keyword) = self.pack.catalog().registries.keywords.id_for(keyword) else {
+            return false;
+        };
+        self.current_characteristics_shared(object)
+            .is_ok_and(|characteristics| characteristics.keywords.contains(&keyword))
+    }
+
+    pub(super) fn record_chosen_attacker_damage(
+        &self,
+        assignments: &mut Vec<CombatDamageAssignment>,
+        attacker: ObjectId,
+        blockers: &[ObjectId],
+        defender: Option<&DefenderRef>,
+        power: CheckedI64,
+        choices: &[&CombatDamageChoice],
+    ) -> Result<(), CommandRejection> {
+        let trample = self.object_has_keyword(attacker, "Trample");
+        let blocker_set = blockers.iter().copied().collect::<BTreeSet<_>>();
+        let mut amounts = BTreeMap::new();
+        let mut defender_amount = None;
+        let mut total = CheckedI64::ZERO;
+        for choice in choices {
+            let amount = CheckedI64::new(choice.amount);
+            match choice.recipient {
+                CombatDamageTarget::Object(recipient) if blocker_set.contains(&recipient) => {
+                    if amounts.insert(recipient, amount).is_some() {
+                        return Err(CommandRejection::DuplicateCombatDamageRecipient);
+                    }
+                }
+                CombatDamageTarget::Player(player)
+                    if (trample
+                        || (choice.amount == 0
+                            && self.may_assign_combat_damage_as_unblocked(attacker)))
+                        && matches!(defender, Some(DefenderRef::Player(id)) if *id == player) =>
+                {
+                    if defender_amount.replace(amount).is_some() {
+                        return Err(CommandRejection::DuplicateCombatDamageRecipient);
+                    }
+                }
+                CombatDamageTarget::Object(_) | CombatDamageTarget::Player(_) => {
+                    return Err(CommandRejection::IllegalCombatDamageRecipient);
+                }
+            }
+            total = total
+                .checked_add(amount)
+                .map_err(|_| CommandRejection::CombatDamageOverflow)?;
+        }
+        if amounts.len() != blockers.len() {
+            return Err(CommandRejection::IncompleteCombatDamageAssignment);
+        }
+        if total != power {
+            return Err(CommandRejection::CombatDamageTotal);
+        }
+        if defender_amount.is_some_and(|amount| amount > CheckedI64::ZERO) {
+            for blocker in blockers {
+                let lethal = self
+                    .lethal_damage_from(attacker, *blocker)
+                    .map_err(|_| CommandRejection::IllegalCombatDamageAssignment)?;
+                if amounts[blocker] < lethal {
+                    return Err(CommandRejection::IllegalCombatDamageAssignment);
+                }
+            }
+        }
+        for blocker in blockers {
+            record_combat_division(
+                assignments,
+                attacker,
+                CombatDamageRecipient::Object(ObjectReference::Live(*blocker)),
+                amounts[blocker],
+            );
+        }
+        if let Some(amount) = defender_amount {
+            let defender = defender
+                .cloned()
+                .ok_or(CommandRejection::IllegalCombatDamageRecipient)?;
+            record_combat_division(
+                assignments,
+                attacker,
+                CombatDamageRecipient::Defender(defender),
+                amount,
+            );
+        }
+        Ok(())
+    }
+
+    pub(super) fn record_automatic_attacker_damage(
+        &self,
+        assignments: &mut Vec<CombatDamageAssignment>,
+        attacker: ObjectId,
+        blockers: &[ObjectId],
+        power: CheckedI64,
+    ) -> Result<(), EngineFault> {
+        let (division, _) =
+            vizier_engine::combat::ordered_damage(blockers, power.get(), true, |blocker| {
+                self.lethal_damage_from(attacker, blocker)
+                    .map(CheckedI64::get)
+            })?;
+        for (blocker, amount) in division {
+            record_combat_division(
+                assignments,
+                attacker,
+                CombatDamageRecipient::Object(ObjectReference::Live(blocker)),
+                CheckedI64::new(amount),
+            );
+        }
+        Ok(())
+    }
+
+    pub(in crate::game) fn damage_events(
+        &self,
+        assignments: &[CombatDamageAssignment],
+    ) -> Result<Vec<DamageSourceAssignment>, EngineFault> {
+        assignments
+            .iter()
+            .filter_map(|assignment| {
+                let recipients = assignment
+                    .recipients
+                    .iter()
+                    .filter(|division| division.amount > CheckedI64::ZERO)
+                    .map(|division| match &division.recipient {
+                        CombatDamageRecipient::Object(ObjectReference::Live(object)) => {
+                            Ok(DamageRecipient::Object {
+                                object: *object,
+                                amount: division.amount,
+                            })
+                        }
+                        CombatDamageRecipient::Defender(DefenderRef::Player(player)) => {
+                            Ok(DamageRecipient::Player {
+                                game: self.state.active_game_id(),
+                                player: *player,
+                                amount: division.amount,
+                            })
+                        }
+                        CombatDamageRecipient::Defender(DefenderRef::Planeswalker(
+                            ObjectReference::Live(object),
+                        )) => Ok(DamageRecipient::Object {
+                            object: *object,
+                            amount: division.amount,
+                        }),
+                        CombatDamageRecipient::Object(ObjectReference::LastKnown(_))
+                        | CombatDamageRecipient::Defender(
+                            DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+                            | DefenderRef::Battle(_),
+                        ) => Err(EngineFault::UnsupportedCombatRecipient),
+                    })
+                    .collect::<Result<Vec<_>, _>>();
+                match recipients {
+                    Ok(recipients) if recipients.is_empty() => None,
+                    Ok(recipients) => Some(Ok(DamageSourceAssignment {
+                        source: ObjectReference::Live(assignment.source),
+                        combat: true,
+                        deathtouch: self.object_has_keyword(assignment.source, "Deathtouch"),
+                        infect: None,
+                        recipients,
+                    })),
+                    Err(error) => Some(Err(error)),
+                }
+            })
+            .collect()
+    }
+
+    pub(in crate::game) fn lethal_damage(
+        &self,
+        object: ObjectId,
+    ) -> Result<CheckedI64, EngineFault> {
+        let toughness = self
+            .current_characteristics_shared(object)
+            .map_err(|_| EngineFault::CombatToughness)?
+            .toughness
+            .ok_or(EngineFault::CombatToughness)?;
+        let ObjectRole::Permanent(permanent) = &self
+            .state
+            .objects()
+            .get(object)
+            .ok_or(EngineFault::CombatBlocker)?
+            .role
+        else {
+            return Err(EngineFault::CombatBlocker);
+        };
+        toughness
+            .checked_sub(permanent.damage.marked)
+            .map(nonnegative)
+            .map_err(|_| EngineFault::CombatDamageStep)
+    }
+
+    pub(in crate::game) fn lethal_damage_from(
+        &self,
+        source: ObjectId,
+        object: ObjectId,
+    ) -> Result<CheckedI64, EngineFault> {
+        let remaining = self.lethal_damage(object)?;
+        if self.object_has_keyword(source, "Deathtouch") {
+            Ok(remaining.min(CheckedI64::new(1)))
+        } else {
+            Ok(remaining)
+        }
+    }
+
+    pub(in crate::game) fn power(&self, object: ObjectId) -> Option<CheckedI64> {
+        self.current_characteristics_shared(object).ok()?.power
+    }
+
+    pub(in crate::game) fn toughness(&self, object: ObjectId) -> Option<CheckedI64> {
+        self.current_characteristics_shared(object).ok()?.toughness
+    }
+
+    pub(in crate::game) fn can_attack(&self, object: ObjectId, player: PlayerId) -> bool {
+        self.can_attack_base(object, player)
+            && self
+                .legal_defenders(player)
+                .into_iter()
+                .any(|defender| self.can_attack_defender(object, player, defender))
+    }
+
+    pub(in crate::game) fn can_attack_defender(
+        &self,
+        object: ObjectId,
+        player: PlayerId,
+        defender: PlayerId,
+    ) -> bool {
+        self.can_attack_base(object, player)
+            && (self.can_attack_target(object, player, &DefenderRef::Player(defender))
+                || super::super::attack_defenders::choices(self, player, defender)
+                    .iter()
+                    .any(|target| self.can_attack_target(object, player, target)))
+    }
+
+    pub(in crate::game) fn can_attack_target(
+        &self,
+        object: ObjectId,
+        player: PlayerId,
+        target: &DefenderRef,
+    ) -> bool {
+        let Some(defender) = super::super::attack_defenders::defending_player(self, player, target)
+        else {
+            return false;
+        };
+        self.can_attack_base(object, player)
+            && self.static_restrictions_allow_attack(object, defender)
+            && super::super::skip_replacement::attacker_allowed(self, object, defender)
+            && (!matches!(target, DefenderRef::Player(_))
+                || crate::state::cant_attack_source_controller(
+                    &self.state,
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                    object,
+                    defender,
+                )
+                .is_ok_and(|prohibited| !prohibited))
+    }
+
+    fn can_attack_base(&self, object: ObjectId, player: PlayerId) -> bool {
+        let Some(state) = self.state.objects().get(object) else {
+            return false;
+        };
+        let ObjectRole::Permanent(permanent) = &state.role else {
+            return false;
+        };
+        !permanent.tapped
+            && !permanent.phased_out
+            && self.controller(object) == Some(player)
+            && !super::super::rule_query_effect::attack_prohibited(self, object)
+            && (self.continuously_controlled_since_controllers_turn(object, player)
+                || self.object_has_keyword(object, "Haste")
+                || crate::state::can_attack_as_though_haste(
+                    &self.state,
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                    object,
+                )
+                .unwrap_or(false))
+            && self.defender_allows_attack(object)
+            && self.is_current_creature(object)
+    }
+
+    fn defender_allows_attack(&self, object: ObjectId) -> bool {
+        !self.object_has_keyword(object, "Defender")
+            || crate::state::can_attack_as_though_no_defender(
+                &self.state,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                object,
+            )
+            .unwrap_or(false)
+            || super::super::unblockable::can_attack_as_though_no_defender(self, object)
+    }
+
+    pub(crate) fn can_block(&self, object: ObjectId, player: PlayerId) -> bool {
+        let Some(state) = self.state.objects().get(object) else {
+            return false;
+        };
+        let ObjectRole::Permanent(permanent) = &state.role else {
+            return false;
+        };
+        // Preserve the complete-state fast rejection path before deriving any
+        // characteristics or consulting restriction effects.
+        if permanent.tapped || permanent.phased_out {
+            return false;
+        }
+        let Some(controller) = self.controller(object) else {
+            return false;
+        };
+        if controller != player {
+            return false;
+        }
+        crate::game::blocking_predicates::blocker_available(
+            crate::game::blocking_predicates::BlockerFacts {
+                controller,
+                is_creature: self.is_current_creature(object),
+                tapped: permanent.tapped,
+                phased_out: permanent.phased_out,
+            },
+            player,
+            || {
+                super::super::rule_query_effect::restricts_object(
+                    self,
+                    super::super::rule_query_effect::CANT_BLOCK,
+                    object,
+                )
+            },
+        )
+    }
+
+    pub(in crate::game) fn block_capacity(&self, blocker: ObjectId) -> usize {
+        if super::super::forced_blocking::grants_unlimited_block_capacity(self, blocker)
+            || crate::state::can_block_any_number(
+                &self.state,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                blocker,
+            )
+            .unwrap_or(false)
+        {
+            return usize::MAX;
+        }
+        let restrictions = self.static_restrictions(blocker).unwrap_or_default();
+        if restrictions.contains(&StaticRestriction::CanBlockAnyNumber) {
+            return usize::MAX;
+        }
+        let additional = restrictions
+            .into_iter()
+            .filter_map(|restriction| match restriction {
+                StaticRestriction::AdditionalBlockCapacity { additional } => {
+                    Some(usize::from(additional))
+                }
+                _ => None,
+            })
+            .fold(0_usize, usize::saturating_add);
+        1_usize.saturating_add(additional)
+    }
+
+    /// Whether `blocker` may block `attacker` under every restriction the
+    /// engine knows. A board's worth of pairs is asked of one
+    /// [`super::super::block_oracle::BlockOracle`], which remembers each
+    /// object's facts; this is the oracle's answer for one pair.
+    pub(in crate::game) fn can_block_attacker(
+        &self,
+        blocker: ObjectId,
+        attacker: ObjectId,
+    ) -> bool {
+        self.block_oracle().can_block(blocker, attacker)
+    }
+
+    pub(in crate::game) fn blocker_has_permanent_types(
+        &self,
+        blocker: &crate::state::CurrentCharacteristics,
+        permanent_types: &[PermanentType],
+    ) -> bool {
+        permanent_types.iter().all(|permanent_type| {
+            self.pack
+                .catalog()
+                .registries
+                .card_types
+                .id_for(permanent_type.oracle_name())
+                .is_some_and(|card_type| blocker.type_line.card_types.contains(&card_type))
+        })
+    }
+
+    fn static_restrictions_allow_attack(
+        &self,
+        attacker: ObjectId,
+        defending_player: PlayerId,
+    ) -> bool {
+        let previous_controller_turn = self
+            .controller(attacker)
+            .and_then(|controller| self.rules_query().previous_completed_turn(controller));
+        if !crate::state::cant_attack_if_attacked_during_controllers_last_turn(
+            &self.state,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            attacker,
+            previous_controller_turn,
+        )
+        .is_ok_and(|prohibited| !prohibited)
+        {
+            return false;
+        }
+        let Some(restrictions) = self.static_restrictions(attacker) else {
+            return true;
+        };
+        let controller = self.controller(attacker);
+        if self.is_current_creature(attacker)
+            && controller.is_some_and(|controller| {
+                self.live_static_restrictions().is_ok_and(|restrictions| {
+                    restrictions.into_iter().any(|restriction| {
+                        restriction.restriction == StaticRestriction::CantAttack
+                            && self.controller(restriction.source) == Some(controller)
+                    })
+                })
+            })
+        {
+            return false;
+        }
+        restrictions
+            .into_iter()
+            .all(|restriction| match restriction {
+                StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { land_type } => {
+                    self.controls_land_subtype(defending_player, land_type.oracle_name())
+                }
+                StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast {
+                    minimum_power,
+                } => {
+                    !self.controls_untapped_creature_power_at_least(defending_player, minimum_power)
+                }
+                StaticRestriction::CantAttack => false,
+                StaticRestriction::IncreaseLifeGain { .. }
+                | StaticRestriction::Dredge { .. }
+                | StaticRestriction::CantBlock
+                | StaticRestriction::CanBlockOnlyFlying
+                | StaticRestriction::CantActivateAbilities
+                | StaticRestriction::CantBlockAttackerPowerAtLeast { .. }
+                | StaticRestriction::CantBlockAttackerColorPowerAtLeast { .. }
+                | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
+                | StaticRestriction::AttacksEachCombatIfAble
+                | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::CantBeBlocked
+                | StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
+                | StaticRestriction::CantBeBlockedByWalls
+                | StaticRestriction::BlockableOnlyByWallsOrFlying
+                | StaticRestriction::ProtectionFromArtifacts
+                | StaticRestriction::ProtectionFromInstants
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
+                | StaticRestriction::CantBeBlockedExceptByThreeOrMore
+                | StaticRestriction::CantBeBlockedByMoreThanOne
+                | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                | StaticRestriction::CantBeBlockedByLowerPower
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
+                | StaticRestriction::AdditionalBlockCapacity { .. }
+                | StaticRestriction::CanBlockAnyNumber
+                | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
+                | StaticRestriction::MayChooseNotToUntapSource
+                | StaticRestriction::UntapMaximum { .. }
+                | StaticRestriction::PlayersSkipUntapSteps
+                | StaticRestriction::OptionalSkipTurnWhileTapped
+                | StaticRestriction::OptionalSkipDrawDuringDrawStep
+                | StaticRestriction::SkipDrawDuringDrawStep
+                | StaticRestriction::OptionalSkipDrawStepGainLife { .. }
+                | StaticRestriction::MaximumHandSize { .. }
+                | StaticRestriction::EffectDiscardMayTopdeck
+                | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::PlayersCantGainLife
+                | StaticRestriction::ReplaceLifeGainWithDraw
+                | StaticRestriction::RedirectUnblockedCombatDamageToSource
+                | StaticRestriction::DamageInterception { .. }
+                | StaticRestriction::CantBeBlockedByPermanentTypes { .. }
+                | StaticRestriction::CantBeBlockedByColors { .. }
+                | StaticRestriction::CantBeBlockedByKeyword { .. }
+                | StaticRestriction::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand {
+                    ..
+                }
+                | StaticRestriction::LandwalkSubtype { .. }
+                | StaticRestriction::LandwalkLandQuality(_)
+                | StaticRestriction::SnowLandwalkSubtype { .. }
+                | StaticRestriction::LandwalkDoesNotApply
+                | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                | StaticRestriction::PlayersCantPlayLands
+                | StaticRestriction::LandsCantEnterBattlefield
+                | StaticRestriction::SplitSecond
+                | StaticRestriction::ExileSourceInsteadOfGraveyard
+                | StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard
+                | StaticRestriction::FlashWithCleanupSacrifice
+                | StaticRestriction::SpellCantBeCountered
+                | StaticRestriction::ControllerCreatureSpellsCantBeCountered
+                | StaticRestriction::DoubleDamageFromControlledOddManaSources
+                | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
+                | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
+                | StaticRestriction::PermanentsEnterTapped
+                | StaticRestriction::PermanentTypesEnterTapped { .. }
+                | StaticRestriction::PlayWithHandRevealed
+                | StaticRestriction::ReplaceDrawWithRevealTopCreature
+                | StaticRestriction::PlayersHandsRevealed
+                | StaticRestriction::RevealedDrawDeniableForLife { .. }
+                | StaticRestriction::DamageSourceColorOverride { .. }
+                | StaticRestriction::OpponentsMustChooseFlagbearer
+                | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
+                | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }
+                | StaticRestriction::AuraSacrificeForIndestructible
+                | StaticRestriction::EnchantedCreatureWouldDieReturnToHand => true,
+            })
+    }
+
+    pub(in crate::game) fn intrinsic_attack_requirements_satisfied(
+        &self,
+        player: PlayerId,
+        _defending_player: PlayerId,
+        attackers: &BTreeSet<ObjectId>,
+    ) -> bool {
+        self.state.active_objects().all(|(object, state)| {
+            if !matches!(state.role, ObjectRole::Permanent(_))
+                || self.controller(object) != Some(player)
+            {
+                return true;
+            }
+            let Ok(attacks_alone) = crate::state::attacks_alone(
+                &self.state,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                object,
+            ) else {
+                return false;
+            };
+            if attacks_alone && attackers.contains(&object) && attackers.len() > 1 {
+                return false;
+            }
+            let Some(restrictions) = self.static_restrictions(object) else {
+                return false;
+            };
+            restrictions.iter().all(|restriction| match restriction {
+                StaticRestriction::AttacksEachCombatIfAble => {
+                    attackers.contains(&object)
+                        || !self.can_attack(object, player)
+                        || super::super::combat_attack_payment::attacker_has_cost(self, object)
+                            .is_ok_and(|has_cost| has_cost)
+                }
+                StaticRestriction::CantAttackUnlessOtherCreaturesAttack { minimum } => {
+                    !attackers.contains(&object)
+                        || attackers.len().saturating_sub(1) >= usize::from(*minimum)
+                }
+                _ => true,
+            })
+        })
+    }
+
+    pub(in crate::game) fn static_restrictions(
+        &self,
+        object: ObjectId,
+    ) -> Option<Vec<StaticRestriction>> {
+        self.static_restrictions_for_player(object, None)
+    }
+
+    pub(in crate::game) fn static_restrictions_for_player(
+        &self,
+        object: ObjectId,
+        player: Option<PlayerId>,
+    ) -> Option<Vec<StaticRestriction>> {
+        let characteristics = self.current_characteristics_shared(object).ok()?;
+        let mut restrictions = characteristics
+            .abilities
+            .iter()
+            .filter_map(|ability| self.pack.catalog().ability(*ability))
+            .flat_map(|ability| self.pack.ability_static_restrictions(ability))
+            .map(|(_, restriction)| {
+                crate::game::text_words::static_restriction(
+                    self,
+                    &ObjectReference::Live(object),
+                    restriction.clone(),
+                )
+            })
+            .collect::<Vec<_>>();
+        restrictions.extend(
+            match player {
+                Some(player) => crate::state::combat_participation_restrictions_for_player(
+                    &self.state,
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                    object,
+                    Some(player),
+                ),
+                None => crate::state::combat_participation_restrictions(
+                    &self.state,
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                    object,
+                ),
+            }
+            .ok()?,
+        );
+        Some(restrictions)
+    }
+
+    pub(in crate::game) fn controls_land_subtype(&self, player: PlayerId, subtype: &str) -> bool {
+        let Some(land) = self.pack.catalog().registries.card_types.id_for("Land") else {
+            return false;
+        };
+        let Some(subtype) = self.pack.catalog().registries.subtypes.id_for(subtype) else {
+            return false;
+        };
+        self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .any(|object| {
+                self.current_characteristics_shared(object)
+                    .is_ok_and(|current| {
+                        current.controller == Some(player)
+                            && current.type_line.card_types.contains(&land)
+                            && current.type_line.subtypes.contains(&subtype)
+                    })
+            })
+    }
+
+    pub(in crate::game) fn controls_snow_land_subtype(
+        &self,
+        player: PlayerId,
+        subtype: &str,
+    ) -> bool {
+        let Some(land) = self.pack.catalog().registries.card_types.id_for("Land") else {
+            return false;
+        };
+        let Some(subtype) = self.pack.catalog().registries.subtypes.id_for(subtype) else {
+            return false;
+        };
+        let Some(snow) = self.pack.snow_type() else {
+            return false;
+        };
+        self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .any(|object| {
+                self.current_characteristics_shared(object)
+                    .is_ok_and(|current| {
+                        current.controller == Some(player)
+                            && current.type_line.card_types.contains(&land)
+                            && current.type_line.subtypes.contains(&subtype)
+                            && current.type_line.supertypes.contains(&snow)
+                    })
+            })
+    }
+
+    fn controls_untapped_creature_power_at_least(
+        &self,
+        player: PlayerId,
+        minimum_power: i64,
+    ) -> bool {
+        self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .any(|object| {
+                let Some(state) = self.state.objects().get(object) else {
+                    return false;
+                };
+                let ObjectRole::Permanent(permanent) = &state.role else {
+                    return false;
+                };
+                !super::super::detain::is_detained(self, object)
+                    && !permanent.tapped
+                    && self.controller(object) == Some(player)
+                    && self.is_current_creature(object)
+                    && self
+                        .power(object)
+                        .is_some_and(|power| power >= CheckedI64::new(minimum_power))
+            })
+    }
+
+    pub(in crate::game) fn combat_priority(&self, holder: PlayerId) -> MagicEventKind {
+        MagicEventKind::PriorityChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: self.active_flow().priority.clone(),
+            after: PriorityState::Window {
+                holder,
+                started_with: holder,
+                passed: Vec::new(),
+                revision: StateRevision(self.state.revision.0 + 1),
+            },
+        }
+    }
+}
+
+fn record_chosen_redirection(
+    assignments: &mut Vec<CombatDamageAssignment>,
+    source: ObjectId,
+    redirectors: &[ObjectId],
+    power: CheckedI64,
+    choices: &[&CombatDamageChoice],
+) -> Result<(), CommandRejection> {
+    let [choice] = choices else {
+        return Err(CommandRejection::IncompleteCombatDamageAssignment);
+    };
+    let CombatDamageTarget::Object(recipient) = choice.recipient else {
+        return Err(CommandRejection::IllegalCombatDamageRecipient);
+    };
+    if !redirectors.contains(&recipient) {
+        return Err(CommandRejection::IllegalCombatDamageRecipient);
+    }
+    let amount = CheckedI64::new(choice.amount);
+    if amount != power {
+        return Err(CommandRejection::CombatDamageTotal);
+    }
+    record_combat_division(
+        assignments,
+        source,
+        CombatDamageRecipient::Object(ObjectReference::Live(recipient)),
+        amount,
+    );
+    Ok(())
+}
+
+pub(super) fn record_combat_division(
+    assignments: &mut Vec<CombatDamageAssignment>,
+    source: ObjectId,
+    recipient: CombatDamageRecipient,
+    amount: CheckedI64,
+) {
+    if let Some(assignment) = assignments
+        .iter_mut()
+        .find(|assignment| assignment.source == source)
+    {
+        assignment
+            .recipients
+            .push(DamageDivision { recipient, amount });
+    } else {
+        assignments.push(CombatDamageAssignment {
+            source,
+            recipients: vec![DamageDivision { recipient, amount }],
+        });
+    }
+}
+
+fn assignment_phase(
+    combat: &crate::state::CombatState,
+) -> Result<DamageAssignmentPhase, EngineFault> {
+    combat
+        .damage_step
+        .as_ref()
+        .map(|step| step.assignment_phase)
+        .ok_or(EngineFault::CombatDamageStep)
+}
+
+pub(super) fn combat_participants(combat: &crate::state::CombatState) -> Vec<ObjectId> {
+    combat
+        .attackers
+        .iter()
+        .map(|attacker| attacker.attacker)
+        .chain(combat.blockers.iter().map(|blocker| blocker.blocker))
+        .collect()
+}
+
+fn blockers_for_attacker(combat: &crate::state::CombatState, attacker: ObjectId) -> Vec<ObjectId> {
+    combat
+        .blockers
+        .iter()
+        .filter(|blocker| blocker.attackers.contains(&attacker))
+        .map(|blocker| blocker.blocker)
+        .collect()
+}
+
+pub(super) fn nonnegative(value: CheckedI64) -> CheckedI64 {
+    if value < CheckedI64::ZERO {
+        CheckedI64::ZERO
+    } else {
+        value
+    }
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.2ED.animate_artifact";
+case = "Animate Artifact makes Jayemdae Tome a 4/4 artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Animate Artifact", "Jayemdae Tome", "artifact", "attachment", "aura", "continuous-effect", "mana-value", "power", "toughness", "type-change"];
+covers = ["202.3", "205.1b", "303.4", "303.4a", "608.3b", "611.3b", "613.1d", "613.4b"];
+
+state {
+  card "Jayemdae Tome" as $tome { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast "Animate Artifact" as $animation targeting $tome;
+}

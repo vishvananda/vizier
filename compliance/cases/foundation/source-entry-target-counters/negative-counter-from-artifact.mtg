@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.source-entry-target-counters.negative-counter-from-artifact";
+case = "Contagion Clasp's entry trigger cancels an opposing creature's +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counter-placement", "source-enters", "counter-cancellation", "boundary:recipient-root-order"];
+covers = ["122.3", "603.3d", "608.2c", "704.5q"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "43f2d81e-aa01-4fa9-9046-6a27a05dbd2d" as $clasp { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $clasp hold;
+  A pass priority;
+  B pass priority;
+  A choose for $clasp choice 0 = $opposing;
+  A pass priority;
+  B pass priority;
+}

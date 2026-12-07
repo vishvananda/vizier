@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.turn.upkeep_source_counter_option_unavailable";
+case = "An upkeep option with no source counter completes without a decision";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "counter", "life", "negative-boundary", "trigger", "upkeep"];
+covers = ["122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player B { life = 20; }
+  mana B = { green: 1 };
+  card "Living Artifact" as $reservoir { owner = B; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $generic { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  B cast $reservoir targeting $artifact;
+  B attack [] at A;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B cast "Blessed Wine" as $probe;
+}

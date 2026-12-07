@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.10E.lava-axe";
+case = "Lava Axe deals five damage to a target player and planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Lava Axe", "damage", "player"];
+covers = ["120.1a", "608.2c"];
+
+state {
+  player B { life = 20; }
+  card "Lava Axe" as $player_axe { owner = A; zone = hand; }
+  card "Lava Axe" as $walker_axe { owner = A; zone = hand; }
+  card "Lava Axe" as $durable_axe { owner = A; zone = hand; }
+  card "Chandra, Novice Pyromancer" as $walker { owner = A; zone = hand; }
+  card "Jace Beleren" as $durable_walker { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  mana A = { red: 19 };
+}
+
+actions {
+  A cast $walker;
+  A cast $player_axe targeting B;
+  A cast $walker_axe targeting $walker;
+  A cast $durable_axe targeting $durable_walker;
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Scattershot",
+  "oracle_id": "ed3652da-0127-4c9e-9913-f20becdd0ba9",
+  "collector_numbers": [
+    "102"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_damage_then_draw",
+    "foundation.storm.both_players_before_cast",
+    "foundation.storm.copies_not_casts",
+    "foundation.storm.countered_original",
+    "foundation.storm.keep_original_target",
+    "foundation.storm.new_copy_target",
+    "foundation.storm.zero_prior_casts"
+  ],
+  "set_cases": [
+    "set.SCG.scattershot"
+  ]
+}

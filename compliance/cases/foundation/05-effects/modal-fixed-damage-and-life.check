@@ -1,0 +1,16 @@
+legal;
+A.life = 13;
+B.life = 20;
+$damaged.zone = battlefield;
+$damaged.damage = 1;
+$damaged.tapped = false;
+$attacker.zone = battlefield;
+$attacker.damage = 0;
+$blocker.zone = B.graveyard;
+$tapped.zone = battlefield;
+$tapped.tapped = true;
+$tapped.damage = 0;
+$drain.zone = A.graveyard;
+$strike.zone = A.graveyard;
+$tap.zone = A.graveyard;
+stack.objects = [];

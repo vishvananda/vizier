@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Fealty to the Realm",
+  "oracle_id": "c0128941-240a-4ca1-9816-b32f47523fdb",
+  "collector_numbers": [
+    "21",
+    "104",
+    "423"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_monarch_allows_unable",
+    "foundation.effects.attached_monarch_allows_walker",
+    "foundation.effects.attached_monarch_cant_attack_controller",
+    "foundation.effects.attached_monarch_control",
+    "foundation.effects.attached_monarch_rejects_omission",
+    "foundation.effects.attached_monarch_source_departs",
+    "foundation.effects.attached_monarch_walker_requires_attack"
+  ],
+  "set_cases": [
+    "set.LTC.fealty-to-the-realm"
+  ]
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.fyndhorn-elder";
+case = "Fyndhorn Elder taps to add two green mana for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Fyndhorn Elder", "activated-ability", "mana", "payment"];
+covers = ["106.1a", "106.3", "106.4", "601.2h", "602.1", "605.1a", "605.3a", "605.3b"];
+
+state {
+  mana A = { green: 0 };
+  card "Fyndhorn Elder" as $fyndhorn_elder {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Elvish Warrior" as $proof {
+    owner = A; zone = hand;
+  }
+}
+
+actions {
+  A activate $fyndhorn_elder ability printed 1;
+  A cast $proof;
+}

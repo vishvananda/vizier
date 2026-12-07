@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Heartwood Giant",
+  "oracle_id": "b7d7418d-222b-4ae0-b0d9-9ea71d6ad800",
+  "collector_numbers": [
+    "232"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_damage_target_player_or_planeswalker_activated",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.effects.parsed_forest_sacrifice_damage_rejects_foreign_forest",
+    "foundation.effects.parsed_forest_sacrifice_damage_rejects_nonforest",
+    "foundation.effects.parsed_player_or_planeswalker_damage_rejects_creature"
+  ],
+  "set_cases": [
+    "set.TMP.heartwood-giant"
+  ]
+}

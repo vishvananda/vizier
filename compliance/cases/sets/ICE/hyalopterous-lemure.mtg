@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ICE.hyalopterous-lemure";
+case = "Hyalopterous Lemure gets smaller and gains flying until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Hyalopterous Lemure", "activated-ability", "combat", "continuous-effect", "flying", "power-toughness"];
+covers = ["509.1b", "510.1c", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "613.4c", "702.9b"];
+
+state {
+  card "Dawn Gryff" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hyalopterous Lemure" as $lemure {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $lemure ability printed 1 hold;
+  B activate $lemure ability printed 1 hold;
+  B block [$lemure -> $attacker];
+}

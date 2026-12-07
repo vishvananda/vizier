@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Brambleweft Behemoth",
+  "oracle_id": "f5070528-cc4c-4910-8047-1ed17efd6496",
+  "collector_numbers": [
+    "202"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.HOU.brambleweft-behemoth",
+    "set.HOU.brambleweft-behemoth.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.brambleweft-behemoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.HOU.brambleweft-behemoth.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 6
+      }
+    }
+  ]
+}

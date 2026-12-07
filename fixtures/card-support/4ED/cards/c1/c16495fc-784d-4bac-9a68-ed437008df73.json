@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Sea Serpent",
+  "oracle_id": "c16495fc-784d-4bac-9a68-ed437008df73",
+  "collector_numbers": [
+    "98"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_allows_matching_defender_land",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.effects.state_trigger_sacrifices_source_without_subtype"
+  ],
+  "set_cases": [
+    "set.2ED.island_dependent_creatures_attack",
+    "set.2ED.island_dependent_creatures_sacrifice"
+  ]
+}

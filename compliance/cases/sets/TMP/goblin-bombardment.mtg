@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TMP.goblin-bombardment";
+case = "Goblin Bombardment sacrifices creatures to deal damage to a player or creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Goblin Bombardment", "activated-ability", "sacrifice", "damage", "target"];
+covers = ["602.2b", "701.21a", "115.1a", "120.3a"];
+
+state {
+  player B { life = 20; }
+  card "Goblin Bombardment" as $bombardment { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $payment_one { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $payment_two { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $bombardment ability printed 1 choosing { target_group 1 = [B]; sacrifice = $payment_one; };
+  A activate $bombardment ability printed 1 choosing { target_group 1 = [$target]; sacrifice = $payment_two; };
+}

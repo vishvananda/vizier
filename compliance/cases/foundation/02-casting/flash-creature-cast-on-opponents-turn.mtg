@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.casting.flash_creature_cast_on_opponents_turn";
+case = "A creature with flash is cast from hand during its opponent's main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "flash", "timing", "class-template"];
+covers = ["601.3", "702.8"];
+
+template {
+  subject @flasher from "Tangle Spider";
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 5, blue: 5, black: 5, red: 5, green: 5 };
+  card @flasher as $flasher { owner = A; controller = A; zone = hand; }
+}
+
+actions { A cast $flasher; }

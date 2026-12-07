@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.TMP.soltari-monk";
+case = "Soltari Monk proves its printed abilities through damage, Aura removal and forced blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Soltari Monk", "protection", "black", "shadow", "blocking"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1b", "509.1c", "702.28a", "702.28b"];
+
+state {
+  card "Dauthi Embrace" as $shadow_grant { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 4, red: 2, green: 4, colorless: 3 };
+  card "Soltari Monk" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dauthi Slayer" as $black_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Tanglecord" as $able { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thornhide Wolves" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Fault Line" as $black_damage hold choosing { variable x = 1; };
+  A cast "Deathlace" as $black_damage_color targeting $black_damage;
+  A cast "Lure" as $black_aura targeting $subject;
+  A cast "Deathlace" as $black_setter targeting $black_aura;
+  A cast "Lure" as $lure targeting $subject;
+  A activate $shadow_grant ability printed 1 targeting $able;
+  A attack [$subject] at B hold;
+  B block [$able -> $subject];
+  A pass priority;
+  B pass priority;
+}

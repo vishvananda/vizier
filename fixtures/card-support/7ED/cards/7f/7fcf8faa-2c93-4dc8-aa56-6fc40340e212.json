@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Glacial Wall",
+  "oracle_id": "7fcf8faa-2c93-4dc8-aa56-6fc40340e212",
+  "collector_numbers": [
+    "78",
+    "78★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.5ED.glacial-wall",
+    "set.5ED.glacial-wall.defender",
+    "set.6ED.glacial-wall",
+    "set.6ED.glacial-wall.defender",
+    "set.7ED.glacial-wall",
+    "set.7ED.glacial-wall.defender",
+    "set.EMA.glacial-wall",
+    "set.EMA.glacial-wall.defender",
+    "set.ICE.glacial-wall",
+    "set.ICE.glacial-wall.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.glacial-wall",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    },
+    {
+      "case_id": "set.7ED.glacial-wall.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

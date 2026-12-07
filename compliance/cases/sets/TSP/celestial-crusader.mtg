@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.TSP.celestial-crusader";
+case = "Celestial Crusader buffs other white creatures but not itself or nonwhite creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Celestial Crusader", "split-second", "flash", "flying", "other", "white", "power-toughness"];
+covers = ["302.4", "601.2", "613.1g", "702.8a", "702.61a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Devoted Hero" as $white { owner = A; controller = A; zone = battlefield; }
+  card "Triton Shorethief" as $nonwhite { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $opposite_white { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A cast "Celestial Crusader" as $crusader;
+}

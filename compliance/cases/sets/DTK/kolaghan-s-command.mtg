@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DTK.kolaghan-s-command";
+case = "Kolaghan's Command resolves both chosen modes for each legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Kolaghan's Command", "modal", "discard", "graveyard", "destroy", "damage"];
+covers = ["601.2b", "608.2c", "701.8a", "701.9a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kolaghan's Command" as $first { owner = A; controller = A; zone = A.hand; }
+  card "Kolaghan's Command" as $second { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $returned { owner = A; zone = A.graveyard; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $discard1 { owner = B; zone = B.hand; }
+  card "Welding Jar" as $discard2 { owner = B; zone = B.hand; }
+  card "Welding Jar" as $retained { owner = B; zone = B.hand; }
+  mana A = { black: 2, red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $first hold choosing {
+    mode_group 1 = [mode 1, mode 2];
+    target_group 1 = [$returned];
+    target_group 2 = [B];
+  };
+  A pass priority;
+  B pass priority;
+  B choose for $first choice 0 = $discard1;
+  A cast $second hold choosing {
+    mode_group 1 = [mode 3, mode 4];
+    target_group 1 = [$artifact];
+    target_group 2 = [B];
+  };
+  A pass priority;
+  B pass priority;
+}

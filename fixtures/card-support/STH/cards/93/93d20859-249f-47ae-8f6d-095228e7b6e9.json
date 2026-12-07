@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Calming Licid",
+  "oracle_id": "93d20859-249f-47ae-8f6d-095228e7b6e9",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.enchanted_attack_only_ends_with_source",
+    "foundation.combat.enchanted_attack_only_licid_ending",
+    "foundation.combat.enchanted_attack_only_licid_rejects_attack",
+    "foundation.combat.enchanted_attack_only_other_attacker",
+    "foundation.combat.enchanted_attack_only_permits_block",
+    "foundation.combat.enchanted_attack_only_rejects_attack",
+    "foundation.combat.enchanted_attack_only_unattached_source",
+    "foundation.effects.licid_activation_removed",
+    "foundation.effects.licid_end_wrong_color_rejected",
+    "foundation.effects.licid_form_white"
+  ],
+  "set_cases": [
+    "set.STH.calming-licid"
+  ]
+}

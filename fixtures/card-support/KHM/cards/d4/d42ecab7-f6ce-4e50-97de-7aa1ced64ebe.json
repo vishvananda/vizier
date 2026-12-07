@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Hailstorm Valkyrie",
+  "oracle_id": "d42ecab7-f6ce-4e50-97de-7aa1ced64ebe",
+  "collector_numbers": [
+    "97"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.mana.ordinary_source_rejects_snow_cost",
+    "foundation.mana.snow_source_pays_snow_cost"
+  ],
+  "set_cases": [
+    "set.KHM.hailstorm-valkyrie"
+  ]
+}

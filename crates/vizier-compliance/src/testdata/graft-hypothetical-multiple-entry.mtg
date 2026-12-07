@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.graft_multiple_entry";
+case = "Independent graft instances add their own entry counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graft", "parsed-oracle", "counters"];
+covers = ["702.58a", "122.5", "603.2", "608.2d"];
+definitions {
+  card @source { name = "Generic Graft Entrant"; types = [creature]; power = 1; toughness = 1; oracle_text = "Graft 1, graft 2"; }
+}
+state {
+  card @source as $source { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $source;
+}

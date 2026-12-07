@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Komodo Rhino",
+  "oracle_id": "7fe5cad0-8db8-4cb3-9d61-bda84477654d",
+  "collector_numbers": [
+    "241",
+    "283"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.TLE.komodo-rhino",
+    "set.TLE.komodo-rhino.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.komodo-rhino",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Lizard\", \"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TLE.komodo-rhino.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

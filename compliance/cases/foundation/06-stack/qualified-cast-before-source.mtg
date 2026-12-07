@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.stack.qualified_cast_before_source";
+case = "A spell cast before Esper Sentinel enters still consumes the first noncreature cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "cast-ordinal", "boundary:recipient-root-order", "persistence:qualified-cast-before-source"];
+covers = ["601.2i", "603.2", "603.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { blue: 1, red: 1, colorless: 2 };
+  card oracle "5def9f38-0a0b-4e8d-9f9d-29dcb46520b4" as $sentinel { owner = A; zone = hand; }
+  card oracle "0cc6d683-366f-4ae4-be60-20ad9621fdaf" as $stroke { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B cast $stroke hold choosing { target_group 1 = [A]; variable x = 0; };
+  B pass priority; A pass priority;
+  checkpoint;
+  A cast $sentinel;
+  A pass priority;
+  B cast $bolt targeting A;
+}

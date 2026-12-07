@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.USG.mana-leech";
+case = "Mana Leech locks a target land while it stays tapped and may stay tapped at its controller's untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Mana Leech", "activated-ability", "choice", "creature", "land", "replacement-effect", "tap", "untap-step"];
+covers = ["502.3", "602.2b", "608.2c", "611.2a", "611.2b"];
+
+state {
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mana Leech" as $leech {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mana Leech" as $choice_leech {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Mana Leech" as $untap_leech {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $leech ability printed 2 targeting $land;
+  A pass priority;
+  B pass priority;
+  B choose for $choice_leech choice 0 = tap;
+  B choose for $untap_leech choice 0 = untap;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.STX.heated-debate";
+case = "Heated Debate resolves through ward and Counterspell against a creature and planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Heated Debate", "can't-be-countered", "ward", "damage"];
+covers = ["115.1a", "603.2", "603.3", "608.2c", "702.21a", "701.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Archive Dragon" as $ward { owner = B; controller = B; zone = battlefield; }
+  card "Heated Debate" as $debate { owner = A; controller = A; zone = hand; }
+  card "Jace Beleren" as $walker { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 7}; }
+  card "Heated Debate" as $second { owner = A; zone = hand; }
+  card "Counterspell" as $counter { owner = B; zone = hand; }
+  mana A = { colorless: 4, red: 2 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $debate targeting $ward;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $walker hold;
+  A pass priority;
+  B cast $counter targeting $second hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

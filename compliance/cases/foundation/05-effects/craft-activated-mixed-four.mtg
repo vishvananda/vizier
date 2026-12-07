@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.craft.activated_mixed_four";
+case = "Four nonlands with mana and nonmana activated abilities pay across both material zones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "activated-ability", "transform"];
+covers = ["602.1", "602.2b", "702.167a", "702.167b", "702.167c"];
+
+state {
+  mana A = { colorless: 8, blue: 1 };
+  card oracle "c0d2bdd9-1e68-4d3a-83f8-ec2ba440a494" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $m0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $m1 { owner = A; controller = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $m2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $m3 { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 3 choosing { exile = $m0; exile = $m1; exile = $m2; exile = $m3; };
+}

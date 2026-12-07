@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Skyship Stalker",
+  "oracle_id": "bece52d6-fc25-486a-9811-cfc3aeca285b",
+  "collector_numbers": [
+    "130"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.effects.oracle_activated_haste_expires",
+    "foundation.effects.self_pump_once_each_turn_expires_and_resets"
+  ],
+  "set_cases": [
+    "set.KLD.skyship-stalker"
+  ]
+}

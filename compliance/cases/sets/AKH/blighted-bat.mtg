@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.AKH.blighted-bat";
+case = "Blighted Bat grants haste before control changes, while a printed hasty creature can attack immediately after control changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Blighted Bat", "flying", "haste", "activated-ability", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "702.9a", "702.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, green: 2 };
+  mana B = { blue: 4, colorless: 4 };
+  card "Blighted Bat" as $bat { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Mountain Bandit" as $hasty { owner = A; controller = A; zone = battlefield; }
+  card "Staunch Shieldmate" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Control Magic" as $control_bat { owner = B; zone = B.hand; }
+  card "Control Magic" as $control_bandit { owner = B; zone = B.hand; }
+}
+
+actions {
+  A activate $bat ability printed 2;
+  A cast "Lure" as $lure targeting $bat;
+  A attack [$bat] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $control_bat targeting $bat;
+  B cast $control_bandit targeting $hasty;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$hasty] at A hold;
+  A block [];
+  B pass priority; A pass priority;
+}

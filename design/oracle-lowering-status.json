@@ -1,0 +1,1235 @@
+{
+  "schema_version": 240,
+  "forms": {
+    "CardOrder::Chosen": {
+      "status": "partial",
+      "scope": "Spells and mandatory source-entry triggers can separately order the cards selected by their controller’s library search for placement at either library edge. The same choice can order the surviving remainder of a controller library look.",
+      "lowering": "The order prompt offers only the exact selected incarnations and accepts a complete permutation. The placement operation receives that sequence, and only the chooser gets multi-card position grants. The order consumes the survivors of the original observation after the selected move.",
+      "evidence": "foundation.library_movement.spell_orders_selected_creatures, foundation.library_movement.spell_orders_after_shuffle, foundation.library_movement.entry_orders_goblins, foundation.library_movement.entry_orders_dwarves, foundation.library_movement.observed_window_chosen_bottom"
+    },
+    "Change::Pump": {
+      "status": "partial",
+      "scope": "End-of-turn snapshot modifiers can bind one announced creature or the source. Spells, modes, activations, source entry and source attacks admit counted power or toughness.",
+      "lowering": "Evaluate each signed stat expression through the bounded count operand. Reuse one value for equal expressions and freeze both values in the temporary contribution.",
+      "evidence": "foundation.counted_pump.graveyard_snapshot, foundation.counted_pump.equal_axes, foundation.counted_pump.negative_axes, foundation.counted_pump.independent_axes, foundation.counted_pump.source_activation, foundation.counted_pump.entry_trigger, foundation.counted_pump.attack_trigger, foundation.counted_pump.modal_count"
+    },
+    "Comparison::LessOrEqual": {
+      "status": "partial",
+      "scope": "Controlled battlefield entries can compare current power or mana value against a constant maximum.",
+      "lowering": "Map the inclusive comparison to the numeric permanent predicate and evaluate it before spending the trigger allowance.",
+      "evidence": "foundation.stack.entry_trigger_power_near_miss, foundation.stack.entry_trigger_same_batch, foundation.stack.entry_trigger_mana_value, foundation.stack.entry_trigger_mana_value_near_miss"
+    },
+    "Count::AnyNumber": {
+      "status": "partial",
+      "scope": "Spells and mandatory source-entry triggers can search their controller’s library for any number of matching cards within the engine’s bounded object-selection domain. Choices over a fixed private observation also accept any subset of matching cards. The same choice can be local to an announced mode.",
+      "lowering": "The choice accepts zero up to the smaller of the match count and the engine’s selection limit. For an observation, the verified window size supplies the maximum and the choice still uses the eligible set at resolution.",
+      "evidence": "foundation.library_movement.spell_orders_any_number, foundation.library_movement.entry_orders_goblins, foundation.library_movement.entry_orders_dwarves, foundation.library_movement.entry_search_finds_nothing, foundation.library_movement.observed_any_number_chosen, foundation.library_movement.observed_any_number_declined, foundation.library_movement.modal_inspection_any_number"
+    },
+    "Count::AsManyAsCan": {
+      "status": "partial",
+      "scope": "Unqualified controller-library searches with a fixed bound must find that many cards when available. A public battlefield choice requires the lesser of the fixed amount and the number of eligible permanents.",
+      "lowering": "The private choice requires the smaller of the printed count and the candidate count. Selected cards then feed independent movement and shuffle instructions. The choice uses the evaluated candidate set and requires its full bounded amount.",
+      "evidence": "foundation.library_movement.spell_search_required_to_graveyard, foundation.public_object_selection.entry_uses_available_creatures, foundation.public_object_selection.entry_returns_three"
+    },
+    "Count::Between": {
+      "status": "partial",
+      "scope": "One announced permanent target group can have a constant minimum and maximum. A counter placement can consume the group.",
+      "lowering": "Store both bounds on the target group. Check the announced count before the ability resolves and preserve the legal targets independently of the original count.",
+      "evidence": "foundation.bounded_counter_placement.one_of_two, foundation.bounded_counter_placement.reject_zero"
+    },
+    "Count::Exactly": {
+      "status": "partial",
+      "scope": "An unqualified hidden-zone search can require a fixed number of cards up to the available cards in the controller’s library. A spell can announce a fixed number or exactly X targets in one permanent group.",
+      "lowering": "Use the same required-count object selection policy as AsManyAsCan for search. For one announced target group, bind both bounds to the literal or announced X. Select the surviving legal targets once at resolution.",
+      "evidence": "foundation.library_movement.spell_search_required_to_graveyard through AsManyAsCan, foundation.bounded_destruction.simultaneous, foundation.dynamic_target_count.announced_x, foundation.dynamic_target_count.reject_fewer_than_x"
+    },
+    "Count::PerPlayer": {
+      "status": "partial",
+      "scope": "The ability controller can choose up to one permanent controlled by each opponent from one expanded target declaration.",
+      "lowering": "Bind each optional group to its opponent at announcement. Revalidate its original relation before combining surviving targets for the same bounded operation used by other announced groups.",
+      "evidence": "foundation.per_opponent_targets.two_opponents, foundation.per_opponent_targets.reject_wrong_opponent, foundation.per_opponent_targets.controller_changes, foundation.annihilator.per-opponent-grants"
+    },
+    "Count::UpTo": {
+      "status": "partial",
+      "scope": "Spells and activations can bind a bounded constant number of library cards. Optional source-entry searches can bind a bounded number of cards through an in-program filter. The search upper limit can be announced X or a count of selected battlefield objects. A public choice can accept zero through a fixed maximum from the available battlefield candidates. The same bound applies to an observed subset, including a choice to take fewer eligible cards.",
+      "lowering": "The constant bound limits the exact object set independently of the subsequent effects. The action reads the evaluated integer operand, caps its maximum at the verified bound and eligible candidate count, and binds an empty set when it reads zero. Bind that maximum as a typed operand and give the public action a zero minimum. The library selection reads the filtered set and leaves its minimum at zero.",
+      "evidence": "foundation.library_movement.spell_orders_selected_creatures, foundation.library_movement.selected_top, foundation.library_movement.spell_moves_two_tapped, foundation.library_movement.activation_moves_two_to_hand, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_conjoined_filters, foundation.library_movement.spell_search_announced_count, foundation.library_movement.spell_search_announced_count_zero, foundation.library_movement.spell_search_controlled_land_count, foundation.bounded_public_choices.untap_none, foundation.bounded_public_choices.untap_one_of_three, foundation.library_movement.observed_filter_optional_reveal, foundation.library_movement.observed_filter_mana_value"
+    },
+    "EventSpec::AnyOf": {
+      "status": "partial",
+      "scope": "Mandatory exact-source entry, attack, death and unrestricted battlefield departure may form pairwise disjoint alternatives. Shared finite limits and overlapping event arms remain open.",
+      "lowering": "Lower each event arm and its common body through the ordinary trigger lowerer and keep one printed ability ordinal. Verify that each resulting typed trigger observes exactly the requested event.",
+      "evidence": "foundation.keyword_damage.entry_and_nondeath_departure, foundation.source_trigger_alternatives.entry_and_death_surveil, foundation.source_trigger_alternatives.artifact_entry_and_death_draw, foundation.source_trigger_alternatives.entry_and_attack_pump, foundation.source_trigger_alternatives.entry_and_leave_target"
+    },
+    "EventSpec::NthEachTurn": {
+      "status": "partial",
+      "scope": "A spell-cast trigger can select an exact positive ordinal among one player's casts of the qualifying kind. Supported qualifiers are the X symbol in the mana cost, enchantment, noncreature, instant, instant or sorcery, and multicolored.",
+      "lowering": "Sample the exact public stack spell and record compact per-player turn counts after trigger observation. The next observation compares its ordinal against the previously recorded qualifying casts. Both native replay and the recipient root retain the counters.",
+      "evidence": "foundation.stack.qualified_cast_ordinal, foundation.stack.qualified_cast_before_source"
+    },
+    "EventSpec::Player": {
+      "status": "partial",
+      "scope": "A battlefield-entry observer can use a player event to bind the player who caused a qualifying nontoken creature entry. A controlled entry can match the incoming permanent and carry a per-ability turn limit.",
+      "lowering": "Select the actual battlefield transition and validate its observed player and permanent characteristics before queueing the ability. Evaluate the entered permanent and its effective controller before consuming the triggering instance’s allowance.",
+      "evidence": "foundation.bounded_public_choices.entry_actor_chooses_land, foundation.bounded_public_choices.token_entry_skips_choice, foundation.stack.entry_trigger_same_batch, foundation.stack.entry_trigger_mana_value_near_miss, foundation.stack.entry_trigger_subtype"
+    },
+    "EventSpec::Spell": {
+      "status": "partial",
+      "scope": "A battlefield cast observer can match spells by type and caster scope. For qualifying observers a per-ability once-per-turn limit can accompany the event and its independent instruction.",
+      "lowering": "Lower the caster scope and spell filter to the trigger, and link the optional limit separately. Spend the allowance at matched cast observation and retain it through recipient restoration.",
+      "evidence": "foundation.stack.cast_trigger_limit_after_entry, foundation.stack.cast_trigger_limit_resets, foundation.stack.cast_trigger_limits_independent, foundation.stack.counter_observed_spell_unlimited"
+    },
+    "EventSpec::Turn": {
+      "status": "partial",
+      "scope": "Unlabelled mandatory battlefield triggers select a supported step or first main phase using an unrestricted, controller, or opponent player scope. The selected boundary is independent of a fixed player effect or ordered sequence.",
+      "lowering": "Bind the turn point and selector to a typed trigger before lowering the resolution instructions. Existing token and draw/life triggers share the boundary binding.",
+      "evidence": "foundation.turn.turn_effect_active_player_draw, foundation.turn.turn_effect_first_main_draw, foundation.turn.turn_effect_first_main_mana, foundation.turn.turn_effect_upkeep_controller_life, foundation.turn.turn_effect_end_step_drain"
+    },
+    "EffectEvaluation::Snapshot": {
+      "status": "partial",
+      "scope": "A counted temporary modifier locks its recipient and independently samples the power and toughness amounts during resolution.",
+      "lowering": "Capture the values in the existing typed contribution. Later changes in the counted region do not change the applied deltas.",
+      "evidence": "foundation.counted_pump.graveyard_snapshot, foundation.counted_pump.independent_axes"
+    },
+    "EventSpec::ZoneChange": {
+      "status": "partial",
+      "scope": "A mandatory source-entry trigger can resolve simultaneous damage to a keyword-filtered creature set. Exact-source entry and death can share a printed ability and the same fixed controller operation. A battlefield-to-graveyard event can match a permanent operand and carry a per-instance once-per-turn limit.",
+      "lowering": "Bind the source-entry trigger to the shared damage program. Each arm registers its own zone direction. Observe the moved permanent and the triggering ability instances from the pre-event position. Only instances surviving the move retain a persistent usage marker.",
+      "evidence": "foundation.keyword_damage.source_entry, foundation.source_trigger_alternatives.entry_and_death_mill, foundation.source_trigger_alternatives.artifact_entry_and_death_draw, foundation.stack.death_trigger_simultaneous_sources, foundation.stack.death_trigger_spent_source, foundation.stack.death_trigger_source_excluded, foundation.stack.death_trigger_nontoken, foundation.stack.death_trigger_counters"
+    },
+    "Expr::AnnouncedX": {
+      "status": "partial",
+      "scope": "Announced X can supply a mana-value bound or count for a library search, or a damage amount for each creature in a filtered battlefield set. A spell can use X as the exact count of one target group, including when every selectable mode has the same count.",
+      "lowering": "Resolution reads X from the invocation as a typed integer parameter. Announcement reads the same choice to bind the target group's minimum and maximum, independently of the effect.",
+      "evidence": "foundation.library_movement.spell_search_announced_mana_value, foundation.library_movement.activation_search_announced_mana_value, foundation.library_movement.spell_search_announced_count, foundation.library_movement.spell_search_announced_count_zero, foundation.keyword_damage.announced_and_current_keyword, foundation.keyword_damage.activation_x, foundation.dynamic_target_count.announced_x, foundation.dynamic_target_count.modal_announced_x"
+    },
+    "Expr::CountObjects": {
+      "status": "partial",
+      "scope": "Cardinality of a shared battlefield set can supply a search limit or a draw amount. The selection can independently apply type, subtype, controller and tap state. Draws in spells, activations and source-entry triggers also support source exclusion, nontoken objects, color and a fixed mana value or power comparison. Draw can also count cards in the ability controller’s graveyard, optionally limited to a card type or a type union. A validated damage target can independently consume the same battlefield or graveyard count in a spell, its selected mode or a source-entry trigger. The same count supplies controller or target life gain in a spell, source-entry trigger or activation. The count can be one operand of a sum. A public exile count can require both type and ownership, and an unfiltered controller hand count is a scalar. Battlefield, graveyard and exile counts can apply the same bounded name predicate. A count can select cards from every active player’s graveyard. Ordered spell effects can measure a count after an earlier effect resolves. A snapshot pump can consume a count independently on either axis. A token proposal can consume the same nonnegative count in a spell, activation, source-entry, upkeep, or combat-damage trigger. An unfiltered library can supply the ability controller or announced player’s current card count. A verified destruction result can supply a count for draw, life gain or token creation.",
+      "lowering": "Lower the battlefield selection and then query ObjectSetSize at resolution. The same integer lowering feeds the private search choice or the shared draw proposal. Rendering decodes the selector operands and count input. Bind the owner when resolving the region. Apply the type mask once, then count each selected physical card at resolution. The count feeds one damage proposal after the target is validated. A target can provide either the counted control scope or the gain recipient. Bind those operands independently before lowering the count. Bind each zone and filter before counting. Use PlayerHandSize for the unfiltered hand and CheckedAdd to combine the numbers. Apply the shared card-name selector to the independently lowered zone selection before querying its size. Use the roster selection before reading each of its public graveyards. Apply name or type filters to the resulting set before taking its size. The resolution cursor commits the prior proposal and replacement choices before executing the count instructions. Bind both stat operands before capturing the modifier and reuse the register for identical operands. Bind the token definition, controller, and tapped entry independently before sending the count to the shared proposal. Resolve the library for the bound player and read its cardinality directly. Measure the ObjectSet bound to the AST result ID. Apply the shared filters to the before-incarnations first.",
+      "evidence": "foundation.library_movement.spell_search_controlled_land_count, foundation.library_movement.spell_search_tapped_creature_count, foundation.library_movement.spell_search_controlled_subtype_count, foundation.battlefield_count.draw_after_response, foundation.battlefield_count.opponent_creature_color, foundation.battlefield_count.power_threshold, foundation.companion.keruga_entry_draw_qualifying, foundation.graveyard_count.after_response, foundation.graveyard_count.type_union, foundation.count_scaled_damage.controlled_mountains, foundation.count_scaled_damage.entry_after_response, foundation.count_scaled_damage.then_scry, foundation.count_scaled_damage.modal_creatures, foundation.count_scaled_life.activation_elves, foundation.count_scaled_life.entry_artifacts, foundation.count_scaled_life.graveyard_response, foundation.count_scaled_life.target_controls_count, foundation.count_scaled_life.target_gains, foundation.undergrowth.life, foundation.additive_object_counts.overlapping_sets, foundation.additive_object_counts.base_plus_live_count, foundation.additive_object_counts.owned_exile_and_graveyard, foundation.additive_object_counts.current_hand_size, foundation.additive_object_counts.activation_after_sacrifice, foundation.named_object_counts.controller_graveyard, foundation.named_object_counts.controlled_permanents, foundation.all_graveyard_counts.names_across_players, foundation.all_graveyard_counts.creatures_at_resolution, foundation.ordered_player_counts.dredge_before_graveyard_count, foundation.ordered_player_counts.controller_graveyard, foundation.ordered_player_counts.draw_before_hand_count, foundation.ordered_player_counts.target_life_events, foundation.counted_pump.graveyard_snapshot, foundation.counted_pump.equal_axes, foundation.counted_pump.negative_axes, foundation.counted_pump.independent_axes, foundation.counted_pump.source_activation, foundation.counted_pump.entry_trigger, foundation.counted_pump.attack_trigger, foundation.counted_pump.modal_count, foundation.counted_tokens.entry_and_zero, foundation.counted_tokens.graveyard_name, foundation.counted_tokens.sacrifice_cost, foundation.counted_tokens.shared_battlefield, foundation.counted_tokens.tapped_selection, foundation.counted_tokens.upkeep_controller, foundation.counted_tokens.combat_controller, foundation.rounded_counts.attack_mill_rounds_up, foundation.rounded_counts.mill_controller_count, foundation.rounded_counts.spell_mill_rounds_down, foundation.movement_results.draw_count, foundation.movement_results.last_controller, foundation.movement_results.tokens_excluded, foundation.movement_results.type_union_count"
+    },
+    "Instruction::Optional": {
+      "status": "partial",
+      "scope": "A source-entry trigger can offer a library search with an in-program candidate filter and bind more than one selected card when its count permits. A controller can also decline a single required object choice and its sole movement effect. After private inspection, the controller can decline moving the observed singleton. The controller of a cast observer can separately choose whether to copy the observed spell.",
+      "lowering": "The independent optional resolution decision precedes the private candidate selection. Declining bypasses the entire search program. Accepting runs its later effects even if the selected set is empty. An empty public selection bypasses the one allowed move. Bind a zero-or-one library choice over the observation, then move the chosen set. The public optional decision gates the copy program. Accepting can lead to a separate new-target prompt.",
+      "evidence": "foundation.library_movement.entry_search_mana_value_equal, foundation.library_movement.entry_search_mana_value_declined, foundation.library_movement.entry_search_mana_value_multiple, foundation.library_movement.entry_search_split_mana_value, foundation.bounded_public_choices.decline_a_return, foundation.bounded_public_choices.return_a_land, foundation.library_movement.observed_card_activation_declines, foundation.library_movement.observed_card_spell_empty_library, foundation.stack.optional_copy_permanent_spell, foundation.stack.optional_copy_declined, foundation.stack.optional_copy_retarget"
+    },
+    "KeywordFamily::Decayed": {
+      "status": "gap",
+      "scope": "Jadar checks current Decayed on controlled creatures. Wilhelt checks whether a departing Zombie had Decayed.",
+      "lowering": "Keyword predicates still need a typed way to identify both abilities as Decayed in current and last-known characteristics.",
+      "evidence": "The pinned audit refuses the first triggered ability of both Jadar, Ghoulcaller of Nephalia and Wilhelt, the Rotcleaver. Their conditions test Decayed membership."
+    },
+    "Mechanic::Convoke": {
+      "status": "partial",
+      "scope": "Printed Convoke contributes generic or matching colored payment. Effects that grant Convoke still need lowering.",
+      "lowering": "Printed keyword registration and the engine's convoke payment path.",
+      "evidence": "foundation.mana.convoke_casts_instant, foundation.mana.convoke_color_mismatch, foundation.mana.convoke_cannot_pay_colorless_symbol"
+    },
+    "Mechanic::Decayed": {
+      "status": "partial",
+      "scope": "Decayed on a defined token or an intrinsic ability supplies a static blocking prohibition and a source-attack trigger. Granting, counters and keyword predicates remain open.",
+      "lowering": "Compose the existing blocking restriction and attack observer with the ordinary end-of-combat sacrifice schedule.",
+      "evidence": "foundation.combat.decayed_cannot_block, foundation.combat.decayed_sacrifice, foundation.combat.decayed_loses_abilities"
+    },
+    "ModeMechanism::Announced": {
+      "status": "partial",
+      "scope": "Announced spell modes can suspend at their selected library search, including one-or-both and Entwine. A spell mode can execute the shared keyword-filtered damage operation. A spell that announces exactly one mode can give that mode a private inspection and a separate remainder order.",
+      "lowering": "Resolve each chosen mode in order with separate bindings and a verified continuation. The announced mode selects its own separately compiled program. The catalog retains selection policy and predicate on the mode definition. Resolution and recipient reconstruction read the same announced ordinal.",
+      "evidence": "foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_search_then_return, foundation.library_movement.modal_destroy_then_search, foundation.keyword_damage.modal_selected_filter, foundation.library_movement.modal_inspection_selected, foundation.library_movement.modal_inspection_sibling_drain, foundation.library_movement.modal_inspection_sibling_target, foundation.library_movement.modal_inspection_second_mode"
+    },
+    "ModePicking::PlayerChoice": {
+      "status": "partial",
+      "scope": "The controller chooses the search mode when casting. The private card selection belongs to that mode at resolution. The caster's single mode choice binds which resolution program supplies inspection metadata.",
+      "lowering": "The mode announcement retains mode ordinals independently of the later library object choice. The selected mode's program and choice stay paired through a checkpoint.",
+      "evidence": "foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_search_then_return, foundation.library_movement.modal_destroy_then_search, foundation.library_movement.modal_inspection_selected, foundation.library_movement.modal_inspection_second_mode"
+    },
+    "MovementDestination::Battlefield": {
+      "status": "partial",
+      "scope": "Controller battlefield arrival with the tapped state carried into the zone-change event. A controller or target player can control cards moved from a targeted library search.",
+      "lowering": "ProposalKind::ZoneMove with its optional Boolean arrival operand. The movement proposal reads its own controller operand.",
+      "evidence": "foundation.library_movement.evolving_wilds, foundation.library_movement.spell_moves_two_tapped, foundation.library_movement.spell_moves_after_cost, foundation.library_movement.modal_destroy_then_search, foundation.library_movement.spell_search_opponents_library, foundation.library_movement.activation_target_searches_own_library"
+    },
+    "MovementDestination::Exile": {
+      "status": "partial",
+      "scope": "A controller-library search can exile its exact selected cards face up. A spell can exile a selected card face up from the targeted player's library.",
+      "lowering": "A bounded simultaneous ZoneMove moves each selected incarnation to the shared exile region before a subsequent shuffle. The exact selected object set is shared with other face-up exile moves.",
+      "evidence": "foundation.library_movement.spell_search_moves_to_exile, foundation.library_movement.spell_search_excludes_land, foundation.library_movement.spell_search_target_library_exile"
+    },
+    "MovementDestination::OwnersGraveyard": {
+      "status": "partial",
+      "scope": "A controller-library search can move its bound cards to their owner’s graveyard. The owner supplies the order when more than one card can arrive together.",
+      "lowering": "The selection provides the object set in the chosen order and a bounded simultaneous ZoneMove resolves the owner’s graveyard for each card.",
+      "evidence": "foundation.library_movement.spell_search_required_to_graveyard, foundation.library_movement.spell_search_orders_graveyard_arrivals, foundation.library_movement.spell_search_excludes_legendary"
+    },
+    "MovementDestination::OwnersHand": {
+      "status": "partial",
+      "scope": "Move the exact set bound by a controller library search into its owners’ hands. A public battlefield choice can also return selected permanents to their respective owners.",
+      "lowering": "A bounded simultaneous ZoneMove block queries each object’s owner and resolves that player’s hand. The shared simultaneous movement builder resolves the owner’s hand separately for each selected object.",
+      "evidence": "foundation.library_movement.spell_moves_to_hand, foundation.library_movement.entry_moves_to_hand, foundation.library_movement.activation_moves_two_to_hand, foundation.library_movement.chapter_moves_to_hand, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.entry_search_subtype_alternatives, foundation.library_movement.spell_search_subtype_alternatives, foundation.public_object_selection.entry_returns_chosen_to_owner, foundation.public_object_selection.entry_uses_available_creatures"
+    },
+    "NumberTest::AllOf": {
+      "status": "partial",
+      "scope": "A mana-value filter can require all of a bounded flat list of comparisons.",
+      "lowering": "Use the conjunction mode of the shared selector. The selector stops at the first failed comparison.",
+      "evidence": "The rules verifier proves typed operands and work bounds. A printed conjunction search still needs a compliance witness."
+    },
+    "NumberTest::AnyOf": {
+      "status": "partial",
+      "scope": "A mana-value filter can accept any of a bounded flat list of comparisons.",
+      "lowering": "One candidate mana-value read is shared across the alternatives. The selector stops at the first match.",
+      "evidence": "foundation.library_movement.entry_search_mana_value_disjunction"
+    },
+    "NumberTest::Compare": {
+      "status": "partial",
+      "scope": "Mana-value filters support equality, inequality and ordered comparisons to fixed numbers or announced X. An observed-set power filter supports a single comparison to a fixed integer.",
+      "lowering": "An integer comparison tag is paired with a typed integer operand. The inclusive ceiling and floor use the same bounded candidate pass. Power and mana value use the same compiled comparison vocabulary.",
+      "evidence": "foundation.library_movement.entry_search_mana_value_equal, foundation.library_movement.entry_search_mana_value_multiple, foundation.library_movement.activation_search_announced_mana_value, foundation.library_movement.spell_search_announced_mana_value, foundation.library_movement.observed_filter_maximum_power, foundation.library_movement.observed_filter_minimum_power"
+    },
+    "ObjectEvent::LeavesBattlefield": {
+      "status": "partial",
+      "scope": "An exact-source trigger can observe departure from the shared battlefield to any other zone. The same departure can run a targeted damage, life gain, or token creation body.",
+      "lowering": "Use a typed zone-change trigger whose origin is battlefield and whose destination is unrestricted. A disjoint alternative can share the printed ability with an entry trigger.",
+      "evidence": "foundation.keyword_damage.entry_and_nondeath_departure, foundation.source_trigger_alternatives.entry_and_leave_target, foundation.source_trigger_alternatives.entry_and_leave_life, foundation.source_trigger_alternatives.entry_and_leave_food"
+    },
+    "Operation::AddMana": {
+      "status": "partial",
+      "scope": "A mandatory turn trigger can add a fixed positive amount of one mana kind without a spending restriction. Turn triggers also admit a fixed mana kind multiplied by a named source-counter count.",
+      "lowering": "The existing AddResource action consumes the amount and the active player or ability controller selected by the operation. Pass the counter query result as the amount operand of AddResource.",
+      "evidence": "foundation.turn.turn_effect_first_main_mana, foundation.turn.turn_mana_current_source_counters, foundation.turn.turn_mana_departed_source_counters, foundation.turn.turn_mana_zero_source_counters"
+    },
+    "NewTargets::May": {
+      "status": "partial",
+      "scope": "Copies of an announced instant or sorcery spell, or an observed cast spell, can keep or replace the original targets.",
+      "lowering": "Recompute legal replacement targets with the copied spell's original choices and the new controller. Retain the observed spell and its choices during the separate prompt.",
+      "evidence": "foundation.targeted-spell-copy.twincast-opponents-spell, foundation.stack.observed_spell_copy_after_counter, foundation.stack.optional_copy_retarget"
+    },
+    "KeywordAction::Investigate": {
+      "status": "partial",
+      "scope": "A nontoken death observer can investigate for its controller using the published Clue action.",
+      "lowering": "Reuse defined Clue creation and its printed sacrifice-and-draw ability. Match and spend the observer’s allowance before running the action.",
+      "evidence": "foundation.stack.death_trigger_nontoken"
+    },
+    "ObjectFilter::AllOf": {
+      "status": "partial",
+      "scope": "Library search can require a supertype together with a card type or subtype. A supertype or card type can qualify a disjunction of subtypes. A positive or negative name predicate can also qualify these filters. A damage recipient set can require Creature together with its keyword and attacking predicates. An observed-set filter can combine a card type with a power comparison. The branch of an observed-set disjunction can apply a card type and a subtype in sequence.",
+      "lowering": "A zone-card predicate checks each requirement on every candidate. A mode can apply a separate supertype selector to a set already filtered by card type. The in-program search applies the qualifying selector and subtype selector independently. The independent name selector can consume their result. The damage program applies the card type, keyword, and attacking selectors to the same set before proposing damage. The power selector visits only the members retained by the preceding type selector.",
+      "evidence": "foundation.library_movement.qualified_source_entry_search, foundation.library_movement.spell_moves_snow_land, foundation.library_movement.chapter_moves_to_hand, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_search_no_basic_lands, foundation.library_movement.activation_search_conjoined_filters, foundation.library_movement.activation_search_subtypes_after_sacrifice, foundation.keyword_damage.attack_and_keyword, foundation.library_movement.observed_filter_maximum_power, foundation.library_movement.observed_filter_minimum_power, foundation.library_movement.observed_alternative_type_subtype, foundation.library_movement.observed_alternative_historic, foundation.library_movement.observed_alternative_conjunction"
+    },
+    "ObjectFilter::AnyOf": {
+      "status": "partial",
+      "scope": "A library search accepts any of a homogeneous list of card-type, subtype or literal name alternatives. In-program card-type alternatives can also qualify a numeric filter. A battlefield choice can require any of a list of colors. A fixed library observation can accept alternatives made from card types, subtypes, supertypes, colors and other supported predicates. An alternative can contain a conjunction. A cast observer can match an alternative of supported spell card types. A graveyard count accepts alternatives of region card types. A battlefield selection may also use a union of permanent types.",
+      "lowering": "The controller zone-card predicates match any of the resolved card-type or subtype IDs. The typed subtype selector accepts a bounded list and selects each object that matches at least one alternative. The card-name selector resolves a bounded list of stable name operands before visiting candidates. A typed color mask is tested against current colors in one characteristics read. Each branch filters the same bounded object set. UnionOfOrderedObjectSubsets follows the original observation order and keeps each matching incarnation once. Lower the alternatives to one typed span of card types without coupling them to the trigger limit or the result. Apply one card-type mask to each selected graveyard member, so a single card that matches multiple alternatives contributes once. Resolve the types to one mask and select each matching permanent once.",
+      "evidence": "foundation.library_movement.spell_selects_either_type, foundation.library_movement.spell_search_finds_nothing, foundation.library_movement.spell_search_without_candidates, foundation.library_movement.spell_moves_subtype_alternative, foundation.library_movement.activation_moves_after_life_payment, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_text_changed_subtype, foundation.library_movement.activation_search_subtypes_after_sacrifice, foundation.library_movement.entry_search_subtype_alternatives, foundation.library_movement.spell_search_subtype_alternatives, foundation.library_movement.activation_search_named_alternatives, foundation.library_movement.activation_search_named_alternatives_empty, foundation.library_movement.entry_search_split_mana_value, foundation.public_object_selection.entry_selects_either_color, foundation.library_movement.observed_alternative_type_subtype, foundation.library_movement.observed_alternative_historic, foundation.library_movement.observed_alternative_conjunction, foundation.library_movement.observed_double_faced_card, foundation.library_movement.observed_mana_cost_contains_x, foundation.stack.cast_trigger_limits_independent, foundation.graveyard_count.type_union, foundation.movement_results.union_and_scale, foundation.movement_results.type_union_count"
+    },
+    "ObjectFilter::Attacking": {
+      "status": "partial",
+      "scope": "Simultaneous damage can require a creature to be attacking, together with a positive or negative keyword condition.",
+      "lowering": "ObjectsInSetAttacking filters the current bounded recipient set.",
+      "evidence": "foundation.keyword_damage.attack_and_keyword"
+    },
+    "ObjectFilter::CardType": {
+      "status": "partial",
+      "scope": "An optional source-entry ability or a spell can search for a single card type in its controller’s library. An in-program search can qualify permanent types, Battle, Instant and Sorcery. A top-library observation can supply the candidates directly to a card-type filter. A graveyard count can query cards of a supported type in the ability controller’s graveyard. The same card types can filter the contents of all graveyards.",
+      "lowering": "The resolution choice binds a zone-card predicate before its object set reaches the program. A mode uses the typed card-type region selector before offering the choice. The selector consumes the original ObjectSet and preserves its bound. Resolve the owned public region and apply the card-type mask before measuring the resulting set. Apply the shared region-card-type query to the already selected public objects.",
+      "evidence": "foundation.library_movement.spell_selected_top, foundation.library_movement.modal_search_then_return, foundation.library_movement.entry_search_split_mana_value, foundation.library_movement.entry_search_mana_value_equal, foundation.library_movement.observed_filter_optional_reveal, foundation.library_movement.observed_filter_tapped_lands, foundation.graveyard_count.after_response, foundation.graveyard_count.type_union, foundation.all_graveyard_counts.creatures_at_resolution"
+    },
+    "ObjectFilter::Color": {
+      "status": "partial",
+      "scope": "A battlefield choice can require a color by itself or within alternatives.",
+      "lowering": "Evaluate current colors against a typed color mask.",
+      "evidence": "foundation.public_object_selection.entry_selects_either_color, foundation.public_object_selection.upkeep_selects_colored_creature"
+    },
+    "ObjectFilter::Colorless": {
+      "status": "partial",
+      "scope": "A card chosen from an inspected library prefix can require that it have no colors.",
+      "lowering": "Test the card's current empty color set within the same bounded selection as other library predicates.",
+      "evidence": "foundation.library_movement.inspection_colorless_filter"
+    },
+    "ObjectFilter::ControlledBy": {
+      "status": "partial",
+      "scope": "A battlefield choice can require permanents controlled by the ability controller. A battlefield choice can also require permanents controlled by its observed chooser. A battlefield count may use an announced player as its controller filter independently of the player who gains life.",
+      "lowering": "Filter the battlefield by effective controller at resolution before announcing the choice. Read the bound chooser when filtering current controllers. Validate the target player and use that player register as the selector operand.",
+      "evidence": "foundation.public_object_selection.entry_returns_chosen_to_owner, foundation.public_object_selection.entry_uses_available_creatures, foundation.bounded_public_choices.upkeep_player_chooses, foundation.bounded_public_choices.caster_chooses_land, foundation.bounded_public_choices.defending_player_chooses, foundation.bounded_public_choices.entry_actor_chooses_land, foundation.count_scaled_life.target_controls_count"
+    },
+    "ObjectFilter::HasKeyword": {
+      "status": "partial",
+      "scope": "A creature set for simultaneous damage can require a registered keyword, including flying or shadow.",
+      "lowering": "ObjectsInSetWithKeyword uses a stable keyword tag and queries the effective keyword on each live candidate.",
+      "evidence": "foundation.keyword_damage.announced_and_current_keyword, foundation.keyword_damage.shadow_filter, foundation.keyword_damage.modal_selected_filter"
+    },
+    "ObjectFilter::Name": {
+      "status": "partial",
+      "scope": "A controller library search or a bounded graveyard, exile or battlefield count can match a literal card name, including a name shared with the source.",
+      "lowering": "The common object-set selector resolves catalog name IDs from portable operands once per selection. It filters candidates before opening a private library choice or measuring the size of a counted set.",
+      "evidence": "foundation.library_movement.activation_search_named_card, foundation.library_movement.activation_search_named_alternatives, foundation.library_movement.activation_search_named_alternatives_empty, foundation.named_object_counts.controller_graveyard, foundation.named_object_counts.controlled_permanents"
+    },
+    "ObjectFilter::Not": {
+      "status": "partial",
+      "scope": "A controller library search can invert a literal name predicate or an any-of list of names, with independently applied card-type, subtype and supertype filters. The same in-program search accepts the complement of a card type or supertype. A damage recipient set can exclude creatures with a specific keyword. It can also exclude the exact source object independently of the keyword. Public battlefield choices can exclude lands or the exact source. A complemented card-type mask can exclude several types from an observed set. A death trigger can exclude the observing source or exclude tokens.",
+      "lowering": "The name selector uses the complement of the same bounded name membership test. Typed region and supertype selectors apply the corresponding complement. ObjectsInSetWithoutKeyword reads effective battlefield characteristics during resolution. Apply ObjectsInSetOtherThanObject to the same bounded set for source exclusion. Apply the type-complement or source-exclusion selector before opening the choice. Conjoined negative types fold into one mask and keep only objects outside it. Compare object incarnation or test the moving permanent’s token status before it leaves.",
+      "evidence": "selection_accepts_either_split_name_and_applies_exclusion, foundation.library_movement.spell_search_excludes_land, foundation.library_movement.spell_search_excludes_legendary. Name exclusion still needs a printed-card compliance witness., foundation.keyword_damage.absent_keyword, foundation.keyword_damage.attack_and_keyword, foundation.keyword_damage.exact_source_exclusion, foundation.keyword_damage.reentered_source, foundation.public_object_selection.entry_excludes_land, foundation.public_object_selection.entry_excludes_source, foundation.library_movement.observed_filter_excluded_types, foundation.stack.death_trigger_source_excluded, foundation.stack.death_trigger_nontoken"
+    },
+    "ObjectFilter::Property": {
+      "status": "partial",
+      "scope": "Library searches can qualify independent card characteristics by the mana value of each candidate. Mana value can further restrict the card-type-filtered members of an observation. Power can further restrict the observed creature cards. A battlefield-entry observer can compare the entrant’s power or mana value with a fixed value.",
+      "lowering": "A bounded object-set selector queries mana value once per candidate and checks the compiled numeric tests. Split zone cards use both halves’ mana costs. The constant comparison runs before the library selection opens. ObjectsInSetByPower queries current power once per bounded candidate and keeps the original order. Reuse the existing numeric permanent predicate on the live entered incarnation.",
+      "evidence": "foundation.library_movement.entry_search_mana_value_equal, foundation.library_movement.entry_search_mana_value_disjunction, foundation.library_movement.entry_search_split_mana_value, foundation.library_movement.activation_search_announced_mana_value, foundation.library_movement.spell_search_announced_mana_value, foundation.library_movement.observed_filter_mana_value, foundation.library_movement.observed_filter_maximum_power, foundation.library_movement.observed_filter_minimum_power, foundation.stack.entry_trigger_power_near_miss, foundation.stack.entry_trigger_mana_value, foundation.stack.entry_trigger_mana_value_near_miss"
+    },
+    "ObjectFilter::SameObject": {
+      "status": "partial",
+      "scope": "Use the complement of exact source identity to select other damage recipients on the battlefield.",
+      "lowering": "ObjectsInSetOtherThanObject compares the existing ObjectSet with the resolving source’s bound object reference.",
+      "evidence": "foundation.keyword_damage.exact_source_exclusion, foundation.keyword_damage.reentered_source, foundation.keyword_damage.required_keyword_and_source"
+    },
+    "ObjectFilter::State": {
+      "status": "partial",
+      "scope": "A mandatory battlefield creature target can additionally require the face-down state. An observed library choice can test double-faced membership or a variable mana symbol.",
+      "lowering": "The typed face-down creature predicate checks the live incarnation at announcement and resolution. Each card property has a typed operand that can be applied before the choice.",
+      "evidence": "foundation.casting.inspect_face_down_creature, foundation.casting.inspect_face_up_before_resolution, foundation.library_movement.observed_double_faced_card, foundation.library_movement.observed_mana_cost_contains_x"
+    },
+    "ObjectFilter::Subtype": {
+      "status": "partial",
+      "scope": "A controller library search can require a single subtype. A retained library observation can use a subtype selector by itself or in a conjunction or disjunction.",
+      "lowering": "The zone-card predicate checks the required subtype before an incarnation is offered in the search. In-program subtype filters use typed literals, including land-word substitutions from the resolving ability’s source. The fixed basic-land-type category has a separate selector.",
+      "evidence": "foundation.library_movement.entry_orders_goblins, foundation.library_movement.entry_orders_dwarves, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_text_changed_subtype, foundation.library_movement.activation_search_conjoined_filters, foundation.library_movement.observed_alternative_type_subtype, foundation.library_movement.observed_alternative_historic, foundation.library_movement.observed_alternative_conjunction"
+    },
+    "ObjectFilter::Supertype": {
+      "status": "partial",
+      "scope": "Test Basic, Snow or Legendary as a qualifying supertype on a library search with an independently bound card type. A retained library observation can test supertype as an independent alternative.",
+      "lowering": "Mode-local filtering uses ObjectsInSetWithSupertype over the candidate set. Nonmodal searches use the zone-card predicate.",
+      "evidence": "foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_search_no_basic_lands, foundation.library_movement.spell_moves_snow_land, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_conjoined_filters, foundation.library_movement.observed_alternative_type_subtype, foundation.library_movement.observed_alternative_historic, foundation.library_movement.observed_alternative_conjunction"
+    },
+    "ObjectFilter::Tapped": {
+      "status": "partial",
+      "scope": "A battlefield selection used by a search count can require tapped objects independently of type and controller. A public battlefield choice can require tapped or untapped objects independently of the operation that follows.",
+      "lowering": "ObjectsInSetTapped filters the existing bounded object set. Battlefield region selection excludes phased-out objects before tap-state filtering. The shared tap-state selector filters the candidate set before the choice.",
+      "evidence": "foundation.library_movement.spell_search_tapped_creature_count, foundation.bounded_public_choices.activation_returns_tapped_land, foundation.bounded_public_choices.activation_without_tapped_land"
+    },
+    "ObjectFilter::Token": {
+      "status": "partial",
+      "scope": "A creature entry trigger can exclude tokens independently of the Creature type filter. A battlefield death can distinguish a departing token from a nontoken permanent.",
+      "lowering": "Use the complement of token identity on the entering permanent's card-like representation. Test the last-known permanent’s token status on the first graveyard arrival.",
+      "evidence": "foundation.bounded_public_choices.entry_actor_chooses_land, foundation.bounded_public_choices.token_entry_skips_choice, foundation.stack.death_trigger_nontoken"
+    },
+    "ObjectRef::EventSubject": {
+      "status": "partial",
+      "scope": "A cast observer can copy the exact spell that caused the trigger. Removing that spell retains its last-known stack incarnation. The same captured spell can be countered without targeting.",
+      "lowering": "Bind the public stack object through the event capture. The shared stack copy program reads the captured spell and preserves its announced choices. Copy uses the last-known stack values if the observed spell has left. Counter requires the live stack incarnation.",
+      "evidence": "foundation.stack.observed_spell_copy_after_counter, foundation.stack.optional_copy_permanent_spell, foundation.stack.optional_copy_retarget, foundation.stack.cast_trigger_limits_independent, foundation.stack.counter_observed_spell_departed, foundation.stack.counter_observed_spell_unlimited"
+    },
+    "ObjectRef::Source": {
+      "status": "partial",
+      "scope": "An activated damage ability can exclude its own source’s exact battlefield incarnation.",
+      "lowering": "The invocation binds its original source as a typed Object parameter. A returning card has a new reference and remains eligible for damage.",
+      "evidence": "foundation.keyword_damage.exact_source_exclusion, foundation.keyword_damage.reentered_source"
+    },
+    "ObjectRef::Target": {
+      "status": "partial",
+      "scope": "Reference the first announced object at slot zero in a private inspection.",
+      "lowering": "The program reads the bound Target register after ValidateTarget.",
+      "evidence": "foundation.casting.inspect_face_down_creature, foundation.casting.inspect_face_up_before_resolution"
+    },
+    "ObjectSet::Difference": {
+      "status": "partial",
+      "scope": "The remainder of an inspected set can subtract the before-incarnation of the selected card's hand move. When the excluded set is the exact before-incarnations of a completed zone move, a subsequent library membership filter also excludes those incarnations. The live remainder can feed an ordered move or library placement.",
+      "lowering": "Keep the remaining observed incarnations for a separate library-bottom order or a simultaneous graveyard arrival.",
+      "evidence": "foundation.library_movement.inspection_hand_then_bottom, foundation.library_movement.inspection_hand_then_graveyard, foundation.library_movement.observed_window_exile_remainder, foundation.library_movement.observed_window_random_bottom, foundation.library_movement.observed_window_chosen_bottom, foundation.library_movement.observed_window_split_moves"
+    },
+    "ObjectSet::InZone": {
+      "status": "partial",
+      "scope": "Filter a retained observation by its original region after the selected cards have moved. The same live set can feed a required permutation. A committed movement result can be restricted to arrivals still in a public zone.",
+      "lowering": "ObjectsInSetInRegion keeps live original incarnations in input order. The selector queries membership directly and preserves the unaffected library tail. Apply the existing membership selector to the arrival capture before planning the next move.",
+      "evidence": "foundation.library_movement.observed_window_exile_remainder, foundation.library_movement.observed_window_random_bottom, foundation.library_movement.observed_window_random_short_library, foundation.library_movement.observed_window_chosen_bottom, foundation.library_movement.observed_window_split_moves, foundation.move_successors.control, foundation.move_successors.partial_targets, foundation.move_successors.meld_components"
+    },
+    "ObjectSet::Matching": {
+      "status": "partial",
+      "scope": "A fixed private library observation can be restricted to card types, their complements, and a fixed maximum mana value before selection. A single fixed power comparison may further restrict the set. A disjunction can combine distinct supported predicates over the same retained observation. The before-incarnations of a destruction result can be filtered by permanent type, control, and token status.",
+      "lowering": "Evaluate each filter over the retained ObjectSet. The resulting subset feeds the selection, while remainder operations keep the original observation as their input. Apply the shared object selectors to the retained result.",
+      "evidence": "foundation.library_movement.observed_filter_mana_value, foundation.library_movement.observed_filter_optional_reveal, foundation.library_movement.observed_filter_excluded_types, foundation.library_movement.observed_filter_tapped_lands, foundation.library_movement.observed_filter_maximum_power, foundation.library_movement.observed_filter_minimum_power, foundation.library_movement.observed_alternative_type_subtype, foundation.library_movement.observed_alternative_historic, foundation.library_movement.observed_alternative_conjunction, foundation.library_movement.observed_double_faced_card, foundation.library_movement.observed_mana_cost_contains_x, foundation.movement_results.last_controller, foundation.movement_results.tokens_excluded"
+    },
+    "ObjectSet::Observed": {
+      "status": "partial",
+      "scope": "A selection can read the exact live library cards previously inspected by its chooser. An optional singleton move can consume a direct or library-scoped observation. An adjacent equivalent top selection resolves to the same bound snapshot. The original observation survives the first zone move and supplies its still-live members to exile or random library placement.",
+      "lowering": "Validate the observation result binding and restrict candidate eligibility to the observed incarnations. Select the ordered top prefix once, inspect that ObjectSet, and pass it as the private choice domain.",
+      "evidence": "foundation.library_movement.inspection_hand_then_bottom, foundation.library_movement.inspection_colorless_filter, foundation.library_movement.observed_card_spell_moves_top, foundation.library_movement.observed_card_entry_moves_top, foundation.library_movement.observed_window_exile_remainder, foundation.library_movement.observed_window_random_bottom"
+    },
+    "ObjectSet::One": {
+      "status": "partial",
+      "scope": "A single announced object supplies the only card to inspect.",
+      "lowering": "Use the bounded scalar inspection action with the announced target and resolving viewer.",
+      "evidence": "foundation.casting.inspect_face_down_creature, foundation.casting.inspect_face_up_before_resolution"
+    },
+    "ObjectSet::Selected": {
+      "status": "partial",
+      "scope": "Bind exact incarnations from a controller library search. The set supports reveal, simultaneous movement to hand or battlefield, shuffle exclusion, and ordered library placement in the supported resolution contexts. A selection can supply an ordered set for a simultaneous graveyard move or a set for face-up exile. A public battlefield choice can bind an exact set for simultaneous movement. The exact public selection can also feed a tap-state change.",
+      "lowering": "A typed ObjectSet parameter or mode-local capture carries the choice. Later instructions read that set without re-querying the library. The public choice capture is read by its independent movement instruction. The selected set register becomes the state-change operand.",
+      "evidence": "foundation.library_movement.evolving_wilds, basic_land_selection_moves_only_the_chosen_incarnation_before_shuffling, foundation.library_movement.selected_top, foundation.library_movement.spell_selected_top, foundation.library_movement.spell_orders_selected_creatures, foundation.library_movement.entry_orders_goblins, foundation.library_movement.spell_moves_two_tapped, foundation.library_movement.activation_moves_two_to_hand, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_search_then_return, foundation.library_movement.modal_destroy_then_search, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_subtypes_after_sacrifice, foundation.library_movement.entry_search_subtype_alternatives, foundation.library_movement.spell_search_subtype_alternatives, foundation.library_movement.spell_search_orders_graveyard_arrivals, foundation.library_movement.spell_search_moves_to_exile, foundation.public_object_selection.entry_returns_chosen_to_owner, foundation.public_object_selection.entry_uses_available_creatures, foundation.bounded_public_choices.choose_across_controllers"
+    },
+    "ObjectSet::Take": {
+      "status": "partial",
+      "scope": "Take a fixed number from the top of the controller's or an announced player's library, including a short or empty library.",
+      "lowering": "Limit expansion to the available library prefix. Retain its order and incarnations for the inspection.",
+      "evidence": "foundation.library_movement.inspection_hand_then_bottom, foundation.library_movement.inspection_entry_short_library, foundation.library_movement.inspection_graveyard_empty, foundation.library_movement.private_inspection_activated, foundation.library_movement.private_inspection_entry_library"
+    },
+    "ObjectSet::Targets": {
+      "status": "partial",
+      "scope": "The first announced group can bind a bounded set of permanent targets to tap, untap, counter placement or destruction. The group can use exact announced X in a spell or a named source-counter maximum in an activation. The same announced group can also supply a movement result, including when no targets were selected.",
+      "lowering": "Select the initially legal announced targets once. Counter proposals consume the target set directly. Tap state and destruction project the objects from that set and apply the corresponding bounded action. The movement instruction receives the collected legal object identities before any zone change.",
+      "evidence": "foundation.bounded_tap_state.three_creatures, foundation.bounded_tap_state.announced_x, foundation.bounded_tap_counters.partial_targets, foundation.bounded_counter_placement.entry_self_and_other, foundation.bounded_destruction.simultaneous, foundation.dynamic_target_count.announced_x, foundation.dynamic_target_count.source_counter_maximum, foundation.move_successors.partial_targets, foundation.move_successors.two_targets, foundation.move_successors.zero_targets"
+    },
+    "ObjectSet::Transition": {
+      "status": "partial",
+      "scope": "The Before phase of a previously bound destruction result is available to later object counts. A spell can also bind Before and After from an ordinary Move.",
+      "lowering": "Bind the destruction result by its AST ID. Committed destruction transitions supply their last-known references, including those redirected to a different destination. Read the departures from the result register and the completed arrivals from its typed capture. One retired object can produce multiple arrivals.",
+      "evidence": "foundation.movement_results.redirected_destruction, foundation.movement_results.choice_resume, foundation.movement_results.last_controller, foundation.movement_results.tokens_excluded, foundation.move_successors.control, foundation.move_successors.token_and_draw, foundation.move_successors.two_targets, foundation.move_successors.meld_components"
+    },
+    "ObjectSet::Zone": {
+      "status": "partial",
+      "scope": "Simultaneous damage can read the shared battlefield permanent set qualified by creature type, a registered keyword predicate, and attacking. A public choice can read the shared battlefield filtered by control, type, color, or exact source exclusion. Private observation can read the complete hand of an announced player. A cardinality query can read the ability controller’s graveyard as a card set. An exile count can examine card types and ownership in the shared region. A full hand count can measure the ability controller’s hand.",
+      "lowering": "Resolve the shared battlefield and hand the filtered ObjectSet to the damage proposals. The choice consumes the bounded result of the independent selectors. InspectHand uses the announced player as the hand owner and the ability controller as the viewer. Use the controller argument when resolving the graveyard. The selector operates on that region’s members. Apply the exile filters before measuring the set. The hand uses a public count query.",
+      "evidence": "foundation.keyword_damage.attack_and_keyword, foundation.keyword_damage.announced_and_current_keyword, foundation.public_object_selection.entry_excludes_source, foundation.public_object_selection.entry_selects_either_color, foundation.public_object_selection.upkeep_selects_colored_creature, foundation.library_movement.private_inspection_entry_hand, foundation.graveyard_count.after_response, foundation.graveyard_count.type_union, foundation.additive_object_counts.owned_exile_and_graveyard, foundation.additive_object_counts.current_hand_size"
+    },
+    "ObjectState::DoubleFaced": {
+      "status": "partial",
+      "scope": "A private observation can select double-faced cards from the library, including modal cards, transforming cards and meld components.",
+      "lowering": "A bounded card-property selector reads the typed layout and identifies a physical meld component from its layout relation.",
+      "evidence": "foundation.library_movement.observed_double_faced_card"
+    },
+    "ObjectState::FaceDown": {
+      "status": "partial",
+      "scope": "Require a face-down creature for an announced target. Turning it face up invalidates that target.",
+      "lowering": "The battlefield predicate checks face orientation while retaining current creature characteristics.",
+      "evidence": "foundation.casting.inspect_face_down_creature, foundation.casting.inspect_face_up_before_resolution"
+    },
+    "ObjectState::HasX": {
+      "status": "partial",
+      "scope": "A private observation can select a library card whose mana cost contains X. The symbols on both split halves are visible in the library. A spell-cast trigger can test the cost of the spell actually cast, including when its chosen X is zero.",
+      "lowering": "Library selection and spell-cast observation use the same card-property query. The cast observation reads the mana-cost symbols from the exact stack reference. Its predicate composes with controller scope and the independently lowered resolution.",
+      "evidence": "foundation.library_movement.observed_mana_cost_contains_x, foundation.combat.cast_with_x_unblockable, foundation.combat.cast_with_x_blocking_controls"
+    },
+    "Operation::ChooseObjects": {
+      "status": "partial",
+      "scope": "A source-entry, source-attack, or controller-upkeep trigger can choose a fixed required number of matching permanents, taking all eligible permanents on a shortfall. The same public choice can bind up to a fixed number of objects. A targeted spell can offer the same public choice after its counter instruction has committed. An activated ability can offer the same mandatory battlefield choice. A targeted spell can offer it after returning a different object to its owner's hand. An upkeep, spell-cast, source-attack or nontoken creature-entry trigger can give its observed player the same public choice. A controller can select a mandatory single card from a privately inspected library prefix. A mandatory inspected-object choice can belong to one announced mode. A fixed AsManyAsCan choice can take several cards from a retained top-library observation. A bounded choice can consume a filtered observation and supply reveal, movement, and remainder ordering independently. An observed-set choice can omit movement constraints while its result still feeds a later move.",
+      "lowering": "A typed public continuation captures exact chosen objects separately from the operation that consumes them. One public continuation supports both required and up-to cardinality. Recipient restoration skips the committed counter, then builds the prompt from the current public objects. The choice rebuild uses current battlefield objects after the committed return. The trigger occurrence supplies the typed chooser and the continuation keeps that binding through recipient restoration. The prompt uses the actual candidates in the observed prefix and refuses a decline when a candidate exists. Use only the currently selected mode's chooser policy and predicate when presenting or resuming the choice. Only the filtered set feeds the choice. The original observation remains available to subsequent instructions. A supplied movement constraint is validated independently from the choice's cardinality and filter.",
+      "evidence": "foundation.public_object_selection.entry_uses_available_creatures, foundation.public_object_selection.entry_excludes_source, foundation.public_object_selection.upkeep_selects_colored_creature, foundation.public_object_selection.attack_excludes_source, foundation.bounded_public_choices.choose_across_controllers, foundation.bounded_public_choices.untap_none, foundation.bounded_public_choices.untap_no_eligible_lands, foundation.bounded_public_choices.counter_then_untap, foundation.bounded_public_choices.uncounterable_then_untap, foundation.bounded_public_choices.activation_returns_tapped_land, foundation.bounded_public_choices.return_target_then_untap, foundation.bounded_public_choices.upkeep_player_chooses, foundation.bounded_public_choices.caster_chooses_land, foundation.bounded_public_choices.defending_player_chooses, foundation.bounded_public_choices.entry_actor_chooses_land, foundation.library_movement.inspection_hand_then_bottom, foundation.library_movement.inspection_required_cannot_decline, foundation.library_movement.inspection_entry_short_library, foundation.library_movement.modal_inspection_selected, foundation.library_movement.modal_inspection_sibling_target, foundation.library_movement.modal_inspection_second_mode, foundation.library_movement.observed_window_random_bottom, foundation.library_movement.observed_window_random_short_library, foundation.library_movement.observed_filter_optional_reveal, foundation.library_movement.observed_filter_mana_value, foundation.library_movement.observed_filter_excluded_types, foundation.library_movement.observed_any_number_chosen, foundation.library_movement.observed_any_number_declined, foundation.library_movement.observed_filter_maximum_power, foundation.library_movement.observed_filter_minimum_power, foundation.library_movement.modal_inspection_any_number, foundation.library_movement.observed_alternative_type_subtype, foundation.library_movement.observed_alternative_historic, foundation.library_movement.observed_alternative_conjunction, foundation.library_movement.observed_double_faced_card, foundation.library_movement.observed_mana_cost_contains_x"
+    },
+    "Operation::Counter": {
+      "status": "partial",
+      "scope": "A spell with one mandatory stack target can counter it to the owner's graveyard before a public choice. The ordinary spell and noncreature spell predicates both lower. A cast observer can also counter the exact spell that caused the trigger.",
+      "lowering": "The existing target validator and stack counter execute before the public prompt. Only a legal target reaches that continuation, including a legal uncounterable spell. Bind the captured stack object without announcing a target. An object that has left the stack supplies no counterable reference.",
+      "evidence": "foundation.bounded_public_choices.counter_then_untap, foundation.bounded_public_choices.uncounterable_then_untap, foundation.bounded_public_choices.illegal_target_skips_untap, foundation.stack.cast_trigger_limits_independent, foundation.stack.counter_observed_spell_departed, foundation.stack.counter_observed_spell_unlimited"
+    },
+    "Operation::CopyOnStack": {
+      "status": "partial",
+      "scope": "Single copies can use an announced instant or sorcery target, or the spell captured by a cast observer. The observer can copy mandatorily or offer its controller an optional copy.",
+      "lowering": "Lower the captured operand to the same typed stack-copy action used by cast and delayed-copy triggers. Choices use the captured spell's stack state. The copied permanent spell uses the ordinary permanent spell resolution.",
+      "evidence": "foundation.targeted-spell-copy.twincast-opponents-spell, foundation.stack.observed_spell_copy_after_counter, foundation.stack.optional_copy_permanent_spell, foundation.stack.optional_copy_declined, foundation.stack.optional_copy_retarget"
+    },
+    "Operation::CreateContinuousEffect": {
+      "status": "partial",
+      "scope": "An activated ability or spell-cast trigger can make its source unblockable until the end of the turn. A snapshot pump with counted operands can resolve as a targeted spell or spell mode, an activation, or a source-entry or source-attack trigger.",
+      "lowering": "The prohibition lowers separately from the cast observation. The resolution captures its source incarnation and creates the existing combat restriction contribution with an explicit end-of-turn duration. The existing temporary characteristic contribution consumes the signed captured operands.",
+      "evidence": "foundation.combat.cast_with_x_unblockable, foundation.combat.cast_with_x_blocking_controls, foundation.counted_pump.graveyard_snapshot, foundation.counted_pump.equal_axes, foundation.counted_pump.negative_axes, foundation.counted_pump.independent_axes, foundation.counted_pump.source_activation, foundation.counted_pump.entry_trigger, foundation.counted_pump.attack_trigger, foundation.counted_pump.modal_count"
+    },
+    "Operation::CreateTokens": {
+      "status": "partial",
+      "scope": "Create a fixed number of registered Food tokens for the controller on exact-source entry and unrestricted departure. Create registered or defined tokens for the ability controller with a count evaluated at resolution. The quantity can come from battlefield or graveyard filters and can be zero. Tapped arrival is independent of the quantity.",
+      "lowering": "Each trigger registers the same verified token creation program. Lower the count as a separate integer operand and pass it to the ordinary token proposal alongside the definition, controller, and entry flag. A combat-damage trigger binds the observed player separately from the creation recipient and count controller.",
+      "evidence": "foundation.source_trigger_alternatives.entry_and_leave_food, foundation.counted_tokens.entry_and_zero, foundation.counted_tokens.graveyard_name, foundation.counted_tokens.sacrifice_cost, foundation.counted_tokens.shared_battlefield, foundation.counted_tokens.tapped_selection, foundation.counted_tokens.upkeep_controller, foundation.counted_tokens.combat_controller"
+    },
+    "Operation::CreateDelayedTrigger": {
+      "status": "partial",
+      "scope": "Schedule a fixed controller draw at the beginning of the next turn's upkeep after a library inspection. A trigger on the source attacking or blocking can schedule a source sacrifice at end of combat.",
+      "lowering": "Link a capture-free draw program and register it with ScheduleProgram at the next any-player upkeep boundary. Register the linked sacrifice program with the boundary and the exact captured source incarnation.",
+      "evidence": "foundation.library_movement.private_inspection_delayed_draw, foundation.combat.end_of_combat_sacrifice_blocker, foundation.combat.decayed_sacrifice, foundation.combat.decayed_loses_abilities"
+    },
+    "Operation::DealDamage": {
+      "status": "partial",
+      "scope": "Preventable source-attributed damage can deal a fixed or announced-X amount to each creature in a shared battlefield selection. A creature recipient filter can test a registered keyword, exclude that keyword, or combine a keyword test with attacking. Spell, mode, activation, source-entry and source-death contexts can reuse the operation. The creature recipient set can exclude the source independently of the player recipients, and a battlefield departure can trigger the same operation. One announced target can receive the fixed damage from exact-source attack or departure. A single announced target can receive damage measured by an independently lowered battlefield or graveyard set.",
+      "lowering": "The compiled program selects the creatures before proposing one simultaneous collection of damage events. A subsequent draw or a separate mode composes with the same operation. Each event uses the normal typed target and damage program. Validate the target, query the cardinality and pass it to the existing damage proposal. A following scry composes with that proposal through the ordered program binder.",
+      "evidence": "foundation.keyword_damage.announced_and_current_keyword, foundation.keyword_damage.absent_keyword, foundation.keyword_damage.activation_x, foundation.keyword_damage.attack_and_keyword, foundation.keyword_damage.source_entry, foundation.keyword_damage.source_death, foundation.keyword_damage.draw_after_damage, foundation.keyword_damage.modal_selected_filter, foundation.keyword_damage.shadow_filter, foundation.keyword_damage.exact_source_exclusion, foundation.keyword_damage.reentered_source, foundation.keyword_damage.required_keyword_and_source, foundation.keyword_damage.entry_and_nondeath_departure, foundation.keyword_damage.separate_player_recipients, foundation.source_trigger_alternatives.entry_and_leave_target, foundation.count_scaled_damage.controlled_mountains, foundation.count_scaled_damage.entry_after_response, foundation.count_scaled_damage.then_scry, foundation.count_scaled_damage.modal_creatures"
+    },
+    "Operation::Destroy": {
+      "status": "partial",
+      "scope": "A spell, activation, source-entry trigger or source-attack trigger can destroy a fixed bounded group of announced permanents. Fixed controller life changes are independent instructions. An activation or attack trigger can also destroy a single target before changing counters on its source. A spell can separately bind the before-incarnations actually destroyed from a filtered battlefield set.",
+      "lowering": "Select initially legal announced targets before running the effects. Project them to an object set for the destruction action and apply indestructibility and regeneration when planning the batch. The scalar form binds the target and source separately. Existing trigger capture supplies the defending player to announcement and revalidation. Stage the chosen replacements and write the exact matching committed moves into a result register.",
+      "evidence": "foundation.bounded_destruction.simultaneous, foundation.bounded_destruction.partial_then_life_loss, foundation.bounded_destruction.entry_targets, foundation.bounded_destruction.after_sacrifice_cost, foundation.ordered_object_effects.altar_of_shadows_destroys_target, foundation.ordered_object_effects.altar_of_shadows_indestructible_target, foundation.ordered_object_effects.altar_of_shadows_illegal_target, foundation.ordered_object_effects.altar_of_shadows_departed_source, foundation.ordered_object_effects.grimgrin_activation_and_attack, foundation.movement_results.redirected_destruction, foundation.movement_results.choice_resume, foundation.movement_results.tapped_selection"
+    },
+    "Operation::Draw": {
+      "status": "partial",
+      "scope": "Fixed counts in ordered player effects, including a bound target player and the resolving controller. A fixed draw for the controller can run after exact-source entry or death. Controlled entry observers can draw a fixed count for their controller after qualifying. A selected death can draw for the controller determined before the zone change. Fixed draws can resolve for the active player or ability controller through the shared step trigger. A counted draw may run before or after other player effects in an ordered spell.",
+      "lowering": "ProposalKind::Draw through the ordered player effect builder. Bind the controller in the trigger and reuse the fixed draw proposal. Lower the same fixed controller draw instruction used by cast observers. Use the same fixed controller draw proposal with the captured trigger controller. The draw operation reads its typed player operand and bounded count independently of the observed boundary. Keep the draw and each later proposal separate so replacements can change the facts the later instruction reads.",
+      "evidence": "foundation.fixed_draw_loss.adventure, foundation.fixed_draw_loss.targeted-entry, foundation.keyword_damage.draw_after_damage, foundation.source_trigger_alternatives.artifact_entry_and_death_draw, foundation.stack.entry_trigger_same_batch, foundation.stack.entry_trigger_mana_value, foundation.stack.entry_trigger_subtype, foundation.stack.death_trigger_simultaneous_sources, foundation.stack.death_trigger_spent_source, foundation.turn.turn_effect_active_player_draw, foundation.turn.turn_effect_first_main_draw, foundation.ordered_player_counts.dredge_before_graveyard_count, foundation.ordered_player_counts.controller_graveyard, foundation.ordered_player_counts.draw_before_hand_count"
+    },
+    "Operation::GainLife": {
+      "status": "partial",
+      "scope": "Fixed controller life gain in a composed resolution. Fixed controller life gain can also run after exact-source entry or departure. Fixed life gains on turn triggers can go to the ability controller while an opponent is active. Controller or target life gain may use a battlefield or graveyard count multiplied by a fixed positive factor. A fixed or counted draw or life gain can precede a counted gain in the same spell.",
+      "lowering": "ProposalKind::LifeChange through the ordered player effect builder. Use the ordinary controller-bound trigger life change per event. The life proposal uses the retained controller as its typed player operand. Feed the checked numeric result and the independent recipient to one life-change proposal. Bind the gain recipient separately and evaluate the count after the earlier proposal commits.",
+      "evidence": "foundation.cohort.draw_life, foundation.source_trigger_alternatives.entry_and_leave_life, foundation.turn.turn_effect_upkeep_controller_life, foundation.turn.turn_effect_end_step_drain, foundation.count_scaled_life.activation_elves, foundation.count_scaled_life.entry_artifacts, foundation.count_scaled_life.graveyard_response, foundation.count_scaled_life.target_controls_count, foundation.count_scaled_life.target_gains, foundation.ordered_player_counts.draw_before_hand_count, foundation.ordered_player_counts.target_life_events"
+    },
+    "Operation::LookAt": {
+      "status": "partial",
+      "scope": "The resolving controller can privately inspect a fixed top library prefix or an announced player's hand. The library owner can be the controller or an announced player or opponent. A spell, activation, or exact-source entry trigger binds the viewer and the inspected player separately. A next-upkeep draw can follow a library observation. Existing inspection, selection, and placement sequences include a selected single spell mode. An announced face-down creature can also be inspected without changing its orientation. A later optional zone move can use the exact observed top card, including when the inspected library is empty.",
+      "lowering": "InspectLibraryTop and InspectHand grant knowledge to their viewer using typed player operands. Trigger validation binds the announced player independently of the viewer. ScheduleProgram registers the linked draw separately. Staged inspection retains exact card incarnations for selection and remainder placement. InspectObject reads the validated target and records a private knowledge grant for that incarnation. The typed top-library inspection also accepts a previously selected top prefix and grants private knowledge of those exact objects.",
+      "evidence": "foundation.library_movement.inspection_hand_then_bottom, foundation.library_movement.inspection_entry_short_library, foundation.library_movement.inspection_hand_then_graveyard, foundation.library_movement.inspection_graveyard_empty, foundation.library_movement.modal_inspection_selected, foundation.library_movement.modal_inspection_sibling_drain, foundation.library_movement.modal_inspection_second_mode, foundation.library_movement.private_inspection_activated, foundation.library_movement.private_inspection_entry_library, foundation.library_movement.private_inspection_entry_hand, foundation.library_movement.private_inspection_delayed_draw, foundation.casting.inspect_face_down_creature, foundation.casting.inspect_face_up_before_resolution, foundation.library_movement.observed_card_spell_moves_top, foundation.library_movement.observed_card_entry_moves_top, foundation.library_movement.observed_card_activation_declines, foundation.library_movement.observed_card_spell_empty_library, foundation.library_movement.observed_card_activation_exiles_top, foundation.library_movement.modal_inspection_any_number"
+    },
+    "Operation::LoseLife": {
+      "status": "partial",
+      "scope": "Fixed life loss for the same bound player as an earlier draw or for the controller after destruction of a bounded target group. A fixed loss for each opponent can compose with a separately lowered fixed controller gain on a turn trigger.",
+      "lowering": "ProposalKind::LifeChange through the ordered player effect builder. Bind the controller independently of the announced object group. Use the bounded opponent life-loss program in source order and keep the controller bound for the following instruction.",
+      "evidence": "foundation.fixed_draw_loss.adventure, foundation.fixed_draw_loss.targeted-entry, foundation.turn.turn_effect_end_step_drain, foundation.bounded_destruction.partial_then_life_loss"
+    },
+    "Operation::Keyword": {
+      "status": "partial",
+      "scope": "A selected death trigger can execute the controller’s Investigate action.",
+      "lowering": "Lower the keyword independently to the same Clue creation used by other resolution contexts.",
+      "evidence": "foundation.stack.death_trigger_nontoken"
+    },
+    "Operation::Mill": {
+      "status": "partial",
+      "scope": "Mill a fixed number of cards for the controller on exact-source entry and death. An announced player can mill a rounded or unrounded amount computed at resolution in a spell or source-attack trigger.",
+      "lowering": "Use the same bounded top-of-library selection and simultaneous graveyard moves for fixed and counted quantities. Bind the announced recipient independently of the computed amount.",
+      "evidence": "foundation.source_trigger_alternatives.entry_and_death_mill, foundation.rounded_counts.attack_mill_rounds_up, foundation.rounded_counts.mill_controller_count, foundation.rounded_counts.spell_mill_rounds_down"
+    },
+    "Operation::Move": {
+      "status": "partial",
+      "scope": "Move the exact library selection simultaneously to the owners’ hands or the controller’s battlefield with ordinary or tapped arrival. The bounded result can be empty. A public battlefield selection can move simultaneously to its owners’ hands. A single mandatory battlefield target can move to its owner's hand before an independent public choice. The controller can move a selected inspected card into hand and put the exact remainder into the graveyard. A singleton library observation can supply an optional move to the owner's graveyard or to face-up exile. A later move can use the live library members of an earlier observation as its own operand. A simultaneous graveyard move can consume a separate ordered remainder binding. A spell can move surviving announced targets and separately move the exact arrivals to the battlefield under their owners’ or its controller’s control.",
+      "lowering": "A simultaneous block emits ZoneMove proposals from the bound ObjectSet. The transaction stages the optional reveal and movement before the subsequent shuffle. Movement reads the bound set and proposes a zone move for each selected incarnation. The typed proposal commits before candidate enumeration. Recipient reconstruction binds the earlier owner from public last-known information. Resolve the selected card's owner and hand separately from the destination and order of the remaining live incarnations. Ordinary movement reads the chosen permutation after the earlier selection has moved. Stage the rest of the spell after capturing the actual batch. A later move selects its own operands and uses the shared planner.",
+      "evidence": "foundation.library_movement.evolving_wilds, basic_land_selection_moves_only_the_chosen_incarnation_before_shuffling, foundation.library_movement.spell_moves_two_tapped, foundation.library_movement.spell_moves_after_cost, foundation.library_movement.spell_moves_to_hand, foundation.library_movement.entry_moves_to_hand, foundation.library_movement.activation_moves_two_to_hand, foundation.library_movement.spell_move_finds_nothing, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_destroy_then_search, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_subtypes_after_sacrifice, foundation.library_movement.entry_search_subtype_alternatives, foundation.library_movement.spell_search_subtype_alternatives, foundation.public_object_selection.entry_returns_chosen_to_owner, foundation.public_object_selection.entry_uses_available_creatures, foundation.bounded_public_choices.return_target_then_untap, foundation.bounded_public_choices.removed_target_skips_untap, foundation.library_movement.inspection_hand_then_graveyard, foundation.library_movement.inspection_graveyard_empty, foundation.library_movement.observed_card_spell_moves_top, foundation.library_movement.observed_card_entry_moves_top, foundation.library_movement.observed_card_activation_exiles_top, foundation.library_movement.observed_window_exile_remainder, foundation.library_movement.observed_window_random_bottom, foundation.library_movement.observed_window_split_moves, foundation.move_successors.control, foundation.move_successors.token_and_draw, foundation.move_successors.partial_targets, foundation.move_successors.two_targets, foundation.move_successors.meld_components"
+    },
+    "Operation::ReorderLibrary": {
+      "status": "partial",
+      "scope": "Place an exact ordered object set on either library edge. A spell or mandatory source-entry trigger with multiple selected cards offers a separate ordering decision after the preceding reveal and shuffle. A printed spell can place the exact remainder of its inspected window on the bottom in a chosen order. A live library set can be moved to a library edge in a random order without disturbing the relative order of other cards. A second selection can order the surviving observation after multiple selected cards move to hand.",
+      "lowering": "ActionKind::ReorderLibraryObjects reads the bound library owner and ordered objects. It applies to the staged library and preserves the other cards’ relative order. Commit the selected card's hand move first. Resume ordering with the remaining inspected incarnations.",
+      "evidence": "foundation.library_movement.selected_top, foundation.library_movement.spell_selected_top, foundation.library_movement.spell_orders_selected_creatures, foundation.library_movement.spell_orders_any_number, ordered_library_edits_place_exact_cards_after_shuffling, foundation.library_movement.entry_orders_goblins, foundation.library_movement.entry_orders_dwarves, foundation.library_movement.inspection_hand_then_bottom, foundation.library_movement.inspection_colorless_filter, foundation.library_movement.modal_inspection_second_mode, foundation.library_movement.observed_window_random_bottom, foundation.library_movement.observed_window_random_short_library, foundation.library_movement.observed_window_chosen_bottom"
+    },
+    "Operation::Reveal": {
+      "status": "partial",
+      "scope": "Reveal an exact selected set of library cards to all players before ordered library operations. An optional choice can reveal only the cards taken from a private observation.",
+      "lowering": "ProposalKind::Reveal reads the bound ObjectSet and the participating players. The proposal reads the selected set and the player set before the move.",
+      "evidence": "foundation.library_movement.selected_top, foundation.library_movement.spell_selected_top, foundation.library_movement.spell_moves_to_hand, foundation.library_movement.activation_moves_two_to_hand, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.entry_search_subtype_alternatives, foundation.library_movement.spell_search_subtype_alternatives, foundation.library_movement.observed_filter_optional_reveal, foundation.library_movement.observed_filter_excluded_types"
+    },
+    "Operation::Search": {
+      "status": "partial",
+      "scope": "Controller library searches bind a bounded set for spells, activated abilities, mandatory source-entry triggers and Saga chapters, and optional source-entry searches. Selected spell modes can bind a card-type search with an optional supertype predicate at the resolving instruction. An activated search can bind subtype alternatives after a separate creature payment. Controller library searches can filter by an exact name or name alternatives. Optional source-entry searches can use independent filters and bind multiple cards. An unqualified bounded search requires the available cards within its count. A spell or activation can bind its announced target player separately as chooser or library owner. A search may choose from its bound library using a numeric bound computed independently from its filter or its chooser.",
+      "lowering": "A typed resolution choice binds exact card incarnations or an empty set. Optional entry prompts precede private candidate offers. Casting and activation cost choices are separate from the search result. A mode uses a private continuation that stores the result for later independent operations. Searches composed from subtype alternatives and a qualifying type use the same private continuation across spell, entry-trigger and activated resolution. The typed search binds the chosen object's exact incarnation from the identified library. The decision and candidate identities are private to its chooser. The numeric operand accepts the announced-X register or the shared cardinality query over a selected battlefield set.",
+      "evidence": "foundation.library_movement.evolving_wilds, foundation.library_movement.selected_top, foundation.library_movement.selected_none, foundation.library_movement.selected_declined, foundation.library_movement.spell_selected_top, foundation.library_movement.spell_search_finds_nothing, foundation.library_movement.entry_search_finds_nothing, foundation.library_movement.spell_moves_after_cost, foundation.library_movement.activation_moves_after_life_payment, foundation.library_movement.chapter_moves_to_hand, foundation.library_movement.modal_search_two_basic_lands, foundation.library_movement.modal_search_then_return, foundation.library_movement.modal_destroy_then_search, foundation.library_movement.modal_search_no_basic_lands, foundation.library_movement.activation_search_subtype_alternatives, foundation.library_movement.activation_search_conjoined_filters, foundation.library_movement.activation_search_text_changed_subtype, foundation.library_movement.activation_search_subtypes_after_sacrifice, foundation.library_movement.entry_search_subtype_alternatives, foundation.library_movement.spell_search_subtype_alternatives, foundation.library_movement.activation_search_named_card, foundation.library_movement.activation_search_named_alternatives, foundation.library_movement.activation_search_named_alternatives_empty, foundation.library_movement.entry_search_mana_value_equal, foundation.library_movement.entry_search_mana_value_multiple, foundation.library_movement.activation_search_announced_mana_value, foundation.library_movement.spell_search_announced_mana_value, foundation.library_movement.entry_search_split_mana_value, foundation.library_movement.spell_search_required_to_graveyard, foundation.library_movement.spell_search_orders_graveyard_arrivals, foundation.library_movement.spell_search_moves_to_exile, foundation.library_movement.spell_search_opponents_library, foundation.library_movement.activation_target_searches_own_library, foundation.library_movement.spell_search_announced_count, foundation.library_movement.spell_search_controlled_subtype_count"
+    },
+    "Operation::SetTapped": {
+      "status": "partial",
+      "scope": "A source-entry trigger can untap a chosen set of tapped lands from the shared battlefield. A targeted spell can untap the set selected after the counter instruction. A scalar source tap or untap can run in an ordered activation or an exact-source attack trigger. A scalar tap or untap can use the same announced battlefield target as an adjacent fixed counter placement in a spell, activation or source-entry trigger. A bounded announced target group can supply all recipients for a standalone tap or untap or for an instruction in a sequence. Spell tap groups include a cardinality fixed by announced X.",
+      "lowering": "A bounded tap-state action plans changes for the exact selected set and uses the existing replacement and event rules. The same set operand works when the target was legal but the counter was prevented. The ordinary source tap action uses the live source incarnation. The resolution cursor commits its proposal and replacements before the next effect. The target tap state action consumes the bound target register. Resolution validates the announced target at the start of the sequence. The bounded form projects the same initially legal targets to the existing object-set tap action.",
+      "evidence": "foundation.bounded_public_choices.choose_across_controllers, foundation.bounded_public_choices.untap_one_of_three, foundation.bounded_public_choices.untap_no_eligible_lands, foundation.bounded_public_choices.counter_then_untap, foundation.bounded_public_choices.uncounterable_then_untap, foundation.effects.boast_untap_counter, foundation.ordered_object_effects.brightfield_mustang_attack, foundation.ordered_object_effects.brightfield_mustang_stun, foundation.ordered_object_effects.grimgrin_activation_and_attack, foundation.ordered_object_effects.tranquilize_tap_and_stun, foundation.ordered_object_effects.burst_of_strength_stun_replacement, foundation.ordered_object_effects.constrictor_sage_renew, foundation.ordered_object_effects.light_the_way_vehicle, foundation.entry-tap-stun.untapped-target, foundation.bounded_tap_counters.two_targets, foundation.bounded_tap_counters.partial_targets, foundation.bounded_tap_counters.entry_mode, foundation.bounded_tap_state.three_creatures, foundation.bounded_tap_state.announced_x, foundation.bounded_tap_state.reject_land, foundation.bounded_tap_state.entry_group"
+    },
+    "Operation::PutCounters": {
+      "status": "partial",
+      "scope": "A selected death can put a fixed positive number of counters on the surviving source. An ordinary fixed-cost activation can compose the same placement with a separate targeted destruction instruction. The same fixed positive source placement can run with source tap state changes or targeted destruction in exact-source attack triggers. Fixed positive counter placement can also use an announced battlefield target in an ordered object sequence or each legal target in one bounded announced group. The bounded form works as a standalone instruction and powers Support.",
+      "lowering": "Use the existing fixed source counter proposal with the death observer and per-instance trigger allowance. A composed activation binds its source as an object and converts it to the proposal recipient. A departed source receives no counters. Each occurrence reads its own counter kind and count. Use the ordinary counter proposal after preceding effects and replacements settle. Counter kind and count become the ordinary counter proposal. A later tap-state instruction can use the same target independently. Each bounded counter instruction proposes a simultaneous counter batch over the shared selection.",
+      "evidence": "foundation.stack.death_trigger_counters, foundation.ordered_object_effects.altar_of_shadows_destroys_target, foundation.ordered_object_effects.altar_of_shadows_indestructible_target, foundation.ordered_object_effects.altar_of_shadows_departed_source, foundation.ordered_object_effects.brightfield_mustang_attack, foundation.ordered_object_effects.brightfield_mustang_stun, foundation.ordered_object_effects.grimgrin_activation_and_attack, foundation.ordered_object_effects.tranquilize_tap_and_stun, foundation.ordered_object_effects.burst_of_strength_stun_replacement, foundation.ordered_object_effects.constrictor_sage_renew, foundation.ordered_object_effects.light_the_way_vehicle, foundation.bounded_tap_counters.two_targets, foundation.bounded_tap_counters.partial_targets, foundation.bounded_tap_counters.entry_mode, foundation.bounded_counter_placement.entry_self_and_other, foundation.bounded_counter_placement.one_of_two, foundation.bounded_counter_placement.reject_zero, foundation.support.partial_illegal, foundation.support.zero_targets_draw, foundation.support.control_support_departed"
+    },
+    "Operation::Sacrifice": {
+      "status": "partial",
+      "scope": "An end-of-combat trigger can ask the parent ability controller to sacrifice the combat source.",
+      "lowering": "The scheduled payload selects the captured source from the controller’s permanents and runs the ordinary batch-sacrifice action.",
+      "evidence": "foundation.combat.end_of_combat_sacrifice_blocker, foundation.combat.decayed_sacrifice"
+    },
+    "Operation::Shuffle": {
+      "status": "partial",
+      "scope": "Whole-library shuffles for the controller or one announced target, including after moving a selected set, and exact exclusions bound by a source-entry or spell search. Additional owner references, player sets and exclusion expressions remain open. A shuffle following a bound search can name the ability controller or the announced target player.",
+      "lowering": "ActionKind::ShuffleLibrary with a typed library owner. Target binding validates the announcement and projects the player into the same operation. The optional ObjectSet excludes live incarnations from the recorded permutation. The shuffle reads its player operand independently of the search chooser.",
+      "evidence": "foundation.library_movement.shuffle_controller, foundation.library_movement.shuffle_target, library_shuffle_resolves_for_the_bound_player, foundation.library_movement.evolving_wilds, library_shuffle_verifies_an_optional_exact_object_set, shuffle_exclusion_permutes_only_other_incarnations_and_authenticates_replay, private_library_shuffle_round_trips_its_excluded_objects, foundation.library_movement.selected_top, foundation.library_movement.selected_none, foundation.library_movement.spell_move_finds_nothing, foundation.library_movement.spell_moves_two_tapped, foundation.library_movement.modal_search_then_return, foundation.library_movement.modal_destroy_then_search, foundation.library_movement.activation_search_conjoined_filters, foundation.library_movement.spell_search_opponents_library_finds_nothing, foundation.library_movement.spell_search_target_library_exile"
+    },
+    "Operation::Surveil": {
+      "status": "partial",
+      "scope": "A source-attack trigger can surveil a fixed count for its controller. Spells, activations, source-entry triggers and upkeep triggers also lower fixed-count surveil in supported contexts. Fixed controller surveil can run after exact-source death as well.",
+      "lowering": "Compose the source attack trigger with the existing ordered library action. The ordered private choice binds its own continuation on each event arm.",
+      "evidence": "foundation.library_movement.source_attacks_surveil, foundation.source_trigger_alternatives.entry_and_death_surveil, foundation.source_trigger_alternatives.entry_surveil_then_cloak_mode"
+    },
+    "PlayerEvent::EntersUnderControl": {
+      "status": "partial",
+      "scope": "A controlled battlefield entry can match a card type, a subtype, or a card type with a fixed power or mana value comparison. It can exclude the source and separately limit the observing ability to once each turn.",
+      "lowering": "Lower one zone-change selector with source-controller scope. Evaluate the entry predicate before consuming the per-instance allowance and enqueueing its separate effect.",
+      "evidence": "foundation.stack.entry_trigger_same_batch, foundation.stack.entry_trigger_power_near_miss, foundation.stack.entry_trigger_mana_value, foundation.stack.entry_trigger_mana_value_near_miss, foundation.stack.entry_trigger_subtype"
+    },
+    "PlayerEvent::PutsOntoBattlefield": {
+      "status": "partial",
+      "scope": "A nontoken creature entering under an observed player's action can trigger a mandatory public choice for that player.",
+      "lowering": "The zone-entry observation locks the battlefield actor and independently tests the nontoken creature characteristics.",
+      "evidence": "foundation.bounded_public_choices.entry_actor_chooses_land, foundation.bounded_public_choices.token_entry_skips_choice"
+    },
+    "PlayerRef::DefendingPlayerOf": {
+      "status": "partial",
+      "scope": "A source-attack trigger can give the source attacker's defending player a mandatory public choice.",
+      "lowering": "The attack occurrence captures the defender of the individual attacker, including the defending player for an attacked planeswalker.",
+      "evidence": "foundation.bounded_public_choices.defending_player_chooses"
+    },
+    "PlayerRef::EventSubject": {
+      "status": "partial",
+      "scope": "A mandatory public choice can reference the active player at upkeep, the caster of any spell, or the player who put a nontoken creature onto the battlefield. In supported turn events, EventSubject identifies the active player at the observed boundary.",
+      "lowering": "The trigger binds the observed player to the public choice's typed player parameter and uses the same value for selection filters. A retained player parameter supplies the recipient for the emitted proposal or mana action.",
+      "evidence": "foundation.bounded_public_choices.upkeep_player_chooses, foundation.bounded_public_choices.caster_chooses_land, foundation.bounded_public_choices.entry_actor_chooses_land, foundation.turn.turn_effect_active_player_draw, foundation.turn.turn_effect_first_main_mana"
+    },
+    "PlayerRef::Target": {
+      "status": "partial",
+      "scope": "A single announced player or opponent target supplies the chooser, searched or inspected library owner, inspected hand owner, battlefield controller, or shuffling player. An announced player can bind the life-gain recipient or the controller of the objects counted.",
+      "lowering": "Validate the announced target, obtain its player value, and pass that register to the instructions that reference it. The same validated target parameter can supply either binding separately from the ability controller.",
+      "evidence": "foundation.library_movement.spell_search_opponents_library, foundation.library_movement.spell_search_target_library_exile, foundation.library_movement.activation_target_searches_own_library, foundation.library_movement.private_inspection_entry_library, foundation.library_movement.private_inspection_entry_hand, foundation.count_scaled_life.target_gains, foundation.count_scaled_life.target_controls_count"
+    },
+    "Property::ManaValue": {
+      "status": "partial",
+      "scope": "A controlled battlefield entry observer can compare the entered permanent’s mana value against a constant. Bounded library selectors can also compare the observed card’s mana value.",
+      "lowering": "For an incoming permanent, evaluate the numeric predicate on the live battlefield incarnation with the existing mana value query.",
+      "evidence": "foundation.stack.entry_trigger_mana_value, foundation.stack.entry_trigger_mana_value_near_miss, foundation.library_movement.observed_filter_mana_value"
+    },
+    "Property::Power": {
+      "status": "partial",
+      "scope": "A private library choice can compare the current power of each observed creature card against a fixed integer. A controlled creature entry can test current battlefield power.",
+      "lowering": "ObjectsInSetByPower reads the existing authoritative power query. The selector checks its input bound before traversing candidates and passes the exact eligible incarnations to the choice. Use the permanent numeric query after the zone change commits.",
+      "evidence": "foundation.library_movement.observed_filter_maximum_power, foundation.library_movement.observed_filter_minimum_power, foundation.stack.entry_trigger_power_near_miss, foundation.stack.entry_trigger_same_batch"
+    },
+    "Recipients::Objects": {
+      "status": "partial",
+      "scope": "Preventable damage can use a bounded set of battlefield creatures as recipients.",
+      "lowering": "Iterate the resolved recipient set in one simultaneous group of damage proposals.",
+      "evidence": "foundation.keyword_damage.absent_keyword, foundation.keyword_damage.shadow_filter"
+    },
+    "SelectionConstraint::CanMoveTo": {
+      "status": "partial",
+      "scope": "A bounded observed-set choice binds the same destination as its subsequent move. A battlefield choice checks permission for ordinary and tapped arrivals using the current static entry prohibitions.",
+      "lowering": "Apply the card description and ObjectsInSetCanMoveToRegion before opening the choice. The selector uses the same destination permission check as the move planner. Later remainder operations retain the full observation.",
+      "evidence": "foundation.library_movement.observed_entry_all_prohibited, foundation.library_movement.observed_entry_mixed_eligibility, foundation.library_movement.observed_filter_tapped_lands"
+    },
+    "SpellEvent::Cast": {
+      "status": "partial",
+      "scope": "Completed casts supply a stack spell and its caster to observers. A cast observer may copy or counter the captured spell or trigger a controller token instruction.",
+      "lowering": "Sample the exact completed stack incarnation once at cast observation. The trigger binds the captured spell and applies any limits before enqueueing. Copies and counters share that binding and handle a departed stack incarnation according to their rules.",
+      "evidence": "foundation.stack.cast_trigger_limits_independent, foundation.stack.counter_observed_spell_departed, foundation.stack.counter_observed_spell_unlimited, foundation.stack.observed_spell_copy_after_counter"
+    },
+    "TurnPoint::CombatEnds": {
+      "status": "partial",
+      "scope": "A source attack or block can arm a delayed trigger for the end of combat.",
+      "lowering": "Lower the named turn point to the existing combat-end schedule boundary.",
+      "evidence": "foundation.combat.end_of_combat_sacrifice_blocker, foundation.combat.decayed_sacrifice"
+    },
+    "TurnPoint::FirstMainPhaseBegins": {
+      "status": "partial",
+      "scope": "Unrestricted or controller-relative battlefield triggers can observe the first main phase.",
+      "lowering": "The turn boundary matcher observes the start of the precombat main phase. Resolve the triggered ability through the stack and the normal reader of retained player operands.",
+      "evidence": "foundation.turn.turn_effect_first_main_draw, foundation.turn.turn_effect_first_main_mana"
+    },
+    "TurnPoint::DrawStepBegins": {
+      "status": "partial",
+      "scope": "An unrestricted draw-step observer can give the active player a bounded additional draw.",
+      "lowering": "The boundary records the active player, which the draw operation uses as its recipient.",
+      "evidence": "foundation.turn.turn_effect_active_player_draw"
+    },
+    "TurnPoint::UpkeepBegins": {
+      "status": "partial",
+      "scope": "A battlefield trigger can observe each upkeep while resolving a fixed effect for its own controller.",
+      "lowering": "Use the shared start-of-step trigger. The controller parameter is bound when the ability is put on the stack, independently of the active player.",
+      "evidence": "foundation.turn.turn_effect_upkeep_controller_life"
+    },
+    "TurnPoint::EndStepBegins": {
+      "status": "partial",
+      "scope": "A controller-relative boundary can run ordered fixed player effects at the start of the end step.",
+      "lowering": "Separate the boundary observation from its ordered typed proposals.",
+      "evidence": "foundation.turn.turn_effect_end_step_drain"
+    },
+    "Expr::CountCounters": {
+      "status": "partial",
+      "scope": "Named counters on the source can set the amount of one fixed kind of mana or the maximum number of permanent targets for an activation.",
+      "lowering": "The amount lowerer reads the explicit activation source or the resolving ability’s current or last-known source. The target declaration binds the maximum to the matching counter bag entry before paying costs.",
+      "evidence": "foundation.turn.turn_mana_current_source_counters, foundation.turn.turn_mana_departed_source_counters, foundation.turn.turn_mana_zero_source_counters, foundation.dynamic_target_count.source_counter_maximum, foundation.dynamic_target_count.reject_above_source_counter_maximum, foundation.dynamic_target_count.source_counter_regeneration"
+    },
+    "ManaProduction::Repeat": {
+      "status": "partial",
+      "scope": "Repeat one fixed mana symbol for a bounded literal or a named source-counter count in a step or phase trigger.",
+      "lowering": "Lower the quantity as one numeric operand to the shared resource action.",
+      "evidence": "foundation.turn.turn_mana_current_source_counters, foundation.turn.turn_mana_departed_source_counters, foundation.turn.turn_mana_zero_source_counters"
+    },
+    "Information::CurrentOrLastKnown": {
+      "status": "partial",
+      "scope": "A resolving step or phase trigger can read one kind of counter on its own source.",
+      "lowering": "Resolve the retained source reference through ResolvingSourceCounterCount. A departed source retains its last-known counter state.",
+      "evidence": "foundation.turn.turn_mana_current_source_counters, foundation.turn.turn_mana_departed_source_counters, foundation.turn.turn_mana_zero_source_counters"
+    },
+    "PlayerSet::All": {
+      "status": "partial",
+      "scope": "The current active match roster can supply the graveyard owners for a counted object set.",
+      "lowering": "Select the players in turn order, then resolve only their public graveyards. The count consumer binds its own recipient independently.",
+      "evidence": "foundation.all_graveyard_counts.names_across_players, foundation.all_graveyard_counts.creatures_at_resolution"
+    },
+    "ZoneScope::Players": {
+      "status": "partial",
+      "scope": "A count can resolve the ability controller’s graveyard, and private hand inspection can bind its owner from an announced player. A numeric amount can measure the controller’s complete hand. A count can select the graveyards of all active players.",
+      "lowering": "Bind the player operand to the region before taking its members or exposing the authorized observation. Use the publicly observable hand size as an integer operand. Collect their complete public graveyards in player order under one aggregate selection bound.",
+      "evidence": "foundation.graveyard_count.after_response, foundation.graveyard_count.type_union, foundation.library_movement.private_inspection_entry_hand, foundation.additive_object_counts.current_hand_size, foundation.all_graveyard_counts.names_across_players, foundation.all_graveyard_counts.creatures_at_resolution"
+    },
+    "Operation::Scry": {
+      "status": "partial",
+      "scope": "Controller scry with a fixed count can follow a damage proposal whose amount is measured at resolution.",
+      "lowering": "The ordered program binder connects the controller and allocates the continuation for the independently lowered library reorder.",
+      "evidence": "foundation.count_scaled_damage.then_scry"
+    },
+    "Expr::Multiply": {
+      "status": "partial",
+      "scope": "Either operand can be a fixed positive integer factor and the other a bounded battlefield or graveyard object count. A counted stat can also use a negative factor. Zero scaling reduces to a constant.",
+      "lowering": "Measure the selected objects once. Apply CheckedMultiply when the factor exceeds one and pass its result to the consuming proposal. Negative scaling applies CheckedNegate to the magnitude. Zero scaling omits the count.",
+      "evidence": "foundation.count_scaled_life.entry_artifacts, foundation.count_scaled_life.graveyard_response, foundation.count_scaled_life.target_controls_count, foundation.count_scaled_life.target_gains, foundation.counted_pump.negative_axes, foundation.counted_pump.independent_axes"
+    },
+    "Expr::Add": {
+      "status": "partial",
+      "scope": "A nonnegative constant and a count can contribute to the same sum. Two filtered battlefield counts can overlap. Two counts can read different zones.",
+      "lowering": "Lower the two operands independently and combine their integer registers with CheckedAdd. The proposal receives one amount.",
+      "evidence": "foundation.additive_object_counts.overlapping_sets, foundation.additive_object_counts.base_plus_live_count, foundation.additive_object_counts.owned_exile_and_graveyard"
+    },
+    "Expr::Divide": {
+      "status": "partial",
+      "scope": "A counted quantity can be divided by a positive constant with floor or ceiling rounding. The rounded amount can supply token creation or targeted milling.",
+      "lowering": "Lower the numerator independently and apply CheckedDivide to a typed integer with the Oracle rounding direction. A divisor of one preserves the numerator.",
+      "evidence": "foundation.rounded_counts.graveyard_rounds_up, foundation.rounded_counts.upkeep_rounds_down, foundation.rounded_counts.attack_mill_rounds_up, foundation.rounded_counts.spell_mill_rounds_down"
+    },
+    "ObjectFilter::OwnedBy": {
+      "status": "partial",
+      "scope": "A shared exile count can require the ability controller to own each counted card.",
+      "lowering": "Bind ObjectsInSetOwnedByPlayer to the controller after applying any type selection and before measuring the resulting set.",
+      "evidence": "foundation.additive_object_counts.owned_exile_and_graveyard"
+    },
+    "Instruction::RepeatableWithLimit": {
+      "status": "potentially_incorrect",
+      "scope": "Oath of Lim-Dûl, Oracle ID 64e163c2-2378-4e4c-aefe-5e0d2fd19988, face 0, readings[0].card.abilities[0].ability.body.instructions[0].",
+      "lowering": "The current program resolves one discard-or-sacrifice decision per life lost. Cantrip groups the sacrifices and omits the choice when the player has exactly enough permanents. The timing interpretation is open and the current lowering is retained.",
+      "evidence": "compliance/cantrip-expected-differences.json, oath-of-lim-dul-exactly-enough-permanents.cantrip"
+    },
+    "ManaColor::Black": {
+      "status": "verified",
+      "scope": "The literal black value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
+      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
+    },
+    "ManaColor::Blue": {
+      "status": "verified",
+      "scope": "The literal blue value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
+      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
+    },
+    "ManaColor::Colorless": {
+      "status": "verified",
+      "scope": "The literal colorless value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
+      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "evidence": "foundation.mana.counted_colorless_mana_pays_for_spell"
+    },
+    "ManaColor::Green": {
+      "status": "verified",
+      "scope": "The literal green value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
+      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
+    },
+    "ManaColor::Red": {
+      "status": "verified",
+      "scope": "The literal red value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
+      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
+    },
+    "ManaColor::White": {
+      "status": "verified",
+      "scope": "The literal white value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
+      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
+    },
+    "Operation::CreateReplacement": {
+      "status": "potentially_incorrect",
+      "scope": "Runesword, Oracle ID 964c2003-cef0-4ac7-9f66-4e20893c8e50, face 0, readings[0].card.abilities[0].body.instructions[3].operation. Other replacement contexts retain their own evidence.",
+      "lowering": "The exile replacement includes qualifying damage earlier in the turn. The Cantrip scenarios begin the damage window when the activation resolves. The intended window is open and the current lowering is retained.",
+      "evidence": "compliance/cantrip-expected-differences.json, three Runesword damage-window scenarios; design/oracle-grammar-cutover.md, Runesword timing review"
+    },
+    "Operation::AllocateObjectPayments": {
+      "status": "partial",
+      "scope": "Each land can carry a life payment before the destruction batch.",
+      "lowering": "DestructionPayment binds the lands, payers, and life amount through the land-destruction payment program.",
+      "evidence": "Schema 240 compiled witness Cleansing (46b83657-1699-4162-a4bb-b792da396fe6, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::AnyPlayerMayPay": {
+      "status": "partial",
+      "scope": "The upkeep observer can offer the sacrifice rider's mana payment to any player.",
+      "lowering": "The payment stage uses the live active-player order and the unpaid resolution sacrifices its source.",
+      "evidence": "Schema 240 compiled witness Icy Prison (d4e2cc1a-4212-4284-9ebe-d3c40931de50, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::AssignOwner": {
+      "status": "partial",
+      "scope": "A declined ante payment exchanges ownership with the linked target.",
+      "lowering": "The linked ownership exchange resolves both objects through the ante action.",
+      "evidence": "Schema 240 compiled witness Bronze Tablet (a1ab033f-9605-4ca2-a98b-c0b2e1599609, face 0, readings[0].card.abilities[2].body.instructions[2].otherwise.instructions[0].operation)"
+    },
+    "Operation::Attach": {
+      "status": "partial",
+      "scope": "An ordinary Equipment activation attaches its source to one announced creature.",
+      "lowering": "AttachSourceToTarget consumes the validated target and source.",
+      "evidence": "Schema 240 compiled witness Barbed Battlegear (b81fed36-07c4-4903-b5b4-24e62d2ce239, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::AttachChosen": {
+      "status": "partial",
+      "scope": "A spell can pump its announced creature, then optionally attach an Equipment you control to it if it is a Warrior.",
+      "lowering": "A bounded choice of Equipment feeds AttachTargetToTarget after the Warrior check.",
+      "evidence": "Schema 240 compiled witness Resolute Strike (563e9574-3f60-4558-88cb-aaf97caa7515, face 0, readings[0].card.abilities[0].body.instructions[1].then.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::AttachEach": {
+      "status": "partial",
+      "scope": "The Aura trigger may attach its source to the participating player.",
+      "lowering": "The trigger resolves the player binding and uses its optional player-attachment action.",
+      "evidence": "Schema 240 compiled witness Archnemesis (c408717c-e07b-484f-9c81-5666595adf81, face 0, readings[0].card.abilities[2].body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::BatchOptionalPayments": {
+      "status": "partial",
+      "scope": "Worms of the Earth offers the land sacrifice or five damage alternative during its upkeep.",
+      "lowering": "The batch binds the candidate players and payment alternatives to the upkeep contract; its cross-engine election scope still needs a dedicated comparison.",
+      "evidence": "Schema 240 compiled witness Worms of the Earth (9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241, face 0, readings[0].card.abilities[2].body.instructions[0].operation)"
+    },
+    "Operation::BeginOnBattlefield": {
+      "status": "partial",
+      "scope": "The owner can begin with the source from their opening hand on the battlefield.",
+      "lowering": "The setup-only BeginGameOnBattlefield restriction admits the opening-hand option.",
+      "evidence": "Schema 240 compiled witness Leyline of Sanctity (492e0e6c-8c27-4376-938b-f8a8b6205810, face 0, readings[0].card.abilities[0].body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::BindValue": {
+      "status": "partial",
+      "scope": "A spell measures colors spent and uses the one bound amount for both cards and life.",
+      "lowering": "SpellManaColorsSpent feeds the ordered draw and life-loss proposals.",
+      "evidence": "Schema 240 compiled witness Painful Truths (58a2d15f-1b4b-4303-b524-8cc0d1b3e7d2, face 0, readings[0].card.abilities[0].ability.body.instructions[0].operation)"
+    },
+    "Operation::ChangeCombat": {
+      "status": "partial",
+      "scope": "An activated effect exchanges blockers of two selected attackers.",
+      "lowering": "ReassignCombatBlocks consumes the announced attacker set and the exchange flag.",
+      "evidence": "Schema 240 compiled witness General Jarkeld (64df77f6-4f7e-442a-971c-8ad3f7d1c979, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::ChangeSpell": {
+      "status": "partial",
+      "scope": "A targeted spell or permanent can have its color set by the resolving effect.",
+      "lowering": "The typed color contribution applies the override to the validated target.",
+      "evidence": "Schema 240 compiled witness Chaoslace (08842aa3-f923-46e9-a106-f542331e9cc1, face 0, readings[0].card.abilities[0].ability.announcement.modes.options[0].body.instructions[0].operation)"
+    },
+    "Operation::ChooseAction": {
+      "status": "partial",
+      "scope": "A player can skip the draw-step draw to change which creatures can attack them.",
+      "lowering": "The optional draw-skip restriction binds the choice to its attack restriction.",
+      "evidence": "Schema 240 compiled witness Island Sanctuary (7d1769d0-d942-45b3-a31c-2bbe45e68661, face 0, readings[0].card.abilities[0].body.instructions[1].operation)"
+    },
+    "Operation::ChooseAndPay": {
+      "status": "partial",
+      "scope": "The upkeep player can pay blue mana for each chosen tapped blue creature they control.",
+      "lowering": "The payment stage binds the selected creatures to the untap effect.",
+      "evidence": "Schema 240 compiled witness Thelon's Curse (f6880f71-a05a-4752-ba33-ffbc450606bf, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::ChooseAtRandom": {
+      "status": "partial",
+      "scope": "A source can be required to attack a randomly chosen opponent for that combat.",
+      "lowering": "RequireSourceAttackAtRandomOpponent selects within the live defender set.",
+      "evidence": "Schema 240 compiled witness Ruhan of the Fomori (82d109ea-3421-46eb-9bbf-f7f28b548ea6, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::ChoosePile": {
+      "status": "partial",
+      "scope": "An attacking creature's controller can choose which named pile of blockers can block it.",
+      "lowering": "PartitionDefendersAndRestrictBlocks retains the defender's partitions and each attacker's selected side.",
+      "evidence": "Schema 240 compiled witness Raging River (a2310312-6e1e-4e34-a351-9aef499a810f, face 0, readings[0].card.abilities[0].body.instructions[1].body.instructions[0].operation)"
+    },
+    "Operation::ChoosePowerToughness": {
+      "status": "partial",
+      "scope": "An Aura's activation offers the printed pair of opposite stat changes.",
+      "lowering": "The attached pump choice captures the selected power and toughness modifier.",
+      "evidence": "Schema 240 compiled witness Pemmin's Aura (ada2f380-bca7-4d64-9587-bab11c776ba8, face 0, readings[0].card.abilities[4].body.instructions[0].operation)"
+    },
+    "Operation::ChooseValue": {
+      "status": "partial",
+      "scope": "As an artifact enters, choose a color that its mana ability can read.",
+      "lowering": "ChooseEntryValue stores a typed color value and ObjectChosenColor supplies AddResource.",
+      "evidence": "Schema 240 compiled witness Sol Grail (0396ef40-3774-4684-9971-160aaccf6ac6, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::Clash": {
+      "status": "partial",
+      "scope": "A spell can resolve a clash after life loss and draw.",
+      "lowering": "The Clash action binds the opponent and its success continuation.",
+      "evidence": "Schema 240 compiled witness Hoarder's Greed (60040023-7bf0-42e0-ab30-46a730675564, face 0, readings[0].card.abilities[0].ability.body.instructions[0].instructions[2].operation)"
+    },
+    "Operation::Conjure": {
+      "status": "partial",
+      "scope": "A digital spell can conjure a fixed named card into hand.",
+      "lowering": "ConjureNamedCardToHand consumes a verified named definition from the catalog closure.",
+      "evidence": "Schema 240 compiled witness Quicksilver Lapidary (e7b3dab1-7d27-4e57-b66f-542442663b92, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::CopyCards": {
+      "status": "partial",
+      "scope": "A combat-damage trigger can cast a copy of an eligible card from the damaged opponent's graveyard.",
+      "lowering": "CardCopyCast binds the chosen definition and its casting decision.",
+      "evidence": "Schema 240 compiled witness Soundwave, Sonic Spy (cc18e782-a965-404f-96f1-348f3ed799fd, face 0, readings[0].card.abilities[1].body.instructions[1].operation)"
+    },
+    "Operation::CreateEmblem": {
+      "status": "partial",
+      "scope": "A loyalty ability can give a target opponent the linked printed emblem.",
+      "lowering": "EmblemCreation consumes the verified emblem definition and target player.",
+      "evidence": "Schema 240 compiled witness Ob Nixilis Reignited (65481ae1-54b2-44d2-91e1-20cd486386da, face 0, readings[0].card.abilities[2].body.instructions[0].operation)"
+    },
+    "Operation::CreateRegenerationShields": {
+      "status": "partial",
+      "scope": "An activation with a mana cost can regenerate its own source.",
+      "lowering": "RegenerateObject creates a replacement shield for the bound object incarnation.",
+      "evidence": "Schema 240 compiled witness Clay Statue (cc1ba59c-bb70-4da9-bbd0-a466075f9053, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::CreateTrigger": {
+      "status": "partial",
+      "scope": "A spell can add a temporary observer for mana produced by tapping a Swamp.",
+      "lowering": "The mana-addition contribution installs the event observer through the typed continuous-effect path.",
+      "evidence": "Schema 240 compiled witness Bubbling Muck (3c7f2b29-9f42-41ab-a2d4-7a450fb0242d, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::DealDamageFromEach": {
+      "status": "partial",
+      "scope": "Each selected creature can deal its own current power to itself.",
+      "lowering": "ApplyObjectPowerDamageToSelf binds each source and recipient independently.",
+      "evidence": "Schema 240 compiled witness Wave of Reckoning (24f7143c-d43a-4120-baa0-0235b15d8186, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::DelayedUnlessPaid": {
+      "status": "partial",
+      "scope": "A damage trigger can schedule life loss at the damaged player's next draw step, with an earlier opportunity to pay.",
+      "lowering": "ScheduleCancellableProgram retains the player, payment window and follow-up resolution.",
+      "evidence": "Schema 240 compiled witness Nafs Asp (da7bc9d6-a0cc-407a-bed9-d677c2dd74f2, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::Discard": {
+      "status": "partial",
+      "scope": "A controller can draw two cards and discard three chosen cards.",
+      "lowering": "DrawThenDiscardChosen preserves the draw outcome before the hand selection.",
+      "evidence": "Schema 240 compiled witness Bazaar of Baghdad (54022a10-c9f0-458d-a0ed-228843cd9a40, face 0, readings[0].card.abilities[0].body.instructions[1].operation)"
+    },
+    "Operation::DiscardAllBut": {
+      "status": "partial",
+      "scope": "As part of simultaneous equalization, each player keeps the smallest number of cards any player holds.",
+      "lowering": "EqualizeLandHandCreatureCounts includes the bounded hand choice and committed discards.",
+      "evidence": "Schema 240 compiled witness Balance (17fa98cd-ed8f-483f-9525-7e989a82ebb2, face 0, readings[0].card.abilities[0].body.instructions[1].body.instructions[0].operation)"
+    },
+    "Operation::DiscardObjects": {
+      "status": "partial",
+      "scope": "A spell can reveal a target player's hand and discard its nonland cards.",
+      "lowering": "The hand selection emits Reveal and a bounded ObjectSetZoneChange for the eligible hand cards.",
+      "evidence": "Schema 240 compiled witness Amnesia (8345187a-a210-49d7-bdce-10fb2909e050, face 0, readings[0].card.abilities[0].body.instructions[1].operation)"
+    },
+    "Operation::DistributeCounters": {
+      "status": "partial",
+      "scope": "An end-step trigger can distribute counters among controlled creatures based on that turn's creature deaths.",
+      "lowering": "DistributeCountersAtResolution follows the shared death-count query.",
+      "evidence": "Schema 240 compiled witness Feast of the Victorious Dead (7e4e1d13-db1a-48e5-9b5f-f3e71d10c23e, face 0, readings[0].card.abilities[0].body.instructions[2].operation)"
+    },
+    "Operation::DoubleCounters": {
+      "status": "partial",
+      "scope": "Casting from outside hand can double the source's named counters.",
+      "lowering": "The trigger reads ObjectCounterCount and proposes that amount as an increase to the same counter kind.",
+      "evidence": "Schema 240 compiled witness Sisterhood of Karn (b32484ee-c7d8-472d-818f-2c37783d028a, face 0, readings[0].card.abilities[1].ability.body.instructions[0].operation)"
+    },
+    "Operation::DrawUpTo": {
+      "status": "partial",
+      "scope": "Each player can choose to draw up to the spell's fixed limit.",
+      "lowering": "BoundedPlayerDraws resolves the bounded choices for the participating players.",
+      "evidence": "Schema 240 compiled witness Temporary Truce (ffe6371c-d137-4062-8c6e-6e9794ab25bc, face 0, readings[0].card.abilities[0].body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::DuplicateCounters": {
+      "status": "partial",
+      "scope": "A source-death trigger can copy the departed object's counters onto the announced target.",
+      "lowering": "DuplicateDepartedCounters consumes the old counter bag and validated recipient.",
+      "evidence": "Schema 240 compiled witness Enduring Bondwarden (c17d4818-5825-4bff-8fc5-5fd740cc0c70, face 0, readings[0].card.abilities[0].ability.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::EachCounterKind": {
+      "status": "partial",
+      "scope": "A source-entry trigger can increase or decrease each existing counter kind on a target.",
+      "lowering": "AdjustExistingCounters binds the target, chosen direction, and existing counter kinds.",
+      "evidence": "Schema 240 compiled witness Dramatist's Puppet (e3473ed5-f2b2-4a41-aed9-ee37caa9d7be, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::EffectOn": {
+      "status": "partial",
+      "scope": "A targeted creature can phase out while the source remains on the battlefield.",
+      "lowering": "PhaseOutUntilSourceLeaves retains the affected object and exact return authority.",
+      "evidence": "Schema 240 compiled witness Oubliette (c753e9e3-9374-4e3c-8622-94576a8c1da3, face 0, readings[0].card.abilities[0].ability.body.instructions[0].operation)"
+    },
+    "Operation::Exchange": {
+      "status": "partial",
+      "scope": "A spell can swap the top card of the owner's library with a target card in ante.",
+      "lowering": "The ante program commits ownership changes and the two zone moves.",
+      "evidence": "Schema 240 compiled witness Darkpact (74f10b9a-a286-49b2-bfa1-a427ff041bd4, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::ExileLibraryUntil": {
+      "status": "partial",
+      "scope": "An energy trigger can exile through the first nonland card of the controller's library.",
+      "lowering": "EnergyCast retains the qualifying observed card and offers its mana value as the energy payment.",
+      "evidence": "Schema 240 compiled witness Amped Raptor (3ed14ea7-ee62-4604-af3b-deafb00108c3, face 0, readings[0].card.abilities[1].ability.body.instructions[1].then.instructions[0].operation)"
+    },
+    "Operation::FlipCoin": {
+      "status": "partial",
+      "scope": "An attacking creature can flip a coin with a printed consequence on the losing face.",
+      "lowering": "ResolveRandomBinaryOutcome supplies the loss branch that changes combat membership and tap state.",
+      "evidence": "Schema 240 compiled witness Mijae Djinn (61bebdfa-5df0-4952-abf9-dc5e0e4f57ea, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::FlipCoinSeries": {
+      "status": "partial",
+      "scope": "A source-entry trigger can repeatedly call a coin until it loses and count its wins.",
+      "lowering": "StartCalledCoinSeries feeds its result to the source counter proposal.",
+      "evidence": "Schema 240 compiled witness Crazed Firecat (ba7cc6be-e575-4592-ada7-bbad3ae2225b, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::FlipCoins": {
+      "status": "partial",
+      "scope": "An attack trigger can sample two uncalled coins and grant a keyword for a matched pair of outcomes.",
+      "lowering": "SampleFixedCoinBatch binds the outcome count before applying the captured continuous effect.",
+      "evidence": "Schema 240 compiled witness Two-Headed Giant (e0efb48b-e7e5-4ed0-a7de-c8f72d357319, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::GameEffect": {
+      "status": "partial",
+      "scope": "A combat spell can set up a random-pile blocking procedure.",
+      "lowering": "CreateRandomPileBlockDeclarationReplacement installs the typed declaration replacement for that combat.",
+      "evidence": "Schema 240 compiled witness Camouflage (9cf44db4-627a-4197-9588-6da72e41f03d, face 0, readings[0].card.abilities[1].ability.body.instructions[0].operation)"
+    },
+    "Operation::GiveControl": {
+      "status": "partial",
+      "scope": "A land can grant its control to an opponent at the indicated end step.",
+      "lowering": "ScheduleProgram retains the player and source for the later control contribution.",
+      "evidence": "Schema 240 compiled witness Rainbow Vale (76695b15-d0ba-41eb-85f1-52ba5d14b8ba, face 0, readings[0].card.abilities[0].body.instructions[1].operation.body.instructions[0].operation)"
+    },
+    "Operation::InOrder": {
+      "status": "partial",
+      "scope": "An activation can reveal a target player's hand and randomly discard a creature from it.",
+      "lowering": "RandomHandProcedure sequences the reveal, qualified random choice, and discard.",
+      "evidence": "Schema 240 compiled witness Rag Man (8132c521-44e2-4fc0-b3de-e5b92d04463a, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::JoinResults": {
+      "status": "partial",
+      "scope": "A freerunning spell can grant play permission using the result of its ordinary or alternate exile count.",
+      "lowering": "ExileTopForPlay selects the applicable count and grants permission for the actual exiled cards.",
+      "evidence": "Schema 240 compiled witness Monastery Raid (62f4a2db-6d7c-487b-be37-22f06c1e779e, face 0, readings[0].card.abilities[1].body.instructions[1].operation)"
+    },
+    "Operation::KeywordEach": {
+      "status": "partial",
+      "scope": "The controller can cipher the resolving spell after its immediate draw.",
+      "lowering": "CipherEncode binds that spell's physical card and the linked CipherCastCopy trigger.",
+      "evidence": "Schema 240 compiled witness Last Thoughts (649d983a-e861-4893-8ae8-fb0a22cfad0a, face 0, readings[0].card.abilities[0].ability.body.instructions[1].operation)"
+    },
+    "Operation::Manifest": {
+      "status": "partial",
+      "scope": "A spell can manifest its controller's top library card.",
+      "lowering": "ManifestCards consumes the resolved controller library without exposing the face-down identity.",
+      "evidence": "Schema 240 compiled witness Soul Summons (0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7, face 0, readings[0].card.abilities[0].ability.body.instructions[0].operation)"
+    },
+    "Operation::Meld": {
+      "status": "partial",
+      "scope": "A beginning-of-combat trigger can meld its source and the linked physical component.",
+      "lowering": "MeldObjects validates the exact linked pair and moves it with the requested arrival.",
+      "evidence": "Schema 240 compiled witness Graf Rats (852edc00-9d98-427c-9869-7d0c8c121118, face 0, readings[0].card.abilities[0].body.instructions[2].operation); foundation.meld.entry_trigger"
+    },
+    "Operation::MillUntil": {
+      "status": "partial",
+      "scope": "A targeted opponent can mill until a creature goes to their graveyard or the announced X is reached.",
+      "lowering": "MillUntilAndReanimate binds the matching creature or the source sacrifice to the outcome.",
+      "evidence": "Schema 240 compiled witness Helm of Obedience (16cadebf-c484-41f8-9e38-5c2c528f5b54, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::ModifyEvent": {
+      "status": "partial",
+      "scope": "A replacement can make permanents enter tapped.",
+      "lowering": "The typed PermanentsEnterTapped restriction modifies entries before commitment.",
+      "evidence": "Schema 240 compiled witness Orb of Dreams (2c24b7c3-7c90-4109-a4aa-d9cae6febf34, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::MoveCounters": {
+      "status": "partial",
+      "scope": "An activation can transfer a selected counter from one announced permanent to another.",
+      "lowering": "TransferChosenCounters validates both objects and the selected present counter kind.",
+      "evidence": "Schema 240 compiled witness Nesting Grounds (d27bb97d-286b-4947-8d7b-443e4df93319, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::MoveTopCard": {
+      "status": "partial",
+      "scope": "An activated choice can place the inspected top land card onto the battlefield tapped, with a library-bottom alternative.",
+      "lowering": "ChooseInspectedLibraryTopPlacement consumes the retained inspection and the selected destination.",
+      "evidence": "Schema 240 compiled witness Lantern of Revealing (00e25126-b807-4753-ba63-9a533755e5ce, face 0, readings[0].card.abilities[1].body.instructions[1].operation.cost.parts[0].body.instructions[0].operation)"
+    },
+    "Operation::Note": {
+      "status": "partial",
+      "scope": "A mana payment can record the spent mana kind on the source.",
+      "lowering": "ObjectStoredInteger reads the recorded kind for the source's later AddResource effect.",
+      "evidence": "Schema 240 compiled witness Jeweled Amulet (e2ad4b4d-d5fe-4a64-9b40-296c8fc8bcce, face 0, readings[0].card.abilities[0].body.instructions[1].operation)"
+    },
+    "Operation::NoteObjects": {
+      "status": "partial",
+      "scope": "A temporary Aura exile can bind the exact group of linked objects until the next end step.",
+      "lowering": "ManageLinkedExile retains the moved incarnations and the linked delayed return.",
+      "evidence": "Schema 240 compiled witness Flickerform (e5345c28-7046-4ff3-a5d6-eeb7a0fb230b, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::NotePlayerFor": {
+      "status": "partial",
+      "scope": "An Aura's death rider can record the departed creature's controller on the returned Aura.",
+      "lowering": "The reincarnation program retains that player for the linked upkeep damage ability.",
+      "evidence": "Schema 240 compiled witness Takklemaggot (31d01633-86f8-4a3f-9c28-f6968e056ba3, face 0, readings[0].card.abilities[2].body.instructions[1].otherwise.instructions[1].operation)"
+    },
+    "Operation::PayAnyAmount": {
+      "status": "partial",
+      "scope": "A resolution payment can spend a chosen quantity of mana to adjust damage.",
+      "lowering": "The variable resolution-payment stage binds the paid amount into the damage program.",
+      "evidence": "Schema 240 compiled witness Power Leak (dc2f0000-870b-487f-9623-618fc8eb9765, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::PayCost": {
+      "status": "partial",
+      "scope": "A spell-cast trigger can offer a fixed optional mana payment for controller life gain.",
+      "lowering": "The resolution-payment stage records the payer and outcome before selecting the LifeChange branch.",
+      "evidence": "Schema 240 compiled witness Urza's Chalice (fde25440-1810-46ba-a112-b54091593b66, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::PayRepeatedly": {
+      "status": "partial",
+      "scope": "As a creature enters, its controller can spend life one point at a time within its printed bound.",
+      "lowering": "ChooseEntryObjectInteger records the amount and ObjectEntryLifePaid supplies the stat definition.",
+      "evidence": "Schema 240 compiled witness Nameless Race (35a717ea-bd32-4714-b402-de7f15398e52, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::PickFromHand": {
+      "status": "partial",
+      "scope": "A temporary player-control effect can select a revealed hand card to play during resolution.",
+      "lowering": "ControlPlayerToPlayChosenHandCard binds the target player, selected card, and temporary decision authority.",
+      "evidence": "Schema 240 compiled witness Word of Command (e8ad3a77-b293-4d69-b080-27ca9f95d443, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::Piles": {
+      "status": "partial",
+      "scope": "Each defending player can divide their nonflying creatures into two named piles.",
+      "lowering": "PartitionDefendersAndRestrictBlocks retains each defender's partition for the attacker's side choice.",
+      "evidence": "Schema 240 compiled witness Raging River (a2310312-6e1e-4e34-a351-9aef499a810f, face 0, readings[0].card.abilities[0].body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::PlayCards": {
+      "status": "partial",
+      "scope": "A qualifying card exiled by the energy trigger can be cast using the offered payment.",
+      "lowering": "EnergyCast binds its one eligible card and exposes the cast choice for that card.",
+      "evidence": "Schema 240 compiled witness Amped Raptor (3ed14ea7-ee62-4604-af3b-deafb00108c3, face 0, readings[0].card.abilities[1].ability.body.instructions[1].then.instructions[1].body.instructions[0].operation)"
+    },
+    "Operation::PlayersDo": {
+      "status": "partial",
+      "scope": "An upkeep can sequence a required sacrifice and an opponent's control choice.",
+      "lowering": "The upkeep contract retains the controller's sacrifice result before the opposing player chooses the control rider.",
+      "evidence": "Schema 240 compiled witness Infernal Denizen (2f33aced-c737-4b3c-ba25-aff7b340c2d7, face 0, readings[0].card.abilities[0].body.instructions[1].then.instructions[1].operation)"
+    },
+    "Operation::PutChosenCounters": {
+      "status": "partial",
+      "scope": "A source trigger can place a randomly selected kind from a named list of missing counters.",
+      "lowering": "PlaceRandomMissingCounter samples the bounded missing-kind set and emits the selected change.",
+      "evidence": "Schema 240 compiled witness Crystalline Giant (49a46cfa-f2e9-4718-a6cb-47dbb0792b56, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::PutCountersCapped": {
+      "status": "partial",
+      "scope": "An activation can add up to announced X +1/+0 counters to its source without exceeding the printed total cap.",
+      "lowering": "The bounded resolution choice reads the live source counter count and passes the allowed addition to the proposal.",
+      "evidence": "Schema 240 compiled witness Clockwork Beast (eb97c8db-ac6c-476c-b14d-87785e9c82f0, face 0, readings[0].card.abilities[2].body.instructions[0].operation)"
+    },
+    "Operation::PutCountersEach": {
+      "status": "partial",
+      "scope": "An upkeep trigger can place counters on each other controlled creature according to that creature's toughness.",
+      "lowering": "The battlefield selector binds each object before ObjectToughness supplies its counter-change amount.",
+      "evidence": "Schema 240 compiled witness Canopy Gargantuan (ec1e69b1-f664-494b-8da2-c7199872b08b, face 0, readings[0].card.abilities[2].body.instructions[0].operation)"
+    },
+    "Operation::ReflexiveTrigger": {
+      "status": "partial",
+      "scope": "Paying collect evidence can create a distinct follow-up with its own announced creature target.",
+      "lowering": "The payment completion carries the linked counter-change ability and its target announcement.",
+      "evidence": "Schema 240 compiled witness Sample Collector (566b65bb-fa5d-4da6-a766-b08128ee0049, face 0, readings[0].card.abilities[0].ability.body.instructions[0].body.instructions[1].operation)"
+    },
+    "Operation::RemoveCounters": {
+      "status": "partial",
+      "scope": "An activated ability can remove all counters from its announced target.",
+      "lowering": "RemoveAllCountersFromObject validates the target and consumes its current counter bag.",
+      "evidence": "Schema 240 compiled witness Vampire Hexmage (fcb2a95b-cef0-4b29-8b2b-538f380aff2b, face 0, readings[0].card.abilities[1].body.instructions[0].operation)"
+    },
+    "Operation::Repeat": {
+      "status": "partial",
+      "scope": "A spell can incubate twice with a common count evaluated from controlled lands.",
+      "lowering": "The captured land count feeds the bounded repeated Incubate action.",
+      "evidence": "Schema 240 compiled witness Glistening Dawn (13ee85c3-a16a-41ac-bbaa-c7549c700a03, face 0, readings[0].card.abilities[0].ability.body.instructions[0].operation)"
+    },
+    "Operation::RepeatProcess": {
+      "status": "partial",
+      "scope": "A successful clash can repeat the printed life-loss and draw cycle.",
+      "lowering": "The clash success continuation retains the repeat policy of the enclosing process.",
+      "evidence": "Schema 240 compiled witness Hoarder's Greed (60040023-7bf0-42e0-ab30-46a730675564, face 0, readings[0].card.abilities[0].ability.body.instructions[0].instructions[2].operation.won[0].instructions[0].operation)"
+    },
+    "Operation::Retarget": {
+      "status": "partial",
+      "scope": "A spell can change the single target of another spell.",
+      "lowering": "ReassignSpellTarget checks the spell and selection against the original target contract.",
+      "evidence": "Schema 240 compiled witness Deflection (ec7ae9ed-dc5b-47ed-a4ad-086f3c7c377c, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::ReturnAfter": {
+      "status": "partial",
+      "scope": "An exile effect can return the linked incarnation when its source leaves.",
+      "lowering": "ManageLinkedExile records the affected incarnation and source lifetime independently.",
+      "evidence": "Schema 240 compiled witness Banisher Priest (9f560b83-32d4-4bb4-a956-8f5db18599db, face 0, readings[0].card.abilities[0].body.instructions[1].operation)"
+    },
+    "Operation::RevealFromHand": {
+      "status": "partial",
+      "scope": "An ante effect can randomly reveal a card from the target's hand on the appropriate payment branch.",
+      "lowering": "The ante hand-exchange contract binds the target, declined payment, and random card procedure.",
+      "evidence": "Schema 240 compiled witness Tempest Efreet (272016e1-df1e-4376-9851-af8b1ecba2f4, face 0, readings[0].card.abilities[1].body.instructions[1].then.instructions[0].operation)"
+    },
+    "Operation::RevealUntil": {
+      "status": "partial",
+      "scope": "A player can name a card and reveal through its first eligible appearance in their library.",
+      "lowering": "NameCard binds the chosen identity for ConsultLibraryForNamedCard.",
+      "evidence": "Schema 240 compiled witness Demonic Consultation (9a1412db-45ad-46ea-8f12-a85d203113d8, face 0, readings[0].card.abilities[0].body.instructions[2].operation)"
+    },
+    "Operation::SacrificeAllBut": {
+      "status": "partial",
+      "scope": "Players can keep a specified number of permanents during simultaneous equalization.",
+      "lowering": "EqualizeLandHandCreatureCounts handles their keep selections and resulting sacrifice batch.",
+      "evidence": "Schema 240 compiled witness Balance (17fa98cd-ed8f-483f-9525-7e989a82ebb2, face 0, readings[0].card.abilities[0].body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::SeparatePiles": {
+      "status": "partial",
+      "scope": "A spell can reveal a bounded library group for an opponent to split into two piles.",
+      "lowering": "PublicLibraryPileChoice retains the partition and controller's selected pile before resolving the destinations.",
+      "evidence": "Schema 240 compiled witness Fact or Fiction (437b2dab-15e0-4b9a-a204-58622d37a3b3, face 0, readings[0].card.abilities[0].body.instructions[1].operation)"
+    },
+    "Operation::SetLifeTotal": {
+      "status": "partial",
+      "scope": "A player who accepts a card-to-ante option can set their life to the printed total.",
+      "lowering": "EachPlayerResourceSequence retains the player and chosen option for the life-total instruction.",
+      "evidence": "Schema 240 compiled witness Rebirth (d17576b2-4a47-4848-8908-3152c8b4afe2, face 0, readings[0].card.abilities[1].body.instructions[1].body.instructions[0].operation)"
+    },
+    "Operation::Together": {
+      "status": "partial",
+      "scope": "A spell can make each opponent sacrifice an artifact creature and a nonartifact creature simultaneously.",
+      "lowering": "SimultaneousSacrifice binds the two typed requirements for the participating players to the same batch.",
+      "evidence": "Schema 240 compiled witness Perilous Predicament (169728d6-7820-4a6d-a815-70714ad3e887, face 0, readings[0].card.abilities[0].body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::TowardPlayer": {
+      "status": "partial",
+      "scope": "An activation can exchange the life totals of two separately announced target players.",
+      "lowering": "ExchangeLifeTotals binds both announced players and applies one exchange.",
+      "evidence": "Schema 240 compiled witness Soul Conduit (b48befc5-a9f2-4a64-a16d-c883b034ea9c, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
+    },
+    "Operation::Vote": {
+      "status": "partial",
+      "scope": "A spell can conduct a public vote and choose between its typed effects from the tally.",
+      "lowering": "ConductVote retains votes and dispatches the chosen extra-turn or draw branch.",
+      "evidence": "Schema 240 compiled witness Plea for Power (8b886623-5c96-48dd-a3d2-fd5865c58ff5, face 0, readings[0].card.abilities[0].ability.body.instructions[0].body.instructions[0].operation)"
+    },
+    "Operation::Wish": {
+      "status": "partial",
+      "scope": "A temporary replacement can take a card from outside the game instead of drawing.",
+      "lowering": "CreateReplacementEffect retains the timing, optional choice, and outside-game destination rules.",
+      "evidence": "Schema 240 compiled witness Ring of Ma'rûf (c79b9187-cbfe-43a0-bdc8-4f7e0d215607, face 0, readings[0].card.abilities[0].body.instructions[0].operation.body.instructions[1].operation)"
+    },
+    "Operation::WithReflexive": {
+      "status": "partial",
+      "scope": "A regeneration shield on its source can create the printed counter follow-up when used.",
+      "lowering": "RegenerateObject binds a linked counter trigger to the consumed shield.",
+      "evidence": "Schema 240 compiled witness Matopi Golem (0308b9f2-11da-41d0-8d18-18e8c0c600ab, face 0, readings[0].card.abilities[0].body.instructions[0].operation); foundation.regeneration-riders.matopi-lethal-damage-shield"
+    },
+    "Operation::WithSelections": {
+      "status": "partial",
+      "scope": "An activation can manifest a card chosen from the controller's hand.",
+      "lowering": "ManifestCards uses the selected hand card in the typed face-down placement.",
+      "evidence": "Schema 240 compiled witness Scroll of Fate (c15c13d2-8db9-4801-a1f0-f087f2551c92, face 0, readings[0].card.abilities[0].ability.body.instructions[0].operation)"
+    },
+    "Operation::PerformPhysicalAction": {
+      "status": "partial",
+      "scope": "Chaos Orb's intentional digital adaptation, Oracle ID edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41, face 0, readings[0].card.abilities[0].body.instructions[0].then.instructions[0].operation. This review covers the supported deterministic flip pattern.",
+      "lowering": "If the source is on the battlefield as the ability resolves, model the flip as successful. Apply ObjectsInSetWithoutTokens before offering the controller an optional single choice. The chosen permanent is the entire contact set, with an empty set if the controller declines. Use the ordinary destruction rules for the chosen permanent and the separate source-destruction instruction.",
+      "evidence": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_physical_actions.rs, deterministic_flip; crates/vizier-content-magic-compiler/src/compiler_optional_destruction.rs, deterministic_flip_destruction; set.2ED.chaos_orb; foundation.effects.deterministic_destruction_rejects_token; foundation.effects.deterministic_destruction_declines; foundation.effects.deterministic_destruction_source_leaves; foundation.effects.deterministic_permanent_choice_and_source_destruction"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.LCI.the-enigma-jewel-locus-of-enlightenment";
+case = "The Enigma Jewel enters tapped, funds an activation, crafts four eligible materials and copies independently granted and external abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "craft", "activated-ability", "copy", "mana"];
+covers = ["106.6", "602.1", "614.1c", "702.167a", "707.10", "707.10c", "712.14"];
+
+# Typed craft recipes, material links, granted ability identities, restricted mana,
+# and stack ability copying. Engine-local proof; recipient support is unverified.
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "The Enigma Jewel // Locus of Enlightenment" as $host { owner = A; zone = hand; }
+  card "Marble Chalice" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Marble Chalice" as $two { owner = A; zone = graveyard; }
+  card "Marble Chalice" as $three { owner = A; controller = A; zone = battlefield; }
+  card "Marble Chalice" as $four { owner = A; zone = graveyard; }
+  card "Voltaic Key" as $second_key { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper { owner = A; controller = A; zone = battlefield; }
+  card "Fountain of Youth" as $payment { owner = A; controller = A; zone = battlefield; }
+  card "Icy Manipulator" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Pillarfield Ox" as $original { owner = B; controller = B; zone = battlefield; }
+  card "Pillarfield Ox" as $replacement { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 12, blue: 2 };
+}
+actions {
+  A cast $host;
+  A activate $untapper ability printed 1 targeting $host;
+  A activate $host ability printed 2;
+  A activate $payment ability printed 1;
+  A payment spend colorless from $host;
+  A payment spend colorless from $host;
+  A payment commit;
+  A activate $host ability printed 3 choosing { exile = $one; exile = $two; exile = $three; exile = $four; };
+  A activate $host ability printed 3;
+  A activate $second_key ability printed 1 targeting $host;
+  A choose for $host choice 0 = $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $host ability printed 4;
+  A activate $target ability printed 1 targeting $original hold;
+  A pass priority;
+  B pass priority;
+  A choose for $host choice 0 = $replacement;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

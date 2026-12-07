@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Felhide Minotaur",
+  "oracle_id": "10871545-1c44-4e31-a49a-5b16c3b5cac5",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.THS.felhide-minotaur"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.felhide-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

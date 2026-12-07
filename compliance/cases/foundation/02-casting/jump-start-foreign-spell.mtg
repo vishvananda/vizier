@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.casting.jump-start_foreign-spell";
+case = "Jump-start refuses foreign-spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["casting", "jump-start"];
+covers = ["601.2", "702.133a"];
+
+
+state {
+  card oracle "fd51dce2-8e8a-4686-910e-1bbc2825d190" as $subject { owner = B; zone = graveyard; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land1 { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $nonland { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1 { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2 { owner = A; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $subject choosing { discard = $land1; };
+}

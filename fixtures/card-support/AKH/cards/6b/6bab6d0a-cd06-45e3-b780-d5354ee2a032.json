@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Ancient Crab",
+  "oracle_id": "6bab6d0a-cd06-45e3-b780-d5354ee2a032",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AKH.ancient-crab",
+    "set.OGW.ancient-crab"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.ancient-crab",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Crab\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

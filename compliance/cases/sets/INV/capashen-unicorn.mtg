@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.INV.capashen-unicorn";
+case = "Capashen Unicorn sacrifices itself to destroy a target artifact or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Capashen Unicorn", "activated-ability", "creature", "sacrifice", "destroy", "artifact", "enchantment", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+
+state {
+  card "Capashen Unicorn" as $unicorn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $untouched { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A activate $unicorn ability printed 1 targeting $target;
+}

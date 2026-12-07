@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.TSP.ironclaw-buzzardiers";
+case = "Ironclaw Buzzardiers gains flying but still cannot block a creature with power 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Ironclaw Buzzardiers", "activated-ability", "combat", "blocking", "flying", "power-restriction", "until-end-of-turn"];
+covers = ["509.1b", "602.2b", "611.2a", "613.1f", "702.9b"];
+
+state {
+  card "Ironclaw Buzzardiers" as $buzzardiers {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dawn Gryff" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $buzzardiers ability printed 2 hold;
+  A block [$buzzardiers -> $attacker];
+}

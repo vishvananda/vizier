@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MOM.ichor-drinker";
+case = "Ichor Drinker gains life in combat, incubates two counters from exile costs, and transforms one Incubator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ichor Drinker", "lifelink", "incubate", "graveyard", "sorcery speed"];
+covers = ["702.15", "701.53a", "602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Ichor Drinker" as $drinker { owner = A; controller = A; zone = A.graveyard; }
+  card "Ichor Drinker" as $lifelink { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ichor Drinker" as $second { owner = A; zone = A.graveyard; }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A activate $drinker ability printed 2 creating $incubator;
+  A activate $incubator ability printed 1;
+  A activate $second ability printed 2 creating $front;
+  A pass priority; B pass priority;
+  A attack [$lifelink] at B hold;
+  B block [];
+}

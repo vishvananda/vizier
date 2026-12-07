@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.XLN.walk-the-plank";
+case = "Walk the Plank destroys a non-Merfolk creature and leaves a Merfolk creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Walk the Plank", "destroy", "targeting", "non-Merfolk", "creature"];
+covers = ["115.1a", "608.2c", "701.8a"];
+
+state {
+  card "Cabal Evangel" as $human { owner = B; controller = B; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $merfolk { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast "Walk the Plank" as $spell targeting $human;
+  A pass priority;
+  B pass priority;
+}

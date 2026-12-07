@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.40K.exotic-orchard";
+case = "Exotic Orchard produces only a color its opponent's land can produce";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Exotic Orchard", "activated-ability", "mana", "color-choice", "opponent", "land", "tap"];
+covers = ["106.1", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Exotic Orchard" as $orchard { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $own_mountain { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $opponent_island { owner = B; controller = B; zone = battlefield; }
+  card "Reach Through Mists" as $blue_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $orchard ability printed 1 producing blue;
+  A cast $blue_spell targeting A;
+  A pass priority;
+  B pass priority;
+}

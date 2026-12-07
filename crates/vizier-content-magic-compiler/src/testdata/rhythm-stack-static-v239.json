@@ -1,0 +1,43 @@
+{
+  "args": {
+    "affected": {
+      "Objects": {
+        "args": {
+          "filter": {
+            "args": [
+              {
+                "args": "Creature",
+                "kind": "CardType"
+              },
+              {
+                "args": {
+                  "args": {
+                    "kind": "AbilityController"
+                  },
+                  "kind": "One"
+                },
+                "kind": "ControlledBy"
+              }
+            ],
+            "kind": "AllOf"
+          },
+          "kind": "Spell",
+          "scope": {
+            "Shared": "Stack"
+          }
+        },
+        "kind": "Zone"
+      }
+    },
+    "changes": [
+      {
+        "args": {
+          "Prohibit": "Counter"
+        },
+        "kind": "Rule"
+      }
+    ],
+    "kind": "Ordinary"
+  },
+  "kind": "Static"
+}

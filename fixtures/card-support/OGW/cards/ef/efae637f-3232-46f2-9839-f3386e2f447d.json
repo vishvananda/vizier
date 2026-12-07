@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Akoum Flameseeker",
+  "oracle_id": "efae637f-3232-46f2-9839-f3386e2f447d",
+  "collector_numbers": [
+    "101"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cohort.discard_paid_before_resolution",
+    "foundation.cohort.discard_rejects_non_ally",
+    "foundation.cohort.draw_life",
+    "foundation.cohort.gain_life",
+    "foundation.cohort.opponent_life",
+    "foundation.cohort.paid_before_resolution",
+    "foundation.cohort.rejects_fresh_source",
+    "foundation.cohort.rejects_non_ally",
+    "foundation.cohort.rejects_opponent_target",
+    "foundation.cohort.rejects_opposing_ally",
+    "foundation.cohort.rejects_repeat",
+    "foundation.cohort.rejects_source_self",
+    "foundation.cohort.rejects_tapped_ally",
+    "foundation.cohort.rejects_tapped_source",
+    "foundation.cohort.tap_creature"
+  ],
+  "set_cases": [
+    "set.OGW.akoum-flameseeker"
+  ]
+}

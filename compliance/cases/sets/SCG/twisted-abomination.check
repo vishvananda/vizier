@@ -1,0 +1,18 @@
+legal;
+$regenerator.zone = battlefield;
+$regenerator.tapped = true;
+$regenerator.damage = 0;
+$destroy.zone = A.graveyard;
+$declining_cycler.zone = A.graveyard;
+$cycler.zone = A.graveyard;
+$swamp.zone = A.hand;
+$other_land.zone = A.library;
+A.library.identity_epoch = 2;
+$spent.zone = A.graveyard;
+$expiring.zone = A.graveyard;
+$expired_destroy.zone = B.graveyard;
+$drawn.zone = B.hand;
+A.life = 20;
+B.life = 20;
+combat.present = false;
+stack.objects = [];

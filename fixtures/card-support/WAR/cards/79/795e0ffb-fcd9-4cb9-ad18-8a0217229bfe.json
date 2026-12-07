@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Unlikely Aid",
+  "oracle_id": "795e0ffb-fcd9-4cb9-ad18-8a0217229bfe",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.indestructible_survives_lethal_combat_damage",
+    "foundation.effects.indestructible_artifact_land_resists_destroy",
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.WAR.unlikely-aid"
+  ]
+}

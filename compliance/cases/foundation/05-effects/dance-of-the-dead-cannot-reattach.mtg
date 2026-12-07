@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.dance_of_the_dead_keeps_exact_return";
+case = "An attempt to reattach the Aura leaves it on its original return, even after control of that creature changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:linked-aura-reanimation-controller", "foundation:5", "aura", "attachment", "sacrifice", "boundary:recipient-root-order"];
+covers = ["303.4", "607.2c", "701.17a"];
+
+state {
+  mana A = { black: 1, white: 1, colorless: 6 };
+  mana B = { blue: 1, colorless: 3 };
+  card "Crown of the Ages" as $crown { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $returned { owner = B; zone = graveyard; }
+  card "Grizzly Bears" as $unrelated { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Dance of the Dead" as $aura targeting $returned;
+  A activate $crown ability printed 1 targeting $aura;
+  A pass priority;
+  B cast "Ray of Command" as $change targeting $returned;
+  checkpoint;
+  A cast "Disenchant" as $remove targeting $aura;
+}

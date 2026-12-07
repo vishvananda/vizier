@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.casting.cascade_multiple_instances";
+case = "Each printed instance of cascade triggers separately and casts its own lesser spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cascade"];
+covers = ["702.85a", "702.85b", "702.85c", "601.2", "603.3", "608.2"];
+
+
+state {
+  card oracle "ad9b7fbc-61c8-43ee-a65c-99206fd1e4df" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 5, green: 1, blue: 1, red: 1 };
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $subject hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

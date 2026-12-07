@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MMQ.high-market";
+case = "High Market taps for colorless mana and gains life by sacrificing a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "High Market", "land", "activated-ability", "colorless", "tap", "sacrifice", "life gain"];
+covers = ["106.1a", "602.2b", "605.1a", "701.17a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "High Market" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "High Market" as $ability_source { owner = A; controller = A; zone = battlefield; }
+  card "Sunbeam Spellbomb" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $payment_drawn { owner = A; controller = A; zone = library; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 7 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $mana_source ability printed 1;
+  A cast $payment_spell hold;
+  A pass priority;
+  B pass priority;
+  A activate $payment_spell ability printed 2;
+  A pass priority;
+  B pass priority;
+  A activate $ability_source ability printed 2 choosing { sacrifice = $fodder; };
+  A pass priority;
+  B pass priority;
+}

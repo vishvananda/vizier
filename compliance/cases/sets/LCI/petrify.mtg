@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LCI.petrify";
+case = "Petrify prevents its enchanted creature from activating its token ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "aura", "enchant", "can't-attack", "can't-block", "activated-ability"];
+covers = ["303.4a", "509.1b", "506.1", "602.2"];
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card "Petrify" as $petrify { owner = A; zone = hand; }
+  card "Wall of Kelp" as $enchanted {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $petrify targeting $enchanted;
+  A pass priority;
+  B activate $enchanted ability printed 2;
+}

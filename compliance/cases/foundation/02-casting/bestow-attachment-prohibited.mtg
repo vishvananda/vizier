@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.bestow.attachment_prohibited";
+case = "A bestowed spell with a legal target goes to the graveyard when attachment is prohibited";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "bestow", "casting", "aura", "boundary:recipient-root-order"];
+covers = ["303.4a", "303.4i", "702.103e"];
+
+state {
+  card oracle "85255c26-4e74-4cf0-91a6-78ddba5abdc6" as $tetra { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 6 };
+  card oracle "a1012f33-7ebd-47c6-b670-1b0dc046fbce" as $gift { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast $tetra;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $tetra choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $tetra choice 0 = [];
+  A pass priority; B pass priority;
+  A choose for $tetra choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $gift choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_token_1]; };
+}

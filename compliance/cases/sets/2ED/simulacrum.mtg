@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.simulacrum";
+case = "Simulacrum gains life and damages its controller's creature using this turn's damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Simulacrum", "damage", "history", "life-gain", "turn"];
+covers = ["115.1a", "119.3", "120.3a", "120.3e", "608.2c"];
+
+state {
+  player A { life = 20; }
+  card "Simulacrum" as $simulacrum { owner = A; controller = A; zone = hand; }
+  card "Kraken Hatchling" as $creature { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 2, red: 1 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $damage targeting A;
+  A cast $simulacrum targeting $creature;
+}

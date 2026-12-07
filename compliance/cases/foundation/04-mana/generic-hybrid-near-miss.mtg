@@ -1,0 +1,11 @@
+compliance = 3;
+id = "foundation.mana.generic_hybrid_near_miss";
+case = "Five colorless mana cannot pay for three two-or-white symbols";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "hybrid-mana", "generic-hybrid", "mana", "illegal"];
+covers = ["107.4e", "601.2h"];
+
+state { mana A = { colorless: 5 }; }
+actions { A cast "Spectral Procession" as $spell hold; }

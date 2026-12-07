@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.CHK.heartbeat-of-spring";
+case = "Heartbeat of Spring adds mana matching each tapped land's production and the player spends it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Heartbeat of Spring", "land", "mana", "produced-kind", "trigger"];
+covers = ["106.12", "106.12a", "605.1b", "605.3b"];
+
+state {
+  card "Heartbeat of Spring" as $heartbeat { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $forest ability printed 1;
+  A activate $mountain ability printed 1;
+  A cast "Rhox Brute" as $spell;
+}

@@ -1,0 +1,13 @@
+legal;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Minor Demon";
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Demon"];
+$created_token_1.colors = [black, red];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$boris.tapped = true;
+battlefield.objects = [$boris, $created_token_1];
+stack.objects = [];

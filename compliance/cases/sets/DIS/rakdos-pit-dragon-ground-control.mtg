@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DIS.rakdos-pit-dragon-ground-control";
+case = "Plummet cannot target Rakdos Pit Dragon before it gains flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Rakdos Pit Dragon", "Hellbent", "flying", "pump", "double-strike"];
+covers = ["702.9", "613.4", "611.2a", "702.4a", "702.4b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Rakdos Pit Dragon" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 3, green: 2, blue: 2, colorless: 1 };
+}
+
+actions {
+  A cast "Plummet" as $flying_test targeting $dragon;
+}

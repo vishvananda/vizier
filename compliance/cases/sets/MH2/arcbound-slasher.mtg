@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.MH2.arcbound-slasher";
+case = "Arcbound Slasher's Riot counter joins four Modular counters and all five transfer on death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Modular", "Riot", "counter", "optional choice"];
+covers = ["702.43a", "702.136a", "603.10a", "122.1a"];
+# Review: Existing riot entry choice and modular last-known counter trigger compose unchanged. Positive/negative proof: foundation.riot.haste, foundation.riot.counter_no_haste, foundation.effects.modular_last_known, foundation.effects.modular_declines and foundation.effects.modular_rejects_nonartifact.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+definitions {}
+
+state {
+  mana A = { black: 1, red: 3, colorless: 8 };
+  card "Sliver Construct" as $receiver { owner = B; controller = B; zone = battlefield; }
+  card "Arcbound Slasher" as $haste { owner = A; zone = A.hand; }
+  card "Arcbound Slasher" as $slasher { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $haste;
+  A choose for $haste choice 0 = 0;
+  A cast $slasher;
+  A choose for $slasher choice 0 = 1;
+  A cast "Terminate" as $removal targeting $slasher;
+  A choose for $slasher choice 0 = $receiver;
+  A pass priority; B pass priority;
+  A choose for $slasher choice 0 = $slasher;
+  A attack [$haste] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

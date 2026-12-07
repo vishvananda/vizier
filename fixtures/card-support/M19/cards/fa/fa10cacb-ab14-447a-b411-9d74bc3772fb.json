@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Onakke Ogre",
+  "oracle_id": "fa10cacb-ab14-447a-b411-9d74bc3772fb",
+  "collector_numbers": [
+    "153"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M19.onakke-ogre",
+    "set.M21.onakke-ogre"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.onakke-ogre",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Ogre\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.TMP.muscle-sliver";
+case = "Muscle Sliver boosts itself and every Sliver regardless of controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Muscle Sliver", "continuous-effect", "power-toughness", "subtype"];
+covers = ["113.3d", "604.1", "611.3a", "613.4c"];
+
+state {
+  card "Muscle Sliver" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Metallic Sliver" as $ally { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1, "+0/+1": 1}; }
+  card "Metallic Sliver" as $opponent { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1, "+0/+1": 1}; }
+  card "Armored Warhorse" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A pass priority; }

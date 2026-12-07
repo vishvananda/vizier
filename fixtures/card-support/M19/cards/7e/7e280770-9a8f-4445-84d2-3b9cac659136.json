@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Two-Headed Zombie",
+  "oracle_id": "7e280770-9a8f-4445-84d2-3b9cac659136",
+  "collector_numbers": [
+    "123"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.M19.two-headed-zombie",
+    "set.M19.two-headed-zombie.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M19.two-headed-zombie",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M19.two-headed-zombie.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

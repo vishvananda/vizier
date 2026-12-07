@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.MKM.shady-informant";
+case = "Shady Informant disguises, wards, turns up, and damages every target domain on death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Shady Informant", "death", "trigger", "damage", "any-target", "disguise", "face-down", "ward", "hybrid"];
+covers = ["115.1d", "120.3", "603.2", "603.3d", "603.6c", "603.10a", "700.4", "702.168", "708.2", "702.21"];
+
+state {
+  mana A = { red: 2, black: 4, colorless: 15 };
+  mana B = { red: 1 };
+  card "Shady Informant" as $informant { owner = A; zone = hand; }
+  card "Shady Informant" as $warded { owner = A; zone = hand; }
+  card "Shady Informant" as $masked { owner = A; zone = hand; }
+  card "Shady Informant" as $player_dier { owner = A; controller = A; zone = battlefield; }
+  card "Shady Informant" as $walker_dier { owner = A; controller = A; zone = battlefield; }
+  card "Pillarfield Ox" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $informant ability printed 2;
+  A activate $warded ability printed 2;
+  A activate $masked ability printed 2;
+  A activate $informant ability printed 2;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $warded;
+  B payment cancel;
+  A cast "Fell" as $destroy_masked targeting $masked;
+  A cast "Fell" as $destroy targeting $informant;
+  A choose for $informant choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast "Fell" as $destroy_player targeting $player_dier;
+  A choose for $player_dier choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast "Fell" as $destroy_walker targeting $walker_dier;
+  A choose for $walker_dier choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+}

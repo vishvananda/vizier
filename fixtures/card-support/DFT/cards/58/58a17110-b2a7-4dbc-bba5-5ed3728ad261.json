@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Bestow Greatness",
+  "oracle_id": "58a17110-b2a7-4dbc-bba5-5ed3728ad261",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.DFT.bestow-greatness",
+    "set.DFT.bestow-greatness.spell-pump-trample",
+    "set.DFT.bestow-greatness.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DFT.bestow-greatness",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DFT.bestow-greatness.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "power_change": 4,
+        "toughness_change": 4
+      }
+    },
+    {
+      "case_id": "set.DFT.bestow-greatness.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 2 }",
+        "power_change": 4,
+        "toughness_change": 4
+      }
+    }
+  ]
+}

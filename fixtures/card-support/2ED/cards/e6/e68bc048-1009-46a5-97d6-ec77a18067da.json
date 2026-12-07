@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "Crystal Rod",
+  "oracle_id": "e68bc048-1009-46a5-97d6-ec77a18067da",
+  "collector_numbers": [
+    240
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_cast_declined_payment_gains_no_life",
+    "foundation.effects.spell_cast_payment_by_opponent_gains_life",
+    "foundation.effects.spell_cast_wrong_color_does_not_trigger"
+  ],
+  "set_cases": [
+    "set.2ED.color_spell_life_artifacts"
+  ]
+}

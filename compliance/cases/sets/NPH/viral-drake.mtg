@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.NPH.viral-drake";
+case = "Viral Drake proliferates all selected counter kinds, may choose none, and deals infect damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Viral Drake", "flying", "infect", "activated-ability", "proliferate", "counter"];
+covers = ["602.2b", "608.2c", "701.34", "702.9a", "702.90a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; counters = {"poison": 2}; }
+  card "Grizzly Bears" as $unselected { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  mana A = { blue: 2, colorless: 6 };
+  card "Viral Drake" as $drake {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $marked {
+    owner = A; controller = A; zone = battlefield;
+    counters = {"+1/+1": 1, "charge": 2};
+  }
+}
+
+actions {
+  A activate $drake ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $drake choice 0 = [$marked, B];
+  A activate $drake ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $drake choice 0 = [];
+  A attack [$drake] at B;
+}

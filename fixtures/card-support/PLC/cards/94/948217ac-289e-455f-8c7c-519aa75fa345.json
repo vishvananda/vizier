@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Mana Tithe",
+  "oracle_id": "948217ac-289e-455f-8c7c-519aa75fa345",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.stack.counter_unless_paid_decline_empties_mana"
+  ],
+  "set_cases": [
+    "set.PLC.mana-tithe"
+  ]
+}

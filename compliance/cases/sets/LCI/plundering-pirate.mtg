@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.LCI.plundering-pirate";
+case = "Plundering Pirate creates one Treasure per entry and its Treasure pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Plundering Pirate", "enters-the-battlefield", "treasure", "token"];
+covers = ["111.1", "111.2", "111.3", "111.10a", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Plundering Pirate" as $pirate { owner = A; zone = A.hand; }
+  card "Plundering Pirate" as $second { owner = A; zone = A.hand; }
+  card "Charge Through" as $payment { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  mana A = { red: 6 };
+}
+
+actions {
+  A cast $pirate hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 producing green;
+  A cast $payment targeting $pirate;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

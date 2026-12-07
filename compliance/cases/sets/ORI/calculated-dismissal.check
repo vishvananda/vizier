@@ -1,0 +1,11 @@
+legal;
+$unpaid.zone = A.graveyard;
+$paid.zone = B.graveyard;
+$with.zone = B.graveyard;
+$without.zone = A.graveyard;
+A.life = 20;
+B.life = 20;
+$first.zone = B.hand;
+B.library.objects = [$second, $bottom];
+A.library.objects = [$own_bottom, $own_top];
+stack.objects = [];

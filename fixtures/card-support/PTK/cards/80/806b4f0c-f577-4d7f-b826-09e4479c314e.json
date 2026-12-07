@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Shu Elite Infantry",
+  "oracle_id": "806b4f0c-f577-4d7f-b826-09e4479c314e",
+  "collector_numbers": [
+    "22"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.shu-elite-infantry"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.shu-elite-infantry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

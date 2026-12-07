@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Jhessian Lookout",
+  "oracle_id": "acc07d0d-141b-4169-9643-6f20739e91be",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ALA.jhessian-lookout"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.jhessian-lookout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

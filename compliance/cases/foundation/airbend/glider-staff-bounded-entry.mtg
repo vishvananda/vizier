@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.airbend.glider_staff_optional_entry";
+case = "Glider Staff airbends one chosen creature or declines its entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["airbend", "boundary:exile-cast-permission", "oracle-id"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+
+state {
+  mana A = { white: 2, colorless: 4 };
+  card oracle "823006a8-098c-457a-8546-77ae2457c459" as $chosen { owner = A; zone = hand; }
+  card oracle "823006a8-098c-457a-8546-77ae2457c459" as $declined { owner = A; zone = hand; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $untargeted { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $chosen;
+  A choose for $chosen choice 0 = $first;
+  A pass priority; B pass priority;
+  A cast $declined;
+  A choose for $declined choice 0 = [];
+  A pass priority; B pass priority;
+}

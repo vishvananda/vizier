@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.mana.controlled_cast_refuses_wrong_color_land";
+case = "A land that produces only blue cannot help pay for a red controlled cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "casting", "mana-ability", "player-control", "boundary:recipient-root-order"];
+covers = ["601.2g", "605.1a", "608.2c", "723.7"];
+
+state {
+  card "Word of Command" as $word { owner = A; zone = hand; }
+  card "Lightning Bolt" as $bolt { owner = B; zone = hand; }
+  card "Island" as $island { owner = B; zone = battlefield; }
+  card "Mountain" as $mountain { owner = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $word targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $word choice 0 = $bolt;
+  A choose for $bolt choice 0 = A;
+  A payment activate $island;
+  A payment activate $mountain;
+  A payment commit;
+}

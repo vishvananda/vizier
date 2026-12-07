@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.SNC.rob-the-archives";
+case = "Rob the Archives pays casualty and grants plays from both spell resolutions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rob the Archives", "casualty", "casting", "exile", "land-play"];
+covers = ["305.2", "400.7", "601.2b", "601.2h", "603.2", "702.153a"];
+
+state {
+  card "Rob the Archives" as $subject { owner = A; zone = hand; }
+  card "Raging Goblin" as $fodder { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Island" as $left;
+    card "Forest" as $still;
+    card "Urza's Bauble" as $zero;
+    card "Mountain" as $land;
+    card "Lightning Bolt" as $instant;
+  }
+  mana A = { red: 2, colorless: 1 };
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $land;
+  A cast $instant targeting B;
+  A cast $zero;
+}

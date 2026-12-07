@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.NEM.wandering-eye";
+case = "Wandering Eye reveals both hands while flying past a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Wandering Eye", "flying", "revealed-hand", "static-ability"];
+covers = ["604.1", "701.17a", "702.9a"];
+
+# Both recipients' hand identities and the source's departure are checked by
+# flying_upkeep_packet_tests::wandering_eye_reveals_every_hand_and_new_cards_only_while_a_source_is_present.
+# Portable authoritative zone facts alone do not observe recipient visibility.
+
+definitions {
+  card @lure {
+    name = "Wandering Eye Flying Proof";
+    mana_cost = [colored green 1];
+    types = [enchantment]; subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static must_be_blocked_by_all_able where attached_creature;
+    }
+  }
+}
+
+state {
+  card "Wandering Eye" as $eye {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_known { owner = A; zone = hand; }
+  card "Mountain" as $b_known { owner = B; zone = hand; }
+  card "Grizzly Bears" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast @lure as $lure targeting $eye;
+  A pass priority;
+  B pass priority;
+  A attack [$eye] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

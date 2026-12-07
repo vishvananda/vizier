@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.2ED.sengir_vampire";
+case = "Sengir Vampire gets a counter after a creature it damaged dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Sengir Vampire", "combat", "counter", "damage", "trigger"];
+covers = ["120.3e", "122.1a", "603.2", "603.6c", "603.10a", "700.4", "704.5g"];
+
+state {
+  card "Sengir Vampire" as $sengir {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Enforcer Griffin" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$sengir] at B hold;
+  B block [$blocker -> $sengir];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

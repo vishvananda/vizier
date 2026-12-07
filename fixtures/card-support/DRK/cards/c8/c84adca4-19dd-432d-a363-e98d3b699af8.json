@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Necropolis",
+  "oracle_id": "c84adca4-19dd-432d-a363-e98d3b699af8",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.upkeep_adds_source_counter",
+    "foundation.mana.additional_sacrifice_pays_mana_value",
+    "foundation.mana.bounded_x_counter_activation_payment"
+  ],
+  "set_cases": [
+    "set.DRK.necropolis"
+  ]
+}

@@ -1,0 +1,18 @@
+legal;
+$wolf.zone = battlefield;
+$wolf.card_types = ["Enchantment"];
+$wolf.subtypes = ["Aura"];
+$host.power = 5;
+$host.toughness = 3;
+stack.objects = [];
+$normal.zone = battlefield;
+$normal.card_types = ["Enchantment", "Creature"];
+$normal.subtypes = ["Wolf"];
+$normal.power = 3;
+$normal.toughness = 1;
+$detached.zone = battlefield;
+$detached.card_types = ["Enchantment", "Creature"];
+$detached.subtypes = ["Wolf"];
+$detached.power = 3;
+$detached.toughness = 1;
+$lost.zone = A.graveyard;

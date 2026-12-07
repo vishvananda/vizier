@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.sunburst.without_keyword";
+case = "Colored payment does not grant counters to a creature without sunburst";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "foundation:4"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card oracle "efb0394c-2a45-4dd8-bca3-08704056fa31" as $subject { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, red: 1 };
+}
+
+actions {
+  A cast $subject;
+}

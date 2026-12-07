@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Dust Bowl",
+  "oracle_id": "d3df7128-31dd-4d71-90be-87e2e9ff51b4",
+  "collector_numbers": [
+    "316"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.oracle_land_destruction_costs_paid_before_resolution",
+    "foundation.effects.oracle_land_sacrifice_activation_rejects_opponents_permanent",
+    "foundation.effects.oracle_land_sacrifice_activation_rejects_wrong_type",
+    "foundation.effects.oracle_nonbasic_activation_rejects_basic"
+  ],
+  "set_cases": [
+    "set.MMQ.dust-bowl"
+  ]
+}

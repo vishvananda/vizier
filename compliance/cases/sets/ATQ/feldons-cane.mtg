@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ATQ.feldons_cane";
+case = "Feldon's Cane exiles itself and shuffles its controller's graveyard into their library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Feldon's Cane", "activated-ability", "artifact", "exile", "graveyard", "shuffle"];
+covers = ["602.2b", "608.2c", "701.11a", "701.20"];
+
+state {
+  card "Feldon's Cane" as $cane {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $first { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $second { owner = A; zone = graveyard; }
+  card "Pacifism" as $library { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cane ability printed 1;
+}

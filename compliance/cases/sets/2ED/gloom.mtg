@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.gloom";
+case = "Gloom increases white spell and white enchantment activation costs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Gloom", "activated-ability", "cost-increase", "mana", "static-ability"];
+covers = ["105.2", "118.8", "601.2f", "601.2g", "601.2h", "602.2b", "604.1", "611.3b"];
+
+state {
+  card "Gloom" as $gloom { owner = B; controller = B; zone = battlefield; }
+  card "Circle of Protection: Red" as $circle { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $red_source { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 7 };
+}
+
+actions {
+  A cast "Savannah Lions" as $lion;
+  A activate $circle ability printed 1;
+  A choose for $circle choice 0 = $red_source;
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Ghitu Firebreathing",
+  "oracle_id": "893cdd4f-0b22-4ddc-98a3-5d202564ffa5",
+  "collector_numbers": [
+    "158"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_artifact_opponent_turn",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.any_player_self_return_owner_hand",
+    "foundation.effects.aura_attaches_and_buffs",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TSP.ghitu-firebreathing"
+  ]
+}

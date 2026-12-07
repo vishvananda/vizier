@@ -1,0 +1,185 @@
+{
+  "args": {
+    "announcement": {
+      "modes": null,
+      "targets": []
+    },
+    "body": {
+      "instructions": [
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "constraints": [],
+                "count": "AnyNumber",
+                "objects": {
+                  "args": {
+                    "filter": {
+                      "args": [
+                        {
+                          "args": {
+                            "args": "Land",
+                            "kind": "CardType"
+                          },
+                          "kind": "Not"
+                        },
+                        {
+                          "args": {
+                            "args": {
+                              "kind": "AbilityController"
+                            },
+                            "kind": "One"
+                          },
+                          "kind": "ControlledBy"
+                        },
+                        {
+                          "args": {
+                            "args": {
+                              "kind": "AbilityController"
+                            },
+                            "kind": "One"
+                          },
+                          "kind": "OwnedBy"
+                        },
+                        {
+                          "args": {
+                            "args": {
+                              "kind": "Source"
+                            },
+                            "kind": "SameObject"
+                          },
+                          "kind": "Not"
+                        }
+                      ],
+                      "kind": "AllOf"
+                    },
+                    "kind": "Permanent",
+                    "scope": {
+                      "Shared": "Battlefield"
+                    }
+                  },
+                  "kind": "Zone"
+                },
+                "player": {
+                  "kind": "AbilityController"
+                }
+              },
+              "kind": "ChooseObjects"
+            },
+            "result": 0
+          },
+          "kind": "Effect"
+        },
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "destination": {
+                  "Exile": {
+                    "arrival": {
+                      "counters": [],
+                      "states": []
+                    },
+                    "visibility": "FaceUp"
+                  }
+                },
+                "objects": {
+                  "args": 0,
+                  "kind": "Selected"
+                },
+                "qualifiers": []
+              },
+              "kind": "Move"
+            },
+            "result": 1
+          },
+          "kind": "Effect"
+        },
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "body": {
+                  "instructions": [
+                    {
+                      "args": {
+                        "operation": {
+                          "args": {
+                            "destination": {
+                              "Battlefield": {
+                                "arrival": {
+                                  "controller": null,
+                                  "counters": [],
+                                  "states": [],
+                                  "tapped": false
+                                },
+                                "controller": {
+                                  "Player": {
+                                    "kind": "AbilityController"
+                                  }
+                                }
+                              }
+                            },
+                            "objects": {
+                              "args": {
+                                "objects": {
+                                  "args": {
+                                    "phase": "After",
+                                    "result": 1
+                                  },
+                                  "kind": "Transition"
+                                },
+                                "zone": "Exile"
+                              },
+                              "kind": "InZone"
+                            },
+                            "qualifiers": []
+                          },
+                          "kind": "Move"
+                        },
+                        "result": 4294967295
+                      },
+                      "kind": "Effect"
+                    }
+                  ]
+                },
+                "event": {
+                  "Turn": {
+                    "players": {
+                      "kind": "All"
+                    },
+                    "point": "EndStepBegins"
+                  }
+                },
+                "expires": null,
+                "intervening_if": null,
+                "start": "Immediately"
+              },
+              "kind": "CreateDelayedTrigger"
+            },
+            "result": 4294967294
+          },
+          "kind": "Effect"
+        }
+      ]
+    },
+    "event": {
+      "ZoneChange": {
+        "from": null,
+        "objects": {
+          "args": {
+            "kind": "Source"
+          },
+          "kind": "SameObject"
+        },
+        "to": "Battlefield"
+      }
+    },
+    "intervening_if": null,
+    "limits": {
+      "per_turn": null,
+      "total": null
+    }
+  },
+  "kind": "Triggered"
+}

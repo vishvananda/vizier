@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FDN.guarded-heir";
+case = "Guarded Heir creates two white Knight tokens and its lifelink gains life from combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Guarded Heir", "create-token", "knight", "lifelink"];
+covers = ["111.1", "111.2", "702.15a", "702.15b"];
+
+state {
+  mana A = { white: 1, colorless: 5 };
+  card "Guarded Heir" as $entered { owner = A; zone = hand; }
+  card "Guarded Heir" as $lifelinker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$lifelinker] at B;
+  A cast $entered;
+}

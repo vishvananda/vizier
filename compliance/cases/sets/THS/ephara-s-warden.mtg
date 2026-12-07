@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.THS.ephara-s-warden";
+case = "Ephara's Warden taps a target creature at the power-three limit and rejects a creature above it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Ephara's Warden", "activated-ability", "target", "tap", "power-restriction"];
+covers = ["302.6", "602.2b", "608.2b", "608.2c", "701.21a"];
+
+state {
+  card "Ephara's Warden" as $second {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ephara's Warden" as $warden {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Axebane Beast" as $valid {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Bonebreaker Giant" as $too_powerful {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $warden ability printed 1 targeting $valid;
+  A activate $second ability printed 1 targeting $too_powerful;
+}

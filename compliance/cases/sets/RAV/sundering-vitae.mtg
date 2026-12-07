@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RAV.sundering-vitae";
+case = "Sundering Vitae convokes twice and destroys either a target artifact or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Sundering Vitae", "convoke", "artifact", "enchantment", "destroy", "targeting"];
+covers = ["115.1a", "400.3", "601.2h", "608.2c", "701.8a", "702.51"];
+
+state {
+  mana A = {};
+  card "Sundering Vitae" as $vitae { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Willow Elf" as $helper1 { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $helper2 { owner = A; controller = A; zone = battlefield; }
+  card "Sundering Vitae" as $vitae2 { owner = A; controller = A; zone = hand; }
+  card "Willow Elf" as $helper3 { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $helper4 { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $helper5 { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $helper6 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $vitae targeting $enchantment;
+  A cast $vitae2 targeting $artifact;
+}

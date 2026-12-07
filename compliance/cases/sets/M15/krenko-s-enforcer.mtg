@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.M15.krenko-s-enforcer";
+case = "Krenko's Enforcer can be blocked by a shared-color creature and a colorless artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Krenko's Enforcer", "intimidate", "blocking", "artifact", "color"];
+covers = ["509.1b", "702.13a", "702.13b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Krenko's Enforcer" as $enforcer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $shared_color_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Memnite" as $artifact_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$enforcer] at B hold;
+  B block [$shared_color_blocker -> $enforcer, $artifact_blocker -> $enforcer];
+}

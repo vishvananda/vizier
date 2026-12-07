@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.VIS.army-ants";
+case = "Army Ants sacrifices a land to destroy a target land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Army Ants", "activated-ability", "tap", "sacrifice", "land", "destroy", "target"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Army Ants" as $ants { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $ants ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $sacrifice;
+  };
+  A pass priority;
+  B pass priority;
+}

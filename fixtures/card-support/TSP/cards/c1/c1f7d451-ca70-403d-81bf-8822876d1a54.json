@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Ground Rift",
+  "oracle_id": "c1f7d451-ca70-403d-81bf-8822876d1a54",
+  "collector_numbers": [
+    "162"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.battalion_target_cannot_block",
+    "foundation.combat.cant_block_without_flying_rejects_flyer",
+    "foundation.storm.both_players_before_cast",
+    "foundation.storm.copies_not_casts",
+    "foundation.storm.countered_original",
+    "foundation.storm.keep_original_target",
+    "foundation.storm.new_copy_target",
+    "foundation.storm.restricted_copy_rejects_flyer",
+    "foundation.storm.zero_prior_casts"
+  ],
+  "set_cases": [
+    "set.TSP.ground-rift"
+  ]
+}

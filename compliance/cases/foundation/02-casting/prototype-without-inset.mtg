@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.prototype.without_inset";
+case = "An ordinary creature has no prototype cast form";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["prototype", "casting"];
+covers = ["718.2", "718.3", "718.4", "702.160"];
+
+state {
+  card "Razorfield Thresher" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 7, red: 1 };
+}
+
+actions {
+  A cast $subject face back;
+}

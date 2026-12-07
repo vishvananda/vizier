@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_library_short";
+case = "an attached-object effect weakens an enchanted creature and puts it third from the top of its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "library"];
+covers = ["303.4a", "401.2", "608.2c"];
+
+state {
+  mana A = { blue: 4, colorless: 3 };
+  card "Shattered Ego" as $weaken { owner = A; controller = A; zone = hand; }
+  card "Shattered Ego" as $move { owner = A; controller = A; zone = hand; }
+  card "Woolly Thoctar" as $kept { owner = B; controller = B; zone = battlefield; }
+  card "Woolly Thoctar" as $moved { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card "Mountain" as $top;
+  }
+}
+
+actions {
+ A cast $weaken targeting $kept; A cast $move targeting $moved; A activate $move ability printed 3;
+}

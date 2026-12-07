@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.licid_form_red";
+case = "Reversible Aura form pays its own color and removes only the transformation ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "licid", "aura", "continuous-effect", "special-action"];
+covers = ["116.2c", "303.4", "602.1", "608.2b", "611.2a", "613.1d", "613.1f", "704.5m"];
+
+state {
+  mana A = { red: 3 };
+  card oracle "5ec9f317-887a-4e08-a165-e7cf15eb071d" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $old_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ec9f317-887a-4e08-a165-e7cf15eb071d" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $old_host;
+  A take special_action;
+  A activate $subject ability printed 1 targeting $host;
+}

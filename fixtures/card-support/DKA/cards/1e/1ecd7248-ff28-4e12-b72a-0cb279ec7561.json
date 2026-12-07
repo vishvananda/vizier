@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Bar the Door",
+  "oracle_id": "1ecd7248-ff28-4e12-b72a-0cb279ec7561",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_controlled_expires",
+    "foundation.effects.spell_pump_controlled_snapshot"
+  ],
+  "set_cases": [
+    "set.DKA.bar-the-door",
+    "set.DKA.bar-the-door.spell-pump-controlled",
+    "set.DKA.bar-the-door.spell-pump-controlled-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.bar-the-door",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[white]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DKA.bar-the-door.spell-pump-controlled",
+      "template": "foundation.effects.spell_pump_controlled_snapshot",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 2 }",
+        "power_change": 0,
+        "toughness_change": 4
+      }
+    },
+    {
+      "case_id": "set.DKA.bar-the-door.spell-pump-controlled-expires",
+      "template": "foundation.effects.spell_pump_controlled_expires",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 2 }",
+        "power_change": 0,
+        "toughness_change": 4
+      }
+    }
+  ]
+}

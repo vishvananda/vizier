@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.attached_creature_lock_rejects_block";
+case = "The attached opposing creature cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "restriction", "activated-ability"];
+covers = ["303.4a", "508.1c", "509.1b", "602.1", "605.1a", "611.3b", "116.2c"];
+
+
+state {
+  mana A = { colorless: 8, blue: 3, white: 3 };
+  mana B = { colorless: 3 };
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast oracle "81728b98-8cf9-4734-a318-69184bb4d15c" as $lock targeting $host;
+  A attack [$other] at B hold;
+  B block [$host -> $other];
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.death_history_source_departs";
+case = "A death-history trigger does nothing after its source leaves before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "end-step", "last-known-information", "source-leaves", "trigger"];
+covers = ["400.7", "513.1", "603.2", "608.2h", "701.8"];
+
+state {
+  mana A = { red: 1 };
+  turn {
+    number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Scavenging Ghoul" as $scavenger { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A cast "Lightning Bolt" as $destroy targeting $scavenger;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.CHK.aura-of-dominion";
+case = "Aura of Dominion repeats with a newly entered assistant and the enchanted creature paying its tap cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Aura of Dominion", "aura", "activated-ability", "tap-cost", "untap"];
+covers = ["303.4", "602.2b", "602.5", "608.2c", "701.21a"];
+
+# Recipient impact: typed attachment, choice, action and payment composition.
+# Owners: compiler_activated_cost and existing Exhaust payment.
+# Positive proof: foundation.effects.aura_creature_tap_repeated.
+# Counterexample: foundation.effects.aura_creature_tap_rejects_unpaid.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card "Balduvian Bears" as $enchanted { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $cost_creature { owner = A; controller = A; zone = battlefield; }
+  card "Aura of Dominion" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $enchanted;
+  A activate $aura ability printed 2 choosing { sacrifice = $cost_creature; };
+  A activate $aura ability printed 2 choosing { sacrifice = $enchanted; };
+  A activate $aura ability printed 2 choosing { sacrifice = $enchanted; };
+}

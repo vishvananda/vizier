@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.land_destruction_first_willing_payment";
+case = "An earlier payer’s reserved land survives when the next player declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["101.4", "118.11", "608.2c", "701.8a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Cleansing" as $cleansing { owner = A; controller = A; zone = hand; }
+  card "Plains" as $a_land { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_land { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3 };
+}
+
+actions {
+  A cast $cleansing;
+  A choose for $cleansing choice 0 = [$a_land];
+  B choose for $cleansing choice 0 = [];
+}

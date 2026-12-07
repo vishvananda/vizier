@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MIR.ward-of-lights";
+case = "Ward of Lights keeps its white-protected host until cleanup while a normal cast survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Ward of Lights", "flash", "Aura", "protection", "color choice"];
+
+# Recipient impact: composes existing chosen-color protection and flash cleanup capture.
+# Positive cleanup_sacrifice and negative sorcery_near_miss foundation cases cover timing;
+# aura_chosen_protection_white and aura_chosen_protection_rejects_target cover protection.
+# Native proof is not PlayerView admission; recipient support is unverified on this base.
+
+state {
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $normal_host { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_one { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_two { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_three { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains_four { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $enemy_plains { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = A.library; }
+  card "Forest" as $b_draw { owner = B; zone = B.library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+}
+
+actions {
+  A cast "Ward of Lights" as $normal_ward targeting $normal_host;
+  A choose for $normal_ward choice 0 = [4];
+  A attack [] at B hold;
+  B attack [] at A hold;
+  B cast "Swords to Plowshares" as $swords targeting $creature hold;
+  B pass priority;
+  A cast "Ward of Lights" as $ward targeting $creature;
+  A choose for $ward choice 0 = [1];
+  B pass priority;
+  A pass priority;
+  A attack [] at B hold;
+}

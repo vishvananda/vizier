@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.40K.and-they-shall-know-no-fear";
+case = "And They Shall Know No Fear grants a chosen type a temporary asymmetric bonus and indestructibility";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "chosen-type", "continuous"];
+covers = ["611.2a", "611.2c", "611.3b", "613.4c", "614.12"];
+
+state {
+  mana A = { white: 4, colorless: 3, black: 6 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+  card "And They Shall Know No Fear" as $second { owner = A; controller = A; zone = hand; }
+  card "And They Shall Know No Fear" as $subject { owner = A; controller = A; zone = hand; }
+  card "Willow Elf" as $elf { counters = {"+1/+2": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $opponent { counters = {"+1/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Alaborn Trooper" as $human { owner = A; controller = A; zone = battlefield; }
+  card "Firdoch Core" as $noncreature { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = Elf;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $elf;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $expired targeting $elf;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = Human;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $human_destroy targeting $human;
+}

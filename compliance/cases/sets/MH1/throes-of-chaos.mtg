@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MH1.throes-of-chaos";
+case = "Cascade skips lands and equal or greater mana values, casts the first lesser nonland for free and bottoms the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "foundation:2", "casting", "cascade"];
+covers = ["702.85a", "702.85b", "702.85c", "601.2", "603.3", "608.2"];
+
+state {
+  card "Throes of Chaos" as $subject { owner = A; controller = A; zone = graveyard; }
+  card "Mountain" as $payment1 { owner = A; zone = hand; }
+  card "Mountain" as $payment2 { owner = A; zone = hand; }
+  mana A = { colorless: 6, red: 2 };
+  zone A.library bottom_to_top {
+    card "Fugitive Wizard" as $untouched; card "Grizzly Bears" as $hit; card "Fortress Crab" as $equal; card "Scaled Wurm" as $expensive; card "Mountain" as $land;
+  }
+}
+
+actions {
+  A cast $subject hold choosing { discard = $payment1; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $subject hold choosing { discard = $payment2; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

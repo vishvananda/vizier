@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.casting.mutate_opponent_controller";
+case = "Ownership permits mutation onto a creature controlled by an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mutate", "casting"];
+covers = ["702.140"];
+
+state {
+  card oracle "0b718d21-6873-4613-ad15-660d30527fcd" as $subject { owner = A; zone = hand; }
+  card oracle "448da389-81db-4931-9cf7-3fde0ce9392f" as $host { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $subject choice 0 = 1;
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Benthic Behemoth",
+  "oracle_id": "aea98950-536e-451d-bd25-ae6e3e459ffb",
+  "collector_numbers": [
+    "63",
+    "63★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.7ED.benthic-behemoth",
+    "set.7ED.benthic-behemoth.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.benthic-behemoth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 7,
+        "subtypes": "[\"Serpent\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.7ED.benthic-behemoth.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

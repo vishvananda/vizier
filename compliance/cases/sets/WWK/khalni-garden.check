@@ -1,0 +1,14 @@
+legal;
+$entered.tapped = true;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Plant Token";
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Plant"];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$mana_source.tapped = true;
+$payment_spell.zone = A.graveyard;
+stack.objects = [];

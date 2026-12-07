@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.enter_as_copy_adds_card_type";
+case = "An enter-as-copy exception adds a card type to the copied values";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "copy", "enters-battlefield", "replacement-effect", "type-change", "persistence:entry-copy"];
+covers = ["614.12a", "707.2", "707.5", "707.9", "707.9b"];
+
+state {
+  card "Juggernaut" as $candidate {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast "Copy Artifact" as $copy;
+  checkpoint;
+  A choose for $copy choice 0 = $candidate;
+}

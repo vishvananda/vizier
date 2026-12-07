@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MBS.gnathosaur";
+case = "Gnathosaur sacrifices an artifact for trample and assigns excess combat damage to the defending player, then loses trample at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Gnathosaur", "sacrifice", "artifact", "trample", "duration"];
+covers = ["701.17a", "702.19b", "611.2a", "514.2", "508.1c", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 10, blue: 10, black: 10, red: 10, green: 10, colorless: 10 };
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Gnathosaur" as $gnathosaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $gnathosaur ability printed 1 choosing { sacrifice = $artifact; };
+  A attack [$gnathosaur] at B hold;
+  B block [$blocker -> $gnathosaur];
+  A assign combat_damage from $gnathosaur = [$blocker: 1, B: 4];
+  B attack [] at A hold;
+  A attack [$gnathosaur] at B hold;
+  B block [$second_blocker -> $gnathosaur];
+}

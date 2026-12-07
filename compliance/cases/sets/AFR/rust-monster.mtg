@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.AFR.rust-monster";
+case = "Rust Monster sacrifices an artifact for a temporary pump and repeatedly pumps to first-strike a lethal blocker before its bonuses expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Rust Monster", "first strike", "activated-ability", "sacrifice", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "701.21a", "510.4", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rust Monster" as $rust {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact_two { owner = A; controller = A; zone = battlefield; }
+  card "Rust Monster" as $open { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact_three { owner = A; controller = A; zone = battlefield; }
+  card "Colossapede" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  A activate $rust ability printed 2 choosing { sacrifice = $artifact; };
+  A activate $rust ability printed 2 choosing { sacrifice = $artifact_two; };
+  A activate $open ability printed 2 choosing { sacrifice = $artifact_three; };
+  A attack [$rust, $open] at B hold;
+  B block [$blocker -> $rust];
+  B attack [] at A;
+}

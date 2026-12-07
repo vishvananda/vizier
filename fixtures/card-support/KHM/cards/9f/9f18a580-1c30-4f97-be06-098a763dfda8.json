@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Breakneck Berserker",
+  "oracle_id": "9f18a580-1c30-4f97-be06-098a763dfda8",
+  "collector_numbers": [
+    "124"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.KHM.breakneck-berserker",
+    "set.KHM.breakneck-berserker.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KHM.breakneck-berserker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Berserker\", \"Dwarf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.KHM.breakneck-berserker.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

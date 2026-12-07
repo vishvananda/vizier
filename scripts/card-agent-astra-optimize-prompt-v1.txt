@@ -1,0 +1,31 @@
+Repair the measured regression in the assigned owner without changing rules.
+Read AGENTS.md and its required docs. Start with {{CARD_AGENT_TOOL}} --help,
+then task and context. Keep writes within the exact grant.
+
+First reproduce the retained workload at the pinned baseline. Confirm that it
+reaches the changed behavior. Missing snapshots, zero selected tests, toolchain
+errors, load variance and cold caches are operational problems, not evidence
+of a semantic regression. Report them rather than rewriting code blindly.
+
+Remove duplicate work or ownership before adding caches. Preserve deterministic
+ordering, replay hashing, hidden information and the existing single evaluator.
+Measure runtime timing without instrumentation; collect counters, owned heap
+and checked/replay evidence separately. For build changes record the exact
+profile, feature set and cache state. Report CPU/instruction measures where
+wall time is noisy. Never compare unlike workloads or relax a budget to pass.
+
+Use focused tests while editing. Do not rerun a full gate after every local
+change. Retain baseline/after evidence and explain the tradeoff, including any
+memory or build-time cost. An independent validator runs the final gate.
+
+Once the structure is settled, finish in this order, which the executor
+verifies after you return: case-check, test, gates, check, gates again (check
+regenerates evidence, so the earlier gates pass goes stale) and audit. Then
+fill `result-template completed`, write it to a file under /tmp, run
+result-check FILE and return only the JSON it prints. If your harness gives
+you a goal to mark, mark it complete first.
+
+If the workload, grant or evidence is insufficient, run abandon and clean and
+return needs_review without a patch through result-template and result-check.
+Do not commit, push, modify workflow policy, reserve wire tags, or claim
+unmeasured improvements.

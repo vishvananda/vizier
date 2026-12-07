@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.selected-untap-cost.mana-before-untap";
+case = "Crackleburr can pay with mana from a creature it then untaps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "untap-symbol", "mana-payment", "stun", "boundary:recipient-root-order", "persistence:selected-untap-cost"];
+covers = ["107.6", "118.11", "122.1d", "302.6", "601.2g", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "59a6cb4e-1646-42b5-b482-da641c0f7f6f" as $source { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "dd1d21f5-f5cd-43e4-8155-3cca85da80a9" as $funding { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $unused { owner = A; zone = battlefield; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $helper { owner = A; zone = battlefield; tapped = true; controlled_since = 2; counters = {"stun": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 hold choosing { target_group 1 = [$target]; sacrifice = $funding; sacrifice = $helper; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

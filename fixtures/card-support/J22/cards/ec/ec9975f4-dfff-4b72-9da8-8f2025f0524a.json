@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Rush of Adrenaline",
+  "oracle_id": "ec9975f4-dfff-4b72-9da8-8f2025f0524a",
+  "collector_numbers": [
+    "592"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.J22.rush-of-adrenaline",
+    "set.J22.rush-of-adrenaline.spell-pump-trample",
+    "set.J22.rush-of-adrenaline.spell-pump-trample-expires",
+    "set.SOI.rush-of-adrenaline",
+    "set.SOI.rush-of-adrenaline.spell-pump-trample",
+    "set.SOI.rush-of-adrenaline.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J22.rush-of-adrenaline",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.J22.rush-of-adrenaline.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "power_change": 2,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.J22.rush-of-adrenaline.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "power_change": 2,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

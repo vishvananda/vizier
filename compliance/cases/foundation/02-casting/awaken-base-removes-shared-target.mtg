@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.awaken.base_removes_shared_target";
+case = "An awakened spell can target the same creature land twice, but cannot animate it after its original instruction removes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "awaken", "casting", "targeting"];
+covers = ["601.2c", "608.2b", "608.2c", "609.3", "702.113a", "702.113b"];
+state {
+  card "Dryad Arbor" as $returned { owner = A; controller = A; zone = battlefield; }
+  card "Dryad Arbor" as $destroyed { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, black: 4, colorless: 10 };
+}
+actions {
+  A cast "Clutch of Currents" as $return choosing { mode_group 1 = [mode 2]; target_group 1 = [$returned]; target_group 2 = [$returned]; };
+  A cast "Ruinous Path" as $destroy choosing { mode_group 1 = [mode 2]; target_group 1 = [$destroyed]; target_group 2 = [$destroyed]; };
+}

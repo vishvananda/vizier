@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ZNR.field-research";
+case = "Field Research draws three cards instead of two when kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Field Research", "kicker", "draw"];
+covers = ["601.2b", "608.2c", "702.33"];
+
+state {
+  mana A = { blue: 6 };
+  card "Field Research" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = true; };
+  A pass priority;
+  B pass priority;
+}

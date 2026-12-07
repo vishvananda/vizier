@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.artifact_creature_shield_depletes";
+case = "A shield for an artifact creature carries its remaining prevention to the next damage event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "artifact", "prevention", "class-template"];
+covers = ["115.1c", "602.2b", "615.1a", "615.7"];
+
+template {
+  subject @shield from "Argivian Blacksmith";
+  parameters { position = 1; }
+}
+
+state {
+  mana A = { colorless: 6, red: 1 };
+  card @shield as $shield { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rocket Launcher" as $pinger { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Pyrite Spellbomb" as $spellbomb { owner = A; zone = battlefield; }
+  card "Ornithopter" as $patient { counters = {"+1/+1": 1, "+0/+1": 5}; owner = B; zone = battlefield; }
+  card "Ornithopter" as $other { counters = {"+1/+1": 1, "+0/+1": 5}; owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $shield ability printed %{position} targeting $patient;
+  A activate $pinger ability printed 1 targeting $patient;
+  A activate $pinger ability printed 1 targeting $other;
+  A activate $spellbomb ability printed 1 targeting $patient;
+  A activate $pinger ability printed 1 targeting $patient;
+}

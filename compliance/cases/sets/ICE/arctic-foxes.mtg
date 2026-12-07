@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.arctic-foxes";
+case = "Arctic Foxes cannot be blocked by a power-2 creature while the defender controls a snow land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Arctic Foxes", "snow", "combat", "blocking-restriction", "illegal"];
+covers = ["509.1b", "604.1", "611.3a", "611.3b"];
+
+state {
+  card "Arctic Foxes" as $foxes {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snow-Covered Forest" as $snow { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$foxes] at B hold;
+  B block [$blocker -> $foxes];
+}

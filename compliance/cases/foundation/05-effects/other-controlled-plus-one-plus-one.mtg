@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.other_controlled_plus_one_plus_one";
+case = "A static bonus helps each other creature controlled by its source, excluding the source and opposing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "static-ability", "controller", "other", "power-toughness"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+
+state {
+  card "Benalish Marshal" as $leader {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $ally {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $opponent {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DST.arcbound-lancer";
+case = "Arcbound Lancer enters with four counters, first strikes a lethal blocker, and transfers its actual counters on death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Arcbound Lancer", "Modular", "artifact creature", "counter"];
+covers = ["702.43a", "603.10a", "608.2b", "608.2d", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Arcbound Lancer" as $entry { owner = A; zone = hand; }
+  card "Arcbound Lancer" as $source { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 4}; controlled_since = before_current_turn; }
+  card "Bonebreaker Giant" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Sliver Construct" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 8, black: 2 };
+}
+
+actions {
+  A cast $entry;
+  A pass priority;
+  B pass priority;
+  A attack [$source] at B hold;
+  B block [$blocker -> $source];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $source;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $source;
+  A pass priority;
+  B pass priority;
+}

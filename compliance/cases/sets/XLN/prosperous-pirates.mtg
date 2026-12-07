@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.XLN.prosperous-pirates";
+case = "Prosperous Pirates creates two Treasures that each pay for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Prosperous Pirates", "triggered-ability", "Treasure", "mana"];
+covers = ["603.2", "701.6a", "111.10"];
+
+state {
+  mana A = { blue: 1, colorless: 4 };
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Prosperous Pirates" as $pirates;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast "Reach Through Mists" as $first_spell;
+  A activate $created_token_1 ability printed 1 producing red;
+  A cast "Firebolt" as $second_spell targeting B;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.bounded_destruction.simultaneous";
+case = "Violent Ultimatum destroys the Aura while its enchanted creature remains indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:bounded-destruction", "target-group"];
+covers = ["608.2c", "701.8a", "702.12b"];
+
+state {
+  mana A = { colorless: 3, white: 1, green: 2, black: 2, red: 3 };
+  card oracle "9aaa0a28-e342-48bd-8f59-0cd289491f98" as $aura { owner = A; zone = hand; }
+  card oracle "a04cfcc5-7bb4-4352-ad8d-9d625585e656" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $protected { owner = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $protected;
+  A cast $spell choosing { target_group 1 = [$aura, $protected, $ring]; };
+}

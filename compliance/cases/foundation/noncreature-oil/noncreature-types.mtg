@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.noncreature-oil.noncreature-types";
+case = "Each noncreature spell type adds one oil counter without changing another counter kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "noncreature-oil", "boundary:recipient-root-order"];
+covers = ["601.2", "603.2", "603.3", "122.1"];
+
+# Counter placement reuses vizier-engine::counter; Magic binds its cast predicate and counter identity.
+# Paired execution checks both recipient roots and issued actions through the existing typed path.
+state {
+  mana A = { white: 4, colorless: 3 };
+  card "Atmosphere Surgeon" as $subject { owner = A; controller = A; zone = battlefield; counters = {"oil": 2, "charge": 4}; }
+}
+actions {
+  A cast "Healing Salve" as $instant choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast "Chaplain's Blessing" as $sorcery;
+  A cast "Urza's Bauble" as $artifact;
+  A cast "Seal of Cleansing" as $enchantment;
+  A cast "Teyo, the Shieldmage" as $walker;
+}

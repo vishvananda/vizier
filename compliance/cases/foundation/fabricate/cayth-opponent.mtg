@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.fabricate.cayth-opponent-control";
+case = "Cayth does not grant fabricate to the opponent's entrant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:cayth-fabricate-opponent", "foundation", "fabricate", "entry"];
+covers = ["702.123a", "603.2"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "d18a014e-16a0-4641-9546-ff3729437eed" as $cayth { owner = A; controller = A; zone = battlefield; }
+  card oracle "1782bfd7-7d8f-4ed2-9d45-ba9adb41e996" as $subject { owner = B; zone = hand; }
+  mana B = { colorless: 2, white: 2 };
+}
+actions {
+  B cast $subject;
+  checkpoint;
+  B choose for $subject choice 0 = true;
+}

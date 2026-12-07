@@ -1,0 +1,19 @@
+compliance = 4;
+id = "foundation.effects.incubate_death_near_miss";
+case = "Exile is not death and does not incubate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "incubate", "token", "transform"];
+covers = ["111.10i", "701.53a", "701.27a", "122.1a"];
+
+template { subject @subject from "Injector Crocodile"; }
+
+state {
+  mana A = { white: 1 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Swords to Plowshares" as $exile targeting $subject;
+}

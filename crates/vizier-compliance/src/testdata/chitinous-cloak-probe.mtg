@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.OGW.chitinous-cloak";
+case = "Chitinous Cloak gives its equipped creature +2/+2 and menace allows two blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Chitinous Cloak", "equip", "menace", "power-toughness", "combat"];
+covers = ["702.6a", "702.111a", "613.4c"];
+
+definitions {
+  card @creature {
+    name = "Generic Chitinous Cloak Carrier";
+    types = [creature]; power = 2; toughness = 2;
+  }
+  card @blocker_one {
+    name = "First Menace Blocker";
+    types = [creature]; power = 0; toughness = 20;
+  }
+}
+
+state {
+  card "Chitinous Cloak" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card @creature as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker_one as $blocker_one { owner = B; controller = B; zone = battlefield; }
+  card @blocker_one as $blocker_two { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+  A attack [$creature] at B hold;
+  B block [$blocker_one -> $creature, $blocker_two -> $creature];
+}

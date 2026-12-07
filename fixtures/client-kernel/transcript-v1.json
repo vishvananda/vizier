@@ -1,0 +1,1222 @@
+{
+  "version": 1,
+  "match_id": "07070707070707070707070707070707",
+  "connection_id": "04040404040404040404040404040404",
+  "command_nonce": "0505050505050505",
+  "steps": [
+    {
+      "operation": "start",
+      "input": null,
+      "expected": {
+        "effects": [
+          {
+            "bytes": [
+              10,
+              4,
+              8,
+              1,
+              16,
+              1,
+              18,
+              18,
+              10,
+              16,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              26,
+              18,
+              10,
+              16,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              32,
+              1,
+              82,
+              16,
+              10,
+              4,
+              8,
+              1,
+              16,
+              1,
+              18,
+              4,
+              8,
+              1,
+              16,
+              1,
+              26,
+              2,
+              1,
+              2
+            ],
+            "kind": "send"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":2,\"next_command_id\":4973386882617771269,\"last_server_sequence\":0,\"pending_commands\":[],\"pending_requests\":{},\"decision_parent\":null,\"resume_token\":null,\"negotiated\":null,\"revision\":0,\"projected_event\":0,\"projection_epoch\":0}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": null,
+          "combat": null,
+          "connection": "connecting",
+          "decision": null,
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [],
+          "priority": null,
+          "projected_event": 0,
+          "projection_epoch": 0,
+          "revision": 0,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": null,
+          "viewer": null,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "server_frame",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420012a0052d7010a04080110011298010a220a20010101010101010101010101010101010101010101010101010101010101010112220a2002020202020202020202020202020202020202020202020202020202020202021a220a20030303030303030303030303030303030303030303030303030303030303030322220a20040404040404040404040404040404040404040404040404040404040404040430013801400148011a020102222009090909090909090909090909090909090909090909090909090909090909092a0a0880800210808040181032020811",
+      "expected": {
+        "effects": [
+          {
+            "bytes": [
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9
+            ],
+            "kind": "persist_resume_token"
+          },
+          {
+            "kind": "render"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":2,\"next_command_id\":4973386882617771269,\"last_server_sequence\":1,\"pending_commands\":[],\"pending_requests\":{},\"decision_parent\":null,\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":0,\"projected_event\":0,\"projection_epoch\":0}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": null,
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [],
+          "priority": null,
+          "projected_event": 0,
+          "projection_epoch": 0,
+          "revision": 0,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": null,
+          "viewer": null,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "server_frame",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420012a0052d7010a04080110011298010a220a20010101010101010101010101010101010101010101010101010101010101010112220a2002020202020202020202020202020202020202020202020202020202020202021a220a20030303030303030303030303030303030303030303030303030303030303030322220a20040404040404040404040404040404040404040404040404040404040404040430013801400148011a020102222009090909090909090909090909090909090909090909090909090909090909092a0a0880800210808040181032020811",
+      "expected": {
+        "effects": [],
+        "model": {
+          "actions": [],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": null,
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [],
+          "priority": null,
+          "projected_event": 0,
+          "projection_epoch": 0,
+          "revision": 0,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": null,
+          "viewer": null,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "server_frame_error",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420022a020804a201770a75089e01120208011a02080420012a660a0e0a02080110011a02080120023002120a0a02080412020801180132200a05088192f4011005220d50617373207072696f726974793a020804420208044a020803520c0a0208011028180728353a005a140a020863120208011a0208013004380472020801",
+      "expected": null,
+      "expected_error": "invalid_reference"
+    },
+    {
+      "operation": "server_frame",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420022a020804a201610a5f089e01120208011a02080420012a500a0e0a02080110011a02080120023002120a0a02080412020801180132200a05088192f4011005220d50617373207072696f726974793a020804420208044a020803520c0a0208011028180728353a00",
+      "expected": {
+        "effects": [
+          {
+            "bytes": [
+              10,
+              4,
+              8,
+              1,
+              16,
+              1,
+              18,
+              18,
+              10,
+              16,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              26,
+              18,
+              10,
+              16,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              32,
+              2,
+              106,
+              12,
+              8,
+              2,
+              18,
+              2,
+              8,
+              4,
+              26,
+              2,
+              8,
+              3,
+              32,
+              1
+            ],
+            "kind": "send"
+          },
+          {
+            "kind": "render"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":3,\"next_command_id\":4973386882617771269,\"last_server_sequence\":2,\"pending_commands\":[],\"pending_requests\":{},\"decision_parent\":null,\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":4,\"projected_event\":3,\"projection_epoch\":1}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": null,
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "intent",
+      "input": "{\"kind\":\"take_action\",\"offer_id\":4000001,\"objects\":[],\"player\":null,\"blocks\":[],\"bands\":[],\"damage_assignments\":[]}",
+      "expected": {
+        "effects": [
+          {
+            "bytes": [
+              10,
+              4,
+              8,
+              1,
+              16,
+              1,
+              18,
+              18,
+              10,
+              16,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              26,
+              18,
+              10,
+              16,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              32,
+              3,
+              90,
+              61,
+              10,
+              44,
+              10,
+              18,
+              10,
+              16,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              18,
+              10,
+              8,
+              133,
+              138,
+              148,
+              168,
+              208,
+              160,
+              193,
+              130,
+              69,
+              26,
+              2,
+              8,
+              17,
+              34,
+              2,
+              8,
+              1,
+              42,
+              2,
+              8,
+              4,
+              18,
+              2,
+              8,
+              3,
+              90,
+              9,
+              66,
+              7,
+              10,
+              5,
+              8,
+              129,
+              146,
+              244,
+              1
+            ],
+            "kind": "send"
+          },
+          {
+            "command_id": "4973386882617771269",
+            "kind": "command_submitted"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":4,\"next_command_id\":4973386882617771270,\"last_server_sequence\":2,\"pending_commands\":[4973386882617771269],\"pending_requests\":{\"4973386882617771269\":{\"kind\":\"command\",\"bytes\":[10,44,10,18,10,16,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,18,10,8,133,138,148,168,208,160,193,130,69,26,2,8,17,34,2,8,1,42,2,8,4,18,2,8,3,90,9,66,7,10,5,8,129,146,244,1]}},\"decision_parent\":null,\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":4,\"projected_event\":3,\"projection_epoch\":1}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": null,
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 1,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "server_frame",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420032a0208048201580a0a08858a94a8d0a0c182455a4a0804120208011a02080120012a0f43686f6f73652061207461726765743202084752270a250a020803120408dbaa041801200128013a040a020802420d54617267657420706c61796572",
+      "expected": {
+        "effects": [
+          {
+            "kind": "render"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":4,\"next_command_id\":4973386882617771270,\"last_server_sequence\":3,\"pending_commands\":[4973386882617771269],\"pending_requests\":{\"4973386882617771269\":{\"kind\":\"command\",\"bytes\":[10,44,10,18,10,16,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,18,10,8,133,138,148,168,208,160,193,130,69,26,2,8,17,34,2,8,1,42,2,8,4,18,2,8,3,90,9,66,7,10,5,8,129,146,244,1]}},\"decision_parent\":[71,4973386882617771269],\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":4,\"projected_event\":3,\"projection_epoch\":1}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": {
+            "authority": 1,
+            "cancelable": true,
+            "groups": [
+              {
+                "allow_repeated": false,
+                "candidates": [
+                  {
+                    "kind": "player",
+                    "value": 2
+                  }
+                ],
+                "id": 3,
+                "maximum": 1,
+                "minimum": 1,
+                "occurrence_id": 71003,
+                "ordered": true,
+                "prompt": "Target player"
+              }
+            ],
+            "id": 71,
+            "object_candidates": [],
+            "payment": null,
+            "prompt": "Choose a target",
+            "revision": 4,
+            "subject": 1,
+            "variables": []
+          },
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 1,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "intent",
+      "input": "{\"kind\":\"choose_targets\",\"decision_id\":71,\"decision_revision\":4,\"groups\":[{\"group_id\":3,\"targets\":[{\"kind\":\"player\",\"value\":2}],\"divisions\":[]}]}",
+      "expected": {
+        "effects": [
+          {
+            "bytes": [
+              10,
+              4,
+              8,
+              1,
+              16,
+              1,
+              18,
+              18,
+              10,
+              16,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              26,
+              18,
+              10,
+              16,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              32,
+              4,
+              98,
+              70,
+              10,
+              44,
+              10,
+              18,
+              10,
+              16,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              18,
+              10,
+              8,
+              133,
+              138,
+              148,
+              168,
+              208,
+              160,
+              193,
+              130,
+              69,
+              26,
+              2,
+              8,
+              17,
+              34,
+              2,
+              8,
+              1,
+              42,
+              2,
+              8,
+              4,
+              18,
+              2,
+              8,
+              3,
+              90,
+              18,
+              10,
+              2,
+              8,
+              71,
+              16,
+              4,
+              26,
+              10,
+              10,
+              2,
+              8,
+              3,
+              18,
+              4,
+              10,
+              2,
+              8,
+              2
+            ],
+            "kind": "send"
+          },
+          {
+            "command_id": "4973386882617771269",
+            "kind": "command_submitted"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":5,\"next_command_id\":4973386882617771270,\"last_server_sequence\":3,\"pending_commands\":[4973386882617771269],\"pending_requests\":{\"4973386882617771269\":{\"kind\":\"decision\",\"bytes\":[10,44,10,18,10,16,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,18,10,8,133,138,148,168,208,160,193,130,69,26,2,8,17,34,2,8,1,42,2,8,4,18,2,8,3,90,18,10,2,8,71,16,4,26,10,10,2,8,3,18,4,10,2,8,2]}},\"decision_parent\":[71,4973386882617771269],\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":4,\"projected_event\":3,\"projection_epoch\":1}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": {
+            "authority": 1,
+            "cancelable": true,
+            "groups": [
+              {
+                "allow_repeated": false,
+                "candidates": [
+                  {
+                    "kind": "player",
+                    "value": 2
+                  }
+                ],
+                "id": 3,
+                "maximum": 1,
+                "minimum": 1,
+                "occurrence_id": 71003,
+                "ordered": true,
+                "prompt": "Target player"
+              }
+            ],
+            "id": 71,
+            "object_candidates": [],
+            "payment": null,
+            "prompt": "Choose a target",
+            "revision": 4,
+            "subject": 1,
+            "variables": []
+          },
+          "decision_source": null,
+          "error": null,
+          "lobby": null,
+          "pending_commands": 1,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "server_frame",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420042a020804420a08858a94a8d0a0c1824562100a0e7461726765745f6368616e676564",
+      "expected": {
+        "effects": [
+          {
+            "command_id": "4973386882617771269",
+            "kind": "command_receipt",
+            "rejection": "target_changed",
+            "revision": 4
+          },
+          {
+            "kind": "render"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":5,\"next_command_id\":4973386882617771270,\"last_server_sequence\":4,\"pending_commands\":[],\"pending_requests\":{},\"decision_parent\":null,\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":4,\"projected_event\":3,\"projection_epoch\":1}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": null,
+          "decision_source": null,
+          "error": "target_changed",
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": null,
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "server_frame",
+      "input": "0a040801100112120a10070707070707070707070707070707071a120a100404040404040404040404040404040420052a02080492011b0a0208021215656e645f726561736f6e5f6c6966655f746f74616c",
+      "expected": {
+        "effects": [
+          {
+            "kind": "render"
+          },
+          {
+            "json": "{\"version\":1,\"match_id\":[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],\"connection_id\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"next_client_sequence\":5,\"next_command_id\":4973386882617771270,\"last_server_sequence\":5,\"pending_commands\":[],\"pending_requests\":{},\"decision_parent\":null,\"resume_token\":[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],\"negotiated\":{\"protocol_major\":1,\"protocol_minor\":1,\"content\":{\"engine_build\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"ruleset_hash\":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],\"cardpack_hash\":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],\"format_policy_hash\":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],\"extension_hashes\":[],\"rng_algorithm\":1,\"state_codec_version\":1,\"event_codec_version\":1,\"hash_profile\":1},\"capabilities\":[1,2],\"maximum_inbound_bytes\":32768,\"maximum_snapshot_bytes\":1048576,\"maximum_pending_inputs\":16,\"actor\":17},\"revision\":4,\"projected_event\":3,\"projection_epoch\":1}",
+            "kind": "persist_session"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "active",
+          "decision": null,
+          "decision_source": null,
+          "error": "target_changed",
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": {
+            "reason": "end_reason_life_total",
+            "winners": [
+              2
+            ]
+          },
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    },
+    {
+      "operation": "transport_closed",
+      "input": null,
+      "expected": {
+        "effects": [
+          {
+            "kind": "reconnect"
+          },
+          {
+            "kind": "render"
+          }
+        ],
+        "model": {
+          "actions": [
+            {
+              "ability_ordinal": null,
+              "auto_payment_sources": [],
+              "banding_candidates": [],
+              "expiry_revision": 4,
+              "id": 4000001,
+              "kind": "action_kind_pass_priority",
+              "label": "Pass priority",
+              "mana_kind": null,
+              "object_candidates": [],
+              "player_candidates": [],
+              "preview": null,
+              "priority_grant_id": 4,
+              "source": null
+            }
+          ],
+          "active_yield_id": null,
+          "battlefield": [],
+          "cardpack_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+          "combat": null,
+          "connection": "reconnecting",
+          "decision": null,
+          "decision_source": null,
+          "error": "target_changed",
+          "lobby": null,
+          "pending_commands": 0,
+          "players": [
+            {
+              "hand_size": 7,
+              "id": 1,
+              "library_size": 53,
+              "life": 20,
+              "mana": {
+                "black": 0,
+                "blue": 0,
+                "colorless": 0,
+                "green": 0,
+                "red": 0,
+                "unlimited": false,
+                "white": 0
+              }
+            }
+          ],
+          "priority": {
+            "cause": "grant_cause_turn_boundary",
+            "grant_id": 4,
+            "has_useful_actions": false,
+            "holder": 1,
+            "stack_size": 0
+          },
+          "projected_event": 3,
+          "projection_epoch": 1,
+          "revision": 4,
+          "stack": [],
+          "stop_profile": null,
+          "stop_profile_revision": null,
+          "terminal": {
+            "reason": "end_reason_life_total",
+            "winners": [
+              2
+            ]
+          },
+          "turn": {
+            "active_player": 1,
+            "id": 1,
+            "ordinal": 1,
+            "phase": "phase_precombat_main",
+            "step": null,
+            "step_ordinal": 2,
+            "upcoming_players": []
+          },
+          "viewer": 1,
+          "zones": []
+        }
+      },
+      "expected_error": null
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.freyalise-s-charm";
+case = "Freyalise's Charm pays to draw after an opponent casts black and returns to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Freyalise's Charm", "activated-ability", "cast", "draw", "optional-payment", "trigger", "zone-change"];
+covers = ["119.3", "121.1", "601.2", "602.2b", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Freyalise's Charm" as $charm {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $drawn { owner = A; zone = library; }
+  mana A = { green: 4 };
+  mana B = { black: 1 };
+}
+
+actions {
+  B cast "Dark Ritual" as $spell hold;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  B pass priority;
+  A activate $charm ability printed 2;
+}

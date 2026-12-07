@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MOM.ruins-recluse";
+case = "Ruins Recluse repeatedly adds counters only to itself on an opponent turn, then blocks and kills a larger flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ruins Recluse", "reach", "deathtouch", "+1/+1 counter", "activated-ability"];
+covers = ["602.2b", "122.1", "702.2", "702.17"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ruins Recluse" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ruins Recluse" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Aven Envoy" as $attacker { counters = {"+0/+1": 6}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 6 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  B pass priority;
+  A activate $subject ability printed 2;
+  B attack [$attacker] at A hold;
+  A block [$subject -> $attacker];
+}

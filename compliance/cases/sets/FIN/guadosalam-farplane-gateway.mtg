@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.FIN.guadosalam-farplane-gateway";
+case = "Guadosalam, Farplane Gateway enters tapped and produces green or blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Guadosalam, Farplane Gateway", "land", "enters-tapped", "mana", "green", "blue"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "601.2h", "605.3b", "608.2c", "614.1c", "614.12"];
+
+state {
+  mana A = { green: 0, blue: 0 };
+  card "Guadosalam, Farplane Gateway" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Guadosalam, Farplane Gateway" as $first_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Guadosalam, Farplane Gateway" as $second_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A activate $first_source ability printed 2 producing green;
+  A cast "Seal of Strength" as $first_spell;
+  A payment spend green from $first_source;
+  A payment commit;
+  A activate $second_source ability printed 2 producing blue;
+  A cast "Seal of Removal" as $second_spell;
+  A payment spend blue from $second_source;
+  A payment commit;
+}

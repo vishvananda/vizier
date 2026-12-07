@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MSH.hour-of-defeat";
+case = "Hour of Defeat destroys creatures and permits binning or keeping the top card, but does not surveil after its target leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Hour of Defeat", "destroy", "target", "surveil", "graveyard"];
+covers = ["115.1a", "608.2b", "608.2c", "701.8a", "701.25a"];
+
+state {
+  card "Hour of Defeat" as $hour { owner = A; zone = A.hand; }
+  card "Hour of Defeat" as $keeper { owner = A; zone = A.hand; }
+  card "Hour of Defeat" as $fizzled { owner = A; zone = A.hand; }
+  card "Kalonian Tusker" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Kalonian Tusker" as $second_target { owner = B; controller = B; zone = battlefield; }
+  card "Kalonian Tusker" as $departed { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Forest" as $kept; card "Island" as $top; }
+  mana A = { black: 4, colorless: 12 };
+}
+
+actions {
+  A cast $hour targeting $target;
+  A choose for $hour choice 0 = ordered [$top];
+  A cast $keeper targeting $second_target;
+  A choose for $keeper choice 0 = ordered [];
+  A cast $fizzled targeting $departed hold;
+  A cast "Wander Off" as $remove targeting $departed;
+}

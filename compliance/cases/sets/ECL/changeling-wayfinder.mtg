@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ECL.changeling-wayfinder";
+case = "Changeling Wayfinder accepts or declines its optional search and has every creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Changeling Wayfinder", "changeling", "optional-trigger", "basic-land-search", "reveal", "shuffle"];
+covers = ["205.3m", "702.73a", "603.2", "608.2d", "701.19a", "701.20a"];
+
+# Recipient impact: Existing Changeling and optional basic-land-search continuation.
+# Owners: compiler_library_search_basic_land.rs and library_search.rs.
+# Foundation entry_basic_land_search_accept / entry_basic_land_search_decline
+# cover optional suspension, reveal, zone move and shuffle; set case composes Changeling.
+# No new representation or serialized shape. Recipient support is unverified
+# on this base; these native fixtures do not establish PlayerView admission.
+state {
+  mana A = { colorless: 6 };
+  card "Changeling Wayfinder" as $wayfinder { owner = A; controller = A; zone = A.hand; }
+  card "Changeling Wayfinder" as $decliner { owner = A; controller = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $nonbasic;
+    card "Forest" as $basic;
+  }
+}
+
+actions {
+  A cast $wayfinder;
+  A choose for $wayfinder choice 0 = $wayfinder;
+  A choose for $wayfinder choice 0 = $basic;
+  A cast $decliner;
+  A cancel decision;
+}

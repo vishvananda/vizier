@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Nettling Curse",
+  "oracle_id": "93d575b3-0fff-4fc6-85c6-3a8a9d672d6f",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_attack_requirement_survives_source",
+    "foundation.combat.attached_combat_trigger_survives_departure",
+    "foundation.combat.attached_creature_attack_requirement_rejects_omission",
+    "foundation.combat.attached_creature_combat_trigger_life_loss"
+  ],
+  "set_cases": [
+    "set.DIS.nettling-curse"
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.JUD.dwarven-bloodboiler";
+case = "Dwarven Bloodboiler taps an untapped Dwarf you control to pump a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Dwarven Bloodboiler", "activated-ability", "tap", "Dwarf", "target", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Dwarven Bloodboiler" as $boiler {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $dwarf {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $boiler ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $dwarf;
+  };
+}

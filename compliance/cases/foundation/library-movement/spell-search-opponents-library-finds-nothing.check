@@ -1,0 +1,8 @@
+legal;
+$source.zone = A.graveyard;
+$artifact.zone = B.library;
+$forest.zone = B.library;
+A.library.objects = [$own_artifact];
+A.library.identity_epoch = 0;
+B.library.identity_epoch = 1;
+stack.objects = [];

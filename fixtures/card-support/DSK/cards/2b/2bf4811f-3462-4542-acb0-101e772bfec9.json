@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Give In to Violence",
+  "oracle_id": "2bf4811f-3462-4542-acb0-101e772bfec9",
+  "collector_numbers": [
+    "101"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_combat_damage",
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.DSK.give-in-to-violence"
+  ]
+}

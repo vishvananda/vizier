@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.kicked-entry.fear-without-counters";
+case = "Fear granted at entry remains after every entry counter is removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "kicker", "entry-counters", "persistence:kicked-entry-fear-without-counters"];
+covers = ["601.2b", "614.1c", "702.33"];
+
+definitions {
+  card @subject { name = "Generic Kicked Entry"; types = [creature]; mana_cost = [generic 1]; power = 2; toughness = 3; oracle_text = "Kicker {2}\nIf this creature was kicked, it enters with two +1/+1 counters on it and with fear.\nRemove a +1/+1 counter from this creature: Add {C}."; }
+  card @grant { name = "Generic Readiness"; types = [enchantment]; oracle_text = "Creatures you control have haste."; }
+  card @blocker { name = "Generic White Blocker"; types = [creature]; colors = [white]; power = 0; toughness = 8; }
+}
+
+state {
+  mana A = { colorless: 3 };
+  card @subject as $subject { owner = A; zone = hand; }
+  card @grant as $grant { owner = A; zone = battlefield; }
+  card @blocker as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+  A activate $subject ability printed 3;
+  A activate $subject ability printed 3;
+  checkpoint;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

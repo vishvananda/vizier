@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.2ED.animate_wall_attacks";
+case = "Animate Wall lets Wall of Swords attack despite defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Animate Wall", "Wall of Swords", "attachment", "aura", "combat", "defender", "wall"];
+covers = ["115.1a", "303.4", "303.4a", "508.1c", "611.3b", "702.3b"];
+
+state {
+  mana A = { white: 1 };
+  card "Wall of Swords" as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Animate Wall" as $animate_wall targeting $wall;
+  A attack [$wall] at B;
+}

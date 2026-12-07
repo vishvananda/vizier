@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ORI.priest-of-the-blood-rite";
+case = "Priest of the Blood Rite makes a Demon on entry and takes two life from its controller on that player's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Priest of the Blood Rite", "upkeep", "life loss", "Demon token"];
+covers = ["111.1", "603.2", "603.4", "500.1", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { black: 2, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Priest of the Blood Rite" as $a_priest { owner = A; controller = A; zone = battlefield; }
+  card "Priest of the Blood Rite" as $b_priest { owner = B; controller = B; zone = battlefield; }
+  card "Priest of the Blood Rite" as $enters { owner = A; zone = hand; }
+  card "Island" as $library_card { owner = A; zone = library; }
+  card "Island" as $opponent_library_card { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $enters;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

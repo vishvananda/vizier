@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.EXO.dominating-licid";
+case = "Dominating Licid takes control as an Aura and returns control when its blue paid effect ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Licid", "Aura", "control"];
+covers = ["303.4", "608.2b", "611.2a", "613.1d"];
+# Review: Existing typed reversible Aura, attachment control and paid-ending owners compose unchanged. Positive/negative proof: foundation.effects.licid_form_blue, foundation.effects.licid_activation_removed, foundation.effects.licid_end_wrong_color_rejected; independent instances prove active control and restored control.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  mana A = { blue: 5, colorless: 2 };
+  card "Dominating Licid" as $licid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dominating Licid" as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $old_host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $restored ability printed 1 targeting $old_host;
+  A take special_action;
+  A activate $licid ability printed 1 targeting $target;
+  A pass priority; B pass priority;
+}

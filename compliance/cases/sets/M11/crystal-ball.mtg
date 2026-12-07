@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.M11.crystal-ball";
+case = "Crystal Ball pays one and taps to scry two, putting a card on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Crystal Ball", "activated-ability", "choice", "hidden-zone", "library", "scry"];
+covers = ["602.2b", "608.2c", "701.22a"];
+
+state {
+  card "Crystal Ball" as $ball {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $ball ability printed 1;
+  A choose for $ball choice 0 = $second;
+  A choose for $ball choice 0 = [];
+}

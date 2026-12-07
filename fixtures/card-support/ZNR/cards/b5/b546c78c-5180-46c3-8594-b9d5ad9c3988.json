@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Utility Knife",
+  "oracle_id": "b546c78c-5180-46c3-8594-b9d5ad9c3988",
+  "collector_numbers": [
+    "256"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_only_does_not_attach_on_entry",
+    "foundation.effects.equipment_enters_attach_controlled_creature",
+    "foundation.effects.equipment_enters_rejects_opponent_target"
+  ],
+  "set_cases": [
+    "set.ZNR.utility-knife"
+  ]
+}

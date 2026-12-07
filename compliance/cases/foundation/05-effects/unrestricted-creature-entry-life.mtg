@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.effects.unrestricted_creature_entry_life";
+case = "Only other creatures entering under either player's control give life to the trigger controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "creature-enters", "life-gain", "class-template"];
+covers = ["119.3", "603.2", "603.3", "603.6a"];
+
+template {
+  subject @source from "Soul Warden";
+  parameters { amount = 1; }
+}
+
+state {
+  mana A = { black: 1, colorless: 3, green: 1 };
+  mana B = { green: 1 };
+  card @source as $source { owner = A; zone = graveyard; }
+  card "Zombify" as $return { owner = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = A; zone = hand; }
+  card "Sprout" as $own_tokens { owner = A; zone = hand; }
+  card "Sprout" as $opposing_tokens { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $return targeting $source;
+  A cast $artifact;
+  A cast $own_tokens;
+  A pass priority;
+  B cast $opposing_tokens;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.attached_delayed_exile_illegal_aura";
+case = "Flickerform exiles its enchanted creature and attached Aura until the next end step, then returns them under their owners' control attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "parsed-oracle"];
+covers = ["303.4", "607.3", "603.7", "610.3", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $creature { owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 8, white: 8, red: 1 };
+}
+
+actions {
+  A cast "Flickerform" as $flickerform targeting $creature;
+  A cast "Flamespeaker's Will" as $other_aura targeting $creature;
+  A activate $flickerform ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

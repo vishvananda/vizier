@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.static_pump_counts_distinct_basic_land_types";
+case = "A Domain creature counts distinct basic land types among its controller's lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "continuous", "domain", "class-template"];
+covers = ["207.2c", "305.6", "611.3a", "613.4c"];
+
+template {
+  subject @subject from "Kavu Scout";
+  parameters { base_power = 0; base_toughness = 2; power_change = 3; toughness_change = 0; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = battlefield; }
+  card "Tundra" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card "Plains" as $duplicate { owner = A; zone = battlefield; }
+  card "Mountain" as $foreign { owner = A; controller = B; zone = battlefield; }
+  card "Swamp" as $discarded { owner = A; zone = A.graveyard; }
+  card "Forest" as $entering { owner = A; zone = hand; }
+}
+
+actions { A play $entering; }

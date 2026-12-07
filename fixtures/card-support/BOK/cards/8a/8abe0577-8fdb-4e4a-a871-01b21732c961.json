@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Shuko",
+  "oracle_id": "8abe0577-8fdb-4e4a-a871-01b21732c961",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.BOK.shuko",
+    "set.BOK.shuko.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BOK.shuko",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.BOK.shuko.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{}",
+        "power_change": 1,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

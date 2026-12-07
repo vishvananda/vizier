@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DGM.profit-loss";
+case = "Profit and Loss cast either half or fuse with controller-specific mass changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:DGM", "fuse", "casting", "parsed-oracle"];
+covers = ["702.102a", "702.102b", "702.102c", "702.102d", "601.2", "608.2c"];
+
+state {
+  card "Profit // Loss" as $left { owner = A; zone = hand; }
+  card "Profit // Loss" as $right { owner = A; zone = hand; }
+  card "Profit // Loss" as $both { owner = A; zone = hand; }
+  card "Hill Giant" as $own { owner = A; zone = battlefield; }
+  card "Hill Giant" as $opposing { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $small { owner = B; zone = battlefield; }
+  mana A = { white: 2, black: 2, colorless: 6 };
+}
+
+actions {
+  A cast $left choosing { mode_group 1 = [mode 1]; };
+  A cast $right choosing { mode_group 1 = [mode 2]; };
+  A cast $both choosing { mode_group 1 = [mode 3]; };
+}

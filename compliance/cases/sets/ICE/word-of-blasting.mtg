@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ICE.word-of-blasting";
+case = "Word of Blasting destroys a Wall and damages its controller by its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Word of Blasting", "Wall", "destruction", "damage", "mana-value", "targeting"];
+covers = ["115.1a", "118.1", "120.3a", "608.2b", "608.2c", "701.8"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 2 };
+  card "Word of Blasting" as $word { owner = A; controller = A; zone = hand; }
+  card "Wall of Ice" as $wall {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $word targeting $wall hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

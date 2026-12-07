@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.combat.forced_blocker_ignores_attacker_it_cannot_block";
+case = "A compelled ground blocker need not block a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "blocking", "combat", "flying", "requirement", "restriction"];
+covers = ["509.1b", "509.1c", "702.9a", "702.9b"];
+
+state {
+  card "Dwarven Trader" as $ground_attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gaea's Skyfolk" as $flying_attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$ground_attacker, $flying_attacker] at B hold;
+  A pass priority;
+  B cast $compulsion targeting $blocker hold;
+  B block [$blocker -> $ground_attacker];
+}

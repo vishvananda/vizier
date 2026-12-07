@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ONS.secluded-steppe";
+case = "Secluded Steppe enters tapped, produces white mana, and cycles for white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Secluded Steppe", "land", "enters-tapped", "mana", "cycling"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "608.2c", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { white: 1 };
+  card "Secluded Steppe" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Secluded Steppe" as $producer { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Secluded Steppe" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $entered;
+  A activate $producer ability printed 2;
+  A cast "Gerrard's Battle Cry" as $spell;
+  A activate $cycler ability printed 3;
+}

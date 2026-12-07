@@ -1,0 +1,339 @@
+//! Both ways an effect introduces a permanent share the same entry declaration.
+use std::borrow::Borrow;
+
+use super::Choice;
+use crate::game::{EngineFault, MagicEngine};
+use crate::state::{
+    CardSubstrate, ConditionalZoneMovePlan, DesignationState, ObjectRole, ObjectState,
+    Representation, ZoneChangeRequest, ZoneDestination, ZoneKind,
+};
+use vizier_core::ObjectId;
+
+pub(in crate::game) enum Operand<Move, Created, Meld> {
+    Move(Move),
+    Created(Created),
+    Meld(Meld),
+}
+
+pub(in crate::game) type EntryOperand<'a> =
+    Operand<&'a mut ZoneChangeRequest, &'a mut ObjectState, &'a mut ConditionalZoneMovePlan>;
+pub(in crate::game) type EntryOperandRef<'a> =
+    Operand<&'a ZoneChangeRequest, &'a ObjectState, &'a ConditionalZoneMovePlan>;
+
+impl<Move, Created, Meld> Operand<Move, Created, Meld>
+where
+    Move: Borrow<ZoneChangeRequest>,
+    Created: Borrow<ObjectState>,
+    Meld: Borrow<ConditionalZoneMovePlan>,
+{
+    pub(in crate::game) fn object(&self) -> ObjectId {
+        match self {
+            Self::Move(request) => request.borrow().object,
+            Self::Created(object) => object.borrow().id,
+            Self::Meld(plan) => match plan.borrow() {
+                ConditionalZoneMovePlan::Meld { requests, .. } => requests[0].object,
+                ConditionalZoneMovePlan::Single { .. }
+                | ConditionalZoneMovePlan::BatchWithDraws { .. }
+                | ConditionalZoneMovePlan::BatchWithControlLoss { .. }
+                | ConditionalZoneMovePlan::AuraReanimation { .. }
+                | ConditionalZoneMovePlan::AttachOnEntry { .. }
+                | ConditionalZoneMovePlan::NoteLinkedExilePayment { .. }
+                | ConditionalZoneMovePlan::ConsultLibrary { .. } => {
+                    unreachable!("Meld operand requires a meld plan")
+                }
+            },
+        }
+    }
+
+    pub(in crate::game) fn entry(
+        &self,
+        view: &MagicEngine,
+    ) -> Option<(
+        vizier_core::PlayerId,
+        Vec<vizier_content_magic::AbilityDefId>,
+    )> {
+        let (location, role, abilities) = match self {
+            Self::Move(request) => {
+                let request = request.borrow();
+                let ZoneDestination::Move {
+                    location,
+                    role,
+                    copy,
+                    ..
+                } = &request.destination
+                else {
+                    return None;
+                };
+                let abilities = copy.as_ref().map_or_else(
+                    || {
+                        view.card_definition(request.object).map(|definition| {
+                            view.pack
+                                .abilities(definition)
+                                .iter()
+                                .map(|ability| ability.id)
+                                .collect()
+                        })
+                    },
+                    |copy| Some(copy.copiable.abilities.to_vec()),
+                )?;
+                (*location, role.as_ref(), abilities)
+            }
+            Self::Meld(plan) => {
+                let plan = plan.borrow();
+                let ConditionalZoneMovePlan::Meld {
+                    result, controller, ..
+                } = plan
+                else {
+                    return None;
+                };
+                if !super::meld_operand::physical(view, plan) {
+                    return None;
+                }
+                return Some((
+                    *controller,
+                    view.pack.abilities(*result).iter().map(|a| a.id).collect(),
+                ));
+            }
+            Self::Created(object) => {
+                let object = object.borrow();
+                (
+                    object.location,
+                    &object.role,
+                    created_abilities(view, object)?,
+                )
+            }
+        };
+        if location != view.location(ZoneKind::Battlefield, None) {
+            return None;
+        }
+        let ObjectRole::Permanent(permanent) = role else {
+            return None;
+        };
+        Some((permanent.base_controller, abilities))
+    }
+
+    pub(super) fn read_designations(&self) -> &[DesignationState] {
+        match self {
+            Self::Move(request) => &request.borrow().entering_designations,
+            Self::Created(object) => &object.borrow().designations,
+            Self::Meld(plan) => super::meld_operand::designations(plan.borrow()),
+        }
+    }
+
+    pub(super) fn choice(&self, view: &MagicEngine) -> Result<Option<Choice>, EngineFault> {
+        let Some((mut player, abilities)) = self.entry(view) else {
+            return Ok(None);
+        };
+        let rules = view.rules_query();
+        let riot_instances = match self {
+            Self::Move(request) => {
+                rules.riot_instances_for_entry_move(request.borrow(), &abilities)?
+            }
+            Self::Created(object) => {
+                rules.riot_instances_for_entry_creation(object.borrow(), &abilities)?
+            }
+            Self::Meld(plan) => super::meld_operand::riot_instances(view, plan.borrow())?,
+        };
+        if crate::game::tribute::amount(&view.pack, &abilities).is_some() {
+            let Some(opponent) = self.read_designations().iter().find_map(|d| {
+                if d.kind == crate::state::CHOSEN_PLAYER_DESIGNATION
+                    && d.slot == vizier_content_magic::tribute::OPPONENT_SLOT
+                    && let crate::state::TypedValue::Player(player) = d.value
+                {
+                    return Some(player);
+                }
+                None
+            }) else {
+                return Ok(None);
+            };
+            player = opponent;
+        }
+        if let Some((slot, selector)) = view
+            .pack
+            .entry_life_payment_for_abilities(abilities.iter().copied())
+        {
+            let maximum = crate::game::entry_life_payment::limit(view, player, selector)?;
+            return Ok(Some(Choice {
+                object: self.object(),
+                player,
+                declaration: vizier_content_magic::StoredIntegerChoice {
+                    slot,
+                    minimum: 0,
+                    maximum,
+                    optional: true,
+                },
+                pays_life: true,
+                riot_instances: 0,
+                abilities,
+            }));
+        }
+        Ok(view
+            .pack
+            .entry_integer_with_riot(&abilities, riot_instances)
+            .map(|declaration| Choice {
+                object: self.object(),
+                player,
+                declaration,
+                pays_life: false,
+                riot_instances: if crate::game::tribute::amount(&view.pack, &abilities).is_none() {
+                    riot_instances
+                } else {
+                    0
+                },
+                abilities,
+            }))
+    }
+
+    pub(super) fn integer(&self, slot: u16) -> Option<crate::state::GameInt> {
+        self.read_designations().iter().find_map(|designation| {
+            if designation.kind == crate::state::CHOSEN_INTEGER_DESIGNATION
+                && designation.slot == slot
+                && let crate::state::TypedValue::Integer(value) = designation.value
+            {
+                Some(value)
+            } else {
+                None
+            }
+        })
+    }
+}
+
+impl EntryOperand<'_> {
+    pub(in crate::game) fn designations(&mut self) -> &mut Vec<DesignationState> {
+        match self {
+            Self::Move(request) => &mut request.entering_designations,
+            Self::Created(object) => &mut object.designations,
+            Self::Meld(crate::state::ConditionalZoneMovePlan::Meld {
+                entry_designations, ..
+            }) => entry_designations,
+            Self::Meld(
+                crate::state::ConditionalZoneMovePlan::Single { .. }
+                | crate::state::ConditionalZoneMovePlan::BatchWithDraws { .. }
+                | crate::state::ConditionalZoneMovePlan::BatchWithControlLoss { .. }
+                | crate::state::ConditionalZoneMovePlan::AuraReanimation { .. }
+                | crate::state::ConditionalZoneMovePlan::AttachOnEntry { .. }
+                | crate::state::ConditionalZoneMovePlan::NoteLinkedExilePayment { .. }
+                | crate::state::ConditionalZoneMovePlan::ConsultLibrary { .. },
+            ) => unreachable!("meld operand"),
+        }
+    }
+
+    pub(in crate::game) fn add_counters(
+        self,
+        count: crate::state::GameInt,
+    ) -> Result<(), EngineFault> {
+        let counters = match self {
+            Self::Move(request) => {
+                let ZoneDestination::Move { counters, .. } = &mut request.destination else {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                };
+                counters
+            }
+            Self::Created(object) => &mut object.counters,
+            Self::Meld(_) => return Err(EngineFault::InvalidResolutionEffect),
+        };
+        if count != crate::state::GameInt::ZERO {
+            let value = counters
+                .entry(crate::game::PLUS_ONE_PLUS_ONE_COUNTER)
+                .or_insert(crate::state::GameInt::ZERO);
+            *value = value
+                .checked_add(count)
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn answer(
+        mut self,
+        view: &MagicEngine,
+        choice: &Choice,
+        mut designation: DesignationState,
+    ) -> Result<(), EngineFault> {
+        if self.designations().iter().any(|d| d.id == designation.id) {
+            designation.id.0 = self
+                .designations()
+                .iter()
+                .map(|d| d.id.0)
+                .max()
+                .unwrap_or(0)
+                .checked_add(1)
+                .ok_or(EngineFault::ProgramEvaluation)?;
+        }
+        match self {
+            Self::Meld(plan) => super::meld_operand::answer(plan, designation),
+            Self::Move(request) => {
+                request.entering_designations.push(designation);
+                if let ZoneDestination::Move { counters, .. } = &mut request.destination {
+                    crate::game::tribute::apply_entry(
+                        &view.pack,
+                        &choice.abilities,
+                        &request.entering_designations,
+                        counters,
+                    )?;
+                    if let Some(instances) = choice.riot_instances() {
+                        crate::game::riot::apply_entry(
+                            instances,
+                            &mut request.entering_designations,
+                            counters,
+                        )?;
+                    }
+                    crate::game::saga::read_ahead_lore(
+                        &view.pack,
+                        &choice.abilities,
+                        &request.entering_designations,
+                        counters,
+                    )?;
+                }
+            }
+            Self::Created(object) => {
+                object.designations.push(designation);
+                crate::game::tribute::apply_entry(
+                    &view.pack,
+                    &choice.abilities,
+                    &object.designations,
+                    &mut object.counters,
+                )?;
+                if let Some(instances) = choice.riot_instances() {
+                    crate::game::riot::apply_entry(
+                        instances,
+                        &mut object.designations,
+                        &mut object.counters,
+                    )?;
+                }
+                crate::game::saga::read_ahead_lore(
+                    &view.pack,
+                    &choice.abilities,
+                    &object.designations,
+                    &mut object.counters,
+                )?;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn created_abilities(
+    view: &MagicEngine,
+    object: &ObjectState,
+) -> Option<Vec<vizier_content_magic::AbilityDefId>> {
+    let Representation::CardLike(card) = &object.representation else {
+        return None;
+    };
+    if let Some(copy) = &card.copy {
+        return Some(copy.copiable.abilities.to_vec());
+    }
+    match &card.substrate {
+        CardSubstrate::Opaque { .. } => None,
+        CardSubstrate::Components { definition, .. }
+        | CardSubstrate::Virtual { definition, .. } => Some(
+            view.pack
+                .abilities(*definition)
+                .iter()
+                .map(|ability| ability.id)
+                .collect(),
+        ),
+        CardSubstrate::Token { definition, .. } => {
+            Some(view.pack.catalog().token(*definition)?.abilities.clone())
+        }
+    }
+}

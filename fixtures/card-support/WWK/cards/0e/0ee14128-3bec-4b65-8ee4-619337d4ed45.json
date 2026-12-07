@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Leatherback Baloth",
+  "oracle_id": "0ee14128-3bec-4b65-8ee4-619337d4ed45",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.WWK.leatherback-baloth"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WWK.leatherback-baloth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

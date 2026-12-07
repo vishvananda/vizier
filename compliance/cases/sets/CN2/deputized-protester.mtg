@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.CN2.deputized-protester";
+case = "Melee strengthens Deputized Protester and menace is present during combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "melee"];
+covers = ["702.121a", "702.121b", "603.2", "611.2a", "702.111a"];
+state {
+  card "Deputized Protester" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Skaab" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $second { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  B block [$first -> $subject, $second -> $subject];
+  A assign combat_damage from $subject = [$first: 3, $second: 0];
+}

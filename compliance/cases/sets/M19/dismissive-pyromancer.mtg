@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.M19.dismissive-pyromancer";
+case = "Dismissive Pyromancer draws by discarding and sacrifices itself to deal 4 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Dismissive Pyromancer", "activated-ability", "spellshaper", "discard", "draw", "damage", "sacrifice"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dismissive Pyromancer" as $pyromancer_draw {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dismissive Pyromancer" as $pyromancer_damage {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Chaplain's Blessing" as $draw { owner = A; controller = A; zone = A.library; }
+  card "Bonebreaker Giant" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A activate $pyromancer_draw ability printed 1 hold choosing { discard = $discard; };
+  A pass priority;
+  B pass priority;
+  A activate $pyromancer_damage ability printed 2 targeting $victim hold;
+  A pass priority;
+  B pass priority;
+}

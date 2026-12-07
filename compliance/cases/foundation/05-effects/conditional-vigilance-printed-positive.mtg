@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.conditional_vigilance_printed_positive";
+case = "A white opponent creature and a controlled white land do not grant conditional vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "conditional-keyword", "color", "controller"];
+covers = ["302.6", "508.1c", "508.1f", "611.3b", "702.80a"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "3773001a-8868-49ec-a406-298cf72359c2" as $lace { owner = A; zone = hand; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $white { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "fe01e07c-dbca-4598-a944-1b194df44260" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions { A cast $lace targeting $land; A attack [$subject] at B; }

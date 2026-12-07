@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Grizzled Outrider",
+  "oracle_id": "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee",
+  "collector_numbers": [
+    "173"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.KHM.grizzled-outrider"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KHM.grizzled-outrider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Elf\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

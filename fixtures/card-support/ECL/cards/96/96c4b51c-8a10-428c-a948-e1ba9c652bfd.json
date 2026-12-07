@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Stoic Grove-Guide",
+  "oracle_id": "96c4b51c-8a10-428c-a948-e1ba9c652bfd",
+  "collector_numbers": [
+    "243"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.graveyard_token_activation_flying",
+    "foundation.effects.graveyard_token_activation_rejects_end_step",
+    "foundation.effects.graveyard_token_activation_rejects_nonempty_stack",
+    "foundation.effects.graveyard_token_activation_sorcery_only",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss"
+  ],
+  "set_cases": [
+    "set.ECL.stoic-grove-guide"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Drudge Skeletons",
+  "oracle_id": "c180ed02-07f4-4538-9bea-8c249234a8e2",
+  "collector_numbers": [
+    "133"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.regeneration_removes_attacker_from_combat",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.2ED.activated_regeneration"
+  ]
+}

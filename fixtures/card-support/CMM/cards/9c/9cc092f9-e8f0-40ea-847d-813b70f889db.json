@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Wall of Denial",
+  "oracle_id": "9cc092f9-e8f0-40ea-847d-813b70f889db",
+  "collector_numbers": [
+    "939"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.ARB.wall-of-denial",
+    "set.ARB.wall-of-denial.defender",
+    "set.ARB.wall-of-denial.flying",
+    "set.ARB.wall-of-denial.shroud"
+  ]
+}

@@ -1,0 +1,54 @@
+compliance = 3;
+id = "foundation.max_speed.graveyard_departure_below_four";
+case = "A graveyard self grant is unavailable below max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "start-your-engines", "max-speed", "graveyard", "draw"];
+covers = ["702.179", "702.178", "702.179", "121.2a"];
+
+state {
+  mana A = {};
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Mountain" as $mountain { owner = A; zone = battlefield; }
+  card "Swamp" as $swamp_one { owner = A; zone = battlefield; }
+  card "Swamp" as $swamp_two { owner = A; zone = battlefield; }
+  card "Swamp" as $swamp_three { owner = A; zone = battlefield; }
+  card "Thran Dynamo" as $mana { owner = A; controller = A; zone = battlefield; }
+  card "Loxodon Surveyor" as $starter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Loxodon Surveyor" as $survey { owner = A; controller = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $reserve1;
+    card "Urza's Bauble" as $reserve2;
+    card "Urza's Bauble" as $reserve3;
+    card "Urza's Bauble" as $reserve4;
+    card "Urza's Bauble" as $reserve5;
+    card "Urza's Bauble" as $reserve6;
+    card "Urza's Bauble" as $reserve7;
+    card "Urza's Bauble" as $reserve8;
+    card "Urza's Bauble" as $drawn;
+    card "Urza's Bauble" as $turn_draw;
+  }
+}
+
+actions {
+  A cast "Lightning Bolt" as $loss1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast "Lightning Bolt" as $loss2 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A activate $swamp_one ability printed 1;
+  A activate $swamp_two ability printed 1;
+  A activate $swamp_three ability printed 1;
+  A cast "Murder" as $remove targeting $starter;
+  A activate $mana ability printed 1;
+  A activate $survey ability printed 2;
+  A pass priority; B pass priority;
+}

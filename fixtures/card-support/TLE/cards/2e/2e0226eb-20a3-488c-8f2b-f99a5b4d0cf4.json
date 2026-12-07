@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Koala-Sheep",
+  "oracle_id": "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4",
+  "collector_numbers": [
+    "80"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.TLE.koala-sheep",
+    "set.TLE.koala-sheep.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.koala-sheep",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bear\", \"Sheep\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TLE.koala-sheep.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ white: 1, colorless: 2 }"
+      }
+    }
+  ]
+}

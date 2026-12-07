@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.casting.paid_flash_colored";
+case = "Optional flash surcharge colored";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["paid-flash", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.8"];
+definitions {
+  card @subject { name = "Generic Paid Flash Subject"; types = [sorcery]; mana_cost = [colored red 1]; oracle_text = "You may cast this spell as though it had flash if you pay {U}{U} more to cast it.\nYou gain 1 life."; }
+}
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 2 };
+}
+actions {
+  A cast $subject;
+}

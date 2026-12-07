@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.chroma.revealed_subset";
+case = "Only matching symbols in the revealed hand subset count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["chroma", "mana-symbol-count"];
+covers = ["207.2c", "107.4", "202.1", "604.3"];state {
+  mana A = { colorless: 2, green: 3 };
+  card "Phosphorescent Feast" as $subject { owner = A; zone = hand; }
+  card "Craw Wurm" as $first { owner = A; zone = hand; }
+  card "Leatherback Baloth" as $second { owner = A; zone = hand; }
+  card "Pelakka Wurm" as $kept { owner = A; zone = hand; }
+  card "Transguild Courier" as $color { owner = A; zone = hand; }
+  card "Pelakka Wurm" as $foreign { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$first, $second, $color];
+}

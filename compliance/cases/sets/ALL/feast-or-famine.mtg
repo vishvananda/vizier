@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ALL.feast-or-famine";
+case = "Feast or Famine creates its Zombie or destroys an eligible creature without regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Feast or Famine", "modal", "Zombie", "destroy", "regeneration"];
+covers = ["111.1", "111.2", "111.10b", "601.2b", "608.2c", "700.2", "701.8a", "701.19", "702.12"];
+
+state {
+  mana A = { black: 2, green: 1, colorless: 6 };
+  card "Feast or Famine" as $token_spell { owner = A; controller = A; zone = hand; }
+  card "Feast or Famine" as $destroy_spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $eligible { owner = B; controller = B; zone = battlefield; }
+  card "Ornithopter" as $artifact_creature { owner = B; controller = B; zone = battlefield; }
+  card "Cabal Evangel" as $black_creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Mending Touch" as $shield targeting $eligible;
+  A cast $token_spell as $token_stack choosing { mode_group 1 = [mode 1]; };
+  A cast $destroy_spell as $destroy_stack choosing { mode_group 1 = [mode 2]; target_group 1 = [$eligible]; };
+}

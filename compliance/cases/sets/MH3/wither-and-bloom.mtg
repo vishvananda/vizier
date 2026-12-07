@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.MH3.wither-and-bloom";
+case = "Wither and Bloom weakens its target and has a sorcery speed graveyard activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "target", "minus-minus", "graveyard", "exile", "counter", "sorcery-speed"];
+covers = ["115.1a", "602.1", "602.5", "611.2a", "613.4c"];
+
+state {
+  mana A = { black: 4 };
+  card "Wither and Bloom" as $spell { owner = A; controller = A; zone = hand; }
+  card "Colossapede" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossapede" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell targeting $victim;
+  A activate $spell ability printed 2 targeting $ally choosing { exile = $spell; };
+}

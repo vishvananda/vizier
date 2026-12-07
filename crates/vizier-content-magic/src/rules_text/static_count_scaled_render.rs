@@ -1,0 +1,163 @@
+use super::RulesTextErrorKind;
+use super::{RulesTextToken, TokenBuilder};
+use crate::CharacteristicCount;
+#[path = "static_count_scaled_graveyard_render.rs"]
+mod graveyard;
+
+#[path = "static_count_scaled_attached_aura_equipment.rs"]
+mod attached_aura_equipment;
+#[path = "static_count_scaled_attached_creatures_render.rs"]
+mod attached_creatures;
+
+pub(super) fn render(
+    catalog: &crate::DefinitionCatalog,
+    operation: crate::StaticOperation,
+    selector: Option<&crate::StaticSelectorDefinition>,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    if let Some(tokens) = attached_creatures::render(catalog, &operation, selector)? {
+        return Ok(tokens);
+    }
+    match operation {
+        crate::StaticOperation::ModifyPowerToughnessByCount {
+            count,
+            subject_count,
+            power,
+            toughness,
+        } => {
+            if let Some(rendered) = attached_aura_equipment::render(
+                catalog,
+                count,
+                subject_count,
+                power,
+                toughness,
+                selector,
+            )? {
+                return Ok(rendered);
+            }
+            if let Some(rendered) = super::attached_graveyard_count::render(
+                catalog,
+                count,
+                subject_count,
+                power,
+                toughness,
+                selector,
+            )? {
+                return Ok(rendered);
+            }
+            if let Some(rendered) =
+                graveyard::render(catalog, count, subject_count, power, toughness, selector)?
+            {
+                return Ok(rendered);
+            }
+            if matches!(
+                count,
+                CharacteristicCount::SourceControllerEnchantments
+                    | CharacteristicCount::SourceControllerSwamps
+            ) {
+                let invalid = || {
+                    RulesTextErrorKind::InvalidProgramShape("attached enchantment count subject")
+                };
+                let selected = selector.ok_or_else(invalid)?;
+                let creature = catalog
+                    .registries
+                    .card_types
+                    .id_for("Creature")
+                    .ok_or_else(invalid)?;
+                let expected = crate::StaticSelectorDefinition {
+                    permanent_types: vec![creature],
+                    excluded_permanent_types: Vec::new(),
+                    subtypes: Vec::new(),
+                    supertype: None,
+                    color: None,
+                    color_negated: false,
+                    controller: crate::StaticControllerScope::Any,
+                    tapped: None,
+                    source_tapped: None,
+                    with_counter: None,
+                    attacking: false,
+                    blocking: false,
+                    object_relation: crate::StaticObjectRelation::AttachedToSource,
+                };
+                if subject_count || selected != &expected {
+                    return Err(invalid());
+                }
+                let counted = match count {
+                    CharacteristicCount::SourceControllerSwamps => "Swamp",
+                    CharacteristicCount::SourceControllerEnchantments => "enchantment",
+                    _ => return Err(invalid()),
+                };
+                return Ok(vec![RulesTextToken::Text(format!(
+                    "Enchanted creature gets {power:+}/{toughness:+} for each {counted} you control."
+                ))]);
+            }
+            if count == CharacteristicCount::SourceControllerHandSize {
+                let invalid =
+                    || RulesTextErrorKind::InvalidProgramShape("attached hand-size modifier");
+                let selected = selector.ok_or_else(invalid)?;
+                let creature = catalog
+                    .registries
+                    .card_types
+                    .id_for("Creature")
+                    .ok_or_else(invalid)?;
+                let expected = crate::StaticSelectorDefinition {
+                    permanent_types: vec![creature],
+                    excluded_permanent_types: Vec::new(),
+                    subtypes: Vec::new(),
+                    supertype: None,
+                    color: None,
+                    color_negated: false,
+                    controller: crate::StaticControllerScope::Any,
+                    tapped: None,
+                    source_tapped: None,
+                    with_counter: None,
+                    attacking: false,
+                    blocking: false,
+                    object_relation: crate::StaticObjectRelation::AttachedToSource,
+                };
+                if selected != &expected {
+                    return Err(invalid());
+                }
+                let text = match (subject_count, power, toughness) {
+                    (false, -1, -1) => {
+                        "Enchanted creature gets -X/-X, where X is the number of cards in your hand."
+                    }
+                    (true, 1, 1) => {
+                        "Enchanted creature gets +1/+1 for each card in its controller's hand."
+                    }
+                    _ => return Err(invalid()),
+                };
+                return Ok(vec![RulesTextToken::Text(text.to_owned())]);
+            }
+            power_toughness(count, power, toughness)
+        }
+        crate::StaticOperation::ModifyPowerToughnessByOtherControlledSubtype {
+            subtype,
+            power,
+            toughness,
+        } => super::super::selected_count_render::render(catalog, &subtype, power, toughness),
+        _ => Err(RulesTextErrorKind::InvalidProgramShape("scaled modifier")),
+    }
+}
+
+pub(super) fn power_toughness(
+    count: CharacteristicCount,
+    power: i64,
+    toughness: i64,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    let (prefix, counted) = match count {
+        CharacteristicCount::SourceControllerBasicLandTypes => {
+            ("Domain — ", "basic land type among lands you control")
+        }
+        CharacteristicCount::SourceControllerArtifacts => ("", "artifact you control"),
+        _ => {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "count-scaled modifier",
+            ));
+        }
+    };
+    let mut output = TokenBuilder::default();
+    output.text(format!(
+        "{prefix}This creature gets {power:+}/{toughness:+} for each {counted}."
+    ));
+    Ok(output.finish())
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ONS.improvised-armor";
+case = "Improvised Armor grants its enchanted creature plus two plus five and cycles for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Improvised Armor", "aura", "power", "toughness", "cycling", "discard", "draw"];
+covers = ["303.4", "613.4", "702.29a"];
+
+state {
+  mana A = { white: 1, colorless: 6 };
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Improvised Armor" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Improvised Armor" as $aura targeting $creature;
+  A activate $cycler ability printed 3;
+}

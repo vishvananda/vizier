@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.modifier_and_tap.target_departs";
+case = "Arachnoid Adaptation changes no other creature when its only target becomes illegal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-modifier", "tap-state"];
+covers = ["608.2b", "608.2c", "611.2a"];
+
+state {
+  mana A = { green: 1 };
+  mana B = { colorless: 1, black: 2 };
+  card oracle "042cc9d9-ad13-401f-b2f5-c2f1558d7e44" as $spell { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $departing { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bystander { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $spell targeting $departing hold;
+  A pass priority;
+  B cast $remove targeting $departing;
+}

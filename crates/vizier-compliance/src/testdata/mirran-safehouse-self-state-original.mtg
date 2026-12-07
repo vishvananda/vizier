@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.mirran_safehouse_graveyard_abilities";
+case = "A permanent gains activated abilities from land cards in graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "graveyard", "activated-ability"];
+covers = ["611.3b", "613.1f"];
+
+definitions {
+  card @graveyard_land {
+    name = "Graveyard Mana Land"; types = [land]; colors = [];
+    abilities {
+      activated set_tapped source true { mana_cost = [generic 1]; }
+    }
+  }
+  card @untapping_land {
+    name = "Other Graveyard Land"; types = [land]; colors = [];
+    abilities { activated set_tapped source false { mana_cost = [generic 1]; } }
+  }
+}
+
+state {
+  mana A = { colorless: 2 };
+  card "Mirran Safehouse" as $safehouse { owner = A; controller = A; zone = battlefield; }
+  card @graveyard_land as $land { owner = B; controller = B; zone = graveyard; }
+  card @untapping_land as $other_land { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $safehouse ability printed 3;
+  A activate $safehouse ability printed 2;
+}

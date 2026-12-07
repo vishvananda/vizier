@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.FRF.smoldering-efreet";
+case = "Smoldering Efreet deals its printed death damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "death", "damage", "trigger"];
+covers = ["115.1d", "120.3", "603.2", "603.3d", "603.6c", "603.10a", "700.4"];
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  card "Smoldering Efreet" as $dier { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Fell" as $destroy targeting $dier;
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Teferi's Drake",
+  "oracle_id": "3605c5ac-3b35-41a5-9266-286fb1d11716",
+  "collector_numbers": [
+    "97"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flying_damage_rejects_ground",
+    "foundation.turn.enchanted_permanent_phasing_in",
+    "foundation.turn.enchanted_permanent_phasing_out",
+    "foundation.turn.phased_out_permanent_rejects_targets",
+    "foundation.turn.phasing_invalidates_target_at_resolution"
+  ],
+  "set_cases": [
+    "set.MIR.teferi-s-drake"
+  ]
+}

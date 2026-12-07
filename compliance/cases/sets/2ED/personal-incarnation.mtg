@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.2ED.personal_incarnation";
+case = "Personal Incarnation redirects one damage, dies to the remainder, and halves its owner's life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Personal Incarnation", "activated-ability", "damage", "death", "life-loss", "owner", "redirection"];
+covers = ["108.3", "119.4", "120.3", "602.2b", "608.2c", "614.1a", "614.9", "704.5g"];
+
+state {
+  mana B = { colorless: 8 };
+  card "Personal Incarnation" as $incarnation { owner = A; controller = B; zone = battlefield; }
+  card "Tower of Calamities" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $incarnation ability printed 1;
+  A pass priority;
+  B activate $source ability printed 1 targeting $incarnation;
+}

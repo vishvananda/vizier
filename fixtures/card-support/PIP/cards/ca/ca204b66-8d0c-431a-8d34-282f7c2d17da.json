@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Lightning Greaves",
+  "oracle_id": "ca204b66-8d0c-431a-8d34-282f7c2d17da",
+  "collector_numbers": [
+    "233",
+    "761"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.effects.haste_allows_immediate_tap_activation",
+    "foundation.effects.shroud_friendly_spell",
+    "foundation.effects.shroud_opponent_ability",
+    "foundation.effects.static_aura_shroud_rejects_targeting"
+  ],
+  "set_cases": [
+    "set.MRD.lightning-greaves"
+  ]
+}

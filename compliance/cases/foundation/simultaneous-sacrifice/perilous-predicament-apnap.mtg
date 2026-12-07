@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.simultaneous_sacrifice.perilous_predicament_apnap";
+case = "Perilous Predicament collects opponents' choices in turn order before the sacrifices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "simultaneous-sacrifice", "multiplayer", "boundary:recipient-root-order", "persistence:predicament-apnap"];
+covers = ["101.4", "101.4b", "608.2d", "609.3", "701.21a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  priority { holder = A; started_with = C; passed = [C]; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "169728d6-7820-4a6d-a815-70714ad3e887" as $subject { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $its_casters { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_creature { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_other_creature { owner = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $b_noncreature_artifact { owner = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c_artifact { owner = C; zone = battlefield; }
+  card oracle "6c5cbab6-ee27-46f5-97a7-df85698d1e9f" as $c_other_artifact { owner = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_lone_nonartifact { owner = C; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  C choose for $subject choice 0 = [$c_artifact];
+  checkpoint;
+  B choose for $subject choice 0 = [$b_creature];
+}

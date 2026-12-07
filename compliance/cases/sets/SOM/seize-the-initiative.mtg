@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SOM.seize-the-initiative";
+case = "Seize the Initiative gives +1/+1 and first strike, then both bonuses expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Seize the Initiative", "combat", "first-strike", "power-toughness", "targeting", "until-end-of-turn"];
+covers = ["510.4", "514.2", "608.2c", "611.2a", "613.4c", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dwarven Trader" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elite Vanguard" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast "Seize the Initiative" as $spell targeting $striker;
+  A pass priority; B pass priority;
+  A attack [$striker] at B hold;
+  B block [$first -> $striker, $second -> $striker];
+  A assign combat_damage from $striker = [$first: 1, $second: 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

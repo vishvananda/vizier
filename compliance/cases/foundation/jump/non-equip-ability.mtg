@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.jump.non_equip_ability";
+case = "Restricted mana cannot pay for a non-equip ability even on Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["jump", "foundation", "conditional-keyword", "restricted-mana"];
+covers = ["207.2c", "611.3a", "613.1f", "702.9b", "106.6", "605.1a"];
+
+state {
+  card "Freya Crescent" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2 };
+  card "Batterskull" as $gear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2;
+  A activate $gear ability printed 3;
+}

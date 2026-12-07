@@ -1,0 +1,309 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use super::{
+    BTreeSet, CombatStage, PhaseGrant, PhaseKind, PriorityState, ScheduledPart, StateRevision,
+    StepKind, Timestamp, TurnGrant, TurnMachineState, VecDeque, WireError, core, decode_player,
+    decode_reference, decode_turn_id, encode_player, encode_reference, encode_turn_id, required,
+    wire,
+};
+use vizier_magic::state::TurnPlayer;
+
+pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
+    let TurnMachineState {
+        turn,
+        ordinal,
+        started_at,
+        player_turn_starts,
+        player_upkeep_starts,
+        previous_player_upkeep_starts,
+        player,
+        normal_turn_player,
+        phase,
+        step,
+        step_ordinal,
+        cleanup_iteration,
+        upcoming_turns,
+        skipped,
+        extra_phases,
+    } = value;
+    wire::TurnMachineState {
+        turn: Some(encode_turn_id(*turn)),
+        ordinal: *ordinal,
+        started_at: started_at.0,
+        player_turn_starts: player_turn_starts
+            .iter()
+            .map(|(player, started)| wire::PlayerTurnStart {
+                player: Some(encode_player(*player)),
+                started_at: started.0,
+            })
+            .collect(),
+        player_upkeep_starts: encode_player_starts(player_upkeep_starts),
+        previous_player_upkeep_starts: encode_player_starts(previous_player_upkeep_starts),
+        active_player: player.active().map(encode_player),
+        departed_turn_player: match player {
+            TurnPlayer::Active(_) => None,
+            TurnPlayer::Departed(player) => Some(encode_player(*player)),
+        },
+        normal_turn_player: Some(encode_player(*normal_turn_player)),
+        phase: encode_phase(*phase),
+        step: step.map(encode_step),
+        step_ordinal: *step_ordinal,
+        cleanup_iteration: *cleanup_iteration,
+        upcoming_turns: upcoming_turns.iter().map(encode_turn_grant).collect(),
+        skipped: skipped.iter().copied().map(encode_scheduled).collect(),
+        extra_phases: extra_phases.iter().map(encode_phase_grant).collect(),
+    }
+}
+
+pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineState, WireError> {
+    Ok(TurnMachineState {
+        turn: decode_turn_id(value.turn, "turn.turn")?,
+        ordinal: value.ordinal,
+        started_at: Timestamp(value.started_at),
+        player_turn_starts: decode_player_turn_starts(value.player_turn_starts)?.into(),
+        player_upkeep_starts: decode_player_turn_starts(value.player_upkeep_starts)?.into(),
+        previous_player_upkeep_starts: decode_player_turn_starts(
+            value.previous_player_upkeep_starts,
+        )?
+        .into(),
+        player: match (value.active_player, value.departed_turn_player) {
+            (Some(player), None) => TurnPlayer::Active(decode_player(player)),
+            (None, Some(player)) => TurnPlayer::Departed(decode_player(player)),
+            (None, None) | (Some(_), Some(_)) => {
+                return Err(WireError::new(
+                    super::super::WireErrorKind::InvalidDomain,
+                    "turn.player",
+                ));
+            }
+        },
+        normal_turn_player: decode_player(required(
+            value.normal_turn_player,
+            "turn.normal_turn_player",
+        )?),
+        phase: decode_phase(value.phase)?,
+        step: value.step.map(decode_step).transpose()?,
+        step_ordinal: value.step_ordinal,
+        cleanup_iteration: value.cleanup_iteration,
+        upcoming_turns: value
+            .upcoming_turns
+            .into_iter()
+            .map(decode_turn_grant)
+            .collect::<Result<VecDeque<_>, _>>()?,
+        skipped: value
+            .skipped
+            .into_iter()
+            .map(decode_scheduled)
+            .collect::<Result<BTreeSet<_>, _>>()?,
+        extra_phases: value
+            .extra_phases
+            .into_iter()
+            .map(decode_phase_grant)
+            .collect::<Result<VecDeque<_>, _>>()?,
+    })
+}
+
+fn encode_player_starts(
+    values: &std::collections::BTreeMap<vizier_core::PlayerId, Timestamp>,
+) -> Vec<wire::PlayerTurnStart> {
+    values
+        .iter()
+        .map(|(player, started)| wire::PlayerTurnStart {
+            player: Some(encode_player(*player)),
+            started_at: started.0,
+        })
+        .collect()
+}
+
+fn decode_player_turn_starts(
+    values: Vec<wire::PlayerTurnStart>,
+) -> Result<std::collections::BTreeMap<vizier_core::PlayerId, Timestamp>, WireError> {
+    let mut result = std::collections::BTreeMap::new();
+    for value in values {
+        let player = decode_player(required(value.player, "turn_start.player")?);
+        if result.insert(player, Timestamp(value.started_at)).is_some() {
+            return Err(WireError::new(
+                super::super::WireErrorKind::InvalidDomain,
+                "turn_start.duplicate",
+            ));
+        }
+    }
+    Ok(result)
+}
+
+pub(crate) fn encode_phase(value: PhaseKind) -> i32 {
+    match value {
+        PhaseKind::Beginning => wire::MagicPhase::Beginning as i32,
+        PhaseKind::PrecombatMain => wire::MagicPhase::PrecombatMain as i32,
+        PhaseKind::Combat => wire::MagicPhase::Combat as i32,
+        PhaseKind::PostcombatMain => wire::MagicPhase::PostcombatMain as i32,
+        PhaseKind::Ending => wire::MagicPhase::Ending as i32,
+    }
+}
+pub(crate) fn decode_phase(value: i32) -> Result<PhaseKind, WireError> {
+    match wire::MagicPhase::try_from(value) {
+        Ok(wire::MagicPhase::Beginning) => Ok(PhaseKind::Beginning),
+        Ok(wire::MagicPhase::PrecombatMain) => Ok(PhaseKind::PrecombatMain),
+        Ok(wire::MagicPhase::Combat) => Ok(PhaseKind::Combat),
+        Ok(wire::MagicPhase::PostcombatMain) => Ok(PhaseKind::PostcombatMain),
+        Ok(wire::MagicPhase::Ending) => Ok(PhaseKind::Ending),
+        Ok(wire::MagicPhase::Unspecified) | Err(_) => Err(WireError::new(
+            super::super::WireErrorKind::UnknownEnum,
+            "turn.phase",
+        )),
+    }
+}
+pub(crate) fn encode_step(value: StepKind) -> i32 {
+    match value {
+        StepKind::Untap => wire::MagicStep::Untap as i32,
+        StepKind::Upkeep => wire::MagicStep::Upkeep as i32,
+        StepKind::Draw => wire::MagicStep::Draw as i32,
+        StepKind::BeginningOfCombat => wire::MagicStep::BeginningOfCombat as i32,
+        StepKind::DeclareAttackers => wire::MagicStep::DeclareAttackers as i32,
+        StepKind::DeclareBlockers => wire::MagicStep::DeclareBlockers as i32,
+        StepKind::FirstStrikeCombatDamage => wire::MagicStep::FirstStrikeDamage as i32,
+        StepKind::CombatDamage => wire::MagicStep::CombatDamage as i32,
+        StepKind::EndOfCombat => wire::MagicStep::EndOfCombat as i32,
+        StepKind::End => wire::MagicStep::End as i32,
+        StepKind::Cleanup => wire::MagicStep::Cleanup as i32,
+    }
+}
+pub(crate) fn decode_step(value: i32) -> Result<StepKind, WireError> {
+    match wire::MagicStep::try_from(value) {
+        Ok(wire::MagicStep::Untap) => Ok(StepKind::Untap),
+        Ok(wire::MagicStep::Upkeep) => Ok(StepKind::Upkeep),
+        Ok(wire::MagicStep::Draw) => Ok(StepKind::Draw),
+        Ok(wire::MagicStep::BeginningOfCombat) => Ok(StepKind::BeginningOfCombat),
+        Ok(wire::MagicStep::DeclareAttackers) => Ok(StepKind::DeclareAttackers),
+        Ok(wire::MagicStep::DeclareBlockers) => Ok(StepKind::DeclareBlockers),
+        Ok(wire::MagicStep::FirstStrikeDamage) => Ok(StepKind::FirstStrikeCombatDamage),
+        Ok(wire::MagicStep::CombatDamage) => Ok(StepKind::CombatDamage),
+        Ok(wire::MagicStep::EndOfCombat) => Ok(StepKind::EndOfCombat),
+        Ok(wire::MagicStep::End) => Ok(StepKind::End),
+        Ok(wire::MagicStep::Cleanup) => Ok(StepKind::Cleanup),
+        Ok(wire::MagicStep::Unspecified) | Err(_) => Err(WireError::new(
+            super::super::WireErrorKind::UnknownEnum,
+            "turn.step",
+        )),
+    }
+}
+
+pub(crate) fn encode_scheduled(value: ScheduledPart) -> wire::ScheduledPart {
+    use wire::scheduled_part::Kind;
+    wire::ScheduledPart {
+        kind: Some(match value {
+            ScheduledPart::Turn(value) => Kind::Turn(encode_turn_id(value)),
+            ScheduledPart::Phase(value) => Kind::Phase(encode_phase(value)),
+            ScheduledPart::Step(value) => Kind::Step(encode_step(value)),
+        }),
+    }
+}
+pub(crate) fn decode_scheduled(value: wire::ScheduledPart) -> Result<ScheduledPart, WireError> {
+    use wire::scheduled_part::Kind;
+    match required(value.kind, "scheduled_part.kind")? {
+        Kind::Turn(value) => Ok(ScheduledPart::Turn(decode_turn_id(
+            Some(value),
+            "scheduled_part.turn",
+        )?)),
+        Kind::Phase(value) => decode_phase(value).map(ScheduledPart::Phase),
+        Kind::Step(value) => decode_step(value).map(ScheduledPart::Step),
+    }
+}
+pub(crate) fn encode_turn_grant(value: &TurnGrant) -> wire::TurnGrant {
+    let TurnGrant {
+        player,
+        source,
+        created_at,
+    } = value;
+    wire::TurnGrant {
+        player: Some(encode_player(*player)),
+        source: source.as_ref().map(encode_reference),
+        created_at: created_at.0,
+    }
+}
+pub(crate) fn decode_turn_grant(value: wire::TurnGrant) -> Result<TurnGrant, WireError> {
+    Ok(TurnGrant {
+        player: decode_player(required(value.player, "turn_grant.player")?),
+        source: value.source.map(decode_reference).transpose()?,
+        created_at: Timestamp(value.created_at),
+    })
+}
+pub(crate) fn encode_phase_grant(value: &PhaseGrant) -> wire::PhaseGrant {
+    let PhaseGrant {
+        phase,
+        source,
+        created_at,
+    } = value;
+    wire::PhaseGrant {
+        phase: encode_phase(*phase),
+        source: Some(encode_reference(source)),
+        created_at: created_at.0,
+    }
+}
+pub(crate) fn decode_phase_grant(value: wire::PhaseGrant) -> Result<PhaseGrant, WireError> {
+    Ok(PhaseGrant {
+        phase: decode_phase(value.phase)?,
+        source: decode_reference(required(value.source, "phase_grant.source")?)?,
+        created_at: Timestamp(value.created_at),
+    })
+}
+
+pub(crate) fn encode_priority(value: &PriorityState) -> wire::PriorityState {
+    use wire::priority_state::Kind;
+    wire::PriorityState {
+        kind: Some(match value {
+            PriorityState::Unavailable => Kind::Unavailable(wire::Empty {}),
+            PriorityState::TriggerPlacement { holder } => {
+                Kind::TriggerPlacementHolder(encode_player(*holder))
+            }
+            PriorityState::Window {
+                holder,
+                started_with,
+                passed,
+                revision,
+            } => Kind::Window(wire::PriorityWindow {
+                holder: Some(encode_player(*holder)),
+                started_with: Some(encode_player(*started_with)),
+                passed: passed.iter().copied().map(encode_player).collect(),
+                revision: Some(core::StateRevision { value: revision.0 }),
+            }),
+        }),
+    }
+}
+pub(crate) fn decode_priority(value: wire::PriorityState) -> Result<PriorityState, WireError> {
+    use wire::priority_state::Kind;
+    match required(value.kind, "priority.kind")? {
+        Kind::Unavailable(_) => Ok(PriorityState::Unavailable),
+        Kind::TriggerPlacementHolder(value) => Ok(PriorityState::TriggerPlacement {
+            holder: decode_player(value),
+        }),
+        Kind::Window(value) => Ok(PriorityState::Window {
+            holder: decode_player(required(value.holder, "priority.holder")?),
+            started_with: decode_player(required(value.started_with, "priority.started_with")?),
+            passed: value.passed.into_iter().map(decode_player).collect(),
+            revision: StateRevision(required(value.revision, "priority.revision")?.value),
+        }),
+    }
+}
+
+pub(crate) fn encode_combat_stage(value: CombatStage) -> i32 {
+    match value {
+        CombatStage::Beginning => wire::CombatStage::Beginning as i32,
+        CombatStage::AttackersDeclared => wire::CombatStage::AttackersDeclared as i32,
+        CombatStage::BlockersDeclared => wire::CombatStage::BlockersDeclared as i32,
+        CombatStage::Damage => wire::CombatStage::Damage as i32,
+        CombatStage::Complete => wire::CombatStage::Complete as i32,
+    }
+}
+pub(crate) fn decode_combat_stage(value: i32) -> Result<CombatStage, WireError> {
+    match wire::CombatStage::try_from(value) {
+        Ok(wire::CombatStage::Beginning) => Ok(CombatStage::Beginning),
+        Ok(wire::CombatStage::AttackersDeclared) => Ok(CombatStage::AttackersDeclared),
+        Ok(wire::CombatStage::BlockersDeclared) => Ok(CombatStage::BlockersDeclared),
+        Ok(wire::CombatStage::Damage) => Ok(CombatStage::Damage),
+        Ok(wire::CombatStage::Complete) => Ok(CombatStage::Complete),
+        Ok(wire::CombatStage::Unspecified) | Err(_) => Err(WireError::new(
+            super::super::WireErrorKind::UnknownEnum,
+            "combat.stage",
+        )),
+    }
+}

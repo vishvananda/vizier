@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.FEM.seasinger";
+case = "Seasinger gains control of a creature whose controller controls an Island while it stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Seasinger", "activated-ability", "continuous-effect", "control", "island", "tap-state"];
+covers = ["602.2b", "608.2c", "611.2a", "611.3b", "701.21a"];
+
+state {
+  card "Seasinger" as $seasinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $a_island { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $b_island { owner = B; controller = B; zone = battlefield; }
+  card "Basal Thrull" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $seasinger ability printed 3 targeting $target;
+}

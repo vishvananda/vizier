@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.NCC.tenuous-truce";
+case = "Tenuous Truce draws for both players at the enchanted opponent's end step and sacrifices when its controller attacks that opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Tenuous Truce", "Aura", "opponent", "end step", "draw", "attack", "sacrifice"];
+covers = ["303.4", "603.1", "603.2", "603.3", "608.2c", "701.17a", "701.9a"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Forest" as $reserve_A_0;
+    card "Forest" as $reserve_A_1;
+    card "Forest" as $reserve_A_2;
+    card "Forest" as $reserve_A_3;
+    card "Forest" as $reserve_A_4;
+    card "Forest" as $reserve_A_5;
+    card "Forest" as $reserve_A_6;
+    card "Forest" as $reserve_A_7;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $reserve_B_0;
+    card "Forest" as $reserve_B_1;
+    card "Forest" as $reserve_B_2;
+    card "Forest" as $reserve_B_3;
+    card "Forest" as $reserve_B_4;
+    card "Forest" as $reserve_B_5;
+    card "Forest" as $reserve_B_6;
+    card "Forest" as $reserve_B_7;
+  }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1, colorless: 1 };
+  card "Tenuous Truce" as $aura { owner = A; zone = hand; }
+  card "Utopia Tree" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $aura targeting B;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$attacker] at B;
+}

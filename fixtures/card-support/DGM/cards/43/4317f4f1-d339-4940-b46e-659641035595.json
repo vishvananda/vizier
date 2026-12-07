@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Ascended Lawmage",
+  "oracle_id": "4317f4f1-d339-4940-b46e-659641035595",
+  "collector_numbers": [
+    "53"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.DGM.ascended-lawmage",
+    "set.DGM.ascended-lawmage.flying",
+    "set.DGM.ascended-lawmage.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.ascended-lawmage",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, white]",
+        "power": 3,
+        "subtypes": "[\"Vedalken\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DGM.ascended-lawmage.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DGM.ascended-lawmage.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

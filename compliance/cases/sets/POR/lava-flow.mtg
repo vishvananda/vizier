@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.POR.lava-flow";
+case = "Lava Flow destroys a targeted creature or land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Lava Flow", "creature", "land", "destroy"];
+covers = ["115.1a", "601.2c", "608.2c", "701.8a"];
+
+state {
+  card "Lava Flow" as $creature_spell { owner = A; zone = hand; }
+  card "Lava Flow" as $land_spell { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 10 };
+}
+
+actions {
+  A cast $creature_spell targeting $creature;
+  A cast $land_spell targeting $land;
+}

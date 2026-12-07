@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.10E.paladin-en-vec";
+case = "Paladin en-Vec ignores black and red damage and strikes before an ordinary blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Paladin en-Vec", "first-strike", "protection", "combat", "damage-prevention"];
+covers = ["120.3e", "510.4", "702.7a", "702.7b", "702.16a", "702.16e"];
+
+state {
+  card "Paladin en-Vec" as $paladin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Norwood Ranger" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1, red: 2, colorless: 2 };
+}
+
+actions {
+  A cast "Earthquake" as $black_spell hold choosing { variable x = 1; };
+  A cast "Deathlace" as $black_spell_color targeting $black_spell;
+  A cast "Earthquake" as $red_spell choosing { variable x = 1; };
+  A attack [$paladin] at B hold;
+  B block [$blocker -> $paladin];
+}

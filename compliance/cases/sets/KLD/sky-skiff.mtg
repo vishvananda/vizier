@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.KLD.sky-skiff";
+case = "Sky Skiff crews with a new creature and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Sky Skiff", "flying", "crew", "tap", "type-change"];
+covers = ["302.6", "611.2a", "613.1d", "702.9a", "702.122a", "702.122b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sky Skiff" as $vehicle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card "Bog Imp" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $vehicle ability printed 2 choosing { sacrifice = $pilot; };
+  B attack [$blocker] at A hold;
+  A block [$vehicle -> $blocker];
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Gaea's Protector",
+  "oracle_id": "d91d5d22-9f94-4a41-9970-0a8ddd2f7711",
+  "collector_numbers": [
+    "162"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.required_block_competing",
+    "foundation.combat.required_block_cost_near_miss",
+    "foundation.combat.required_block_evasion_near_miss",
+    "foundation.combat.required_block_menace_near_miss",
+    "foundation.combat.required_block_menace_pair",
+    "foundation.combat.required_block_named_subject",
+    "foundation.combat.required_block_one_is_enough",
+    "foundation.combat.required_block_ordinary_near_miss",
+    "foundation.combat.required_block_rejects_omission",
+    "foundation.combat.required_block_rejects_redundant_blocks",
+    "foundation.combat.required_block_split_required_attackers",
+    "foundation.combat.required_block_unable_near_miss"
+  ],
+  "set_cases": [
+    "set.DOM.gaea-s-protector"
+  ]
+}

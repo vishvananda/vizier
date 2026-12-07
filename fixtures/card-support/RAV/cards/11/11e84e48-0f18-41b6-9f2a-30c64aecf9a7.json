@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Divebomber Griffin",
+  "oracle_id": "11e84e48-0f18-41b6-9f2a-30c64aecf9a7",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.sky-skiff-rejects-ground-blocker",
+    "foundation.effects.combat_target_damage_attacker_blocker",
+    "foundation.effects.combat_target_damage_rejects_idle",
+    "foundation.effects.combat_target_damage_rejects_player",
+    "foundation.effects.oracle_activated_shrink_sacrifice_paid_before_resolution"
+  ],
+  "set_cases": [
+    "set.RAV.divebomber-griffin"
+  ]
+}

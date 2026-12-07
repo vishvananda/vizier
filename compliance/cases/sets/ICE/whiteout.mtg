@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ICE.whiteout";
+case = "Whiteout removes Flying through end of turn and returns itself from the graveyard for a snow land sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Whiteout", "flying", "graveyard", "sacrifice", "snow", "temporary", "zone-change"];
+covers = ["400.7", "509.1b", "602.2b", "608.2c", "611.2a", "701.16a", "701.21a", "702.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card "Whiteout" as $whiteout { owner = A; controller = A; zone = hand; }
+  card "Snow-Covered Forest" as $payment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Skirmisher" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A cast $whiteout hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $whiteout ability printed 2 hold choosing { sacrifice = $payment; };
+  A block [$ground -> $flyer];
+}

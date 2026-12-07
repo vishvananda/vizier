@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Burrog Befuddler",
+  "oracle_id": "73b60c2c-7c74-4554-8861-daa0d6fc22b4",
+  "collector_numbers": [
+    "38"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_opponent_reduction_expires",
+    "foundation.effects.entry_opponent_reduction_other_entry",
+    "foundation.effects.entry_opponent_reduction_reject_artifact",
+    "foundation.effects.entry_opponent_reduction_reject_controller",
+    "foundation.effects.entry_opponent_reduction_source_leaves",
+    "foundation.effects.entry_opponent_reduction_variants",
+    "foundation.effects.entry_opponent_reduction_zero_toughness"
+  ],
+  "set_cases": [
+    "set.STX.burrog-befuddler"
+  ]
+}

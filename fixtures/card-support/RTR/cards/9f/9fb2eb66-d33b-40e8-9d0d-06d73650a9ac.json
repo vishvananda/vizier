@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Golgari Decoy",
+  "oracle_id": "9fb2eb66-d33b-40e8-9d0d-06d73650a9ac",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_blocking_requirement_ignores_unable",
+    "foundation.combat.oracle_entry_clasher_requires_all_able",
+    "foundation.scavenge.exile_is_cost",
+    "foundation.scavenge.last_known_power",
+    "foundation.scavenge.reject_end_step",
+    "foundation.scavenge.reject_noncreature",
+    "foundation.scavenge.reject_nonempty_stack",
+    "foundation.scavenge.reject_opponent_turn",
+    "foundation.scavenge.reject_repeat"
+  ],
+  "set_cases": [
+    "set.RTR.golgari-decoy"
+  ]
+}

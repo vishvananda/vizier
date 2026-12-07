@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.attached_clue_transforms_planeswalker";
+case = "attached clue characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules"];
+covers = ["702.61", "303.4", "613.1", "701.6a", "701.21a"];
+
+state {
+  mana B = { colorless: 2 };
+  mana A = { blue: 2, colorless: 2 };
+  card "In Too Deep" as $aura { owner = A; controller = A; zone = hand; }
+  card "Jace Beleren" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $drawn { owner = B; zone = library; }
+}
+
+actions { A cast $aura targeting $target; }

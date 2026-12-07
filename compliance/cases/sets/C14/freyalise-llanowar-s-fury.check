@@ -1,0 +1,16 @@
+legal;
+$subject.can_be_commander = true;
+$subject.counter["loyalty"] = 5;
+$artifact.zone = B.graveyard;
+$enchantment.zone = B.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Druid", "Elf"];
+$created_token_1.tapped = true;
+$spell.zone = battlefield;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.hand;
+$remaining.zone = A.library;
+stack.objects = [];

@@ -1,0 +1,399 @@
+syntax = "proto3";
+
+package vizier.mtg.v2;
+
+// Open, registry-backed identifiers use distinct wrapper messages so values
+// from different semantic domains cannot be exchanged accidentally.
+message GameInstanceId { uint32 value = 1; }
+message RegionId { uint32 value = 1; }
+message TeamId { uint32 value = 1; }
+message CardComponentId { uint32 value = 1; }
+message OwnerBindingId { uint32 value = 1; }
+message LastKnownId { uint32 value = 1; }
+message RecordId { uint32 value = 1; }
+
+message CardDefinitionId { uint32 value = 1; }
+message TokenDefinitionId { uint32 value = 1; }
+message FaceDefinitionId { uint32 value = 1; }
+message AbilityDefinitionId { uint32 value = 1; }
+message KeywordAbilityId { uint32 value = 1; }
+message ProgramId { uint32 value = 1; }
+message CardNameId { uint32 value = 1; }
+message CostExpressionId { uint32 value = 1; }
+message SupertypeId { uint32 value = 1; }
+message CardTypeId { uint32 value = 1; }
+message SubtypeId { uint32 value = 1; }
+message ComponentDefinitionId { uint32 value = 1; }
+
+message AbilityInstanceId { uint64 value = 1; }
+message ActionOfferId { uint64 value = 1; }
+message ActionOccurrenceId { uint64 value = 1; }
+message BandId { uint64 value = 1; }
+message CombatId { uint64 value = 1; }
+message CostComponentId { uint32 value = 1; }
+message ContinuationId { uint64 value = 1; }
+message CounterKindId { uint32 value = 1; }
+message DesignationKindId { uint32 value = 1; }
+message DesignationOccurrenceId { uint64 value = 1; }
+message EffectKindId { uint32 value = 1; }
+message EffectDependencyId { uint32 value = 1; }
+message FormatRuleId { uint32 value = 1; }
+message KnowledgeGrantId { uint64 value = 1; }
+message ManaRestrictionId { uint32 value = 1; }
+message ManaRiderId { uint32 value = 1; }
+message ManaSourceOfferId { uint64 value = 1; }
+message ModeId { uint32 value = 1; }
+message ObjectLineageId { uint64 value = 1; }
+message OwnerBindingKindId { uint32 value = 1; }
+message PredicateId { uint32 value = 1; }
+message PriorityGrantId { uint64 value = 1; }
+message RecordSchemaId { uint32 value = 1; }
+message ReplacementClassId { uint32 value = 1; }
+message RuleTag { uint32 value = 1; }
+message TargetGroupId { uint32 value = 1; }
+message TargetOccurrenceId { uint64 value = 1; }
+message TargetSpecId { uint32 value = 1; }
+message SeatId { uint32 value = 1; }
+message SelectorId { uint32 value = 1; }
+message TriggerId { uint64 value = 1; }
+message TransactionId { uint64 value = 1; }
+message TurnId { uint64 value = 1; }
+message VariableId { uint32 value = 1; }
+message KnowledgeMask { uint32 value = 1; }
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  COLOR_WHITE = 1;
+  COLOR_BLUE = 2;
+  COLOR_BLACK = 3;
+  COLOR_RED = 4;
+  COLOR_GREEN = 5;
+}
+
+enum BasicLandType {
+  BASIC_LAND_TYPE_UNSPECIFIED = 0;
+  BASIC_LAND_TYPE_PLAINS = 1;
+  BASIC_LAND_TYPE_ISLAND = 2;
+  BASIC_LAND_TYPE_SWAMP = 3;
+  BASIC_LAND_TYPE_MOUNTAIN = 4;
+  BASIC_LAND_TYPE_FOREST = 5;
+}
+
+enum LandType {
+  LAND_TYPE_UNSPECIFIED = 0;
+  LAND_TYPE_PLAINS = 1;
+  LAND_TYPE_ISLAND = 2;
+  LAND_TYPE_SWAMP = 3;
+  LAND_TYPE_MOUNTAIN = 4;
+  LAND_TYPE_FOREST = 5;
+  LAND_TYPE_CAVE = 6;
+  LAND_TYPE_DESERT = 7;
+  LAND_TYPE_GATE = 8;
+  LAND_TYPE_LAIR = 9;
+  LAND_TYPE_LOCUS = 10;
+  LAND_TYPE_MINE = 11;
+  LAND_TYPE_PLANET = 12;
+  LAND_TYPE_POWER_PLANT = 13;
+  LAND_TYPE_SPHERE = 14;
+  LAND_TYPE_TOWER = 15;
+  LAND_TYPE_TOWN = 16;
+  LAND_TYPE_URZAS = 17;
+}
+
+enum TextWordDomain {
+  TEXT_WORD_DOMAIN_UNSPECIFIED = 0;
+  TEXT_WORD_DOMAIN_BASIC_LAND_TYPE = 1;
+  TEXT_WORD_DOMAIN_COLOR = 2;
+}
+
+message BasicLandTypeSubstitution {
+  BasicLandType from = 1;
+  BasicLandType to = 2;
+}
+
+message ColorSubstitution {
+  Color from = 1;
+  Color to = 2;
+}
+
+message TextWordSubstitution {
+  oneof kind {
+    BasicLandTypeSubstitution basic_land_type = 1;
+    ColorSubstitution color = 2;
+  }
+}
+
+enum FaceOrientation {
+  FACE_ORIENTATION_UNSPECIFIED = 0;
+  FACE_ORIENTATION_NORMAL = 1;
+  FACE_ORIENTATION_TRANSFORMED = 2;
+  FACE_ORIENTATION_FLIPPED = 3;
+}
+
+enum VirtualObjectKind {
+  VIRTUAL_OBJECT_KIND_UNSPECIFIED = 0;
+  VIRTUAL_OBJECT_KIND_CONJURED = 1;
+  VIRTUAL_OBJECT_KIND_RULES_CREATED = 2;
+  VIRTUAL_OBJECT_KIND_SPELL_COPY = 3;
+}
+
+enum ManaRequirementKind {
+  MANA_REQUIREMENT_KIND_UNSPECIFIED = 0;
+  MANA_REQUIREMENT_KIND_GENERIC = 1;
+  MANA_REQUIREMENT_KIND_WHITE = 2;
+  MANA_REQUIREMENT_KIND_BLUE = 3;
+  MANA_REQUIREMENT_KIND_BLACK = 4;
+  MANA_REQUIREMENT_KIND_RED = 5;
+  MANA_REQUIREMENT_KIND_GREEN = 6;
+  MANA_REQUIREMENT_KIND_COLORLESS = 7;
+  MANA_REQUIREMENT_KIND_SNOW = 8;
+  MANA_REQUIREMENT_KIND_HYBRID_WHITE_BLUE = 9;
+  MANA_REQUIREMENT_KIND_HYBRID_WHITE_BLACK = 10;
+  MANA_REQUIREMENT_KIND_HYBRID_WHITE_RED = 11;
+  MANA_REQUIREMENT_KIND_HYBRID_WHITE_GREEN = 12;
+  MANA_REQUIREMENT_KIND_HYBRID_BLUE_BLACK = 13;
+  MANA_REQUIREMENT_KIND_HYBRID_BLUE_RED = 14;
+  MANA_REQUIREMENT_KIND_HYBRID_BLUE_GREEN = 15;
+  MANA_REQUIREMENT_KIND_HYBRID_BLACK_RED = 16;
+  MANA_REQUIREMENT_KIND_HYBRID_BLACK_GREEN = 17;
+  MANA_REQUIREMENT_KIND_HYBRID_RED_GREEN = 18;
+}
+
+enum CostStage {
+  COST_STAGE_UNSPECIFIED = 0;
+  COST_STAGE_ALTERNATIVE = 1;
+  COST_STAGE_ADDITIONAL = 2;
+  COST_STAGE_INCREASE = 3;
+  COST_STAGE_REDUCTION = 4;
+  COST_STAGE_MINIMUM = 5;
+}
+
+enum ContinuousLayer {
+  CONTINUOUS_LAYER_UNSPECIFIED = 0;
+  CONTINUOUS_LAYER_COPY = 1;
+  CONTINUOUS_LAYER_CONTROL = 2;
+  CONTINUOUS_LAYER_TEXT = 3;
+  CONTINUOUS_LAYER_TYPE = 4;
+  CONTINUOUS_LAYER_COLOR = 5;
+  CONTINUOUS_LAYER_ABILITY = 6;
+  CONTINUOUS_LAYER_POWER_TOUGHNESS = 7;
+}
+
+enum PowerToughnessLayer {
+  POWER_TOUGHNESS_LAYER_UNSPECIFIED = 0;
+  POWER_TOUGHNESS_LAYER_CHARACTERISTIC_DEFINING = 1;
+  POWER_TOUGHNESS_LAYER_SET = 2;
+  POWER_TOUGHNESS_LAYER_MODIFY = 3;
+  POWER_TOUGHNESS_LAYER_COUNTERS = 4;
+  POWER_TOUGHNESS_LAYER_SWITCH = 5;
+}
+
+enum ManaKind {
+  MANA_KIND_UNSPECIFIED = 0;
+  MANA_KIND_WHITE = 1;
+  MANA_KIND_BLUE = 2;
+  MANA_KIND_BLACK = 3;
+  MANA_KIND_RED = 4;
+  MANA_KIND_GREEN = 5;
+  MANA_KIND_COLORLESS = 6;
+}
+
+// Public spend facts retained by a face-down Mask cast. Source object and
+// event identities are intentionally absent.
+message FaceDownMaskPayment {
+  repeated FaceDownMaskMana units = 1;
+}
+
+message FaceDownMaskMana {
+  ManaKind kind = 1;
+  sint64 amount = 2;
+  bool snow = 3;
+  repeated uint32 restrictions = 4;
+}
+
+enum ManaExpiry {
+  MANA_EXPIRY_UNSPECIFIED = 0;
+  MANA_EXPIRY_STEP = 1;
+  MANA_EXPIRY_PHASE = 2;
+  MANA_EXPIRY_TURN = 3;
+  MANA_EXPIRY_NEVER = 4;
+}
+
+enum ZoneKind {
+  ZONE_KIND_UNSPECIFIED = 0;
+  ZONE_KIND_LIBRARY = 1;
+  ZONE_KIND_HAND = 2;
+  ZONE_KIND_GRAVEYARD = 3;
+  ZONE_KIND_BATTLEFIELD = 4;
+  ZONE_KIND_STACK = 5;
+  ZONE_KIND_EXILE = 6;
+  ZONE_KIND_COMMAND = 7;
+  ZONE_KIND_ANTE = 8;
+}
+
+enum RegionOrder {
+  REGION_ORDER_UNSPECIFIED = 0;
+  REGION_ORDER_UNORDERED = 1;
+  REGION_ORDER_TOP_AT_END = 2;
+  REGION_ORDER_TOP_AT_START = 3;
+  REGION_ORDER_CYCLIC = 4;
+}
+
+enum VisibilityPolicy {
+  VISIBILITY_POLICY_UNSPECIFIED = 0;
+  VISIBILITY_POLICY_PUBLIC = 1;
+  VISIBILITY_POLICY_OWNER_ONLY = 2;
+  VISIBILITY_POLICY_HIDDEN = 3;
+  VISIBILITY_POLICY_TOP_PUBLIC = 4;
+}
+
+enum RegionContainerKind {
+  REGION_CONTAINER_KIND_UNSPECIFIED = 0;
+  REGION_CONTAINER_KIND_PLANAR_DECK = 1;
+  REGION_CONTAINER_KIND_SCHEME_DECK = 2;
+  REGION_CONTAINER_KIND_ATTRACTION_DECK = 3;
+  REGION_CONTAINER_KIND_FACE_DOWN_GROUP = 4;
+  REGION_CONTAINER_KIND_SPROCKET = 5;
+}
+
+enum CombatStage {
+  COMBAT_STAGE_UNSPECIFIED = 0;
+  COMBAT_STAGE_BEGINNING = 1;
+  COMBAT_STAGE_ATTACKERS_DECLARED = 2;
+  COMBAT_STAGE_BLOCKERS_DECLARED = 3;
+  COMBAT_STAGE_DAMAGE = 4;
+  COMBAT_STAGE_COMPLETE = 5;
+}
+
+enum AttackOrigin {
+  ATTACK_ORIGIN_UNSPECIFIED = 0;
+  ATTACK_ORIGIN_DECLARED = 1;
+  ATTACK_ORIGIN_PUT_ATTACKING = 2;
+  ATTACK_ORIGIN_EFFECT_MADE_ATTACKING = 3;
+}
+
+enum BlockOrigin {
+  BLOCK_ORIGIN_UNSPECIFIED = 0;
+  BLOCK_ORIGIN_DECLARED = 1;
+  BLOCK_ORIGIN_PUT_BLOCKING = 2;
+  BLOCK_ORIGIN_EFFECT_MADE_BLOCKING = 3;
+}
+
+enum DamageStepKind {
+  DAMAGE_STEP_KIND_UNSPECIFIED = 0;
+  DAMAGE_STEP_KIND_FIRST_STRIKE = 1;
+  DAMAGE_STEP_KIND_REGULAR = 2;
+}
+
+enum BoundaryStage {
+  BOUNDARY_STAGE_UNSPECIFIED = 0;
+  BOUNDARY_STAGE_STATE_BASED_ACTIONS = 1;
+  BOUNDARY_STAGE_TRIGGER_COLLECTION = 2;
+  BOUNDARY_STAGE_TRIGGER_PLACEMENT = 3;
+  BOUNDARY_STAGE_PRIORITY_GRANT = 4;
+  BOUNDARY_STAGE_SUBGAME_RETURN = 5;
+  BOUNDARY_STAGE_EVALUATION = 6;
+}
+
+enum RecordOwnerKind {
+  RECORD_OWNER_KIND_UNSPECIFIED = 0;
+  RECORD_OWNER_KIND_GAME = 1;
+  RECORD_OWNER_KIND_FLOW = 2;
+  RECORD_OWNER_KIND_PLAYER = 3;
+  RECORD_OWNER_KIND_TEAM = 4;
+  RECORD_OWNER_KIND_REGION = 5;
+  RECORD_OWNER_KIND_REGION_CONTAINER = 6;
+  RECORD_OWNER_KIND_COMPONENT = 7;
+  RECORD_OWNER_KIND_OWNER_BINDING = 8;
+  RECORD_OWNER_KIND_OBJECT = 9;
+  RECORD_OWNER_KIND_EFFECT = 10;
+  RECORD_OWNER_KIND_RELATION = 11;
+}
+
+enum RecordRetention {
+  RECORD_RETENTION_UNSPECIFIED = 0;
+  RECORD_RETENTION_OWNER_LIFETIME = 1;
+  RECORD_RETENTION_TOMBSTONE_WITH_OWNER = 2;
+  RECORD_RETENTION_FOLLOW_OBJECT_ZONE_CHANGE = 3;
+}
+
+enum RecordScalarKind {
+  RECORD_SCALAR_KIND_UNSPECIFIED = 0;
+  RECORD_SCALAR_KIND_BOOLEAN = 1;
+  RECORD_SCALAR_KIND_INTEGER = 2;
+  RECORD_SCALAR_KIND_PLAYER = 3;
+  RECORD_SCALAR_KIND_OBJECT = 4;
+  RECORD_SCALAR_KIND_COMPONENT = 5;
+  RECORD_SCALAR_KIND_CARD_DEFINITION = 6;
+  RECORD_SCALAR_KIND_CARD_NAME = 7;
+  RECORD_SCALAR_KIND_COLOR = 8;
+  RECORD_SCALAR_KIND_RULE = 9;
+}
+
+enum RelationKind {
+  RELATION_KIND_UNSPECIFIED = 0;
+  RELATION_KIND_ATTACHMENT = 1;
+  RELATION_KIND_PAIRED = 2;
+  RELATION_KIND_PROTECTOR = 3;
+  RELATION_KIND_GOAD = 4;
+  RELATION_KIND_CREATOR = 5;
+  RELATION_KIND_COMBAT_OPPONENT = 6;
+  RELATION_KIND_COMBAT_BANDMATE = 7;
+}
+
+enum RuleQueryKind {
+  RULE_QUERY_KIND_UNSPECIFIED = 0;
+  RULE_QUERY_KIND_PERMISSION = 1;
+  RULE_QUERY_KIND_RESTRICTION = 2;
+  RULE_QUERY_KIND_REQUIREMENT = 3;
+}
+
+enum SourceSnapshotPolicy {
+  SOURCE_SNAPSHOT_POLICY_UNSPECIFIED = 0;
+  SOURCE_SNAPSHOT_POLICY_LIVE = 1;
+  SOURCE_SNAPSHOT_POLICY_LAST_KNOWN_AT_CREATION = 2;
+  SOURCE_SNAPSHOT_POLICY_LAST_KNOWN_AT_TRIGGER = 3;
+}
+
+enum MagicPhase {
+  MAGIC_PHASE_UNSPECIFIED = 0;
+  MAGIC_PHASE_BEGINNING = 1;
+  MAGIC_PHASE_PRECOMBAT_MAIN = 2;
+  MAGIC_PHASE_COMBAT = 3;
+  MAGIC_PHASE_POSTCOMBAT_MAIN = 4;
+  MAGIC_PHASE_ENDING = 5;
+}
+
+enum MagicStep {
+  MAGIC_STEP_UNSPECIFIED = 0;
+  MAGIC_STEP_UNTAP = 1;
+  MAGIC_STEP_UPKEEP = 2;
+  MAGIC_STEP_DRAW = 3;
+  MAGIC_STEP_BEGINNING_OF_COMBAT = 4;
+  MAGIC_STEP_DECLARE_ATTACKERS = 5;
+  MAGIC_STEP_DECLARE_BLOCKERS = 6;
+  MAGIC_STEP_FIRST_STRIKE_DAMAGE = 7;
+  MAGIC_STEP_COMBAT_DAMAGE = 8;
+  MAGIC_STEP_END_OF_COMBAT = 9;
+  MAGIC_STEP_END = 10;
+  MAGIC_STEP_CLEANUP = 11;
+}
+
+enum PlayerResult {
+  PLAYER_RESULT_UNSPECIFIED = 0;
+  PLAYER_RESULT_WIN = 1;
+  PLAYER_RESULT_LOSS = 2;
+  PLAYER_RESULT_DRAW = 3;
+}
+
+// Public scalar values retain their domain instead of borrowing entity identities.
+message DecisionValue {
+  oneof kind {
+    uint32 vote_option = 4;
+    CardNameId card_name = 1;
+    Color color = 2;
+    SubtypeId creature_type = 3;
+    LandType land_type = 5;
+    CounterKindId counter_kind = 6;
+  }
+}

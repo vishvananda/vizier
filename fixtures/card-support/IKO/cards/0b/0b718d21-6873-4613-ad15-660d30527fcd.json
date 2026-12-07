@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Sea-Dasher Octopus",
+  "oracle_id": "0b718d21-6873-4613-ad15-660d30527fcd",
+  "collector_numbers": [
+    "66",
+    "286"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.casting.mutate_inherited_combat_trigger",
+    "foundation.casting.mutate_over",
+    "foundation.casting.mutate_reject_human",
+    "foundation.casting.mutate_reject_wrong_owner",
+    "foundation.casting.mutate_under",
+    "foundation.combat.source_combat_draw_unblocked"
+  ],
+  "set_cases": [
+    "set.IKO.sea-dasher-octopus"
+  ]
+}

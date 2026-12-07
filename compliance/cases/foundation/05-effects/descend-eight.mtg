@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.descend.eight";
+case = "Descend eight counts each controller's permanent cards and ignores instants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "descend", "graveyard", "continuous-effect"];
+covers = ["110.4a", "207.2c", "604.1", "611.3a", "613.4c"];
+state {
+  card oracle "0679dcef-e1c3-4739-a769-18a4ffdcfde7" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ag1 { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $ag2 { owner = A; zone = graveyard; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $ag3 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ag4 { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $ag5 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ag6 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ag7 { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $ag8 { owner = A; zone = graveyard; }
+  card oracle "0679dcef-e1c3-4739-a769-18a4ffdcfde7" as $low { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bg1 { owner = B; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bg2 { owner = B; zone = graveyard; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $bg3 { owner = B; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bg4 { owner = B; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $bg5 { owner = B; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bg6 { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bg7 { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $nonpermanent { owner = B; zone = graveyard; }
+}
+actions { A pass priority; }

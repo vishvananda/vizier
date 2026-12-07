@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.casting.flash_creature_upkeep";
+case = "A generic creature with flash can be cast during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "flash", "timing"];
+covers = ["601.3", "702.8"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+}
+
+actions { A cast "Ashcoat Bear" as $creature; }

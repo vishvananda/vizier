@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.entry_discard_draw.legacy_two";
+case = "Optional entry discard and draw: legacy-two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "persistence:entry-discard-draw-two", "discard", "draw", "enters"];
+covers = ["603.6a", "608.2c", "701.8a", "121.1"];
+
+definitions {
+  card @subject { name = "Generic Discard Draw Host"; types = [creature]; power = 2; toughness = 2; oracle_text = "When this creature enters the battlefield, you may discard a card. If you do, draw two cards."; }
+  card @filler { name = "Generic Hand Card"; types = [artifact]; }
+  card @other { name = "Generic Other Creature"; types = [creature]; power = 1; toughness = 1; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card @filler as $discard { owner = A; zone = hand; }
+  card @filler as $kept { owner = A; zone = hand; }
+  card @filler as $opponent { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card @filler as $left; card @filler as $draw2; card @filler as $draw; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = $discard;
+}

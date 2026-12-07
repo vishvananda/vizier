@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.EVE.raven-s-crime";
+case = "Raven's Crime retraces repeatedly while paying mana and lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "casting", "retrace"];
+covers = ["601.2", "702.81a"];
+
+state {
+  card "Raven's Crime" as $subject { owner = A; zone = graveyard; };
+  card "Maze of Ith" as $land1 { owner = A; zone = hand; }
+  card "Maze of Ith" as $land2 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $victim1 { owner = B; zone = hand; }
+  card "Urza's Bauble" as $victim2 { owner = B; zone = hand; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [B]; discard = $land1; };
+  B choose for $subject choice 0 = $victim1;
+  A cast $subject choosing { target_group 1 = [B]; discard = $land2; };
+  B choose for $subject choice 0 = $victim2;
+}

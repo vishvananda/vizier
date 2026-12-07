@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Guardian Lions",
+  "oracle_id": "9291f31d-6953-4fe1-9a88-b8dd09fde89c",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.M13.guardian-lions",
+    "set.M13.guardian-lions.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.guardian-lions",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.M13.guardian-lions.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

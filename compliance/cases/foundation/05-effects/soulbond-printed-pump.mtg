@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.effects.soulbond_printed_pump";
+case = "Soulbond gives its printed stat bonus to both paired creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "soulbond", "pairing"];
+covers = ["702.95a", "702.95b", "702.95d", "702.95e", "613.4c"];
+
+template {
+  subject @subject from "Trusted Forcemage";
+  parameters {
+    pool = { green: 1, colorless: 2 };
+    subject_power = 3;
+    subject_toughness = 3;
+    partner_power = 3;
+    partner_toughness = 4;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $partner { owner = A; zone = battlefield; counters = {"+0/+1": 1}; }
+  card "Balduvian Bears" as $other { owner = A; zone = battlefield; counters = {"+0/+1": 1}; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $partner;
+}

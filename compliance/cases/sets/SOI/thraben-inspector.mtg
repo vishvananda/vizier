@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.SOI.thraben-inspector";
+case = "Thraben Inspector investigates on entry and its Clue sacrifices for a paid draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "investigate", "clue", "entry-trigger"];
+covers = ["111.1", "602.2b", "603.2", "603.6a", "701.16a"];
+
+state {
+  card "Thraben Inspector" as $subject { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  mana A = { colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $subject;
+  A activate $created_token_1 ability printed 1;
+}

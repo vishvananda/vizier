@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.zur-s-weirding";
+case = "Zur's Weirding lets another player pay life to put a draw into its owner's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Zur's Weirding", "draw", "replacement-effect", "revealed-hand", "life-payment"];
+covers = ["121.1", "504.1", "614.1", "614.9", "701.3", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  card "Zur's Weirding" as $weirding {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Island" as $remaining { owner = A; }
+    card "Mountain" as $drawn { owner = A; }
+  }
+  card "Forest" as $known { owner = B; zone = hand; }
+  player B { life = 20; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $weirding choice 0 = true;
+}

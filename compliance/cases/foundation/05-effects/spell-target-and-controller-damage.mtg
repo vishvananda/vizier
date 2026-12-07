@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.spell_target_and_controller_damage";
+case = "A single spell damages its chosen target and its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "targeting"];
+covers = ["601.2c", "608.2b", "120.3"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card "Char" as $spell { owner = A; controller = A; zone = hand; }
+  card "Fortress Crab" as $first { counters = {"+0/+2": 2}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $first;
+}

@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.effects.defined_creature_tokens_plural";
+case = "A generic Oracle spell creates two 2/2 black Zombie creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "create token", "Zombie", "plural"];
+covers = ["111.1", "111.2", "608.2c"];
+state {
+  mana A = { black: 2, colorless: 2 };
+  card "Gisa's Bidding" as $maker { owner = A; zone = hand; }
+}
+actions {
+  A cast $maker;
+}

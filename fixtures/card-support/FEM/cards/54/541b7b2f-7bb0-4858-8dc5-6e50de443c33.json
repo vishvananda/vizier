@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Combat Medic",
+  "oracle_id": "541b7b2f-7bb0-4858-8dc5-6e50de443c33",
+  "collector_numbers": [
+    "1a",
+    "1b",
+    "1c",
+    "1d"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_prevention_creature",
+    "foundation.effects.activated_targeted_prevention_player",
+    "foundation.effects.any_target_permanent_domain",
+    "foundation.effects.next_damage_shield_partial_and_depleted",
+    "foundation.effects.required_subtype_target_revalidation"
+  ],
+  "set_cases": [
+    "set.FEM.combat-medic"
+  ]
+}

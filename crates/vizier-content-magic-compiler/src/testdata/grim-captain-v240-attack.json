@@ -1,0 +1,190 @@
+{
+  "args": {
+    "announcement": {
+      "modes": null,
+      "targets": []
+    },
+    "body": {
+      "instructions": [
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "choose": {
+                  "AsManyAsCan": {
+                    "args": 1,
+                    "kind": "Constant"
+                  }
+                },
+                "objects": {
+                  "args": {
+                    "filter": {
+                      "args": {
+                        "args": "Land",
+                        "kind": "CardType"
+                      },
+                      "kind": "Not"
+                    },
+                    "kind": "Permanent",
+                    "scope": {
+                      "Shared": "Battlefield"
+                    }
+                  },
+                  "kind": "Zone"
+                },
+                "players": {
+                  "args": {
+                    "kind": "AbilityController"
+                  },
+                  "kind": "OpponentsOf"
+                }
+              },
+              "kind": "Sacrifice"
+            },
+            "result": 4294967295
+          },
+          "kind": "Effect"
+        },
+        {
+          "args": {
+            "body": {
+              "instructions": [
+                {
+                  "args": {
+                    "operation": {
+                      "args": {
+                        "constraints": [
+                          {
+                            "CanMoveTo": {
+                              "destination": {
+                                "Battlefield": {
+                                  "arrival": {
+                                    "controller": null,
+                                    "counters": [],
+                                    "states": [
+                                      {
+                                        "Attacking": {
+                                          "or_planeswalker": false,
+                                          "player": null
+                                        }
+                                      }
+                                    ],
+                                    "tapped": true
+                                  },
+                                  "controller": {
+                                    "Player": {
+                                      "kind": "AbilityController"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "count": {
+                          "AsManyAsCan": {
+                            "args": 1,
+                            "kind": "Constant"
+                          }
+                        },
+                        "objects": {
+                          "args": {
+                            "filter": {
+                              "args": [
+                                {
+                                  "args": "Creature",
+                                  "kind": "CardType"
+                                },
+                                {
+                                  "args": {
+                                    "kind": "Source"
+                                  },
+                                  "kind": "ExiledWith"
+                                }
+                              ],
+                              "kind": "AllOf"
+                            },
+                            "kind": "Card",
+                            "scope": {
+                              "Shared": "Exile"
+                            }
+                          },
+                          "kind": "Zone"
+                        },
+                        "player": {
+                          "kind": "AbilityController"
+                        }
+                      },
+                      "kind": "ChooseObjects"
+                    },
+                    "result": 0
+                  },
+                  "kind": "Effect"
+                },
+                {
+                  "args": {
+                    "operation": {
+                      "args": {
+                        "destination": {
+                          "Battlefield": {
+                            "arrival": {
+                              "controller": null,
+                              "counters": [],
+                              "states": [
+                                {
+                                  "Attacking": {
+                                    "or_planeswalker": false,
+                                    "player": null
+                                  }
+                                }
+                              ],
+                              "tapped": true
+                            },
+                            "controller": {
+                              "Player": {
+                                "kind": "AbilityController"
+                              }
+                            }
+                          }
+                        },
+                        "objects": {
+                          "args": 0,
+                          "kind": "Selected"
+                        },
+                        "qualifiers": []
+                      },
+                      "kind": "Move"
+                    },
+                    "result": 4294967294
+                  },
+                  "kind": "Effect"
+                }
+              ]
+            },
+            "decider": {
+              "kind": "AbilityController"
+            }
+          },
+          "kind": "Optional"
+        }
+      ]
+    },
+    "event": {
+      "Object": {
+        "event": "Attacks",
+        "objects": {
+          "args": {
+            "kind": "Source"
+          },
+          "kind": "SameObject"
+        }
+      }
+    },
+    "intervening_if": null,
+    "limits": {
+      "per_turn": null,
+      "total": null
+    }
+  },
+  "kind": "Triggered"
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.MH2.hell-mongrel";
+case = "Hell Mongrel is cast for madness, then its discard ability gives it +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "madness", "discard", "activated-ability", "pump", "duration"];
+covers = ["601.2", "602.1", "611.2a", "701.9a", "702.35a"];
+
+definitions {
+  card @source { name = "Generic Discard Device"; types = [artifact]; abilities { activated chosen_discard target player controller_turn { mana_cost = [generic 1]; } } }
+  card @spare { name = "Generic Spare Card"; types = [artifact]; }
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @spare as $spare { owner = A; zone = hand; }
+  card "Hell Mongrel" as $mongrel { owner = A; zone = hand; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting A;
+  A choose for $source choice 0 = $mongrel;
+  A pass priority;
+  B pass priority;
+  A choose for $mongrel choice 0 = $mongrel;
+  A pass priority;
+  B pass priority;
+  A activate $mongrel ability printed 1 choosing { discard = $spare; };
+}

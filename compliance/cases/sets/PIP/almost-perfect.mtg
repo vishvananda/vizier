@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PIP.almost-perfect";
+case = "Almost Perfect sets its enchanted creature to 9/10 and grants indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Almost Perfect", "Aura", "base-power-toughness", "indestructible"];
+covers = ["303.4", "613.1f", "613.1g", "702.12a"];
+
+state {
+  card oracle "617eae63-b5f8-4014-8269-7c66f4388ac7" as $aura { owner = A; zone = A.hand; }
+  card oracle "a33982e4-d7d2-4319-bf04-534b8f253dfb" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "617eae63-b5f8-4014-8269-7c66f4388ac7" as $removed_aura { owner = A; zone = A.hand; }
+  card oracle "a33982e4-d7d2-4319-bf04-534b8f253dfb" as $restored { owner = A; controller = A; zone = battlefield; }
+  card oracle "a33982e4-d7d2-4319-bf04-534b8f253dfb" as $untouched { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 10, green: 2, white: 3, black: 4 };
+}
+
+actions {
+  A cast $removed_aura targeting $restored;
+  A cast oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $removal targeting $removed_aura;
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $restored_destroy targeting $restored;
+  A cast $aura targeting $target;
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy targeting $target;
+}

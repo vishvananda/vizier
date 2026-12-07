@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.move_successors.partial_targets";
+case = "Displace returns only its still-legal target under its owner's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "movement-result", "boundary:recipient-root-order", "persistence:move-result-partial-target"];
+covers = ["110.2", "400.7j", "608.2b"];
+
+state {
+  mana A = { colorless: 2, blue: 1 };
+  mana B = { blue: 1 };
+  card oracle "334e2147-5944-4558-b2bc-2f2bfb96dfa5" as $spell { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $response { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $illegal { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$illegal, $borrowed]; };
+  A pass priority;
+  B cast $response targeting $illegal;
+  checkpoint;
+  A pass priority; B pass priority;
+}

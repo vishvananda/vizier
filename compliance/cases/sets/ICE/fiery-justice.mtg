@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.fiery-justice";
+case = "Fiery Justice divides damage and gains its target opponent life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Fiery Justice", "sorcery", "damage", "division", "life-gain", "targeting"];
+covers = ["107.3", "115.1a", "118.3", "120.3a", "120.5", "601.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Fiery Justice" as $spell { owner = A; controller = A; zone = hand; }
+  card "Catacomb Slug" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, green: 1, white: 1 };
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$victim, B];
+    divisions 1 = [3, 2];
+    target_group 2 = [B];
+  };
+}

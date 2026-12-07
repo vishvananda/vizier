@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.turn.upkeep_active_player_controlled_basic_land_damage";
+case = "An upkeep trigger counts the active player's controlled basic lands when it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "damage", "land", "trigger", "upkeep"];
+covers = ["120.3a", "305.6", "503.1", "503.1a", "603.1", "603.2", "603.3", "604.1", "608.2h"];
+
+
+state {
+  card oracle "fac4da47-f0b2-4b57-9703-e0ed100d3499" as $karma {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $a_advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $b_advance {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_one { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_two { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw_card { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$a_advance] at B;
+  B attack [$b_advance] at A;
+  A attack [$a_advance] at B;
+}

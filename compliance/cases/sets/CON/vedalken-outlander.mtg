@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.CON.vedalken-outlander";
+case = "Vedalken Outlander cannot be blocked by a red creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Vedalken Outlander", "blocking", "color", "protection"];
+covers = ["509.1b", "702.16a", "702.16f"];
+
+state {
+  card "Vedalken Outlander" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Falkenrath Reaver" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

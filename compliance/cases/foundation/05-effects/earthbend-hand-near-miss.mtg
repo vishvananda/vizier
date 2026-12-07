@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.earthbend_hand_near_miss";
+case = "Returning an earthbent land to hand does not trigger its delayed return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "earthbend"];
+covers = ["701.66a", "603.7", "613.1d", "613.1f", "613.4b", "122.1"];
+
+state {
+  mana A = { green: 1, colorless: 3, blue: 1 };
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Earthbending Lesson" as $spell targeting $land;
+  A cast "Unsummon" as $bounce targeting $land;
+}

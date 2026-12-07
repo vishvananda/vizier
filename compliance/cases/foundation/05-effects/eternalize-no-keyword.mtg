@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.eternalize.no_keyword";
+case = "Eternalize rejects no-keyword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "eternalize", "copy", "graveyard"];
+covers = ["702.129a", "602.2b", "707.2", "707.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $subject { owner = A; controller = A; zone = graveyard; }
+  mana A = { white: 2, colorless: 4 };
+}
+actions {
+  A activate $subject ability printed 1;
+}

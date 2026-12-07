@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.casting.inspect_face_down_creature";
+case = "Smoke Teller privately inspects only its chosen face-down creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["face-down", "private-inspection", "multiplayer", "boundary:recipient-root-order", "persistence:face-down-inspection"];
+covers = ["115.1c", "608.2b", "608.2c", "708.5"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { colorless: 6 };
+  card oracle "387a5937-cdbd-4e8e-8efb-4d444aa9cbc9" as $source { owner = A; zone = battlefield; }
+  card oracle "49d06291-c8cb-4e22-b178-d0598582b2ee" as $inspected { owner = B; zone = hand; }
+  card oracle "b588df7a-64d8-449e-b573-13badc8cdf56" as $other { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $inspected ability printed 1;
+  B activate $other ability printed 1;
+  B pass priority; C pass priority;
+  A activate $source ability printed 1 targeting $inspected hold;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

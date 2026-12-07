@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.CHK.hideous-laughter";
+case = "Hideous Laughter stacks when cast and spliced, then expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Hideous Laughter", "splice", "arcane", "all-creatures", "minus-toughness", "duration"];
+covers = ["611.2a", "613.4c", "702.47"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 10, green: 1 };
+  card "Hideous Laughter" as $ordinary { owner = A; zone = hand; }
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Hideous Laughter" as $laughter { owner = A; zone = hand; }
+  card "Balduvian Bears" as $small_a { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $small_b { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Bonebreaker Giant" as $survivor { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Bonebreaker Giant" as $opponent_survivor { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ordinary;
+  A begin_cast $host;
+  A payment splice $laughter;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

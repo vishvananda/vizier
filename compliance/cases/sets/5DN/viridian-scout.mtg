@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.5DN.viridian-scout";
+case = "Viridian Scout sacrifices itself to deal 2 damage to a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Viridian Scout", "activated-ability", "mana", "sacrifice", "damage", "flying"];
+covers = ["115.1a", "120.3a", "602.2b", "701.17a", "702.9a"];
+
+state {
+  mana A = { green: 3 };
+  card "Viridian Scout" as $scout { owner = A; controller = A; zone = battlefield; }
+  card "Nimbus of the Isles" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $scout ability printed 1 targeting $target;
+}

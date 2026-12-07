@@ -1,0 +1,90 @@
+//! Magic's mana-cost and zone qualification over the shared checked reducer.
+use super::{
+    CharacteristicError, CharacteristicRules, DefinitionCatalog, MagicState, ObjectId, card_owner,
+    derive_before_power_toughness,
+};
+use crate::state::{ObjectRole, RegionScope, ZoneKind};
+use vizier_content_magic::{CharacteristicCount, ManaColor, ManaKind};
+use vizier_core::CheckedI64;
+use vizier_engine::query_aggregate::{self, Error, Reduction};
+
+pub(super) fn count(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    source: ObjectId,
+    selector: CharacteristicCount,
+) -> Result<CheckedI64, CharacteristicError> {
+    let (color, own, graveyard) = match selector {
+        CharacteristicCount::OwnManaSymbols(color) => (color, true, false),
+        CharacteristicCount::ControllerGraveyardManaSymbols(color) => (color, false, true),
+        CharacteristicCount::ControllerPermanentManaSymbols(color) => (color, false, false),
+        _ => return Err(CharacteristicError::UnknownEffectSelector),
+    };
+    let kind = match color {
+        ManaColor::White => ManaKind::White,
+        ManaColor::Blue => ManaKind::Blue,
+        ManaColor::Black => ManaKind::Black,
+        ManaColor::Red => ManaKind::Red,
+        ManaColor::Green => ManaKind::Green,
+        ManaColor::Colorless => ManaKind::Colorless,
+    };
+    let source_state = state
+        .objects()
+        .get(source)
+        .ok_or(CharacteristicError::UnknownObject)?;
+    let game = state
+        .instances
+        .get(source_state.game)
+        .ok_or(CharacteristicError::UnknownObject)?;
+    let controller = derive_before_power_toughness(state, catalog, rules, source)?
+        .controller
+        .or_else(|| card_owner(state, source))
+        .ok_or(CharacteristicError::UnknownObject)?;
+    let candidates: Vec<_> = if own {
+        vec![source]
+    } else {
+        state.objects().iter().filter_map(|(id, candidate)| {
+            if candidate.game != source_state.game { return None; }
+            let region = game.regions.get(candidate.location.region)?;
+            let eligible = if graveyard {
+                matches!(candidate.role, ObjectRole::ZoneCard) && !candidate.is_token()
+                    && region.kind == ZoneKind::Graveyard
+                    && region.scope == RegionScope::Player(controller)
+            } else {
+                matches!(&candidate.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+                    && region.kind == ZoneKind::Battlefield
+            };
+            eligible.then_some(id)
+        }).collect()
+    };
+    query_aggregate::integer(&candidates, None, Reduction::Sum, |id| {
+        let current = derive_before_power_toughness(state, catalog, rules, *id)?;
+        if !own && !graveyard && current.controller != Some(controller) {
+            return Ok(None);
+        }
+        let object = state
+            .objects()
+            .get(*id)
+            .ok_or(CharacteristicError::UnknownObject)?;
+        let values = super::copiable_values_for_object(object, catalog, rules)?;
+        let Some(cost) = values.mana_cost else {
+            return Ok(Some(0));
+        };
+        let cost = catalog
+            .cost(cost)
+            .ok_or(CharacteristicError::UnknownEffectSelector)?;
+        vizier_content_magic::mana_symbol_count::count(&cost.symbols, kind)
+            .map(Some)
+            .ok_or(CharacteristicError::NumericOverflow)
+    })
+    .map(CheckedI64::new)
+    .map_err(|error| match error {
+        Error::Query(error) => error,
+        Error::CollectionBound | Error::Overflow => CharacteristicError::NumericOverflow,
+    })
+}
+
+#[cfg(test)]
+#[path = "mana_symbols_tests.rs"]
+pub(super) mod tests;

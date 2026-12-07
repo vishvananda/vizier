@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.LEG.wall-of-earth";
+case = "Wall of Earth with defender cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Wall of Earth", "creature", "defender", "combat", "illegal"];
+covers = ["508.1c", "702.3a", "702.3b", "702.3c"];
+
+state {
+  card "Wall of Earth" as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$wall] at B hold;
+}

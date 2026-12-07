@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.SNC.botanical-plaza";
+case = "Botanical Plaza enters tapped, makes green or white mana, and sacrifices itself to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Botanical Plaza", "land", "enters-tapped", "mana", "green", "white", "tap", "sacrifice", "draw"];
+covers = ["305.1", "614.1c", "602.2b", "608.2c", "701.17a", "106.1a", "106.1b"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, green: 1, white: 1 };
+  card "Botanical Plaza" as $entering { owner = A; controller = A; zone = hand; }
+  card "Botanical Plaza" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Botanical Plaza" as $white_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Botanical Plaza" as $draw_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Charge Through" as $green_spell { owner = A; zone = hand; }
+  card "Bandage" as $white_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $ability_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $green_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $white_draw { owner = A; zone = library; }
+}
+
+actions {
+  A play $entering;
+  A attack [] at B;
+  A activate $draw_source ability printed 3 hold creating $draw_activation;
+  A payment spend green;
+  A payment spend white;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A activate $green_source ability printed 2 producing green;
+  A cast $green_spell targeting $witness hold;
+  A payment spend green;
+  A payment commit;
+  A activate $white_source ability printed 2 producing white;
+  A cast $white_spell targeting A hold;
+  A payment spend white;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.M20.hanged-executioner";
+case = "Hanged Executioner creates its flying Spirit and exiles a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Hanged Executioner", "flying", "enters", "create-token", "exile", "target"];
+covers = ["111.1", "111.3", "603.6a", "608.2c", "602.2b", "701.11a", "702.9"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Hanged Executioner" as $executioner { owner = B; controller = B; zone = hand; }
+  card "Hanged Executioner" as $activator { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $victim { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = A; zone = library; }
+  mana B = { white: 2, colorless: 6, green: 1 };
+}
+
+actions {
+  B cast $executioner;
+  B cast "Plummet" as $source_probe targeting $executioner;
+  B activate $activator ability printed 3 targeting $victim;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A attack [$flyer] at B hold;
+  B block [$created_token_1 -> $flyer];
+}

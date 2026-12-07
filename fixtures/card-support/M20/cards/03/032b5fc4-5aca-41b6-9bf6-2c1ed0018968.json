@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Aggressive Mammoth",
+  "oracle_id": "032b5fc4-5aca-41b6-9bf6-2c1ed0018968",
+  "collector_numbers": [
+    "337"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage",
+    "foundation.effects.other_controller_trample_ends_on_departure",
+    "foundation.effects.other_controller_trample_excludes_opponent",
+    "foundation.effects.other_controller_trample_excludes_source"
+  ],
+  "set_cases": [
+    "set.M19.aggressive-mammoth"
+  ]
+}

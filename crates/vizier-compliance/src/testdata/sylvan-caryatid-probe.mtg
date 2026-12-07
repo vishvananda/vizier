@@ -1,0 +1,73 @@
+compliance = 3;
+id = "set.THS.sylvan-caryatid";
+case = "Sylvan Caryatid produces each of the five mana colors to pay for spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Sylvan Caryatid", "defender", "hexproof", "mana", "any color"];
+covers = ["106.1a", "106.1b", "106.3", "605.1a", "605.3a", "702.3a", "702.11a"];
+
+definitions {
+  card @white_spell {
+    name = "Generic White Payment Proof";
+    mana_cost = [colored white 1]; types = [creature];
+    power = 1; toughness = 1;
+  }
+  card @blue_spell {
+    name = "Generic Blue Payment Proof";
+    mana_cost = [colored blue 1]; types = [creature];
+    power = 1; toughness = 1;
+  }
+  card @black_spell {
+    name = "Generic Black Payment Proof";
+    mana_cost = [colored black 1]; types = [creature];
+    power = 1; toughness = 1;
+  }
+  card @red_spell {
+    name = "Generic Red Payment Proof";
+    mana_cost = [colored red 1]; types = [creature];
+    power = 1; toughness = 1;
+  }
+  card @green_spell {
+    name = "Generic Green Payment Proof";
+    mana_cost = [colored green 1]; types = [creature];
+    power = 1; toughness = 1;
+  }
+}
+
+state {
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0 };
+  card "Sylvan Caryatid" as $white_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @white_spell as $white_spell { owner = A; zone = hand; }
+  card "Sylvan Caryatid" as $blue_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @blue_spell as $blue_spell { owner = A; zone = hand; }
+  card "Sylvan Caryatid" as $black_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @black_spell as $black_spell { owner = A; zone = hand; }
+  card "Sylvan Caryatid" as $red_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @red_spell as $red_spell { owner = A; zone = hand; }
+  card "Sylvan Caryatid" as $green_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @green_spell as $green_spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $white_spell;
+  A cast $blue_spell;
+  A cast $black_spell;
+  A cast $red_spell;
+  A cast $green_spell;
+}

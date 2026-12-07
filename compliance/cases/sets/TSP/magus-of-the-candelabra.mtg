@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TSP.magus-of-the-candelabra";
+case = "Magus of the Candelabra pays X and untaps exactly X target lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Magus of the Candelabra", "activated-ability", "mana", "tap", "untap", "land", "target"];
+covers = ["602.2a", "601.2b", "701.21a"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  card "Magus of the Candelabra" as $magus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Magus of the Candelabra" as $zero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $second { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Maze of Ith" as $extra { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $magus ability printed 1 choosing {
+    variable x = 2;
+    target_group 1 = [$first, $second];
+  };
+  A activate $zero ability printed 1 choosing {
+    variable x = 0;
+    target_group 1 = [];
+  };
+}

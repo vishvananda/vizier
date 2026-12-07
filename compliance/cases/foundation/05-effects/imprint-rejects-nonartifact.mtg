@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.imprint_rejects_nonartifact";
+case = "The linked exiler rejects nonartifact graveyard cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "imprint", "linked-abilities", "boundary:recipient-root-order"];
+covers = ["207.2c", "607.2a", "607.5"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ea2cbf5a-2def-450b-9db8-40a5b6a604d0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $donor { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $host ability printed 1 targeting $donor;
+}

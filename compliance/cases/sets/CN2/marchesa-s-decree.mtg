@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.CN2.marchesa-s-decree";
+case = "Marchesa's Decree grants monarchy and costs life for each creature attacking its controller or their planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "monarch", "trigger"];
+covers = ["603.2", "603.6a", "508.1b", "608.2h", "725.1", "725.2", "725.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 3 };
+  card "Marchesa's Decree" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $bdraw { owner = B; zone = library; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = A; controller = A; zone = battlefield; }
+  card "Kraken Hatchling" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $subject;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [$first -> A, $second -> $walker] at A hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

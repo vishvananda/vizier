@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.turn.turn_effect_first_main_draw";
+case = "Four Knocks draws at the first main phase and does not trigger again after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "step-trigger", "persistence:turn-effect-first-main-draw"];
+covers = ["121.1", "505.1", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "64fe83b1-5aae-4433-82c3-a11c8c83137e" as $knocks { owner = A; zone = battlefield; counters = { "time": 3 }; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $unused;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+actions {
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+}

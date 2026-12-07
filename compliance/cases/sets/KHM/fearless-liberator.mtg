@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.KHM.fearless-liberator";
+case = "Fearless Liberator may boast after attacking to create a 2/1 red Dwarf Berserker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Fearless Liberator", "Boast", "attacked-this-turn", "once-each-turn", "token"];
+covers = ["508.1", "602.2", "701.6", "702.142"];
+
+state {
+  card "Fearless Liberator" as $liberator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A attack [$liberator] at B hold;
+  A activate $liberator ability printed 1;
+}

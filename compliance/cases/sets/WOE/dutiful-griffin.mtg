@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WOE.dutiful-griffin";
+case = "Dutiful Griffin sacrifices two enchantments to return itself from the graveyard to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Dutiful Griffin", "flying", "activated-ability", "mana", "sacrifice", "enchantments", "graveyard", "hand"];
+covers = ["602.1", "602.2b", "608.2c", "701.17a", "701.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f91ff377-a997-4f24-926c-76edcbf91a6c" as $griffin { owner = A; controller = A; zone = A.graveyard; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $first_enchantment { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $second_enchantment { owner = B; controller = A; zone = battlefield; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $third_enchantment { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, white: 1 };
+}
+
+actions {
+  A activate $griffin ability printed 2 hold choosing {
+    sacrifice = $first_enchantment;
+    sacrifice = $second_enchantment;
+  };
+  A pass priority;
+  B pass priority;
+}

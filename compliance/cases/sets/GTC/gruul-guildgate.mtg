@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.GTC.gruul-guildgate";
+case = "Gruul Guildgate enters tapped and produces red or green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Gruul Guildgate", "land", "gate", "enters-tapped", "mana", "red", "green"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c"];
+
+state {
+  card "Gruul Guildgate" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Gruul Guildgate" as $red_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Gruul Guildgate" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { red: 0, green: 0 };
+}
+
+actions {
+  A play $entered;
+  A cast "Dwarven Trader" as $red_spell;
+  A cast "Willow Elf" as $green_spell;
+}

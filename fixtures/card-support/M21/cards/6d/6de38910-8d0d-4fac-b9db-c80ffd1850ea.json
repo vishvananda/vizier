@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Bone Pit Brute",
+  "oracle_id": "6de38910-8d0d-4fac-b9db-c80ffd1850ea",
+  "collector_numbers": [
+    "132"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker",
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.M21.bone-pit-brute",
+    "set.M21.bone-pit-brute.enters-pump-target",
+    "set.M21.bone-pit-brute.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M21.bone-pit-brute",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Cyclops\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.M21.bone-pit-brute.enters-pump-target",
+      "template": "foundation.effects.enters_pump_target_template",
+      "bindings": {
+        "pool": "{ red: 2, colorless: 4 }",
+        "power_change": 4,
+        "toughness_change": 0
+      }
+    },
+    {
+      "case_id": "set.M21.bone-pit-brute.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

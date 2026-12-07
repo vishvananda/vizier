@@ -1,0 +1,16 @@
+legal;
+$goblin.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Treasure";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.power = absent;
+$created_token_1.toughness = absent;
+$second.zone = battlefield;
+$payment.zone = A.graveyard;
+$drawn.zone = A.hand;
+battlefield.objects = [$created_token_1, $goblin, $second];
+stack.objects = [];

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ICE.dark-banishing";
+case = "Dark Banishing destroys a target nonblack creature through a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Dark Banishing", "destruction", "nonblack", "regeneration", "replacement-effect", "targeting"];
+covers = ["601.2", "608.2c", "701.7a", "701.15c"];
+
+state {
+  card "Dark Banishing" as $spell { owner = A; controller = A; zone = hand; }
+  card "Pearled Unicorn" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Muck Rats" as $black { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 2, green: 1 };
+}
+
+actions {
+  A cast "Mending Touch" as $shield targeting $target;
+  A cast $spell targeting $target;
+}

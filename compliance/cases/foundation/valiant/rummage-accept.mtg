@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.valiant.rummage_accept";
+case = "rummage accept";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persistence:valiant-rummage-accept", "valiant", "targeting", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "115.1"];
+
+
+state {
+  mana A = { blue: 1 };
+  card oracle "cb1e1acc-3805-418b-bed1-65838ddb1d62" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $first targeting $subject;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = $discard;
+  A pass priority; B pass priority;
+}

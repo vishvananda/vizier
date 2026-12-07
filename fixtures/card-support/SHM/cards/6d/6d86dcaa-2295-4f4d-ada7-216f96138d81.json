@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Slinking Giant",
+  "oracle_id": "6d86dcaa-2295-4f4d-ada7-216f96138d81",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bushido_becomes_blocked",
+    "foundation.combat.bushido_blocks",
+    "foundation.combat.bushido_expires_at_end_of_turn",
+    "foundation.combat.bushido_unblocked_near_miss",
+    "foundation.combat.wither_shrinks_creature",
+    "foundation.effects.oracle_activated_shrink_expires"
+  ],
+  "set_cases": [
+    "set.SHM.slinking-giant"
+  ]
+}

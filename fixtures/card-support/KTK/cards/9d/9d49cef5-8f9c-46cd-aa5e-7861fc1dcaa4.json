@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Scion of Glaciers",
+  "oracle_id": "9d49cef5-8f9c-46cd-aa5e-7861fc1dcaa4",
+  "collector_numbers": [
+    "53"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.KTK.scion-of-glaciers",
+    "set.KTK.scion-of-glaciers.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.scion-of-glaciers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.KTK.scion-of-glaciers.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ blue: 1 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 5,
+        "toughness_change": -1
+      }
+    }
+  ]
+}

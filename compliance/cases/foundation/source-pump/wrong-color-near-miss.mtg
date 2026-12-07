@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.source-pump.wrong-color-near-miss";
+case = "An unrelated color cannot pay a blue-black hybrid activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "power-toughness", "until-end-of-turn"];
+covers = ["107.4", "302.6", "602.1", "611.2a", "613.4c", "514.2"];
+
+state {
+  card oracle "f281c47f-3587-4a3f-8726-ec59568fef94" as $spirit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $spirit ability printed 1;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RAV.selesnya-sanctuary";
+case = "Selesnya Sanctuary enters tapped, returns a land its controller controls, and produces green and white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Selesnya Sanctuary", "land", "enters-tapped", "triggered-ability", "return-to-hand", "mana", "green", "white"];
+covers = ["106.4", "305.2", "305.4", "603.2", "605.1a"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Selesnya Sanctuary" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Selesnya Sanctuary" as $source { owner = B; controller = A; zone = battlefield; tapped = false; }
+  card "Heroes' Reunion" as $proof_spell { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $proof_spell targeting A;
+  A cast "Reach Through Mists" as $draw_spell targeting A;
+  A play $entering;
+  A pass priority;
+  B pass priority;
+  A choose for $entering choice 0 = $source;
+}

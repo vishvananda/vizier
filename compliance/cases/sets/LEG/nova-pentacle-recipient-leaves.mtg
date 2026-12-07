@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.LEG.nova-pentacle-recipient-leaves";
+case = "Nova Pentacle leaves damage with its controller after the chosen recipient leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Nova Pentacle", "choice", "damage", "redirection", "source", "target"];
+covers = ["115.1c", "120.3", "602.2b", "608.2c", "609.7", "614.1a", "614.9"];
+
+state {
+  mana A = { colorless: 3 };
+  mana B = { white: 1 };
+  card "Swords to Plowshares" as $remove { owner = B; zone = hand; }
+  card "Nova Pentacle" as $nova {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Kamahl, Pit Fighter" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Axebane Beast" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $nova ability printed 1;
+  B choose for $nova choice 0 = $victim;
+  A choose for $nova choice 0 = $source;
+  A pass priority;
+  B cast $remove targeting $victim hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $source ability printed 2 targeting A;
+}

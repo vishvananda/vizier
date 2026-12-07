@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.departure-counter-triggers.death-uses-last-controller";
+case = "Rising Populace and Malakir Cullblade observe the controller before a death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["dies", "last-known-information", "counter-placement", "boundary:recipient-root-order", "persistence:death-counter-observation"];
+covers = ["122.1a", "603.2", "603.10a", "700.4"];
+
+state {
+  mana A = { black: 6, colorless: 3 };
+  card oracle "340de754-9d64-4824-936f-643be4a939db" as $populace { owner = A; zone = battlefield; }
+  card oracle "4fbaf052-a8c3-4395-8f40-0cb3a10d5ccd" as $cullblade { owner = A; zone = battlefield; }
+  card oracle "2497926c-b253-4400-b540-776ee2cd807c" as $infiltrator { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = A; controller = B; zone = battlefield; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $walker { owner = B; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "03df6a57-37c9-46d3-83b3-4a6240100714" as $first { owner = A; zone = hand; }
+  card oracle "03df6a57-37c9-46d3-83b3-4a6240100714" as $second { owner = A; zone = hand; }
+  card oracle "03df6a57-37c9-46d3-83b3-4a6240100714" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $borrowed hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $stolen hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $third targeting $walker hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

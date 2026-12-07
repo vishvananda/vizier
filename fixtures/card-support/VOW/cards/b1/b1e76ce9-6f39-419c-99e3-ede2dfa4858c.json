@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Nebelgast Beguiler",
+  "oracle_id": "b1e76ce9-6f39-419c-99e3-ede2dfa4858c",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_taps_target",
+    "foundation.effects.tap_target_activation_taps_creature"
+  ],
+  "set_cases": [
+    "set.VOW.nebelgast-beguiler",
+    "set.VOW.nebelgast-beguiler.activated-tap-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.VOW.nebelgast-beguiler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.VOW.nebelgast-beguiler.activated-tap-target",
+      "template": "foundation.effects.tap_target_activation_taps_creature",
+      "bindings": {
+        "pool": "{ white: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

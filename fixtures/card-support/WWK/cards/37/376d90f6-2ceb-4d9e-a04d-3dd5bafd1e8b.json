@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Jagwasp Swarm",
+  "oracle_id": "376d90f6-2ceb-4d9e-a04d-3dd5bafd1e8b",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.WWK.jagwasp-swarm",
+    "set.WWK.jagwasp-swarm.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WWK.jagwasp-swarm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.WWK.jagwasp-swarm.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

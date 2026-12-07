@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Marhault Elsdragon",
+  "oracle_id": "c202f124-4283-48f6-aef1-470ad9ded22b",
+  "collector_numbers": [
+    "244"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.rampage_counts_blockers_beyond_first",
+    "foundation.combat.rampage_expires_at_end_of_turn",
+    "foundation.combat.rampage_one_blocker_no_pump",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.LEG.marhault-elsdragon",
+    "set.LEG.marhault-elsdragon.rampage"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LEG.marhault-elsdragon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red]",
+        "power": 4,
+        "subtypes": "[\"Elf\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.LEG.marhault-elsdragon.rampage",
+      "template": "foundation.combat.rampage_counts_blockers_beyond_first",
+      "bindings": {
+        "power": 4,
+        "rampage": 1,
+        "toughness": 6
+      }
+    }
+  ]
+}

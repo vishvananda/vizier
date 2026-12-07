@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Frontline Devastator",
+  "oracle_id": "5ace15b8-f853-4c44-b9c7-d307367b612c",
+  "collector_numbers": [
+    "93"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.afflict_becomes_blocked",
+    "foundation.combat.afflict_blocking_near_miss",
+    "foundation.combat.afflict_loss_not_damage",
+    "foundation.combat.afflict_multiple_blockers",
+    "foundation.combat.afflict_source_leaves",
+    "foundation.combat.afflict_unblocked_near_miss"
+  ],
+  "set_cases": [
+    "set.HOU.frontline-devastator"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.C13.spawning-grounds";
+case = "Spawning Grounds taps its enchanted land to create a green 5/5 Beast with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Spawning Grounds", "attachment", "aura", "land", "activated-ability", "create-token", "green", "Beast", "trample"];
+covers = ["303.4", "602.2b", "608.2c", "701.6a", "702.19a"];
+
+state {
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 8, red: 1 };
+}
+
+actions {
+  A cast "Spawning Grounds" as $grounds targeting $land;
+  A activate $land ability printed 2 creating $created_token_1;
+  A cast "Unnatural Speed" as $haste targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  B block [$blocker -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$blocker: 2, B: 3];
+}

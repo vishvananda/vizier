@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.threshold_flying_seven";
+case = "A generic creature gains flying at seven graveyard cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "threshold", "continuous-effect"];
+covers = ["207.2c", "611.3a", "613.4c"];
+
+state {
+  card "Mystic Zealot" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Steel Wall" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Chaplain's Blessing" as $a1 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a2 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a3 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a4 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a5 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a6 { owner = A; zone = graveyard; }
+  card "Chaplain's Blessing" as $a7 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

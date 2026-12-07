@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.stack.entry_trigger_mana_value_near_miss";
+case = "Tocasia's Welcome ignores a costly creature and creatures an opponent controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["enters-triggered-ability", "trigger-limit", "boundary:recipient-root-order", "persistence:entry-trigger-mana-value-near-miss"];
+covers = ["603.2", "603.2c", "603.3"];
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  mana B = { colorless: 1, white: 1 };
+  card oracle "25c983e0-a8c9-4784-91a4-8fe04c6df882" as $source { owner = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $costly { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarms { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+actions {
+  A cast $costly;
+  checkpoint;
+  A pass priority;
+  B cast $alarms;
+}

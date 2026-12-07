@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DIS.gnat-alley-creeper";
+case = "Gnat Alley Creeper rejects a flying creature as a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Gnat Alley Creeper", "combat", "blocking-restriction", "flying", "illegal"];
+covers = ["509.1b", "702.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Gnat Alley Creeper" as $creeper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colorful Feiyi Sparrow" as $flyer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$creeper] at B hold;
+  B block [$flyer -> $creeper];
+}

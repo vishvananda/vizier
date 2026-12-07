@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.draw_a_card";
+case = "A typed draw spell moves exactly one card from its controller library to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "library", "hand"];
+covers = ["121.2"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $opponent { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Reach Through Mists" as $spell;
+}

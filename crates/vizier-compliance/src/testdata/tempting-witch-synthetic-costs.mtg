@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ELD.tempting-witch";
+case = "Tempting Witch creates a Food on entry and taps and sacrifices a Food to make a target player lose 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Tempting Witch", "food", "enters", "tap", "sacrifice", "target-player", "lose-three-life"];
+covers = ["701.4a", "701.16a", "602.2b", "608.2c", "701.17a", "119.5", "603.2"];
+
+definitions {
+  card @food { name = "Tempting Test Food"; types = [artifact]; subtypes = [food]; }
+  card @witness {
+    name = "Tempting Witch Food Entry Witness";
+    types = [artifact, creature]; subtypes = [villain]; power = 1; toughness = 3;
+    abilities { trigger other_villain_or_artifact_you_control_enters effect deal_damage target_opponent 1; }
+  }
+}
+
+state {
+  player B { life = 20; }
+  card "Tempting Witch" as $entering_witch { owner = A; controller = A; zone = A.hand; }
+  card "Tempting Witch" as $witch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @food as $food { owner = A; controller = A; zone = battlefield; }
+  card @witness as $witness { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4, black: 1 };
+}
+
+actions {
+  A cast $entering_witch;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $witch ability printed 2 hold creating $activation choosing {
+    sacrifice = $food;
+    target_group 1 = [B];
+  }
+  A pass priority;
+  B pass priority;
+}

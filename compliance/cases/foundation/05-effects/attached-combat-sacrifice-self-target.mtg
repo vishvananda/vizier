@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_sacrifice_self_target";
+case = "An Aura can target itself and its sacrifice precedes destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "combat damage", "sacrifice", "destroy"];
+covers = ["303.4", "603.2", "701.8", "701.17"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "ea29c489-bd04-4f36-8b59-bccaac153152" as $will { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, white: 1 };
+}
+
+actions {
+  A cast $will targeting $bear hold;
+  A pass priority; B pass priority;
+  A attack [$bear] at B;
+  A choose for $will choice 0 = $will;
+  A pass priority; B pass priority;
+  A choose for $will choice 0 = $will;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Wrecking Crew",
+  "oracle_id": "533c4956-87f8-4bae-8924-166fc2e9ec1f",
+  "collector_numbers": [
+    "132"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.SNC.wrecking-crew",
+    "set.SNC.wrecking-crew.reach",
+    "set.SNC.wrecking-crew.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SNC.wrecking-crew",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.SNC.wrecking-crew.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SNC.wrecking-crew.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

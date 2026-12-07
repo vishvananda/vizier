@@ -1,0 +1,9 @@
+legal;
+$mana_source.tapped = true;
+$counter_source.zone = A.graveyard;
+$target.counter["-1/-1"] = 1;
+$target.power = 1;
+$target.toughness = 1;
+$payment_spell.zone = A.graveyard;
+$drawn_card.zone = A.hand;
+stack.objects = [];

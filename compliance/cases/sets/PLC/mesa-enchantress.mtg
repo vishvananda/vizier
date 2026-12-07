@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.PLC.mesa-enchantress";
+case = "Mesa Enchantress may draw for enchantment spells and ignores a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Mesa Enchantress", "cast", "enchantment", "optional", "draw"];
+covers = ["121.1", "601.2", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  card "Mesa Enchantress" as $enchantress { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $undrawn { owner = A; zone = library; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast "Rancor" as $first targeting $enchantress hold;
+  A pass priority; B pass priority;
+  A choose for $enchantress choice 0 = $enchantress;
+  A pass priority; B pass priority;
+  A cast "Willow Elf" as $creature;
+  A cast "Rancor" as $second targeting $enchantress hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+}

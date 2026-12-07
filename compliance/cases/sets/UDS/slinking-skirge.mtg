@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.UDS.slinking-skirge";
+case = "Slinking Skirge sacrifices itself to draw and a second Skirge flies past a required ground block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Slinking Skirge", "flying", "sacrifice", "draw", "activated-ability"];
+covers = ["602.2b", "608.2c", "701.6a", "701.21a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, green: 2 };
+  card "Slinking Skirge" as $sacrificed { owner = A; controller = A; zone = battlefield; }
+  card "Slinking Skirge" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Staunch Shieldmate" as $ground_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sacrificed ability printed 2;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+}

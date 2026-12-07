@@ -1,0 +1,14 @@
+legal;
+$entered.zone = battlefield;
+$entered.tapped = true;
+$mill_source.tapped = true;
+$keep_source.tapped = true;
+$black_source.tapped = true;
+$red_source.tapped = true;
+$mill.zone = A.graveyard;
+$keep.zone = A.library;
+A.library.objects = [$bottom, $keep];
+A.cards_drawn = 0;
+$black_spell.zone = battlefield;
+$red_spell.zone = battlefield;
+stack.objects = [];

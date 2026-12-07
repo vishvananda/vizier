@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.RIX.jungle-creeper";
+case = "Jungle Creeper activates from its owner's graveyard and returns itself to its hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Jungle Creeper", "activated-ability", "graveyard", "return-to-hand", "mana"];
+covers = ["400.7", "602.2b", "608.2c", "701.11a"];
+
+state {
+  card "Jungle Creeper" as $creeper { owner = A; zone = graveyard; }
+  mana A = { colorless: 3, black: 1, green: 1 };
+}
+
+actions {
+  A activate $creeper ability printed 1;
+}

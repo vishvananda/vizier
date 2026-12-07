@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.BNG.gorgon-s-head";
+case = "Gorgon's Head equips for sorcery-speed combat and grants deathtouch without a stat bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Gorgon's Head", "equipment", "equip", "deathtouch", "reattachment"];
+covers = ["301.5", "602.2b", "702.2a", "702.6a", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4 };
+  card "Gorgon's Head" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Devoted Hero" as $wearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $unattached { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $ordinary_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $unattached;
+  A activate $equipment ability printed 2 targeting $wearer;
+  A pass priority;
+  B pass priority;
+  A attack [$wearer, $unattached] at B hold;
+  B block [$blocker -> $wearer, $ordinary_blocker -> $unattached];
+}

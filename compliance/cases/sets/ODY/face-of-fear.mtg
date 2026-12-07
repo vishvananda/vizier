@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ODY.face-of-fear";
+case = "Face of Fear discards for fear, permits artifact and black blockers, and loses fear at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Face of Fear", "fear", "discard", "duration", "blocking-restriction"];
+covers = ["602.2b", "611.2a", "702.36b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Face of Fear" as $fear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Face of Fear" as $second_fear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fog" as $second_fodder { owner = A; zone = A.hand; }
+  card "Memnite" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Muck Rats" as $black { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Fog" as $fodder { owner = A; zone = A.hand; }
+  card "Wall of Wood" as $blocker { counters = {"+0/+1": 7}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 2, colorless: 4 };
+}
+
+actions {
+  A activate $fear ability printed 1 choosing { discard = $fodder; };
+  A activate $second_fear ability printed 1 choosing { discard = $second_fodder; };
+  A attack [$fear, $second_fear] at B hold;
+  B block [$artifact -> $fear, $black -> $second_fear];
+  B attack [] at A;
+  A attack [$fear] at B hold;
+  B block [$blocker -> $fear];
+}

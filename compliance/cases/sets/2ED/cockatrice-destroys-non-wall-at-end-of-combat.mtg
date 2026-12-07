@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.2ED.cockatrice_destroys_non_wall_at_end_of_combat";
+case = "Cockatrice destroys its non-Wall blocker at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Cockatrice", "combat", "delayed-trigger", "destruction"];
+covers = ["509.1h", "603.7", "701.8"];
+
+state {
+  card "Cockatrice" as $cockatrice {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hitchclaw Recluse" as $reacher { counters = {"+0/+2": 1, "-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$cockatrice] at B hold;
+  B block [$reacher -> $cockatrice];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

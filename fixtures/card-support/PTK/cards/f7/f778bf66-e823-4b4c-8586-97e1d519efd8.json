@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Horse",
+  "oracle_id": "f778bf66-e823-4b4c-8586-97e1d519efd8",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-horse",
+    "set.PTK.zodiac-horse.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-horse",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Horse\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-horse.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

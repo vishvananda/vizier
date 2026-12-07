@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.tarpan";
+case = "Tarpan gains 1 life when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Tarpan", "creature", "death", "trigger", "life"];
+covers = ["119.3", "603.1", "603.2", "603.3", "608.2c", "700.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Tarpan" as $tarpan {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting $tarpan;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

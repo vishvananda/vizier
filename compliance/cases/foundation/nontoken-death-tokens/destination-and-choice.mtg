@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.nontoken_death_tokens.destination_and_choice";
+case = "Prowess of the Fair offers an Elf for its controller's graveyard rather than for a controlled Elf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "death", "optional", "persistence:nontoken-death-graveyard"];
+covers = ["111.2", "400.3", "603.6c", "603.10a", "608.2d"];
+
+state {
+  mana A = { colorless: 3, black: 2, white: 2 };
+  card oracle "31324235-8a2b-4ce4-b0d4-6d947489b930" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $foreign { owner = B; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $owned { owner = A; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $destroy targeting $foreign hold;
+  A pass priority; B pass priority;
+  A cast $wrath hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = $source;
+}

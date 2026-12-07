@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Grizzled Leotau",
+  "oracle_id": "59edd0e7-37c2-45f9-9f9d-8002be459662",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ARB.grizzled-leotau"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.grizzled-leotau",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 1,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.inspected_library_hand_decline";
+case = "Recruitment Officer may decline the creature with exactly mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "ordering", "hidden-zone", "boundary:recipient-root-order", "persistence:inspected-library-hand-decline"];
+covers = ["401.2", "602.2b", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "97dfc025-afc2-42d8-a20a-f29d60754a2e" as $officer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $eligible;
+  }
+}
+actions {
+  A activate $officer ability printed 1;
+  checkpoint;
+  A choose for $officer choice 0 = [];
+}

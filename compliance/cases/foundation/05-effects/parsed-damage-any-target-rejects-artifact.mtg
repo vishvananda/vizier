@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.parsed_damage_any_target_rejects_artifact";
+case = "A parsed any-target spell rejects a noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "any-target", "parsed-oracle"];
+covers = ["115.4", "120.3a", "120.3c", "120.3e", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+  card "Kraken Hatchling" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Samut, Tyrant Smasher" as $walker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A cast "Scorching Spear" as $spell targeting $artifact; }

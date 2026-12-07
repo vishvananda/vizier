@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.counted_pump.entry_trigger";
+case = "Gnarlroot Pallbearer applies its controller's graveyard count to the announced target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "power-toughness", "entry-trigger", "boundary:recipient-root-order"];
+covers = ["603.3d", "608.2h", "611.2a"];
+
+state {
+  mana A = { colorless: 4, green: 2 };
+  card oracle "18da85d4-2a51-45c0-a18c-bce9bc39fa64" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; zone = graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

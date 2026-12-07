@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ALA.feral-hydra";
+case = "Feral Hydra enters with X counters and lets the other player pay to add one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Feral Hydra", "creature", "counter", "variable cost", "any player"];
+covers = ["107.3a", "122.1", "602.1", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  card "Feral Hydra" as $hydra { owner = A; controller = A; zone = hand; }
+  mana A = { green: 3 };
+  mana B = { green: 3 };
+}
+
+actions {
+  A cast $hydra choosing {
+    variable x = 2;
+  };
+  A pass priority;
+  B activate $hydra ability printed 2;
+}

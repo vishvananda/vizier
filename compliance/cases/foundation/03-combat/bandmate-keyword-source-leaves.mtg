@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.combat.bandmate_keyword_source_leaves";
+case = "An attack trigger grants first strike to a surviving bandmate after its source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "banding", "first-strike", "trigger", "boundary:recipient-root-order", "persistence:bandmate-keyword-source-leaves"];
+covers = ["113.7a", "508.1e", "608.2h", "702.7b", "702.22e", "702.22f"];
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card "Icatian Skirmishers" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $ally { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $independent { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { owner = B; zone = battlefield; }
+  card "Grizzly Bears" as $other_blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$source, $ally, $independent] at B band [$source, $ally] hold;
+  A cast "Murder" as $remove targeting $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $ally, $other_blocker -> $independent];
+}

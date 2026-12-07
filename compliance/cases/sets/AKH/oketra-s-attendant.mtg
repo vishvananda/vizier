@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.AKH.oketra-s-attendant";
+case = "Oketra's Attendant cycles, embalm creates the specified copy, and both original and token block flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Oketra's Attendant", "flying", "cycling", "embalm"];
+covers = ["702.9", "702.29", "702.128"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Oketra's Attendant" as $cycler { owner = A; zone = hand; }
+  card "Oketra's Attendant" as $embalm { owner = A; zone = graveyard; }
+  card "Oketra's Attendant" as $flying_blocker { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $drawn { owner = A; zone = library; }
+  card "Storm Crow" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 2}; }
+  card "Storm Crow" as $second_flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 2}; }
+  card "Tormod's Crypt" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 5, white: 2 };
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A activate $embalm ability printed 3;
+  B attack [$flyer, $second_flyer] at A hold;
+  A block [$flying_blocker -> $flyer, $created_token_1 -> $second_flyer];
+}

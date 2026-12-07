@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Maritime Guard",
+  "oracle_id": "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06",
+  "collector_numbers": [
+    "63"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M11.maritime-guard",
+    "set.ORI.maritime-guard"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.maritime-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Merfolk\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

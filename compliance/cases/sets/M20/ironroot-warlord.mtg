@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.M20.ironroot-warlord";
+case = "Ironroot Warlord creates a white Soldier and updates its creature-count power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Ironroot Warlord", "activated-ability", "Soldier", "characteristic-defining-ability"];
+covers = ["208.2", "208.2a", "602.2b", "608.2c", "611.2a", "604.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ironroot Warlord" as $warlord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Wood" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 6, green: 2, white: 2 };
+}
+
+actions {
+  A activate $warlord ability printed 2 creating $soldier;
+  A activate $warlord ability printed 2 creating $second_soldier;
+}

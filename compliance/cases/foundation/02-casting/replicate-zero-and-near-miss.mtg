@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.replicate.zero_and_near_miss";
+case = "Unpaid replicate and a spell without replicate produce no copies despite spare mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "casting", "spell-copy"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 8 };
+  card oracle "9c01e2a6-61e7-455c-b09f-8c0de2266782" as $subject { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  A cast $plain choosing { target_group 1 = [B]; };
+
+}

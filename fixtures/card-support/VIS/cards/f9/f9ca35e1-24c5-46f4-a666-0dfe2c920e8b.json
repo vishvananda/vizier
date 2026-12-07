@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "King Cheetah",
+  "oracle_id": "f9ca35e1-24c5-46f4-a666-0dfe2c920e8b",
+  "collector_numbers": [
+    "110"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn"
+  ],
+  "set_cases": [
+    "set.VIS.king-cheetah",
+    "set.VIS.king-cheetah.flash"
+  ],
+  "instances": [
+    {
+      "case_id": "set.VIS.king-cheetah",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.VIS.king-cheetah.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    }
+  ]
+}

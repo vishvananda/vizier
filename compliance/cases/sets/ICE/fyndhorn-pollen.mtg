@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ICE.fyndhorn-pollen";
+case = "Fyndhorn Pollen gives all creatures -1/-0 and its activated ability gives another -1/-0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Fyndhorn Pollen", "cumulative-upkeep", "static-ability", "activated-ability", "power-toughness", "tap"];
+covers = ["122.1", "503.1", "602.2b", "608.2c", "611.3b", "613.4c"];
+
+state {
+  card "Fyndhorn Pollen" as $pollen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $small { owner = A; controller = A; zone = battlefield; }
+  card "Barbarian Horde" as $large { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, green: 1 };
+}
+
+actions {
+  A activate $pollen ability printed 3;
+}

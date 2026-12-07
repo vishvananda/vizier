@@ -1,0 +1,1237 @@
+//! Bounded typed selection over runtime game objects and players.
+
+use std::collections::BTreeSet;
+
+use vizier_content_magic::{ManaColor, RegionCardType};
+use vizier_rules::{
+    IntegerComparison, MAXIMUM_BOUNDED_ITEMS, ObjectRelationKind, RegionKind, Register,
+    SelectorKind, ValueType,
+};
+
+use super::{
+    EvaluationError, RegisterFile, RuntimeQueries, RuntimeValue, ability_value, basic_land_types,
+    granted_keyword, int_value, object_set_value, permanent_types, player_set_value, player_value,
+    region_value, target_set_value,
+};
+use crate::state::{ObjectReference, TargetRef};
+
+#[cfg(test)]
+#[path = "evaluator_selection_attached_lki_tests.rs"]
+pub(super) mod attached_lki_tests;
+#[path = "evaluator_selection_card_names.rs"]
+mod card_names;
+#[path = "evaluator_selection_library_tops.rs"]
+mod library_tops;
+#[path = "evaluator_selection_mana_value.rs"]
+mod mana_value;
+#[cfg(test)]
+#[path = "evaluator_selection_shared_type_tests.rs"]
+pub(super) mod shared_type_tests;
+
+pub(super) fn evaluate(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    inputs: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    if matches!(
+        selector,
+        SelectorKind::TopLibraryCardsOfPlayers
+            | SelectorKind::ObjectsInRegion
+            | SelectorKind::ObjectsInGraveyardsOfPlayers
+            | SelectorKind::ObjectsInSetInRegion
+            | SelectorKind::ObjectsInSetCanMoveToRegion
+            | SelectorKind::TopObjectsInRegion
+            | SelectorKind::ObjectsInRegionByCardType
+            | SelectorKind::ObjectsInRegionWithoutCardType
+            | SelectorKind::ObjectsInRegionByBasicLandType
+            | SelectorKind::ObjectsInRegionByCardTypeWithoutColor
+    ) {
+        return evaluate_region_selection(queries, selector, inputs, maximum, registers);
+    }
+    if matches!(
+        selector,
+        SelectorKind::ObjectsInSetWithLeastPower
+            | SelectorKind::PlayersInSetWithUniqueGreatestLifeTotal
+            | SelectorKind::RelatedObjectsOfObject
+            | SelectorKind::ObjectsInSetWithSubtype
+            | SelectorKind::ObjectsInSetWithoutSubtype
+            | SelectorKind::ObjectsInSetWithAnySubtype
+    ) {
+        return evaluate_tail_selection(queries, selector, inputs, maximum, registers);
+    }
+    if let (SelectorKind::ObjectsInSetTargetOrSharedColor, [objects, target]) = (selector, inputs) {
+        return super::evaluator_radiance::select(queries, *objects, *target, maximum, registers);
+    }
+    if let (SelectorKind::ObjectsInSetSharingCreatureTypeWithAttachedObject, [objects, aura]) =
+        (selector, inputs)
+    {
+        return evaluate_objects_sharing_attached_creature_type(
+            queries, selector, *objects, *aura, maximum, registers,
+        );
+    }
+
+    if let (SelectorKind::ObjectsInSetEnchantableByObject, [objects, aura]) = (selector, inputs) {
+        return evaluate_enchantable_objects(queries, *objects, *aura, maximum, registers);
+    }
+    match (selector, inputs) {
+        (SelectorKind::ObjectsInSetByCardNames, [objects, exclude, words @ ..]) => {
+            card_names::select(queries, *objects, *exclude, words, maximum, registers)
+        }
+        (SelectorKind::ObjectsInSetByManaValue, [objects, any, tests @ ..]) => {
+            mana_value::select(queries, *objects, *any, tests, maximum, registers)
+        }
+        (SelectorKind::ObjectsInSetWithCardProperty, [objects, property]) => {
+            select_by_card_property(queries, *objects, *property, maximum, registers)
+        }
+        (SelectorKind::ObjectsInSetByPower, [objects, comparison, bound]) => {
+            select_by_power(queries, *objects, *comparison, *bound, maximum, registers)
+        }
+        (SelectorKind::ObjectsInSetWithBasicLandType, [objects]) => {
+            evaluate_objects_with_basic_land_type(queries, *objects, maximum, registers)
+        }
+        (
+            SelectorKind::ObjectsInSetWithSupertype | SelectorKind::ObjectsInSetWithoutSupertype,
+            [objects, supertype],
+        ) => {
+            let supertype = vizier_content_magic::Supertype::from_runtime_tag(int_value(
+                registers,
+                supertype.index,
+            )?)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            let mut selected = Vec::new();
+            for object in object_set_value(registers, objects.index)? {
+                if queries
+                    .object_has_supertype(object, supertype)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+                    == (selector == SelectorKind::ObjectsInSetWithSupertype)
+                {
+                    selected.push(object.clone());
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+        }
+        (SelectorKind::ObjectsDealtDamage, [result]) => {
+            evaluate_objects_dealt_damage(*result, maximum, registers)
+        }
+        (SelectorKind::DeathArrivalsOfCreaturesDamagedBySource, [source]) => {
+            let source = super::object_value(registers, source.index)?;
+            let objects = queries
+                .death_arrivals_of_creatures_damaged_by_source(source, maximum)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::UnionOfOrderedObjectSubsets, [domain, subsets @ ..]) => {
+            union_of_ordered_subsets(*domain, subsets, maximum, registers)
+        }
+        (SelectorKind::ObjectsFromPair, [first, second]) => {
+            let first = super::object_value(registers, first.index)?;
+            let second = super::object_value(registers, second.index)?;
+            let mut objects = vec![first.clone()];
+            if first != second {
+                objects.push(second.clone());
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::ObjectsEnchantableByObject, [source]) => {
+            let source = super::object_value(registers, source.index)?;
+            let objects = queries
+                .enchantable_objects(source)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::CounterKindsForTransfer, [donor, recipient]) => {
+            evaluate_counter_kinds(queries, *donor, *recipient, maximum, registers)
+        }
+        (SelectorKind::CardNameOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::CardName,
+        )),
+        (SelectorKind::ColorOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::Color,
+        )),
+        (SelectorKind::CreatureTypeOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::CreatureType,
+        )),
+        (SelectorKind::BasicLandTypeOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::BasicLandType,
+        )),
+        (SelectorKind::LandTypeOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::LandType,
+        )),
+        (SelectorKind::BooleanOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::Boolean,
+        )),
+        (SelectorKind::LegalTargets, [ability]) => {
+            let ability = ability_value(registers, ability.index)?;
+            let targets = queries
+                .selected_legal_targets(ability)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
+        }
+        (SelectorKind::ObjectsFromTargets, [targets]) => {
+            let targets = target_set_value(registers, targets.index)?;
+            if targets.len() > usize::from(maximum) {
+                return Err(EvaluationError::SelectionBoundExceeded {
+                    actual: targets.len(),
+                    maximum,
+                });
+            }
+            let mut seen = BTreeSet::new();
+            let objects = targets
+                .iter()
+                .filter_map(|target| match target {
+                    TargetRef::Object(object) => seen
+                        .insert(*object)
+                        .then_some(ObjectReference::Live(*object)),
+                    TargetRef::Player(_) | TargetRef::Team(_) => None,
+                })
+                .collect();
+            Ok(RuntimeValue::ObjectSet(objects))
+        }
+        (SelectorKind::LegalTargetsInGroup, [ability, target_group]) => {
+            let ability = ability_value(registers, ability.index)?;
+            let target_group_value = int_value(registers, target_group.index)?;
+            let target_group = u16::try_from(target_group_value)
+                .ok()
+                .filter(|value| *value != 0)
+                .ok_or(EvaluationError::InvalidActionCount(target_group_value))?;
+            let targets = queries
+                .selected_legal_targets_in_group(ability, target_group)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
+        }
+        (SelectorKind::PlayersInTurnOrder, []) => Ok(RuntimeValue::PlayerSet(bounded(
+            queries.players_in_turn_order(),
+            maximum,
+        )?)),
+        (SelectorKind::TargetsDamagedBySource, [source, controller]) => {
+            let source = super::object_value(registers, source.index)?;
+            let controller = player_value(registers, controller.index)?;
+            Ok(RuntimeValue::TargetSet(bounded(
+                queries
+                    .targets_damaged_by_source(source, controller)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?,
+                maximum,
+            )?))
+        }
+        (
+            SelectorKind::ObjectsInSetWithKeyword | SelectorKind::ObjectsInSetWithoutKeyword,
+            [objects, keyword],
+        ) => evaluate_objects_in_set_by_keyword(
+            queries, selector, *objects, *keyword, maximum, registers,
+        ),
+        (
+            SelectorKind::ObjectsInSetByCardType | SelectorKind::ObjectsInSetWithoutCardType,
+            [objects, mask],
+        ) => evaluate_objects_in_set_by_card_type(
+            queries, selector, *objects, *mask, maximum, registers,
+        ),
+        (SelectorKind::ObjectsInSetByRegionCardType, [objects, mask]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            require_selection_bound(objects.len(), maximum)?;
+            let selected = filter_region_card_types(
+                queries,
+                selector,
+                objects.iter().cloned(),
+                int_value(registers, mask.index)?,
+            )?;
+            Ok(RuntimeValue::ObjectSet(selected))
+        }
+        (SelectorKind::ObjectsInSetWithColor, [objects, color]) => {
+            evaluate_objects_in_set_by_color(
+                queries, selector, *objects, *color, maximum, registers,
+            )
+        }
+        (
+            selector @ (SelectorKind::ObjectsInSetControlledByPlayer
+            | SelectorKind::ObjectsInSetControlledByOpponent
+            | SelectorKind::ObjectsInSetNotControlledByPlayer),
+            [objects, player],
+        ) => evaluate_objects_in_set_controlled_by_player(
+            queries, selector, *objects, *player, maximum, registers,
+        ),
+        (SelectorKind::ObjectsInSetOwnedByPlayer, [objects, player]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let player = player_value(registers, player.index)?;
+            let mut selected = Vec::new();
+            for object in objects {
+                let owner = queries
+                    .object_owner(object)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+                if owner == player {
+                    selected.push(object.clone());
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+        }
+        (SelectorKind::ObjectsInSetWithoutTokens, [objects]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let selected = non_token_objects(queries, selector, objects)?;
+            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+        }
+        (SelectorKind::TargetsFromObjects, [objects]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let targets = objects
+                .iter()
+                .map(|object| match object {
+                    ObjectReference::Live(object) => Ok(TargetRef::Object(*object)),
+                    ObjectReference::LastKnown(_) => {
+                        Err(EvaluationError::MissingSelectorQuery(selector))
+                    }
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
+        }
+        (
+            SelectorKind::ObjectsInSetWithOriginalExpansion
+            | SelectorKind::ObjectsInSetOtherThanObject
+            | SelectorKind::ObjectsInSetCreatedByObject
+            | SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat,
+            _,
+        ) => evaluate_object_identity_filter(queries, selector, inputs, maximum, registers),
+        (SelectorKind::ObjectsInSetTappedForAbilityThisTurn, [objects, ability_source]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let ability_source = super::object_value(registers, ability_source.index)?;
+            let selected = objects_tapped_for_ability_this_turn(queries, objects, ability_source)?;
+            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+        }
+        (kind, [objects]) if filters_by_object_state(kind) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let selected = combat_role_objects(queries, selector, objects)?;
+            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+        }
+        (SelectorKind::ObjectsInSetUntapped, [objects]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            evaluate_untapped_objects(queries, objects, maximum)
+        }
+        _ => Err(EvaluationError::UnsupportedOperation("Select")),
+    }
+}
+
+fn evaluate_counter_kinds(
+    queries: &dyn RuntimeQueries,
+    donor: Register,
+    recipient: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let (TargetRef::Object(object), TargetRef::Object(recipient)) = (
+        super::target_value(registers, donor.index)?,
+        super::target_value(registers, recipient.index)?,
+    ) else {
+        return Err(EvaluationError::UnsupportedOperation(
+            "Select counters of nonobject target",
+        ));
+    };
+    if object == recipient {
+        return Ok(RuntimeValue::CounterKindOptions(None));
+    }
+    let count =
+        queries
+            .object_counter_kind_count(*object)
+            .ok_or(EvaluationError::MissingSelectorQuery(
+                SelectorKind::CounterKindsForTransfer,
+            ))?;
+    if count > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            maximum,
+            actual: count,
+        });
+    }
+    Ok(RuntimeValue::CounterKindOptions(
+        (count != 0).then_some(*object),
+    ))
+}
+
+fn evaluate_region_selection(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    inputs: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    match (selector, inputs) {
+        (SelectorKind::TopLibraryCardsOfPlayers, _) => {
+            library_tops::select(queries, inputs, maximum, registers)
+        }
+        (SelectorKind::ObjectsInGraveyardsOfPlayers, [players]) => {
+            let players = player_set_value(registers, players.index)?;
+            graveyard_members(queries, players, maximum)
+        }
+        (SelectorKind::ObjectsInRegion, [region]) => {
+            let region = region_value(registers, region.index)?;
+            let objects = region_members(queries, selector, region)?;
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::ObjectsInSetInRegion, [objects, region]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let region = region_value(registers, region.index)?;
+            if objects.len() > usize::from(maximum) {
+                return Err(EvaluationError::SelectionBoundExceeded {
+                    actual: objects.len(),
+                    maximum,
+                });
+            }
+            let mut members = Vec::with_capacity(objects.len());
+            for object in objects {
+                if queries
+                    .object_in_region(object, region)
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?
+                {
+                    members.push(object.clone());
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(members))
+        }
+        (SelectorKind::ObjectsInSetCanMoveToRegion, [objects, destination, controller]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let destination = region_value(registers, destination.index)?;
+            let controller = player_value(registers, controller.index)?;
+            if objects.len() > usize::from(maximum) {
+                return Err(EvaluationError::SelectionBoundExceeded {
+                    actual: objects.len(),
+                    maximum,
+                });
+            }
+            let mut eligible = Vec::with_capacity(objects.len());
+            for object in objects {
+                if queries
+                    .object_can_move_to_region(object, destination, controller)
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?
+                {
+                    eligible.push(object.clone());
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(eligible))
+        }
+        (SelectorKind::TopObjectsInRegion, [region, count]) => {
+            let region = region_value(registers, region.index)?;
+            let count_value = int_value(registers, count.index)?;
+            let count = usize::try_from(count_value)
+                .ok()
+                .filter(|count| *count <= usize::from(maximum))
+                .ok_or(EvaluationError::InvalidActionCount(count_value))?;
+            let objects = queries
+                .objects_in_region(region)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            let objects = objects
+                .top(count)
+                .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            Ok(RuntimeValue::ObjectSet(objects))
+        }
+        (
+            SelectorKind::ObjectsInRegionByCardType
+            | SelectorKind::ObjectsInRegionWithoutCardType
+            | SelectorKind::ObjectsInRegionByBasicLandType,
+            [region, mask],
+        ) => {
+            let region = region_value(registers, region.index)?;
+            let mask = int_value(registers, mask.index)?;
+            let objects = matching_objects(queries, selector, region, mask)?;
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::ObjectsInRegionByCardTypeWithoutColor, [region, mask, color]) => {
+            evaluate_objects_in_region_by_card_type_without_color(
+                queries, selector, *region, *mask, *color, maximum, registers,
+            )
+        }
+        _ => Err(EvaluationError::UnsupportedOperation("Select")),
+    }
+}
+
+fn evaluate_objects_dealt_damage(
+    result: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let RuntimeValue::ResolvedDamage(result) =
+        super::require(registers, result.index, ValueType::DamageResult)?
+    else {
+        return Err(EvaluationError::UnsupportedOperation(
+            "unresolved damage result",
+        ));
+    };
+    let objects = result
+        .recipients
+        .iter()
+        .filter_map(|recipient| match recipient.target {
+            TargetRef::Object(object) if recipient.amount > 0 => {
+                Some(ObjectReference::Live(object))
+            }
+            TargetRef::Object(_) | TargetRef::Player(_) | TargetRef::Team(_) => None,
+        })
+        .collect();
+    Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+}
+
+fn evaluate_tail_selection(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    inputs: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    match (selector, inputs) {
+        (SelectorKind::ObjectsInSetWithLeastPower, [objects]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            let selected = objects_with_least_power(queries, selector, objects)?;
+            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+        }
+        (SelectorKind::PlayersInSetWithUniqueGreatestLifeTotal, [players]) => {
+            let players = super::player_set_value(registers, players.index)?;
+            let mut greatest = None;
+            let mut leader = None;
+            for player in players {
+                let life = queries
+                    .player_life_total(*player)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+                match greatest {
+                    None => {
+                        greatest = Some(life);
+                        leader = Some(*player);
+                    }
+                    Some(current) if life > current => {
+                        greatest = Some(life);
+                        leader = Some(*player);
+                    }
+                    Some(current) if life == current => leader = None,
+                    Some(_) => {}
+                }
+            }
+            Ok(RuntimeValue::PlayerSet(bounded(
+                leader.into_iter().collect(),
+                maximum,
+            )?))
+        }
+        (SelectorKind::RelatedObjectsOfObject, [object, relation_kind]) => {
+            evaluate_related_objects(
+                queries,
+                selector,
+                *object,
+                *relation_kind,
+                maximum,
+                registers,
+            )
+        }
+        (
+            SelectorKind::ObjectsInSetWithSubtype | SelectorKind::ObjectsInSetWithoutSubtype,
+            [objects, subtype],
+        ) => evaluate_objects_in_set_by_subtype(
+            queries,
+            selector,
+            *objects,
+            std::slice::from_ref(subtype),
+            maximum,
+            registers,
+        ),
+        (SelectorKind::ObjectsInSetWithAnySubtype, [objects, subtypes @ ..])
+            if (2..=vizier_rules::MAXIMUM_SUBTYPE_ALTERNATIVES).contains(&subtypes.len()) =>
+        {
+            evaluate_objects_in_set_by_subtype(
+                queries, selector, *objects, subtypes, maximum, registers,
+            )
+        }
+        _ => Err(EvaluationError::UnsupportedOperation("Select")),
+    }
+}
+
+fn objects_with_least_power(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: &[ObjectReference],
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    let mut least_power = None;
+    let mut selected = Vec::new();
+    for object in objects {
+        let ObjectReference::Live(object_id) = object else {
+            return Err(EvaluationError::InvalidObjectReference);
+        };
+        let power = queries
+            .target_power(&TargetRef::Object(*object_id))
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        match least_power {
+            None => {
+                least_power = Some(power);
+                selected.push(object.clone());
+            }
+            Some(current) if power < current => {
+                least_power = Some(power);
+                selected.clear();
+                selected.push(object.clone());
+            }
+            Some(current) if power == current => selected.push(object.clone()),
+            Some(_) => {}
+        }
+    }
+    Ok(selected)
+}
+
+fn evaluate_untapped_objects(
+    queries: &dyn RuntimeQueries,
+    objects: &[ObjectReference],
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    let selected = objects
+        .iter()
+        .filter(|object| {
+            queries
+                .object_is_tapped(object)
+                .is_some_and(|tapped| !tapped)
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn evaluate_related_objects(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    object: Register,
+    relation_kind: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let object = super::object_value(registers, object.index)?;
+    let relation_kind = int_value(registers, relation_kind.index)?;
+    let relation_kind = ObjectRelationKind::from_runtime_tag(relation_kind)
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+    let objects = queries
+        .related_objects(object, relation_kind)
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+    Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+}
+
+fn evaluate_objects_in_set_by_subtype(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    subtypes: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    if selector == SelectorKind::ObjectsInSetWithAnySubtype {
+        check_input_bound(objects, maximum)?;
+    }
+    let required = selector != SelectorKind::ObjectsInSetWithoutSubtype;
+    let mut selected = Vec::new();
+    for object in objects {
+        let mut present = false;
+        for subtype in subtypes {
+            let subtype = super::require(registers, subtype.index, ValueType::Subtype)?;
+            present = match subtype {
+                RuntimeValue::CreatureType(id) => queries.object_has_subtype_id(object, *id),
+                RuntimeValue::Subtype(name) => queries.object_has_subtype(object, name),
+                _ => return Err(EvaluationError::MissingSelectorQuery(selector)),
+            }
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            if present {
+                break;
+            }
+        }
+        if present == required {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn evaluate_objects_with_basic_land_type(
+    queries: &dyn RuntimeQueries,
+    objects: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    check_input_bound(objects, maximum)?;
+    let mut selected = Vec::new();
+    for object in objects {
+        for land_type in vizier_content_magic::BasicLandType::ALL {
+            if queries
+                .object_has_subtype(object, land_type.oracle_name())
+                .ok_or(EvaluationError::MissingSelectorQuery(
+                    SelectorKind::ObjectsInSetWithBasicLandType,
+                ))?
+            {
+                selected.push(object.clone());
+                break;
+            }
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(selected))
+}
+
+fn select_by_card_property(
+    queries: &dyn RuntimeQueries,
+    objects: Register,
+    property: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let candidates = object_set_value(registers, objects.index)?;
+    check_input_bound(candidates, maximum)?;
+    let missing =
+        || EvaluationError::MissingSelectorQuery(SelectorKind::ObjectsInSetWithCardProperty);
+    let property =
+        vizier_rules::CardProperty::from_runtime_tag(int_value(registers, property.index)?)
+            .ok_or_else(missing)?;
+    let mut selected = Vec::new();
+    for candidate in candidates {
+        if queries
+            .object_has_card_property(candidate, property)
+            .ok_or_else(missing)?
+        {
+            selected.push(candidate.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(selected))
+}
+
+fn select_by_power(
+    queries: &dyn RuntimeQueries,
+    objects: Register,
+    comparison: Register,
+    bound: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    check_input_bound(objects, maximum)?;
+    let missing = || EvaluationError::MissingSelectorQuery(SelectorKind::ObjectsInSetByPower);
+    let comparison = u8::try_from(int_value(registers, comparison.index)?)
+        .ok()
+        .and_then(IntegerComparison::from_tag)
+        .ok_or_else(missing)?;
+    let bound = int_value(registers, bound.index)?;
+    let mut selected = Vec::new();
+    for object in objects {
+        if comparison.holds(queries.object_power(object).ok_or_else(missing)?, bound) {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(selected))
+}
+
+fn union_of_ordered_subsets(
+    domain: Register,
+    subsets: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let domain = object_set_value(registers, domain.index)?;
+    check_input_bound(domain, maximum)?;
+    let mut slices = [&[][..]; vizier_rules::MAXIMUM_OBJECT_SUBSETS];
+    let slices = slices
+        .get_mut(..subsets.len())
+        .ok_or(EvaluationError::UnsupportedOperation(
+            "ordered object subsets",
+        ))?;
+    for (slice, subset) in slices.iter_mut().zip(subsets) {
+        *slice = object_set_value(registers, subset.index)?;
+        check_input_bound(slice, maximum)?;
+    }
+    let mut merged = Vec::new();
+    for object in domain {
+        let mut included = false;
+        for remaining in &mut *slices {
+            if let [head, tail @ ..] = *remaining
+                && head == object
+            {
+                *remaining = tail;
+                included = true;
+            }
+        }
+        if included {
+            merged.push(object.clone());
+        }
+    }
+    if slices.iter().any(|remaining| !remaining.is_empty()) {
+        return Err(EvaluationError::InvalidObjectReference);
+    }
+    Ok(RuntimeValue::ObjectSet(merged))
+}
+
+fn check_input_bound(objects: &[ObjectReference], maximum: u16) -> Result<(), EvaluationError> {
+    if objects.len() > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: objects.len(),
+            maximum,
+        });
+    }
+    Ok(())
+}
+
+fn evaluate_objects_sharing_attached_creature_type(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    aura: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    let aura = super::object_value(registers, aura.index)?;
+    let attached = queries
+        .attachment_information(aura)
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+    let mut selected = Vec::new();
+    for object in objects {
+        let mut shares = false;
+        for host in &attached {
+            if object == host {
+                shares = true;
+                break;
+            }
+            if queries
+                .objects_share_creature_type(object, host)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+            {
+                shares = true;
+                break;
+            }
+        }
+        if shares {
+            selected.push(object.clone());
+        }
+    }
+    // The named host remains the affected object even if it has ceased to be
+    // a creature. A departed incarnation supplies information only.
+    for host in attached {
+        if matches!(host, ObjectReference::Live(_)) && !objects.contains(&host) {
+            let battlefield = queries
+                .region(vizier_rules::RegionKind::Battlefield, None)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            if queries
+                .object_in_region(&host, battlefield)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+            {
+                selected.push(host);
+            }
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn non_token_objects(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: &[ObjectReference],
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    let mut selected = Vec::new();
+    for object in objects {
+        let is_token = queries
+            .object_is_token(object)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        if !is_token {
+            selected.push(object.clone());
+        }
+    }
+    Ok(selected)
+}
+
+fn evaluate_object_identity_filter(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    inputs: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let (objects, operand) = match inputs {
+        [objects, operand] => (object_set_value(registers, objects.index)?, operand),
+        _ => return Err(EvaluationError::UnsupportedOperation("Select")),
+    };
+    let selected = match selector {
+        SelectorKind::ObjectsInSetCreatedByObject
+        | SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat => {
+            if objects.len() > usize::from(maximum) {
+                return Err(EvaluationError::SelectionBoundExceeded {
+                    actual: objects.len(),
+                    maximum,
+                });
+            }
+            let reference = super::object_value(registers, operand.index)?;
+            let mut selected = Vec::new();
+            for object in objects {
+                let matches = match selector {
+                    SelectorKind::ObjectsInSetCreatedByObject => {
+                        queries.object_was_created_by(object, reference)
+                    }
+                    SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat => {
+                        queries.object_was_blocked_only_by_this_combat(object, reference)
+                    }
+                    _ => unreachable!("object relationship filter"),
+                };
+                if matches.ok_or(EvaluationError::MissingSelectorQuery(selector))? {
+                    selected.push(object.clone());
+                }
+            }
+            selected
+        }
+        SelectorKind::ObjectsInSetWithOriginalExpansion => {
+            let raw = u64::try_from(int_value(registers, operand.index)?)
+                .map_err(|_| EvaluationError::UnsupportedOperation("Select"))?;
+            let expansion = vizier_content_magic::ExpansionCode::from_raw(raw)
+                .map_err(|_| EvaluationError::UnsupportedOperation("Select"))?;
+            let mut selected = Vec::new();
+            for object in objects {
+                let present = queries
+                    .object_has_original_expansion(object, expansion)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+                if present {
+                    selected.push(object.clone());
+                }
+            }
+            selected
+        }
+        SelectorKind::ObjectsInSetOtherThanObject => {
+            let excluded = super::object_value(registers, operand.index)?;
+            objects
+                .iter()
+                .filter(|object| *object != excluded)
+                .cloned()
+                .collect()
+        }
+        _ => return Err(EvaluationError::UnsupportedOperation("Select")),
+    };
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+/// Selectors that keep the objects of a set whose own combat or tapped state
+/// matches.
+const fn filters_by_object_state(selector: SelectorKind) -> bool {
+    matches!(
+        selector,
+        SelectorKind::ObjectsInSetAttacking
+            | SelectorKind::ObjectsInSetBlocking
+            | SelectorKind::ObjectsInSetUntapped
+            | SelectorKind::ObjectsInSetTapped
+    )
+}
+
+fn combat_role_objects(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: &[ObjectReference],
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    let mut selected = Vec::new();
+    for object in objects {
+        let matches = match selector {
+            SelectorKind::ObjectsInSetAttacking => queries.object_is_attacking(object),
+            SelectorKind::ObjectsInSetBlocking => queries.object_is_blocking(object),
+            SelectorKind::ObjectsInSetUntapped => queries.object_is_untapped(object),
+            SelectorKind::ObjectsInSetTapped => queries.object_is_tapped(object),
+            _ => unreachable!("object-state selector"),
+        }
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        if matches {
+            selected.push(object.clone());
+        }
+    }
+    Ok(selected)
+}
+
+fn objects_tapped_for_ability_this_turn(
+    queries: &dyn RuntimeQueries,
+    objects: &[ObjectReference],
+    ability_source: &ObjectReference,
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    let mut selected = Vec::new();
+    for object in objects {
+        if queries
+            .object_was_tapped_for_ability_this_turn(object, ability_source)
+            .ok_or(EvaluationError::MissingSelectorQuery(
+                SelectorKind::ObjectsInSetTappedForAbilityThisTurn,
+            ))?
+        {
+            selected.push(object.clone());
+        }
+    }
+    Ok(selected)
+}
+
+fn evaluate_objects_in_set_by_card_type(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    mask: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    let permanent_types = permanent_types(int_value(registers, mask.index)?)?;
+    let mut selected = Vec::new();
+    for object in objects {
+        let mut matches = false;
+        for permanent_type in &permanent_types {
+            matches = queries
+                .object_has_permanent_type(object, *permanent_type)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            if matches {
+                break;
+            }
+        }
+        if matches == (selector == SelectorKind::ObjectsInSetByCardType) {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn evaluate_objects_in_set_by_color(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    color: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    let colors = u8::try_from(int_value(registers, color.index)?)
+        .ok()
+        .and_then(|bits| vizier_content_magic::ColorSet::from_bits(bits).ok())
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+    let mut selected = Vec::new();
+    for object in objects {
+        if queries
+            .object_has_any_colors(object, colors)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+        {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn evaluate_objects_in_set_controlled_by_player(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    player: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    let player = player_value(registers, player.index)?;
+    if selector == SelectorKind::ObjectsInSetNotControlledByPlayer {
+        let selected = vizier_engine::target_filter::controlled_by_other(
+            objects.iter().cloned(),
+            &player,
+            |object| {
+                queries
+                    .object_controller(object)
+                    .map(Some)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))
+            },
+        )?;
+        return Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?));
+    }
+    let mut selected = Vec::new();
+    for object in objects {
+        let controller = queries
+            .object_controller(object)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        if (selector == SelectorKind::ObjectsInSetControlledByPlayer && controller == player)
+            || (selector == SelectorKind::ObjectsInSetControlledByOpponent
+                && queries
+                    .players_are_opponents(player, controller)
+                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?)
+        {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn evaluate_objects_in_set_by_keyword(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    keyword: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    let keyword = granted_keyword(int_value(registers, keyword.index)?)?;
+    let required = selector == SelectorKind::ObjectsInSetWithKeyword;
+    let mut selected = Vec::new();
+    for object in objects {
+        let present = queries
+            .object_has_keyword(object, keyword)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        if present == required {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+fn matching_objects(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    region: crate::state::ObjectLocation,
+    mask: i64,
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    let objects = region_members(queries, selector, region)?;
+    match selector {
+        SelectorKind::ObjectsInRegionByCardType | SelectorKind::ObjectsInRegionWithoutCardType => {
+            filter_region_card_types(queries, selector, objects, mask)
+        }
+        SelectorKind::ObjectsInRegionByBasicLandType => {
+            let land_types = basic_land_types(mask)?;
+            let mut selected = Vec::new();
+            for object in objects {
+                let mut matches = false;
+                for land_type in &land_types {
+                    matches |= queries
+                        .object_has_basic_land_type(&object, *land_type)
+                        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+                }
+                if matches {
+                    selected.push(object);
+                }
+            }
+            Ok(selected)
+        }
+        _ => Err(EvaluationError::UnsupportedOperation("Select")),
+    }
+}
+
+fn filter_region_card_types(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: impl IntoIterator<Item = ObjectReference>,
+    mask: i64,
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    let bits = u8::try_from(mask)
+        .ok()
+        .filter(|bits| *bits != 0)
+        .ok_or(EvaluationError::InvalidPermanentTypeMask(mask))?;
+    let card_types = RegionCardType::ALL
+        .into_iter()
+        .filter(|kind| bits & kind.runtime_bit() != 0)
+        .collect::<Vec<_>>();
+    let include = selector != SelectorKind::ObjectsInRegionWithoutCardType;
+    let mut selected = Vec::new();
+    for object in objects {
+        if queries
+            .object_has_any_region_card_type(&object, &card_types)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+            == include
+        {
+            selected.push(object);
+        }
+    }
+    Ok(selected)
+}
+
+fn graveyard_members(
+    queries: &dyn RuntimeQueries,
+    players: &[vizier_core::PlayerId],
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    let selector = SelectorKind::ObjectsInGraveyardsOfPlayers;
+    require_selection_bound(players.len(), MAXIMUM_BOUNDED_ITEMS)?;
+    let mut owners = BTreeSet::new();
+    let mut selected = Vec::new();
+    for &player in players {
+        if !owners.insert(player) {
+            continue;
+        }
+        let region = queries
+            .region(RegionKind::Graveyard, Some(player))
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        let members = region_members(queries, selector, region)?;
+        require_selection_bound(selected.len().saturating_add(members.len()), maximum)?;
+        selected.extend(members);
+    }
+    Ok(RuntimeValue::ObjectSet(selected))
+}
+
+fn require_selection_bound(actual: usize, maximum: u16) -> Result<(), EvaluationError> {
+    if actual > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded { actual, maximum });
+    }
+    Ok(())
+}
+
+fn region_members(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    region: crate::state::ObjectLocation,
+) -> Result<Vec<ObjectReference>, EvaluationError> {
+    queries
+        .objects_in_region(region)
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+        .into_members()
+        .ok_or(EvaluationError::UnavailableSelectorQuery(selector))
+}
+
+fn evaluate_objects_in_region_by_card_type_without_color(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    region: Register,
+    mask: Register,
+    color: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let region = region_value(registers, region.index)?;
+    let mask = int_value(registers, mask.index)?;
+    let color = u8::try_from(int_value(registers, color.index)?)
+        .ok()
+        .and_then(ManaColor::from_runtime_bit)
+        .ok_or(EvaluationError::InvalidColorMask(int_value(
+            registers,
+            color.index,
+        )?))?;
+    let objects = matching_objects(
+        queries,
+        SelectorKind::ObjectsInRegionByCardType,
+        region,
+        mask,
+    )?;
+    let mut selected = Vec::new();
+    for object in objects {
+        let has_color = queries
+            .object_has_color(&object, color)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        if !has_color {
+            selected.push(object);
+        }
+    }
+    if selected.len() > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: selected.len(),
+            maximum,
+        });
+    }
+    Ok(RuntimeValue::ObjectSet(selected))
+}
+
+fn bounded<T>(values: Vec<T>, maximum: u16) -> Result<Vec<T>, EvaluationError> {
+    require_selection_bound(values.len(), maximum)?;
+    Ok(values)
+}
+
+fn evaluate_enchantable_objects(
+    queries: &dyn RuntimeQueries,
+    objects: Register,
+    aura: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let selector = SelectorKind::ObjectsInSetEnchantableByObject;
+    let aura = super::object_value(registers, aura.index)?;
+    let objects = object_set_value(registers, objects.index)?;
+    let mut chosen = Vec::new();
+    for object in objects {
+        if queries
+            .aura_can_attach(aura, object)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+        {
+            chosen.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(chosen, maximum)?))
+}

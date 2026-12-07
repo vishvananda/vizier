@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ROE.coralhelm-commander";
+case = "Coralhelm Commander pays to cross both level thresholds and boosts only other Merfolk controlled by each upper-band source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Coralhelm Commander", "level up", "level counters", "Merfolk", "flying", "power-toughness"];
+covers = ["604.1", "611.3", "613.4c", "702.87a", "711.2", "711.3"];
+
+definitions {
+  card @human { name = "Generic Human"; types = [creature]; subtypes = [human]; power = 1; toughness = 1; }
+  card @merfolk { name = "Generic Merfolk"; types = [creature]; subtypes = [merfolk]; power = 1; toughness = 1; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card "Coralhelm Commander" as $subject { owner = A; controller = A; zone = battlefield; counters = {"level": 1}; controlled_since = before_current_turn; }
+  card "Coralhelm Commander" as $novice { owner = A; controller = A; zone = battlefield; }
+  card "Coralhelm Commander" as $last { owner = A; controller = A; zone = battlefield; counters = {"level": 3}; }
+  card @human as $human { owner = A; controller = A; zone = battlefield; }
+  card @merfolk as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Coralhelm Commander" as $senior { owner = B; controller = B; zone = battlefield; counters = {"level": 4}; }
+  card @merfolk as $opponent_merfolk { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A activate $last ability printed 1;
+}

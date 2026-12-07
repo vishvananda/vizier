@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.2ED.counterspell_counters_bolt";
+case = "Counterspell counters Lightning Bolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "counter", "stack", "targeting"];
+covers = ["115.1a", "608.2b", "701.5a"];
+
+state {
+  player B { life = 20; }
+  card "Island" as $island_one {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Island" as $island_two {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana B = { blue: 0 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting B hold;
+  A pass priority;
+  B cast "Counterspell" as $counterspell targeting $bolt;
+}

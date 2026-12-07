@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Goblin Striker",
+  "oracle_id": "c991d1b8-3adb-4854-9fd3-83f06aeb3941",
+  "collector_numbers": [
+    "94"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.MRD.goblin-striker",
+    "set.MRD.goblin-striker.first-strike",
+    "set.MRD.goblin-striker.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.goblin-striker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Berserker\", \"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MRD.goblin-striker.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MRD.goblin-striker.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

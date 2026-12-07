@@ -1,0 +1,65 @@
+[package]
+name = "vizier-magic"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+bench-boards = []
+compiler = ["dep:vizier-content-magic-compiler", "bench-boards"]
+performance-harness = ["dep:serde", "dep:serde_json", "dep:sha2"]
+runtime-profiling = ["performance-harness", "vizier-search/runtime-profiling"]
+scan-profiling = ["runtime-profiling"]
+allocation-profiling = ["runtime-profiling"]
+# Recompute every fact the search memo reads back, and require it equal,
+# in a release build; debug builds always do.
+search-verification = []
+# Opt-in, in-process experiment; no wire, checkpoint or hosted API.
+search-journal-experiment = []
+
+[dependencies]
+vizier-content-magic.workspace = true
+vizier-content-magic-compiler = { workspace = true, optional = true }
+vizier-core.workspace = true
+vizier-engine.workspace = true
+vizier-search.workspace = true
+vizier-rules.workspace = true
+smallvec.workspace = true
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+
+[dev-dependencies]
+vizier-search = { workspace = true, features = ["profile-counters"] }
+serde_json.workspace = true
+vizier-engine-testkit.workspace = true
+# Examples only: a faulting capture writes the state snapshot so a rare
+# fault outlives the code that found it. The wire crate depends on this one,
+# which Cargo permits for a dev dependency.
+vizier-magic-wire.workspace = true
+vizier-content-magic-compiler = { workspace = true, features = ["oracle-grammar"] }
+prost.workspace = true
+vizier-protocol.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "runtime_perf"
+path = "src/bin/runtime_perf.rs"
+required-features = ["performance-harness"]
+
+[[bin]]
+name = "search_node_bench"
+path = "src/bin/search_node_bench.rs"
+required-features = ["bench-boards"]
+
+[[example]]
+name = "bench_board_keys"
+required-features = ["bench-boards"]
+
+[[example]]
+name = "player_view_discovery"
+required-features = ["compiler", "performance-harness"]

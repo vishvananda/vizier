@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.scry_two_order";
+case = "Scry two may keep both cards and choose their top order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "hidden-zone", "library", "ordering", "scry"];
+covers = ["401.2", "602.2b", "608.2c", "701.22a"];
+
+state {
+  mana A = { colorless: 1 };
+  card "Crystal Ball" as $source { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $first;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = [];
+  A choose for $source choice 0 = $second;
+}

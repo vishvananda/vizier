@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FEM.goblin-warrens";
+case = "Goblin Warrens sacrifices two Goblins to create three Goblin tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Goblin Warrens", "activated-ability", "create-token", "sacrifice"];
+covers = ["111.1", "111.3", "602.2b", "608.2c", "701.17a"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card "Goblin Warrens" as $warrens {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mons's Goblin Raiders" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Mons's Goblin Raiders" as $second { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $warrens ability printed 1 choosing {
+    sacrifice = $first;
+    sacrifice = $second;
+  };
+}

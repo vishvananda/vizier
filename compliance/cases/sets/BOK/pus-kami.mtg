@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BOK.pus-kami";
+case = "Pus Kami pays black and sacrifices itself to destroy a nonblack creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Pus Kami", "black-mana", "sacrifice", "destroy", "nonblack", "soulshift"];
+covers = ["105.2a", "602.2b", "608.2c", "701.8a", "702.46a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1 };
+  card "Pus Kami" as $pus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sliver Construct" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Wandering Ones" as $return_target { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $pus ability printed 1 targeting $target;
+  A choose for $pus choice 0 = $return_target;
+  A pass priority;
+  B pass priority;
+  A choose for $pus choice 0 = $pus;
+  A pass priority;
+  B pass priority;
+}

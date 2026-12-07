@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.CMR.annoyed-altisaur";
+case = "Annoyed Altisaur cascades, blocks a flyer with reach, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Annoyed Altisaur", "cascade", "reach", "trample"];
+covers = ["702.17a", "702.19a", "702.85a", "702.85b", "702.85c"];
+
+state {
+  card "Annoyed Altisaur" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Annoyed Altisaur" as $reach { owner = B; controller = B; zone = battlefield; }
+  card "Dancing Scimitar" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Annoyed Altisaur" as $subject { owner = A; controller = A; zone = hand; }
+  card "Slagwurm Armor" as $armor { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 2, colorless: 8 };
+  zone A.library bottom_to_top { card "Grizzly Bears" as $hit; card "Maze of Ith" as $land; }
+}
+
+actions {
+  A activate $armor ability printed 2 targeting $flyer;
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker, $flyer] at B hold;
+  B block [$blocker -> $attacker, $reach -> $flyer];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 5];
+}

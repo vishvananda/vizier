@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.library_top_look_control";
+case = "The permission follows control rather than ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "library-top", "static-permission"];
+covers = ["401.2", "401.3", "601.2"];
+
+
+state {
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "f74e53e1-e575-4386-a128-5c87124987d4" as $top; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other_bottom; card oracle "f74e53e1-e575-4386-a128-5c87124987d4" as $other_top; }
+  card oracle "3951f13e-f6dd-4d67-a088-23925baaf99b" as $source { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

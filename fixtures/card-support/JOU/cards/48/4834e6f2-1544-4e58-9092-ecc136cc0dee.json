@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Reviving Melody",
+  "oracle_id": "4834e6f2-1544-4e58-9092-ecc136cc0dee",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_both_both",
+    "foundation.effects.choose_one_or_both_first",
+    "foundation.effects.choose_one_or_both_rejects_no_modes",
+    "foundation.effects.choose_one_or_both_rejects_wrong_target",
+    "foundation.effects.choose_one_or_both_second",
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_enchantment_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand"
+  ],
+  "set_cases": [
+    "set.JOU.reviving-melody"
+  ]
+}

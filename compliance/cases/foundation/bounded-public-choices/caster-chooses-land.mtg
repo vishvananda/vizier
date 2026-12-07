@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.bounded_public_choices.caster_chooses_land";
+case = "Mana Breach makes the nonactive caster choose a controlled land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast", "trigger", "choice", "zone-move", "boundary:recipient-root-order", "persistence:caster-chooses-land"];
+covers = ["601.2i", "603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  mana B = { colorless: 1, white: 1 };
+  card oracle "221d0305-94db-4791-9dc7-89ee96c7fcd6" as $subject { owner = A; zone = battlefield; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $spell { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $selected { owner = A; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $unselected { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wrong { owner = A; zone = battlefield; }
+}
+
+actions {
+  B cast $spell;
+  checkpoint;
+  B choose for $subject choice 0 = [$selected];
+}

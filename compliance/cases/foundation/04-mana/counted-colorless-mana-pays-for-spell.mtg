@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.counted_colorless_mana_pays_for_spell";
+case = "One activation can produce multiple colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "colorless", "mana"];
+covers = ["106.1b", "106.3", "106.4", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Sol Ring" as $mana_artifact {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { black: 8 };
+}
+
+actions {
+  A cast "Flayer of Loyalties" as $colorless_spell;
+}

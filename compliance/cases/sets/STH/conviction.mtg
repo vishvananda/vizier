@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.STH.conviction";
+case = "Conviction gives a creature +1/+3 and can return itself to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Conviction", "aura", "power-toughness", "activated-ability", "return-to-hand", "mana"];
+covers = ["303.4a", "602.2a", "613.4c", "701.8a", "702.5a"];
+
+state {
+  mana A = { colorless: 2, white: 3 };
+  card "Alaborn Trooper" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Conviction" as $returned { owner = A; controller = A; zone = A.hand; }
+  card "Conviction" as $attached { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $returned targeting $target;
+  A cast $attached targeting $target;
+  A activate $returned ability printed 3;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.opponent_cast_defined_token";
+case = "Generic opponent-cast-defined-token obeys its printed filters and payload";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast-trigger", "token", "typed-selector"];
+covers = ["603.2", "608.2c", "111.10", "702.17a"];
+
+state {
+  mana A = { white: 2 };
+  mana B = { white: 1 };
+  card "Dragonlair Spider" as $subject { owner = B; controller = B; zone = battlefield; }
+  card "Archive Dragon" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Healing Salve" as $opponent_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast "Healing Salve" as $second_opponent_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast "Healing Salve" as $controller_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [$flyer] at B hold;
+  B block [$subject -> $flyer];
+  A pass priority; B pass priority;
+}

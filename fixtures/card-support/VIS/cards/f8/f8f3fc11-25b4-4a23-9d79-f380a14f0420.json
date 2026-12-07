@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Feral Instinct",
+  "oracle_id": "f8f3fc11-25b4-4a23-9d79-f380a14f0420",
+  "collector_numbers": [
+    "107"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cantrip_continuous_effects_expire",
+    "foundation.turn.next_upkeep_draw_from_spell",
+    "foundation.turn.next_upkeep_draw_not_current_upkeep"
+  ],
+  "set_cases": [
+    "set.VIS.feral-instinct"
+  ]
+}

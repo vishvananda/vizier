@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.CHK.indomitable-will";
+case = "Indomitable Will flashes during the opponent's turn and gives +1/+2 to its creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Indomitable Will", "flash", "Aura", "power-toughness"];
+covers = ["303.4", "702.5a", "702.8", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 2 };
+  card "Indomitable Will" as $aura { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A cast $aura targeting $target; B pass priority; A pass priority; }

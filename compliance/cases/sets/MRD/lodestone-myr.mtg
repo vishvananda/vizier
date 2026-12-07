@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MRD.lodestone-myr";
+case = "Lodestone Myr repeats artifact tap payments while tapped, tramples, and loses the pump at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Lodestone Myr", "trample", "tap-artifact", "until-end-of-turn"];
+covers = ["702.19", "602.2", "701.21", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Lodestone Myr" as $new_myr { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $third_artifact { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second_artifact { owner = B; controller = A; zone = battlefield; }
+  player B { life = 20; }
+  card "Lodestone Myr" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $new_myr ability printed 2 choosing { sacrifice = $new_myr; };
+  A activate $myr ability printed 2 choosing { sacrifice = $artifact; };
+  A activate $myr ability printed 2 choosing { sacrifice = $second_artifact; };
+  A activate $new_myr ability printed 2 choosing { sacrifice = $third_artifact; };
+  A attack [$myr] at B hold;
+  B block [$blocker -> $myr];
+  A assign combat_damage from $myr = [$blocker: 2, B: 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

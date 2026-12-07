@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ATQ.shatterstorm";
+case = "Shatterstorm destroys every artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Shatterstorm", "artifact", "destroy", "mass-effect", "regeneration"];
+covers = ["608.2c", "701.8a", "701.8b"];
+
+state {
+  card "Sol Ring" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Mox Emerald" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast "Shatterstorm" as $shatterstorm;
+}

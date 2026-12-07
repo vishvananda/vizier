@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.evoke.pitch_green";
+case = "Evoke exiles another card of its printed color as an alternative casting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "evoke", "casting", "sacrifice"];
+covers = ["702.74a", "601.2b", "603.6a"];
+
+definitions {
+  card @subject {
+    name = "Generic Evoke Subject";
+    mana_cost = [generic 4]; types = [creature]; power = 2; toughness = 2;
+    colors = [green];
+    oracle_text = "Evoke—Exile a green card from your hand.";
+  }
+
+  card @payment { name = "Generic Evoke Payment Card"; types = [artifact]; colors = [green]; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card @payment as $payment { owner = A; zone = hand; }
+}
+actions { A cast $subject choosing { mode_group 1 = [mode 2]; exile = $payment; }; }

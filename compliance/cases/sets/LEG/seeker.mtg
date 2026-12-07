@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LEG.seeker";
+case = "Seeker allows artifact creatures and white creatures to block its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Seeker", "attachment", "aura", "combat", "blocking"];
+covers = ["303.4", "303.4a", "509.1b", "611.3b"];
+
+state {
+  card "Bonebreaker Giant" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sliver Construct" as $artifact_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fresh Volunteers" as $white_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 3, white: 3 };
+}
+
+actions {
+  A cast "Seeker" as $seeker targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$artifact_blocker -> $attacker, $white_blocker -> $attacker];
+  A assign combat_damage from $attacker = [$artifact_blocker: 2, $white_blocker: 2];
+}

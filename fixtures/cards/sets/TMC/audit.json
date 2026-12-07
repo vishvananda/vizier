@@ -1,0 +1,3334 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 101,
+    "evidence_manifest": 1
+  },
+  "card_count": 117,
+  "status_counts": {
+    "parsed": 35,
+    "unsupported": 82
+  },
+  "cards": [
+    {
+      "name": "Acidic Slime",
+      "oracle_id": "21f45043-5419-4019-8b6c-e5294bd5f549",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "April O'Neil, Human Element",
+      "oracle_id": "020963ef-24c0-48cc-8776-bc257df684bc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "April O'Neil, Live on the Scene",
+      "oracle_id": "4900c157-8d9f-4f92-aaca-5246b6e2832e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Arcade Cabinet",
+      "oracle_id": "a8e55287-f0df-46f2-a41d-27bea90216cc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Arcane Signet",
+      "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ash Barrens",
+      "oracle_id": "58257464-278e-45fa-8e0b-bcd9a7500bc1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Assassin's Trophy",
+      "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Baxter, Fly in the Ointment",
+      "oracle_id": "94551fbd-a72c-4a1f-be01-7ba1c7c03eed",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Bebop, Skull & Crossbones",
+      "oracle_id": "59a405d7-2f28-41b8-a5bb-011f45a5fdf2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner with",
+          "semantic_fragments": [
+            "keyword:partner",
+            "keyword:with"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Big Apple, 3 a.m.",
+      "oracle_id": "dd01ef1f-f6be-498f-82e0-dc04833e685f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Big Mother Mouser",
+      "oracle_id": "94751968-e006-45d0-970b-0ed45d28e6cc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Biogenic Ooze",
+      "oracle_id": "d2d84ba5-0d20-4ce3-8f1f-93cd9ef94f5f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blasphemous Act",
+      "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Casey & Raph, Hotheads",
+      "oracle_id": "f20a5297-31ba-4bbd-810e-be23175a116f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Casey Jones, Asphalt Hooligan",
+      "oracle_id": "1eaa37a3-8769-4213-bcd5-39bcf4771273",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Casey Jones, Back Alley Brute",
+      "oracle_id": "ab9ff8e9-0ffa-4ccf-a4bf-8505079616f6",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Lantern",
+      "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Cinder Glade",
+      "oracle_id": "dfac0258-e148-4d7d-8ded-fc2466d9caa6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "City of Brass",
+      "oracle_id": "f25351e3-539b-4bbc-b92d-6480acf4d722",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Coin of Mastery",
+      "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Command Tower",
+      "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Commander's Plate",
+      "oracle_id": "cae166de-e681-40a0-83a8-3c17cf40e2fc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Containment Protocol",
+      "oracle_id": "d33c7ea2-4d17-4cdb-aa58-c25c57836297",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Continue?",
+      "oracle_id": "175c76c8-f36c-4948-aaa8-0208eac5f0d3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Corpsejack Menace",
+      "oracle_id": "ca0cc02b-b106-4eca-9388-d4b48dd3be49",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Cultivate",
+      "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dark Ritual",
+      "oracle_id": "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Definitely Not a Turtle",
+      "oracle_id": "3d8dfd57-7d26-4a3b-a9c3-33077c85b3db",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dimension X Pizzasaur",
+      "oracle_id": "29a9aff7-184c-459d-8002-e0287d978764",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Donatello's Science Lesson",
+      "oracle_id": "cd61a01c-dfe1-4c1e-8063-7f90fcd0c452",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Donatello, Rad Scientist",
+      "oracle_id": "671209d5-8b56-4ce7-94a0-d770d698c0df",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Donatello, the Brains",
+      "oracle_id": "1ba2f763-5895-4663-b38f-95591ebb2ef4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Donnie & April, Adorkable Duo",
+      "oracle_id": "7b33368f-0668-4233-8bbf-725c66c771cb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Double Jump // Flying Kick",
+      "oracle_id": "cb3072c7-393c-43d9-a2c9-f918bd0fd7be",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dragonskull Summit",
+      "oracle_id": "63398c02-6fb1-481d-9d9f-81063532fbc0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Electric Seaweed",
+      "oracle_id": "a4374baa-a846-4b34-afbf-6bb7feb4648c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Endless Foot Assault",
+      "oracle_id": "77ccafd9-6d76-4658-81ab-bde0454fcc15",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Evolving Wilds",
+      "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Exotic Orchard",
+      "oracle_id": "27b047e3-0d41-45e2-98e9-9391d7923a1e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Exploding Barrel",
+      "oracle_id": "82800275-1edf-4aa0-af9e-59dea82d7c6a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Fabled Passage",
+      "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Fast Forward",
+      "oracle_id": "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Foe-liage",
+      "oracle_id": "017cadd8-55ee-497a-84d4-6535173bc1eb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Food Chain",
+      "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Foot Chopper",
+      "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Game Over",
+      "oracle_id": "e326b5a1-f8ce-471b-8663-ec1ba649b24f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Grand Coliseum",
+      "oracle_id": "1cea9b82-d2e9-4758-8ec8-729fcf4bb7d7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hamato Ninpō",
+      "oracle_id": "0587fe46-1bed-4ef3-b087-04d4cc6a334d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Harmonize",
+      "oracle_id": "7eff84f1-f772-497a-b350-bbc93d0230f7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Here Comes a New Hero!",
+      "oracle_id": "c4fb12cb-05e1-4df2-b62e-3391621a601b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Heroes in a Half Shell",
+      "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hidden Hideout",
+      "oracle_id": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "High Score",
+      "oracle_id": "d81fc181-ecb0-43a5-88e8-c61aca3428d8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hinterland Harbor",
+      "oracle_id": "fb5a3403-7f0b-406c-8c4f-d693be010ca6",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Irma, Part-Time Mutant",
+      "oracle_id": "deda54da-4fcc-4da3-9337-7768a2db3283",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Krang, the All-Powerful",
+      "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Leatherhead, Iron Gator",
+      "oracle_id": "1e9679e8-bef1-495c-8251-0d87d971e32a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Leo's Guidance",
+      "oracle_id": "f386bca6-a08e-462b-b1d9-c3b03929c68d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Leonardo, Worldly Warrior",
+      "oracle_id": "94dcbcc0-6941-4e8c-8741-4b47ae231eba",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Leonardo, the Balance",
+      "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Level Up",
+      "oracle_id": "88cd43ce-b168-45a4-8d29-6cac5ab42857",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Manhole Cover",
+      "oracle_id": "38f7ff90-4cdf-4403-ad10-1400e05c32e9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Michelangelo, On the Scene",
+      "oracle_id": "e0e3feb8-2add-41c9-839c-587af6ca8f93",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Michelangelo, the Heart",
+      "oracle_id": "f11e914c-16bc-4836-bc14-bc1b5de9cd87",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mikey & Mona, Mutant Sitters",
+      "oracle_id": "15e14a91-a596-465f-becc-cef2e7fbbd30",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mole Module",
+      "oracle_id": "ba64d3a9-08b4-4b12-b011-e41b00815277",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mona Lisa, Ever Adaptable",
+      "oracle_id": "9fa38462-57b6-4f2f-a73c-f14a66f56946",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Monster Mashup",
+      "oracle_id": "485e1d84-2867-4c66-a399-cdc2a22f6fc9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ninja Pizza",
+      "oracle_id": "58c615f3-8c3b-47bf-8032-809fc4232ccb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Path of Ancestry",
+      "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Prehistoric Turtlesaurus",
+      "oracle_id": "e00aa7d7-3c11-463d-a7f5-8d001ea5c021",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Rain-Slicked Copse",
+      "oracle_id": "633a41f0-3889-49a0-b2fc-9baf59f4ddc2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Raph's Bravado",
+      "oracle_id": "7991aff6-0b85-41a3-bc31-09811d6fa353",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Raphael, Tag Team Tough",
+      "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Raphael, the Muscle",
+      "oracle_id": "22008c3b-6e15-41cc-a15c-7871495191aa",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Rat King, Pale Piper",
+      "oracle_id": "da359f85-7a11-4575-848d-642d1ae0ddbb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ray Fillet, Wave Warrior",
+      "oracle_id": "206913aa-4d73-4465-8311-8054a22c0743",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Roadkill Rodney",
+      "oracle_id": "cd8761ef-b57b-456b-aa12-374ac825087e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Rocksteady, Mutant Marauder",
+      "oracle_id": "506a972d-d226-44dc-95b7-a6e7a63d76cd",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner with",
+          "semantic_fragments": [
+            "keyword:partner",
+            "keyword:with"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Rootbound Crag",
+      "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shellshock",
+      "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shredder, Shadow Master",
+      "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Smoldering Marsh",
+      "oracle_id": "390f1b56-264e-4336-83be-dc1fe79bfdcf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sodden Verdure",
+      "oracle_id": "0070db93-142b-4d04-afd3-836792dc134b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sol Ring",
+      "oracle_id": "6ad8011d-3471-4369-9d68-b264cc027487",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Special Move",
+      "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "dash attack",
+          "semantic_fragments": [
+            "keyword:attack",
+            "keyword:dash"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "foot toss",
+          "semantic_fragments": [
+            "keyword:foot",
+            "keyword:toss"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "jump kick",
+          "semantic_fragments": [
+            "keyword:jump",
+            "keyword:kick"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Spire Garden",
+      "oracle_id": "45fe016e-1a09-410c-bbe3-4663ba06c5b7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Splinter & Leo, Father & Son",
+      "oracle_id": "c01095ba-b9c9-44e0-97d1-35cc47c4ed04",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Splinter, Aging Champion",
+      "oracle_id": "45a87131-ae8a-4e6d-9ac0-e52b4795691b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Splinter, the Mentor",
+      "oracle_id": "fdcb016e-36e7-46b3-9dff-20b9b9cc421d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "partner",
+          "semantic_fragments": [
+            "keyword:partner"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Steelbane Hydra",
+      "oracle_id": "e38e3723-05f5-4a51-8364-1cda19f9cc49",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Storm of Steel",
+      "oracle_id": "d5021db4-64d3-4a0f-9167-499ccbe16e1e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Study the Classics",
+      "oracle_id": "bfff503e-3d16-436c-afe5-ec6a03794725",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Hollow",
+      "oracle_id": "cd2c90ac-2b04-461c-92f3-939871b6b6a3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Super Combo",
+      "oracle_id": "68555673-2833-459a-b415-e2805f837778",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Supreme Verdict",
+      "oracle_id": "0230de18-8d15-4cfa-9d42-7ccddd9f9570",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Swift Demise",
+      "oracle_id": "7eaf3fd0-e141-42c2-874d-b471f4a94ad2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sword of Hearth and Home",
+      "oracle_id": "913e6182-706a-4872-8c8a-e146b0ae0738",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tempestra, Dame of Games",
+      "oracle_id": "12401ad1-b5c9-43dc-9389-04aaf5db8b26",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Thriving Grove",
+      "oracle_id": "a8052556-8962-4130-86a8-6fb7b6a324f7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Thriving Isle",
+      "oracle_id": "69fc70b8-b143-4662-ac95-e2743037239d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Thriving Moor",
+      "oracle_id": "bff416bb-d193-4c45-b2c1-7c297dbfad08",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ticked Off",
+      "oracle_id": "91b89c21-5f35-4aa5-925b-c756ec6969b4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Together Forever",
+      "oracle_id": "36b19ec0-d581-4213-bfae-1d7808a2f60d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tokka & Rahzar, Unsupervised",
+      "oracle_id": "8d857d79-bdb2-4ca3-abd6-7db8f6b3bcfa",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Triceraton Regenta",
+      "oracle_id": "2650d2d5-576e-4b9a-95ac-0f5307f1580f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Turtle Tracks",
+      "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Undergrowth Stadium",
+      "oracle_id": "7c69f718-acc8-4851-8e5d-0cbaaa86192c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Utrom Monitor",
+      "oracle_id": "976e1fe6-ac32-4ea9-9828-acd3c4791e01",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vanquish the Horde",
+      "oracle_id": "a332e80a-dc51-4dc6-bc85-e114a1c6fdb8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Vernal Fen",
+      "oracle_id": "40544d12-0391-4a61-af95-9b8ec01ed8fc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vibrant Cityscape",
+      "oracle_id": "6a7f3e1f-6798-4644-b64c-7765f81f0938",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vigor",
+      "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Voracious Hydra",
+      "oracle_id": "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Waste Not",
+      "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Wave Goodbye",
+      "oracle_id": "06ef46c6-00ba-40e6-b866-d0095ab83749",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Wooden Cane",
+      "oracle_id": "d41eec6c-de14-4809-abae-b94355674a33",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast operands",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 73,
+      "complete_unlock_count": 73,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 80295,
+      "blocked_cards": [
+        {
+          "name": "April O'Neil, Human Element",
+          "oracle_id": "020963ef-24c0-48cc-8776-bc257df684bc"
+        },
+        {
+          "name": "Arcade Cabinet",
+          "oracle_id": "a8e55287-f0df-46f2-a41d-27bea90216cc"
+        },
+        {
+          "name": "Arcane Signet",
+          "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838"
+        },
+        {
+          "name": "Assassin's Trophy",
+          "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5"
+        },
+        {
+          "name": "Baxter, Fly in the Ointment",
+          "oracle_id": "94551fbd-a72c-4a1f-be01-7ba1c7c03eed"
+        },
+        {
+          "name": "Big Apple, 3 a.m.",
+          "oracle_id": "dd01ef1f-f6be-498f-82e0-dc04833e685f"
+        },
+        {
+          "name": "Big Mother Mouser",
+          "oracle_id": "94751968-e006-45d0-970b-0ed45d28e6cc"
+        },
+        {
+          "name": "Blasphemous Act",
+          "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10"
+        },
+        {
+          "name": "Casey & Raph, Hotheads",
+          "oracle_id": "f20a5297-31ba-4bbd-810e-be23175a116f"
+        },
+        {
+          "name": "Casey Jones, Asphalt Hooligan",
+          "oracle_id": "1eaa37a3-8769-4213-bcd5-39bcf4771273"
+        },
+        {
+          "name": "Casey Jones, Back Alley Brute",
+          "oracle_id": "ab9ff8e9-0ffa-4ccf-a4bf-8505079616f6"
+        },
+        {
+          "name": "Chromatic Lantern",
+          "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900"
+        },
+        {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
+        },
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
+        },
+        {
+          "name": "Commander's Plate",
+          "oracle_id": "cae166de-e681-40a0-83a8-3c17cf40e2fc"
+        },
+        {
+          "name": "Continue?",
+          "oracle_id": "175c76c8-f36c-4948-aaa8-0208eac5f0d3"
+        },
+        {
+          "name": "Corpsejack Menace",
+          "oracle_id": "ca0cc02b-b106-4eca-9388-d4b48dd3be49"
+        },
+        {
+          "name": "Cultivate",
+          "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a"
+        },
+        {
+          "name": "Definitely Not a Turtle",
+          "oracle_id": "3d8dfd57-7d26-4a3b-a9c3-33077c85b3db"
+        },
+        {
+          "name": "Dimension X Pizzasaur",
+          "oracle_id": "29a9aff7-184c-459d-8002-e0287d978764"
+        },
+        {
+          "name": "Donatello's Science Lesson",
+          "oracle_id": "cd61a01c-dfe1-4c1e-8063-7f90fcd0c452"
+        },
+        {
+          "name": "Donnie & April, Adorkable Duo",
+          "oracle_id": "7b33368f-0668-4233-8bbf-725c66c771cb"
+        },
+        {
+          "name": "Double Jump // Flying Kick",
+          "oracle_id": "cb3072c7-393c-43d9-a2c9-f918bd0fd7be"
+        },
+        {
+          "name": "Dragonskull Summit",
+          "oracle_id": "63398c02-6fb1-481d-9d9f-81063532fbc0"
+        },
+        {
+          "name": "Electric Seaweed",
+          "oracle_id": "a4374baa-a846-4b34-afbf-6bb7feb4648c"
+        },
+        {
+          "name": "Endless Foot Assault",
+          "oracle_id": "77ccafd9-6d76-4658-81ab-bde0454fcc15"
+        },
+        {
+          "name": "Exploding Barrel",
+          "oracle_id": "82800275-1edf-4aa0-af9e-59dea82d7c6a"
+        },
+        {
+          "name": "Fabled Passage",
+          "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54"
+        },
+        {
+          "name": "Fast Forward",
+          "oracle_id": "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f"
+        },
+        {
+          "name": "Foe-liage",
+          "oracle_id": "017cadd8-55ee-497a-84d4-6535173bc1eb"
+        },
+        {
+          "name": "Food Chain",
+          "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7"
+        },
+        {
+          "name": "Foot Chopper",
+          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2"
+        },
+        {
+          "name": "Game Over",
+          "oracle_id": "e326b5a1-f8ce-471b-8663-ec1ba649b24f"
+        },
+        {
+          "name": "Here Comes a New Hero!",
+          "oracle_id": "c4fb12cb-05e1-4df2-b62e-3391621a601b"
+        },
+        {
+          "name": "Heroes in a Half Shell",
+          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4"
+        },
+        {
+          "name": "Hidden Hideout",
+          "oracle_id": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd"
+        },
+        {
+          "name": "High Score",
+          "oracle_id": "d81fc181-ecb0-43a5-88e8-c61aca3428d8"
+        },
+        {
+          "name": "Hinterland Harbor",
+          "oracle_id": "fb5a3403-7f0b-406c-8c4f-d693be010ca6"
+        },
+        {
+          "name": "Irma, Part-Time Mutant",
+          "oracle_id": "deda54da-4fcc-4da3-9337-7768a2db3283"
+        },
+        {
+          "name": "Krang, the All-Powerful",
+          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f"
+        },
+        {
+          "name": "Leatherhead, Iron Gator",
+          "oracle_id": "1e9679e8-bef1-495c-8251-0d87d971e32a"
+        },
+        {
+          "name": "Manhole Cover",
+          "oracle_id": "38f7ff90-4cdf-4403-ad10-1400e05c32e9"
+        },
+        {
+          "name": "Michelangelo, On the Scene",
+          "oracle_id": "e0e3feb8-2add-41c9-839c-587af6ca8f93"
+        },
+        {
+          "name": "Mikey & Mona, Mutant Sitters",
+          "oracle_id": "15e14a91-a596-465f-becc-cef2e7fbbd30"
+        },
+        {
+          "name": "Mole Module",
+          "oracle_id": "ba64d3a9-08b4-4b12-b011-e41b00815277"
+        },
+        {
+          "name": "Mona Lisa, Ever Adaptable",
+          "oracle_id": "9fa38462-57b6-4f2f-a73c-f14a66f56946"
+        },
+        {
+          "name": "Ninja Pizza",
+          "oracle_id": "58c615f3-8c3b-47bf-8032-809fc4232ccb"
+        },
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        },
+        {
+          "name": "Prehistoric Turtlesaurus",
+          "oracle_id": "e00aa7d7-3c11-463d-a7f5-8d001ea5c021"
+        },
+        {
+          "name": "Raphael, Tag Team Tough",
+          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"
+        },
+        {
+          "name": "Rat King, Pale Piper",
+          "oracle_id": "da359f85-7a11-4575-848d-642d1ae0ddbb"
+        },
+        {
+          "name": "Ray Fillet, Wave Warrior",
+          "oracle_id": "206913aa-4d73-4465-8311-8054a22c0743"
+        },
+        {
+          "name": "Roadkill Rodney",
+          "oracle_id": "cd8761ef-b57b-456b-aa12-374ac825087e"
+        },
+        {
+          "name": "Rootbound Crag",
+          "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169"
+        },
+        {
+          "name": "Shellshock",
+          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901"
+        },
+        {
+          "name": "Shredder, Shadow Master",
+          "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee"
+        },
+        {
+          "name": "Splinter & Leo, Father & Son",
+          "oracle_id": "c01095ba-b9c9-44e0-97d1-35cc47c4ed04"
+        },
+        {
+          "name": "Splinter, Aging Champion",
+          "oracle_id": "45a87131-ae8a-4e6d-9ac0-e52b4795691b"
+        },
+        {
+          "name": "Storm of Steel",
+          "oracle_id": "d5021db4-64d3-4a0f-9167-499ccbe16e1e"
+        },
+        {
+          "name": "Study the Classics",
+          "oracle_id": "bfff503e-3d16-436c-afe5-ec6a03794725"
+        },
+        {
+          "name": "Super Combo",
+          "oracle_id": "68555673-2833-459a-b415-e2805f837778"
+        },
+        {
+          "name": "Swift Demise",
+          "oracle_id": "7eaf3fd0-e141-42c2-874d-b471f4a94ad2"
+        },
+        {
+          "name": "Sword of Hearth and Home",
+          "oracle_id": "913e6182-706a-4872-8c8a-e146b0ae0738"
+        },
+        {
+          "name": "Tempestra, Dame of Games",
+          "oracle_id": "12401ad1-b5c9-43dc-9389-04aaf5db8b26"
+        },
+        {
+          "name": "Together Forever",
+          "oracle_id": "36b19ec0-d581-4213-bfae-1d7808a2f60d"
+        },
+        {
+          "name": "Tokka & Rahzar, Unsupervised",
+          "oracle_id": "8d857d79-bdb2-4ca3-abd6-7db8f6b3bcfa"
+        },
+        {
+          "name": "Turtle Tracks",
+          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
+        },
+        {
+          "name": "Vanquish the Horde",
+          "oracle_id": "a332e80a-dc51-4dc6-bc85-e114a1c6fdb8"
+        },
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        },
+        {
+          "name": "Voracious Hydra",
+          "oracle_id": "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3"
+        },
+        {
+          "name": "Waste Not",
+          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105"
+        },
+        {
+          "name": "Wave Goodbye",
+          "oracle_id": "06ef46c6-00ba-40e6-b866-d0095ab83749"
+        },
+        {
+          "name": "Wooden Cane",
+          "oracle_id": "d41eec6c-de14-4809-abae-b94355674a33"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "April O'Neil, Human Element",
+          "oracle_id": "020963ef-24c0-48cc-8776-bc257df684bc"
+        },
+        {
+          "name": "Arcade Cabinet",
+          "oracle_id": "a8e55287-f0df-46f2-a41d-27bea90216cc"
+        },
+        {
+          "name": "Arcane Signet",
+          "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838"
+        },
+        {
+          "name": "Assassin's Trophy",
+          "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5"
+        },
+        {
+          "name": "Baxter, Fly in the Ointment",
+          "oracle_id": "94551fbd-a72c-4a1f-be01-7ba1c7c03eed"
+        },
+        {
+          "name": "Big Apple, 3 a.m.",
+          "oracle_id": "dd01ef1f-f6be-498f-82e0-dc04833e685f"
+        },
+        {
+          "name": "Big Mother Mouser",
+          "oracle_id": "94751968-e006-45d0-970b-0ed45d28e6cc"
+        },
+        {
+          "name": "Blasphemous Act",
+          "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10"
+        },
+        {
+          "name": "Casey & Raph, Hotheads",
+          "oracle_id": "f20a5297-31ba-4bbd-810e-be23175a116f"
+        },
+        {
+          "name": "Casey Jones, Asphalt Hooligan",
+          "oracle_id": "1eaa37a3-8769-4213-bcd5-39bcf4771273"
+        },
+        {
+          "name": "Casey Jones, Back Alley Brute",
+          "oracle_id": "ab9ff8e9-0ffa-4ccf-a4bf-8505079616f6"
+        },
+        {
+          "name": "Chromatic Lantern",
+          "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900"
+        },
+        {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
+        },
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
+        },
+        {
+          "name": "Commander's Plate",
+          "oracle_id": "cae166de-e681-40a0-83a8-3c17cf40e2fc"
+        },
+        {
+          "name": "Continue?",
+          "oracle_id": "175c76c8-f36c-4948-aaa8-0208eac5f0d3"
+        },
+        {
+          "name": "Corpsejack Menace",
+          "oracle_id": "ca0cc02b-b106-4eca-9388-d4b48dd3be49"
+        },
+        {
+          "name": "Cultivate",
+          "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a"
+        },
+        {
+          "name": "Definitely Not a Turtle",
+          "oracle_id": "3d8dfd57-7d26-4a3b-a9c3-33077c85b3db"
+        },
+        {
+          "name": "Dimension X Pizzasaur",
+          "oracle_id": "29a9aff7-184c-459d-8002-e0287d978764"
+        },
+        {
+          "name": "Donatello's Science Lesson",
+          "oracle_id": "cd61a01c-dfe1-4c1e-8063-7f90fcd0c452"
+        },
+        {
+          "name": "Donnie & April, Adorkable Duo",
+          "oracle_id": "7b33368f-0668-4233-8bbf-725c66c771cb"
+        },
+        {
+          "name": "Double Jump // Flying Kick",
+          "oracle_id": "cb3072c7-393c-43d9-a2c9-f918bd0fd7be"
+        },
+        {
+          "name": "Dragonskull Summit",
+          "oracle_id": "63398c02-6fb1-481d-9d9f-81063532fbc0"
+        },
+        {
+          "name": "Electric Seaweed",
+          "oracle_id": "a4374baa-a846-4b34-afbf-6bb7feb4648c"
+        },
+        {
+          "name": "Endless Foot Assault",
+          "oracle_id": "77ccafd9-6d76-4658-81ab-bde0454fcc15"
+        },
+        {
+          "name": "Exploding Barrel",
+          "oracle_id": "82800275-1edf-4aa0-af9e-59dea82d7c6a"
+        },
+        {
+          "name": "Fabled Passage",
+          "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54"
+        },
+        {
+          "name": "Fast Forward",
+          "oracle_id": "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f"
+        },
+        {
+          "name": "Foe-liage",
+          "oracle_id": "017cadd8-55ee-497a-84d4-6535173bc1eb"
+        },
+        {
+          "name": "Food Chain",
+          "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7"
+        },
+        {
+          "name": "Foot Chopper",
+          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2"
+        },
+        {
+          "name": "Game Over",
+          "oracle_id": "e326b5a1-f8ce-471b-8663-ec1ba649b24f"
+        },
+        {
+          "name": "Here Comes a New Hero!",
+          "oracle_id": "c4fb12cb-05e1-4df2-b62e-3391621a601b"
+        },
+        {
+          "name": "Heroes in a Half Shell",
+          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4"
+        },
+        {
+          "name": "Hidden Hideout",
+          "oracle_id": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd"
+        },
+        {
+          "name": "High Score",
+          "oracle_id": "d81fc181-ecb0-43a5-88e8-c61aca3428d8"
+        },
+        {
+          "name": "Hinterland Harbor",
+          "oracle_id": "fb5a3403-7f0b-406c-8c4f-d693be010ca6"
+        },
+        {
+          "name": "Irma, Part-Time Mutant",
+          "oracle_id": "deda54da-4fcc-4da3-9337-7768a2db3283"
+        },
+        {
+          "name": "Krang, the All-Powerful",
+          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f"
+        },
+        {
+          "name": "Leatherhead, Iron Gator",
+          "oracle_id": "1e9679e8-bef1-495c-8251-0d87d971e32a"
+        },
+        {
+          "name": "Manhole Cover",
+          "oracle_id": "38f7ff90-4cdf-4403-ad10-1400e05c32e9"
+        },
+        {
+          "name": "Michelangelo, On the Scene",
+          "oracle_id": "e0e3feb8-2add-41c9-839c-587af6ca8f93"
+        },
+        {
+          "name": "Mikey & Mona, Mutant Sitters",
+          "oracle_id": "15e14a91-a596-465f-becc-cef2e7fbbd30"
+        },
+        {
+          "name": "Mole Module",
+          "oracle_id": "ba64d3a9-08b4-4b12-b011-e41b00815277"
+        },
+        {
+          "name": "Mona Lisa, Ever Adaptable",
+          "oracle_id": "9fa38462-57b6-4f2f-a73c-f14a66f56946"
+        },
+        {
+          "name": "Ninja Pizza",
+          "oracle_id": "58c615f3-8c3b-47bf-8032-809fc4232ccb"
+        },
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        },
+        {
+          "name": "Prehistoric Turtlesaurus",
+          "oracle_id": "e00aa7d7-3c11-463d-a7f5-8d001ea5c021"
+        },
+        {
+          "name": "Raphael, Tag Team Tough",
+          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"
+        },
+        {
+          "name": "Rat King, Pale Piper",
+          "oracle_id": "da359f85-7a11-4575-848d-642d1ae0ddbb"
+        },
+        {
+          "name": "Ray Fillet, Wave Warrior",
+          "oracle_id": "206913aa-4d73-4465-8311-8054a22c0743"
+        },
+        {
+          "name": "Roadkill Rodney",
+          "oracle_id": "cd8761ef-b57b-456b-aa12-374ac825087e"
+        },
+        {
+          "name": "Rootbound Crag",
+          "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169"
+        },
+        {
+          "name": "Shellshock",
+          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901"
+        },
+        {
+          "name": "Shredder, Shadow Master",
+          "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee"
+        },
+        {
+          "name": "Splinter & Leo, Father & Son",
+          "oracle_id": "c01095ba-b9c9-44e0-97d1-35cc47c4ed04"
+        },
+        {
+          "name": "Splinter, Aging Champion",
+          "oracle_id": "45a87131-ae8a-4e6d-9ac0-e52b4795691b"
+        },
+        {
+          "name": "Storm of Steel",
+          "oracle_id": "d5021db4-64d3-4a0f-9167-499ccbe16e1e"
+        },
+        {
+          "name": "Study the Classics",
+          "oracle_id": "bfff503e-3d16-436c-afe5-ec6a03794725"
+        },
+        {
+          "name": "Super Combo",
+          "oracle_id": "68555673-2833-459a-b415-e2805f837778"
+        },
+        {
+          "name": "Swift Demise",
+          "oracle_id": "7eaf3fd0-e141-42c2-874d-b471f4a94ad2"
+        },
+        {
+          "name": "Sword of Hearth and Home",
+          "oracle_id": "913e6182-706a-4872-8c8a-e146b0ae0738"
+        },
+        {
+          "name": "Tempestra, Dame of Games",
+          "oracle_id": "12401ad1-b5c9-43dc-9389-04aaf5db8b26"
+        },
+        {
+          "name": "Together Forever",
+          "oracle_id": "36b19ec0-d581-4213-bfae-1d7808a2f60d"
+        },
+        {
+          "name": "Tokka & Rahzar, Unsupervised",
+          "oracle_id": "8d857d79-bdb2-4ca3-abd6-7db8f6b3bcfa"
+        },
+        {
+          "name": "Turtle Tracks",
+          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
+        },
+        {
+          "name": "Vanquish the Horde",
+          "oracle_id": "a332e80a-dc51-4dc6-bc85-e114a1c6fdb8"
+        },
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        },
+        {
+          "name": "Voracious Hydra",
+          "oracle_id": "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3"
+        },
+        {
+          "name": "Waste Not",
+          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105"
+        },
+        {
+          "name": "Wave Goodbye",
+          "oracle_id": "06ef46c6-00ba-40e6-b866-d0095ab83749"
+        },
+        {
+          "name": "Wooden Cane",
+          "oracle_id": "d41eec6c-de14-4809-abae-b94355674a33"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "partner",
+      "semantic_fragments": [
+        "keyword:partner"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 6815,
+      "blocked_cards": [
+        {
+          "name": "April O'Neil, Live on the Scene",
+          "oracle_id": "4900c157-8d9f-4f92-aaca-5246b6e2832e"
+        },
+        {
+          "name": "Bebop, Skull & Crossbones",
+          "oracle_id": "59a405d7-2f28-41b8-a5bb-011f45a5fdf2"
+        },
+        {
+          "name": "Donatello, the Brains",
+          "oracle_id": "1ba2f763-5895-4663-b38f-95591ebb2ef4"
+        },
+        {
+          "name": "Leonardo, the Balance",
+          "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad"
+        },
+        {
+          "name": "Michelangelo, the Heart",
+          "oracle_id": "f11e914c-16bc-4836-bc14-bc1b5de9cd87"
+        },
+        {
+          "name": "Raphael, the Muscle",
+          "oracle_id": "22008c3b-6e15-41cc-a15c-7871495191aa"
+        },
+        {
+          "name": "Rocksteady, Mutant Marauder",
+          "oracle_id": "506a972d-d226-44dc-95b7-a6e7a63d76cd"
+        },
+        {
+          "name": "Splinter, the Mentor",
+          "oracle_id": "fdcb016e-36e7-46b3-9dff-20b9b9cc421d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "April O'Neil, Live on the Scene",
+          "oracle_id": "4900c157-8d9f-4f92-aaca-5246b6e2832e"
+        },
+        {
+          "name": "Donatello, the Brains",
+          "oracle_id": "1ba2f763-5895-4663-b38f-95591ebb2ef4"
+        },
+        {
+          "name": "Leonardo, the Balance",
+          "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad"
+        },
+        {
+          "name": "Michelangelo, the Heart",
+          "oracle_id": "f11e914c-16bc-4836-bc14-bc1b5de9cd87"
+        },
+        {
+          "name": "Raphael, the Muscle",
+          "oracle_id": "22008c3b-6e15-41cc-a15c-7871495191aa"
+        },
+        {
+          "name": "Splinter, the Mentor",
+          "oracle_id": "fdcb016e-36e7-46b3-9dff-20b9b9cc421d"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "partner with",
+      "semantic_fragments": [
+        "keyword:partner",
+        "keyword:with"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 215,
+      "blocked_cards": [
+        {
+          "name": "Bebop, Skull & Crossbones",
+          "oracle_id": "59a405d7-2f28-41b8-a5bb-011f45a5fdf2"
+        },
+        {
+          "name": "Rocksteady, Mutant Marauder",
+          "oracle_id": "506a972d-d226-44dc-95b7-a6e7a63d76cd"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "dash attack",
+      "semantic_fragments": [
+        "keyword:attack",
+        "keyword:dash"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 115,
+      "blocked_cards": [
+        {
+          "name": "Special Move",
+          "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "foot toss",
+      "semantic_fragments": [
+        "keyword:foot",
+        "keyword:toss"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 115,
+      "blocked_cards": [
+        {
+          "name": "Special Move",
+          "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "jump kick",
+      "semantic_fragments": [
+        "keyword:jump",
+        "keyword:kick"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 115,
+      "blocked_cards": [
+        {
+          "name": "Special Move",
+          "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "ability_clauses": [
+        "unsupported oracle ast operands"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 73,
+      "complete_unlock_count": 73,
+      "score": 80301,
+      "blocked_cards": [
+        {
+          "name": "April O'Neil, Human Element",
+          "oracle_id": "020963ef-24c0-48cc-8776-bc257df684bc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Arcade Cabinet",
+          "oracle_id": "a8e55287-f0df-46f2-a41d-27bea90216cc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Arcane Signet",
+          "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Assassin's Trophy",
+          "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Baxter, Fly in the Ointment",
+          "oracle_id": "94551fbd-a72c-4a1f-be01-7ba1c7c03eed",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Big Apple, 3 a.m.",
+          "oracle_id": "dd01ef1f-f6be-498f-82e0-dc04833e685f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Big Mother Mouser",
+          "oracle_id": "94751968-e006-45d0-970b-0ed45d28e6cc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blasphemous Act",
+          "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Casey & Raph, Hotheads",
+          "oracle_id": "f20a5297-31ba-4bbd-810e-be23175a116f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Casey Jones, Asphalt Hooligan",
+          "oracle_id": "1eaa37a3-8769-4213-bcd5-39bcf4771273",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Casey Jones, Back Alley Brute",
+          "oracle_id": "ab9ff8e9-0ffa-4ccf-a4bf-8505079616f6",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Chromatic Lantern",
+          "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Commander's Plate",
+          "oracle_id": "cae166de-e681-40a0-83a8-3c17cf40e2fc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Continue?",
+          "oracle_id": "175c76c8-f36c-4948-aaa8-0208eac5f0d3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Corpsejack Menace",
+          "oracle_id": "ca0cc02b-b106-4eca-9388-d4b48dd3be49",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cultivate",
+          "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Definitely Not a Turtle",
+          "oracle_id": "3d8dfd57-7d26-4a3b-a9c3-33077c85b3db",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dimension X Pizzasaur",
+          "oracle_id": "29a9aff7-184c-459d-8002-e0287d978764",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Donatello's Science Lesson",
+          "oracle_id": "cd61a01c-dfe1-4c1e-8063-7f90fcd0c452",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Donnie & April, Adorkable Duo",
+          "oracle_id": "7b33368f-0668-4233-8bbf-725c66c771cb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Double Jump // Flying Kick",
+          "oracle_id": "cb3072c7-393c-43d9-a2c9-f918bd0fd7be",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dragonskull Summit",
+          "oracle_id": "63398c02-6fb1-481d-9d9f-81063532fbc0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Electric Seaweed",
+          "oracle_id": "a4374baa-a846-4b34-afbf-6bb7feb4648c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Endless Foot Assault",
+          "oracle_id": "77ccafd9-6d76-4658-81ab-bde0454fcc15",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Exploding Barrel",
+          "oracle_id": "82800275-1edf-4aa0-af9e-59dea82d7c6a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fabled Passage",
+          "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fast Forward",
+          "oracle_id": "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Foe-liage",
+          "oracle_id": "017cadd8-55ee-497a-84d4-6535173bc1eb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Food Chain",
+          "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Foot Chopper",
+          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Game Over",
+          "oracle_id": "e326b5a1-f8ce-471b-8663-ec1ba649b24f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Here Comes a New Hero!",
+          "oracle_id": "c4fb12cb-05e1-4df2-b62e-3391621a601b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Heroes in a Half Shell",
+          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hidden Hideout",
+          "oracle_id": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "High Score",
+          "oracle_id": "d81fc181-ecb0-43a5-88e8-c61aca3428d8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hinterland Harbor",
+          "oracle_id": "fb5a3403-7f0b-406c-8c4f-d693be010ca6",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Irma, Part-Time Mutant",
+          "oracle_id": "deda54da-4fcc-4da3-9337-7768a2db3283",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Krang, the All-Powerful",
+          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Leatherhead, Iron Gator",
+          "oracle_id": "1e9679e8-bef1-495c-8251-0d87d971e32a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Manhole Cover",
+          "oracle_id": "38f7ff90-4cdf-4403-ad10-1400e05c32e9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Michelangelo, On the Scene",
+          "oracle_id": "e0e3feb8-2add-41c9-839c-587af6ca8f93",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mikey & Mona, Mutant Sitters",
+          "oracle_id": "15e14a91-a596-465f-becc-cef2e7fbbd30",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mole Module",
+          "oracle_id": "ba64d3a9-08b4-4b12-b011-e41b00815277",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mona Lisa, Ever Adaptable",
+          "oracle_id": "9fa38462-57b6-4f2f-a73c-f14a66f56946",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ninja Pizza",
+          "oracle_id": "58c615f3-8c3b-47bf-8032-809fc4232ccb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Prehistoric Turtlesaurus",
+          "oracle_id": "e00aa7d7-3c11-463d-a7f5-8d001ea5c021",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Raphael, Tag Team Tough",
+          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rat King, Pale Piper",
+          "oracle_id": "da359f85-7a11-4575-848d-642d1ae0ddbb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ray Fillet, Wave Warrior",
+          "oracle_id": "206913aa-4d73-4465-8311-8054a22c0743",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Roadkill Rodney",
+          "oracle_id": "cd8761ef-b57b-456b-aa12-374ac825087e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rootbound Crag",
+          "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shellshock",
+          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shredder, Shadow Master",
+          "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Splinter & Leo, Father & Son",
+          "oracle_id": "c01095ba-b9c9-44e0-97d1-35cc47c4ed04",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Splinter, Aging Champion",
+          "oracle_id": "45a87131-ae8a-4e6d-9ac0-e52b4795691b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Storm of Steel",
+          "oracle_id": "d5021db4-64d3-4a0f-9167-499ccbe16e1e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Study the Classics",
+          "oracle_id": "bfff503e-3d16-436c-afe5-ec6a03794725",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Super Combo",
+          "oracle_id": "68555673-2833-459a-b415-e2805f837778",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Swift Demise",
+          "oracle_id": "7eaf3fd0-e141-42c2-874d-b471f4a94ad2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sword of Hearth and Home",
+          "oracle_id": "913e6182-706a-4872-8c8a-e146b0ae0738",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tempestra, Dame of Games",
+          "oracle_id": "12401ad1-b5c9-43dc-9389-04aaf5db8b26",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Together Forever",
+          "oracle_id": "36b19ec0-d581-4213-bfae-1d7808a2f60d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tokka & Rahzar, Unsupervised",
+          "oracle_id": "8d857d79-bdb2-4ca3-abd6-7db8f6b3bcfa",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Turtle Tracks",
+          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vanquish the Horde",
+          "oracle_id": "a332e80a-dc51-4dc6-bc85-e114a1c6fdb8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Voracious Hydra",
+          "oracle_id": "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Waste Not",
+          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Wave Goodbye",
+          "oracle_id": "06ef46c6-00ba-40e6-b866-d0095ab83749",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Wooden Cane",
+          "oracle_id": "d41eec6c-de14-4809-abae-b94355674a33",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "April O'Neil, Human Element",
+          "oracle_id": "020963ef-24c0-48cc-8776-bc257df684bc"
+        },
+        {
+          "name": "Arcade Cabinet",
+          "oracle_id": "a8e55287-f0df-46f2-a41d-27bea90216cc"
+        },
+        {
+          "name": "Arcane Signet",
+          "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838"
+        },
+        {
+          "name": "Assassin's Trophy",
+          "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5"
+        },
+        {
+          "name": "Baxter, Fly in the Ointment",
+          "oracle_id": "94551fbd-a72c-4a1f-be01-7ba1c7c03eed"
+        },
+        {
+          "name": "Big Apple, 3 a.m.",
+          "oracle_id": "dd01ef1f-f6be-498f-82e0-dc04833e685f"
+        },
+        {
+          "name": "Big Mother Mouser",
+          "oracle_id": "94751968-e006-45d0-970b-0ed45d28e6cc"
+        },
+        {
+          "name": "Blasphemous Act",
+          "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10"
+        },
+        {
+          "name": "Casey & Raph, Hotheads",
+          "oracle_id": "f20a5297-31ba-4bbd-810e-be23175a116f"
+        },
+        {
+          "name": "Casey Jones, Asphalt Hooligan",
+          "oracle_id": "1eaa37a3-8769-4213-bcd5-39bcf4771273"
+        },
+        {
+          "name": "Casey Jones, Back Alley Brute",
+          "oracle_id": "ab9ff8e9-0ffa-4ccf-a4bf-8505079616f6"
+        },
+        {
+          "name": "Chromatic Lantern",
+          "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900"
+        },
+        {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
+        },
+        {
+          "name": "Command Tower",
+          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
+        },
+        {
+          "name": "Commander's Plate",
+          "oracle_id": "cae166de-e681-40a0-83a8-3c17cf40e2fc"
+        },
+        {
+          "name": "Continue?",
+          "oracle_id": "175c76c8-f36c-4948-aaa8-0208eac5f0d3"
+        },
+        {
+          "name": "Corpsejack Menace",
+          "oracle_id": "ca0cc02b-b106-4eca-9388-d4b48dd3be49"
+        },
+        {
+          "name": "Cultivate",
+          "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a"
+        },
+        {
+          "name": "Definitely Not a Turtle",
+          "oracle_id": "3d8dfd57-7d26-4a3b-a9c3-33077c85b3db"
+        },
+        {
+          "name": "Dimension X Pizzasaur",
+          "oracle_id": "29a9aff7-184c-459d-8002-e0287d978764"
+        },
+        {
+          "name": "Donatello's Science Lesson",
+          "oracle_id": "cd61a01c-dfe1-4c1e-8063-7f90fcd0c452"
+        },
+        {
+          "name": "Donnie & April, Adorkable Duo",
+          "oracle_id": "7b33368f-0668-4233-8bbf-725c66c771cb"
+        },
+        {
+          "name": "Double Jump // Flying Kick",
+          "oracle_id": "cb3072c7-393c-43d9-a2c9-f918bd0fd7be"
+        },
+        {
+          "name": "Dragonskull Summit",
+          "oracle_id": "63398c02-6fb1-481d-9d9f-81063532fbc0"
+        },
+        {
+          "name": "Electric Seaweed",
+          "oracle_id": "a4374baa-a846-4b34-afbf-6bb7feb4648c"
+        },
+        {
+          "name": "Endless Foot Assault",
+          "oracle_id": "77ccafd9-6d76-4658-81ab-bde0454fcc15"
+        },
+        {
+          "name": "Exploding Barrel",
+          "oracle_id": "82800275-1edf-4aa0-af9e-59dea82d7c6a"
+        },
+        {
+          "name": "Fabled Passage",
+          "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54"
+        },
+        {
+          "name": "Fast Forward",
+          "oracle_id": "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f"
+        },
+        {
+          "name": "Foe-liage",
+          "oracle_id": "017cadd8-55ee-497a-84d4-6535173bc1eb"
+        },
+        {
+          "name": "Food Chain",
+          "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7"
+        },
+        {
+          "name": "Foot Chopper",
+          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2"
+        },
+        {
+          "name": "Game Over",
+          "oracle_id": "e326b5a1-f8ce-471b-8663-ec1ba649b24f"
+        },
+        {
+          "name": "Here Comes a New Hero!",
+          "oracle_id": "c4fb12cb-05e1-4df2-b62e-3391621a601b"
+        },
+        {
+          "name": "Heroes in a Half Shell",
+          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4"
+        },
+        {
+          "name": "Hidden Hideout",
+          "oracle_id": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd"
+        },
+        {
+          "name": "High Score",
+          "oracle_id": "d81fc181-ecb0-43a5-88e8-c61aca3428d8"
+        },
+        {
+          "name": "Hinterland Harbor",
+          "oracle_id": "fb5a3403-7f0b-406c-8c4f-d693be010ca6"
+        },
+        {
+          "name": "Irma, Part-Time Mutant",
+          "oracle_id": "deda54da-4fcc-4da3-9337-7768a2db3283"
+        },
+        {
+          "name": "Krang, the All-Powerful",
+          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f"
+        },
+        {
+          "name": "Leatherhead, Iron Gator",
+          "oracle_id": "1e9679e8-bef1-495c-8251-0d87d971e32a"
+        },
+        {
+          "name": "Manhole Cover",
+          "oracle_id": "38f7ff90-4cdf-4403-ad10-1400e05c32e9"
+        },
+        {
+          "name": "Michelangelo, On the Scene",
+          "oracle_id": "e0e3feb8-2add-41c9-839c-587af6ca8f93"
+        },
+        {
+          "name": "Mikey & Mona, Mutant Sitters",
+          "oracle_id": "15e14a91-a596-465f-becc-cef2e7fbbd30"
+        },
+        {
+          "name": "Mole Module",
+          "oracle_id": "ba64d3a9-08b4-4b12-b011-e41b00815277"
+        },
+        {
+          "name": "Mona Lisa, Ever Adaptable",
+          "oracle_id": "9fa38462-57b6-4f2f-a73c-f14a66f56946"
+        },
+        {
+          "name": "Ninja Pizza",
+          "oracle_id": "58c615f3-8c3b-47bf-8032-809fc4232ccb"
+        },
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        },
+        {
+          "name": "Prehistoric Turtlesaurus",
+          "oracle_id": "e00aa7d7-3c11-463d-a7f5-8d001ea5c021"
+        },
+        {
+          "name": "Raphael, Tag Team Tough",
+          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"
+        },
+        {
+          "name": "Rat King, Pale Piper",
+          "oracle_id": "da359f85-7a11-4575-848d-642d1ae0ddbb"
+        },
+        {
+          "name": "Ray Fillet, Wave Warrior",
+          "oracle_id": "206913aa-4d73-4465-8311-8054a22c0743"
+        },
+        {
+          "name": "Roadkill Rodney",
+          "oracle_id": "cd8761ef-b57b-456b-aa12-374ac825087e"
+        },
+        {
+          "name": "Rootbound Crag",
+          "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169"
+        },
+        {
+          "name": "Shellshock",
+          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901"
+        },
+        {
+          "name": "Shredder, Shadow Master",
+          "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee"
+        },
+        {
+          "name": "Splinter & Leo, Father & Son",
+          "oracle_id": "c01095ba-b9c9-44e0-97d1-35cc47c4ed04"
+        },
+        {
+          "name": "Splinter, Aging Champion",
+          "oracle_id": "45a87131-ae8a-4e6d-9ac0-e52b4795691b"
+        },
+        {
+          "name": "Storm of Steel",
+          "oracle_id": "d5021db4-64d3-4a0f-9167-499ccbe16e1e"
+        },
+        {
+          "name": "Study the Classics",
+          "oracle_id": "bfff503e-3d16-436c-afe5-ec6a03794725"
+        },
+        {
+          "name": "Super Combo",
+          "oracle_id": "68555673-2833-459a-b415-e2805f837778"
+        },
+        {
+          "name": "Swift Demise",
+          "oracle_id": "7eaf3fd0-e141-42c2-874d-b471f4a94ad2"
+        },
+        {
+          "name": "Sword of Hearth and Home",
+          "oracle_id": "913e6182-706a-4872-8c8a-e146b0ae0738"
+        },
+        {
+          "name": "Tempestra, Dame of Games",
+          "oracle_id": "12401ad1-b5c9-43dc-9389-04aaf5db8b26"
+        },
+        {
+          "name": "Together Forever",
+          "oracle_id": "36b19ec0-d581-4213-bfae-1d7808a2f60d"
+        },
+        {
+          "name": "Tokka & Rahzar, Unsupervised",
+          "oracle_id": "8d857d79-bdb2-4ca3-abd6-7db8f6b3bcfa"
+        },
+        {
+          "name": "Turtle Tracks",
+          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
+        },
+        {
+          "name": "Vanquish the Horde",
+          "oracle_id": "a332e80a-dc51-4dc6-bc85-e114a1c6fdb8"
+        },
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        },
+        {
+          "name": "Voracious Hydra",
+          "oracle_id": "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3"
+        },
+        {
+          "name": "Waste Not",
+          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105"
+        },
+        {
+          "name": "Wave Goodbye",
+          "oracle_id": "06ef46c6-00ba-40e6-b866-d0095ab83749"
+        },
+        {
+          "name": "Wooden Cane",
+          "oracle_id": "d41eec6c-de14-4809-abae-b94355674a33"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "keyword:partner"
+      ],
+      "ability_clauses": [
+        "partner"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6801,
+      "blocked_cards": [
+        {
+          "name": "April O'Neil, Live on the Scene",
+          "oracle_id": "4900c157-8d9f-4f92-aaca-5246b6e2832e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Bebop, Skull & Crossbones",
+          "oracle_id": "59a405d7-2f28-41b8-a5bb-011f45a5fdf2",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Donatello, the Brains",
+          "oracle_id": "1ba2f763-5895-4663-b38f-95591ebb2ef4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Leonardo, the Balance",
+          "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Michelangelo, the Heart",
+          "oracle_id": "f11e914c-16bc-4836-bc14-bc1b5de9cd87",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Raphael, the Muscle",
+          "oracle_id": "22008c3b-6e15-41cc-a15c-7871495191aa",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rocksteady, Mutant Marauder",
+          "oracle_id": "506a972d-d226-44dc-95b7-a6e7a63d76cd",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Splinter, the Mentor",
+          "oracle_id": "fdcb016e-36e7-46b3-9dff-20b9b9cc421d",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "April O'Neil, Live on the Scene",
+          "oracle_id": "4900c157-8d9f-4f92-aaca-5246b6e2832e"
+        },
+        {
+          "name": "Donatello, the Brains",
+          "oracle_id": "1ba2f763-5895-4663-b38f-95591ebb2ef4"
+        },
+        {
+          "name": "Leonardo, the Balance",
+          "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad"
+        },
+        {
+          "name": "Michelangelo, the Heart",
+          "oracle_id": "f11e914c-16bc-4836-bc14-bc1b5de9cd87"
+        },
+        {
+          "name": "Raphael, the Muscle",
+          "oracle_id": "22008c3b-6e15-41cc-a15c-7871495191aa"
+        },
+        {
+          "name": "Splinter, the Mentor",
+          "oracle_id": "fdcb016e-36e7-46b3-9dff-20b9b9cc421d"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "keyword:partner",
+        "keyword:with"
+      ],
+      "ability_clauses": [
+        "partner with"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 201,
+      "blocked_cards": [
+        {
+          "name": "Bebop, Skull & Crossbones",
+          "oracle_id": "59a405d7-2f28-41b8-a5bb-011f45a5fdf2",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Rocksteady, Mutant Marauder",
+          "oracle_id": "506a972d-d226-44dc-95b7-a6e7a63d76cd",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "keyword:attack",
+        "keyword:dash"
+      ],
+      "ability_clauses": [
+        "dash attack"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Special Move",
+          "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "keyword:foot",
+        "keyword:toss"
+      ],
+      "ability_clauses": [
+        "foot toss"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Special Move",
+          "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "keyword:jump",
+        "keyword:kick"
+      ],
+      "ability_clauses": [
+        "jump kick"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Special Move",
+          "oracle_id": "7564afbb-b29e-4234-a3b2-3354c6f5c90a",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ]
+}

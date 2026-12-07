@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.SOI.equestrian-skill";
+case = "Equestrian Skill gives +3/+3 to enchanted creatures and trample only while the creature is Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified; composes existing typed shapes without new wire vocabulary.
+# Owners: compiler_static::attached_subtype_condition and existing subtype-selected keyword grants.
+# Positive/negative and dynamic-condition proof:
+# foundation.effects.attached-subtype-keywords-change and -rejects-nonhuman-trample.
+tags = ["set:SOI", "Equestrian Skill", "aura", "human", "trample", "power-toughness"];
+covers = ["303.4", "611.3b", "613.4", "702.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 8 };
+  card "Volunteer Militia" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Warrior" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $human_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $elf_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Equestrian Skill" as $human_skill { owner = A; controller = A; zone = A.hand; }
+  card "Equestrian Skill" as $elf_skill { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $human_skill targeting $human;
+  A cast $elf_skill targeting $elf;
+  A attack [$human, $elf] at B hold;
+  B block [$human_blocker -> $human, $elf_blocker -> $elf];
+  A assign combat_damage from $human = [$human_blocker: 1, B: 3];
+}

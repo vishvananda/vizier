@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.ULG.urza-s-blueprints";
+case = "Urza's Blueprints draws a card immediately and pays its six-mana echo cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Urza's Blueprints", "echo", "artifact", "activation", "draw"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.30a", "602.2", "121.1"];
+
+state {
+  card "Ornithopter" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Blueprints" as $echo {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana B = { colorless: 6 };
+
+  card "Urza's Blueprints" as $source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

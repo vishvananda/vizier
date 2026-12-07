@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.attached-subtype-keywords-change";
+case = "Attached subtype keywords follow type changes and restore after the type-changing Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified; reuses existing Aura predicates and continuous selectors.
+tags = ["foundation:5", "attachment", "oracle-parser", "continuous-effect"];
+covers = ["303.4", "611.3b", "613.1d", "613.1f", "702.19b"];
+
+definitions {
+  card @frog { name = "Generic Frog Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature is a Frog with base power and toughness 2/3."; }
+  card @human_aura { name = "Generic Human Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature is a Human with base power and toughness 2/3."; }
+  card @human { name = "Generic Human"; types = [creature]; subtypes = [human]; power = 1; toughness = 2; }
+  card @elf { name = "Generic Elf"; types = [creature]; subtypes = [elf]; power = 2; toughness = 3; }
+}
+state {
+  mana A = { white: 1, colorless: 9, green: 3 };
+  card @human as $lost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @elf as $gained { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @human as $restored { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $lost_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $gained_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $restored_blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Equestrian Skill" as $lost_skill targeting $lost;
+  A cast "Equestrian Skill" as $gained_skill targeting $gained;
+  A cast "Equestrian Skill" as $restored_skill targeting $restored;
+  A cast @frog as $frog targeting $lost;
+  A cast @human_aura as $human_aura targeting $gained;
+  A cast @frog as $removed_frog targeting $restored;
+  A cast "Demystify" as $removal targeting $removed_frog;
+  A attack [$lost, $gained, $restored] at B hold;
+  B block [$lost_blocker -> $lost, $gained_blocker -> $gained, $restored_blocker -> $restored];
+  A assign combat_damage from $gained = [$gained_blocker: 1, B: 4];
+  A assign combat_damage from $restored = [$restored_blocker: 1, B: 3];
+}

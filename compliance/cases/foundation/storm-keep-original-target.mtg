@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.storm.keep_original_target";
+case = "Keeping the original target is permitted even when the copy makes it illegal for the original";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "storm", "spell-copy", "stack"];
+covers = ["702.40a", "707.10"];
+
+state {
+  mana A = { colorless: 5, red: 2, white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "2145329d-49df-4f4a-b7d7-3cc2f64639d3" as $subject { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $first { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $original { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $replacement { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A cast $subject targeting $original hold;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

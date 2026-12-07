@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ULG.eviscerator";
+case = "Eviscerator loses its controller 5 life, prevents white damage, and takes nonwhite damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Eviscerator", "creature", "protection", "white", "triggered-ability", "life-loss"];
+covers = ["119.3", "603.2", "702.16"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Eviscerator" as $eviscerator { owner = A; controller = A; zone = A.hand; }
+  card "Rockcaster Platoon" as $platoon { owner = A; controller = A; zone = battlefield; }
+  card "Nightscape Master" as $master { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wind Drake" as $unprotected { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 5, blue: 1, red: 2, green: 1, colorless: 4 };
+}
+
+actions {
+  A cast $eviscerator;
+  A cast "Jump" as $flying targeting $eviscerator;
+  A activate $platoon ability printed 1;
+  A activate $master ability printed 2 targeting $eviscerator;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M20.thicket-crasher";
+case = "Thicket Crasher grants trample to other Elementals and uses trample itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Thicket Crasher", "trample", "other", "Elemental", "combat"];
+covers = ["702.19a", "702.19b"];
+
+state {
+  card "Thicket Crasher" as $crasher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rotted Hulk" as $elemental { counters = {"-0/-1": 1, "-0/-2": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$crasher, $elemental, $plain] at B hold;
+  B block [$blocker -> $elemental, $second -> $crasher, $third -> $plain];
+  A assign combat_damage from $crasher = [$second: 1, B: 3];
+  A assign combat_damage from $elemental = [$blocker: 1, B: 1];
+}

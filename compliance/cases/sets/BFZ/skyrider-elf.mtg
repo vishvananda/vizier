@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BFZ.skyrider-elf";
+case = "Skyrider Elf counts actual casting colors and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "107.3a", "122.1", "509.1b", "702.9b"];
+
+state {
+  card "Crimson Kobolds" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $draw { owner = B; zone = library; }
+  card "Updraft Elemental" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Skyrider Elf" as $subject { owner = A; zone = hand; }
+  mana A = { green: 1, blue: 1, red: 1 };
+}
+
+actions {
+  A cast $subject choosing { variable x = 1; };
+  A attack [$advance] at B;
+  B attack [$flyer] at A hold;
+  A block [$subject -> $flyer];
+}

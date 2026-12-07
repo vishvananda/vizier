@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Koth's Courier",
+  "oracle_id": "59f57c25-ebb7-49df-8cdd-c6f069d1358d",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.MBS.koth-s-courier",
+    "set.MBS.koth-s-courier.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.koth-s-courier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MBS.koth-s-courier.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

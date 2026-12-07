@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Defend the Campus",
+  "oracle_id": "274c2781-f40a-49b4-a039-669739beaab6",
+  "collector_numbers": [
+    "186"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_more.choose_one_near_miss",
+    "foundation.effects.destroy_power_greater_beyond",
+    "foundation.effects.destroy_power_greater_equal",
+    "foundation.effects.destroy_power_greater_near_miss",
+    "foundation.effects.destroy_power_greater_noncreature",
+    "foundation.effects.destroy_power_greater_rechecks",
+    "foundation.effects.temporary_pump_treasure.expires"
+  ],
+  "set_cases": [
+    "set.STX.defend-the-campus"
+  ]
+}

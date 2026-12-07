@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Pig",
+  "oracle_id": "eb0a0515-7fa4-4319-9fc3-7a31c608ce9b",
+  "collector_numbers": [
+    "97"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-pig",
+    "set.PTK.zodiac-pig.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-pig",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Boar\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-pig.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

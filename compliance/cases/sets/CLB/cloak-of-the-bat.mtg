@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.CLB.cloak-of-the-bat";
+case = "Cloak of the Bat equips a creature and grants flying and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Cloak of the Bat", "equipment", "equip", "flying", "haste"];
+covers = ["702.6", "702.9", "702.10"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Balduvian Bears" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = 1; }
+  card "Cloak of the Bat" as $equipment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+}

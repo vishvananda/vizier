@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.aura_granted_step_token";
+case = "An Aura grants upkeep and end-step token abilities to its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "granted-ability", "upkeep", "end-step", "create-token"];
+covers = ["303.4a", "603.2", "111.1"];
+
+definitions {
+  card @aura {
+    name = "Generic Step Token Aura";
+    types = [enchantment];
+    subtypes = [aura];
+    oracle_text = "Enchant creature\nEnchanted creature has \"At the beginning of your end step, create a 1/1 white Human creature token.\"\nEnchanted creature has \"At the beginning of your upkeep, create a 1/1 white Human creature token.\"";
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cabal Evangel" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cabal Evangel" as $b_draw { owner = B; zone = library; }
+  card "Cabal Evangel" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast @aura as $aura targeting $host;
+  B attack [] at A;
+  A attack [] at B hold;
+}

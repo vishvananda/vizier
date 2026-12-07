@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.NPH.urabrask-the-hidden";
+case = "Urabrask gives a newly cast creature haste and makes an opponent's flash creature enter tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Urabrask the Hidden", "haste", "opponents", "enters-tapped"];
+covers = ["302.6", "508.1a", "611.3b", "614.1", "702.10a"];
+
+# Recipient impact: composes existing continuous haste and opponent-only entry replacement.
+# Owners: compiler_continuous_effect.rs and game/entry_restriction.rs.
+# Native positive/negative proof: surveyed_land_packet_tests; recipient support is unverified on this base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Urabrask the Hidden" as $urabrask { owner = A; controller = A; zone = A.hand; }
+  mana A = { colorless: 5, red: 2, green: 1, black: 1 };
+  card "Forest" as $b_forest { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Forest" as $top;
+  }
+}
+
+actions {
+  A cast $urabrask;
+  A cast "Sinister Starfish" as $haste_probe;
+  A activate $haste_probe ability printed 1;
+  A choose for $haste_probe choice 0 = $top;
+  A cast "Balduvian Bears" as $attacker;
+  A attack [$urabrask, $attacker] at B;
+  A pass priority;
+  B cast "Ashcoat Bear" as $flash_probe;
+  A pass priority;
+  B cast "Goblin Firebomb" as $flash_artifact;
+}

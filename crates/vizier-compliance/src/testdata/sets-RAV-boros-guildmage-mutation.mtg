@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.RAV.boros-guildmage";
+case = "Boros Guildmage grants haste and first strike until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Boros Guildmage", "haste", "first-strike", "activated-ability", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "702.7", "702.10a"];
+
+definitions {}
+
+state {
+  card "Boros Guildmage" as $mage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Memnite" as $haste_target { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $strike_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $haste_target;
+  A activate $mage ability printed 1 targeting $haste_target;
+  A activate $mage ability printed 2 targeting $strike_target;
+  A attack [$haste_target, $strike_target] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $strike_target];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

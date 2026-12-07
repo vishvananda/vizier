@@ -1,0 +1,4539 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 101,
+    "evidence_manifest": 1
+  },
+  "card_count": 165,
+  "status_counts": {
+    "parsed": 44,
+    "unsupported": 121
+  },
+  "cards": [
+    {
+      "name": "Akki Blizzard-Herder",
+      "oracle_id": "16fe1f04-9bbf-43a3-ab14-395fdf4a3a43",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Akki Raider",
+      "oracle_id": "bf9c5c0d-86a5-467a-863c-653279f2e6e7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ashen Monstrosity",
+      "oracle_id": "01906aae-fc53-40b0-a386-dae43e4f437f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Aura Barbs",
+      "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Baku Altar",
+      "oracle_id": "8443b8c2-d0ab-4fb1-ad35-7e5e4cb345b6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bile Urchin",
+      "oracle_id": "7d406aa7-636a-45c1-903f-11c2ce2ef3e3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blademane Baku",
+      "oracle_id": "9ca64b8e-e9d2-41b3-b229-6fcdc48a8371",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Blazing Shoal",
+      "oracle_id": "ccba143d-ed9b-4044-bdad-f010a0e38e47",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Blessing of Leeches",
+      "oracle_id": "923b725a-e189-4b61-b01a-c5056f1328ba",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blinding Powder",
+      "oracle_id": "75e13f7f-aded-405c-97ce-124fa0cb1929",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Body of Jukai",
+      "oracle_id": "90d33e75-17bd-4fc9-82f5-eff254135df5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Budoka Pupil // Ichiga, Who Topples Oaks",
+      "oracle_id": "6f571092-7244-4223-aa14-f5133cc000d8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Call for Blood",
+      "oracle_id": "f2782c21-ed99-4821-8938-cc539e783ec7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast casting cost or spell body",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Callow Jushi // Jaraku the Interloper",
+      "oracle_id": "7ceaddba-6301-45f8-86a1-ad4c6e6d3297",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Child of Thorns",
+      "oracle_id": "f94002a1-582f-4b9d-a4f7-dae816f21c1d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Chisei, Heart of Oceans",
+      "oracle_id": "f91407fe-3c3b-4ffc-81de-cb8c5b0fe526",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Clash of Realities",
+      "oracle_id": "7ab18e48-f935-405b-8658-b49052d20529",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Crack the Earth",
+      "oracle_id": "eb107601-f4ff-4504-9e3f-3de63b0d9e6b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Crawling Filth",
+      "oracle_id": "d76522e0-324f-4ec9-b36e-0fe7448aae69",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cunning Bandit // Azamuki, Treachery Incarnate",
+      "oracle_id": "3d416f83-32b8-4dad-8e4d-3acd182bbe44",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Day of Destiny",
+      "oracle_id": "64247fcb-0e1b-48c9-bdac-769d7edd8d1d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Disrupting Shoal",
+      "oracle_id": "2912d93d-ed51-41ef-b64f-3cb6581c09e5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Empty-Shrine Kannushi",
+      "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Enshrined Memories",
+      "oracle_id": "7b77fb85-a6d8-4f3e-8493-99ec5b5a6d67",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Eradicate",
+      "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Faithful Squire // Kaiso, Memory of Loyalty",
+      "oracle_id": "2358ffc2-6663-4ef3-b3a4-b036a4733ac6",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Final Judgment",
+      "oracle_id": "69ef9308-bc25-4f3c-a5fd-1ebaed6e4842",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "First Volley",
+      "oracle_id": "b6a89457-1581-46d4-b75b-c5b8704d9f6f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Flames of the Blood Hand",
+      "oracle_id": "4e9df979-c1c2-4de1-944e-c5e2d782e66e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Floodbringer",
+      "oracle_id": "6c8bba8b-44de-4bbf-bf6a-3045e7313995",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Forked-Branch Garami",
+      "oracle_id": "c918baa5-0e7c-4df2-8567-64a7fbef4df8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Frost Ogre",
+      "oracle_id": "b039997c-2115-4f6d-9f7b-0ad35a4796a6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Frostling",
+      "oracle_id": "6f6ac768-4c97-44db-933a-f2d442e7f665",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fumiko the Lowblood",
+      "oracle_id": "cba58942-b98c-45aa-8651-7dc666e31c93",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Genju of the Cedars",
+      "oracle_id": "ada3c285-3449-4037-8b44-42e128456a65",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Genju of the Falls",
+      "oracle_id": "c546747a-1935-4c59-a45f-cad7da41fe38",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Genju of the Fens",
+      "oracle_id": "f6c9c0e6-b851-4ede-8d7a-190c7cfd9051",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Genju of the Fields",
+      "oracle_id": "5cd35d18-115b-4d7c-8d05-3d4c8303f46e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Genju of the Realm",
+      "oracle_id": "1da3a0c0-43f0-4feb-b20a-414b023e710c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Genju of the Spires",
+      "oracle_id": "c040882e-48ba-469e-9fc6-02e8b68dd58c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gnarled Mass",
+      "oracle_id": "18202185-f9d4-446a-b34e-fae9800240f9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Goblin Cohort",
+      "oracle_id": "88f9a7e3-0b35-43e4-b16a-19c54a1e4e2c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Gods' Eye, Gate to the Reikai",
+      "oracle_id": "a66008c9-1ede-4dcf-8d35-6c0ed2390996",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Goryo's Vengeance",
+      "oracle_id": "3ea3c681-f0ad-45a2-bc25-2813efd8d560",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Harbinger of Spring",
+      "oracle_id": "11c2e14c-cee5-480d-b1be-a6b7e245332a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Heart of Light",
+      "oracle_id": "634d0256-849d-4ef7-b070-b6b8f3242e00",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Heartless Hidetsugu",
+      "oracle_id": "b68e965a-96f4-447a-99be-35dbd27846e9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Heed the Mists",
+      "oracle_id": "49330aaf-c005-4e07-ae3a-2579bea3c326",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hero's Demise",
+      "oracle_id": "69ec0b59-a0aa-4878-a3b3-130cea18fee0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Higure, the Still Wind",
+      "oracle_id": "01197456-62f1-4bc0-9f2f-127f97f9b05d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hired Muscle // Scarmaker",
+      "oracle_id": "ea31c9a4-af4f-4cab-b53c-77ef4241d4a6",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hokori, Dust Drinker",
+      "oracle_id": "d2aaf485-8c74-4a27-b80b-f600c20d8b9c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Horobi's Whisper",
+      "oracle_id": "2447f1f4-3569-4afb-a119-2ad9778eaf39",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hundred-Talon Strike",
+      "oracle_id": "fbfaf009-8276-4687-a3db-5a71dc13f174",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "In the Web of War",
+      "oracle_id": "9629e6b7-75e1-4447-bf20-4d4a43d6f60a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Indebted Samurai",
+      "oracle_id": "fee392d9-a961-4f41-81ba-ab1b87c931fa",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ink-Eyes, Servant of Oni",
+      "oracle_id": "5d520476-740a-4005-801e-472b24fa6497",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ire of Kaminari",
+      "oracle_id": "4870ec65-8067-45fb-b7ec-a6eca87c7e77",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Isao, Enlightened Bushi",
+      "oracle_id": "15ec1bfc-b0a0-4058-87bb-8dbaf17b7f3b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ishi-Ishi, Akki Crackshot",
+      "oracle_id": "30265fce-28e6-4994-83f7-0e4c4b22df35",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Iwamori of the Open Fist",
+      "oracle_id": "35734003-0c94-4a0c-9441-ab989e73bb11",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Jetting Glasskite",
+      "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kaijin of the Vanishing Touch",
+      "oracle_id": "cd8bab2c-b04f-43a2-9786-df5f7411bf16",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kami of False Hope",
+      "oracle_id": "49984248-4800-4f46-933a-fedd970ae910",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kami of Tattered Shoji",
+      "oracle_id": "a7cb1da6-e56a-42b6-8087-cf822783373f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kami of the Honored Dead",
+      "oracle_id": "be6d78c7-b7fb-46a9-99ea-f10d21c3da58",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kentaro, the Smiling Cat",
+      "oracle_id": "bfaf20a7-a11c-4f57-8eb6-b03b5223704d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kira, Great Glass-Spinner",
+      "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kitsune Palliator",
+      "oracle_id": "ed854708-5a65-4293-bebc-d7c639407ba5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kodama of the Center Tree",
+      "oracle_id": "88188cc1-3211-4bf8-a591-613b66192695",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kumano's Blessing",
+      "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kyoki, Sanity's Eclipse",
+      "oracle_id": "f5240f9a-597b-43e7-9876-74559df1354e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Lifegift",
+      "oracle_id": "c99d4be7-244c-4fb5-877a-8aee961a2666",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Lifespinner",
+      "oracle_id": "0fb26acd-891d-471d-98d8-73c6f940052b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Loam Dweller",
+      "oracle_id": "a61f7653-4c55-472f-b37c-617b94d0fecd",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mannichi, the Fevered Dream",
+      "oracle_id": "3aafbf63-35c0-4f62-9281-a4d460e8d6f3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mark of Sakiko",
+      "oracle_id": "18a98d44-54ee-4d6d-ab32-27e294ac8995",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mark of the Oni",
+      "oracle_id": "4ce00fdf-c4da-492a-81c9-8c93dd0bf620",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Matsu-Tribe Sniper",
+      "oracle_id": "c20728ac-c01c-470f-a43b-de6104836645",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mending Hands",
+      "oracle_id": "a612f30d-cd55-438b-a7de-8c80509183aa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Minamo Sightbender",
+      "oracle_id": "c4f1d8c8-29e5-43fe-8281-7d42d0173dc5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Minamo's Meddling",
+      "oracle_id": "6c7239b0-e67f-4848-b244-8be9915bd2dc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mirror Gallery",
+      "oracle_id": "7c9c3060-ca9d-4868-84c6-2a95b0fa8885",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mistblade Shinobi",
+      "oracle_id": "16856e22-6f9e-4f8e-b4ee-622a7c2ee453",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Moonlit Strider",
+      "oracle_id": "8524a6a9-4d4c-4796-aad3-0f08f825a239",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Neko-Te",
+      "oracle_id": "a1d2944e-6668-4157-aac5-54572759c05c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Nezumi Shadow-Watcher",
+      "oracle_id": "3eae5419-b686-4321-a89d-cb602c487bfc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ninja of the Deep Hours",
+      "oracle_id": "1f3c2b00-0000-4ae1-9650-9553accac52e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Nourishing Shoal",
+      "oracle_id": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ogre Marauder",
+      "oracle_id": "d9dafa31-41ea-4f1c-bc63-ec84b01d57fa",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ogre Recluse",
+      "oracle_id": "17ff0155-0006-464a-a65f-b8e1b9aeba0b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Okiba-Gang Shinobi",
+      "oracle_id": "efe3b58f-6f83-45d5-beb1-7dde1cae9dd7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Opal-Eye, Konda's Yojimbo",
+      "oracle_id": "e4acac65-112b-48fc-bea3-44747c1389a3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Orb of Dreams",
+      "oracle_id": "2c24b7c3-7c90-4109-a4aa-d9cae6febf34",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ornate Kanzashi",
+      "oracle_id": "3c41c666-5cf4-4f35-9cb8-c41f1f78f31e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Overblaze",
+      "oracle_id": "543599e2-8312-43a6-ab26-0be17e690d4f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Oyobi, Who Split the Heavens",
+      "oracle_id": "df5c1f34-94e4-4f89-b1af-943c430862d0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Patron of the Akki",
+      "oracle_id": "38dd86a2-652c-42b7-9b21-2fad059cc706",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "offering",
+          "semantic_fragments": [
+            "keyword:offering"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Patron of the Kitsune",
+      "oracle_id": "e75356a8-6268-4355-a0bd-114a5243d527",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "offering",
+          "semantic_fragments": [
+            "keyword:offering"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Patron of the Moon",
+      "oracle_id": "e514546a-ca03-48ba-90e1-7a0e145137f2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "offering",
+          "semantic_fragments": [
+            "keyword:offering"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Patron of the Nezumi",
+      "oracle_id": "038a8b6b-4529-4e06-bdff-9ee7ba291776",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "offering",
+          "semantic_fragments": [
+            "keyword:offering"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Patron of the Orochi",
+      "oracle_id": "e245f2f6-2b5b-41bc-88b3-5b41ca813c5e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_keyword",
+          "ability_clause": "offering",
+          "semantic_fragments": [
+            "keyword:offering"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Petalmane Baku",
+      "oracle_id": "f73f8eca-55fe-418f-a244-29ef82cfc47c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Phantom Wings",
+      "oracle_id": "9da74f0f-143d-4db2-81eb-c7873744a2d0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Psychic Spear",
+      "oracle_id": "284b0605-4b33-499e-aff3-e8b9edcce39b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Pus Kami",
+      "oracle_id": "9b2471d4-2821-4220-becc-94bebfdc456f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Quash",
+      "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Quillmane Baku",
+      "oracle_id": "736168bb-0a5c-4b29-9f82-1319cd112873",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Reduce to Dreams",
+      "oracle_id": "85bac6ad-b63a-4068-a813-ad685966e171",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ribbons of the Reikai",
+      "oracle_id": "22b76ab7-9658-41a3-b8bb-fc02de0631a4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Roar of Jukai",
+      "oracle_id": "d611c594-dd2d-4f4b-a958-1f05f22f7f36",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ronin Cliffrider",
+      "oracle_id": "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ronin Warclub",
+      "oracle_id": "11b969f2-ff68-4c9e-b3f3-839736084303",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sakiko, Mother of Summer",
+      "oracle_id": "e4021e30-16bf-4178-9a3b-565bfdce4384",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sakura-Tribe Springcaller",
+      "oracle_id": "675a0eff-4da0-45cd-9371-fca96c313f4c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Scaled Hulk",
+      "oracle_id": "ce4570eb-f637-45d1-afbc-f11357c09bf9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Scour",
+      "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Scourge of Numai",
+      "oracle_id": "540d1878-7afe-48a5-8b40-3dd1b06a024a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Shimmering Glasskite",
+      "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shining Shoal",
+      "oracle_id": "9937dae8-e639-46ad-849b-7e7be93bbbad",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shinka Gatekeeper",
+      "oracle_id": "7792d3af-5c64-4d0a-a2b3-b903d787b0ab",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shirei, Shizo's Caretaker",
+      "oracle_id": "7b5c3d28-6d8b-488b-b088-567b24faadc7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shizuko, Caller of Autumn",
+      "oracle_id": "c4984e18-9caf-4dd0-9c24-e60ccb27e2a0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shuko",
+      "oracle_id": "8abe0577-8fdb-4e4a-a871-01b21732c961",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Shuriken",
+      "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sickening Shoal",
+      "oracle_id": "2da8e9d6-e8a8-46a5-a478-3e81098d2a08",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Silverstorm Samurai",
+      "oracle_id": "3df0a392-bcc1-4456-bd6e-d044bcc83a16",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Skullmane Baku",
+      "oracle_id": "74466fa6-34d9-42f9-8590-c7f1fa672bf5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Skullsnatcher",
+      "oracle_id": "5326381e-e5e7-4c3e-9565-4837b3ffaec0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Slumbering Tora",
+      "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Soratami Mindsweeper",
+      "oracle_id": "2ef6f4d6-f755-4402-8339-2a9b6c86f96c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sosuke's Summons",
+      "oracle_id": "6be663a5-70e2-435a-91ae-16168402787b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sowing Salt",
+      "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Splinter",
+      "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Split-Tail Miko",
+      "oracle_id": "82732de2-b98d-4534-967f-2cf4c9e6bfbe",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stir the Grave",
+      "oracle_id": "296dcc57-5651-4cb1-b89c-fcdd3f5311bd",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Stream of Consciousness",
+      "oracle_id": "9013214f-c066-4a09-871f-e9f8396f38a4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sway of the Stars",
+      "oracle_id": "c4fccdd5-5b51-46b9-9937-9167c108743d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Takeno's Cavalry",
+      "oracle_id": "c5577514-d2af-4904-9f94-b472228c6e3d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Takenuma Bleeder",
+      "oracle_id": "ee397a87-6933-4d2d-aac6-8dc4e96d524b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tallowisp",
+      "oracle_id": "25187c05-ed6a-4690-b92b-89c532fdb780",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Teardrop Kami",
+      "oracle_id": "6f47a67e-1fcd-4f3f-81d0-1a6868606390",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tendo Ice Bridge",
+      "oracle_id": "9e006a4b-8dde-4416-8cb4-8401562d0fd5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Terashi's Grasp",
+      "oracle_id": "d4738552-3a5e-43c5-a975-8b77618bacaf",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Terashi's Verdict",
+      "oracle_id": "28ea1f58-3310-4cf1-a834-40f2cc3b6898",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "That Which Was Taken",
+      "oracle_id": "b3c5b7b6-8002-41f2-87fc-1ed7f9e103ee",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Threads of Disloyalty",
+      "oracle_id": "9d86735c-12e5-457a-beb4-057ab220d18b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Three Tragedies",
+      "oracle_id": "b30e80ef-a4d7-48e2-918e-a347c2d9da59",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Throat Slitter",
+      "oracle_id": "56f782b7-d46c-4aa1-ae16-66d6401c72ae",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Toils of Night and Day",
+      "oracle_id": "a50be01d-821f-4fdc-b12a-4a1a76432a21",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tomorrow, Azami's Familiar",
+      "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Torrent of Stone",
+      "oracle_id": "bc6ee33a-4245-4edb-a6b3-0bdcc2883fbc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Toshiro Umezawa",
+      "oracle_id": "11838086-db2f-4588-ae18-4129c9e2b67d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Traproot Kami",
+      "oracle_id": "ce7d555a-9197-4241-94ee-a164a65099a5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Twist Allegiance",
+      "oracle_id": "5b33f3f0-80d3-4ea2-b73b-74510c9f6071",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte",
+      "oracle_id": "1da10d5c-36a8-473f-a5d4-782ad61d8057",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Unchecked Growth",
+      "oracle_id": "ea4052bc-cd37-467c-9fba-3f1ed537b781",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Uproot",
+      "oracle_id": "891d5c5e-3d4d-4183-b9fd-ab694639d1c3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Veil of Secrecy",
+      "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Vital Surge",
+      "oracle_id": "e19c0205-67e3-4e44-995b-751e18fdaafd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Walker of Secret Ways",
+      "oracle_id": "451a3f52-9810-4137-93b1-9594e7727c29",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ward of Piety",
+      "oracle_id": "0fe4767b-2023-49fc-bc93-b73b43f70b76",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Waxmane Baku",
+      "oracle_id": "bb23221a-f1d0-421d-9769-132e2b26b804",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yomiji, Who Bars the Way",
+      "oracle_id": "438be2fa-5f8d-42ff-894a-671ba4221196",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Yukora, the Prisoner",
+      "oracle_id": "10026343-a8cd-4a99-b4d9-ff7611f52052",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast operands",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 115,
+      "complete_unlock_count": 115,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 126495,
+      "blocked_cards": [
+        {
+          "name": "Akki Blizzard-Herder",
+          "oracle_id": "16fe1f04-9bbf-43a3-ab14-395fdf4a3a43"
+        },
+        {
+          "name": "Akki Raider",
+          "oracle_id": "bf9c5c0d-86a5-467a-863c-653279f2e6e7"
+        },
+        {
+          "name": "Aura Barbs",
+          "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d"
+        },
+        {
+          "name": "Blademane Baku",
+          "oracle_id": "9ca64b8e-e9d2-41b3-b229-6fcdc48a8371"
+        },
+        {
+          "name": "Blazing Shoal",
+          "oracle_id": "ccba143d-ed9b-4044-bdad-f010a0e38e47"
+        },
+        {
+          "name": "Blinding Powder",
+          "oracle_id": "75e13f7f-aded-405c-97ce-124fa0cb1929"
+        },
+        {
+          "name": "Budoka Pupil // Ichiga, Who Topples Oaks",
+          "oracle_id": "6f571092-7244-4223-aa14-f5133cc000d8"
+        },
+        {
+          "name": "Callow Jushi // Jaraku the Interloper",
+          "oracle_id": "7ceaddba-6301-45f8-86a1-ad4c6e6d3297"
+        },
+        {
+          "name": "Chisei, Heart of Oceans",
+          "oracle_id": "f91407fe-3c3b-4ffc-81de-cb8c5b0fe526"
+        },
+        {
+          "name": "Clash of Realities",
+          "oracle_id": "7ab18e48-f935-405b-8658-b49052d20529"
+        },
+        {
+          "name": "Crack the Earth",
+          "oracle_id": "eb107601-f4ff-4504-9e3f-3de63b0d9e6b"
+        },
+        {
+          "name": "Cunning Bandit // Azamuki, Treachery Incarnate",
+          "oracle_id": "3d416f83-32b8-4dad-8e4d-3acd182bbe44"
+        },
+        {
+          "name": "Disrupting Shoal",
+          "oracle_id": "2912d93d-ed51-41ef-b64f-3cb6581c09e5"
+        },
+        {
+          "name": "Empty-Shrine Kannushi",
+          "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064"
+        },
+        {
+          "name": "Enshrined Memories",
+          "oracle_id": "7b77fb85-a6d8-4f3e-8493-99ec5b5a6d67"
+        },
+        {
+          "name": "Eradicate",
+          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661"
+        },
+        {
+          "name": "Faithful Squire // Kaiso, Memory of Loyalty",
+          "oracle_id": "2358ffc2-6663-4ef3-b3a4-b036a4733ac6"
+        },
+        {
+          "name": "Final Judgment",
+          "oracle_id": "69ef9308-bc25-4f3c-a5fd-1ebaed6e4842"
+        },
+        {
+          "name": "First Volley",
+          "oracle_id": "b6a89457-1581-46d4-b75b-c5b8704d9f6f"
+        },
+        {
+          "name": "Flames of the Blood Hand",
+          "oracle_id": "4e9df979-c1c2-4de1-944e-c5e2d782e66e"
+        },
+        {
+          "name": "Floodbringer",
+          "oracle_id": "6c8bba8b-44de-4bbf-bf6a-3045e7313995"
+        },
+        {
+          "name": "Fumiko the Lowblood",
+          "oracle_id": "cba58942-b98c-45aa-8651-7dc666e31c93"
+        },
+        {
+          "name": "Genju of the Realm",
+          "oracle_id": "1da3a0c0-43f0-4feb-b20a-414b023e710c"
+        },
+        {
+          "name": "Goblin Cohort",
+          "oracle_id": "88f9a7e3-0b35-43e4-b16a-19c54a1e4e2c"
+        },
+        {
+          "name": "Goryo's Vengeance",
+          "oracle_id": "3ea3c681-f0ad-45a2-bc25-2813efd8d560"
+        },
+        {
+          "name": "Harbinger of Spring",
+          "oracle_id": "11c2e14c-cee5-480d-b1be-a6b7e245332a"
+        },
+        {
+          "name": "Heartless Hidetsugu",
+          "oracle_id": "b68e965a-96f4-447a-99be-35dbd27846e9"
+        },
+        {
+          "name": "Heed the Mists",
+          "oracle_id": "49330aaf-c005-4e07-ae3a-2579bea3c326"
+        },
+        {
+          "name": "Hero's Demise",
+          "oracle_id": "69ec0b59-a0aa-4878-a3b3-130cea18fee0"
+        },
+        {
+          "name": "Higure, the Still Wind",
+          "oracle_id": "01197456-62f1-4bc0-9f2f-127f97f9b05d"
+        },
+        {
+          "name": "Hired Muscle // Scarmaker",
+          "oracle_id": "ea31c9a4-af4f-4cab-b53c-77ef4241d4a6"
+        },
+        {
+          "name": "Hokori, Dust Drinker",
+          "oracle_id": "d2aaf485-8c74-4a27-b80b-f600c20d8b9c"
+        },
+        {
+          "name": "Hundred-Talon Strike",
+          "oracle_id": "fbfaf009-8276-4687-a3db-5a71dc13f174"
+        },
+        {
+          "name": "In the Web of War",
+          "oracle_id": "9629e6b7-75e1-4447-bf20-4d4a43d6f60a"
+        },
+        {
+          "name": "Indebted Samurai",
+          "oracle_id": "fee392d9-a961-4f41-81ba-ab1b87c931fa"
+        },
+        {
+          "name": "Ink-Eyes, Servant of Oni",
+          "oracle_id": "5d520476-740a-4005-801e-472b24fa6497"
+        },
+        {
+          "name": "Ire of Kaminari",
+          "oracle_id": "4870ec65-8067-45fb-b7ec-a6eca87c7e77"
+        },
+        {
+          "name": "Iwamori of the Open Fist",
+          "oracle_id": "35734003-0c94-4a0c-9441-ab989e73bb11"
+        },
+        {
+          "name": "Jetting Glasskite",
+          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7"
+        },
+        {
+          "name": "Kaijin of the Vanishing Touch",
+          "oracle_id": "cd8bab2c-b04f-43a2-9786-df5f7411bf16"
+        },
+        {
+          "name": "Kami of Tattered Shoji",
+          "oracle_id": "a7cb1da6-e56a-42b6-8087-cf822783373f"
+        },
+        {
+          "name": "Kami of the Honored Dead",
+          "oracle_id": "be6d78c7-b7fb-46a9-99ea-f10d21c3da58"
+        },
+        {
+          "name": "Kentaro, the Smiling Cat",
+          "oracle_id": "bfaf20a7-a11c-4f57-8eb6-b03b5223704d"
+        },
+        {
+          "name": "Kira, Great Glass-Spinner",
+          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
+        },
+        {
+          "name": "Kitsune Palliator",
+          "oracle_id": "ed854708-5a65-4293-bebc-d7c639407ba5"
+        },
+        {
+          "name": "Kodama of the Center Tree",
+          "oracle_id": "88188cc1-3211-4bf8-a591-613b66192695"
+        },
+        {
+          "name": "Kumano's Blessing",
+          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549"
+        },
+        {
+          "name": "Kyoki, Sanity's Eclipse",
+          "oracle_id": "f5240f9a-597b-43e7-9876-74559df1354e"
+        },
+        {
+          "name": "Lifegift",
+          "oracle_id": "c99d4be7-244c-4fb5-877a-8aee961a2666"
+        },
+        {
+          "name": "Lifespinner",
+          "oracle_id": "0fb26acd-891d-471d-98d8-73c6f940052b"
+        },
+        {
+          "name": "Loam Dweller",
+          "oracle_id": "a61f7653-4c55-472f-b37c-617b94d0fecd"
+        },
+        {
+          "name": "Mannichi, the Fevered Dream",
+          "oracle_id": "3aafbf63-35c0-4f62-9281-a4d460e8d6f3"
+        },
+        {
+          "name": "Mark of the Oni",
+          "oracle_id": "4ce00fdf-c4da-492a-81c9-8c93dd0bf620"
+        },
+        {
+          "name": "Matsu-Tribe Sniper",
+          "oracle_id": "c20728ac-c01c-470f-a43b-de6104836645"
+        },
+        {
+          "name": "Minamo Sightbender",
+          "oracle_id": "c4f1d8c8-29e5-43fe-8281-7d42d0173dc5"
+        },
+        {
+          "name": "Minamo's Meddling",
+          "oracle_id": "6c7239b0-e67f-4848-b244-8be9915bd2dc"
+        },
+        {
+          "name": "Mirror Gallery",
+          "oracle_id": "7c9c3060-ca9d-4868-84c6-2a95b0fa8885"
+        },
+        {
+          "name": "Mistblade Shinobi",
+          "oracle_id": "16856e22-6f9e-4f8e-b4ee-622a7c2ee453"
+        },
+        {
+          "name": "Moonlit Strider",
+          "oracle_id": "8524a6a9-4d4c-4796-aad3-0f08f825a239"
+        },
+        {
+          "name": "Neko-Te",
+          "oracle_id": "a1d2944e-6668-4157-aac5-54572759c05c"
+        },
+        {
+          "name": "Nourishing Shoal",
+          "oracle_id": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0"
+        },
+        {
+          "name": "Ogre Marauder",
+          "oracle_id": "d9dafa31-41ea-4f1c-bc63-ec84b01d57fa"
+        },
+        {
+          "name": "Ogre Recluse",
+          "oracle_id": "17ff0155-0006-464a-a65f-b8e1b9aeba0b"
+        },
+        {
+          "name": "Okiba-Gang Shinobi",
+          "oracle_id": "efe3b58f-6f83-45d5-beb1-7dde1cae9dd7"
+        },
+        {
+          "name": "Opal-Eye, Konda's Yojimbo",
+          "oracle_id": "e4acac65-112b-48fc-bea3-44747c1389a3"
+        },
+        {
+          "name": "Ornate Kanzashi",
+          "oracle_id": "3c41c666-5cf4-4f35-9cb8-c41f1f78f31e"
+        },
+        {
+          "name": "Overblaze",
+          "oracle_id": "543599e2-8312-43a6-ab26-0be17e690d4f"
+        },
+        {
+          "name": "Petalmane Baku",
+          "oracle_id": "f73f8eca-55fe-418f-a244-29ef82cfc47c"
+        },
+        {
+          "name": "Psychic Spear",
+          "oracle_id": "284b0605-4b33-499e-aff3-e8b9edcce39b"
+        },
+        {
+          "name": "Quash",
+          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e"
+        },
+        {
+          "name": "Quillmane Baku",
+          "oracle_id": "736168bb-0a5c-4b29-9f82-1319cd112873"
+        },
+        {
+          "name": "Reduce to Dreams",
+          "oracle_id": "85bac6ad-b63a-4068-a813-ad685966e171"
+        },
+        {
+          "name": "Roar of Jukai",
+          "oracle_id": "d611c594-dd2d-4f4b-a958-1f05f22f7f36"
+        },
+        {
+          "name": "Ronin Cliffrider",
+          "oracle_id": "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158"
+        },
+        {
+          "name": "Ronin Warclub",
+          "oracle_id": "11b969f2-ff68-4c9e-b3f3-839736084303"
+        },
+        {
+          "name": "Sakiko, Mother of Summer",
+          "oracle_id": "e4021e30-16bf-4178-9a3b-565bfdce4384"
+        },
+        {
+          "name": "Sakura-Tribe Springcaller",
+          "oracle_id": "675a0eff-4da0-45cd-9371-fca96c313f4c"
+        },
+        {
+          "name": "Scaled Hulk",
+          "oracle_id": "ce4570eb-f637-45d1-afbc-f11357c09bf9"
+        },
+        {
+          "name": "Scour",
+          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db"
+        },
+        {
+          "name": "Shimmering Glasskite",
+          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e"
+        },
+        {
+          "name": "Shining Shoal",
+          "oracle_id": "9937dae8-e639-46ad-849b-7e7be93bbbad"
+        },
+        {
+          "name": "Shinka Gatekeeper",
+          "oracle_id": "7792d3af-5c64-4d0a-a2b3-b903d787b0ab"
+        },
+        {
+          "name": "Shirei, Shizo's Caretaker",
+          "oracle_id": "7b5c3d28-6d8b-488b-b088-567b24faadc7"
+        },
+        {
+          "name": "Shizuko, Caller of Autumn",
+          "oracle_id": "c4984e18-9caf-4dd0-9c24-e60ccb27e2a0"
+        },
+        {
+          "name": "Shuriken",
+          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
+        },
+        {
+          "name": "Sickening Shoal",
+          "oracle_id": "2da8e9d6-e8a8-46a5-a478-3e81098d2a08"
+        },
+        {
+          "name": "Skullmane Baku",
+          "oracle_id": "74466fa6-34d9-42f9-8590-c7f1fa672bf5"
+        },
+        {
+          "name": "Skullsnatcher",
+          "oracle_id": "5326381e-e5e7-4c3e-9565-4837b3ffaec0"
+        },
+        {
+          "name": "Slumbering Tora",
+          "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80"
+        },
+        {
+          "name": "Soratami Mindsweeper",
+          "oracle_id": "2ef6f4d6-f755-4402-8339-2a9b6c86f96c"
+        },
+        {
+          "name": "Sosuke's Summons",
+          "oracle_id": "6be663a5-70e2-435a-91ae-16168402787b"
+        },
+        {
+          "name": "Sowing Salt",
+          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718"
+        },
+        {
+          "name": "Splinter",
+          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504"
+        },
+        {
+          "name": "Stir the Grave",
+          "oracle_id": "296dcc57-5651-4cb1-b89c-fcdd3f5311bd"
+        },
+        {
+          "name": "Stream of Consciousness",
+          "oracle_id": "9013214f-c066-4a09-871f-e9f8396f38a4"
+        },
+        {
+          "name": "Sway of the Stars",
+          "oracle_id": "c4fccdd5-5b51-46b9-9937-9167c108743d"
+        },
+        {
+          "name": "Takeno's Cavalry",
+          "oracle_id": "c5577514-d2af-4904-9f94-b472228c6e3d"
+        },
+        {
+          "name": "Takenuma Bleeder",
+          "oracle_id": "ee397a87-6933-4d2d-aac6-8dc4e96d524b"
+        },
+        {
+          "name": "Tallowisp",
+          "oracle_id": "25187c05-ed6a-4690-b92b-89c532fdb780"
+        },
+        {
+          "name": "Teardrop Kami",
+          "oracle_id": "6f47a67e-1fcd-4f3f-81d0-1a6868606390"
+        },
+        {
+          "name": "Terashi's Grasp",
+          "oracle_id": "d4738552-3a5e-43c5-a975-8b77618bacaf"
+        },
+        {
+          "name": "Terashi's Verdict",
+          "oracle_id": "28ea1f58-3310-4cf1-a834-40f2cc3b6898"
+        },
+        {
+          "name": "That Which Was Taken",
+          "oracle_id": "b3c5b7b6-8002-41f2-87fc-1ed7f9e103ee"
+        },
+        {
+          "name": "Throat Slitter",
+          "oracle_id": "56f782b7-d46c-4aa1-ae16-66d6401c72ae"
+        },
+        {
+          "name": "Toils of Night and Day",
+          "oracle_id": "a50be01d-821f-4fdc-b12a-4a1a76432a21"
+        },
+        {
+          "name": "Tomorrow, Azami's Familiar",
+          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c"
+        },
+        {
+          "name": "Toshiro Umezawa",
+          "oracle_id": "11838086-db2f-4588-ae18-4129c9e2b67d"
+        },
+        {
+          "name": "Traproot Kami",
+          "oracle_id": "ce7d555a-9197-4241-94ee-a164a65099a5"
+        },
+        {
+          "name": "Twist Allegiance",
+          "oracle_id": "5b33f3f0-80d3-4ea2-b73b-74510c9f6071"
+        },
+        {
+          "name": "Umezawa's Jitte",
+          "oracle_id": "1da10d5c-36a8-473f-a5d4-782ad61d8057"
+        },
+        {
+          "name": "Unchecked Growth",
+          "oracle_id": "ea4052bc-cd37-467c-9fba-3f1ed537b781"
+        },
+        {
+          "name": "Veil of Secrecy",
+          "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048"
+        },
+        {
+          "name": "Walker of Secret Ways",
+          "oracle_id": "451a3f52-9810-4137-93b1-9594e7727c29"
+        },
+        {
+          "name": "Yomiji, Who Bars the Way",
+          "oracle_id": "438be2fa-5f8d-42ff-894a-671ba4221196"
+        },
+        {
+          "name": "Yukora, the Prisoner",
+          "oracle_id": "10026343-a8cd-4a99-b4d9-ff7611f52052"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Akki Blizzard-Herder",
+          "oracle_id": "16fe1f04-9bbf-43a3-ab14-395fdf4a3a43"
+        },
+        {
+          "name": "Akki Raider",
+          "oracle_id": "bf9c5c0d-86a5-467a-863c-653279f2e6e7"
+        },
+        {
+          "name": "Aura Barbs",
+          "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d"
+        },
+        {
+          "name": "Blademane Baku",
+          "oracle_id": "9ca64b8e-e9d2-41b3-b229-6fcdc48a8371"
+        },
+        {
+          "name": "Blazing Shoal",
+          "oracle_id": "ccba143d-ed9b-4044-bdad-f010a0e38e47"
+        },
+        {
+          "name": "Blinding Powder",
+          "oracle_id": "75e13f7f-aded-405c-97ce-124fa0cb1929"
+        },
+        {
+          "name": "Budoka Pupil // Ichiga, Who Topples Oaks",
+          "oracle_id": "6f571092-7244-4223-aa14-f5133cc000d8"
+        },
+        {
+          "name": "Callow Jushi // Jaraku the Interloper",
+          "oracle_id": "7ceaddba-6301-45f8-86a1-ad4c6e6d3297"
+        },
+        {
+          "name": "Chisei, Heart of Oceans",
+          "oracle_id": "f91407fe-3c3b-4ffc-81de-cb8c5b0fe526"
+        },
+        {
+          "name": "Clash of Realities",
+          "oracle_id": "7ab18e48-f935-405b-8658-b49052d20529"
+        },
+        {
+          "name": "Crack the Earth",
+          "oracle_id": "eb107601-f4ff-4504-9e3f-3de63b0d9e6b"
+        },
+        {
+          "name": "Cunning Bandit // Azamuki, Treachery Incarnate",
+          "oracle_id": "3d416f83-32b8-4dad-8e4d-3acd182bbe44"
+        },
+        {
+          "name": "Disrupting Shoal",
+          "oracle_id": "2912d93d-ed51-41ef-b64f-3cb6581c09e5"
+        },
+        {
+          "name": "Empty-Shrine Kannushi",
+          "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064"
+        },
+        {
+          "name": "Enshrined Memories",
+          "oracle_id": "7b77fb85-a6d8-4f3e-8493-99ec5b5a6d67"
+        },
+        {
+          "name": "Eradicate",
+          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661"
+        },
+        {
+          "name": "Faithful Squire // Kaiso, Memory of Loyalty",
+          "oracle_id": "2358ffc2-6663-4ef3-b3a4-b036a4733ac6"
+        },
+        {
+          "name": "Final Judgment",
+          "oracle_id": "69ef9308-bc25-4f3c-a5fd-1ebaed6e4842"
+        },
+        {
+          "name": "First Volley",
+          "oracle_id": "b6a89457-1581-46d4-b75b-c5b8704d9f6f"
+        },
+        {
+          "name": "Flames of the Blood Hand",
+          "oracle_id": "4e9df979-c1c2-4de1-944e-c5e2d782e66e"
+        },
+        {
+          "name": "Floodbringer",
+          "oracle_id": "6c8bba8b-44de-4bbf-bf6a-3045e7313995"
+        },
+        {
+          "name": "Fumiko the Lowblood",
+          "oracle_id": "cba58942-b98c-45aa-8651-7dc666e31c93"
+        },
+        {
+          "name": "Genju of the Realm",
+          "oracle_id": "1da3a0c0-43f0-4feb-b20a-414b023e710c"
+        },
+        {
+          "name": "Goblin Cohort",
+          "oracle_id": "88f9a7e3-0b35-43e4-b16a-19c54a1e4e2c"
+        },
+        {
+          "name": "Goryo's Vengeance",
+          "oracle_id": "3ea3c681-f0ad-45a2-bc25-2813efd8d560"
+        },
+        {
+          "name": "Harbinger of Spring",
+          "oracle_id": "11c2e14c-cee5-480d-b1be-a6b7e245332a"
+        },
+        {
+          "name": "Heartless Hidetsugu",
+          "oracle_id": "b68e965a-96f4-447a-99be-35dbd27846e9"
+        },
+        {
+          "name": "Heed the Mists",
+          "oracle_id": "49330aaf-c005-4e07-ae3a-2579bea3c326"
+        },
+        {
+          "name": "Hero's Demise",
+          "oracle_id": "69ec0b59-a0aa-4878-a3b3-130cea18fee0"
+        },
+        {
+          "name": "Higure, the Still Wind",
+          "oracle_id": "01197456-62f1-4bc0-9f2f-127f97f9b05d"
+        },
+        {
+          "name": "Hired Muscle // Scarmaker",
+          "oracle_id": "ea31c9a4-af4f-4cab-b53c-77ef4241d4a6"
+        },
+        {
+          "name": "Hokori, Dust Drinker",
+          "oracle_id": "d2aaf485-8c74-4a27-b80b-f600c20d8b9c"
+        },
+        {
+          "name": "Hundred-Talon Strike",
+          "oracle_id": "fbfaf009-8276-4687-a3db-5a71dc13f174"
+        },
+        {
+          "name": "In the Web of War",
+          "oracle_id": "9629e6b7-75e1-4447-bf20-4d4a43d6f60a"
+        },
+        {
+          "name": "Indebted Samurai",
+          "oracle_id": "fee392d9-a961-4f41-81ba-ab1b87c931fa"
+        },
+        {
+          "name": "Ink-Eyes, Servant of Oni",
+          "oracle_id": "5d520476-740a-4005-801e-472b24fa6497"
+        },
+        {
+          "name": "Ire of Kaminari",
+          "oracle_id": "4870ec65-8067-45fb-b7ec-a6eca87c7e77"
+        },
+        {
+          "name": "Iwamori of the Open Fist",
+          "oracle_id": "35734003-0c94-4a0c-9441-ab989e73bb11"
+        },
+        {
+          "name": "Jetting Glasskite",
+          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7"
+        },
+        {
+          "name": "Kaijin of the Vanishing Touch",
+          "oracle_id": "cd8bab2c-b04f-43a2-9786-df5f7411bf16"
+        },
+        {
+          "name": "Kami of Tattered Shoji",
+          "oracle_id": "a7cb1da6-e56a-42b6-8087-cf822783373f"
+        },
+        {
+          "name": "Kami of the Honored Dead",
+          "oracle_id": "be6d78c7-b7fb-46a9-99ea-f10d21c3da58"
+        },
+        {
+          "name": "Kentaro, the Smiling Cat",
+          "oracle_id": "bfaf20a7-a11c-4f57-8eb6-b03b5223704d"
+        },
+        {
+          "name": "Kira, Great Glass-Spinner",
+          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
+        },
+        {
+          "name": "Kitsune Palliator",
+          "oracle_id": "ed854708-5a65-4293-bebc-d7c639407ba5"
+        },
+        {
+          "name": "Kodama of the Center Tree",
+          "oracle_id": "88188cc1-3211-4bf8-a591-613b66192695"
+        },
+        {
+          "name": "Kumano's Blessing",
+          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549"
+        },
+        {
+          "name": "Kyoki, Sanity's Eclipse",
+          "oracle_id": "f5240f9a-597b-43e7-9876-74559df1354e"
+        },
+        {
+          "name": "Lifegift",
+          "oracle_id": "c99d4be7-244c-4fb5-877a-8aee961a2666"
+        },
+        {
+          "name": "Lifespinner",
+          "oracle_id": "0fb26acd-891d-471d-98d8-73c6f940052b"
+        },
+        {
+          "name": "Loam Dweller",
+          "oracle_id": "a61f7653-4c55-472f-b37c-617b94d0fecd"
+        },
+        {
+          "name": "Mannichi, the Fevered Dream",
+          "oracle_id": "3aafbf63-35c0-4f62-9281-a4d460e8d6f3"
+        },
+        {
+          "name": "Mark of the Oni",
+          "oracle_id": "4ce00fdf-c4da-492a-81c9-8c93dd0bf620"
+        },
+        {
+          "name": "Matsu-Tribe Sniper",
+          "oracle_id": "c20728ac-c01c-470f-a43b-de6104836645"
+        },
+        {
+          "name": "Minamo Sightbender",
+          "oracle_id": "c4f1d8c8-29e5-43fe-8281-7d42d0173dc5"
+        },
+        {
+          "name": "Minamo's Meddling",
+          "oracle_id": "6c7239b0-e67f-4848-b244-8be9915bd2dc"
+        },
+        {
+          "name": "Mirror Gallery",
+          "oracle_id": "7c9c3060-ca9d-4868-84c6-2a95b0fa8885"
+        },
+        {
+          "name": "Mistblade Shinobi",
+          "oracle_id": "16856e22-6f9e-4f8e-b4ee-622a7c2ee453"
+        },
+        {
+          "name": "Moonlit Strider",
+          "oracle_id": "8524a6a9-4d4c-4796-aad3-0f08f825a239"
+        },
+        {
+          "name": "Neko-Te",
+          "oracle_id": "a1d2944e-6668-4157-aac5-54572759c05c"
+        },
+        {
+          "name": "Nourishing Shoal",
+          "oracle_id": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0"
+        },
+        {
+          "name": "Ogre Marauder",
+          "oracle_id": "d9dafa31-41ea-4f1c-bc63-ec84b01d57fa"
+        },
+        {
+          "name": "Ogre Recluse",
+          "oracle_id": "17ff0155-0006-464a-a65f-b8e1b9aeba0b"
+        },
+        {
+          "name": "Okiba-Gang Shinobi",
+          "oracle_id": "efe3b58f-6f83-45d5-beb1-7dde1cae9dd7"
+        },
+        {
+          "name": "Opal-Eye, Konda's Yojimbo",
+          "oracle_id": "e4acac65-112b-48fc-bea3-44747c1389a3"
+        },
+        {
+          "name": "Ornate Kanzashi",
+          "oracle_id": "3c41c666-5cf4-4f35-9cb8-c41f1f78f31e"
+        },
+        {
+          "name": "Overblaze",
+          "oracle_id": "543599e2-8312-43a6-ab26-0be17e690d4f"
+        },
+        {
+          "name": "Petalmane Baku",
+          "oracle_id": "f73f8eca-55fe-418f-a244-29ef82cfc47c"
+        },
+        {
+          "name": "Psychic Spear",
+          "oracle_id": "284b0605-4b33-499e-aff3-e8b9edcce39b"
+        },
+        {
+          "name": "Quash",
+          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e"
+        },
+        {
+          "name": "Quillmane Baku",
+          "oracle_id": "736168bb-0a5c-4b29-9f82-1319cd112873"
+        },
+        {
+          "name": "Reduce to Dreams",
+          "oracle_id": "85bac6ad-b63a-4068-a813-ad685966e171"
+        },
+        {
+          "name": "Roar of Jukai",
+          "oracle_id": "d611c594-dd2d-4f4b-a958-1f05f22f7f36"
+        },
+        {
+          "name": "Ronin Cliffrider",
+          "oracle_id": "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158"
+        },
+        {
+          "name": "Ronin Warclub",
+          "oracle_id": "11b969f2-ff68-4c9e-b3f3-839736084303"
+        },
+        {
+          "name": "Sakiko, Mother of Summer",
+          "oracle_id": "e4021e30-16bf-4178-9a3b-565bfdce4384"
+        },
+        {
+          "name": "Sakura-Tribe Springcaller",
+          "oracle_id": "675a0eff-4da0-45cd-9371-fca96c313f4c"
+        },
+        {
+          "name": "Scaled Hulk",
+          "oracle_id": "ce4570eb-f637-45d1-afbc-f11357c09bf9"
+        },
+        {
+          "name": "Scour",
+          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db"
+        },
+        {
+          "name": "Shimmering Glasskite",
+          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e"
+        },
+        {
+          "name": "Shining Shoal",
+          "oracle_id": "9937dae8-e639-46ad-849b-7e7be93bbbad"
+        },
+        {
+          "name": "Shinka Gatekeeper",
+          "oracle_id": "7792d3af-5c64-4d0a-a2b3-b903d787b0ab"
+        },
+        {
+          "name": "Shirei, Shizo's Caretaker",
+          "oracle_id": "7b5c3d28-6d8b-488b-b088-567b24faadc7"
+        },
+        {
+          "name": "Shizuko, Caller of Autumn",
+          "oracle_id": "c4984e18-9caf-4dd0-9c24-e60ccb27e2a0"
+        },
+        {
+          "name": "Shuriken",
+          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
+        },
+        {
+          "name": "Sickening Shoal",
+          "oracle_id": "2da8e9d6-e8a8-46a5-a478-3e81098d2a08"
+        },
+        {
+          "name": "Skullmane Baku",
+          "oracle_id": "74466fa6-34d9-42f9-8590-c7f1fa672bf5"
+        },
+        {
+          "name": "Skullsnatcher",
+          "oracle_id": "5326381e-e5e7-4c3e-9565-4837b3ffaec0"
+        },
+        {
+          "name": "Slumbering Tora",
+          "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80"
+        },
+        {
+          "name": "Soratami Mindsweeper",
+          "oracle_id": "2ef6f4d6-f755-4402-8339-2a9b6c86f96c"
+        },
+        {
+          "name": "Sosuke's Summons",
+          "oracle_id": "6be663a5-70e2-435a-91ae-16168402787b"
+        },
+        {
+          "name": "Sowing Salt",
+          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718"
+        },
+        {
+          "name": "Splinter",
+          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504"
+        },
+        {
+          "name": "Stir the Grave",
+          "oracle_id": "296dcc57-5651-4cb1-b89c-fcdd3f5311bd"
+        },
+        {
+          "name": "Stream of Consciousness",
+          "oracle_id": "9013214f-c066-4a09-871f-e9f8396f38a4"
+        },
+        {
+          "name": "Sway of the Stars",
+          "oracle_id": "c4fccdd5-5b51-46b9-9937-9167c108743d"
+        },
+        {
+          "name": "Takeno's Cavalry",
+          "oracle_id": "c5577514-d2af-4904-9f94-b472228c6e3d"
+        },
+        {
+          "name": "Takenuma Bleeder",
+          "oracle_id": "ee397a87-6933-4d2d-aac6-8dc4e96d524b"
+        },
+        {
+          "name": "Tallowisp",
+          "oracle_id": "25187c05-ed6a-4690-b92b-89c532fdb780"
+        },
+        {
+          "name": "Teardrop Kami",
+          "oracle_id": "6f47a67e-1fcd-4f3f-81d0-1a6868606390"
+        },
+        {
+          "name": "Terashi's Grasp",
+          "oracle_id": "d4738552-3a5e-43c5-a975-8b77618bacaf"
+        },
+        {
+          "name": "Terashi's Verdict",
+          "oracle_id": "28ea1f58-3310-4cf1-a834-40f2cc3b6898"
+        },
+        {
+          "name": "That Which Was Taken",
+          "oracle_id": "b3c5b7b6-8002-41f2-87fc-1ed7f9e103ee"
+        },
+        {
+          "name": "Throat Slitter",
+          "oracle_id": "56f782b7-d46c-4aa1-ae16-66d6401c72ae"
+        },
+        {
+          "name": "Toils of Night and Day",
+          "oracle_id": "a50be01d-821f-4fdc-b12a-4a1a76432a21"
+        },
+        {
+          "name": "Tomorrow, Azami's Familiar",
+          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c"
+        },
+        {
+          "name": "Toshiro Umezawa",
+          "oracle_id": "11838086-db2f-4588-ae18-4129c9e2b67d"
+        },
+        {
+          "name": "Traproot Kami",
+          "oracle_id": "ce7d555a-9197-4241-94ee-a164a65099a5"
+        },
+        {
+          "name": "Twist Allegiance",
+          "oracle_id": "5b33f3f0-80d3-4ea2-b73b-74510c9f6071"
+        },
+        {
+          "name": "Umezawa's Jitte",
+          "oracle_id": "1da10d5c-36a8-473f-a5d4-782ad61d8057"
+        },
+        {
+          "name": "Unchecked Growth",
+          "oracle_id": "ea4052bc-cd37-467c-9fba-3f1ed537b781"
+        },
+        {
+          "name": "Veil of Secrecy",
+          "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048"
+        },
+        {
+          "name": "Walker of Secret Ways",
+          "oracle_id": "451a3f52-9810-4137-93b1-9594e7727c29"
+        },
+        {
+          "name": "Yomiji, Who Bars the Way",
+          "oracle_id": "438be2fa-5f8d-42ff-894a-671ba4221196"
+        },
+        {
+          "name": "Yukora, the Prisoner",
+          "oracle_id": "10026343-a8cd-4a99-b4d9-ff7611f52052"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_keyword",
+      "normalized_template": "offering",
+      "semantic_fragments": [
+        "keyword:offering"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "prerequisite_reuse": 3,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 5515,
+      "blocked_cards": [
+        {
+          "name": "Patron of the Akki",
+          "oracle_id": "38dd86a2-652c-42b7-9b21-2fad059cc706"
+        },
+        {
+          "name": "Patron of the Kitsune",
+          "oracle_id": "e75356a8-6268-4355-a0bd-114a5243d527"
+        },
+        {
+          "name": "Patron of the Moon",
+          "oracle_id": "e514546a-ca03-48ba-90e1-7a0e145137f2"
+        },
+        {
+          "name": "Patron of the Nezumi",
+          "oracle_id": "038a8b6b-4529-4e06-bdff-9ee7ba291776"
+        },
+        {
+          "name": "Patron of the Orochi",
+          "oracle_id": "e245f2f6-2b5b-41bc-88b3-5b41ca813c5e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Patron of the Akki",
+          "oracle_id": "38dd86a2-652c-42b7-9b21-2fad059cc706"
+        },
+        {
+          "name": "Patron of the Kitsune",
+          "oracle_id": "e75356a8-6268-4355-a0bd-114a5243d527"
+        },
+        {
+          "name": "Patron of the Moon",
+          "oracle_id": "e514546a-ca03-48ba-90e1-7a0e145137f2"
+        },
+        {
+          "name": "Patron of the Nezumi",
+          "oracle_id": "038a8b6b-4529-4e06-bdff-9ee7ba291776"
+        },
+        {
+          "name": "Patron of the Orochi",
+          "oracle_id": "e245f2f6-2b5b-41bc-88b3-5b41ca813c5e"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast casting cost or spell body",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Call for Blood",
+          "oracle_id": "f2782c21-ed99-4821-8938-cc539e783ec7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Call for Blood",
+          "oracle_id": "f2782c21-ed99-4821-8938-cc539e783ec7"
+        }
+      ]
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "ability_clauses": [
+        "unsupported oracle ast casting cost or spell body",
+        "unsupported oracle ast operands"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 116,
+      "complete_unlock_count": 116,
+      "score": 127602,
+      "blocked_cards": [
+        {
+          "name": "Akki Blizzard-Herder",
+          "oracle_id": "16fe1f04-9bbf-43a3-ab14-395fdf4a3a43",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Akki Raider",
+          "oracle_id": "bf9c5c0d-86a5-467a-863c-653279f2e6e7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Aura Barbs",
+          "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blademane Baku",
+          "oracle_id": "9ca64b8e-e9d2-41b3-b229-6fcdc48a8371",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blazing Shoal",
+          "oracle_id": "ccba143d-ed9b-4044-bdad-f010a0e38e47",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blinding Powder",
+          "oracle_id": "75e13f7f-aded-405c-97ce-124fa0cb1929",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Budoka Pupil // Ichiga, Who Topples Oaks",
+          "oracle_id": "6f571092-7244-4223-aa14-f5133cc000d8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Call for Blood",
+          "oracle_id": "f2782c21-ed99-4821-8938-cc539e783ec7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Callow Jushi // Jaraku the Interloper",
+          "oracle_id": "7ceaddba-6301-45f8-86a1-ad4c6e6d3297",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Chisei, Heart of Oceans",
+          "oracle_id": "f91407fe-3c3b-4ffc-81de-cb8c5b0fe526",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Clash of Realities",
+          "oracle_id": "7ab18e48-f935-405b-8658-b49052d20529",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Crack the Earth",
+          "oracle_id": "eb107601-f4ff-4504-9e3f-3de63b0d9e6b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cunning Bandit // Azamuki, Treachery Incarnate",
+          "oracle_id": "3d416f83-32b8-4dad-8e4d-3acd182bbe44",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Disrupting Shoal",
+          "oracle_id": "2912d93d-ed51-41ef-b64f-3cb6581c09e5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Empty-Shrine Kannushi",
+          "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Enshrined Memories",
+          "oracle_id": "7b77fb85-a6d8-4f3e-8493-99ec5b5a6d67",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Eradicate",
+          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Faithful Squire // Kaiso, Memory of Loyalty",
+          "oracle_id": "2358ffc2-6663-4ef3-b3a4-b036a4733ac6",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Final Judgment",
+          "oracle_id": "69ef9308-bc25-4f3c-a5fd-1ebaed6e4842",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "First Volley",
+          "oracle_id": "b6a89457-1581-46d4-b75b-c5b8704d9f6f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Flames of the Blood Hand",
+          "oracle_id": "4e9df979-c1c2-4de1-944e-c5e2d782e66e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Floodbringer",
+          "oracle_id": "6c8bba8b-44de-4bbf-bf6a-3045e7313995",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fumiko the Lowblood",
+          "oracle_id": "cba58942-b98c-45aa-8651-7dc666e31c93",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Genju of the Realm",
+          "oracle_id": "1da3a0c0-43f0-4feb-b20a-414b023e710c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Goblin Cohort",
+          "oracle_id": "88f9a7e3-0b35-43e4-b16a-19c54a1e4e2c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Goryo's Vengeance",
+          "oracle_id": "3ea3c681-f0ad-45a2-bc25-2813efd8d560",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Harbinger of Spring",
+          "oracle_id": "11c2e14c-cee5-480d-b1be-a6b7e245332a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Heartless Hidetsugu",
+          "oracle_id": "b68e965a-96f4-447a-99be-35dbd27846e9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Heed the Mists",
+          "oracle_id": "49330aaf-c005-4e07-ae3a-2579bea3c326",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hero's Demise",
+          "oracle_id": "69ec0b59-a0aa-4878-a3b3-130cea18fee0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Higure, the Still Wind",
+          "oracle_id": "01197456-62f1-4bc0-9f2f-127f97f9b05d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hired Muscle // Scarmaker",
+          "oracle_id": "ea31c9a4-af4f-4cab-b53c-77ef4241d4a6",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hokori, Dust Drinker",
+          "oracle_id": "d2aaf485-8c74-4a27-b80b-f600c20d8b9c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hundred-Talon Strike",
+          "oracle_id": "fbfaf009-8276-4687-a3db-5a71dc13f174",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "In the Web of War",
+          "oracle_id": "9629e6b7-75e1-4447-bf20-4d4a43d6f60a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Indebted Samurai",
+          "oracle_id": "fee392d9-a961-4f41-81ba-ab1b87c931fa",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ink-Eyes, Servant of Oni",
+          "oracle_id": "5d520476-740a-4005-801e-472b24fa6497",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ire of Kaminari",
+          "oracle_id": "4870ec65-8067-45fb-b7ec-a6eca87c7e77",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Iwamori of the Open Fist",
+          "oracle_id": "35734003-0c94-4a0c-9441-ab989e73bb11",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jetting Glasskite",
+          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kaijin of the Vanishing Touch",
+          "oracle_id": "cd8bab2c-b04f-43a2-9786-df5f7411bf16",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kami of Tattered Shoji",
+          "oracle_id": "a7cb1da6-e56a-42b6-8087-cf822783373f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kami of the Honored Dead",
+          "oracle_id": "be6d78c7-b7fb-46a9-99ea-f10d21c3da58",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kentaro, the Smiling Cat",
+          "oracle_id": "bfaf20a7-a11c-4f57-8eb6-b03b5223704d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kira, Great Glass-Spinner",
+          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kitsune Palliator",
+          "oracle_id": "ed854708-5a65-4293-bebc-d7c639407ba5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kodama of the Center Tree",
+          "oracle_id": "88188cc1-3211-4bf8-a591-613b66192695",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kumano's Blessing",
+          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kyoki, Sanity's Eclipse",
+          "oracle_id": "f5240f9a-597b-43e7-9876-74559df1354e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Lifegift",
+          "oracle_id": "c99d4be7-244c-4fb5-877a-8aee961a2666",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Lifespinner",
+          "oracle_id": "0fb26acd-891d-471d-98d8-73c6f940052b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Loam Dweller",
+          "oracle_id": "a61f7653-4c55-472f-b37c-617b94d0fecd",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mannichi, the Fevered Dream",
+          "oracle_id": "3aafbf63-35c0-4f62-9281-a4d460e8d6f3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mark of the Oni",
+          "oracle_id": "4ce00fdf-c4da-492a-81c9-8c93dd0bf620",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Matsu-Tribe Sniper",
+          "oracle_id": "c20728ac-c01c-470f-a43b-de6104836645",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Minamo Sightbender",
+          "oracle_id": "c4f1d8c8-29e5-43fe-8281-7d42d0173dc5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Minamo's Meddling",
+          "oracle_id": "6c7239b0-e67f-4848-b244-8be9915bd2dc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mirror Gallery",
+          "oracle_id": "7c9c3060-ca9d-4868-84c6-2a95b0fa8885",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mistblade Shinobi",
+          "oracle_id": "16856e22-6f9e-4f8e-b4ee-622a7c2ee453",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Moonlit Strider",
+          "oracle_id": "8524a6a9-4d4c-4796-aad3-0f08f825a239",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Neko-Te",
+          "oracle_id": "a1d2944e-6668-4157-aac5-54572759c05c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Nourishing Shoal",
+          "oracle_id": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ogre Marauder",
+          "oracle_id": "d9dafa31-41ea-4f1c-bc63-ec84b01d57fa",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ogre Recluse",
+          "oracle_id": "17ff0155-0006-464a-a65f-b8e1b9aeba0b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Okiba-Gang Shinobi",
+          "oracle_id": "efe3b58f-6f83-45d5-beb1-7dde1cae9dd7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Opal-Eye, Konda's Yojimbo",
+          "oracle_id": "e4acac65-112b-48fc-bea3-44747c1389a3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ornate Kanzashi",
+          "oracle_id": "3c41c666-5cf4-4f35-9cb8-c41f1f78f31e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Overblaze",
+          "oracle_id": "543599e2-8312-43a6-ab26-0be17e690d4f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Petalmane Baku",
+          "oracle_id": "f73f8eca-55fe-418f-a244-29ef82cfc47c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Psychic Spear",
+          "oracle_id": "284b0605-4b33-499e-aff3-e8b9edcce39b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Quash",
+          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Quillmane Baku",
+          "oracle_id": "736168bb-0a5c-4b29-9f82-1319cd112873",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Reduce to Dreams",
+          "oracle_id": "85bac6ad-b63a-4068-a813-ad685966e171",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Roar of Jukai",
+          "oracle_id": "d611c594-dd2d-4f4b-a958-1f05f22f7f36",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ronin Cliffrider",
+          "oracle_id": "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ronin Warclub",
+          "oracle_id": "11b969f2-ff68-4c9e-b3f3-839736084303",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sakiko, Mother of Summer",
+          "oracle_id": "e4021e30-16bf-4178-9a3b-565bfdce4384",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sakura-Tribe Springcaller",
+          "oracle_id": "675a0eff-4da0-45cd-9371-fca96c313f4c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Scaled Hulk",
+          "oracle_id": "ce4570eb-f637-45d1-afbc-f11357c09bf9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Scour",
+          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shimmering Glasskite",
+          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shining Shoal",
+          "oracle_id": "9937dae8-e639-46ad-849b-7e7be93bbbad",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shinka Gatekeeper",
+          "oracle_id": "7792d3af-5c64-4d0a-a2b3-b903d787b0ab",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shirei, Shizo's Caretaker",
+          "oracle_id": "7b5c3d28-6d8b-488b-b088-567b24faadc7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shizuko, Caller of Autumn",
+          "oracle_id": "c4984e18-9caf-4dd0-9c24-e60ccb27e2a0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shuriken",
+          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sickening Shoal",
+          "oracle_id": "2da8e9d6-e8a8-46a5-a478-3e81098d2a08",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Skullmane Baku",
+          "oracle_id": "74466fa6-34d9-42f9-8590-c7f1fa672bf5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Skullsnatcher",
+          "oracle_id": "5326381e-e5e7-4c3e-9565-4837b3ffaec0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Slumbering Tora",
+          "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Soratami Mindsweeper",
+          "oracle_id": "2ef6f4d6-f755-4402-8339-2a9b6c86f96c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sosuke's Summons",
+          "oracle_id": "6be663a5-70e2-435a-91ae-16168402787b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sowing Salt",
+          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Splinter",
+          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Stir the Grave",
+          "oracle_id": "296dcc57-5651-4cb1-b89c-fcdd3f5311bd",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Stream of Consciousness",
+          "oracle_id": "9013214f-c066-4a09-871f-e9f8396f38a4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sway of the Stars",
+          "oracle_id": "c4fccdd5-5b51-46b9-9937-9167c108743d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Takeno's Cavalry",
+          "oracle_id": "c5577514-d2af-4904-9f94-b472228c6e3d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Takenuma Bleeder",
+          "oracle_id": "ee397a87-6933-4d2d-aac6-8dc4e96d524b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tallowisp",
+          "oracle_id": "25187c05-ed6a-4690-b92b-89c532fdb780",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Teardrop Kami",
+          "oracle_id": "6f47a67e-1fcd-4f3f-81d0-1a6868606390",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Terashi's Grasp",
+          "oracle_id": "d4738552-3a5e-43c5-a975-8b77618bacaf",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Terashi's Verdict",
+          "oracle_id": "28ea1f58-3310-4cf1-a834-40f2cc3b6898",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "That Which Was Taken",
+          "oracle_id": "b3c5b7b6-8002-41f2-87fc-1ed7f9e103ee",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Throat Slitter",
+          "oracle_id": "56f782b7-d46c-4aa1-ae16-66d6401c72ae",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Toils of Night and Day",
+          "oracle_id": "a50be01d-821f-4fdc-b12a-4a1a76432a21",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tomorrow, Azami's Familiar",
+          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Toshiro Umezawa",
+          "oracle_id": "11838086-db2f-4588-ae18-4129c9e2b67d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Traproot Kami",
+          "oracle_id": "ce7d555a-9197-4241-94ee-a164a65099a5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Twist Allegiance",
+          "oracle_id": "5b33f3f0-80d3-4ea2-b73b-74510c9f6071",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Umezawa's Jitte",
+          "oracle_id": "1da10d5c-36a8-473f-a5d4-782ad61d8057",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Unchecked Growth",
+          "oracle_id": "ea4052bc-cd37-467c-9fba-3f1ed537b781",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Veil of Secrecy",
+          "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Walker of Secret Ways",
+          "oracle_id": "451a3f52-9810-4137-93b1-9594e7727c29",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Yomiji, Who Bars the Way",
+          "oracle_id": "438be2fa-5f8d-42ff-894a-671ba4221196",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Yukora, the Prisoner",
+          "oracle_id": "10026343-a8cd-4a99-b4d9-ff7611f52052",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Akki Blizzard-Herder",
+          "oracle_id": "16fe1f04-9bbf-43a3-ab14-395fdf4a3a43"
+        },
+        {
+          "name": "Akki Raider",
+          "oracle_id": "bf9c5c0d-86a5-467a-863c-653279f2e6e7"
+        },
+        {
+          "name": "Aura Barbs",
+          "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d"
+        },
+        {
+          "name": "Blademane Baku",
+          "oracle_id": "9ca64b8e-e9d2-41b3-b229-6fcdc48a8371"
+        },
+        {
+          "name": "Blazing Shoal",
+          "oracle_id": "ccba143d-ed9b-4044-bdad-f010a0e38e47"
+        },
+        {
+          "name": "Blinding Powder",
+          "oracle_id": "75e13f7f-aded-405c-97ce-124fa0cb1929"
+        },
+        {
+          "name": "Budoka Pupil // Ichiga, Who Topples Oaks",
+          "oracle_id": "6f571092-7244-4223-aa14-f5133cc000d8"
+        },
+        {
+          "name": "Call for Blood",
+          "oracle_id": "f2782c21-ed99-4821-8938-cc539e783ec7"
+        },
+        {
+          "name": "Callow Jushi // Jaraku the Interloper",
+          "oracle_id": "7ceaddba-6301-45f8-86a1-ad4c6e6d3297"
+        },
+        {
+          "name": "Chisei, Heart of Oceans",
+          "oracle_id": "f91407fe-3c3b-4ffc-81de-cb8c5b0fe526"
+        },
+        {
+          "name": "Clash of Realities",
+          "oracle_id": "7ab18e48-f935-405b-8658-b49052d20529"
+        },
+        {
+          "name": "Crack the Earth",
+          "oracle_id": "eb107601-f4ff-4504-9e3f-3de63b0d9e6b"
+        },
+        {
+          "name": "Cunning Bandit // Azamuki, Treachery Incarnate",
+          "oracle_id": "3d416f83-32b8-4dad-8e4d-3acd182bbe44"
+        },
+        {
+          "name": "Disrupting Shoal",
+          "oracle_id": "2912d93d-ed51-41ef-b64f-3cb6581c09e5"
+        },
+        {
+          "name": "Empty-Shrine Kannushi",
+          "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064"
+        },
+        {
+          "name": "Enshrined Memories",
+          "oracle_id": "7b77fb85-a6d8-4f3e-8493-99ec5b5a6d67"
+        },
+        {
+          "name": "Eradicate",
+          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661"
+        },
+        {
+          "name": "Faithful Squire // Kaiso, Memory of Loyalty",
+          "oracle_id": "2358ffc2-6663-4ef3-b3a4-b036a4733ac6"
+        },
+        {
+          "name": "Final Judgment",
+          "oracle_id": "69ef9308-bc25-4f3c-a5fd-1ebaed6e4842"
+        },
+        {
+          "name": "First Volley",
+          "oracle_id": "b6a89457-1581-46d4-b75b-c5b8704d9f6f"
+        },
+        {
+          "name": "Flames of the Blood Hand",
+          "oracle_id": "4e9df979-c1c2-4de1-944e-c5e2d782e66e"
+        },
+        {
+          "name": "Floodbringer",
+          "oracle_id": "6c8bba8b-44de-4bbf-bf6a-3045e7313995"
+        },
+        {
+          "name": "Fumiko the Lowblood",
+          "oracle_id": "cba58942-b98c-45aa-8651-7dc666e31c93"
+        },
+        {
+          "name": "Genju of the Realm",
+          "oracle_id": "1da3a0c0-43f0-4feb-b20a-414b023e710c"
+        },
+        {
+          "name": "Goblin Cohort",
+          "oracle_id": "88f9a7e3-0b35-43e4-b16a-19c54a1e4e2c"
+        },
+        {
+          "name": "Goryo's Vengeance",
+          "oracle_id": "3ea3c681-f0ad-45a2-bc25-2813efd8d560"
+        },
+        {
+          "name": "Harbinger of Spring",
+          "oracle_id": "11c2e14c-cee5-480d-b1be-a6b7e245332a"
+        },
+        {
+          "name": "Heartless Hidetsugu",
+          "oracle_id": "b68e965a-96f4-447a-99be-35dbd27846e9"
+        },
+        {
+          "name": "Heed the Mists",
+          "oracle_id": "49330aaf-c005-4e07-ae3a-2579bea3c326"
+        },
+        {
+          "name": "Hero's Demise",
+          "oracle_id": "69ec0b59-a0aa-4878-a3b3-130cea18fee0"
+        },
+        {
+          "name": "Higure, the Still Wind",
+          "oracle_id": "01197456-62f1-4bc0-9f2f-127f97f9b05d"
+        },
+        {
+          "name": "Hired Muscle // Scarmaker",
+          "oracle_id": "ea31c9a4-af4f-4cab-b53c-77ef4241d4a6"
+        },
+        {
+          "name": "Hokori, Dust Drinker",
+          "oracle_id": "d2aaf485-8c74-4a27-b80b-f600c20d8b9c"
+        },
+        {
+          "name": "Hundred-Talon Strike",
+          "oracle_id": "fbfaf009-8276-4687-a3db-5a71dc13f174"
+        },
+        {
+          "name": "In the Web of War",
+          "oracle_id": "9629e6b7-75e1-4447-bf20-4d4a43d6f60a"
+        },
+        {
+          "name": "Indebted Samurai",
+          "oracle_id": "fee392d9-a961-4f41-81ba-ab1b87c931fa"
+        },
+        {
+          "name": "Ink-Eyes, Servant of Oni",
+          "oracle_id": "5d520476-740a-4005-801e-472b24fa6497"
+        },
+        {
+          "name": "Ire of Kaminari",
+          "oracle_id": "4870ec65-8067-45fb-b7ec-a6eca87c7e77"
+        },
+        {
+          "name": "Iwamori of the Open Fist",
+          "oracle_id": "35734003-0c94-4a0c-9441-ab989e73bb11"
+        },
+        {
+          "name": "Jetting Glasskite",
+          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7"
+        },
+        {
+          "name": "Kaijin of the Vanishing Touch",
+          "oracle_id": "cd8bab2c-b04f-43a2-9786-df5f7411bf16"
+        },
+        {
+          "name": "Kami of Tattered Shoji",
+          "oracle_id": "a7cb1da6-e56a-42b6-8087-cf822783373f"
+        },
+        {
+          "name": "Kami of the Honored Dead",
+          "oracle_id": "be6d78c7-b7fb-46a9-99ea-f10d21c3da58"
+        },
+        {
+          "name": "Kentaro, the Smiling Cat",
+          "oracle_id": "bfaf20a7-a11c-4f57-8eb6-b03b5223704d"
+        },
+        {
+          "name": "Kira, Great Glass-Spinner",
+          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
+        },
+        {
+          "name": "Kitsune Palliator",
+          "oracle_id": "ed854708-5a65-4293-bebc-d7c639407ba5"
+        },
+        {
+          "name": "Kodama of the Center Tree",
+          "oracle_id": "88188cc1-3211-4bf8-a591-613b66192695"
+        },
+        {
+          "name": "Kumano's Blessing",
+          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549"
+        },
+        {
+          "name": "Kyoki, Sanity's Eclipse",
+          "oracle_id": "f5240f9a-597b-43e7-9876-74559df1354e"
+        },
+        {
+          "name": "Lifegift",
+          "oracle_id": "c99d4be7-244c-4fb5-877a-8aee961a2666"
+        },
+        {
+          "name": "Lifespinner",
+          "oracle_id": "0fb26acd-891d-471d-98d8-73c6f940052b"
+        },
+        {
+          "name": "Loam Dweller",
+          "oracle_id": "a61f7653-4c55-472f-b37c-617b94d0fecd"
+        },
+        {
+          "name": "Mannichi, the Fevered Dream",
+          "oracle_id": "3aafbf63-35c0-4f62-9281-a4d460e8d6f3"
+        },
+        {
+          "name": "Mark of the Oni",
+          "oracle_id": "4ce00fdf-c4da-492a-81c9-8c93dd0bf620"
+        },
+        {
+          "name": "Matsu-Tribe Sniper",
+          "oracle_id": "c20728ac-c01c-470f-a43b-de6104836645"
+        },
+        {
+          "name": "Minamo Sightbender",
+          "oracle_id": "c4f1d8c8-29e5-43fe-8281-7d42d0173dc5"
+        },
+        {
+          "name": "Minamo's Meddling",
+          "oracle_id": "6c7239b0-e67f-4848-b244-8be9915bd2dc"
+        },
+        {
+          "name": "Mirror Gallery",
+          "oracle_id": "7c9c3060-ca9d-4868-84c6-2a95b0fa8885"
+        },
+        {
+          "name": "Mistblade Shinobi",
+          "oracle_id": "16856e22-6f9e-4f8e-b4ee-622a7c2ee453"
+        },
+        {
+          "name": "Moonlit Strider",
+          "oracle_id": "8524a6a9-4d4c-4796-aad3-0f08f825a239"
+        },
+        {
+          "name": "Neko-Te",
+          "oracle_id": "a1d2944e-6668-4157-aac5-54572759c05c"
+        },
+        {
+          "name": "Nourishing Shoal",
+          "oracle_id": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0"
+        },
+        {
+          "name": "Ogre Marauder",
+          "oracle_id": "d9dafa31-41ea-4f1c-bc63-ec84b01d57fa"
+        },
+        {
+          "name": "Ogre Recluse",
+          "oracle_id": "17ff0155-0006-464a-a65f-b8e1b9aeba0b"
+        },
+        {
+          "name": "Okiba-Gang Shinobi",
+          "oracle_id": "efe3b58f-6f83-45d5-beb1-7dde1cae9dd7"
+        },
+        {
+          "name": "Opal-Eye, Konda's Yojimbo",
+          "oracle_id": "e4acac65-112b-48fc-bea3-44747c1389a3"
+        },
+        {
+          "name": "Ornate Kanzashi",
+          "oracle_id": "3c41c666-5cf4-4f35-9cb8-c41f1f78f31e"
+        },
+        {
+          "name": "Overblaze",
+          "oracle_id": "543599e2-8312-43a6-ab26-0be17e690d4f"
+        },
+        {
+          "name": "Petalmane Baku",
+          "oracle_id": "f73f8eca-55fe-418f-a244-29ef82cfc47c"
+        },
+        {
+          "name": "Psychic Spear",
+          "oracle_id": "284b0605-4b33-499e-aff3-e8b9edcce39b"
+        },
+        {
+          "name": "Quash",
+          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e"
+        },
+        {
+          "name": "Quillmane Baku",
+          "oracle_id": "736168bb-0a5c-4b29-9f82-1319cd112873"
+        },
+        {
+          "name": "Reduce to Dreams",
+          "oracle_id": "85bac6ad-b63a-4068-a813-ad685966e171"
+        },
+        {
+          "name": "Roar of Jukai",
+          "oracle_id": "d611c594-dd2d-4f4b-a958-1f05f22f7f36"
+        },
+        {
+          "name": "Ronin Cliffrider",
+          "oracle_id": "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158"
+        },
+        {
+          "name": "Ronin Warclub",
+          "oracle_id": "11b969f2-ff68-4c9e-b3f3-839736084303"
+        },
+        {
+          "name": "Sakiko, Mother of Summer",
+          "oracle_id": "e4021e30-16bf-4178-9a3b-565bfdce4384"
+        },
+        {
+          "name": "Sakura-Tribe Springcaller",
+          "oracle_id": "675a0eff-4da0-45cd-9371-fca96c313f4c"
+        },
+        {
+          "name": "Scaled Hulk",
+          "oracle_id": "ce4570eb-f637-45d1-afbc-f11357c09bf9"
+        },
+        {
+          "name": "Scour",
+          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db"
+        },
+        {
+          "name": "Shimmering Glasskite",
+          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e"
+        },
+        {
+          "name": "Shining Shoal",
+          "oracle_id": "9937dae8-e639-46ad-849b-7e7be93bbbad"
+        },
+        {
+          "name": "Shinka Gatekeeper",
+          "oracle_id": "7792d3af-5c64-4d0a-a2b3-b903d787b0ab"
+        },
+        {
+          "name": "Shirei, Shizo's Caretaker",
+          "oracle_id": "7b5c3d28-6d8b-488b-b088-567b24faadc7"
+        },
+        {
+          "name": "Shizuko, Caller of Autumn",
+          "oracle_id": "c4984e18-9caf-4dd0-9c24-e60ccb27e2a0"
+        },
+        {
+          "name": "Shuriken",
+          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
+        },
+        {
+          "name": "Sickening Shoal",
+          "oracle_id": "2da8e9d6-e8a8-46a5-a478-3e81098d2a08"
+        },
+        {
+          "name": "Skullmane Baku",
+          "oracle_id": "74466fa6-34d9-42f9-8590-c7f1fa672bf5"
+        },
+        {
+          "name": "Skullsnatcher",
+          "oracle_id": "5326381e-e5e7-4c3e-9565-4837b3ffaec0"
+        },
+        {
+          "name": "Slumbering Tora",
+          "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80"
+        },
+        {
+          "name": "Soratami Mindsweeper",
+          "oracle_id": "2ef6f4d6-f755-4402-8339-2a9b6c86f96c"
+        },
+        {
+          "name": "Sosuke's Summons",
+          "oracle_id": "6be663a5-70e2-435a-91ae-16168402787b"
+        },
+        {
+          "name": "Sowing Salt",
+          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718"
+        },
+        {
+          "name": "Splinter",
+          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504"
+        },
+        {
+          "name": "Stir the Grave",
+          "oracle_id": "296dcc57-5651-4cb1-b89c-fcdd3f5311bd"
+        },
+        {
+          "name": "Stream of Consciousness",
+          "oracle_id": "9013214f-c066-4a09-871f-e9f8396f38a4"
+        },
+        {
+          "name": "Sway of the Stars",
+          "oracle_id": "c4fccdd5-5b51-46b9-9937-9167c108743d"
+        },
+        {
+          "name": "Takeno's Cavalry",
+          "oracle_id": "c5577514-d2af-4904-9f94-b472228c6e3d"
+        },
+        {
+          "name": "Takenuma Bleeder",
+          "oracle_id": "ee397a87-6933-4d2d-aac6-8dc4e96d524b"
+        },
+        {
+          "name": "Tallowisp",
+          "oracle_id": "25187c05-ed6a-4690-b92b-89c532fdb780"
+        },
+        {
+          "name": "Teardrop Kami",
+          "oracle_id": "6f47a67e-1fcd-4f3f-81d0-1a6868606390"
+        },
+        {
+          "name": "Terashi's Grasp",
+          "oracle_id": "d4738552-3a5e-43c5-a975-8b77618bacaf"
+        },
+        {
+          "name": "Terashi's Verdict",
+          "oracle_id": "28ea1f58-3310-4cf1-a834-40f2cc3b6898"
+        },
+        {
+          "name": "That Which Was Taken",
+          "oracle_id": "b3c5b7b6-8002-41f2-87fc-1ed7f9e103ee"
+        },
+        {
+          "name": "Throat Slitter",
+          "oracle_id": "56f782b7-d46c-4aa1-ae16-66d6401c72ae"
+        },
+        {
+          "name": "Toils of Night and Day",
+          "oracle_id": "a50be01d-821f-4fdc-b12a-4a1a76432a21"
+        },
+        {
+          "name": "Tomorrow, Azami's Familiar",
+          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c"
+        },
+        {
+          "name": "Toshiro Umezawa",
+          "oracle_id": "11838086-db2f-4588-ae18-4129c9e2b67d"
+        },
+        {
+          "name": "Traproot Kami",
+          "oracle_id": "ce7d555a-9197-4241-94ee-a164a65099a5"
+        },
+        {
+          "name": "Twist Allegiance",
+          "oracle_id": "5b33f3f0-80d3-4ea2-b73b-74510c9f6071"
+        },
+        {
+          "name": "Umezawa's Jitte",
+          "oracle_id": "1da10d5c-36a8-473f-a5d4-782ad61d8057"
+        },
+        {
+          "name": "Unchecked Growth",
+          "oracle_id": "ea4052bc-cd37-467c-9fba-3f1ed537b781"
+        },
+        {
+          "name": "Veil of Secrecy",
+          "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048"
+        },
+        {
+          "name": "Walker of Secret Ways",
+          "oracle_id": "451a3f52-9810-4137-93b1-9594e7727c29"
+        },
+        {
+          "name": "Yomiji, Who Bars the Way",
+          "oracle_id": "438be2fa-5f8d-42ff-894a-671ba4221196"
+        },
+        {
+          "name": "Yukora, the Prisoner",
+          "oracle_id": "10026343-a8cd-4a99-b4d9-ff7611f52052"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "keyword:offering"
+      ],
+      "ability_clauses": [
+        "offering"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5501,
+      "blocked_cards": [
+        {
+          "name": "Patron of the Akki",
+          "oracle_id": "38dd86a2-652c-42b7-9b21-2fad059cc706",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Patron of the Kitsune",
+          "oracle_id": "e75356a8-6268-4355-a0bd-114a5243d527",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Patron of the Moon",
+          "oracle_id": "e514546a-ca03-48ba-90e1-7a0e145137f2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Patron of the Nezumi",
+          "oracle_id": "038a8b6b-4529-4e06-bdff-9ee7ba291776",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Patron of the Orochi",
+          "oracle_id": "e245f2f6-2b5b-41bc-88b3-5b41ca813c5e",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Patron of the Akki",
+          "oracle_id": "38dd86a2-652c-42b7-9b21-2fad059cc706"
+        },
+        {
+          "name": "Patron of the Kitsune",
+          "oracle_id": "e75356a8-6268-4355-a0bd-114a5243d527"
+        },
+        {
+          "name": "Patron of the Moon",
+          "oracle_id": "e514546a-ca03-48ba-90e1-7a0e145137f2"
+        },
+        {
+          "name": "Patron of the Nezumi",
+          "oracle_id": "038a8b6b-4529-4e06-bdff-9ee7ba291776"
+        },
+        {
+          "name": "Patron of the Orochi",
+          "oracle_id": "e245f2f6-2b5b-41bc-88b3-5b41ca813c5e"
+        }
+      ]
+    }
+  ]
+}

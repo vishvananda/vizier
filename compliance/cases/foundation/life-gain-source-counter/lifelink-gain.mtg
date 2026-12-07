@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.life_gain_source_counter.lifelink_gain";
+case = "Life gained from damage with lifelink triggers the source counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life-gain", "counter", "trigger"];
+covers = ["118.9", "603.2", "122.1"];
+
+state {
+  card "Ajani's Pridemate" as $subject { owner = B; controller = A; zone = battlefield; }
+  card "Aardvark Sloth" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$striker] at B;
+}

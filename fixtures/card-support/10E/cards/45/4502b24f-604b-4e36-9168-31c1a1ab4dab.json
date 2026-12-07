@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "name": "Angelic Wall",
+  "oracle_id": "4502b24f-604b-4e36-9168-31c1a1ab4dab",
+  "collector_numbers": [
+    "5",
+    "5★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.angelic-wall",
+    "set.10E.angelic-wall.defender",
+    "set.10E.angelic-wall.flying",
+    "set.AVR.angelic-wall",
+    "set.AVR.angelic-wall.defender",
+    "set.AVR.angelic-wall.flying",
+    "set.M14.angelic-wall",
+    "set.M14.angelic-wall.defender",
+    "set.M14.angelic-wall.flying",
+    "set.ODY.angelic-wall",
+    "set.ODY.angelic-wall.defender",
+    "set.ODY.angelic-wall.flying",
+    "set.P02.angelic-wall",
+    "set.P02.angelic-wall.defender",
+    "set.P02.angelic-wall.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.angelic-wall",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.10E.angelic-wall.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.10E.angelic-wall.flying",
+      "template": "foundation.combat.flying_defender_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

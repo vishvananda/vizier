@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.combat.oracle_entry_clasher_requires_all_able";
+case = "An Oracle-parsed entry clasher requires all able blockers while preserving its triggered ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "clash", "combat", "blocking-requirement", "illegal"];
+covers = ["509.1a", "509.1b", "509.1c", "611.3b"];
+
+state {
+  card "Nath's Elite" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Seagraf Skaab" as $omitted { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$first -> $subject];
+}

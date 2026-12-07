@@ -1,0 +1,11 @@
+legal;
+$source.zone = battlefield;
+$source.counter["+1/+1"] = 1;
+$forest.zone = battlefield;
+$forest.controller = B;
+$forest.tapped = true;
+$lions.zone = B.library;
+A.library.objects = [$island];
+A.library.identity_epoch = 0;
+B.library.identity_epoch = 1;
+stack.objects = [];

@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Aesthir Glider",
+  "oracle_id": "99dcde0b-4f4d-4d7a-89aa-8a89c256e38f",
+  "collector_numbers": [
+    "116a",
+    "116b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.ALL.aesthir-glider",
+    "set.ALL.aesthir-glider.cant-block",
+    "set.ALL.aesthir-glider.flying",
+    "set.DOM.aesthir-glider",
+    "set.DOM.aesthir-glider.cant-block",
+    "set.DOM.aesthir-glider.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.aesthir-glider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Construct\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALL.aesthir-glider.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALL.aesthir-glider.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

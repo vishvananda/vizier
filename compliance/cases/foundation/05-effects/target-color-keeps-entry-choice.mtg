@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.effects.target_color_keeps_entry_choice";
+case = "Changing a permanent's color follows timestamps and preserves its entry choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choice", "continuous-effect", "color"];
+covers = ["607.2d", "608.2d", "613.1e", "613.4c", "613.7a", "613.7b"];
+
+
+state {
+  card oracle "baf93873-35e6-4bf2-bdcc-78a5206422fb" as $painter { owner = A; zone = hand; }
+  card oracle "61473d8e-45f1-4753-918d-04918a466031" as $tomb { owner = A; zone = battlefield; }
+  card oracle "61473d8e-45f1-4753-918d-04918a466031" as $earlier_tomb { owner = A; zone = battlefield; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $witness { owner = B; zone = battlefield; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $early_target { owner = A; zone = battlefield; }
+  card oracle "d38ad188-515e-4865-a0ed-5d0fd4c7b453" as $anthem { owner = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $fourth { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $fifth { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $sixth { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $first ability printed 1;
+  A activate $second ability printed 1;
+  A activate $earlier_tomb ability printed 1 targeting $early_target;
+  A choose for $earlier_tomb choice 0 = 2;
+  A activate $third ability printed 1;
+  A activate $fourth ability printed 1;
+  A cast $painter;
+  A choose for $painter choice 0 = 4;
+  A activate $fifth ability printed 1;
+  A activate $sixth ability printed 1;
+  A activate $tomb ability printed 1 targeting $painter;
+  A choose for $tomb choice 0 = 2;
+}

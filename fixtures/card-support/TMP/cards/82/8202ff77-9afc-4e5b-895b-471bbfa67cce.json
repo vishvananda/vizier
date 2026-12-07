@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Telethopter",
+  "oracle_id": "8202ff77-9afc-4e5b-895b-471bbfa67cce",
+  "collector_numbers": [
+    "311"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_boundaries.tap_creature_opponent",
+    "foundation.activation_boundaries.tap_creature_tapped",
+    "foundation.effects.activated_self_flying"
+  ],
+  "set_cases": [
+    "set.TMP.telethopter"
+  ]
+}

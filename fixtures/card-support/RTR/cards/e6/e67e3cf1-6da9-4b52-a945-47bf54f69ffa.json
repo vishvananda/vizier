@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Soulsworn Spirit",
+  "oracle_id": "e67e3cf1-6da9-4b52-a945-47bf54f69ffa",
+  "collector_numbers": [
+    "51"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.detain.activation",
+    "foundation.detain.attack",
+    "foundation.detain.block",
+    "foundation.detain.expiry",
+    "foundation.detain.friendly-near-miss",
+    "foundation.detain.noncreature-near-miss"
+  ],
+  "set_cases": [
+    "set.RTR.soulsworn-spirit"
+  ]
+}

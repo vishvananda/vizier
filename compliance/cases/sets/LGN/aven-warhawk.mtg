@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.LGN.aven-warhawk";
+case = "Aven Warhawk amplifies by revealing matching cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "amplify", "reveal", "counter"];
+covers = ["702.38a", "614.1c", "122.1a", "702.9a"];
+
+state {
+  card "Aven Warhawk" as $subject { owner = A; controller = A; zone = hand; }
+  card "Dukhara Peafowl" as $matching { owner = A; zone = hand; }
+  card "Willow Elf" as $miss { owner = A; zone = hand; }
+  card "Dukhara Peafowl" as $foreign { owner = B; zone = hand; }
+  mana A = { colorless: 8, white: 1, green: 1 };
+  card "Border Guard" as $soldier { owner = A; zone = hand; }
+  card "Shoreline Ranger" as $both { owner = A; zone = hand; }
+  card "Rockcaster Platoon" as $probe { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$matching, $soldier, $both];
+  A activate $probe ability printed 1;
+}

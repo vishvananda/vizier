@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.arcum-s-weathervane";
+case = "Arcum's Weathervane removes snow and grants snow to basic lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Arcum's Weathervane", "activated-ability", "basic-land", "land", "snow", "targeting"];
+covers = ["115.1a", "205.4a", "305.6", "602.2b", "608.2c", "611.3b"];
+
+state {
+  card "Arcum's Weathervane" as $weathervane_remove {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Arcum's Weathervane" as $weathervane_grant {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Snow-Covered Forest" as $snow_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $basic_land { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $weathervane_remove ability printed 1 targeting $snow_land;
+  A activate $weathervane_grant ability printed 2 targeting $basic_land;
+}

@@ -1,0 +1,109 @@
+//! Locate the primitive captured by a history marker. Marker payloads are not
+//! primitive evidence. Production links them through staged release events to
+//! the original event; replay must capture after those releases, not earlier.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+use crate::recipient::history::MAX_HISTORY_RECORDS;
+use crate::state::{CauseRef, CommittedEvent, MagicEventKind, RulesSource};
+
+pub(super) fn source_for_marker(
+    events: &[CommittedEvent],
+    index: usize,
+) -> Option<&CommittedEvent> {
+    let marker = events.get(index)?;
+    if !matches!(marker.kind, MagicEventKind::RulesHistoryChanged { .. })
+        || marker.provenance.source != RulesSource::Rule(super::turn_history::RULES_HISTORY)
+        || !events[..=index]
+            .windows(2)
+            .all(|pair| pair[0].sequence < pair[1].sequence)
+    {
+        return None;
+    }
+    let mut current = marker;
+    for _ in 0..MAX_HISTORY_RECORDS {
+        let parent = current
+            .provenance
+            .parent
+            .or(match current.provenance.cause {
+                CauseRef::Event(sequence) => Some(sequence),
+                CauseRef::Command(_) | CauseRef::Rule(_) | CauseRef::Action(_) => None,
+            })?;
+        if parent >= current.sequence {
+            return None;
+        }
+        let position = events[..index]
+            .binary_search_by_key(&parent, |event| event.sequence)
+            .ok()?;
+        current = &events[position];
+        if current.provenance.transaction != marker.provenance.transaction {
+            return None;
+        }
+        if records_history(&current.kind) {
+            return Some(current);
+        }
+    }
+    None
+}
+
+fn records_history(event: &MagicEventKind) -> bool {
+    match event {
+        MagicEventKind::DamageDealt(_)
+        | MagicEventKind::CardsDrawn { .. }
+        | MagicEventKind::ObjectCreated { .. }
+        | MagicEventKind::ZoneChanged(_) => true,
+        MagicEventKind::TurnChanged { before, after, .. } => before.turn != after.turn,
+        MagicEventKind::LifeChanged { before, after, .. } => after > before,
+        MagicEventKind::DungeonProgressChanged { .. }
+        | MagicEventKind::EvidenceCollected { .. }
+        | MagicEventKind::CardsLookedAt { .. }
+        | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::RoomFullyUnlocked { .. }
+        | MagicEventKind::RoomDoorsUnlocked { .. }
+        | MagicEventKind::OpeningHandChanged { .. }
+        | MagicEventKind::GameInstanceCreated(_)
+        | MagicEventKind::GameInstanceStatusChanged { .. }
+        | MagicEventKind::DayNightChanged { .. }
+        | MagicEventKind::RegionShuffled(_)
+        | MagicEventKind::RegionReordered(_)
+        | MagicEventKind::RegionRandomSelection(_)
+        | MagicEventKind::RandomOutcome(_)
+        | MagicEventKind::ObjectCoinFlip(_)
+        | MagicEventKind::CalledCoinFlip(_)
+        | MagicEventKind::InherentAbilityRemoved { .. }
+        | MagicEventKind::ObjectsMerged { .. }
+        | MagicEventKind::ManaChanged { .. }
+        | MagicEventKind::SpeedChanged { .. }
+        | MagicEventKind::TurnUsageChanged { .. }
+        | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::FailedDrawAttemptsChanged { .. }
+        | MagicEventKind::PlayerDesignationsChanged { .. }
+        | MagicEventKind::ObjectDesignationsChanged { .. }
+        | MagicEventKind::ParticipationChanged { .. }
+        | MagicEventKind::TeamParticipationChanged { .. }
+        | MagicEventKind::PermanentChanged { .. }
+        | MagicEventKind::ObjectInformationCaptured(_)
+        | MagicEventKind::CopyStateChanged { .. }
+        | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::DamageChanged { .. }
+        | MagicEventKind::ObjectCounterChanged { .. }
+        | MagicEventKind::ComponentOwnerChanged { .. }
+        | MagicEventKind::ObjectKnowledgeGranted { .. }
+        | MagicEventKind::PlayerCounterChanged { .. }
+        | MagicEventKind::TeamCounterChanged { .. }
+        | MagicEventKind::EffectCreated(_)
+        | MagicEventKind::EffectRemoved { .. }
+        | MagicEventKind::RegenerationShieldUsed { .. }
+        | MagicEventKind::EffectChanged { .. }
+        | MagicEventKind::RelationCreated(_)
+        | MagicEventKind::RelationRemoved { .. }
+        | MagicEventKind::PriorityChanged { .. }
+        | MagicEventKind::CombatChanged { .. }
+        | MagicEventKind::PendingTriggersChanged { .. }
+        | MagicEventKind::StackResolvingChanged { .. }
+        | MagicEventKind::FlowStatusChanged { .. }
+        | MagicEventKind::ExecutionChanged { .. }
+        | MagicEventKind::SchedulerChanged { .. }
+        | MagicEventKind::MatchStatusChanged { .. } => false,
+    }
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MSH.subterranean-cavern";
+case = "Subterranean Cavern enters tapped, gains life, and its mana ability produces black or green for payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Subterranean Cavern", "land", "enters-tapped", "triggered-ability", "life", "mana"];
+covers = ["305.1", "603.2", "120.3", "106.4", "605.1a", "601.2f"];
+
+
+state {
+  mana A = { red: 2 };
+  card "Craw Wurm" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $draw_0 { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Subterranean Cavern" as $entered { owner = A; controller = A; zone = hand; }
+  card "Subterranean Cavern" as $black_source { owner = A; controller = A; zone = battlefield; }
+  card "Subterranean Cavern" as $green_source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A play $entered;
+  A activate $black_source ability printed 3 producing black;
+  A cast "Tainted Strike" as $black_spell targeting $witness;
+  A cast "Spark Spray" as $damage_black targeting B;
+  A activate $green_source ability printed 3 producing green;
+  A cast "Charge Through" as $green_spell targeting $witness;
+  A cast "Spark Spray" as $damage_green targeting B;
+}

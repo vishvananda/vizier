@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.attached_received_damage_uses_departed_subject";
+case = "Generic attached trigger damages the enchanted creature's controller when it is dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Spiteful Shadows", "Aura", "damage", "controller", "trigger"];
+covers = ["303.4", "603.2", "603.3", "120.3a", "119.3"];
+
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $host {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Spiteful Shadows" as $aura targeting $host;
+  A attack [$attacker] at B hold;
+  B block [$host -> $attacker];
+}

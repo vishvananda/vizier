@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attached_land_death_return_declined";
+case = "The controller may decline returning the Aura after its enchanted land dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura-packet"];
+covers = ["303.4", "400.7", "603.6c", "608.2d", "704.5m"];
+
+definitions {
+  card @aura { name = "Generic Spirit Animation Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant Plains\n{0}: Until end of turn, enchanted Plains becomes a 2/5 white Spirit creature with \"Whenever this creature deals damage, its controller gains that much life.\" It's still a land.\nWhen enchanted Plains is put into a graveyard, you may return this card from your graveyard to your hand."; }
+  card @destroy { name = "Generic Land Destruction"; types = [instant]; oracle_text = "Destroy target land."; }
+}
+state {
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast @aura as $aura targeting $land;
+  A cast @destroy as $destroy targeting $land;
+  A choose for $aura choice 0 = [];
+}

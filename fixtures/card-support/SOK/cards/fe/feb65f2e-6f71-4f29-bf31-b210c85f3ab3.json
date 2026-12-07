@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Hand of Honor",
+  "oracle_id": "feb65f2e-6f71-4f29-bf31-b210c85f3ab3",
+  "collector_numbers": [
+    "12"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bushido_becomes_blocked",
+    "foundation.combat.bushido_blocks",
+    "foundation.combat.bushido_expires_at_end_of_turn",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_black_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.SOK.hand-of-honor"
+  ]
+}

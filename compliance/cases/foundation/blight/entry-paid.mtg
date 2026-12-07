@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.blight.entry_paid";
+case = "Entry blight follows the optional mana payment outcome";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "blight"];
+covers = ["701.68", "602.2b", "608.2c", "122.1"];
+
+state {
+  card oracle "77217a66-4ba8-443f-b915-178cfcc233e1" as $subject { owner = A; zone = hand; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $body { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4, red: 1 };
+}
+actions {
+  A cast $subject;
+  A payment auto;
+}

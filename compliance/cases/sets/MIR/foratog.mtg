@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MIR.foratog";
+case = "Foratog sacrifices a Forest to get +2/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Foratog", "activated-ability", "forest", "sacrifice", "power-toughness", "this-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4", "701.20"];
+
+state {
+  mana A = { green: 1 };
+  card "Foratog" as $foratog {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Forest" as $forest {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $foratog ability printed 1 choosing { sacrifice = $forest; };
+}

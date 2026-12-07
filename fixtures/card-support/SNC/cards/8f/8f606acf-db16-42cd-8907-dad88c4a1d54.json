@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "name": "Fleetfoot Dancer",
+  "oracle_id": "8f606acf-db16-42cd-8907-dad88c4a1d54",
+  "collector_numbers": [
+    "188",
+    "308",
+    "373"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.SNC.fleetfoot-dancer",
+    "set.SNC.fleetfoot-dancer.haste",
+    "set.SNC.fleetfoot-dancer.lifelink",
+    "set.SNC.fleetfoot-dancer.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SNC.fleetfoot-dancer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red, white]",
+        "power": 4,
+        "subtypes": "[\"Druid\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.SNC.fleetfoot-dancer.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.SNC.fleetfoot-dancer.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 4
+      }
+    },
+    {
+      "case_id": "set.SNC.fleetfoot-dancer.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

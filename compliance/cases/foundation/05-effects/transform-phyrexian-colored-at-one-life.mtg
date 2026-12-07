@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.transform_phyrexian_colored_at_one_life";
+case = "Red mana pays a Phyrexian activation when life cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "life", "phyrexian-mana", "transform"];
+covers = ["602.2b", "701.27a", "712.8a"];
+
+state {
+  card oracle "b06067e7-330e-47de-be59-c2874eedba1d" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player A { life = 1; }
+  mana A = { colorless: 4, red: 1 };
+}
+
+actions { A activate $subject ability printed 1; }

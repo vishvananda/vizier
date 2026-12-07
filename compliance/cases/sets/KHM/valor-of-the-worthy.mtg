@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.KHM.valor-of-the-worthy";
+case = "Valor of the Worthy grants +1/+1 and creates a flying Spirit when its enchanted creature leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Valor of the Worthy", "Aura", "+1/+1", "leaves the battlefield", "Spirit", "flying"];
+covers = ["303.4a", "603.2", "613.4c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, red: 2, colorless: 1, blue: 1 };
+  card "Valor of the Worthy" as $valor { owner = A; zone = hand; }
+  card "Valor of the Worthy" as $doomed_valor { owner = A; zone = hand; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $returning_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $valor targeting $host hold;
+  A pass priority; B pass priority;
+  A cast $doomed_valor targeting $returning_host hold;
+  A pass priority; B pass priority;
+  A cast "Unsummon" as $return targeting $returning_host hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Fault Line" as $witness choosing { variable x = 1; };
+}

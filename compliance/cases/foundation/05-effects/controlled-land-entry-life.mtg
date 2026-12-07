@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.effects.controlled_land_entry_life";
+case = "A controlled land entering changes the source controller's life even when the source belongs to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "landfall", "entry-trigger", "life-gain"];
+covers = ["603.2", "603.6a", "608.2d"];
+
+template {
+  subject @subject from "Grazing Gladehart";
+  parameters { amount = 2; choice = 0; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @subject as $source { owner = B; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice %{choice?} = $source;
+}

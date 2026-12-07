@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.turn.turn_effect_upkeep_controller_life";
+case = "Celestial Force gives its controller life on the opponent's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "step-trigger", "persistence:turn-effect-upkeep-controller-life"];
+covers = ["119.3", "503.1", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8add6996-6c5c-4aa2-93d4-a39efcfd22b2" as $force { owner = A; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+}

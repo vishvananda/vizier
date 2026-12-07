@@ -1,0 +1,600 @@
+compliance = 3;
+id = "vector.valid.typed_local_operations";
+case = "Typed local mana and spell operations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["grammar", "local-definition", "typed-operation"];
+covers = ["605.1a", "611.2a"];
+
+definitions {
+  card @mana_creature {
+    name = "Vector Mana Creature";
+    types = [creature];
+    power = 1;
+    toughness = 1;
+    abilities { mana add green; }
+  }
+  card @triggered_mana_aura {
+    name = "Vector Triggered Mana Aura";
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_land;
+      trigger attached_land_tapped_for_mana effect add_mana activating_player green 1;
+    }
+  }
+  card @global_triggered_mana {
+    name = "Vector Global Triggered Mana";
+    types = [enchantment];
+    abilities {
+      trigger land_tapped_for_mana effect add_mana activating_player produced_kind 1;
+    }
+  }
+  card @enchantment_spell_observer {
+    name = "Vector Enchantment Spell Observer";
+    types = [creature];
+    power = 0;
+    toughness = 2;
+    abilities {
+      trigger spell_cast card_type enchantment source_controller may_draw 1;
+    }
+  }
+  card @turn_start_land_damage {
+    name = "Vector Turn-Start Land Damage";
+    types = [enchantment];
+    abilities {
+      trigger upkeep active_player effect
+        deal_damage_equal_to_turn_start_untapped_lands;
+    }
+  }
+  card @subtype_triggered_mana {
+    name = "Vector Subtype Triggered Mana";
+    types = [artifact];
+    abilities {
+      trigger land_subtype_tapped_for_mana mountain effect add_mana activating_player red 1;
+    }
+  }
+  card @pump {
+    name = "Vector Pump";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [instant];
+    abilities { spell pump_until_end_of_turn 3 3; }
+  }
+  card @compound_damage {
+    name = "Vector Compound Damage";
+    mana_cost = [generic 2, colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities { spell deal_damage target 4 source_controller 2; }
+  }
+  card @extra_turn {
+    name = "Vector Extra Turn";
+    mana_cost = [generic 1, colored blue 1];
+    colors = [blue];
+    types = [sorcery];
+    abilities { spell grant_extra_turn source_controller; }
+  }
+  card @any_color_mana {
+    name = "Vector Any-Color Mana";
+    types = [creature];
+    power = 1;
+    toughness = 1;
+    abilities { mana add any_color; }
+  }
+  card @paid_any_color_mana {
+    name = "Vector Paid Any-Color Mana";
+    types = [artifact];
+    abilities {
+      mana add any_color {
+        mana_cost = [generic 2];
+        taps_source = true;
+      }
+    }
+  }
+  card @restricted_artifact_mana {
+    name = "Vector Artifact Workshop";
+    types = [land];
+    abilities {
+      mana add colorless 3 {
+        taps_source = true;
+        spend_restriction = cast_spell artifact;
+      }
+    }
+  }
+  card @conditional_archive {
+    name = "Vector Conditional Archive";
+    types = [artifact];
+    abilities {
+      activated draw_cards source_controller 1 {
+        mana_cost = [];
+        taps_source = true;
+        condition = activator_hand_size equal 7;
+      }
+    }
+  }
+  card @sacrificed_any_color_mana {
+    name = "Vector Sacrificed Any-Color Mana";
+    types = [artifact];
+    abilities {
+      mana add any_color 3 {
+        mana_cost = [];
+        taps_source = true;
+        sacrifices_source = true;
+      }
+    }
+  }
+  card @counter {
+    name = "Vector Counter";
+    mana_cost = [colored blue 2];
+    colors = [blue];
+    types = [instant];
+    abilities { spell counter_target_spell; }
+  }
+  card @counter_unless_paid {
+    name = "Vector Counter Unless Paid";
+    mana_cost = [variable 1, colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities { spell counter_unless_target_controller_pays_chosen_x; }
+  }
+  card @set_color {
+    name = "Vector Color Setter";
+    mana_cost = [colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities { spell set_color blue; }
+  }
+  card @grant_flying {
+    name = "Vector Temporary Flying";
+    mana_cost = [colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities {
+      spell grant_keyword_until_end_of_turn flying target creature;
+    }
+  }
+  card @blocking_pump {
+    name = "Vector Blocking Pump";
+    mana_cost = [colored white 1];
+    colors = [white];
+    types = [instant];
+    abilities {
+      spell pump_until_end_of_turn 7 7 target blocking_creature;
+    }
+  }
+  card @destroy_land {
+    name = "Vector Land Destruction";
+    mana_cost = [colored black 1];
+    colors = [black];
+    types = [sorcery];
+    abilities { spell destroy_target card_type land; }
+  }
+  card @destroy_noncreature {
+    name = "Vector Noncreature Destruction";
+    mana_cost = [colored white 1];
+    colors = [white];
+    types = [instant];
+    abilities {
+      spell destroy_target card_types [artifact, enchantment];
+    }
+  }
+  card @draw {
+    name = "Vector Targeted Draw";
+    mana_cost = [colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities { spell draw_cards 3; }
+  }
+  card @destroy_all_lands {
+    name = "Vector Mass Land Destruction";
+    mana_cost = [colored white 1];
+    colors = [white];
+    types = [sorcery];
+    abilities { spell destroy_all card_type land; }
+  }
+  card @destroy_all_islands {
+    name = "Vector Mass Island Destruction";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [sorcery];
+    abilities { spell destroy_all subtype island; }
+  }
+  card @return_creature {
+    name = "Vector Return Creature";
+    mana_cost = [colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities { spell move_target owner_hand card_type creature; }
+  }
+  card @counted_colorless_mana {
+    name = "Vector Counted Colorless Mana";
+    mana_cost = [generic 1];
+    types = [artifact];
+    abilities { mana add colorless 2; }
+  }
+  card @controller_mana_spell {
+    name = "Vector Controller Mana Spell";
+    mana_cost = [colored black 1];
+    colors = [black];
+    types = [instant];
+    abilities { spell add_mana black 3; }
+  }
+  card @mass_land_tap {
+    name = "Vector Mass Land Tap";
+    mana_cost = [colored blue 1];
+    colors = [blue];
+    types = [instant];
+    abilities { spell tap_all_lands_and_empty_mana target player; }
+  }
+  card @forced_mana_transfer {
+    name = "Vector Forced Mana Transfer";
+    mana_cost = [colored blue 2];
+    colors = [blue];
+    types = [sorcery];
+    abilities { spell forced_mana_transfer target player; }
+  }
+  card @return_graveyard_card {
+    name = "Vector Graveyard Return";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [sorcery];
+    abilities {
+      spell move_target owner_hand from your graveyard any_card;
+    }
+  }
+  card @shuffle_reset {
+    name = "Vector Shuffle Reset";
+    mana_cost = [generic 2, colored blue 1];
+    colors = [blue];
+    types = [sorcery];
+    abilities { spell each_player_shuffle_hand_graveyard_then_draw 7; }
+  }
+  card @library_search {
+    name = "Vector Library Search";
+    mana_cost = [generic 1, colored black 1];
+    colors = [black];
+    types = [sorcery];
+    abilities { spell search_controller_library_to_hand; }
+  }
+  card @turn_damage_transfer {
+    name = "Vector Turn Damage Transfer";
+    mana_cost = [generic 1, colored black 1];
+    colors = [black];
+    types = [instant];
+    abilities {
+      spell gain_life_then_damage_controller_creature_equal_to_controller_damage_this_turn;
+    }
+  }
+  card @return_graveyard_creature {
+    name = "Vector Graveyard Creature Return";
+    mana_cost = [colored black 1];
+    colors = [black];
+    types = [sorcery];
+    abilities {
+      spell move_target owner_hand from your graveyard card_type creature;
+    }
+  }
+  card @reanimate_graveyard_creature {
+    name = "Vector Graveyard Creature Reanimation";
+    mana_cost = [generic 2, colored white 2];
+    colors = [white];
+    types = [sorcery];
+    abilities {
+      spell move_target source_controller_battlefield from your graveyard
+        card_type creature;
+    }
+  }
+  card @static_anthem {
+    name = "Vector Static Anthem";
+    colors = [white];
+    types = [enchantment];
+    abilities {
+      static modify_power_toughness 1 1 where creature color white;
+    }
+  }
+  card @static_formation {
+    name = "Vector Static Formation";
+    types = [enchantment];
+    abilities {
+      static modify_power_toughness 0 2 where creature
+        controller source_controller untapped;
+    }
+  }
+  card @static_attack_formation {
+    name = "Vector Static Attack Formation";
+    types = [enchantment];
+    abilities {
+      static modify_power_toughness 1 0 where creature
+        controller source_controller attacking;
+    }
+  }
+  card @static_tribal_lord {
+    name = "Vector Static Tribal Lord";
+    types = [creature];
+    subtypes = [merfolk];
+    power = 2;
+    toughness = 2;
+    abilities {
+      static modify_power_toughness 1 1 where creature subtype merfolk
+        exclude_source grant_keyword islandwalk;
+    }
+  }
+  card @self_pump {
+    name = "Vector Self Pump";
+    colors = [black];
+    types = [creature];
+    power = 1;
+    toughness = 1;
+    abilities {
+      activated self_pump_until_end_of_turn 1 1 {
+        mana_cost = [colored black 1];
+      }
+      activated self_grant_keyword_until_end_of_turn flying {
+        mana_cost = [colored red 1];
+      }
+    }
+  }
+  card @activated_draw {
+    name = "Vector Drawing Artifact";
+    types = [artifact];
+    abilities {
+      activated draw_cards source_controller 1 {
+        mana_cost = [generic 4];
+        taps_source = true;
+      }
+    }
+  }
+  card @look_at_hand {
+    name = "Vector Hand Inspector";
+    types = [artifact];
+    abilities {
+      activated look_at_hand target player {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @delayed_flying {
+    name = "Vector Delayed Flying Giant";
+    types = [creature]; power = 3; toughness = 4;
+    abilities {
+      activated grant_keyword_and_destroy_next_end_step flying target source_controller_creature_toughness_less_than_source_power {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @activated_tap {
+    name = "Vector Tapping Artifact";
+    types = [artifact];
+    abilities {
+      activated set_tapped target true card_types [artifact, creature, land] {
+        mana_cost = [generic 1];
+        taps_source = true;
+      }
+    }
+  }
+  card @activated_untap_step_restriction {
+    name = "Vector Source-Tapped Untap Restrictor";
+    types = [creature]; power = 1; toughness = 1;
+    abilities {
+      activated tap_and_restrict_untap_step target card_types [artifact, creature] duration while_source_tapped {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @activated_self_untap {
+    name = "Vector Self-Untapping Artifact";
+    types = [artifact];
+    abilities {
+      activated set_tapped source false {
+        mana_cost = [generic 3];
+      }
+    }
+  }
+  card @attack_haste_untap_aura {
+    name = "Vector Attack-Haste Untap Aura";
+    mana_cost = [colored green 1];
+    types = [enchantment];
+    subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static attached_can_attack_as_though_haste card_type creature;
+      activated set_tapped attached false controller_turn once_each_turn {
+        mana_cost = [];
+      }
+    }
+  }
+  card @static_untap_restriction {
+    name = "Vector Non-Untapping Artifact";
+    types = [artifact];
+    abilities { static does_not_untap_during_untap_step; }
+  }
+  card @static_power_untap_restriction {
+    name = "Vector Power-Filtered Untap Artifact";
+    types = [artifact];
+    abilities {
+      static does_not_untap_during_untap_step creature_power_at_least 3;
+    }
+  }
+  card @static_untap_maximum {
+    name = "Vector Untap Maximum Artifact";
+    types = [artifact];
+    abilities {
+      static untap_maximum card_type land 1 while_source untapped;
+    }
+  }
+  card @static_creature_untap_maximum {
+    name = "Vector Creature Untap Maximum Enchantment";
+    types = [enchantment];
+    abilities { static untap_maximum card_type creature 1; }
+  }
+  card @static_artifact_untap_maximum {
+    name = "Vector Artifact Untap Maximum Enchantment";
+    types = [enchantment];
+    abilities { static untap_maximum card_type artifact 1; }
+  }
+  card @static_mana_spend_as {
+    name = "Vector Mana Lenses";
+    types = [artifact];
+    abilities { static mana_spend_as white red; }
+  }
+  card @static_cost_increases {
+    name = "Vector Static Cost Increases";
+    types = [enchantment];
+    abilities {
+      static spell_cost_increase white 3;
+      static activated_ability_cost_increase white enchantment 3;
+    }
+  }
+  card @zone_trigger {
+    name = "Vector Land Entry Trigger";
+    types = [artifact];
+    abilities {
+      trigger zone_change from any to battlefield matching card_type land
+        controller any excluding_source false
+        effect deal_damage subject_controller 2;
+    }
+  }
+  card @activated_color_destroy {
+    name = "Vector Color Destroyer";
+    types = [creature]; power = 1; toughness = 1;
+    abilities {
+      activated destroy_target target permanent_color black {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @activated_subtype_destroy {
+    name = "Vector Wall Destroyer";
+    types = [creature]; power = 1; toughness = 1;
+    abilities {
+      activated destroy_target target permanent_subtype wall {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @activated_color_counter {
+    name = "Vector Color Counter";
+    types = [enchantment];
+    abilities {
+      activated counter_target_spell target spell_color green {
+        mana_cost = [colored black 2];
+      }
+    }
+  }
+  card @mire_marker {
+    name = "Vector Mire Marker";
+    types = [artifact];
+    abilities {
+      activated put_counter_set_basic_land_type target land mire swamp controller_upkeep {
+        mana_cost = [generic 2];
+        taps_source = true;
+      }
+      trigger source_dies arm_counter_cleanup mire;
+    }
+  }
+  card @chosen_discard {
+    name = "Vector Chosen Discard Device";
+    types = [artifact];
+    abilities {
+      activated chosen_discard target player controller_turn {
+        mana_cost = [generic 3];
+        taps_source = true;
+      }
+    }
+  }
+  card @draw_then_discard {
+    name = "Vector Draw Then Discard Device";
+    types = [artifact];
+    abilities {
+      activated draw_then_discard_chosen 2 3 {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @split_chooser_damage {
+    name = "Vector Split Chooser Damager";
+    types = [creature]; power = 1; toughness = 1;
+    abilities {
+      activated deal_damage_to_target_and_opponent_chosen_target 1 {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @attacking_mass_damage {
+    name = "Vector Attacking Creature Damage";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [instant];
+    abilities { spell deal_damage_each 1 attacking_creature; }
+  }
+  card @targeted_healer {
+    name = "Vector Targeted Healer";
+    types = [creature]; power = 1; toughness = 1;
+    abilities {
+      activated prevent_damage target 1 {
+        mana_cost = [];
+        taps_source = true;
+      }
+    }
+  }
+  card @chosen_source_prevention {
+    name = "Vector Blue Source Prevention";
+    types = [enchantment];
+    abilities {
+      activated prevent_next_damage_from_chosen_source color blue {
+        mana_cost = [generic 1];
+      }
+    }
+  }
+  card @chosen_source_prevention_gain_life {
+    name = "Vector Chosen Source Prevention With Life Gain";
+    types = [instant];
+    abilities { spell prevent_next_damage_from_chosen_source gain_life; }
+  }
+  card @combat_damage_prevention {
+    name = "Vector Combat Damage Prevention";
+    types = [instant];
+    abilities { spell prevent_all_combat_damage; }
+  }
+  card @static_damage_rules {
+    name = "Vector Static Damage Rules";
+    types = [creature]; power = 1; toughness = 5;
+    abilities {
+      static damage_interception outcome prevent source subtype Desert recipient source_and_band condition attacking;
+      static damage_interception outcome redirect_to_source source card_types artifact recipient controller condition untapped;
+      static damage_interception outcome controller_life_floor minimum 1 source any recipient controller condition always;
+    }
+  }
+  card @typed_blocking_restrictions {
+    name = "Vector Typed Blocking Restrictions";
+    types = [creature]; power = 2; toughness = 2;
+    abilities {
+      static cant_be_blocked_by card_types artifact creature;
+      static landwalk subtype Desert;
+    }
+  }
+}
+
+state {
+  card @self_pump as $self_pump {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card @paid_any_color_mana as $paid_mana {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { red: 2 };
+}
+actions {
+  A activate $self_pump ability printed 1;
+  A activate $self_pump ability printed 2;
+  A activate $paid_mana ability printed 1 producing green;
+}

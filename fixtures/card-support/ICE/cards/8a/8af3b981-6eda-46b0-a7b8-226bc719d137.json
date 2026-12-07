@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Minion of Leshrac",
+  "oracle_id": "8af3b981-6eda-46b0-a7b8-226bc719d137",
+  "collector_numbers": [
+    "150"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_land",
+    "foundation.turn.upkeep_sacrifice_fallback_damages_controller",
+    "foundation.turn.upkeep_sacrifices_another_creature"
+  ],
+  "set_cases": [
+    "set.ICE.minion-of-leshrac"
+  ]
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.legend_rule_simultaneous_groups";
+case = "Removing control Auras opens both players' legend choices before any legend departs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "legend-rule", "legendary", "state-based-action", "simultaneous", "control"];
+covers = ["101.4", "101.4b", "704.3", "704.5j"];
+
+definitions {
+  card @hero { name = "Generic Batch Hero"; supertypes = [legendary]; types = [creature]; power = 2; toughness = 2; abilities { keyword flash; } }
+  card @rival { name = "Generic Batch Rival"; supertypes = [legendary]; types = [creature]; power = 3; toughness = 3; abilities { keyword flash; } }
+  card @aura { name = "Generic Batch Control Aura"; types = [enchantment]; subtypes = [aura]; abilities { keyword flash; spell aura_enchant_creature; static set_controller source_controller where attached_creature; } }
+  card @sweep { name = "Generic Batch Aura Removal"; types = [instant]; abilities { spell destroy_all card_type enchantment; } }
+}
+
+state {
+  card @hero as $hero { owner = A; controller = A; zone = battlefield; }
+  card @rival as $rival { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @aura as $first_aura targeting $rival;
+  A pass priority;
+  B cast @aura as $second_aura targeting $hero;
+  A cast @hero as $second_hero;
+  A pass priority;
+  B cast @rival as $second_rival;
+  A cast @sweep as $sweep;
+  A choose for $hero choice 0 = $second_hero;
+  B choose for $rival choice 0 = $second_rival;
+}

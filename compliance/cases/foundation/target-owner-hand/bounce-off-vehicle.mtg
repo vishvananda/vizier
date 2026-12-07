@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.target_owner_hand.bounce_off_vehicle";
+case = "Bounce Off returns an uncrewed Vehicle to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-owner-hand", "targeting", "vehicle", "boundary:recipient-root-order", "persistence:owner-hand-spell"];
+covers = ["115.1a", "301.7", "400.3", "608.2b", "608.2c"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "d9c29e6e-5949-4599-bf74-b9539e753f76" as $spell { owner = A; zone = hand; }
+  card oracle "f2c43b85-8c42-4b23-84c2-bec8d6230039" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

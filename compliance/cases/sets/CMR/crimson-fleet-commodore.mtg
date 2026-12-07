@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.CMR.crimson-fleet-commodore";
+case = "Crimson Fleet Commodore enters as monarch and applies its printed abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "monarch", "trigger"];
+covers = ["603.2", "603.6a", "725.1", "725.2", "725.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 3 };
+  card "Crimson Fleet Commodore" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Ornithopter" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A cast "Unnatural Speed" as $haste targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, B: 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

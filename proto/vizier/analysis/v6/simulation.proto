@@ -1,0 +1,250 @@
+syntax = "proto3";
+package vizier.analysis.v6;
+
+import "vizier/analysis/v1/observation.proto";
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/mtg/v2/state.proto";
+
+// Permitted semantic facts, never an authoritative checkpoint. An independent
+// engine admits the whole public profile before completing any unknown cards.
+message SimulationObservation {
+  uint32 schema_version = 1;
+  bytes cardpack_hash = 2;
+  uint32 viewer = 3;
+  SimulationProfile profile = 4;
+  repeated SimulationPlayer players = 5;
+  SimulationTiming timing = 6;
+  repeated SimulationPermanent battlefield = 7;
+  repeated ZoneKnowledge zones = 8;
+  bool ante = 9;
+  KnowledgeAdmission knowledge = 10;
+  SimulationCombat combat = 11;
+  repeated SimulationStackSpell stack = 12; // Public bottom-to-top spell order.
+  SimulationPayment payment = 13; // Only the viewer-authorized pending payment.
+  repeated Decklist declared_decks = 14; // Canonical authorized starting inventories.
+  CleanupDiscard cleanup = 15; // Only the viewer-authorized pending cleanup choice.
+  SimulationOpeningBottom opening_bottom = 16;
+  SimulationMemoryBasis memory_basis = 17;
+}
+
+message SimulationOpeningBottom {
+  uint32 player = 1;
+  uint32 count = 2;
+  repeated uint64 candidates = 3; // Only the recipient's visible own-hand candidates.
+}
+enum SimulationMemoryBasis {
+  SIMULATION_MEMORY_BASIS_UNSPECIFIED = 0;
+  SIMULATION_MEMORY_BASIS_STANDARD_MULLIGAN_ONLY = 1;
+  SIMULATION_MEMORY_BASIS_UNSUPPORTED = 2;
+}
+
+enum SimulationProfile {
+  SIMULATION_PROFILE_UNSPECIFIED = 0;
+  SIMULATION_PROFILE_PRINTED_COMBAT_V1 = 1;
+  SIMULATION_PROFILE_UNSUPPORTED = 2;
+  SIMULATION_PROFILE_DECLARED_PRINTED_COMBAT_V1 = 3;
+}
+
+message CleanupDiscard {
+  uint32 player = 1;
+  uint32 minimum = 2;
+  uint32 maximum = 3;
+  repeated uint64 candidates = 4;
+}
+
+// Identity and owner are in the corresponding fully known shared Stack zone.
+message SimulationStackSpell { uint64 handle = 1; uint32 controller = 2; }
+
+message SimulationAttacker { uint64 attacker = 1; uint32 defender = 2; }
+message SimulationBlocker { uint64 blocker = 1; uint64 attacker = 2; }
+message SimulationCombat {
+  vizier.mtg.v2.CombatStage stage = 1;
+  repeated SimulationAttacker attackers = 2;
+  repeated SimulationBlocker blockers = 3;
+  bool damage_pending = 4;
+  repeated DamageAssignment assigned_damage = 5; // Recipient-known partial choices only.
+}
+
+message SimulationPlayer {
+  uint32 id = 1;
+  sint64 life = 2;
+  sint64 lands_played = 3;
+  sint64 cards_drawn = 4;
+  sint64 spells_cast = 5;
+  sint64 attacks_declared = 6;
+  // White, blue, black, red, green, colorless; exactly six entries.
+  repeated sint64 floating_mana = 7;
+  vizier.mtg.v2.OpeningHandState opening_hand = 8;
+  // Present only for the recipient, including an explicitly empty pool.
+  // Ordered kinds contain no source IDs, event IDs or private opponent order.
+  ManaOrder known_mana_order = 9;
+}
+
+message ManaOrder { repeated vizier.mtg.v2.ManaKind kinds = 1; }
+message SimulationManaPool { uint32 player = 1; ManaOrder order = 2; }
+
+message SimulationTiming {
+  uint64 ordinal = 1;
+  uint32 active_player = 2;
+  vizier.mtg.v2.MagicPhase phase = 3;
+  optional vizier.mtg.v2.MagicStep step = 4;
+  optional uint32 priority_holder = 5;
+  repeated uint32 passed = 6;
+  uint32 stack_count = 7;
+  bool combat_active = 8;
+}
+
+message SimulationPermanent {
+  vizier.analysis.v1.Permanent card = 1;
+  bool controlled_since_turn_start = 2;
+}
+
+message KnownPosition {
+  uint32 index = 1; // Canonical bottom-to-top index, only when actually known.
+  uint64 card = 2;
+}
+
+message ZoneKnowledge {
+  vizier.mtg.v2.ZoneKind kind = 1;
+  optional uint32 owner = 2;
+  uint32 count = 3;
+  repeated vizier.analysis.v1.KnownCard known = 4;
+  repeated KnownPosition positions = 5;
+  // Public domain constraint, not a private owner copied from an unknown card.
+  repeated uint32 allowed_unknown_owners = 6;
+}
+
+enum KnowledgeAdmission {
+  KNOWLEDGE_ADMISSION_UNSPECIFIED = 0;
+  KNOWLEDGE_ADMISSION_COMPLETE = 1;
+  KNOWLEDGE_ADMISSION_UNSUPPORTED_POSITION_TRACKING = 2;
+  KNOWLEDGE_ADMISSION_UNSUPPORTED_KNOWLEDGE_LIFETIME = 3;
+}
+
+message Decklist {
+  uint32 player = 1;
+  repeated uint32 definitions = 2; // Unordered caller-declared inventory.
+}
+
+// Authorized prior supplied to the trusted root exporter, never extracted
+// from the live hidden card order by the simulation boundary.
+message DeclaredDecks {
+  uint32 schema_version = 1;
+  repeated Decklist decks = 2;
+}
+
+message HypothesisCard {
+  uint32 definition = 1;
+  uint32 owner = 2;
+  optional uint64 known_handle = 3;
+}
+
+message HypothesisZone {
+  vizier.mtg.v2.ZoneKind kind = 1;
+  optional uint32 owner = 2;
+  repeated HypothesisCard cards = 3; // Explicitly assumed bottom-to-top order.
+}
+
+// These are declared assumptions, not observations of the true hidden match.
+message SimulationHypothesis {
+  uint32 schema_version = 1;
+  uint64 root_epoch = 2;
+  uint64 id = 3;
+  bytes independent_seed = 4;
+  repeated Decklist declared_decks = 5;
+  repeated HypothesisZone zones = 6;
+  repeated SimulationManaPool mana_pools = 7; // Both players; unknown order is assumed.
+}
+
+// Search runs exclusively in the independent context. Limits are per world;
+// the portable host also enforces aggregate ceilings before allocating worlds.
+message SearchRequest {
+  uint32 schema_version = 1;
+  uint64 root_epoch = 2;
+  repeated Decklist declared_decks = 3;
+  bytes independent_seed = 4;
+  uint32 samples = 5;
+  SearchLimits limits = 6;
+}
+
+message SearchLimits {
+  uint32 max_depth = 1;
+  uint64 max_nodes = 2;
+  uint64 max_rules_work = 3;
+  uint32 work_per_transition = 4;
+  uint32 actions_per_node = 5;
+  uint32 table_entries = 6;
+}
+
+message CardHandles { repeated uint64 cards = 1; }
+message AttackAction { repeated uint64 attackers = 1; uint32 defender = 2; }
+message BlockAction { repeated SimulationBlocker assignments = 1; }
+message DamageAssignment {
+  uint64 source = 1;
+  oneof target { uint64 card = 2; uint32 player = 3; }
+  sint64 amount = 4;
+}
+message DamageAction { repeated DamageAssignment assignments = 1; }
+message ManaAction {
+  uint64 source = 1;
+  uint32 ordinal = 2;
+  optional vizier.mtg.v2.ManaKind mana = 3;
+}
+message EmptyAction {}
+message SimulationAction {
+  uint32 player = 1;
+  oneof kind {
+    uint64 play_land = 2;
+    uint64 cast = 3;
+    AttackAction attack = 4;
+    BlockAction block = 5;
+    DamageAction damage = 6;
+    CardHandles select_cards = 7;
+    EmptyAction auto_pay = 8;
+    ManaAction pay_source = 9;
+    EmptyAction commit_payment = 10;
+    EmptyAction cancel_payment = 11;
+    ManaAction activate_mana = 12;
+    EmptyAction pass = 13;
+    EmptyAction keep = 14;
+    EmptyAction mulligan = 15;
+  }
+}
+
+message SearchStats {
+  uint64 nodes = 1;
+  uint64 transitions = 2;
+  uint64 evaluations = 3;
+  uint64 rules_work = 4;
+  uint64 cache_hits = 5;
+  uint64 cutoffs = 6;
+  uint64 planning_steps = 7;
+  uint64 cycle_exclusions = 8;
+}
+message ActionValue {
+  SimulationAction action = 1;
+  sint64 score_sum = 2;
+  sint32 worst = 3;
+  sint32 best = 4;
+}
+message SearchResponse {
+  uint32 schema_version = 1;
+  uint64 root_epoch = 2;
+  SimulationAction action = 3;
+  repeated ActionValue candidates = 4;
+  uint32 completed_depth = 5;
+  uint32 samples = 6;
+  bool interrupted = 7;
+  bool truncated_actions = 8;
+  SearchStats stats = 9;
+  bool no_progress = 10;
+  repeated SimulationAction excluded_actions = 11;
+}
+
+// Reconstruct an own-hand creature cast and its selected virtual mana sources.
+// No live command IDs, private continuation bytes or opponent cursor enter here.
+message SimulationPayment {
+  uint32 player = 1;
+  uint64 source = 2;
+  repeated ManaAction selected = 3; // Activation order is significant; never sort.
+}

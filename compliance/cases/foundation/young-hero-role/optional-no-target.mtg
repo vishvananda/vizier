@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.young_hero_role.optional_no_target";
+case = "Protective Parents dies and selects a controlled host for its Young Hero Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-young-hero", "aura", "counter"];
+covers = ["111.10", "303.4", "603.4", "608.2c", "122.1", "704.5y"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9717522-358b-41ac-9183-8a6b3981f921" as $source { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "046923d6-2d58-42ce-afb8-886f4932e76c" as $kill targeting $source;
+  A choose for $source choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B;
+}

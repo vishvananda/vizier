@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ICE.kjeldoran-knight";
+case = "Kjeldoran Knight bands and activates both temporary pump abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Kjeldoran Knight", "banding", "combat", "damage-assignment", "activated-ability", "continuous-effect", "payment", "power-toughness"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "602.1", "602.2b", "608.2c", "611.2a", "613.4c", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  mana A = { white: 4 };
+  card "Kjeldoran Knight" as $knight {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Timber Wolves" as $wolves {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player B { life = 20; }
+}
+
+actions {
+  A activate $knight ability printed 2;
+  A activate $knight ability printed 3;
+  A attack [$knight, $bear] at B band [$knight, $bear] hold;
+  B block [$wolves -> $knight];
+  A assign combat_damage from $wolves = [$knight: 0, $bear: 1];
+  B assign combat_damage from $knight = [$wolves: 2];
+  B assign combat_damage from $bear = [$wolves: 2];
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.temporary_exile.type_union";
+case = "Temporary exile of an opposing artifact or creature accepts either disjoint type and preserves source links";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "temporary-exile", "type-union", "opponent"];
+covers = ["603.3d", "610.3", "610.3a", "610.3b"];
+state {
+  mana A = { colorless: 11, white: 2, black: 2 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Vault Guardsman" as $first;
+  A choose for $first choice 0 = $artifact;
+  A pass priority; B pass priority;
+  A cast "Vault Guardsman" as $second;
+  A choose for $second choice 0 = $creature;
+  A pass priority; B pass priority;
+  A cast "Murder" as $removal targeting $first;
+}

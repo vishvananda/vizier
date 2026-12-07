@@ -1,0 +1,54 @@
+{
+ "unknown-binding": {
+  "input": "../parameters/input.mtg",
+  "instance": {
+   "case_id": "set.TST.x.pump",
+   "card": "X",
+   "tags": [
+    "set:TST"
+   ],
+   "bindings": {
+    "nope": 1
+   }
+  }
+ },
+ "binding-type-mismatch": {
+  "input": "../typed/input.mtg",
+  "instance": {
+   "case_id": "set.TST.x.face",
+   "card": "X",
+   "tags": [
+    "set:TST"
+   ],
+   "bindings": {
+    "color": "[white]"
+   }
+  }
+ },
+ "none-outside-optional": {
+  "input": "../typed/input.mtg",
+  "instance": {
+   "case_id": "set.TST.x.face",
+   "card": "X",
+   "tags": [
+    "set:TST"
+   ],
+   "bindings": {
+    "pool": "none"
+   }
+  }
+ },
+ "malformed-spelling": {
+  "input": "../typed/input.mtg",
+  "instance": {
+   "case_id": "set.TST.x.face",
+   "card": "X",
+   "tags": [
+    "set:TST"
+   ],
+   "bindings": {
+    "pool": "{ white 1 }"
+   }
+  }
+ }
+}

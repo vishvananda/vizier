@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.XLN.deadeye-plunderers";
+case = "Deadeye Plunderers counts controlled artifacts, creates Treasure repeatedly and spends one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Deadeye Plunderers", "artifact", "power-toughness", "treasure"];
+covers = ["111.10", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, blue: 2, black: 2 };
+  card "Deadeye Plunderers" as $plunderers {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Charge Through" as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $your_artifact { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $plunderers ability printed 2 creating $spent;
+  A activate $plunderers ability printed 2 creating $treasure;
+  A activate $spent ability printed 1 producing green;
+  A cast $spell targeting $plunderers hold;
+  A pass priority;
+  B pass priority;
+}

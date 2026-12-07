@@ -1,0 +1,8 @@
+legal;
+$spell.zone = exile;
+A.cards_drawn = %{count};
+$first.zone = A.hand;
+$second.zone = A.%{second_zone};
+$third.zone = A.%{third_zone};
+$remaining.zone = A.library;
+stack.objects = [];

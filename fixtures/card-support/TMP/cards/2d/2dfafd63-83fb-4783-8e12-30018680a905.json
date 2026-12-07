@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Metallic Sliver",
+  "oracle_id": "2dfafd63-83fb-4783-8e12-30018680a905",
+  "collector_numbers": [
+    "297"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.TMP.metallic-sliver"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.metallic-sliver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Sliver\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.casting.collect_evidence_alternative_cost";
+case = "Collect evidence pays an alternative cost rather than nine mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["collect-evidence", "foundation:6"];
+covers = ["701.59a", "701.59b", "118.12", "603.12", "601.2b"];
+
+definitions {
+  card @two { name = "Generic Two Mana Evidence"; mana_cost = [generic 2]; types = [artifact]; }
+  card @three { name = "Generic Three Mana Evidence"; mana_cost = [generic 3]; types = [artifact]; }
+  card @four { name = "Generic Four Mana Evidence"; mana_cost = [generic 4]; types = [artifact]; }
+  card @seven { name = "Generic Seven Mana Evidence"; mana_cost = [generic 7]; types = [artifact]; }
+  card @ally { name = "Generic Collection Ally"; types = [creature]; power = 1; toughness = 4; }
+  card @spell { name = "Generic Expensive Collection Spell"; mana_cost = [generic 9]; types = [creature]; power = 2; toughness = 3; }
+  card @subject { name = "Generic Evidence Casting Permission"; types = [creature]; power = 1; toughness = 3; oracle_text = "You may collect evidence 4 rather than pay the mana cost for spells you cast."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @two as $first { owner = A; zone = graveyard; }
+  card @three as $second { owner = A; zone = graveyard; }
+  card @spell as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 701592]; };
+  A choose for $spell choice 0 = [$first, $second];
+  A pass priority; B pass priority;
+}

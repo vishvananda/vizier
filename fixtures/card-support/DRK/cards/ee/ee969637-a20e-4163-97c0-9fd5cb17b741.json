@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Goblin Hero",
+  "oracle_id": "ee969637-a20e-4163-97c0-9fd5cb17b741",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.5ED.goblin-hero",
+    "set.6ED.goblin-hero",
+    "set.DRK.goblin-hero",
+    "set.S99.goblin-hero"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DRK.goblin-hero",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

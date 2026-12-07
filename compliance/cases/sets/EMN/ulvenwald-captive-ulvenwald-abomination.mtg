@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.EMN.ulvenwald-captive-ulvenwald-abomination";
+case = "Ulvenwald Captive produces mana on both faces and transforms";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Ulvenwald Captive", "Ulvenwald Abomination", "defender", "mana", "transform"];
+covers = ["106.1a", "605.1a", "605.3a", "701.27a", "702.3a", "712.8a"];
+
+state {
+  card "Ulvenwald Captive // Ulvenwald Abomination" as $green_source_one {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ulvenwald Captive // Ulvenwald Abomination" as $green_source_two {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ulvenwald Captive // Ulvenwald Abomination" as $green_source_three {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ulvenwald Captive // Ulvenwald Abomination" as $transformer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 13, green: 3 };
+}
+
+actions {
+  A activate $green_source_one ability printed 2;
+  A cast "Kalonian Tusker" as $green_spell;
+  A cast "Kalonian Tusker" as $green_spell_two;
+  A activate $green_source_two ability printed 2;
+  A activate $green_source_three ability printed 2;
+  A activate $transformer ability printed 3;
+  A activate $transformer ability printed 1;
+  A cast "Flayer of Loyalties" as $colorless_spell;
+  A choose for $colorless_spell choice 0 = $green_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

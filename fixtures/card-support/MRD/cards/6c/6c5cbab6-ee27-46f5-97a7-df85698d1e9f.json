@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Iron Myr",
+  "oracle_id": "6c5cbab6-ee27-46f5-97a7-df85698d1e9f",
+  "collector_numbers": [
+    "187"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.MRD.iron-myr",
+    "set.MRD.iron-myr.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.iron-myr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MRD.iron-myr.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "red",
+        "consumer": "\"Raging Goblin\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entry-controlled-counters.lost-control";
+case = "Kujar Seedsculptor loses its target when the creature changes controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "target-revalidation", "control", "boundary:recipient-root-order", "persistence:entry-counter-control"];
+covers = ["603.3d", "608.2b"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  mana B = { colorless: 3, blue: 1 };
+  card oracle "93f817c7-2a3d-4346-94c1-3ba8bafb485d" as $sculptor { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $sculptor hold;
+  A pass priority; B pass priority;
+  A choose for $sculptor choice 0 = [$bears];
+  A pass priority;
+  B cast $ray targeting $bears hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

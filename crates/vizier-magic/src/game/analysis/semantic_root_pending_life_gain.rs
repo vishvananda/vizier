@@ -1,0 +1,130 @@
+//! Derive the same mandatory replacement from the pinned stack program.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use super::{bound_battlefield, pending_meta, record_pending};
+use crate::game::in_flight::{InFlightStage, RuleReplacementProposal};
+use crate::game::life_replacement as life;
+use crate::state::ObjectRole;
+use crate::{
+    AnalysisHandle, MagicCommand, MagicEngine, MagicOutcome, SemanticPendingLifeGainReplacement,
+    SemanticReferenceGraph, SimulationError,
+};
+use std::collections::BTreeMap;
+use vizier_core::{ActorId, ObjectId, PlayerId};
+
+pub(super) fn restore(
+    engine: &mut MagicEngine,
+    graph: &SemanticReferenceGraph,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    players: &[PlayerId],
+    choice: &SemanticPendingLifeGainReplacement,
+) -> Result<(), SimulationError> {
+    use SimulationError as Error;
+    let invalid = Error::InvalidObservation;
+    if !players.contains(&choice.command_player)
+        || !players.contains(&choice.decision_player)
+        || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
+        || choice.options.len() < 2
+        || choice.options.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
+        || choice.prior.len()
+            > crate::game::analysis::semantic_references::MAXIMUM_LIFE_GAIN_ANSWERS
+        || choice.gain <= 0
+        || graph
+            .stack
+            .last()
+            .is_none_or(|entry| entry.object != choice.stack_object)
+    {
+        return Err(invalid);
+    }
+    let object = *bindings.get(&choice.stack_object).ok_or(invalid)?;
+    if life::pending_stack_object(engine) != Some(object) {
+        return Err(invalid);
+    }
+    let role = engine
+        .rules_query()
+        .object(object)
+        .ok_or(invalid)?
+        .role
+        .clone();
+    let meta = pending_meta(engine, choice.command_player);
+    let mut outcome = match role {
+        ObjectRole::Spell(role) => engine.resolve_spell(meta, object, &role),
+        ObjectRole::StackAbility(role) => engine.resolve_stack_ability(meta, object, &role),
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::Emblem { .. }
+        | ObjectRole::InherentAbility(_) => return Err(invalid),
+    };
+    record_pending(engine, meta, outcome.clone());
+    for &previous in &choice.prior {
+        let MagicOutcome::SuspendedReplacement(prompt) = outcome else {
+            return Err(invalid);
+        };
+        if prompt.authority != graph.viewer || life::pending(engine).is_none() {
+            return Err(invalid);
+        }
+        let source = bound_battlefield(graph, bindings, previous)?;
+        let option = prompt
+            .options
+            .iter()
+            .find(|option| option.source == Some(source))
+            .ok_or(invalid)?;
+        outcome = engine.submit(
+            crate::MagicCommandMeta {
+                actor: ActorId(u64::from(graph.viewer.0)),
+                player: prompt.player,
+                ..meta
+            },
+            MagicCommand::ChooseReplacement {
+                decision_id: prompt.id,
+                decision_revision: prompt.expected_revision,
+                option: option.id,
+            },
+        );
+    }
+
+    let MagicOutcome::SuspendedReplacement(mut pending) = outcome else {
+        return Err(invalid);
+    };
+    let cursor = engine.in_flight.as_mut().ok_or(invalid)?;
+    let InFlightStage::ReplacementChoice {
+        proposal:
+            RuleReplacementProposal::LifeGain {
+                player,
+                amount,
+                occurrence,
+            },
+        options,
+    } = &mut cursor.stage
+    else {
+        return Err(invalid);
+    };
+    if *player != choice.decision_player
+        || *amount != choice.gain
+        || *occurrence != choice.occurrence
+        || pending.authority != graph.viewer
+        || pending.options != *options
+        || cursor.rule_replacement_selections.len() != choice.prior.len()
+        || options.len() != choice.options.len()
+    {
+        return Err(invalid);
+    }
+    let mut remaining = options.clone();
+    let mut rebound = Vec::new();
+    for &handle in &choice.options {
+        let source = bound_battlefield(graph, bindings, handle)?;
+        let index = remaining
+            .iter()
+            .position(|option| option.source == Some(source))
+            .ok_or(invalid)?;
+        let mut option = remaining.remove(index);
+        option.id = u32::try_from(rebound.len() + 1).map_err(|_| invalid)?;
+        rebound.push(option);
+    }
+    options.clone_from(&rebound);
+    cursor.refresh_hash();
+    pending.options = rebound;
+    engine.validate_in_flight().map_err(|_| invalid)?;
+    record_pending(engine, meta, MagicOutcome::SuspendedReplacement(pending));
+    Ok(())
+}

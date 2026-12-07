@@ -1,0 +1,15 @@
+legal;
+$front.tapped = true;
+$back.name = "Tangled Vale";
+$back.tapped = true;
+$front_proof.zone = A.graveyard;
+$back_proof.zone = A.graveyard;
+A.life = 26;
+stack.objects = [];
+$cast_front.zone = battlefield;
+$cast_front.name = "Tangled Florahedron";
+$cast_front.tapped = false;
+$entered.zone = battlefield;
+$entered.name = "Tangled Vale";
+$entered.tapped = true;
+$draw.zone = B.hand;

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.graveyard_return_checks_destination_owner";
+case = "The graveyard destination controls whether a creature is returned to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "control", "creature", "graveyard", "owner", "trigger", "zone-change"];
+covers = ["400.3", "400.7", "603.2", "603.6c", "603.10"];
+
+state {
+  mana A = { black: 4, colorless: 2 };
+  card "Enduring Renewal" as $renewal { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $ours { owner = A; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $theirs { owner = B; controller = A; zone = battlefield; }
+  card "Murder" as $first { owner = A; zone = hand; }
+  card "Murder" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first hold choosing { target_group 1 = [$ours]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second hold choosing { target_group 1 = [$theirs]; };
+  A pass priority;
+  B pass priority;
+}

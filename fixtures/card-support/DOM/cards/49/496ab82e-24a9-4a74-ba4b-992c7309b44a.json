@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Whisper, Blood Liturgist",
+  "oracle_id": "496ab82e-24a9-4a74-ba4b-992c7309b44a",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_two_creature_return_rejects_duplicate",
+    "foundation.effects.activated_two_creature_return_rejects_foreign_target",
+    "foundation.effects.activated_two_creature_return_rejects_newly_sacrificed_target",
+    "foundation.effects.activated_two_creature_return_rejects_noncreature_target",
+    "foundation.effects.activated_two_creature_return_rejects_one",
+    "foundation.effects.activated_two_creature_sacrifice_return",
+    "foundation.effects.move_target_from_graveyard_fizzles"
+  ],
+  "set_cases": [
+    "set.DOM.whisper-blood-liturgist"
+  ]
+}

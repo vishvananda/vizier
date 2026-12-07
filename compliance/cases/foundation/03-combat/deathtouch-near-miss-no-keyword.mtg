@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.combat.deathtouch_near_miss_no_keyword";
+case = "Ordinary one damage does not destroy a five-toughness blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "deathtouch", "near-miss"];
+covers = ["702.2a", "704.5g", "704.5h"];
+
+state {
+  card "Staunch Shieldmate" as $ordinary {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$ordinary] at B hold;
+  B block [$blocker -> $ordinary];
+}

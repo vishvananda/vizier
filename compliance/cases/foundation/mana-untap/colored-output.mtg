@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.mana_untap.colored_output";
+case = "The colored mana is spendable and the borrowed land stays tapped for its controller's next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "untap", "activated-ability", "duration"];
+covers = ["106.3", "605.1a", "605.3b", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mogg Hollows" as $source { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $untap_control { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 2 producing red;
+  A cast "Goldhound" as $payment;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

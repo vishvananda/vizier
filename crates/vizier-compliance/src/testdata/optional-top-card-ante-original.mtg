@@ -1,0 +1,44 @@
+compliance = 4;
+id = "foundation.resolution.optional_top_card_ante_template";
+case = "Optional top-card ante skips empty libraries and settles only accepting players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ante", "choice", "life", "library", "persistence:ante-empty-library"];
+covers = ["119.4", "407.4", "608.2c"];
+
+template {
+  subject @subject;
+  parameters { pool = { green: 1 }; life_total = 23; }
+}
+
+definitions {
+  card @subject {
+    name = "Generic Optional Top Card Ante";
+    mana_cost = [colored green 1];
+    types = [sorcery];
+    oracle_text = "Remove this card from your deck before playing if you're not playing for ante.\nEach player may ante the top card of their library. If a player does, that player's life total becomes 23.";
+  }
+}
+
+state {
+  player A { life = 13; }
+  player B { life = 17; }
+  player C { life = 25; }
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $a_bottom;
+    card "Mountain" as $a_top;
+  }
+  card "Plains" as $c_top { owner = C; zone = library; }
+  card "Forest" as $existing_ante { owner = B; zone = ante; }
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  C choose for $subject choice 0 = false;
+}

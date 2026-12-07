@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.delayed_destroy_allows_regeneration";
+case = "A regeneration shield replaces next-end-step delayed destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "delayed-trigger", "destruction", "regeneration"];
+covers = ["513.1", "603.7b", "603.7d", "701.8", "701.19"];
+
+
+state {
+  card oracle "0b8e3f9b-a4da-49a3-8545-ce7a265e5856" as $giant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $giant ability printed 1 targeting $target;
+  A activate $target ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

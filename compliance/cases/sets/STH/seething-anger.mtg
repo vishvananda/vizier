@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.STH.seething-anger";
+case = "Seething Anger can be reused without buyback and both +3/+0 effects expire after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Seething Anger", "buyback", "power-toughness", "until-end-of-turn"];
+covers = ["601.2b", "601.2f", "608.2b", "514.2", "611.2a", "702.27"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Alaborn Trooper" as $second { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seething Anger" as $spell { owner = A; zone = hand; }
+  card "Alaborn Trooper" as $target { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 5 };
+}
+
+actions {
+  A cast $spell choosing { choice 0 = true; target_group 1 = [$target]; };
+  A cast $spell targeting $second;
+  A attack [$target, $second] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

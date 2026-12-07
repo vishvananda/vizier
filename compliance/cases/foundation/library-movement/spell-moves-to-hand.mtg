@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_movement.spell_moves_to_hand";
+case = "Reveal and move the bound land to its owner’s hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "zone-move", "shuffle", "reveal", "boundary:recipient-root-order", "persistence:spell-moves-to-hand"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "50608184-90d3-43d2-a221-deb186c78323" as $goblin;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land;
+  }
+}
+
+actions {
+  A cast oracle "ee24bf27-484d-4e1c-998e-6a74e3d3f6c4" as $spell;
+  checkpoint;
+  A choose for $spell choice 0 = [$land];
+}

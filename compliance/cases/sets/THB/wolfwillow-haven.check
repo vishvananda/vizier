@@ -1,0 +1,16 @@
+legal;
+$land.tapped = true;
+$haven.zone = A.graveyard;
+$artifact.zone = A.graveyard;
+$spent_mana.zone = B.graveyard;
+$wolf.definition = "portable:token:Wolf Token";
+$wolf.owner = A;
+$wolf.controller = A;
+$wolf.zone = battlefield;
+$wolf.name = "Wolf Token";
+$wolf.colors = [green];
+$wolf.card_types = ["Creature"];
+$wolf.subtypes = ["Wolf"];
+$wolf.power = 2;
+$wolf.toughness = 2;
+turn.active_player = A;

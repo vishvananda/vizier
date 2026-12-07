@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.combined_aura_grant_active_control";
+case = "The attached Aura grants its paid flying activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "continuous"];
+covers = ["611.3b", "602.1"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, red: 1, colorless: 1 };
+  card "Alaborn Trooper" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $adraw { owner = A; zone = library; }
+  card "Urza's Bauble" as $bdraw { owner = B; zone = library; }
+}
+
+actions {
+  A cast "Pursuit of Flight" as $aura targeting $host;
+  A activate $host ability printed 1;
+}

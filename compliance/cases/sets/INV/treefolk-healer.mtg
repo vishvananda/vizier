@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.INV.treefolk-healer";
+case = "Treefolk Healer targets a player or creature and prevents the next two damage this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Treefolk Healer", "activated-ability", "damage", "prevention", "this-turn"];
+covers = ["115.1a", "115.4", "120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  player B { life = 20; }
+  card "Treefolk Healer" as $player_healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Treefolk Healer" as $creature_healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kami of Old Stone" as $patient { owner = B; controller = B; zone = battlefield; }
+  card "Lightning Bolt" as $player_damage { owner = A; zone = hand; }
+  card "Lightning Bolt" as $creature_damage { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 4, red: 2 };
+}
+
+actions {
+  A activate $player_healer ability printed 1 targeting B;
+  A activate $creature_healer ability printed 1 targeting $patient;
+  A cast $player_damage choosing { target_group 1 = [B]; };
+  A cast $creature_damage choosing { target_group 1 = [$patient]; };
+}

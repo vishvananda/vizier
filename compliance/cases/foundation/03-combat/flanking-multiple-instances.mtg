@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.combat.flanking_multiple_instances";
+case = "Printed Flanking attackers each trigger independently on their blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "combat", "flanking", "trigger", "until-end-of-turn"];
+covers = ["509.1", "603.2", "608.2", "611.2a", "613.4c", "702.25"];
+
+state {
+  card "Benalish Cavalry" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Benalish Cavalry" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Axebane Beast" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $other_blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject, $other] at B hold;
+  B block [$blocker -> $subject, $other_blocker -> $other];
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

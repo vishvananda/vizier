@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "Brute Strength",
+  "oracle_id": "b7a16caa-96e0-40c5-8fcb-81e06d26f92a",
+  "collector_numbers": [
+    "103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.AKH.brute-strength",
+    "set.AKH.brute-strength.spell-pump-trample",
+    "set.AKH.brute-strength.spell-pump-trample-expires",
+    "set.GN2.brute-strength",
+    "set.GN2.brute-strength.spell-pump-trample",
+    "set.GN2.brute-strength.spell-pump-trample-expires",
+    "set.J25.brute-strength",
+    "set.J25.brute-strength.spell-pump-trample",
+    "set.J25.brute-strength.spell-pump-trample-expires",
+    "set.OGW.brute-strength",
+    "set.OGW.brute-strength.spell-pump-trample",
+    "set.OGW.brute-strength.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.OGW.brute-strength",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[red]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.OGW.brute-strength.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 1 }",
+        "power_change": 3,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.OGW.brute-strength.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ red: 1, colorless: 1 }",
+        "power_change": 3,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

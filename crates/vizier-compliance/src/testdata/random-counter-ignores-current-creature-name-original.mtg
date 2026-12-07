@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.stack.random_counter_ignores_current_creature_name";
+case = "Another creature sharing the activator's name can target the same spell when that name differs from the printed exclusion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation:6", "boundary:recipient-root-order", "activation", "targeting", "card-name", "stack"];
+covers = ["201.5", "602.2b", "601.2c", "608.2b"];
+
+definitions {
+  card @rename {
+    name = "Generic Artisans Rename Aura";
+    types = [enchantment];
+    subtypes = [aura];
+    oracle_text = "Enchant creature\nEnchanted creature is a green and white Citizen creature with base power and toughness 1/1 named Legitimate Businessperson.";
+  }
+  card @relic { name = "Generic Literal Exclusion Relic"; types = [artifact]; }
+}
+
+state {
+  card "Goblin Artisans" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Artisans" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @rename as $first_rename { owner = A; zone = hand; }
+  card @rename as $second_rename { owner = A; zone = hand; }
+  card @relic as $relic { owner = A; zone = hand; }
+  card "Mountain" as $draw_one { owner = A; zone = library; }
+  card "Mountain" as $draw_two { owner = A; zone = library; }
+}
+
+actions {
+  A cast $first_rename targeting $first;
+  A cast $second_rename targeting $second;
+  A cast $relic hold;
+  A activate $first ability printed 1 targeting $relic hold;
+  A activate $second ability printed 1 targeting $relic;
+}

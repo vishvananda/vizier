@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.TMT.splinter-hamato-yoshi";
+case = "Splinter sneaks in tapped and attacking and buffs only other friendly Ninjas";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Splinter, Hamato Yoshi", "sneak", "menace", "Ninja", "other"];
+covers = ["611.3b", "613.4c", "702.111", "702.190"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  mana A = { black: 1 };
+  card "Splinter, Hamato Yoshi" as $splinter { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $returned { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fang of Shigeki" as $ninja { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fang of Shigeki" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $outsider { owner = A; controller = A; zone = battlefield; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Kraken Hatchling" as $blocker2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$returned, $ninja] at B hold;
+  B block [];
+  A cast $splinter choosing { mode_group 1 = [mode 2]; sacrifice = $returned; };
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.combat.bushido_independent_instances";
+case = "Each printed Bushido instance triggers independently";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "bushido", "trigger", "power-toughness"];
+covers = ["509.1", "603.2", "608.2", "611.2a", "702.45"];
+
+definitions {
+  card @subject {
+    name = "Generic Bushido Combatant";
+    types = [creature]; power = 2; toughness = 3;
+    oracle_text = "Bushido 1\nBushido 2";
+  }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

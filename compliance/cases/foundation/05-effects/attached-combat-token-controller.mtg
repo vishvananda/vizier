@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.attached_combat_token_controller";
+case = "A granted combat trigger creates its token for the enchanted creature's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "first-strike", "combat-damage", "token"];
+covers = ["303.4", "603.2", "611.3b", "613.4c", "702.7a"];
+
+state {
+  mana A = { colorless: 3, white: 1 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+}
+actions {
+  A cast "Commanding Presence" as $aura targeting $host;
+  B attack [$host] at A;
+}

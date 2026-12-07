@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Curse of Marit Lage",
+  "oracle_id": "6fde4790-4186-4786-aa1a-b6a53bfadc1c",
+  "collector_numbers": [
+    "181"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.global_skip_untap_step",
+    "foundation.turn.static_untap_restriction",
+    "foundation.turn.untap_restriction_source_departs_before_resolution"
+  ],
+  "set_cases": [
+    "set.ICE.curse-of-marit-lage"
+  ]
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.repartee.drain";
+case = "Repartee drains each opponent and gains the independently printed amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "repartee", "cast", "target", "trigger"];
+covers = ["207.2c", "601.2c", "603.2", "603.3"];
+
+definitions {
+  card @instant { name = "Generic Targeting Instant"; types = [instant]; oracle_text = "Tap target artifact or creature."; }
+  card @sorcery { name = "Generic Targeting Sorcery"; types = [sorcery]; oracle_text = "Tap target artifact or creature."; }
+  card @subject { name = "Generic Cast Target Observer"; types = [creature]; power = 2; toughness = 7; oracle_text = "Repartee \u2014 Whenever you cast an instant or sorcery spell that targets a creature, each opponent loses 3 life and you gain 2 life."; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Moss Monster" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+  card "Welding Jar" as $draw { owner = B; zone = library; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast @instant as $one targeting $target;
+  A cast @sorcery as $two targeting $own;
+}

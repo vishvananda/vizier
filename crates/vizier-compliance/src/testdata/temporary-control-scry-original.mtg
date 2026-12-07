@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.temporary_control_scry";
+case = "Borrowing resolves before a bounded scry decision on its controller library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "control", "untap", "haste"];
+covers = ["115.1a", "302.6", "608.2b", "608.2c", "611.2a", "613.1b", "701.21a", "702.10a", "702.10b"];
+
+definitions {
+  card @subject { name = "Generic Borrow And Scry"; types = [sorcery]; oracle_text = "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. Scry 2."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Armored Warhorse" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Armored Warhorse" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card "Urza's Bauble" as $second; card "Urza's Bauble" as $top; }
+}
+
+actions {
+  A cast @subject as $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$top];
+  A attack [$target] at B hold;
+}

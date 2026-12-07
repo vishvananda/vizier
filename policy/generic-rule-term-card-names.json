@@ -1,0 +1,13 @@
+{
+  "comment": "Card names that are also rules terms. An identifier named after the term is the rule, not the card, in every card-scale architecture classification. The integrator may add a name when a batch's card makes existing rule identifiers card-shaped; give the batch and the identifiers it hit (owner decision 2026-10-23).",
+  "names": {
+    "Clear": "The printed-compliance merge at 7668503028 introduced ClearObjectStatus for generic status removal. Clear is also a printed Magic card name and is unrelated to this operation.",
+    "Level Up": "Batch 92161e0f (2026-10-31) assigned the Aura Level Up; the level-up keyword's keyword.level_up compiler keys (CR 702.87) became card-shaped.",
+    "Library": "CLU's Library (batch d8cabb37) made ZoneKind::Library and each library_* compiler key and module card-shaped.",
+    "Regenerate": "Batch 99850391 (2026-10-13) assigned the instant Regenerate; the regeneration action, effect and compiler keys became card-shaped.",
+    "Regeneration": "The rules term behind Regenerate's regeneration_* identifiers.",
+    "Remove": "Batch 018cab52 (2026-10-22) assigned a card named Remove; keyword, designation and suspected-object removal and the remove_* compiler keys became card-shaped.",
+    "Sacrifice": "Sacrifice is a rules action; its sacrifice_* identifiers are not one card's."
+  },
+  "schema_version": 1
+}

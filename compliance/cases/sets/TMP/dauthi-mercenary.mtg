@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.TMP.dauthi-mercenary";
+case = "Dauthi Mercenary gets +1/+0 for the turn from its black activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Dauthi Mercenary", "shadow", "activated-ability", "power", "duration"];
+covers = ["602.2b", "611.2a", "613.4c", "702.28a", "702.28b"];
+
+state {
+  card "Dauthi Mercenary" as $mercenary {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1, black: 1 };
+}
+
+actions {
+  A activate $mercenary ability printed 2;
+}

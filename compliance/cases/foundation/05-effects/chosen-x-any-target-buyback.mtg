@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.chosen_x_any_target_buyback";
+case = "Buyback returns an X spell only on the cast that pays it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "variable-cost", "targeting"];
+covers = ["107.3a", "115.1a", "120.3", "601.2b", "601.2f", "608.2b", "608.2c"];
+
+state {
+  mana A = { red: 4, colorless: 6 };
+  card "Fanning the Flames" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { variable x = 2; target_group 1 = [B]; choice 0 = true; };
+  A cast $spell choosing { variable x = 1; target_group 1 = [B]; };
+}

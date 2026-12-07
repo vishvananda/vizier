@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.LEG.shimian-night-stalker";
+case = "Shimian Night Stalker redirects separate ability and combat damage from an attacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Shimian Night Stalker", "combat", "damage", "redirection", "targeting"];
+covers = ["115.1a", "120.3", "506.4", "508.1", "602.2b", "608.2c", "614.1a", "614.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 1 };
+  card "Serra's Blessing" as $vigilance { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+  card "Shimian Night Stalker" as $stalker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Anaba Shaman" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $stalker ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  B activate $attacker ability printed 1 targeting A;
+}

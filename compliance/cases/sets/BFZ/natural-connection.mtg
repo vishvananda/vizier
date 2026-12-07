@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.BFZ.natural-connection";
+case = "Natural Connection puts a basic land onto the battlefield tapped and shuffles even when no card is found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Natural Connection", "search", "basic land", "tapped", "shuffle"];
+covers = ["608.2c", "701.23a", "701.24a"];
+
+state {
+  mana A = { green: 2, colorless: 4 };
+  card "Natural Connection" as $declined { owner = A; controller = A; zone = hand; };
+  card "Natural Connection" as $spell { owner = A; controller = A; zone = hand; }
+  card "Forest" as $basic { owner = A; zone = library; }
+  card "Forest" as $nonbasic { owner = A; zone = library; }
+}
+
+actions {
+  A cast $declined hold;
+  A pass priority;
+  B pass priority;
+  A choose for $declined choice 0 = [];
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$basic];
+}

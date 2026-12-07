@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.attached_historic_draw";
+case = "Curator draws exactly two for a historic host leaving and none for a nonhistoric host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura"];
+covers = ["303.4a", "603.10a", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 8, colorless: 8 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $historic { owner = A; controller = A; zone = battlefield; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $ordinary { owner = A; controller = A; zone = battlefield; }
+  card oracle "a89ad91e-2bc2-45f4-b32c-fb2b67a2019e" as $ward { owner = A; zone = hand; }
+  card oracle "a89ad91e-2bc2-45f4-b32c-fb2b67a2019e" as $other_ward { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $undrawn;
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw_two;
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw_one;
+  }
+}
+actions {
+  A cast $ward targeting $historic;
+  A cast $other_ward targeting $ordinary;
+  A cast oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $ordinary_bounce targeting $ordinary;
+  A cast oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $historic_bounce targeting $historic;
+}

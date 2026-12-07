@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.shroud_opponent_spell";
+case = "Shroud rejects an opponent's targeted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "shroud", "targeting", "illegal"];
+covers = ["115.1a", "702.18a"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card "Humble Budoka" as $shroud { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B cast "Murder" as $removal targeting $shroud;
+}

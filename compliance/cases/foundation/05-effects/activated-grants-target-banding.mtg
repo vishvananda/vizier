@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.activated_grants_target_banding";
+case = "A paid tap ability grants Banding to a target creature until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "banding", "combat", "continuous-effect", "targeting"];
+covers = ["115.1a", "508.1e", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "702.22c"];
+
+state {
+  card "Helm of Chatzuk" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Squire" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Squire" as $companion {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $device ability printed 1 targeting $target;
+  A attack [$target, $companion] at B band [$target, $companion] hold;
+}

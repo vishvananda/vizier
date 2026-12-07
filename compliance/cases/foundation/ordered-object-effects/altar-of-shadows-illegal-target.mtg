@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.ordered_object_effects.altar_of_shadows_illegal_target";
+case = "Altar of Shadows gains no charge counter if its only target becomes illegal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "destruction", "counters"];
+covers = ["608.2b"];
+
+state {
+  card oracle "4b34a324-d939-453a-97e3-a21c584a0c74" as $altar { owner = A; zone = battlefield; counters = { "charge": 2 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+  mana A = { colorless: 7 };
+}
+actions {
+  A activate $altar ability printed 2 targeting $bears hold;
+  A pass priority;
+  B cast $unsummon targeting $bears hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

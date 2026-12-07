@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.10E.demolish";
+case = "Demolish can destroy a targeted artifact or a targeted land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Demolish", "artifact", "land", "destroy"];
+covers = ["115.1a", "701.12a"];
+
+state {
+  card "Demolish" as $artifact_spell { owner = A; zone = hand; }
+  card "Demolish" as $land_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 10 };
+}
+
+actions {
+  A cast $artifact_spell targeting $artifact;
+  A cast $land_spell targeting $land;
+}

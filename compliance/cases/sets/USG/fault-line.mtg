@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.USG.fault-line";
+case = "Fault Line damages creatures without flying and both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Fault Line", "spell", "damage", "mass-effect", "nonflying-filter"];
+covers = ["107.3", "107.3a", "107.3i", "120.3a", "608.2c"];
+
+state {
+  card "Ageless Guardian" as $survivor { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Fault Line" as $spell { owner = A; zone = hand; }
+  card "Colorful Feiyi Sparrow" as $a_flyer { owner = A; controller = A; zone = battlefield; }
+  card "Colorful Feiyi Sparrow" as $b_flyer { owner = B; controller = B; zone = battlefield; }
+  card "Staunch Shieldmate" as $a_ground { owner = A; controller = A; zone = battlefield; }
+  card "Staunch Shieldmate" as $b_ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { variable x = 3; };
+}

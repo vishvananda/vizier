@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Gaea's Skyfolk",
+  "oracle_id": "dd0da475-55d0-462e-bfac-6eeb5d39a099",
+  "collector_numbers": [
+    "101"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.APC.gaea-s-skyfolk",
+    "set.APC.gaea-s-skyfolk.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.APC.gaea-s-skyfolk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Merfolk\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.APC.gaea-s-skyfolk.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

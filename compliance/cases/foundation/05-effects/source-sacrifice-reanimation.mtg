@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.source_sacrifice_reanimation";
+case = "Sacrificing a borrowed creature returns a creature from its activator's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activation", "sacrifice", "graveyard", "return-to-battlefield"];
+covers = ["400.3", "602.2b", "608.2b"];
+
+template {
+  subject @subject from "Doomed Necromancer";
+  parameters { pool = { black: 1 }; activation = 1; life_after = 20; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  mana A = %{pool};
+  card @subject as $source { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $target { owner = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $opposing { owner = B; zone = B.graveyard; }
+}
+
+actions { A activate $source ability printed %{activation} targeting $target; }

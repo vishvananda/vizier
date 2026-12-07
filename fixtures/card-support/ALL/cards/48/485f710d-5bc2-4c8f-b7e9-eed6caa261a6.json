@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Feast or Famine",
+  "oracle_id": "485f710d-5bc2-4c8f-b7e9-eed6caa261a6",
+  "collector_numbers": [
+    "49a",
+    "49b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.choose_two.choose_one_near_miss",
+    "foundation.effects.constrained_destroy_accepts_matching_creature",
+    "foundation.effects.constrained_destroy_rechecks_color",
+    "foundation.effects.constrained_destroy_rejects_artifact_creature",
+    "foundation.effects.constrained_destroy_rejects_black_creature",
+    "foundation.effects.destroy_creature_prohibits_regeneration"
+  ],
+  "set_cases": [
+    "set.ALL.feast-or-famine"
+  ]
+}

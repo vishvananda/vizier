@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Woodripper",
+  "oracle_id": "d0653734-9eb7-48c6-9042-65ffdd50fd2a",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact",
+    "foundation.effects.destroy_target_artifact_rejects_enchantment",
+    "foundation.fading.empty-sacrifice",
+    "foundation.fading.last-counter",
+    "foundation.fading.lifetime",
+    "foundation.fading.opponent-upkeep",
+    "foundation.fading.other-counter"
+  ],
+  "set_cases": [
+    "set.NEM.woodripper"
+  ]
+}

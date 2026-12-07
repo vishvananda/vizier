@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOM.tel-jilad-fallen";
+case = "Tel-Jilad Fallen gives poison to a player, infect counters to a creature, and protection from artifact damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Tel-Jilad Fallen", "infect", "protection", "artifacts", "poison", "-1/-1 counters"];
+covers = ["702.16a", "702.16c", "702.16e", "702.90a", "702.90b", "120.3b", "120.3d", "510.1"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Tel-Jilad Fallen" as $poisoner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Obsianus Golem" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tel-Jilad Fallen" as $infect_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$poisoner, $artifact] at B hold;
+  B block [$infect_blocker -> $artifact];
+}

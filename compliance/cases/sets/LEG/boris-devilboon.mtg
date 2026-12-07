@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.LEG.boris-devilboon";
+case = "Boris Devilboon taps and pays to create a named black and red 1/1 Demon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Boris Devilboon", "activated-ability", "token", "Demon", "black", "red"];
+covers = ["602.2b", "608.2c", "111.4", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Boris Devilboon" as $boris { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+}
+
+actions {
+  A activate $boris ability printed 1;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package vizier.core.v1;
+
+// A 128-bit match identity. Domain validation requires exactly 16 bytes.
+message MatchId {
+  bytes value = 1;
+}
+
+message ClientCommandId {
+  uint64 value = 1;
+}
+
+message ActorId {
+  uint64 value = 1;
+}
+
+// Player IDs fit the ruleset's configured player bound.
+message PlayerId {
+  uint32 value = 1;
+}
+
+message DecisionId {
+  uint64 value = 1;
+}
+
+message ViewHandle {
+  uint64 value = 1;
+}
+
+message StateRevision {
+  uint64 value = 1;
+}
+
+message EventSeq {
+  uint64 value = 1;
+}
+
+// A 256-bit digest. Domain validation requires exactly 32 bytes.
+message Hash256 {
+  bytes value = 1;
+}
+
+message ObjectId {
+  uint32 slot = 1;
+  uint32 generation = 2;
+}
+
+message CommandMeta {
+  MatchId match_id = 1;
+  ClientCommandId command_id = 2;
+  ActorId actor = 3;
+  PlayerId player = 4;
+  StateRevision base_revision = 5;
+}
+
+message EventMeta {
+  EventSeq sequence = 1;
+  optional EventSeq parent = 2;
+}
+
+enum TransitionKind {
+  TRANSITION_KIND_UNSPECIFIED = 0;
+  TRANSITION_KIND_REJECTED = 1;
+  TRANSITION_KIND_SUSPENDED = 2;
+  TRANSITION_KIND_YIELDED = 3;
+  TRANSITION_KIND_COMMITTED = 4;
+  TRANSITION_KIND_FAULTED = 5;
+  TRANSITION_KIND_CANCELLED = 6;
+}
+
+message RngState {
+  enum Algorithm {
+    ALGORITHM_UNSPECIFIED = 0;
+    ALGORITHM_VIZIER_CHACHA20_V1 = 1;
+  }
+
+  Algorithm algorithm = 1;
+  // Private snapshots require exactly 32 bytes. Projections omit this field.
+  bytes key = 2;
+  // SHA-256 commitment to the key and match identity.
+  Hash256 commitment = 3;
+  uint64 stream = 4;
+  uint64 draw_position_low = 5;
+  uint64 draw_position_high = 6;
+}
+
+// A committed random operation. Positions count 32-bit ChaCha output words.
+// Recording the domain as well as the result makes algorithm drift detectable.
+message RngDraw {
+  uint64 domain = 1;
+  uint64 result = 2;
+  uint64 before_word_low = 3;
+  uint64 before_word_high = 4;
+  uint64 after_word_low = 5;
+  uint64 after_word_high = 6;
+}

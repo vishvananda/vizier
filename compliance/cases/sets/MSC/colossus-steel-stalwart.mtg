@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MSC.colossus-steel-stalwart";
+case = "Colossus resists destruction and lethal damage only on its controller turn and buffs only other friendly Mutants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Colossus, Steel Stalwart", "Mutant", "other", "indestructible"];
+covers = ["611.3b", "613.4c", "702.12"];
+
+# Recipient impact: composes existing typed selectors, effects and continuations.
+# Positive proof: this case. Boundary and negative proof: tribal_legend_packet_review_tests.
+# Owners: existing static contributions, combat, modal entry, loyalty and payment owners.
+# PlayerView publication admission remains unverified on this worker base.
+state {
+  mana A = { colorless: 5, black: 4, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  card "Colossus, Steel Stalwart" as $colossus { owner = A; controller = A; zone = battlefield; }
+  card "Colossus, Steel Stalwart" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Squirrelanoids" as $mutant { owner = B; controller = A; zone = battlefield; }
+  card "Squirrelanoids" as $enemy { owner = A; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $outsider { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $own_destroy targeting $colossus;
+  A cast "Concentrated Fire" as $lethal targeting $colossus;
+  A cast "Bilbo's Deadly Slice" as $enemy_destroy targeting $opposing;
+}

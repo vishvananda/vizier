@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ONE.apostle-of-invasion";
+case = "Apostle flies and deals double combat damage only when corrupted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "corrupted", "poison"];
+covers = ["207.2c", "122.1", "608.2c", "611.3a"];
+state {
+  player A { life = 20; counters = {"poison": 2}; }
+  player B { life = 20; counters = {"poison": 3}; }
+  card "Apostle of Invasion" as $apostle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Apostle of Invasion" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dawn Gryff" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$apostle, $flyer] at B hold;
+  B block [$other -> $flyer];
+}

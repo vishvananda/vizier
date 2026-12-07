@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.attached_payment_rejects_artifact";
+case = "Imprison counters a tapped activated ability, destroys itself when unpaid, and removes its enchanted blocker from combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "Imprison", "aura", "activated-ability", "counter", "optional-payment", "combat", "unblocked"];
+covers = ["303.4", "506.4", "509.1h", "602.2", "603.2", "603.3", "608.2c", "701.5a", "701.21a"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $wrong { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 3, colorless: 2 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $paid_creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $declined_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "632de66b-2314-4299-847c-16a84bf9121f" as $paid_aura { owner = A; zone = A.hand; }
+  card oracle "632de66b-2314-4299-847c-16a84bf9121f" as $declined_aura { owner = A; zone = A.hand; }
+  card oracle "632de66b-2314-4299-847c-16a84bf9121f" as $combat_aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $paid_aura targeting $wrong;
+}

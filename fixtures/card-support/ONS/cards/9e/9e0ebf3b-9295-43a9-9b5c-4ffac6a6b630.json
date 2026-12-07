@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Goblin Sky Raider",
+  "oracle_id": "9e0ebf3b-9295-43a9-9b5c-4ffac6a6b630",
+  "collector_numbers": [
+    "208"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.10E.goblin-sky-raider",
+    "set.10E.goblin-sky-raider.flying",
+    "set.ONS.goblin-sky-raider",
+    "set.ONS.goblin-sky-raider.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ONS.goblin-sky-raider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 1,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ONS.goblin-sky-raider.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

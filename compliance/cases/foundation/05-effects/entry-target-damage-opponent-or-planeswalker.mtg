@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.entry_target_damage_opponent_or_planeswalker";
+case = "Cinder Hellion can damage an opponent or a planeswalker you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entry-trigger", "damage", "targeting", "planeswalker"];
+covers = ["115.1d", "120.3a", "120.3c", "603.3d", "603.6a"];
+
+state {
+  mana A = { colorless: 8, red: 2 };
+  card oracle "9e1ad977-2814-4336-93ec-57b7736a629f" as $first { owner = A; controller = A; zone = hand; }
+  card oracle "9e1ad977-2814-4336-93ec-57b7736a629f" as $second { owner = A; controller = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 5}; owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+actions {
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+}

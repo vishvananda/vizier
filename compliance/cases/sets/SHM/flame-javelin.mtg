@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SHM.flame-javelin";
+case = "Flame Javelin pays with red, generic, and mixed mana and deals 4 damage to players, creatures, and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Flame Javelin", "hybrid-mana", "damage", "any-target"];
+covers = ["107.4f", "202.3e", "601.2f", "608.2c", "120.3a"];
+
+state {
+  card "Dune Beetle" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Flame Javelin" as $generic { owner = A; zone = A.hand; }
+  card "Flame Javelin" as $mixed { owner = A; zone = A.hand; }
+  card "Flame Javelin" as $javelin { owner = A; controller = A; zone = A.hand; }
+  mana A = { red: 4, colorless: 10 };
+}
+
+actions {
+  A cast $javelin targeting B;
+  A cast $generic targeting $creature;
+  A cast $mixed targeting $walker;
+}

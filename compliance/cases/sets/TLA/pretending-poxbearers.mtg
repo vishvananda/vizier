@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.TLA.pretending-poxbearers";
+case = "Pretending Poxbearers creates its printed white 1/1 Ally after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Pretending Poxbearers", "dies", "trigger", "token"];
+covers = ["603.2", "700.4", "111.10"];
+
+definitions {}
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card "Pretending Poxbearers" as $poxbearers { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Go for the Throat" as $remove targeting $poxbearers;
+}

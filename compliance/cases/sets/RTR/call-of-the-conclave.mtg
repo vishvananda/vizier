@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.RTR.call-of-the-conclave";
+case = "Call of the Conclave creates its 3/3 green Centaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Call of the Conclave", "Centaur", "token"];
+covers = ["111.1", "111.2", "111.10b", "608.2c", "701.6a"];
+
+state {
+  mana A = { green: 1, white: 1 };
+  card "Call of the Conclave" as $spell { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

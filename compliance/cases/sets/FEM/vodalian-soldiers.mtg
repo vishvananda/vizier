@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FEM.vodalian-soldiers";
+case = "Vodalian Soldiers deals combat damage to the defending player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Vodalian Soldiers", "combat", "damage", "creature", "merfolk", "soldier"];
+covers = ["120.3a", "208.1", "508.1", "510.1a", "510.1b"];
+
+state {
+  card "Vodalian Soldiers" as $soldiers {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$soldiers] at B;
+}

@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.combat.attacks_each_combat_rejects_omission";
+case = "A creature that must attack cannot be omitted while able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attack-requirement", "combat", "illegal", "static-ability"];
+covers = ["508.1a", "508.1d", "604.1", "611.3b"];
+
+template {
+  subject @attacker from "Bloodrock Cyclops";
+}
+
+state {
+  card @attacker as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions { A attack [] at B hold; }

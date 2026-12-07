@@ -1,0 +1,13 @@
+legal;
+battlefield.objects = [$created_token_1];
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.colors = [blue, red];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+A.library.objects = [$bottom];
+$survey.zone = A.graveyard;
+stack.objects = [];

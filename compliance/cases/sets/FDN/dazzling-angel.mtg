@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.FDN.dazzling-angel";
+case = "Dazzling Angel observes repeated allied entries, ignores other entries, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN"];
+covers = ["603.2", "603.6a", "119.1", "702.9b"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "7de464e3-fae3-44cc-8233-776fc727c00a" as $angel { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7de464e3-fae3-44cc-8233-776fc727c00a" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "7de464e3-fae3-44cc-8233-776fc727c00a" as $opposing_source { owner = B; zone = B.hand; }
+  mana B = { white: 1, colorless: 2, blue: 1, red: 1 };
+  mana A = { white: 2 };
+}
+
+actions {
+  B cast $opposing_source;
+  B cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact;
+  B cast oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $opponent;
+  B cast oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $haste targeting $opponent;
+  B pass priority;
+  A cast oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $first;
+  A choose for $second choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $last;
+  A choose for $second choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$opponent] at A hold;
+  A block [$angel -> $opponent];
+}

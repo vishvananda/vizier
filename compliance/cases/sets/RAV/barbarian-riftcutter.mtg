@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.RAV.barbarian-riftcutter";
+case = "Barbarian Riftcutter sacrifices itself to destroy a target land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Barbarian Riftcutter", "activated-ability", "mana", "sacrifice", "destroy", "land"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Barbarian Riftcutter" as $riftcutter { owner = A; controller = A; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $riftcutter ability printed 1 targeting $land;
+  A pass priority;
+  B pass priority;
+}

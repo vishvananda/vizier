@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MH2.cabal-initiate";
+case = "Cabal Initiate discards a card for lifelink and gets its threshold bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Cabal Initiate", "discard", "lifelink", "threshold"];
+covers = ["702.15", "207.2c", "602.2b"];
+
+# Review: Existing compiler_threshold and compiler_activated temporary keyword programs and Magic continuous-effect evaluation. Positive/negative proof: foundation.effects.threshold_buff_seven and foundation.effects.threshold_buff_six_opponent_seven. Temporary keyword expiration and six/seven boundary are checked in threshold_aura_packet_tests.
+# Recipient impact: composes existing typed shapes; recipient support remains unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 5 };
+  card "Cabal Initiate" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Burning Anger" as $anger { owner = A; controller = A; zone = hand; }
+  card "Opt" as $discard { owner = A; zone = hand; }
+  card "Annul" as $yard1 { owner = A; zone = A.graveyard; }
+  card "Annul" as $yard2 { owner = A; zone = A.graveyard; }
+  card "Annul" as $yard3 { owner = A; zone = A.graveyard; }
+  card "Annul" as $yard4 { owner = A; zone = A.graveyard; }
+  card "Annul" as $yard5 { owner = A; zone = A.graveyard; }
+  card "Annul" as $yard6 { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $anger targeting $source;
+  A activate $source ability printed 1 hold creating $gain_lifelink choosing { discard = $discard; };
+  A pass priority;
+  B pass priority;
+  A activate $source ability printed 3 targeting B;
+}

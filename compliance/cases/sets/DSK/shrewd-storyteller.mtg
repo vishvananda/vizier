@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DSK.shrewd-storyteller";
+case = "Shrewd Storyteller targets an opposing creature and gives it a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "survival", "trigger"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Shrewd Storyteller" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Ageless Guardian" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  A choose for $subject choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

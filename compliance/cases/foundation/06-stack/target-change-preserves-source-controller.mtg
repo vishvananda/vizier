@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.stack.target_change_preserves_source_controller";
+case = "A redirecting opponent chooses another creature controlled by the original spell's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "spell", "stack", "targeting", "controller"];
+covers = ["115.1a", "115.7b", "608.2b", "608.2c"];
+
+state {
+  card "Grizzly Bears" as $original { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $replacement { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $opponent { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, red: 1 };
+  mana B = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast "Spark Spray" as $damage targeting A;
+  A cast "Simulacrum" as $simulacrum targeting $original hold;
+  A pass priority;
+  B cast "Deflection" as $deflection targeting $simulacrum hold;
+  B pass priority;
+  A pass priority;
+  B choose for $deflection choice 0 = $replacement;
+  A pass priority;
+  B pass priority;
+}

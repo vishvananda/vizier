@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LGN.lowland-tracker";
+case = "Lowland Tracker provokes a tapped creature, untaps it, and kills it before return damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Lowland Tracker", "first strike", "provoke", "combat"];
+covers = ["702.7", "702.39", "509.1", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Lowland Tracker" as $tracker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { tapped = true; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$tracker] at B hold;
+  A choose for $tracker choice 0 = $blocker;
+  A pass priority;
+  B pass priority;
+  A choose for $tracker choice 0 = true;
+  B block [$blocker -> $tracker];
+}

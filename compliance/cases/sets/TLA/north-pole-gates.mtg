@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.TLA.north-pole-gates";
+case = "North Pole Gates enters tapped, adds white or blue mana, and sacrifices itself to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "North Pole Gates", "land", "enters-tapped", "mana", "white", "blue", "activated-ability", "tap", "sacrifice", "draw"];
+covers = ["106.1", "106.4a", "121.1", "305.1", "602.2b", "605.1a", "608.2c", "614.1c", "614.12", "701.17a"];
+
+state {
+  card "North Pole Gates" as $entry { owner = A; controller = A; zone = hand; }
+  card "North Pole Gates" as $white_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "North Pole Gates" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "North Pole Gates" as $draw_source { owner = B; controller = A; zone = battlefield; tapped = false; }
+  card "Eager Cadet" as $white_spell { owner = A; zone = hand; }
+  card "Fugitive Wizard" as $blue_spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $undrawn;
+    card "Urza's Bauble" as $drawn;
+  }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $white_source ability printed 2 producing white;
+  A activate $blue_source ability printed 2 producing blue;
+  A cast $white_spell;
+  A cast $blue_spell;
+  A activate $draw_source ability printed 3 choosing { sacrifice = $draw_source; };
+  A play $entry;
+}

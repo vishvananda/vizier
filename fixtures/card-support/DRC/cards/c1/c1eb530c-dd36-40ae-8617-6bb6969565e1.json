@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Cultivator's Caravan",
+  "oracle_id": "c1eb530c-dd36-40ae-8617-6bb6969565e1",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_combined_power",
+    "foundation.effects.crew_equipment_detaches_and_expires",
+    "foundation.effects.crew_rejects_insufficient_power",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.KLD.cultivator-s-caravan"
+  ]
+}

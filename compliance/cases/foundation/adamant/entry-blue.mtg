@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.adamant.entry_blue";
+case = "Adamant entry-blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["adamant", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "603.4", "614.12"];
+
+template {
+  subject @subject from "Vantress Paladin";
+  parameters { pool = { blue: 4 }; base_power = 2; base_toughness = 2; count = 1; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = %{pool};
+
+}
+actions {
+  A cast $subject;
+}

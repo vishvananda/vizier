@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.WOE.tuinvale-guide";
+case = "Tuinvale Guide flies, gains celebration stats and lifelink after two own nonland entries, and ignores opposing entries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "celebration", "nonland-permanent", "lifelink", "combat"];
+covers = ["702.15a", "510.1", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Tuinvale Guide" as $guide { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tuinvale Guide" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 9, "-1/-1": 2}; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A attack [$guide] at B hold;
+  B block [$blocker -> $guide];
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Ring of Gix",
+  "oracle_id": "e01fe9e9-a76c-4909-924c-a0cba403f975",
+  "collector_numbers": [
+    "131"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_tap_rejects_enchantment",
+    "foundation.effects.activated_taps_target",
+    "foundation.turn.echo_absent_near_miss",
+    "foundation.turn.echo_declined_sacrifices_source",
+    "foundation.turn.echo_paid_preserves_source",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.ULG.ring-of-gix"
+  ]
+}

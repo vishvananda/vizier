@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.M15.crowd-s-favor";
+case = "Crowd's Favor convokes red, wins a first-strike combat, and loses its stat and keyword grants at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Crowd's Favor", "convoke", "first-strike", "power-toughness", "until-end-of-turn"];
+covers = ["601.2h", "608.2c", "611.2a", "613.4c", "702.7a", "702.51"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1 };
+  card "Sanctuary Cat" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $helper { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $second_helper { owner = B; controller = B; zone = battlefield; }
+  card "Sanctuary Cat" as $second_target { owner = B; controller = B; zone = battlefield; }
+  card "Savannah Lions" as $expiry_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $next_draw { owner = B; zone = library; }
+  mana B = {};
+}
+
+actions {
+  A cast "Crowd's Favor" as $favor targeting $striker;
+  A pass priority;
+  B pass priority;
+  A attack [$striker] at B hold;
+  B block [$blocker -> $striker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast "Crowd's Favor" as $second_favor targeting $second_target;
+  B pass priority;
+  A cast "Twiddle" as $untap targeting $striker;
+  A choose for $untap choice 0 = untap;
+  B attack [$expiry_attacker] at A hold;
+  A block [$striker -> $expiry_attacker];
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Tenth District Guard",
+  "oracle_id": "83ce0859-cb88-45dd-8485-3317792235de",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.GRN.tenth-district-guard",
+    "set.GRN.tenth-district-guard.enters-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.tenth-district-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.GRN.tenth-district-guard.enters-pump-target",
+      "template": "foundation.effects.enters_pump_target_template",
+      "bindings": {
+        "pool": "{ white: 1, colorless: 1 }",
+        "power_change": 0,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

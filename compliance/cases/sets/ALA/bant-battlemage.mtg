@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.ALA.bant-battlemage";
+case = "Bant Battlemage grants trample to a flyer and flying to its ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Bant Battlemage", "activated-ability", "combat", "flying", "trample", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "509.1b", "602.2b", "608.2c", "611.2a", "702.9a", "702.19a"];
+
+state {
+  card "Bant Battlemage" as $trample_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bant Battlemage" as $flying_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nimbus of the Isles" as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 1 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A activate $trample_source ability printed 1 choosing {
+    target_group 1 = [$tramper];
+  };
+  A pass priority;
+  B activate $flying_source ability printed 2 choosing {
+    target_group 1 = [$blocker];
+  };
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 1, B: 2];
+}

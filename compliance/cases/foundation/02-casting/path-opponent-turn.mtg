@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cleave.path-opponent-turn";
+case = "Path of Peril cleave retains sorcery timing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cleave", "casting"];
+covers = ["601.2b", "601.2f", "702.148a", "702.148b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "d41987b0-2ea0-4cc7-8608-70c486db76eb" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cheap { owner = B; controller = B; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $dear { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, black: 2, colorless: 4 };
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+}

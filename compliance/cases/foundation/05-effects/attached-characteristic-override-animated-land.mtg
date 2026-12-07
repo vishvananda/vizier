@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.attached_characteristic_override_animated_land";
+case = "An Aura sets an animated land's creature subtype and base stats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "ability-removal", "type-change", "layers"];
+covers = ["303.4", "611.3b", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c"];
+
+state {
+  mana A = { green: 2, blue: 2, colorless: 6 };
+  card "Forest" as $forest { owner = A; zone = battlefield; }
+  card "Pendelhaven" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Living Plane" as $animation;
+  A cast "Ichthyomorphosis" as $aura targeting $land;
+  A cast "Ichthyomorphosis" as $aura_two targeting $forest;
+}

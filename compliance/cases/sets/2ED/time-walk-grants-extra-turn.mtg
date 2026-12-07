@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.2ED.time_walk_grants_extra_turn";
+case = "Time Walk schedules an extra turn for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "spell", "turn"];
+covers = ["500.7", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Island" as $island_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Time Walk" as $time_walk;
+}

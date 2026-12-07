@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ARN.el_hajjaj";
+case = "El-Hajjâj gains its controller life after dealing combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "El-Hajjâj", "combat", "damage", "life", "trigger"];
+covers = ["120.3a", "510.1", "603.1", "603.2", "603.3"];
+
+state {
+  card "El-Hajjâj" as $hajjaj {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$hajjaj] at B;
+}

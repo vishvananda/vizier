@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.entry_surveil_controller";
+case = "Entry surveil uses its controller library and graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "surveil", "enters", "trigger", "choice", "library", "graveyard", "ordering"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.25a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { blue: 1, colorless: 2 };
+  card "Dimir Informant" as $subject { owner = B; zone = hand; };
+  zone B.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  card "Mountain" as $untouched { owner = A; zone = library; };
+}
+
+actions {
+  B cast $subject hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $subject choice 0 = ordered [$first, $second];
+}

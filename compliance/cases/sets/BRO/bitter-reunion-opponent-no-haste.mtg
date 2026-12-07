@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.BRO.bitter-reunion-opponent-no-haste";
+case = "Bitter Reunion does not grant haste to the opponent’s existing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Bitter Reunion", "optional", "discard", "draw", "sacrifice", "haste", "cleanup"];
+covers = ["603.6a", "701.9a", "121.1", "611.2a", "611.2c", "702.10a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bitter Reunion" as $reunion { owner = A; zone = hand; }
+  card "Bitter Reunion" as $declined { owner = A; zone = hand; }
+  card "Ageless Guardian" as $first { owner = A; zone = hand; }
+  card "Ageless Guardian" as $second { owner = A; zone = hand; }
+  card "Ageless Guardian" as $late { owner = A; zone = hand; }
+  card "Zealous Guardian" as $opponent { owner = B; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $left; card "Urza's Bauble" as $draw1; card "Urza's Bauble" as $draw2; }
+  card "Urza's Bauble" as $next_draw { owner = B; zone = library; }
+  mana A = { red: 7, colorless: 10, white: 3 };
+  mana B = { white: 1 };
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A pass priority;
+  B cast $opponent;
+  A cast $declined;
+  A choose for $declined choice 0 = false;
+  A cast $reunion;
+  A choose for $reunion choice 0 = true;
+  A choose for $reunion choice 0 = $discard;
+  A activate $reunion ability printed 2;
+  A cast $late;
+  A cast "Burning Anger" as $aura targeting $opponent;
+  A pass priority;
+  B activate $opponent ability printed 1 targeting A;
+}

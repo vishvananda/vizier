@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.LRW.kithkin-greatheart";
+case = "Kithkin Greatheart gains +1/+1 and first strike with a controlled Giant and loses both after it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Kithkin Greatheart", "Giant", "first-strike", "continuous-effect"];
+covers = ["611.3a", "613.4c", "702.7a", "702.7b"];
+
+state {
+  mana B = { colorless: 1, blue: 1 };
+  card "Kithkin Greatheart" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bonebreaker Giant" as $giant { owner = B; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kithkin Greatheart" as $reserve { owner = A; controller = A; zone = battlefield; }
+  card "Bonebreaker Giant" as $opposing_support { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  B attack [] at A;
+  B cast "Disperse" as $departure targeting $giant;
+  A attack [$subject] at B hold;
+  B block [$second_blocker -> $subject];
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ICE.hot-springs";
+case = "Hot Springs prevents the next damage dealt to its chosen target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Hot Springs", "aura", "land", "prevention", "target", "damage"];
+covers = ["303.4", "602.2b", "608.2c", "615.1a", "615.7", "120.3a"];
+
+state {
+  mana A = { green: 4, colorless: 4 };
+  card "Mountain" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Amphin Cutthroat" as $victim { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Hot Springs" as $springs targeting $land;
+  A activate $land ability printed 2 targeting $victim;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $victim;
+}

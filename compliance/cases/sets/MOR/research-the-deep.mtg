@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MOR.research-the-deep";
+case = "Research the Deep draws before clashing and returns on a win";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "clash", "library"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, green: 1 };
+  card oracle "02f35851-c1be-4162-a6f8-7897325555a7" as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $a_bottom;
+    card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $a_top;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $draw;
+  }
+  zone B.library bottom_to_top {
+    card oracle "00e35322-1a9a-41e3-9ce1-359c8eaa3bc7" as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$a_top];
+  B choose for $subject choice 0 = [];
+}

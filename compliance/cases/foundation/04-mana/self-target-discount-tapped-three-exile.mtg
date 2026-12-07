@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.self_target_discount_tapped_three_exile";
+case = "Spell-owned tapped-target reduction: tapped three exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "cost-reduction", "targeting", "tapped"];
+covers = ["601.2c", "601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, white: 1 };
+  card "Quicksand Whirlpool" as $subject { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Barbary Apes" as $other { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions { A cast $subject targeting $target; }

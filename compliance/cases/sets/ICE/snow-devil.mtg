@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.snow-devil";
+case = "Snow Devil gives its blocking creature flying and conditional first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Snow Devil", "aura", "attachment", "blocking", "combat", "flying", "first-strike", "snow"];
+covers = ["303.4", "303.4a", "509.1b", "510.4", "611.3b", "702.7", "702.9"];
+
+state {
+  mana A = { blue: 4, colorless: 4 };
+  card "Snow Devil" as $devil { owner = A; zone = hand; }
+  card "Snow-Covered Island" as $snow {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $devil targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

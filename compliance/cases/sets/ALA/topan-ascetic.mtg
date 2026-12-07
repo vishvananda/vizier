@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ALA.topan-ascetic";
+case = "Topan Ascetic repeatedly taps newly entered creatures to get +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Topan Ascetic", "tap", "+1/+1", "until-end-of-turn"];
+covers = ["602.2a", "611.2a", "701.20a"];
+
+state {
+  card "Topan Ascetic" as $ascetic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Willow Elf" as $helper { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $second_helper { owner = A; controller = A; zone = battlefield; }
+  card "Yoked Ox" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 20; }
+}
+
+actions {
+  A activate $ascetic ability printed 1 choosing { sacrifice = $helper; }
+  A activate $ascetic ability printed 1 choosing { sacrifice = $second_helper; }
+  A pass priority;
+  B pass priority;
+  A attack [$ascetic] at B hold;
+  B block [$blocker -> $ascetic];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

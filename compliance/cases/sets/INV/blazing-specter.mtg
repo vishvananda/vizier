@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.INV.blazing-specter";
+case = "Blazing Specter flies, attacks immediately, and makes only the damaged player choose one discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Blazing Specter", "flying", "haste", "combat", "discard"];
+covers = ["702.9a", "702.10a", "510.2", "603.2", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Blazing Specter" as $specter { owner = A; zone = hand; }
+  card "Aegis Turtle" as $ground { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $own { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = B; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = B; zone = hand; }
+  mana A = { black: 1, red: 3, colorless: 3 };
+}
+
+actions {
+  A cast $specter;
+  A cast "Fault Line" as $probe choosing { variable x = 1; };
+  A attack [$specter] at B;
+  B choose for $specter choice 0 = $discard;
+}

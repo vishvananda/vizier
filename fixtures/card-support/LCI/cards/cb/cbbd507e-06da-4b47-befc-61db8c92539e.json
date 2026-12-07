@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Marauding Brinefang",
+  "oracle_id": "cbbd507e-06da-4b47-befc-61db8c92539e",
+  "collector_numbers": [
+    "64"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.typecycling_near_miss",
+    "foundation.effects.typecycling_plains",
+    "foundation.stack.ward_mana_declined",
+    "foundation.stack.ward_mana_paid",
+    "foundation.stack.ward_own_spell_near_miss"
+  ],
+  "set_cases": [
+    "set.LCI.marauding-brinefang"
+  ]
+}

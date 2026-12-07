@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.5DN.channel-the-suns";
+case = "Channel the Suns adds all five colors so a spell with one pip of each color can be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Channel the Suns", "mana", "five-colors"];
+covers = ["106.1a", "106.1b", "601.2f", "601.2h", "608.2c"];
+
+definitions {
+  card @payment_spell {
+    name = "Channel the Suns Five-Color Payment Spell";
+    mana_cost = [colored white 1, colored blue 1, colored black 1, colored red 1, colored green 1];
+    types = [instant];
+    abilities { spell draw_cards 1; }
+  }
+  card @drawn { name = "Channel the Suns Drawn Card"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  card "Channel the Suns" as $channel { owner = A; controller = A; zone = A.hand; }
+  card @payment_spell as $payment { owner = A; controller = A; zone = A.hand; }
+  card @drawn as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $channel;
+  A cast $payment targeting A;
+}

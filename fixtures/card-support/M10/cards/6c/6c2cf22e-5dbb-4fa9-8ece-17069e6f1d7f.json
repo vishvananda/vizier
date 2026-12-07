@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Excommunicate",
+  "oracle_id": "6c2cf22e-5dbb-4fa9-8ece-17069e6f1d7f",
+  "collector_numbers": [
+    "10"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.target_owner_library.departed_target",
+    "foundation.target_owner_library.empty_owner_library",
+    "foundation.target_owner_library.noncreature_near_miss",
+    "foundation.target_owner_library.opponent_owner",
+    "foundation.target_owner_library.stolen_owner",
+    "foundation.target_owner_library.token"
+  ],
+  "set_cases": [
+    "set.ALA.excommunicate"
+  ]
+}

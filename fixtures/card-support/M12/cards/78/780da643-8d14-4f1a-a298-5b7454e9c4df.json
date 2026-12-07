@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Phantasmal Bear",
+  "oracle_id": "780da643-8d14-4f1a-a298-5b7454e9c4df",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.target_sacrifice_changed_target",
+    "foundation.stack.target_sacrifice_controller_not_owner",
+    "foundation.stack.target_sacrifice_opponent_ability",
+    "foundation.stack.target_sacrifice_opponent_spell",
+    "foundation.stack.target_sacrifice_other_target_near_miss",
+    "foundation.stack.target_sacrifice_own_ability",
+    "foundation.stack.target_sacrifice_own_spell",
+    "foundation.stack.target_sacrifice_triggered_ability",
+    "foundation.stack.target_sacrifice_untargeted_near_miss"
+  ],
+  "set_cases": [
+    "set.M12.phantasmal-bear"
+  ]
+}

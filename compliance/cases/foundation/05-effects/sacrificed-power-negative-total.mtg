@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.sacrificed_power_negative_total";
+case = "Negative power reduces the sacrifice total and a negative total deals zero damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "damage", "exile", "sacrifice"];
+covers = ["107.1b", "120.8", "608.2h", "701.17a"];
+
+state {
+  mana A = { black: 1 };
+  card "Sword of the Ages" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $positive { owner = A; controller = A; zone = battlefield; }
+  card "Merfolk Secretkeeper // Venture Deeper" as $negative { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Disfigure" as $shrink targeting $negative;
+  A activate $source ability printed 2 choosing {
+    target_group 1 = [B]; sacrifice = $positive; sacrifice = $negative;
+  };
+}

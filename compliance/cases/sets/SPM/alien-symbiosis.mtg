@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.SPM.alien-symbiosis";
+case = "Alien Symbiosis grants its creature +1/+1 and menace, adds Symbiote, and can be cast from the graveyard by discarding a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Alien Symbiosis", "aura", "menace", "subtype", "graveyard-casting", "discard"];
+covers = ["303.4", "601.2", "611.2a", "702.111a"];
+
+state {
+  card "Alien Symbiosis" as $aura { owner = A; controller = A; zone = A.graveyard; }
+  card "Grizzly Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $pitch { owner = A; zone = A.hand; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $aura choosing { target_group 1 = [$creature]; discard = $pitch; };
+}

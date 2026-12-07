@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.MKM.scene-of-the-crime";
+case = "Scene of the Crime enters tapped, makes colorless mana, taps a creature for mana, and sacrifices to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Scene of the Crime", "land", "artifact", "enters-tapped", "mana", "tap", "sacrifice", "draw"];
+covers = ["305.1", "614.1c", "602.2b", "701.17a", "106.1a"];
+
+# Review: Existing typed enters-tapped replacement, tap-creature mana cost and sacrifice-draw compose unchanged. The rules_text::fragments owner now selects land before artifact for artifact-land source subjects. Proof: foundation.effects.permanent_enters_tapped and set.MKM.scene-of-the-crime; the existing rendering roundtrip test covers artifact-land versus artifact-creature subjects.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Scene of the Crime" as $entering { owner = A; controller = A; zone = hand; }
+  card "Scene of the Crime" as $colorless_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Scene of the Crime" as $anycolor_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Scene of the Crime" as $clue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Scene of the Crime" as $clue_mana_one { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Scene of the Crime" as $clue_mana_two { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { blue: 1 };
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Spatial Contortion" as $colorless_spell { owner = A; zone = hand; }
+  card "Mending Touch" as $green_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $clue_drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $entering;
+  A activate $colorless_source ability printed 2;
+  A cast $colorless_spell targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A activate $anycolor_source ability printed 3 producing green choosing { sacrifice = $creature; };
+  A cast $green_spell targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A activate $clue_mana_one ability printed 2;
+  A activate $clue_mana_two ability printed 2;
+  A activate $clue_source ability printed 4 hold creating $draw_activation choosing { sacrifice = $clue_source; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.DFT.nesting-bot";
+case = "Nesting Bot reaches max speed after life loss on three own turns and creates an unboosted Servo when a copy dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Nesting Bot", "start-your-engines", "speed", "max-speed", "dies", "token"];
+covers = ["702.178", "702.179", "603.2", "700.4", "111.10"];
+
+state {
+  mana A = { white: 7, blue: 0, black: 4, red: 0, green: 0, colorless: 0 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Nesting Bot" as $bot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nesting Bot" as $doomed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw4 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw5 { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $draw6 { owner = A; zone = A.library; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Last Caress" as $loss1 targeting B;
+  A pass priority; B pass priority;
+  A cast "Doom Blade" as $remove targeting $doomed;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast "Last Caress" as $loss2 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast "Last Caress" as $loss3 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+}

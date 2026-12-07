@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.SOI.reduce-to-ashes";
+case = "Reduce to Ashes deals 5 damage and exiles its target on immediate or later death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Reduce to Ashes", "damage", "replacement-effect"];
+covers = ["115.1a", "120.3e", "608.2c", "611.2a", "614.1"];
+
+state {
+  card "Reduce to Ashes" as $lethal { owner = A; zone = hand; }
+  card "Reduce to Ashes" as $later { owner = A; zone = hand; }
+  card "Reduce to Ashes" as $surviving { owner = A; zone = hand; }
+  card "Gloom Pangolin" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $large { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $survivor { owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3, colorless: 14, black: 4 };
+}
+
+actions {
+  A cast $lethal targeting $small;
+  A cast $later targeting $large;
+  A cast $surviving targeting $survivor;
+  A cast "Bilbo's Deadly Slice" as $kill targeting $large;
+  A cast "Bilbo's Deadly Slice" as $kill_other targeting $other;
+}

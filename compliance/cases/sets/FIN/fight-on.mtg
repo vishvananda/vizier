@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FIN.fight-on";
+case = "Fight On! returns zero, one, or two target creature cards from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Fight On!", "instant", "graveyard", "return-to-hand", "target", "creature"];
+covers = ["400.7", "601.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Fight On!" as $fight_two { owner = A; controller = A; zone = A.hand; }
+  card "Fight On!" as $fight_zero { owner = A; controller = A; zone = A.hand; }
+  card "Fight On!" as $fight_one { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $first { owner = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $second { owner = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $third { owner = A; zone = A.graveyard; }
+  mana A = { black: 9 };
+}
+
+actions {
+  A cast $fight_two choosing { target_group 1 = [$first, $second]; };
+  A cast $fight_zero choosing { target_group 1 = []; };
+  A cast $fight_one choosing { target_group 1 = [$third]; };
+}

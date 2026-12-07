@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Augur il-Vec",
+  "oracle_id": "34e05dc1-35af-402d-96ae-e249b3738493",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.effects.upkeep_sacrifice_life_rejects_main",
+    "foundation.effects.upkeep_sacrifice_life_rejects_opponent_upkeep",
+    "foundation.effects.upkeep_sacrifice_life_resolves"
+  ],
+  "set_cases": [
+    "set.FUT.augur-il-vec"
+  ]
+}

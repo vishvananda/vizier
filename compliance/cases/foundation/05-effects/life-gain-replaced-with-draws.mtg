@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.life_gain_replaced_with_draws";
+case = "A life-gain event may be replaced with that many individual draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "life-gain", "replacement-effect"];
+covers = ["119.3", "121.1", "614.1", "614.6"];
+
+state {
+  mana B = { white: 1 };
+  card "Lich" as $replacement { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $first { owner = B; zone = library; }
+  card "Mountain" as $second { owner = B; zone = library; }
+  card "Mountain" as $third { owner = B; zone = library; }
+}
+
+actions {
+  B cast "Healing Salve" as $gain choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

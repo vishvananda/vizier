@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "name": "Almighty Brushwagg",
+  "oracle_id": "d8a3a89d-9d27-40ae-a1aa-d55cc6a79b0b",
+  "collector_numbers": [
+    "143"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.IKO.almighty-brushwagg",
+    "set.IKO.almighty-brushwagg.activated-pump",
+    "set.IKO.almighty-brushwagg.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.almighty-brushwagg",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Brushwagg\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.IKO.almighty-brushwagg.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }",
+        "position": 2,
+        "power": 1,
+        "power_change": 3,
+        "toughness": 1,
+        "toughness_change": 3
+      }
+    },
+    {
+      "case_id": "set.IKO.almighty-brushwagg.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

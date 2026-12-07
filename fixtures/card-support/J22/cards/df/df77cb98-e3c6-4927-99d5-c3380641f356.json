@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "Mammoth Spider",
+  "oracle_id": "df77cb98-e3c6-4927-99d5-c3380641f356",
+  "collector_numbers": [
+    "687"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.DOM.mammoth-spider",
+    "set.DOM.mammoth-spider.reach",
+    "set.J22.mammoth-spider",
+    "set.J22.mammoth-spider.reach",
+    "set.M20.mammoth-spider",
+    "set.M20.mammoth-spider.reach",
+    "set.RNA.mammoth-spider",
+    "set.RNA.mammoth-spider.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.J22.mammoth-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.J22.mammoth-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

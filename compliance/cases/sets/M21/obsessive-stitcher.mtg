@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.M21.obsessive-stitcher";
+case = "Obsessive Stitcher draws then discards, and sacrifices itself to return a graveyard creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Obsessive Stitcher", "activated-ability", "draw", "discard", "graveyard", "reanimate", "sacrifice", "tap"];
+covers = ["121.1", "302.6", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  card "Obsessive Stitcher" as $draw_stitcher {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Obsessive Stitcher" as $reanimate_stitcher {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $kept { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+  card "Balduvian Bears" as $target { owner = A; zone = graveyard; }
+  mana A = { blue: 1, black: 1, green: 2 };
+}
+
+actions {
+  A activate $draw_stitcher ability printed 1;
+  A choose for $draw_stitcher choice 0 = $drawn;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $reanimate_stitcher ability printed 2 targeting $target;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.LEG.holy-day";
+case = "Holy Day prevents all combat damage for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Holy Day", "combat", "damage", "prevention"];
+covers = ["120.3", "510.1a", "608.2c", "615.1a", "615.7"];
+
+state {
+  mana A = { white: 1, red: 1 };
+  card "Balduvian Bears" as $attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Spikeshot Goblin" as $pinger { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Benalish Knight" as $first_striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker, $first_striker] at B hold;
+  B block [];
+  A cast "Holy Day" as $holy_day;
+  A activate $pinger ability printed 1 targeting B;
+}

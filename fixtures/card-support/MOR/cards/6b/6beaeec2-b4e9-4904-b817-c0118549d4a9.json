@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Mosquito Guard",
+  "oracle_id": "6beaeec2-b4e9-4904-b817-c0118549d4a9",
+  "collector_numbers": [
+    "18"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reinforce.discard_is_cost",
+    "foundation.reinforce.instant_source",
+    "foundation.reinforce.nonempty_stack",
+    "foundation.reinforce.one_counter",
+    "foundation.reinforce.opponent_end_step",
+    "foundation.reinforce.reject_battlefield",
+    "foundation.reinforce.reject_exile",
+    "foundation.reinforce.reject_foreign_hand",
+    "foundation.reinforce.reject_graveyard",
+    "foundation.reinforce.reject_graveyard_target",
+    "foundation.reinforce.reject_noncreature",
+    "foundation.reinforce.reject_player",
+    "foundation.reinforce.reject_repeat",
+    "foundation.reinforce.reject_unpaid",
+    "foundation.reinforce.reject_wrong_color",
+    "foundation.reinforce.target_departed",
+    "foundation.reinforce.three_counters",
+    "foundation.reinforce.two_counters"
+  ],
+  "set_cases": [
+    "set.MOR.mosquito-guard"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "name": "Spined Wurm",
+  "oracle_id": "05425f2f-7228-4bf5-8fe1-6fe99107e8e0",
+  "collector_numbers": [
+    "185"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.spined-wurm",
+    "set.7ED.spined-wurm",
+    "set.8ED.spined-wurm",
+    "set.M11.spined-wurm",
+    "set.POR.spined-wurm",
+    "set.STH.spined-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.spined-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.combat.regeneration_saves_two_creatures_in_one_damage_step";
+case = "Two shielded creatures both regenerate from one combat damage step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "damage", "regeneration", "replacement-effect", "state-based-action"];
+covers = ["510.1", "510.2", "704.3", "701.15a", "701.15b"];
+
+
+state {
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $first {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $second {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $watch {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $first ability printed 1;
+  A activate $second ability printed 1;
+  A attack [$first, $second] at B hold;
+  B block [
+    $guard -> $first,
+    $watch -> $second
+  ];
+}

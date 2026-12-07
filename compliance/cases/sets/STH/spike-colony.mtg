@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.STH.spike-colony";
+case = "Spike Colony moves one of its four +1/+1 counters to a target creature for two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Spike Colony", "counter", "activated-ability", "target"];
+covers = ["122.1", "602.2b", "608.2c", "701.5"];
+
+state {
+  mana A = { colorless: 6, green: 1 };
+  card "Spike Colony" as $spike { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $patient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spike;
+  A activate $spike ability printed 2 targeting $patient;
+}

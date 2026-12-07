@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Elvish Fury",
+  "oracle_id": "557d2af0-04c5-461d-826b-7208c4535dc2",
+  "collector_numbers": [
+    "162"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.countered",
+    "foundation.buyback.mana_insufficient",
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election",
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.TMP.elvish-fury"
+  ]
+}

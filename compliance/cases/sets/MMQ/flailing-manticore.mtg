@@ -1,0 +1,51 @@
+compliance = 3;
+id = "set.MMQ.flailing-manticore";
+case = "Flailing Manticore lets both players pump repeatedly, deals first-strike damage, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Flailing Manticore", "flying", "first-strike", "activated-ability", "any-player-activation", "power-toughness", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "613.4c", "702.7a", "702.9a"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Plains" as $draw_b { owner = B; zone = library; }
+  mana A = { white: 1 };
+  mana B = { red: 2 };
+  card "Scion of Ugin" as $large { owner = B; controller = B; zone = battlefield; }
+  card "Nimbus of the Isles" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Flailing Manticore" as $positive {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Flailing Manticore" as $negative {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $positive ability printed 2;
+  A pass priority;
+  B activate $positive ability printed 2;
+  A pass priority;
+  B activate $negative ability printed 3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$positive, $negative] at B hold;
+  B block [$large -> $positive, $small -> $negative];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Vulpine Goliath",
+  "oracle_id": "e4c96980-31ed-494e-89db-c0a0f1fd23fd",
+  "collector_numbers": [
+    "183"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.THS.vulpine-goliath",
+    "set.THS.vulpine-goliath.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.vulpine-goliath",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 6,
+        "subtypes": "[\"Fox\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.THS.vulpine-goliath.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 6
+      }
+    }
+  ]
+}

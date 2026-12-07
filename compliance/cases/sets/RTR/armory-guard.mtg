@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.RTR.armory-guard";
+case = "Armory Guard gains vigilance only while its controller controls a Gate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "conditional-ability", "vigilance", "gate"];
+covers = ["508.1f", "604.1", "611.3a", "702.20a", "702.20b", "702.20c"];
+
+state {
+  player B { life = 20; }
+  card "Armory Guard" as $guard_with_gate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Armory Guard" as $guard_without_gate {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dimir Guildgate" as $gate {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$guard_with_gate] at B;
+  B attack [$guard_without_gate] at A;
+}

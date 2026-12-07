@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.NPH.maul-splicer";
+case = "Maul Splicer creates two Phyrexian Golems and trample carries combat damage through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Maul Splicer", "enters", "Golem", "two tokens", "trample"];
+covers = ["603.2", "701.6a", "111.1", "604.1", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Maul Splicer" as $maul { owner = A; zone = hand; }
+  card "Gilded Sentinel" as $old_golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 6 };
+}
+
+actions {
+  A cast $maul as $maul_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$old_golem] at B hold;
+  B block [$blocker -> $old_golem];
+  A assign combat_damage from $old_golem = [$blocker: 1, B: 2];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.target_face_up_exile.devout_lightcaster_exiles_black_enchantment";
+case = "Devout Lightcaster can exile a black permanent without a creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-face-up-exile", "targeting", "exile", "zone-change"];
+covers = ["115.1d", "202.2", "406.3", "603.3d"];
+
+state {
+  mana A = { white: 3 };
+  card oracle "a6f14387-4dfd-4d6b-a6b1-2ae658a70de6" as $source { owner = A; zone = hand; }
+  card oracle "ee579a32-a048-4335-b966-231ba731cdea" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $target;
+  A pass priority; B pass priority;
+}

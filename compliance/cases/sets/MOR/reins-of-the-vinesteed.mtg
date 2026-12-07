@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MOR.reins-of-the-vinesteed";
+case = "Reins of the Vinesteed returns from its graveyard after its enchanted creature dies and reattaches to a creature of the same type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Reins of the Vinesteed", "aura", "death-trigger", "optional-return", "shared-creature-type"];
+covers = ["303.4", "603.2", "603.6c", "608.2c", "400.7"];
+
+definitions {}
+
+state {
+  mana A = { black: 1, green: 1, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Willow Elf" as $doomed { owner = A; controller = A; zone = battlefield; }
+  card "Willow Elf" as $matching { owner = A; controller = A; zone = battlefield; }
+  card "Eager Cadet" as $nonmatching { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Reins of the Vinesteed" as $reins targeting $doomed;
+  A cast "Go for the Throat" as $kill targeting $doomed;
+  A choose for $reins choice 0 = $matching;
+}

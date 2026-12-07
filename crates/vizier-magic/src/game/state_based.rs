@@ -1,0 +1,1431 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use vizier_core::{CheckedI64, PlayerId};
+
+use super::EngineFault;
+use super::query::{active_game, location, objects_in, owner};
+use super::query_environment::RulesEnvironment;
+use super::triggers::ObservedTrigger;
+use crate::CardPack;
+use crate::state::{
+    AffectedSetPolicy, CharacteristicQuery, CharacteristicRules, EffectKind, EndReason,
+    LOYALTY_COUNTER, MagicEventKind, MagicState, MatchStatus, ObjectReference, ObjectRole,
+    PlayerOutcome, PlayerParticipation, RegionPlacement, RegionScope, RelationEndpoint,
+    RelationKind, RuleTag, TeamId, TeamParticipation, WinLossDraw, ZoneChangeContext,
+    ZoneChangeRequest, ZoneKind, derive_characteristics_shared, derive_controller, duration_active,
+    propose_zone_changes,
+};
+use vizier_content_magic::TargetPredicate;
+
+#[path = "state_based_aura.rs"]
+mod aura;
+pub(super) use aura::aura_target_legal;
+
+#[path = "state_based_counter_cancellation.rs"]
+pub(super) mod counter_cancellation;
+
+pub(super) const STATE_BASED_RULE: RuleTag = RuleTag(704);
+
+/// The state-based mutations after a command's own events, when they may
+/// have changed anything the actions read. A command begins at a state
+/// whose last check found nothing; when its events preserve those inputs,
+/// the same check would find nothing again, so it is not made. A checked
+/// engine makes it anyway, and so does a test, to prove it empty.
+pub(super) fn mutations_after(
+    transaction: &crate::state::EventTransaction<'_>,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if transaction.preserves_state_based_inputs() && !checked {
+        #[cfg(test)]
+        assert!(
+            mutations(transaction.state(), queries, checked)?.is_empty()
+                && pending_legend_choice(transaction.state(), queries, checked)?.is_none(),
+            "a transaction preserving state-based inputs left actions to take"
+        );
+        return Ok(Vec::new());
+    }
+    mutations(transaction.state(), queries, checked)
+}
+
+pub(super) fn mutations(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let preparation = preparatory_mutations(state, queries, checked)?;
+    if !preparation.is_empty() {
+        return Ok(preparation);
+    }
+    mutations_with_legend_victims(state, queries, checked, &BTreeSet::new())
+}
+
+pub(super) fn preparatory_mutations(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if matches!(
+        state.active_instance().status,
+        crate::state::GameInstanceStatus::Complete { .. }
+    ) || super::turn::in_opening_setup(state)
+    {
+        return Ok(Vec::new());
+    }
+    let (pack, rules) = (queries.pack, queries.rules);
+    let limits = super::trigger_once_each_turn::expired(state, queries)?;
+    if !limits.is_empty() {
+        return Ok(limits);
+    }
+    let bestow = super::bestow::end_mutations(state, queries)?;
+    if !bestow.is_empty() {
+        return Ok(bestow);
+    }
+    let dungeons = super::dungeon::state_based_mutations(state, queries)?;
+    if !dungeons.is_empty() {
+        return Ok(dungeons);
+    }
+    let storied = super::storied::permanent_mutations(state, pack, rules, checked)?;
+    if !storied.is_empty() {
+        return Ok(storied);
+    }
+    let ascend = super::ascend::permanent_mutations(state, pack, rules, checked)?;
+    if !ascend.is_empty() {
+        return Ok(ascend);
+    }
+    let mut changes = expired_conditional_effects(state, pack, rules)?;
+    changes.extend(super::linked_exile::release_mutations(state, pack, rules)?);
+    changes.extend(super::soulbond::invalid_relations(state, pack, rules)?);
+    Ok(changes)
+}
+
+pub(super) enum ActionError {
+    Fault(EngineFault),
+    Destruction {
+        target: vizier_core::ObjectId,
+        options: Vec<super::umbra_armor::Protection>,
+    },
+    Death(super::damage_death_replacement::DeathChoice),
+}
+
+impl From<EngineFault> for ActionError {
+    fn from(fault: EngineFault) -> Self {
+        Self::Fault(fault)
+    }
+}
+
+type ReplacementAnswers<'a> = (
+    &'a [(vizier_core::ObjectId, super::umbra_armor::Protection)],
+    Option<&'a [super::damage_death_replacement::DeathAnswer]>,
+    bool,
+);
+
+pub(super) fn mutations_with_legend_victims(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+    legend_victims: &BTreeSet<vizier_core::ObjectId>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    mutations_with_choices(
+        state,
+        queries,
+        checked,
+        legend_victims,
+        (&[], None, false),
+        &BTreeSet::new(),
+        &[],
+    )
+    .map_err(|error| match error {
+        ActionError::Fault(fault) => fault,
+        ActionError::Destruction { .. } | ActionError::Death(_) => EngineFault::DecisionRouting,
+    })
+}
+
+pub(super) fn mutations_with_choices(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+    legend_victims: &BTreeSet<vizier_core::ObjectId>,
+    (destruction_answers, death_answers, effect_choices): ReplacementAnswers<'_>,
+    deferred: &BTreeSet<vizier_core::ObjectId>,
+    waiting: &[ObservedTrigger],
+) -> Result<Vec<MagicEventKind>, ActionError> {
+    let (pack, rules) = (queries.pack, queries.rules);
+    if matches!(
+        state.active_instance().status,
+        crate::state::GameInstanceStatus::Complete { .. }
+    ) {
+        return Ok(Vec::new());
+    }
+    let terminal = terminal_mutations(state, queries)?;
+    if super::turn::in_opening_setup(state) {
+        return Ok(terminal);
+    }
+    let mut mutations = super::speed::starting_mutations(state, pack, rules, checked)?;
+    let invalid_equipment = super::equipment_attachment::invalid_relations(state, pack, rules)?;
+    let creature_type = pack.creature_type();
+    let planeswalker_type = pack.planeswalker_type();
+    let battlefield = location(state, ZoneKind::Battlefield, None);
+    let world = pack.catalog().registries.supertypes.id_for("World");
+    let aura_type = pack.catalog().registries.subtypes.id_for("Aura");
+    let saga_type = pack.catalog().registries.subtypes.id_for("Saga");
+    let mut cancellations = Vec::new();
+    let mut worlds = Vec::new();
+    let tokens = state.token_objects_in(state.active_game_id());
+    if checked {
+        assert_eq!(
+            tokens,
+            state
+                .active_objects()
+                .filter_map(|(id, object)| object.is_token().then_some(id))
+                .collect::<Vec<_>>(),
+            "token index must match the complete state-based scan"
+        );
+    }
+    let mut requests = tokens
+        .into_iter()
+        .filter_map(|object| {
+            state
+                .active_object(object)
+                .filter(|value| value.location != battlefield)
+                .map(|_| ZoneChangeRequest::retire(object))
+        })
+        .collect::<Vec<_>>();
+    requests.extend(super::prepared::unlinked_copies(state));
+    requests.extend(super::token_role::state_based_requests(
+        state, queries, checked,
+    )?);
+    let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
+    // One record for the whole pass: every regeneration in it removes its
+    // creature from the same combat, and each event must follow the last.
+    let mut destroyed = Vec::new();
+    let mut combat = super::regeneration::CombatProgress::new();
+    for object in objects_in(state, location(state, ZoneKind::Battlefield, None)) {
+        if deferred.contains(object) {
+            continue;
+        }
+        let Some(object_state) = state.objects().get(*object) else {
+            continue;
+        };
+        let ObjectRole::Permanent(permanent) = &object_state.role else {
+            continue;
+        };
+        if permanent.phased_out {
+            continue;
+        }
+        let characteristics = query
+            .derive_shared(*object)
+            .map_err(|_| EngineFault::Characteristics)?;
+        if let Some(cancellation) = counter_cancellation::mutations(object_state) {
+            cancellations.push((*object, cancellation));
+        }
+        if world.is_some_and(|world| characteristics.type_line.supertypes.contains(&world)) {
+            worlds.push((*object, permanent.battlefield_timestamp));
+        }
+        if saga_type.is_some_and(|saga| characteristics.type_line.subtypes.contains(&saga))
+            && let Some(request) = super::saga::completion_request(
+                queries.query(state),
+                object_state,
+                &characteristics,
+                waiting,
+            )?
+        {
+            // Sacrifice sends the Saga away even when lethal damage would
+            // destroy it too. Regeneration only replaces destruction.
+            requests.push(request);
+            continue;
+        }
+        if legend_victims.contains(object) {
+            let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
+            requests.push(ZoneChangeRequest::move_to(
+                *object,
+                state.active_game_id(),
+                location(state, ZoneKind::Graveyard, Some(object_owner)),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            ));
+            continue;
+        }
+        let face = object_state
+            .representation
+            .card_like()
+            .and_then(|card| card.card_definition().map(|_| card.face.face));
+        if let Some(face) = face
+            && aura_type.is_some_and(|aura| characteristics.type_line.subtypes.contains(&aura))
+            && !valid_aura_attachment(state, queries, *object, face)?
+        {
+            let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
+            requests.push(ZoneChangeRequest::move_to(
+                *object,
+                state.active_game_id(),
+                location(state, ZoneKind::Graveyard, Some(object_owner)),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            ));
+            continue;
+        }
+        if planeswalker_type.is_some_and(|planeswalker| {
+            characteristics.type_line.card_types.contains(&planeswalker)
+        }) && object_state
+            .counters
+            .get(&LOYALTY_COUNTER)
+            .copied()
+            .unwrap_or(CheckedI64::ZERO)
+            <= CheckedI64::ZERO
+        {
+            let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
+            requests.push(ZoneChangeRequest::move_to(
+                *object,
+                state.active_game_id(),
+                location(state, ZoneKind::Graveyard, Some(object_owner)),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            ));
+            continue;
+        }
+        if creature_type.is_none_or(|creature_type| {
+            !characteristics
+                .type_line
+                .card_types
+                .contains(&creature_type)
+        }) {
+            continue;
+        }
+        let Some(toughness) = characteristics.toughness else {
+            continue;
+        };
+        if toughness.get() > 0 {
+            let destroyed_by_damage = permanent.damage.marked >= toughness
+                || !permanent.damage.deathtouch_sources.is_empty();
+            if !destroyed_by_damage {
+                continue;
+            }
+            destroyed.push(*object);
+            continue;
+        }
+        let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
+        requests.push(ZoneChangeRequest::move_to(
+            *object,
+            state.active_game_id(),
+            location(state, ZoneKind::Graveyard, Some(object_owner)),
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        ));
+    }
+    let destruction = super::umbra_armor::plan_with_protections(
+        queries.query(state),
+        destroyed,
+        true,
+        &mut combat,
+        destruction_answers,
+        effect_choices,
+    )
+    .map_err(|error| match error {
+        super::umbra_armor::PlanError::Fault(fault) => ActionError::Fault(fault),
+        super::umbra_armor::PlanError::Choice { target, options } => {
+            ActionError::Destruction { target, options }
+        }
+    })?;
+    mutations.extend(destruction.mutations);
+    requests.extend(destruction.requests);
+    super::world_rule::append_requests(state, &worlds, &mut requests);
+    super::commander_return::append_moves(state, &mut requests);
+    let mut seen = BTreeSet::new();
+    requests.retain(|request| seen.insert(request.object));
+    if !requests.is_empty() {
+        requests = match super::damage_death_replacement::plan(
+            state,
+            pack,
+            rules,
+            &requests,
+            death_answers,
+        )? {
+            super::damage_death_replacement::DeathPlan::Complete(requests) => requests,
+            super::damage_death_replacement::DeathPlan::Choice(choice) => {
+                return Err(ActionError::Death(choice));
+            }
+        };
+    }
+    let departures = if requests.is_empty() {
+        None
+    } else {
+        let batch = propose_zone_changes(
+            state,
+            &ZoneChangeContext {
+                catalog: pack.catalog(),
+                characteristic_rules: rules,
+            },
+            &requests,
+        )
+        .map_err(|_| EngineFault::ZoneChange)?;
+        seen.clear();
+        seen.extend(
+            batch
+                .transitions
+                .iter()
+                .map(|transition| transition.old_object),
+        );
+        Some(batch)
+    };
+    // The departure record retains both counts for rule 704.8. Only
+    // surviving incarnations receive counter mutations. Stage those before
+    // the zone event so its live observers see the final counter bags.
+    for (object, pair) in cancellations {
+        if !seen.contains(&object) {
+            mutations.extend(pair);
+        }
+    }
+    mutations.extend(departures.map(MagicEventKind::ZoneChanged));
+    // Departures already remove attachments that touch their old occurrences.
+    mutations.extend(invalid_equipment.into_iter().filter(|event| {
+        let MagicEventKind::RelationRemoved { before, .. } = event else {
+            return true;
+        };
+        ![before.from, before.to].iter().any(|endpoint| {
+            matches!(endpoint, RelationEndpoint::Object(object) if seen.contains(object))
+        })
+    }));
+    mutations.extend(terminal);
+    Ok(mutations)
+}
+
+/// Continue after preparatory actions found a stable state. The choice pass
+/// derives the complete simultaneous batch as well as any pending answer;
+/// return that batch instead of asking the rule engine to derive it again.
+pub(super) fn prepared_actions(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+    waiting: &[ObservedTrigger],
+) -> Result<super::state_based_choice::Derived, EngineFault> {
+    if matches!(
+        state.active_instance().status,
+        crate::state::GameInstanceStatus::Complete { .. }
+    ) || matches!(state.status, MatchStatus::Ended { .. })
+        || super::turn::in_opening_setup(state)
+    {
+        return mutations_with_legend_victims(state, queries, checked, &BTreeSet::new())
+            .map(super::state_based_choice::Derived::Complete);
+    }
+    if let Some((controller, choice)) = super::commander_return::choice(state, queries) {
+        return Ok(super::state_based_choice::Derived::Pending(
+            super::state_based_choice::Choice {
+                controller,
+                anchor: choice.candidates[0],
+                action: super::state_based_choice::Action::CommanderReturn(choice),
+            },
+        ));
+    }
+    super::state_based_choice::derive(state, queries, checked, &[], waiting)
+}
+
+/// The legend-rule group whose controller must choose a survivor, if the
+/// simultaneous state-based batch requires survivor answers.
+/// The common driver asks before applying any of that batch's actions.
+#[cfg(test)]
+pub(super) fn pending_legend_choice(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+) -> Result<Option<super::state_based_choice::Choice>, EngineFault> {
+    if matches!(
+        state.active_instance().status,
+        crate::state::GameInstanceStatus::Complete { .. }
+    ) || matches!(state.status, MatchStatus::Ended { .. })
+        || super::turn::in_opening_setup(state)
+    {
+        return Ok(None);
+    }
+    Ok(
+        match super::state_based_choice::derive(state, queries, checked, &[], &[])? {
+            super::state_based_choice::Derived::Pending(choice) => Some(choice),
+            super::state_based_choice::Derived::Complete(_) => None,
+        },
+    )
+}
+
+fn expired_conditional_effects(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut removals = Vec::new();
+    for id in state.conditional_duration_effect_candidates(state.active_game_id()) {
+        let effect = state
+            .effects()
+            .get(id)
+            .ok_or(EngineFault::Characteristics)?;
+        if effect.game != state.active_game_id() {
+            continue;
+        }
+        let EffectKind::Continuous(continuous) = &effect.kind else {
+            super::untap_step_restriction::expire_counter_bound(state, effect, &mut removals)?;
+            continue;
+        };
+        let conditions = &continuous.duration_conditions;
+        if conditions.is_empty() {
+            return Err(EngineFault::Characteristics);
+        }
+        let source = match &effect.duration {
+            crate::state::Duration::WhileSource(ObjectReference::Live(source))
+            | crate::state::Duration::WhileSourceRemainsTapped {
+                source: ObjectReference::Live(source),
+                ..
+            } => *source,
+            crate::state::Duration::Permanent
+            | crate::state::Duration::UntilEndOfTurn(_)
+            | crate::state::Duration::UntilEndOfCombat(_)
+            | crate::state::Duration::UntilNextTurn { .. }
+            | crate::state::Duration::UntilNextStep { .. }
+            | crate::state::Duration::UntilControllerUntap(_)
+            | crate::state::Duration::WhileSource(ObjectReference::LastKnown(_))
+            | crate::state::Duration::WhileSourceRemainsTapped {
+                source: ObjectReference::LastKnown(_),
+                ..
+            }
+            | crate::state::Duration::UntilEvent(_)
+            | crate::state::Duration::Uses(_)
+            | crate::state::Duration::ForecastReveal { .. }
+            | crate::state::Duration::MiracleReveal { .. } => {
+                return Err(EngineFault::Characteristics);
+            }
+        };
+        let holds = duration_active(state, &effect.duration)
+            && conditions.iter().try_fold(true, |holds, condition| {
+                if !holds {
+                    return Ok(false);
+                }
+                duration_condition_holds(
+                    state,
+                    pack,
+                    rules,
+                    effect.controller,
+                    source,
+                    &continuous.affected,
+                    *condition,
+                )
+            })?;
+        if !holds {
+            removals.push(MagicEventKind::EffectRemoved {
+                effect: id,
+                before: effect.clone(),
+            });
+        }
+    }
+    Ok(removals)
+}
+
+fn duration_condition_holds(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    effect_controller: Option<PlayerId>,
+    source: vizier_core::ObjectId,
+    affected: &AffectedSetPolicy,
+    condition: vizier_rules::DurationCondition,
+) -> Result<bool, EngineFault> {
+    match condition {
+        vizier_rules::DurationCondition::ObjectHasCounter { object, counter } => {
+            let counter = super::source_counter::kind_id(counter);
+            Ok(duration_objects(affected, source, object)?
+                .iter()
+                .all(|object| {
+                    state
+                        .objects()
+                        .get(*object)
+                        .and_then(|object| object.counters.get(&counter))
+                        .is_some_and(|count| count.get() > 0)
+                }))
+        }
+        vizier_rules::DurationCondition::ObjectIsTapped { object } => {
+            Ok(duration_objects(affected, source, object)?
+                .iter()
+                .all(|object| {
+                    state.objects().get(*object).is_some_and(|state| {
+                    matches!(&state.role, ObjectRole::Permanent(permanent) if permanent.tapped)
+                })
+                }))
+        }
+        vizier_rules::DurationCondition::ObjectControlledBy { object, player } => {
+            let player = match player {
+                vizier_rules::DurationPlayer::EffectController => {
+                    effect_controller.ok_or(EngineFault::Characteristics)?
+                }
+            };
+            duration_objects(affected, source, object)?
+                .into_iter()
+                .try_fold(true, |holds, object| {
+                    if !holds {
+                        return Ok(false);
+                    }
+                    derive_controller(state, pack.catalog(), rules, object)
+                        .map(|controller| controller == Some(player))
+                        .map_err(|_| EngineFault::Characteristics)
+                })
+        }
+        vizier_rules::DurationCondition::CompareCharacteristics {
+            left_object,
+            left,
+            comparison,
+            right_object,
+            right,
+        } => {
+            let left_objects = duration_objects(affected, source, left_object)?;
+            let right_objects = duration_objects(affected, source, right_object)?;
+            for left_object in left_objects {
+                let left = duration_characteristic(state, pack, rules, left_object, left)?;
+                for right_object in &right_objects {
+                    let right = duration_characteristic(state, pack, rules, *right_object, right)?;
+                    if !match comparison {
+                        vizier_rules::DurationComparison::LessThanOrEqual => left <= right,
+                    } {
+                        return Ok(false);
+                    }
+                }
+            }
+            Ok(true)
+        }
+    }
+}
+
+fn duration_objects(
+    affected: &AffectedSetPolicy,
+    source: vizier_core::ObjectId,
+    object: vizier_rules::DurationObject,
+) -> Result<Vec<vizier_core::ObjectId>, EngineFault> {
+    match object {
+        vizier_rules::DurationObject::Source => Ok(vec![source]),
+        vizier_rules::DurationObject::Affected => match affected {
+            AffectedSetPolicy::Locked(objects)
+            | AffectedSetPolicy::LockedSpellToPermanent(objects) => objects
+                .iter()
+                .map(|object| match object {
+                    ObjectReference::Live(object) => Ok(*object),
+                    ObjectReference::LastKnown(_) => Err(EngineFault::Characteristics),
+                })
+                .collect(),
+            AffectedSetPolicy::Dynamic(_) | AffectedSetPolicy::PerPart(_) => {
+                Err(EngineFault::Characteristics)
+            }
+        },
+    }
+}
+
+fn duration_characteristic(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    object: vizier_core::ObjectId,
+    characteristic: vizier_rules::DurationCharacteristic,
+) -> Result<crate::state::GameInt, EngineFault> {
+    let characteristics = derive_characteristics_shared(state, pack.catalog(), rules, object)
+        .map_err(|_| EngineFault::Characteristics)?;
+    match characteristic {
+        // A live noncreature can lack power. Rule 107.2 supplies zero for the comparison.
+        vizier_rules::DurationCharacteristic::Power => {
+            Ok(characteristics.power.unwrap_or(crate::state::GameInt::ZERO))
+        }
+    }
+}
+
+pub(super) fn valid_aura_attachment(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    aura: vizier_core::ObjectId,
+    aura_face: vizier_content_magic::FaceDefId,
+) -> Result<bool, EngineFault> {
+    let pack = queries.pack;
+    if super::licid::active(state, aura) {
+        let current = derive_characteristics_shared(state, pack.catalog(), queries.rules, aura)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let enchant = current
+            .abilities
+            .iter()
+            .filter_map(|id| pack.catalog().ability(*id))
+            .find(|ability| {
+                ability
+                    .traits
+                    .contains(&vizier_content_magic::AbilityTrait::AuraSpell)
+            });
+        let Some(predicate) = enchant
+            .and_then(|ability| ability.targets.first())
+            .map(|target| &target.predicate)
+        else {
+            return Ok(false);
+        };
+        return valid_aura_attachment_with_predicate(state, queries, aura, predicate);
+    }
+    let Some(predicate) = pack
+        .aura_spell_ability_of_face(aura_face)
+        .and_then(|ability| ability.targets.first())
+        .map(|target| &target.predicate)
+    else {
+        return Ok(false);
+    };
+    valid_aura_attachment_with_predicate(state, queries, aura, predicate)
+}
+
+pub(super) fn valid_aura_attachment_with_predicate(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    aura: vizier_core::ObjectId,
+    predicate: &TargetPredicate,
+) -> Result<bool, EngineFault> {
+    let target = state.relations().iter().find_map(|(_, relation)| {
+        (relation.kind == RelationKind::Attachment
+            && relation.from == RelationEndpoint::Object(aura))
+        .then_some(relation.to)
+    });
+    let Some(target) = target else {
+        return Ok(false);
+    };
+    valid_aura_target(state, queries, aura, predicate, target)
+}
+
+/// Whether the proposed endpoint forms a valid existing Aura relationship.
+/// This is setup/SBA legality, not spell targeting or an attach action.
+pub(super) fn valid_aura_target(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    aura: vizier_core::ObjectId,
+    predicate: &TargetPredicate,
+    target: RelationEndpoint,
+) -> Result<bool, EngineFault> {
+    aura_target_legal(state, queries, aura, predicate, target, true)
+}
+
+fn terminal_mutations(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    terminal_mutations_in_window(state, queries, LossWindow::StateBased)
+}
+
+pub(super) fn departure_mutations(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    terminal_mutations_in_window(
+        state,
+        RulesEnvironment::new(pack, rules, None),
+        LossWindow::Departure,
+    )
+}
+
+#[derive(Clone, Copy)]
+enum LossWindow {
+    StateBased,
+    Departure,
+}
+
+fn terminal_mutations_in_window(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    window: LossWindow,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if matches!(state.status, MatchStatus::Ended { .. })
+        || matches!(
+            state.active_instance().status,
+            crate::state::GameInstanceStatus::Complete { .. }
+        )
+    {
+        return Ok(Vec::new());
+    }
+    let game = active_game(state);
+    let check_losses =
+        matches!(window, LossWindow::StateBased) && !super::turn::in_opening_setup(state);
+    let playing = game
+        .player_ring
+        .iter()
+        .copied()
+        .filter(|player| {
+            matches!(
+                game.players.get(player).map(|state| &state.participation),
+                Some(PlayerParticipation::Playing)
+            )
+        })
+        .collect::<Vec<_>>();
+    let shared_life_losers = game
+        .teams
+        .iter()
+        .filter_map(|(team, state)| {
+            (check_losses
+                && matches!(state.participation, TeamParticipation::Playing)
+                && state
+                    .shared_life
+                    .is_some_and(|life| life <= CheckedI64::ZERO))
+            .then_some(*team)
+        })
+        .collect::<BTreeSet<_>>();
+    let team_members = game
+        .teams
+        .values()
+        .flat_map(|team| team.members.iter().map(move |player| (*player, team.id)))
+        .collect::<BTreeMap<_, _>>();
+    let proposed_loss_reasons = playing
+        .iter()
+        .copied()
+        .filter(|_| check_losses)
+        .filter_map(|player| {
+            let player_state = game.players.get(&player)?;
+            if player_state.failed_draw_attempts > 0 {
+                return Some((player, EndReason::EmptyLibrary));
+            }
+            if player_state
+                .counters
+                .get(&super::POISON_COUNTER)
+                .is_some_and(|count| count.get() >= 10)
+            {
+                return Some((player, EndReason::Rule(STATE_BASED_RULE)));
+            }
+            if game.commander_history.lethal_to(player) {
+                return Some((
+                    player,
+                    EndReason::Rule(crate::state::commander::COMMANDER_DAMAGE_RULE),
+                ));
+            }
+            let team = team_members.get(&player).copied();
+            (team.is_some_and(|team| shared_life_losers.contains(&team))
+                || (team.is_none_or(|team| {
+                    game.teams
+                        .get(&team)
+                        .is_none_or(|team| team.shared_life.is_none())
+                }) && player_state.life <= CheckedI64::ZERO))
+                .then_some((player, EndReason::LifeTotal))
+        })
+        .collect::<BTreeMap<_, _>>();
+    let mut loss_reasons = BTreeMap::new();
+    for (player, reason) in proposed_loss_reasons {
+        if super::loss::allowed(queries.query(state), player, reason)? {
+            loss_reasons.insert(player, reason);
+        }
+    }
+    let losers = loss_reasons.keys().copied().collect::<Vec<_>>();
+    let losing_teams = game
+        .team_ring
+        .iter()
+        .copied()
+        .filter(|team| {
+            game.teams.get(team).is_some_and(|team_state| {
+                matches!(team_state.participation, TeamParticipation::Playing)
+                    && (shared_life_losers.contains(team)
+                        || team_state.members.iter().all(|member| {
+                            losers.contains(member)
+                                || !matches!(
+                                    game.players.get(member).map(|player| &player.participation),
+                                    Some(PlayerParticipation::Playing)
+                                )
+                        }))
+            })
+        })
+        .collect::<Vec<_>>();
+    let previously_eliminated = game
+        .players
+        .values()
+        .any(|player| !matches!(player.participation, PlayerParticipation::Playing));
+    if losers.is_empty() && losing_teams.is_empty() && !previously_eliminated {
+        return Ok(Vec::new());
+    }
+
+    let mut mutations = Vec::new();
+    for player in &losers {
+        if let Some(event) =
+            super::loss::attempt(queries.query(state), *player, loss_reasons[player])?
+        {
+            mutations.push(event);
+        }
+    }
+    mutations.extend(losing_teams.iter().copied().map(|team| {
+        MagicEventKind::TeamParticipationChanged {
+            game: state.active_game_id(),
+            team,
+            before: TeamParticipation::Playing,
+            after: TeamParticipation::Lost {
+                event: state.next_event,
+                reason: if shared_life_losers.contains(&team) {
+                    EndReason::LifeTotal
+                } else {
+                    game.teams
+                        .get(&team)
+                        .and_then(|state| {
+                            state
+                                .members
+                                .iter()
+                                .find_map(|member| loss_reasons.get(member).copied())
+                        })
+                        .unwrap_or(EndReason::Rule(STATE_BASED_RULE))
+                },
+            },
+        }
+    }));
+    mutations.extend(loss_reasons.keys().filter_map(|player| {
+        let before = game.players.get(player)?.failed_draw_attempts;
+        (before > 0).then_some(MagicEventKind::FailedDrawAttemptsChanged {
+            game: state.active_game_id(),
+            player: *player,
+            before,
+            after: 0,
+        })
+    }));
+    let surviving_teams = game
+        .team_ring
+        .iter()
+        .copied()
+        .filter(|team| {
+            game.teams.get(team).is_some_and(|team_state| {
+                matches!(team_state.participation, TeamParticipation::Playing)
+                    && !losing_teams.contains(team)
+            })
+        })
+        .collect::<Vec<_>>();
+    let unteamed_survivors = playing
+        .iter()
+        .copied()
+        .filter(|player| !losers.contains(player) && !team_members.contains_key(player))
+        .collect::<Vec<_>>();
+    if surviving_teams.len() + unteamed_survivors.len() > 1 {
+        return Ok(mutations);
+    }
+    let winning_players = winning_players(
+        game,
+        surviving_teams.first().copied(),
+        unteamed_survivors.first().copied(),
+    );
+    if winning_players.len() == 1 {
+        let winner = *winning_players.first().expect("one winning player");
+        mutations.extend(ante_ownership_mutations(state, winner));
+    }
+    mutations.extend(super::knowledge::reveal_face_down(
+        queries.query(state),
+        |_| true,
+    )?);
+    mutations.push(completion_mutation(state, &winning_players, &loss_reasons));
+    Ok(mutations)
+}
+
+/// A directed win completes the game; it is not an attempt to make opponents lose.
+pub(super) fn directed_win(
+    engine: &super::MagicEngine,
+    winner: PlayerId,
+    reason: EndReason,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let state = &engine.state;
+    let game = active_game(state);
+    let team = game.team_ring.iter().copied().find(|team| {
+        game.teams
+            .get(team)
+            .is_some_and(|team| team.members.contains(&winner))
+    });
+    let winners = winning_players(game, team, Some(winner));
+    let mut mutations = if winners.len() == 1 {
+        ante_ownership_mutations(state, winner)
+    } else {
+        Vec::new()
+    };
+    mutations.extend(super::knowledge::reveal_face_down(
+        engine.rules_query(),
+        |_| true,
+    )?);
+    mutations.push(completion_mutation(
+        state,
+        &winners,
+        &BTreeMap::from([(winner, reason)]),
+    ));
+    Ok(mutations)
+}
+
+fn completion_mutation(
+    state: &MagicState,
+    winning_players: &BTreeSet<PlayerId>,
+    loss_reasons: &BTreeMap<PlayerId, EndReason>,
+) -> MagicEventKind {
+    let game = active_game(state);
+    let outcomes = game
+        .player_ring
+        .iter()
+        .copied()
+        .map(|player| PlayerOutcome {
+            player,
+            result: if winning_players.is_empty() {
+                WinLossDraw::Draw
+            } else if winning_players.contains(&player) {
+                WinLossDraw::Win
+            } else {
+                WinLossDraw::Loss
+            },
+        })
+        .collect();
+    let existing_reasons = game
+        .players
+        .values()
+        .filter_map(|player| match player.participation {
+            PlayerParticipation::Lost { reason, .. } => Some(reason),
+            PlayerParticipation::Conceded { .. } => Some(EndReason::Concession),
+            PlayerParticipation::Playing | PlayerParticipation::Left { .. } => None,
+        });
+    let all_reasons = loss_reasons
+        .values()
+        .copied()
+        .chain(existing_reasons)
+        .collect::<Vec<_>>();
+    let first_reason = all_reasons.first().copied();
+    let reason = first_reason
+        .filter(|first| all_reasons.iter().all(|reason| reason == first))
+        .unwrap_or(EndReason::Rule(STATE_BASED_RULE));
+    if game.parent.is_some() {
+        MagicEventKind::GameInstanceStatusChanged {
+            game: game.id,
+            before: game.status.clone(),
+            after: crate::state::GameInstanceStatus::Complete {
+                event: state.next_event,
+                outcomes,
+                reason,
+            },
+        }
+    } else {
+        MagicEventKind::MatchStatusChanged {
+            before: state.status.clone(),
+            after: MatchStatus::Ended {
+                event: state.next_event,
+                outcomes,
+                reason,
+            },
+        }
+    }
+}
+
+fn ante_ownership_mutations(state: &MagicState, winner: PlayerId) -> Vec<MagicEventKind> {
+    let game = active_game(state);
+    let Some(ante) = game.regions.iter().find_map(|(_, region)| {
+        (region.kind == ZoneKind::Ante && region.scope == RegionScope::Shared).then_some(region)
+    }) else {
+        return Vec::new();
+    };
+    ante.loose_objects
+        .iter()
+        .copied()
+        .flat_map(|object| {
+            super::object_owner::mutations(state, object, winner).unwrap_or_default()
+        })
+        .collect()
+}
+
+fn winning_players(
+    game: &crate::state::GameInstanceState,
+    team: Option<TeamId>,
+    player: Option<PlayerId>,
+) -> BTreeSet<PlayerId> {
+    if let Some(team) = team {
+        return game
+            .teams
+            .get(&team)
+            .map(|team| team.members.iter().copied().collect())
+            .unwrap_or_default();
+    }
+    player.into_iter().collect()
+}
+
+#[cfg(test)]
+#[path = "state_based_deadline_tests.rs"]
+mod event_deadline_tests;
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use vizier_core::{
+        ActorId, CheckedI64, ClientCommandId, DeterministicRng, Hash256, MatchId, PlayerId,
+        StateRevision,
+    };
+
+    use super::terminal_mutations;
+    use crate::state::{
+        EndReason, MagicEventKind, MagicState, MatchHeader, PlayerParticipation, PlayerTopology,
+        SeatId, TeamId, TeamParticipation, TeamTopology, TopologyDescriptor, WinLossDraw, ZoneKind,
+    };
+    use crate::{CardPack, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome};
+
+    fn team_state() -> MagicState {
+        let match_id = MatchId(*b"team-terminal-01");
+        let rng = DeterministicRng::new(match_id, [9; 32], 0).snapshot();
+        let topology = team_topology();
+        after_opening(
+            MagicState::new_match(
+                MatchHeader::standard(
+                    match_id,
+                    Hash256([1; 32]),
+                    Hash256([2; 32]),
+                    rng.algorithm(),
+                ),
+                &topology,
+                rng,
+            )
+            .expect("team state"),
+        )
+    }
+
+    fn after_opening(mut state: MagicState) -> MagicState {
+        let address = state.active_flow_address();
+        let game = state.instances.get_mut(address.game).unwrap();
+        for player in game.players.values_mut() {
+            player.opening_hand.status = crate::state::OpeningHandStatus::Kept;
+        }
+        game.flows.get_mut(address.flow).unwrap().turn.step = Some(crate::state::StepKind::Upkeep);
+        state
+    }
+
+    fn terminal(state: &MagicState) -> Vec<MagicEventKind> {
+        let pack = CardPack::from_json_lines(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/vertical-slice.jsonl"
+        )))
+        .expect("pack");
+        let rules = super::super::command::characteristic_rules(&pack);
+        terminal_mutations(state, super::RulesEnvironment::new(&pack, &rules, None))
+            .expect("terminal mutations")
+    }
+
+    #[test]
+    fn a_last_survivor_wins_on_departure_before_state_based_losses() {
+        let match_id = MatchId(*b"concede-window01");
+        let rng = DeterministicRng::new(match_id, [6; 32], 0).snapshot();
+        let mut state = after_opening(
+            MagicState::new_two_player(match_id, [PlayerId(1), PlayerId(2)], rng).unwrap(),
+        );
+        let game = state.instances.get_mut(state.active_game_id()).unwrap();
+        game.players.get_mut(&PlayerId(1)).unwrap().life = CheckedI64::ZERO;
+        game.players
+            .get_mut(&PlayerId(1))
+            .unwrap()
+            .failed_draw_attempts = 1;
+        game.players.get_mut(&PlayerId(2)).unwrap().participation = PlayerParticipation::Conceded {
+            event: state.next_event,
+        };
+        let pack = CardPack::from_artifact(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cardpacks/vertical-slice.vzc"
+        )))
+        .unwrap();
+        let rules = super::super::command::characteristic_rules(&pack);
+        let events = super::departure_mutations(&state, &pack, &rules).unwrap();
+        let [
+            MagicEventKind::MatchStatusChanged {
+                after:
+                    crate::state::MatchStatus::Ended {
+                        outcomes, reason, ..
+                    },
+                ..
+            },
+        ] = events.as_slice()
+        else {
+            panic!("immediate game result without state-based losses")
+        };
+        assert_eq!(*reason, EndReason::Concession);
+        assert!(
+            outcomes
+                .iter()
+                .any(|result| result.player == PlayerId(1) && result.result == WinLossDraw::Win)
+        );
+    }
+
+    #[test]
+    fn a_team_loses_only_after_its_last_playing_member_loses() {
+        let mut state = team_state();
+        state
+            .instances
+            .get_mut(state.active_game_id())
+            .expect("root")
+            .players
+            .get_mut(&PlayerId(1))
+            .expect("player")
+            .life = CheckedI64::ZERO;
+        let first = terminal(&state);
+        assert_eq!(first.len(), 1);
+        assert!(matches!(
+            first[0],
+            MagicEventKind::ParticipationChanged { .. }
+        ));
+
+        let event = state.next_event;
+        let game = state
+            .instances
+            .get_mut(state.active_game_id())
+            .expect("root");
+        game.players
+            .get_mut(&PlayerId(1))
+            .expect("player")
+            .participation = PlayerParticipation::Lost {
+            event,
+            reason: crate::state::EndReason::LifeTotal,
+        };
+        game.players.get_mut(&PlayerId(3)).expect("player").life = CheckedI64::ZERO;
+        let final_mutations = terminal(&state);
+        assert!(final_mutations.iter().any(|mutation| matches!(
+            mutation,
+            MagicEventKind::TeamParticipationChanged {
+                team: TeamId(1),
+                before: TeamParticipation::Playing,
+                ..
+            }
+        )));
+        let status = final_mutations
+            .iter()
+            .find_map(|mutation| match mutation {
+                MagicEventKind::MatchStatusChanged { after, .. } => Some(after),
+                _ => None,
+            })
+            .expect("terminal status");
+        let crate::state::MatchStatus::Ended { outcomes, .. } = status else {
+            panic!("ended match");
+        };
+        assert!(outcomes.iter().all(|outcome| {
+            let expected = if [PlayerId(2), PlayerId(4)].contains(&outcome.player) {
+                WinLossDraw::Win
+            } else {
+                WinLossDraw::Loss
+            };
+            outcome.result == expected
+        }));
+    }
+
+    #[test]
+    fn a_failed_draw_alone_requires_state_based_actions_and_rolls_back() {
+        let match_id = MatchId(*b"failed-draw-sba!");
+        let rng = DeterministicRng::new(match_id, [6; 32], 0).snapshot();
+        let mut state = after_opening(
+            MagicState::new_two_player(match_id, [PlayerId(1), PlayerId(2)], rng).unwrap(),
+        );
+        let before = state.clone();
+        let epoch = state.memo_epoch.derived();
+        let pack = CardPack::from_artifact(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cardpacks/vertical-slice.vzc"
+        )))
+        .unwrap();
+        let rules = super::super::command::characteristic_rules(&pack);
+        let queries = super::RulesEnvironment::new(&pack, &rules, None);
+        let mut transaction = crate::state::EventTransaction::new_production(&mut state, 16);
+        let event = super::super::command::boundary_event(
+            transaction.state(),
+            crate::state::RulesSource::Rule(super::STATE_BASED_RULE),
+            crate::state::CauseRef::Rule(super::STATE_BASED_RULE),
+            None,
+            MagicEventKind::FailedDrawAttemptsChanged {
+                game: transaction.state().active_game_id(),
+                player: PlayerId(2),
+                before: 0,
+                after: 1,
+            },
+        );
+        transaction.stage(&event).unwrap();
+        assert_eq!(transaction.state().memo_epoch.derived(), epoch);
+        let mutations = super::mutations_after(&transaction, queries, false).unwrap();
+        assert!(mutations.iter().any(|mutation| matches!(
+            mutation,
+            MagicEventKind::ParticipationChanged {
+                player: PlayerId(2),
+                after: PlayerParticipation::Lost {
+                    reason: EndReason::EmptyLibrary,
+                    ..
+                },
+                ..
+            }
+        )));
+        drop(transaction);
+        assert_eq!(state, before);
+        assert_eq!(state.canonical_hash(), before.canonical_hash());
+    }
+
+    #[test]
+    fn failed_empty_library_draw_is_consumed_by_the_terminal_action() {
+        let match_id = MatchId(*b"empty-draw-test!");
+        let rng = DeterministicRng::new(match_id, [6; 32], 0).snapshot();
+        let mut state = after_opening(
+            MagicState::new_two_player(match_id, [PlayerId(1), PlayerId(2)], rng).expect("state"),
+        );
+        state
+            .instances
+            .get_mut(state.active_game_id())
+            .expect("root")
+            .players
+            .get_mut(&PlayerId(2))
+            .expect("player")
+            .failed_draw_attempts = 1;
+
+        let mutations = terminal(&state);
+        assert!(mutations.iter().any(|mutation| matches!(
+            mutation,
+            MagicEventKind::ParticipationChanged {
+                player: PlayerId(2),
+                after: PlayerParticipation::Lost {
+                    reason: EndReason::EmptyLibrary,
+                    ..
+                },
+                ..
+            }
+        )));
+        assert!(mutations.iter().any(|mutation| matches!(
+            mutation,
+            MagicEventKind::FailedDrawAttemptsChanged {
+                player: PlayerId(2),
+                before: 1,
+                after: 0,
+                ..
+            }
+        )));
+        assert!(mutations.iter().any(|mutation| matches!(
+            mutation,
+            MagicEventKind::MatchStatusChanged {
+                after: crate::state::MatchStatus::Ended {
+                    reason: EndReason::EmptyLibrary,
+                    ..
+                },
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn team_terminal_events_replay_through_the_production_reducer() {
+        let topology = team_topology();
+        let pack = CardPack::from_json_lines(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/vertical-slice.jsonl"
+        )))
+        .expect("pack");
+        let mut engine = MagicEngine::new_with_topology(
+            MatchId(*b"team-replay-0001"),
+            [7; 32],
+            pack,
+            &topology,
+            topology
+                .players
+                .iter()
+                .map(|player| (player.player, Vec::new()))
+                .collect(),
+            0,
+        )
+        .expect("engine");
+        for state in [
+            &mut *engine.initial_state.lock().expect("initial state"),
+            &mut engine.state,
+        ] {
+            let game = state
+                .instances
+                .get_mut(state.active_game_id())
+                .expect("root");
+            game.players.get_mut(&PlayerId(1)).expect("player").life = CheckedI64::ZERO;
+            game.players.get_mut(&PlayerId(3)).expect("player").life = CheckedI64::ZERO;
+        }
+        let outcome = engine.submit(
+            MagicCommandMeta {
+                match_id: engine.match_id(),
+                command_id: ClientCommandId(1),
+                actor: ActorId(101),
+                player: PlayerId(1),
+                base_revision: StateRevision(0),
+                origin: crate::CommandOrigin::Player,
+            },
+            MagicCommand::PassPriority,
+        );
+        let MagicOutcome::Committed(batch) = outcome else {
+            panic!("team terminal command must commit");
+        };
+        assert!(batch.events.iter().any(|event| matches!(
+            event.kind,
+            MagicEventKind::TeamParticipationChanged {
+                team: TeamId(1),
+                ..
+            }
+        )));
+        let replay =
+            MagicEngine::production_replay(engine.initial_state().clone(), engine.batches())
+                .expect("team terminal replay");
+        assert_eq!(replay, *engine.state());
+    }
+
+    #[test]
+    fn state_based_work_yield_preserves_the_safe_state() {
+        crate::game::prepared::tests::assert_lifecycle();
+        let topology = team_topology();
+        let pack = CardPack::from_json_lines(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/vertical-slice.jsonl"
+        )))
+        .expect("pack");
+        let mut sliced = MagicEngine::new_with_topology(
+            MatchId(*b"team-yield-00001"),
+            [8; 32],
+            pack,
+            &topology,
+            topology
+                .players
+                .iter()
+                .map(|player| (player.player, Vec::new()))
+                .collect(),
+            0,
+        )
+        .expect("engine");
+        for state in [
+            &mut *sliced.initial_state.lock().expect("initial state"),
+            &mut sliced.state,
+        ] {
+            let game = state
+                .instances
+                .get_mut(state.active_game_id())
+                .expect("root");
+            game.players.get_mut(&PlayerId(1)).expect("player").life = CheckedI64::ZERO;
+            game.players.get_mut(&PlayerId(3)).expect("player").life = CheckedI64::ZERO;
+        }
+        let mut uninterrupted = sliced.clone();
+        sliced.set_work_budget(1).expect("work budget");
+        let meta = MagicCommandMeta {
+            match_id: sliced.match_id(),
+            command_id: ClientCommandId(1),
+            actor: ActorId(101),
+            player: PlayerId(1),
+            base_revision: StateRevision(0),
+            origin: crate::CommandOrigin::Player,
+        };
+        let safe = sliced.state().clone();
+        let first = sliced.submit_tracked(meta, MagicCommand::PassPriority);
+        assert!(matches!(first.outcome, MagicOutcome::WorkYield(_)));
+        assert_eq!(sliced.state(), &safe);
+        let duplicate = sliced.submit_tracked(meta, MagicCommand::PassPriority);
+        assert!(duplicate.replayed);
+        assert_eq!(duplicate.outcome, first.outcome);
+        let resumed = sliced.resume_work_tracked().expect("pending work");
+        assert!(matches!(resumed.outcome, MagicOutcome::Committed(_)));
+        let expected = uninterrupted.submit(meta, MagicCommand::PassPriority);
+        assert_eq!(resumed.outcome, expected);
+        assert_eq!(sliced.state(), uninterrupted.state());
+        assert_eq!(sliced.batches(), uninterrupted.batches());
+    }
+
+    fn team_topology() -> TopologyDescriptor {
+        TopologyDescriptor {
+            players: (0..4)
+                .map(|index| PlayerTopology {
+                    seat: SeatId(index),
+                    player: PlayerId(index + 1),
+                    starting_life: CheckedI64::new(20),
+                })
+                .collect(),
+            teams: vec![
+                TeamTopology {
+                    team: TeamId(1),
+                    members: vec![PlayerId(1), PlayerId(3)],
+                    shared_life: None,
+                },
+                TeamTopology {
+                    team: TeamId(2),
+                    members: vec![PlayerId(2), PlayerId(4)],
+                    shared_life: None,
+                },
+            ],
+            active_player: PlayerId(1),
+            enabled_shared_zones: BTreeSet::from([ZoneKind::Battlefield]),
+        }
+    }
+}

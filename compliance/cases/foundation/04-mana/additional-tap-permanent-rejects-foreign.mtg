@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.mana.additional_tap_permanent_rejects_foreign";
+case = "Additional tap payment permanent-rejects-foreign";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "tap payment", "parsed-oracle"];
+covers = ["106.1", "302.6", "602.2b", "605.1a"];
+
+# Recipient impact: existing AdditionalCostSpec::Exhaust and ProduceResources.
+# Owners: compiler_activated_cost_exhaust.rs and typed activation payment.
+# Positive creature/permanent payments and named refusal cases cover selection.
+# Recipient support is unverified on this base; native proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Gene Pollinator" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $helper { owner = B; controller = B; zone = battlefield; tapped = false; }
+  card "Reach Through Mists" as $consumer { owner = A; zone = A.hand; }
+  mana A = {};
+}
+actions {
+  A activate $source ability printed 1 producing blue choosing { sacrifice = $helper; };
+}

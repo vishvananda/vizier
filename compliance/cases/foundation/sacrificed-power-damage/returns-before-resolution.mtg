@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.sacrificed-power-damage.returns-before-resolution";
+case = "Fling uses Young Wolf's boosted power at sacrifice after undying returns it with lower power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "sacrifice", "last-known-information", "damage", "undying"];
+covers = ["601.2h", "608.2h", "701.21a", "702.93a"];
+
+state {
+  card oracle "24227761-b50e-4b9e-93a2-e82d053b3e3d" as $fling { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $wolf { owner = A; zone = battlefield; }
+  mana A = { green: 1, red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $growth targeting $wolf;
+  A cast $fling choosing { sacrifice = $wolf; target_group 1 = [B]; };
+}

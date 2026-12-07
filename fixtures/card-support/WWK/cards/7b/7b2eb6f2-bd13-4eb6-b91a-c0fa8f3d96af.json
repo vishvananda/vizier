@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Marsh Threader",
+  "oracle_id": "7b2eb6f2-bd13-4eb6-b91a-c0fa8f3d96af",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.WWK.marsh-threader",
+    "set.WWK.marsh-threader.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.WWK.marsh-threader",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Kor\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.WWK.marsh-threader.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

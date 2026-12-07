@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Vanquisher's Axe",
+  "oracle_id": "fbdd3ba9-d799-476b-87bc-a689d8e3cff9",
+  "collector_numbers": [
+    "240"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.DMU.vanquisher-s-axe",
+    "set.DMU.vanquisher-s-axe.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DMU.vanquisher-s-axe",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.DMU.vanquisher-s-axe.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

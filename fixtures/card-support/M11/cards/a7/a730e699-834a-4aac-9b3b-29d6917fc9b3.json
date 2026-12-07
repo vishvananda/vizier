@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Tireless Missionaries",
+  "oracle_id": "a730e699-834a-4aac-9b3b-29d6917fc9b3",
+  "collector_numbers": [
+    "36"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.M11.tireless-missionaries",
+    "set.M11.tireless-missionaries.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.tireless-missionaries",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cleric\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M11.tireless-missionaries.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ white: 1, colorless: 4 }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.TLA.airbending-lesson";
+case = "Airbending Lesson exiles a nonland permanent and draws one card; its owner recasts for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "airbend", "boundary:exile-cast-permission"];
+covers = ["701.65a", "601.2b", "603.2", "608.2b", "608.2c"];
+state {
+  card oracle "e77923b9-7c72-4cc3-96dd-084908593a98" as $subject { owner = A; controller = B; zone = battlefield; }
+  card oracle "e101b744-9175-4aa5-bf80-d6944359e538" as $lesson { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $draw { owner = A; zone = library; }
+  mana A = { white: 1, colorless: 4 };
+}
+actions {
+  A cast $lesson targeting $subject;
+  A cast $subject;
+}

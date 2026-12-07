@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Suppression Bonds",
+  "oracle_id": "e844ded0-821a-4378-8f58-bf1e1c0269d5",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_lock_rejects_activation",
+    "foundation.effects.attached_lock_rejects_attack",
+    "foundation.effects.attached_lock_rejects_block"
+  ],
+  "set_cases": [
+    "set.ORI.suppression-bonds"
+  ]
+}

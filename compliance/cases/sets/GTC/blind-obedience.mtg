@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.GTC.blind-obedience";
+case = "Extort accepts white or declines; only opposing artifacts and creatures enter tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "extort", "enters tapped", "opponents"];
+covers = ["603.2", "614.12", "702.101a", "702.101b"];
+
+state {
+  mana B = { black: 1, green: 1 };
+  player B { life = 20; }
+  mana A = { white: 2 };
+  card "Blind Obedience" as $obedience { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $spell { owner = A; zone = A.hand; }
+  card "Forest" as $land { owner = B; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast "Crimson Kobolds" as $own_creature;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast "Urza's Bauble" as $own_artifact;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B play $land;
+  B cast "Crimson Kobolds" as $their_creature;
+  B cast "Urza's Bauble" as $their_artifact;
+  B cast "Wild Growth" as $their_enchantment targeting $land;
+}

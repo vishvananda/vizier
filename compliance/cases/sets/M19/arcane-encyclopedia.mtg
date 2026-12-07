@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.M19.arcane-encyclopedia";
+case = "Arcane Encyclopedia pays three and taps to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Arcane Encyclopedia", "activated-ability", "draw", "tap-cost"];
+covers = ["121.1", "121.2", "602.2b", "608.2c"];
+
+state {
+  card "Arcane Encyclopedia" as $encyclopedia {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Mountain" as $next;
+    card "Forest" as $drawn;
+  }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $encyclopedia ability printed 1;
+}

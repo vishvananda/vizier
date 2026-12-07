@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.OTJ.discerning-peddler";
+case = "Discerning Peddler draws only when its optional entry discard is accepted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Discerning Peddler", "creature", "enters", "triggered-ability", "optional", "discard", "draw"];
+covers = ["603.2", "603.3", "701.8a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 2 };
+  card "Discerning Peddler" as $peddler { owner = A; controller = A; zone = hand; }
+  card "Discerning Peddler" as $declining { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $opponent_hand { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card "Welding Jar" as $undrawn; card "Welding Jar" as $drawn; }
+}
+
+actions {
+  A cast $peddler hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $peddler choice 0 = true;
+  A choose for $peddler choice 0 = $discard;
+  A cast $declining hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $declining choice 0 = false;
+}

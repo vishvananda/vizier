@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.FEM.thelonite-monk";
+case = "Thelonite Monk taps and sacrifices a green creature to turn a target land into a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Thelonite Monk", "activated-ability", "land-type", "target", "tap", "sacrifice"];
+covers = ["205.3i", "305.6", "602.2b", "608.2c", "611.2a", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thelonite Monk" as $monk {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Willow Elf" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $monk ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $fodder;
+  };
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Waveskimmer Aven",
+  "oracle_id": "113d6c3c-3492-47aa-81d1-359d852d8d0a",
+  "collector_numbers": [
+    "207"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_strengthens_other_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ALA.waveskimmer-aven",
+    "set.ALA.waveskimmer-aven.exalted",
+    "set.ALA.waveskimmer-aven.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.waveskimmer-aven",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue, green, white]",
+        "power": 2,
+        "subtypes": "[\"Bird\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ALA.waveskimmer-aven.exalted",
+      "template": "foundation.combat.exalted_strengthens_other_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.waveskimmer-aven.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

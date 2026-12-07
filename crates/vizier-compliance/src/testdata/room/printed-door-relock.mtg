@@ -1,0 +1,20 @@
+compliance = 3;
+id = "internal.room.printed_door_relock";
+case = "A paid door triggers again after it is locked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["internal:room-door", "payment", "relock"];
+covers = ["603.2", "709.5h", "709.5i"];
+definitions {
+  card @lock { name = "Private Room Lock"; types = [instant]; abilities { spell set_all_room_doors locked; } }
+}
+state {
+  mana A = { colorless: 2, white: 2 };
+  card "Grand Entryway // Elegant Rotunda" as $room { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $room ability printed 2;
+  A cast @lock as $lock targeting $room;
+  A activate $room ability printed 2;
+}

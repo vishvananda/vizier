@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FEM.combat-medic";
+case = "Combat Medic prevents only the next one damage to creatures or players this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Combat Medic", "activated-ability", "payment", "prevention", "damage", "target", "duration"];
+covers = ["115.1c", "120.3", "602.2b", "608.2c", "615.1a", "615.7", "514.2"];
+
+
+state {
+  turn { number = 1; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 25, white: 3, red: 6 };
+  card oracle "541b7b2f-7bb0-4858-8dc5-6e50de443c33" as $medic { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $patient { owner = B; controller = B; zone = battlefield; }
+  card oracle "2f351af6-0c94-4881-b91a-0211645c43c8" as $probe { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $medic ability printed 1 targeting $patient;
+  A activate $medic ability printed 1 targeting A;
+  A activate $medic ability printed 1 targeting B;
+  A activate $probe ability printed 2 targeting $patient;
+  A activate $probe ability printed 2 targeting $patient;
+  A activate $probe ability printed 2 targeting A;
+  A activate $probe ability printed 2 targeting A;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $probe ability printed 2 targeting B;
+  B pass priority;
+  A activate $probe ability printed 2 targeting $patient;
+}

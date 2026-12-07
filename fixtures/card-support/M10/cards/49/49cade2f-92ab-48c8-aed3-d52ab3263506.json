@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Mist Leopard",
+  "oracle_id": "49cade2f-92ab-48c8-aed3-d52ab3263506",
+  "collector_numbers": [
+    "193"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.shroud_friendly_spell"
+  ],
+  "set_cases": [
+    "set.M10.mist-leopard",
+    "set.M10.mist-leopard.shroud"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.mist-leopard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M10.mist-leopard.shroud",
+      "template": "foundation.effects.shroud_friendly_spell",
+      "bindings": {}
+    }
+  ]
+}

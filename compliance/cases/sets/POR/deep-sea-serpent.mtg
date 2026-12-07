@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.POR.deep-sea-serpent";
+case = "Deep-Sea Serpent cannot attack when only its controller controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Deep-Sea Serpent", "attack-restriction", "Island"];
+covers = ["508.1c", "603.8"];
+
+state {
+  card "Deep-Sea Serpent" as $serpent {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $friendly_island { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$serpent] at B hold;
+}

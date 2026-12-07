@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.BOK.ward-of-piety";
+case = "A redirection shield lets the affected creature controller select simultaneous source damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Ward of Piety", "redirection", "combat", "choice"];
+covers = ["303.4", "510.1", "614.9", "616.1"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 2 };
+  card "Aegis Turtle" as $bearer { counters = {"+0/+1": 4}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Scorpion" as $first { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Colossodon Yearling" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Ward of Piety" as $aura { owner = A; controller = A; zone = hand; }
+}
+actions {
+  A cast $aura targeting $bearer;
+  A attack [$bearer] at B hold;
+  B block [$first -> $bearer, $second -> $bearer];
+  A activate $aura ability printed 2 targeting B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = 1;
+}

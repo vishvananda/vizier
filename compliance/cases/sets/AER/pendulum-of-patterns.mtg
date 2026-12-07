@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.AER.pendulum-of-patterns";
+case = "Pendulum of Patterns gains life when it enters and draws after paying its sacrifice cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Pendulum of Patterns", "triggered-ability", "life", "activated-ability", "tap", "sacrifice", "draw"];
+covers = ["601.2a", "602.2b", "603.2", "608.2c", "701.17a", "120.3", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pendulum of Patterns" as $pendulum { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { white: 7 };
+}
+
+actions {
+  A cast $pendulum;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $pendulum ability printed 2;
+  A pass priority;
+  B pass priority;
+}

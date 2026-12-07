@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.for_mirrodin.source_leaves";
+case = "The For Mirrodin! trigger creates an unattached Rebel when its Equipment leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "For Mirrodin!", "token", "equipment"];
+covers = ["702.163a", "603.6a", "608.2c", "704.5f"];
+
+state {
+  mana A = { colorless: 1, red: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Barbed Batterfist" as $subject { owner = A; controller = A; zone = hand; }
+  card "Rot Shambler" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast "Smelt" as $destroy targeting $subject;
+}

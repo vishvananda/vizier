@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LEG.elven-riders";
+case = "Elven Riders rejects a non-Wall ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Elven Riders", "combat", "blocking", "illegal"];
+covers = ["509.1b", "611.3b"];
+
+state {
+  card "Elven Riders" as $riders {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$riders] at B hold;
+  B block [$blocker -> $riders];
+}

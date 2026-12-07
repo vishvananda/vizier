@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.draw_three_cards.instant";
+case = "Instant draws for its controller during the opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:draw-three-cards", "draw"];
+covers = ["121.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Jace's Ingenuity" as $subject { owner = B; controller = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $b4;
+    card "Urza's Bauble" as $b3;
+    card "Urza's Bauble" as $b2;
+    card "Urza's Bauble" as $b1;
+  }
+  card "Urza's Bauble" as $a1 { owner = A; zone = library; }
+  mana B = { blue: 2, colorless: 3 };
+}
+
+actions {
+  A pass priority;
+  B cast $subject;
+}

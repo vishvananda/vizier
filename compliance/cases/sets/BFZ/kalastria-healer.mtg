@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.BFZ.kalastria-healer";
+case = "Kalastria Healer drains each opponent and gains life for itself and another controlled Ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "rally", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kalastria Healer" as $source { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 1, white: 1, red: 1 };
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Expedition Envoy" as $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Dwarven Trader" as $nonally hold;
+  A pass priority; B pass priority;
+}

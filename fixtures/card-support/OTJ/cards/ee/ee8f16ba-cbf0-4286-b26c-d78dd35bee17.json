@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Ankle Biter",
+  "oracle_id": "ee8f16ba-cbf0-4286-b26c-d78dd35bee17",
+  "collector_numbers": [
+    "153"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.OTJ.ankle-biter",
+    "set.OTJ.ankle-biter.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.OTJ.ankle-biter",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.OTJ.ankle-biter.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_movement.selected_none";
+case = "An accepted filtered library search may select nothing and still shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "reveal", "shuffle", "reorder", "trigger", "optional"];
+covers = ["603.2", "608.2c", "701.23b", "701.24b"];
+
+state {
+  mana A = { colorless: 4, red: 1 };
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $match;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+  }
+}
+
+actions {
+  A cast oracle "2445e58b-87ed-4ab2-8209-a5e1f566fba7" as $source;
+  A choose for $source choice 0 = $source;
+  A cancel decision;
+}

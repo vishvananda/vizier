@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ICE.land-cap";
+case = "Land Cap keeps a depleted land tapped through its untap step, untaps an undepleted one, and removes the counter at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Land Cap", "land", "mana", "counter", "upkeep", "untap-step"];
+covers = ["106.1a", "106.3", "106.4", "502.3", "503.1", "602.1", "603.1", "605.1a", "605.3a", "605.3b"];
+
+state {
+  turn {
+    number = 2; active = B; phase = ending; step = end; upcoming = [A];
+  }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Land Cap" as $cap {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Land Cap" as $idle {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Holy Day" as $proof { owner = A; zone = hand; }
+  mana A = { white: 0 };
+}
+
+actions {
+  A activate $cap ability printed 3 producing white;
+  A cast $proof;
+  B pass priority;
+  A pass priority;
+  A choose for $cap choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.spell_search_moves_to_exile";
+case = "Only the selected land cards move to face-up exile before the shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "shuffle", "boundary:recipient-root-order", "spell", "zone-move", "exile", "persistence:spell-search-moves-to-exile"];
+covers = ["608.2c", "701.23b", "701.24a", "406.2"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+  }
+}
+
+actions {
+  A cast oracle "34c66f52-dcbf-4d0a-bf7f-cb294bd93e9c" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$forest];
+}

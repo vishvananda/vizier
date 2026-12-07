@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.haunt.instant";
+case = "Haunt also triggers on an instant put in its graveyard during resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "haunt", "parsed-oracle", "linked-exile", "trigger"];
+covers = ["702.55a", "702.55b", "702.55c", "400.7", "603.3d"];
+
+definitions {
+  card @source { name = "Generic Haunt Subject"; types = [instant];
+    oracle_text = "Destroy target enchantment.\nHaunt\nWhen the creature this card haunts dies, destroy target enchantment."; }
+  card @enchantment { name = "Generic Haunt Enchantment"; types = [enchantment]; }
+}
+
+state {
+  mana A = { colorless: 1, black: 2 };
+  card @source as $source { owner = A; zone = A.hand; }
+  card "Dune Beetle" as $haunted { owner = B; controller = B; zone = battlefield; }
+  card @enchantment as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Bilbo's Deadly Slice" as $kill1 { owner = A; zone = A.hand; }
+  card "Bilbo's Deadly Slice" as $kill2 { owner = A; zone = A.hand; }
+  card @enchantment as $first { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source hold targeting $first;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $haunted;
+  A pass priority; B pass priority;
+  A cast $kill2 hold targeting $haunted;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $enchantment;
+  A pass priority; B pass priority;
+}

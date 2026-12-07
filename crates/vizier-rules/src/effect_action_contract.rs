@@ -1,0 +1,672 @@
+//! Contracts for typed actions that create continuous or replacement effects.
+
+#[path = "champion_action_contract.rs"]
+mod champion;
+
+use super::{
+    ActionContract, ActionKind, ActionSuspension, ActionVisibility, Capability, ProgramKind,
+    ValueType,
+};
+
+pub(super) const fn contract(kind: ActionKind) -> ActionContract {
+    match kind {
+        ActionKind::Embalm => crate::embalm_action_contract::contract(),
+        ActionKind::RequireAttackAtPlayer => ActionContract {
+            inputs: &[ValueType::Target, ValueType::Target],
+            ..status_change()
+        },
+        ActionKind::ExchangeLifeTotals => ActionContract {
+            inputs: &[ValueType::Player, ValueType::Player, ValueType::Int],
+            required_capabilities: &[Capability::LifeChangeProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 2,
+        },
+        ActionKind::RequireSourceAttackAtRandomOpponent => ActionContract {
+            inputs: &[],
+            required_capabilities: &[],
+            allowed_program_kinds: &[ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 2,
+        },
+        ActionKind::PlaceRandomMissingCounter => ActionContract {
+            inputs: &[ValueType::Object, ValueType::Int],
+            required_capabilities: &[Capability::CounterChangeProposal, Capability::StateQuery],
+            allowed_program_kinds: &[ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 3,
+        },
+        ActionKind::Devour => super::devour_action_contract::contract(),
+        ActionKind::VentureIntoDungeon => super::venture_action_contract::contract(),
+        ActionKind::CreateContinuousEffect
+        | ActionKind::CreateReplacementEffect
+        | ActionKind::AttachmentContinuousEffect => program_effect(),
+        ActionKind::WinIfArtifactNameGroupAtLeast => artifact_name_group_win(),
+        ActionKind::AttachmentTapState => ActionContract {
+            inputs: &[ValueType::Bool],
+            required_capabilities: &[Capability::TapStateProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::RulesAuthority,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 1,
+        },
+        ActionKind::CopyStackObject | ActionKind::CasualtyLoyaltyCopy => copy_source_spell(),
+        ActionKind::SearchBasicLandToBattlefield => search_basic_land_to_battlefield(),
+        ActionKind::RestrictObjectUntap => object_untap_restriction(),
+        ActionKind::TransformObject | ActionKind::BecomeSaddled => status_change(),
+        ActionKind::AdvanceClassLevel => ActionContract {
+            inputs: &[ValueType::Target, ValueType::Int],
+            ..status_change()
+        },
+        ActionKind::Amass => amass(),
+        ActionKind::Monstrosity | ActionKind::Renown => {
+            super::monstrosity_action_contract::contract()
+        }
+        ActionKind::JobSelect => crate::job_select_action_contract::contract(),
+
+        ActionKind::TokenCreationWithSourceAttachment => {
+            super::creation_attachment_action_contract::contract()
+        }
+        ActionKind::TokenCreationAttached | ActionKind::ReflexiveAttachedCreation => {
+            crate::attached_creation_contract::contract(kind)
+        }
+        ActionKind::CreateTokenWithAttachmentCounters => attachment_counter_creation(),
+        ActionKind::AuraReturn => crate::attached_aura_return_contract::contract(),
+        ActionKind::ExertObject => exert_object(),
+        ActionKind::Awaken => crate::awaken_action_contract::contract(),
+        ActionKind::Earthbend => ActionContract {
+            inputs: &[
+                ValueType::Target,
+                ValueType::Int,
+                ValueType::Ability,
+                ValueType::Int,
+            ],
+            required_capabilities: &[super::Capability::CounterChangeProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 5,
+            per_item_work: 1,
+        },
+        ActionKind::Incubate => super::incubate_contract::contract(),
+        ActionKind::ReboundChoice => super::decision_contract::contract(kind),
+        ActionKind::PrepareObject => ActionContract {
+            allowed_program_kinds: &[
+                ProgramKind::Resolution,
+                ProgramKind::TriggerResolution,
+                ProgramKind::Replacement,
+            ],
+            ..status_change()
+        },
+        ActionKind::ZoneMoveWithTapState => ActionContract {
+            inputs: &[
+                ValueType::Target,
+                ValueType::Region,
+                ValueType::Player,
+                ValueType::Bool,
+            ],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 1,
+        },
+        ActionKind::PlaceTargetAtLibraryBottom => ActionContract {
+            inputs: &[ValueType::Target, ValueType::Region, ValueType::Player],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 1,
+        },
+        ActionKind::RelocateObject => ActionContract {
+            inputs: &[
+                ValueType::Target,
+                ValueType::Region,
+                ValueType::Player,
+                ValueType::Ability,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Bool,
+            ],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 4,
+            per_item_work: 1,
+        },
+        ActionKind::PlotCard | ActionKind::PlotLibraryTop => {
+            crate::plot_action_contract::contract(kind)
+        }
+        ActionKind::PutTappedAttacking => ActionContract {
+            inputs: &[
+                ValueType::Target,
+                ValueType::Region,
+                ValueType::Player,
+                ValueType::Target,
+                ValueType::Player,
+            ],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 4,
+            per_item_work: 1,
+        },
+        ActionKind::Unearth => ActionContract {
+            inputs: &[
+                ValueType::Target,
+                ValueType::Region,
+                ValueType::Player,
+                ValueType::Ability,
+            ],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 4,
+            per_item_work: 1,
+        },
+        ActionKind::CounteredObjectRelocation => ActionContract {
+            inputs: &[
+                ValueType::Target,
+                ValueType::Region,
+                ValueType::Player,
+                ValueType::Ability,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Bool,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Bool,
+            ],
+            required_capabilities: &[
+                super::Capability::ZoneMoveProposal,
+                super::Capability::CounterChangeProposal,
+            ],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 5,
+            per_item_work: 1,
+        },
+        ActionKind::DistributeCounters => distribute_counters(),
+        ActionKind::Populate => populate(),
+        ActionKind::PerformBlight | ActionKind::Proliferate => proliferate(),
+        ActionKind::CreateDyingCreatureExileReplacement => dying_creature_exile(),
+        ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient => damage_result_life_gain(),
+        ActionKind::PutEntryCounters => entry_counters(),
+        ActionKind::GrantEntryKeyword => ActionContract {
+            inputs: &[ValueType::Target, ValueType::Int],
+            ..entry_counters()
+        },
+        ActionKind::MoveAttachedObject | ActionKind::RelocateAttachedObjectWithTapState => {
+            attached_object_move()
+        }
+        ActionKind::PositionAttachedObjectInLibrary => attached_object_library_position(),
+        ActionKind::Phasing => target_phase_out_until_next_untap(),
+        ActionKind::PhaseOutAttachedObjectUntilNextUntap => {
+            attached_object_phase_out_until_next_untap()
+        }
+        ActionKind::ProduceColoredMana => ActionContract {
+            inputs: &[ValueType::Player, ValueType::Color, ValueType::Int],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            ..attached_object_phase_out_until_next_untap()
+        },
+        ActionKind::DeferSpellAbility => ActionContract {
+            inputs: &[ValueType::Ability, ValueType::Target, ValueType::Duration],
+            ..attached_object_phase_out_until_next_untap()
+        },
+        ActionKind::MarkLandWithCounteredBasicLandType => countered_basic_land_type(),
+        ActionKind::ManifestCards => manifest_cards(),
+        ActionKind::ManifestFromInspectedLibraryTop => manifest_dread(),
+        ActionKind::Fight => fight(),
+        ActionKind::CreateMarkedLandCounterCleanup => marked_land_counter_cleanup(),
+        ActionKind::CreateRandomPileBlockDeclarationReplacement => {
+            random_pile_block_declaration_replacement()
+        }
+        ActionKind::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount => {
+            destroy_targets_then_mass_damage()
+        }
+        ActionKind::DamageControllerWhenSourceDestroyed => {
+            destroy_source_then_damage_controller_if_destroyed()
+        }
+        ActionKind::ArmDelayedTriggerAfterTargetDestruction => destroy_then_arm_if_destroyed(),
+        _ => unreachable!(),
+    }
+}
+
+const fn fight() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Target],
+        required_capabilities: &[super::Capability::DamageProposal],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 2,
+    }
+}
+
+/// Repeated non-target selection of any number of permanents and players.
+const fn proliferate() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::Int],
+        required_capabilities: &[
+            super::Capability::PlayerDecision,
+            super::Capability::CounterChangeProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn manifest_dread() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player],
+        required_capabilities: &[
+            super::Capability::ZoneMoveProposal,
+            super::Capability::PlayerDecision,
+            super::Capability::RegionQuery,
+            super::Capability::CandidateSelection,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::RulesAuthority,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 2,
+    }
+}
+
+const fn manifest_cards() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::ObjectSet, ValueType::Player],
+        required_capabilities: &[super::Capability::ZoneMoveProposal],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::RulesAuthority,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 2,
+    }
+}
+
+pub(super) const fn status_change() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn amass() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::Int, ValueType::Subtype],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 4,
+        per_item_work: 1,
+    }
+}
+
+const fn destroy_then_arm_if_destroyed() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Target,
+            ValueType::Ability,
+            ValueType::Bool,
+            ValueType::Duration,
+        ],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::RulesAuthority,
+        suspension: ActionSuspension::Never,
+        base_work: 3,
+        per_item_work: 1,
+    }
+}
+
+const fn random_pile_block_declaration_replacement() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::RulesAuthority,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn program_effect() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Ability, ValueType::Duration],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::RulesAuthority,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn object_untap_restriction() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Duration],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn dying_creature_exile() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Duration],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn damage_result_life_gain() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Player,
+            ValueType::DamageResult,
+            ValueType::Target,
+        ],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn entry_counters() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Int, ValueType::Int],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Replacement],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn attached_object_move() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Target,
+            ValueType::Region,
+            ValueType::Player,
+            ValueType::Bool,
+        ],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn attached_object_library_position() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Int],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn attached_object_phase_out_until_next_untap() -> ActionContract {
+    ActionContract {
+        inputs: &[],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn countered_basic_land_type() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Int, ValueType::Int],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 3,
+        per_item_work: 1,
+    }
+}
+
+const fn marked_land_counter_cleanup() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Int],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::RulesAuthority,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn destroy_targets_then_mass_damage() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::TargetSet],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 3,
+        per_item_work: 2,
+    }
+}
+
+const fn destroy_source_then_damage_controller_if_destroyed() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Target,
+            ValueType::Player,
+            ValueType::Bool,
+            ValueType::Int,
+        ],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 3,
+        per_item_work: 1,
+    }
+}
+
+/// Gives each target of one divided target group the share of a total that its
+/// controller announced: the target set, counter kind, total and group ordinal.
+const fn distribute_counters() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::TargetSet,
+            ValueType::Int,
+            ValueType::Int,
+            ValueType::Int,
+        ],
+        required_capabilities: &[super::Capability::CandidateSelection],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}
+
+const fn populate() -> ActionContract {
+    ActionContract {
+        required_capabilities: &[
+            super::Capability::PlayerDecision,
+            super::Capability::CreateTokenProposal,
+        ],
+        ..proliferate()
+    }
+}
+
+const fn search_basic_land_to_battlefield() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::Bool],
+        required_capabilities: &[
+            super::Capability::CandidateSelection,
+            super::Capability::PlayerDecision,
+            super::Capability::RegionQuery,
+            super::Capability::ZoneMoveProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::ControllerPrivate,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 4,
+        per_item_work: 1,
+    }
+}
+
+/// Movement followed by Magic's suspected designation on the moved incarnation.
+pub(super) const fn relocate_suspected() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Region, ValueType::Player],
+        required_capabilities: &[super::Capability::ZoneMoveProposal],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 3,
+        per_item_work: 1,
+    }
+}
+
+pub(super) const fn drain_opponent_life() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::PlayerSet, ValueType::Player, ValueType::Int],
+        required_capabilities: &[
+            super::Capability::LifeChangeProposal,
+            super::Capability::StateQuery,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}
+
+const fn copy_source_spell() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Object, ValueType::Int],
+        required_capabilities: &[
+            super::Capability::PlayerDecision,
+            super::Capability::ZoneMoveProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+const fn target_phase_out_until_next_untap() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target],
+        ..attached_object_phase_out_until_next_untap()
+    }
+}
+
+const fn exert_object() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Player],
+        allowed_program_kinds: &[
+            ProgramKind::ActivatedCost,
+            ProgramKind::Resolution,
+            ProgramKind::TriggerResolution,
+        ],
+        ..status_change()
+    }
+}
+
+pub(super) const fn champion() -> ActionContract {
+    champion::contract()
+}
+
+/// CR 702.55 exiles a captured graveyard incarnation haunting its legal target.
+pub(super) const fn haunt() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Object, ValueType::Target],
+        required_capabilities: &[super::Capability::ZoneMoveProposal],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 3,
+        per_item_work: 1,
+    }
+}
+
+const fn artifact_name_group_win() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::Int],
+        required_capabilities: &[super::Capability::StateQuery],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 5,
+        per_item_work: 1,
+    }
+}
+
+const fn attachment_counter_creation() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Object,
+            ValueType::Definition,
+            ValueType::Player,
+            ValueType::Object,
+        ],
+        required_capabilities: &[
+            super::Capability::CreateTokenProposal,
+            super::Capability::CounterChangeProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 4,
+        per_item_work: 1,
+    }
+}

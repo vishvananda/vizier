@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MRD.fireshrieker";
+case = "Fireshrieker equips a creature and grants double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Fireshrieker", "equipment", "equip", "double strike", "combat-damage"];
+covers = ["702.4", "702.6", "508.1c", "510.1a", "510.4"];
+
+definitions {
+  card @bear {
+    name = "Generic Fireshrieker Bear";
+    types = [creature]; power = 2; toughness = 2;
+  }
+}
+
+state {
+  mana A = { colorless: 2 };
+  card @bear as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fireshrieker" as $equipment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+}

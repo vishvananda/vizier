@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.ARB.stormcaller-s-boon";
+case = "Stormcaller's Boon cascades into a cheaper spell and sacrifices itself to grant flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Stormcaller's Boon", "cascade", "sacrifice", "flying", "activated-ability"];
+covers = ["602.2b", "608.2c", "611.2a", "702.85a", "702.85b", "702.85c"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Stormcaller's Boon" as $boon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Stormcaller's Boon" as $cascade_boon { owner = A; zone = hand; }
+  card "Balduvian Bears" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+2": 1}; }
+  card "Gloomwidow" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Island" as $untouched; card "Grizzly Bears" as $hit; card "Gilded Sentinel" as $equal; card "Plains" as $skipped_land; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+  card "Wall of Ice" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Skyshroud Archer" as $probe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2, white: 1, blue: 1 };
+}
+
+actions {
+  A cast $cascade_boon hold;
+  A pass priority;
+  B pass priority;
+  A choose for $cascade_boon choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $boon ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $probe ability printed 1 targeting $hit;
+  A attack [$ally] at B hold;
+  B block [$blocker -> $ally];
+  B attack [] at A;
+  A attack [$hit] at B hold;
+  B block [$ground -> $hit];
+}

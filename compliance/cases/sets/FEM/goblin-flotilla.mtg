@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.FEM.goblin-flotilla";
+case = "Goblin Flotilla gives its blocker first strike when its combat payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Goblin Flotilla", "combat", "first-strike", "optional-payment", "delayed-trigger"];
+covers = ["508.1", "509.1h", "603.1", "603.7", "608.2c"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Goblin Flotilla" as $flotilla {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $other_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$flotilla] at B hold;
+  A payment cancel;
+  A attack [$flotilla, $attacker] at B hold;
+  B block [$blocker -> $flotilla, $other_blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

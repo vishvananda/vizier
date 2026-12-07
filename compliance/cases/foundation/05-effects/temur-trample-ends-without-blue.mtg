@@ -1,0 +1,49 @@
+compliance = 5;
+id = "foundation.auras.temur_trample_ends_without_blue";
+case = "Attached color conditions grant trample ends after the blue support leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5",  "aura",  "conditional-keyword",  "color",  "controller"];
+covers = ["303.4",  "611.3b",  "702.2a",  "702.19a"];
+
+state {
+  mana A = { green: 1,  red: 1,  colorless: 2 };
+  card oracle "590c2455-90f7-4ff6-a6cf-5d0d25575cda" as $aura {
+    owner = A;
+    zone = A.hand;
+  }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $target {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "37688720-03de-4eca-a82d-a0afe8d58adc" as $support {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "37688720-03de-4eca-a82d-a0afe8d58adc" as $opponent_support {
+    owner = A;
+    controller = B;
+    zone = battlefield;
+  }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $other {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blocker {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+  }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $remove targeting $support;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.ante_winner_owns_cards";
+case = "The winner owns every card remaining in the ante when the match ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ante", "game-end", "owner", "state-based-action"];
+covers = ["407.2", "704.5a"];
+
+state {
+  player B { life = 1; }
+  card "Lightning Bolt" as $bolt { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $prize { owner = B; controller = B; zone = ante; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting B;
+}

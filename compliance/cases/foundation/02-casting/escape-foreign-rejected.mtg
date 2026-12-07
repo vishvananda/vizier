@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.casting.escape_foreign_rejected";
+case = "Escape cannot exile another players graveyard card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "escape"];
+covers = ["601.2", "702.138a", "702.138b"];
+
+
+state {
+  card oracle "02d78e76-8151-4851-bb4e-e0a1fa98756f" as $subject { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f1 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f2 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f3 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f4 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f5 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f6 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $foreign { owner = B; zone = graveyard; }
+  mana A = { colorless: 2, blue: 1 };
+}
+
+actions {
+  A cast $subject choosing { exile = $foreign; exile = $f2; exile = $f3; exile = $f4; exile = $f5; };
+}

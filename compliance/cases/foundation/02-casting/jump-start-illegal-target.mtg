@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.casting.jump-start_illegal-target";
+case = "A jump-started spell is exiled when its only target leaves before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["casting", "jump-start", "illegal-target"];
+covers = ["601.2", "608.2b", "702.133a"];
+
+state {
+  card oracle "96e7e4c8-f66d-4327-aee6-85da648418f5" as $subject { owner = A; zone = graveyard; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $discard { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
+  mana A = { red: 2 };
+}
+actions {
+  A cast $subject hold choosing { target_group 1 = [$target]; discard = $discard; };
+  A cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $removal targeting $target;
+}

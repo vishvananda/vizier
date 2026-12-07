@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.karplusan-giant";
+case = "Karplusan Giant taps an untapped snow land to get +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Karplusan Giant", "activated-ability", "snow", "land", "tap", "power-toughness", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Karplusan Giant" as $giant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snow-Covered Forest" as $snow_land {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $giant ability printed 1 choosing { sacrifice = $snow_land; };
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Alley Strangler",
+  "oracle_id": "fb9af562-7384-4575-93bb-34f1ada23735",
+  "collector_numbers": [
+    "52",
+    "52†"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.AER.alley-strangler",
+    "set.AER.alley-strangler.menace",
+    "set.J22.alley-strangler",
+    "set.J22.alley-strangler.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.alley-strangler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Aetherborn\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.AER.alley-strangler.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

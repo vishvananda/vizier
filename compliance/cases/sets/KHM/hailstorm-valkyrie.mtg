@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.KHM.hailstorm-valkyrie";
+case = "Hailstorm Valkyrie pumps through a blocker and tramples one damage over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Hailstorm Valkyrie", "flying", "trample", "snow", "activated-ability", "power-toughness"];
+covers = ["702.9", "702.19", "107.4h", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 0 };
+  card "Snow-Covered Swamp" as $snow_one { owner = A; controller = A; zone = battlefield; }
+  card "Snow-Covered Swamp" as $snow_two { owner = A; controller = A; zone = battlefield; }
+  card "Hailstorm Valkyrie" as $valkyrie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nimbus of the Isles" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $valkyrie ability printed 2;
+  A attack [$valkyrie] at B hold;
+  B block [$blocker -> $valkyrie];
+  A assign combat_damage from $valkyrie = [$blocker: 3, B: 1];
+}

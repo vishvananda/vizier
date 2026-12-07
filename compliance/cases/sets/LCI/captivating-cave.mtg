@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.LCI.captivating-cave";
+case = "Captivating Cave spends both mana modes and sacrifices itself for two counters at sorcery speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Captivating Cave", "land", "mana", "colorless", "any-color", "tap", "sacrifice", "counter", "sorcery-speed"];
+covers = ["106.1", "122.1", "305.4", "602.2b", "602.5a", "605.1a", "608.2c", "701.17a"];
+
+state {
+  card "Eldrazi Ravager" as $colorless_payment { owner = A; zone = hand; }
+  card "Captivating Cave" as $colorless_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Captivating Cave" as $any_color_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Captivating Cave" as $counter_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 10 };
+}
+
+actions {
+  A activate $colorless_source ability printed 1;
+  A cast $colorless_payment;
+  A activate $any_color_source ability printed 2 producing red;
+  A cast "Shock" as $red_payment targeting B;
+  A activate $counter_source ability printed 3 targeting $target;
+  A pass priority;
+  B pass priority;
+}

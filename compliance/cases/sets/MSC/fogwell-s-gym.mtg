@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MSC.fogwell-s-gym";
+case = "Fogwell's Gym damages its controller for red mana and discards to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Fogwell's Gym", "land", "red mana", "damage", "discard", "draw"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2 };
+  card "Fogwell's Gym" as $mana_gym { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fogwell's Gym" as $payment_gym { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fogwell's Gym" as $draw_gym { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Dwarven Trader" as $drawn { owner = A; controller = A; zone = A.library; }
+}
+
+actions {
+  A activate $mana_gym ability printed 1;
+  A cast "Dwarven Trader" as $red_spell;
+  A activate $payment_gym ability printed 1;
+  A activate $draw_gym ability printed 2 choosing { discard = $discard; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EMN.gavony-unhallowed";
+case = "Gavony Unhallowed gets a counter when another creature you control dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Gavony Unhallowed", "creature", "dies", "+1/+1 counter", "another creature"];
+covers = ["122.1", "603.2", "700.4"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "95ccb4a6-6e45-4c00-b7c6-25384022c02f" as $survivor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95ccb4a6-6e45-4c00-b7c6-25384022c02f" as $dying { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95ccb4a6-6e45-4c00-b7c6-25384022c02f" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card oracle "95ccb4a6-6e45-4c00-b7c6-25384022c02f" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $altar ability printed 1 choosing { sacrifice = $dying; };
+  A choose for $survivor choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $altar ability printed 1 choosing { sacrifice = $second; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Enormous Baloth",
+  "oracle_id": "6189cd17-61aa-420a-ba53-5ddaf2bbc2ba",
+  "collector_numbers": [
+    "S6"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.enormous-baloth",
+    "set.8ED.enormous-baloth",
+    "set.LGN.enormous-baloth",
+    "set.M10.enormous-baloth"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.enormous-baloth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 7,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 7
+      }
+    }
+  ]
+}

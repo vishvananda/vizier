@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Nema Siltlurker",
+  "oracle_id": "f4542dff-1ba1-4b15-beaf-51a7a42782cf",
+  "collector_numbers": [
+    "200"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ROE.nema-siltlurker"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.nema-siltlurker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Lizard\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

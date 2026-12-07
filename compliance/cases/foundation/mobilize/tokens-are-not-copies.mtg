@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mobilize.tokens_are_not_copies";
+case = "Mobilize Warriors do not inherit their source's flying or vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mobilize"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+state {
+  card oracle "49cdd05c-feeb-4c24-9d88-069f5d2e08c3" as $blessing { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7875c063-19c3-4e6e-81d8-1a378a4e16e5" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $created_token_1];
+}

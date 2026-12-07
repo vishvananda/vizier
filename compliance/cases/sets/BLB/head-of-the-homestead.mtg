@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.BLB.head-of-the-homestead";
+case = "Head of the Homestead creates two separate white Rabbit tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Head of the Homestead", "enters", "create-token", "two-tokens"];
+covers = ["111.1", "111.2", "603.2"];
+
+state {
+  mana A = { green: 2, white: 2, colorless: 1 };
+  card "Head of the Homestead" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.combat.combat_block_both_roles_excludes_walls";
+case = "Rock Basilisk destroys non-Walls in both combat roles at end of combat and excludes Walls in both roles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "Rock Basilisk", "combat", "non-Wall", "delayed-destroy"];
+covers = ["509.1h", "603.2", "603.7", "701.8"];
+
+state {
+  mana A = { white: 1 };
+  card "Rock Basilisk" as $basilisk {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Rock Basilisk" as $wall_basilisk {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Rock Basilisk" as $blocking_basilisk { owner = B; controller = B; zone = battlefield; }
+  card "Rock Basilisk" as $wall_blocking_basilisk { owner = B; controller = B; zone = battlefield; }
+  card "Plated Seastrider" as $attacker { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Mist" as $attacking_wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plated Seastrider" as $beast { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Mist" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Animate Wall" as $permission targeting $attacking_wall;
+  A attack [$basilisk, $wall_basilisk, $attacker, $attacking_wall] at B hold;
+  B block [$beast -> $basilisk, $wall -> $wall_basilisk, $blocking_basilisk -> $attacker, $wall_blocking_basilisk -> $attacking_wall];
+}

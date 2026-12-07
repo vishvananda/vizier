@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.turn.enchanted_creature_untap_restriction_source_leaves";
+case = "A parsed Aura restricts only its enchanted creature's natural untap and the restriction ends when the Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "oracle-parser", "aura", "attachment", "untap-step", "source-leaves"];
+covers = ["303.4", "502.3", "611.3a", "611.3b"];
+
+state {
+  mana A = { white: 1, blue: 2, colorless: 4 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dwarven Trader" as $locked { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Dwarven Trader" as $released { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Dwarven Trader" as $ordinary { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast "Paralyzing Grasp" as $lock targeting $locked;
+  A cast "Paralyzing Grasp" as $departing_lock targeting $released;
+  A cast "Demystify" as $remove targeting $departing_lock;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

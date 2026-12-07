@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.revealed_nonland_discard_activated";
+case = "A sacrificed source leaves its controller choosing from the opponent hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "discard", "reveal", "activated", "persistence:revealed-nonland-discard-activated"];
+covers = ["115.1a", "608.2c", "701.9a", "701.16a"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card oracle "61017a67-653c-4f75-9ec3-22d2149340a8" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $chosen { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $own { owner = A; zone = hand; }
+}
+actions {
+  A activate $subject ability printed 2 targeting B;
+  checkpoint;
+  A choose for $subject choice 0 = [$chosen];
+}

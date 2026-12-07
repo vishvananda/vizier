@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.attached_land_granted_mana_ignores_other_land";
+case = "A grant on an opponent land does not give other lands its mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "aura", "attachment", "mana", "any-color", "continuous-effect"];
+covers = ["106.1a", "303.4", "605.1a", "605.3b", "611.3b", "613.1f"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other_land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "d749d075-6135-486a-a94a-36c3142960d7" as $grant targeting $other_land;
+  A cast oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $payment;
+}

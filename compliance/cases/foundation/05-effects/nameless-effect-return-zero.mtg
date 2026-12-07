@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.nameless_effect_return_zero";
+case = "Declining life payment on return gives the new incarnation zero toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "life", "replacement", "choice", "boundary:recipient-root-order", "persistence:nameless-effect-return-zero"];
+covers = ["119.4", "208.2a", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  card "Nameless Race" as $race { owner = A; zone = hand; }
+  card "Kaya's Ghostform" as $ghost { owner = A; zone = hand; }
+  card "Lightning Bolt" as $bolt { owner = A; zone = hand; }
+  card "Eager Cadet" as $first { owner = B; zone = battlefield; }
+  card "Eager Cadet" as $second { owner = B; zone = graveyard; }
+  mana A = { black: 2, red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $race;
+  A choose for $race choice 0 = 2;
+  A cast $ghost targeting $race;
+  A cast $bolt targeting $race;
+  checkpoint;
+  A choose for $ghost choice 0 = 0;
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Rally the Troops",
+  "oracle_id": "555927b3-bbc8-48b7-9a04-e8ebaabccf3e",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.attacked_step_allows_after_attacker_leaves",
+    "foundation.casting.attacked_step_allows_attacked_defender",
+    "foundation.casting.attacked_step_rejects_attacking_player",
+    "foundation.casting.attacked_step_rejects_blockers_step",
+    "foundation.casting.attacked_step_rejects_main_phase",
+    "foundation.casting.attacked_step_rejects_no_attackers",
+    "foundation.casting.attacked_step_rejects_planeswalker_only",
+    "foundation.casting.attacked_step_unrestricted_near_miss"
+  ],
+  "set_cases": [
+    "set.P02.rally-the-troops"
+  ]
+}

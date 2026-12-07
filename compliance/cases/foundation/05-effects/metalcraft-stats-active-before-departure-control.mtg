@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.metalcraft.stats_active_before_departure_control";
+case = "Carapace Forger is 4/4 with all three controlled artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "metalcraft", "continuous-effect"];
+covers = ["207.2c", "611.3a", "613.1f", "613.4c"];
+
+state {
+  mana A = { red: 1 };
+  card "Carapace Forger" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $a3 { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+}

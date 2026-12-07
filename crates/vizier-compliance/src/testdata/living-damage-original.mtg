@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.effects.controller_damage_adds_source_counters";
+case = "Damage to a source controller adds that many counters and accumulates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "damage", "player", "trigger"];
+covers = ["120.3a", "122.1", "603.1", "603.2", "603.3", "608.2c"];
+
+definitions {
+  card @reservoir {
+    name = "Generic Controller-Damage Reservoir";
+    types = [artifact];
+    abilities {
+      trigger source_controller_is_dealt_damage effect add_source_counters_equal_to_damage vitality;
+    }
+  }
+  card @pinger {
+    name = "Generic Controller-Damage Pinger";
+    types = [artifact];
+    abilities {
+      activated deal_damage target 3 {
+        mana_cost = [red 1];
+        taps_source = false;
+      }
+    }
+  }
+}
+
+state {
+  player A { life = 20; }
+  mana B = { red: 2 };
+  card @reservoir as $reservoir { owner = A; controller = A; zone = battlefield; }
+  card @pinger as $pinger { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B activate $pinger ability printed 1 targeting A;
+  B activate $pinger ability printed 1 targeting A;
+}

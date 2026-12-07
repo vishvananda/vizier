@@ -1,0 +1,15 @@
+legal;
+$zoa.zone = battlefield;
+$zoa.power = 5;
+$zoa.toughness = 5;
+$exiled.zone = exile;
+$normal.zone = battlefield;
+$target.zone = battlefield;
+$target.tapped = true;
+$target.counter["stun"] = 1;
+$creature.zone = battlefield;
+$creature.tapped = true;
+$creature.counter["stun"] = 1;
+$own.tapped = false;
+$draw.zone = A.hand;
+stack.objects = [];

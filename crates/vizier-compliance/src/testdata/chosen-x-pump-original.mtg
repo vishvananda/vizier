@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.chosen_x_pump";
+case = "A power modifier uses the announced value of X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "variable-cost", "targeting"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "608.2c", "611.2a", "613.4c"];
+
+definitions {
+  card @x_pump {
+    name = "Generic Variable Power Modifier";
+    mana_cost = [variable 1, colored black 1];
+    colors = [black];
+    types = [instant];
+    abilities { spell pump_until_end_of_turn chosen_x 0; }
+  }
+}
+
+state {
+  card "Dwarven Trader" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $swamp_one { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_two { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_three { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_four { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @x_pump as $spell choosing {
+    target_group 1 = [$target];
+    variable x = 3;
+  };
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.OTJ.sterling-hound";
+case = "Sterling Hound surveils 2 on entering the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "surveil", "enters", "trigger", "choice", "library", "graveyard", "ordering"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.25a"];
+
+state {
+  mana A = { colorless: 3 };
+  card "Sterling Hound" as $subject { owner = A; zone = hand; };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$first, $second];
+}

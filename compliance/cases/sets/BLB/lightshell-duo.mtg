@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BLB.lightshell-duo";
+case = "Lightshell Duo surveils two on entry and stacks prowess from two noncreature spells but not a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Lightshell Duo", "surveil", "prowess", "enters", "library", "graveyard", "until-end-of-turn"];
+covers = ["603.2", "603.6a", "608.2c", "701.25a", "702.108a"];
+
+state {
+  card "Lightshell Duo" as $duo { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1, colorless: 3, red: 1, black: 2 };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $duo hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $duo choice 0 = ordered [];
+  A choose for $duo choice 0 = ordered [$second, $first];
+  A cast "Dark Ritual" as $spell;
+  A cast "Dark Ritual" as $second_spell;
+  A cast "Dwarven Trader" as $creature;
+}

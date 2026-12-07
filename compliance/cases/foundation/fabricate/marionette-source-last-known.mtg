@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.fabricate.marionette_source_last_known";
+case = "An artifact-death trigger uses the departed Marionette Master's last known power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "fabricate", "artifact", "death-trigger", "last-known-information"];
+covers = ["400.7", "603.2", "603.3d", "608.2h"];
+state {
+  mana A = { blue: 1 };
+  player B { life = 20; }
+  card oracle "dabbf796-3b88-499e-8839-06fa36fe01ac" as $master { counters = { "+1/+1": 3 }; owner = A; controller = A; zone = battlefield; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $artifact { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $artifact ability printed 1 producing red;
+  A choose for $master choice 0 = B;
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $master hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

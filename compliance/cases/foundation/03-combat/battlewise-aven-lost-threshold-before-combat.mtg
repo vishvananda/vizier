@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.combat.battlewise_aven_lost_threshold_before_combat";
+case = "Battlewise Aven flies, gains stats and first strike at seven own graveyard cards, ignores six opposing cards, and loses its threshold benefits immediately when the graveyard is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Battlewise Aven", "flying", "threshold", "graveyard", "power-toughness", "first-strike"];
+covers = ["702.9a", "702.57a", "613.4a", "702.7a", "510.1", "608.2c"];
+
+state {
+  mana A = { red: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Battlewise Aven" as $aven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $grave1 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $grave2 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $grave3 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $grave4 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $grave5 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $grave6 { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $grave7 { owner = A; zone = graveyard; }
+  card "Battlewise Aven" as $near_miss { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b_grave1 { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $b_grave2 { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $b_grave3 { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $b_grave4 { owner = B; zone = graveyard; }
+  card "Urza's Bauble" as $b_grave5 { owner = B; zone = graveyard; }
+  card "Tormod's Crypt" as $sweeper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A pass priority;
+  B activate $sweeper ability printed 1 targeting A;
+  A attack [$aven] at B hold;
+  B block [$blocker -> $aven];
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Angelfire Crusader",
+  "oracle_id": "1a587b8d-fcb4-47ca-9689-610897117166",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.APC.angelfire-crusader",
+    "set.APC.angelfire-crusader.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.APC.angelfire-crusader",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.APC.angelfire-crusader.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1 }",
+        "position": 1,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 3,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

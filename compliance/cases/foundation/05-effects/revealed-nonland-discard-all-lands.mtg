@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.revealed_nonland_discard_all_lands";
+case = "A hand of lands including artifact lands is revealed but nothing is discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "discard", "reveal", "choice"];
+covers = ["115.1a", "608.2c", "701.9a", "701.16a"];
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = B; zone = hand; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $hybrid { owner = B; zone = hand; }
+}
+
+actions {
+  A cast oracle "d13f0907-de39-4a90-940a-831740d7aa9b" as $subject targeting B;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.SOK.kagemaro-s-clutch";
+case = "Kagemaro's Clutch gives an enchanted creature -1/-1 for each card in the Aura controller's changing hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Kagemaro's Clutch", "aura", "hand-size", "power-toughness"];
+covers = ["303.4a", "613.4c", "613.7"];
+# Recipient impact: typed attached selectors, characteristic counts, land subtype
+# replacement and permanent-set color alternatives. Owners: characteristic_count,
+# permanent_set, static_program_type_change and characteristics/land_types.
+# Native positive and negative foundation proof is linked by the support shard.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  player A { life = 20; }
+  card "Kagemaro's Clutch" as $clutch { owner = A; controller = A; zone = A.hand; }
+  card "Mutagenic Growth" as $hand_one { owner = A; controller = A; zone = A.hand; }
+  card "Shock" as $hand_two { owner = A; controller = A; zone = A.hand; }
+  card "Giant Growth" as $hand_three { owner = A; controller = A; zone = A.hand; }
+  card "Forest" as $opponent_hand { owner = B; zone = B.hand; }
+  card "Colossapede" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $clutch targeting $recipient;
+  A cast $hand_one targeting $recipient;
+}

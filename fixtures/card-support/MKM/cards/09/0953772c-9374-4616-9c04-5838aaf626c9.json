@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Tenth District Hero",
+  "oracle_id": "0953772c-9374-4616-9c04-5838aaf626c9",
+  "collector_numbers": [
+    "34",
+    "391"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.collect_evidence_activated_before_resolution",
+    "foundation.effects.collect_evidence_activated_duplicate",
+    "foundation.effects.collect_evidence_activated_exact",
+    "foundation.effects.collect_evidence_activated_foreign_graveyard",
+    "foundation.effects.collect_evidence_activated_insufficient",
+    "foundation.effects.collect_evidence_activated_observed_once",
+    "foundation.effects.collect_evidence_activated_ordinary_exile_near_miss",
+    "foundation.effects.collect_evidence_activated_overshoot",
+    "foundation.effects.collect_evidence_activated_source_upgrade",
+    "foundation.effects.collect_evidence_activated_wrong_zone"
+  ],
+  "set_cases": [
+    "set.MKM.tenth-district-hero"
+  ]
+}

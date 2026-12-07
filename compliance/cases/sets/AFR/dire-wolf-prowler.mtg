@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.AFR.dire-wolf-prowler";
+case = "Dire Wolf Prowler pumps, gains haste and cannot activate twice in one turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Dire Wolf Prowler", "activated-ability", "activation-limit", "combat", "haste", "power-toughness", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "510.1", "602.2b", "602.5d", "608.2c", "611.2a", "613.4c", "702.10a"];
+
+state {
+  card "Dire Wolf Prowler" as $wolf {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { green: 2, colorless: 2 };
+}
+
+actions {
+  A activate $wolf ability printed 1;
+  A attack [$wolf] at B hold;
+  A activate $wolf ability printed 1;
+}

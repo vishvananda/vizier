@@ -1,0 +1,9 @@
+legal;
+$source.tapped = true;
+$permanent.zone = battlefield;
+$permanent.controller = A;
+$permanent.card_types = ["Artifact", "Kindred"];
+$foreign.zone = B.hand;
+$instant.zone = A.hand;
+$other.zone = A.hand;
+stack.objects = [];

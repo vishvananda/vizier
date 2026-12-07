@@ -1,0 +1,16 @@
+legal;
+$valor.zone = battlefield;
+$host.power = 3;
+$host.toughness = 3;
+$returning_host.zone = A.hand;
+$doomed_valor.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$ground.zone = B.graveyard;
+$created_token_1.damage = 0;
+battlefield.objects = [$created_token_1, $host, $valor];
+stack.objects = [];

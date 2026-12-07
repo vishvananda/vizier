@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.saddle.combined_power";
+case = "Two newly controlled creatures combine power to saddle an untapped Mount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saddle"];
+covers = ["702.171a", "702.171b", "702.171c", "602.2b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6a1ad848-6fda-46dd-aad8-2f6a5c71a696" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 3 choosing { sacrifice = $one; sacrifice = $two; };
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+}

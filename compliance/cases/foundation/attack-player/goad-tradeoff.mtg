@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.attack-player.goad-tradeoff";
+case = "Ravener’s directed attack trades off against a goad from the chosen defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attack-requirement", "targeting"];
+covers = ["508.1d", "603.6a", "608.2c"];
+state {
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, C, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "604c581e-c1ba-417c-b9de-182192cc85cb" as $goad { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c4ac289-edca-4dce-8572-817efbdd08b2" as $guide { owner = A; zone = hand; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blue { owner = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $generic { owner = A; zone = battlefield; }
+}
+actions {
+  B attack [$goad] at A hold;
+  B choose for $goad choice 0 = $attacker;
+  B pass priority; C pass priority; A pass priority;
+  A block [];
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  A activate $green ability printed 1;
+  A activate $blue ability printed 1;
+  A activate $generic ability printed 1;
+  A cast $guide hold choosing { variable x = 1; };
+  A pass priority; B pass priority; C pass priority;
+  A choose for $guide choice 0 = $attacker;
+  A choose for $guide choice 1 = B;
+  A pass priority; B pass priority; C pass priority;
+  A attack [$attacker] at B;
+}

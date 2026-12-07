@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Toxic Nim",
+  "oracle_id": "afc2a3a7-eb69-4fcb-b3a3-444dccb735d7",
+  "collector_numbers": [
+    "75"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.infect_blocker_kills_indestructible",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.NPH.toxic-nim",
+    "set.NPH.toxic-nim.activated-regenerate",
+    "set.NPH.toxic-nim.infect"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.toxic-nim",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 4,
+        "subtypes": "[\"Phyrexian\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.NPH.toxic-nim.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.NPH.toxic-nim.infect",
+      "template": "foundation.combat.infect_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

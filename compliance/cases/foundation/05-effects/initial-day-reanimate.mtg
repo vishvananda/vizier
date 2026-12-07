@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.initial_day_reanimate";
+case = "Entry from the graveyard also establishes day";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "day-night-entry"];
+covers = ["614.1c", "614.12", "730.1", "730.2", "603.2"];
+
+state {
+  mana A = { colorless: 6, black: 1, red: 1 };
+  card "Firmament Sage" as $subject { owner = A; zone = graveyard; }
+  card "Tavern Ruffian // Tavern Smasher" as $probe { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Island" as $a_second; card "Forest" as $a_draw; }
+  zone B.library bottom_to_top { card "Forest" as $b_draw; }
+}
+
+actions {
+  A cast "Zombify" targeting $subject;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $probe;
+}

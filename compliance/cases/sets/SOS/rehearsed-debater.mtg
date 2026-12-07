@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOS.rehearsed-debater";
+case = "Rehearsed Debater gains a temporary boost from a qualifying cast and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Rehearsed Debater", "repartee", "cast", "target"];
+covers = ["207.2c", "601.2c", "603.2", "603.3", "611.2a"];
+
+state {
+  mana A = { blue: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rehearsed Debater" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Moss Monster" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Twiddle" as $spell targeting $target;
+  A choose for $spell choice 0 = tap;
+  A cast "Twiddle" as $miss targeting $artifact;
+  A choose for $miss choice 0 = tap;
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+}

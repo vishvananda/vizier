@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.GRN.hunted-witness";
+case = "Hunted Witness creates a lifelink Soldier token for its last controller only when it dies and the token gains life in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Hunted Witness", "death-trigger", "create-token", "Soldier", "lifelink"];
+covers = ["111.1", "603.6a", "608.2c", "701.7a", "702.15a", "702.15b"];
+
+state {
+  mana A = { colorless: 2, black: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Hunted Witness" as $source { owner = A; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $bystander { owner = A; controller = A; zone = battlefield; }
+  card "Yoked Ox" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy_bystander targeting $bystander;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $source hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$created_token_1 -> $attacker];
+}

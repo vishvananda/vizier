@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.controlled_land_play_entry_choice";
+case = "The controlling player answers the chosen land's entry choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "player-control", "land-play", "entry-choice", "persistence:instructed-land-entry"];
+covers = ["305.1", "305.3", "608.2g", "614.1c", "720.5"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Word of Command" as $word { owner = A; zone = A.hand; }
+  card "Shimmerdrift Vale" as $land { owner = B; zone = B.hand; }
+  mana A = { black: 2 };
+}
+
+actions {
+  B pass priority;
+  A cast $word targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $word choice 0 = $land;
+  checkpoint;
+  A choose for $land choice 0 = 2;
+}

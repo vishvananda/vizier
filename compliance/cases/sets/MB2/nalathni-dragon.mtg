@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.MB2.nalathni-dragon";
+case = "Nalathni Dragon survives three pumps but the fourth activation sacrifices it at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Nalathni Dragon", "flying", "banding", "activated-ability", "pump", "threshold", "delayed-trigger", "sacrifice"];
+covers = ["602.1", "602.2b", "603.7b", "603.7d", "608.2c", "611.2a", "613.4c", "702.9a", "702.22c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Nalathni Dragon" as $three_activations {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Nalathni Dragon" as $four_activations {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Great-Horn Krushok" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 7 };
+}
+
+actions {
+  A activate $three_activations ability printed 2;
+  A activate $three_activations ability printed 2;
+  A activate $three_activations ability printed 2;
+  A activate $four_activations ability printed 2;
+  A activate $four_activations ability printed 2;
+  A activate $four_activations ability printed 2;
+  A activate $four_activations ability printed 2;
+  A attack [$three_activations, $ground] at B band [$three_activations, $ground] hold;
+  B block [$blocker -> $ground];
+  A assign combat_damage from $blocker = [$three_activations: 0, $ground: 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

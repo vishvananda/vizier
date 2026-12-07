@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wall of Torches",
+  "oracle_id": "674a269c-61ed-4fb5-ad74-422e581a5a91",
+  "collector_numbers": [
+    "159"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.M12.wall-of-torches",
+    "set.M12.wall-of-torches.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.wall-of-torches",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M12.wall-of-torches.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.FEM.spore-cloud";
+case = "Spore Cloud taps blockers, prevents combat damage, and stops combatants from untapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Spore Cloud", "combat", "blocking", "damage", "prevention", "tap", "untap"];
+covers = ["120.3", "510.1a", "603.1", "608.2c", "615.1a", "615.7", "701.26b"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  card "Spore Cloud" as $cloud { owner = A; controller = A; zone = hand; }
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ancient Carp" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A cast $cloud;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

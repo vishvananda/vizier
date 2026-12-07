@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.corrupted.sacrifice_three";
+case = "Entry sacrifice is skipped only when an opponent meets the poison threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "corrupted", "poison"];
+covers = ["207.2c", "122.1", "608.2c", "611.3a"];
+state {
+  mana A = { black: 2, colorless: 2 };
+  player A { counters = {}; }
+  player B { counters = {"poison": 3}; }
+  card "Ravenous Necrotitan" as $sac { owner = A; zone = hand; }
+  card "Dwarven Trader" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $sac;
+}

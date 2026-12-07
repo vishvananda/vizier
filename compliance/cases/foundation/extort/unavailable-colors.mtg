@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.extort.unavailable_colors";
+case = "Unusable colors do not pay extort and declining changes no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "extort", "cast", "life", "optional-payment", "persistence:extort-unavailable-colors"];
+covers = ["119.3", "603.2", "603.3", "608.2c", "702.101a", "702.101b"];
+
+state {
+  card "Urza's Bauble" as $draw { owner = A; zone = A.library; }
+  card "Syndic of Tithes" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 2, red: 1, green: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Reach Through Mists" as $spell;
+  checkpoint;
+  A payment cancel;
+  A pass priority; B pass priority;
+}

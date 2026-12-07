@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "Instill Energy",
+  "oracle_id": "8695c3c1-fb4b-4429-ae33-ec186f68796b",
+  "collector_numbers": [
+    203
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_attack_haste_allows_attack",
+    "foundation.combat.attached_attack_haste_ends_with_source",
+    "foundation.effects.activated_attached_untap_once_each_turn",
+    "foundation.effects.activated_attached_untap_rejects_opponent_turn",
+    "foundation.effects.activated_attached_untap_rejects_repeat",
+    "foundation.effects.activated_attached_untap_resets_next_turn",
+    "foundation.effects.activated_attached_untap_source_leaves",
+    "foundation.effects.attached_attack_haste_does_not_allow_tap_activation"
+  ],
+  "set_cases": [
+    "set.2ED.instill_energy"
+  ]
+}

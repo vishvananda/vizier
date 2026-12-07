@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Elite Cat Warrior",
+  "oracle_id": "9297e50f-f8a5-4793-b64d-a119404f94ce",
+  "collector_numbers": [
+    "163",
+    "163†"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.POR.elite-cat-warrior",
+    "set.POR.elite-cat-warrior.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.elite-cat-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Cat\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.POR.elite-cat-warrior.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

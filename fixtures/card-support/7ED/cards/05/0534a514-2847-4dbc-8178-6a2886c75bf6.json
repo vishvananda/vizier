@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Goblin Spelunkers",
+  "oracle_id": "0534a514-2847-4dbc-8178-6a2886c75bf6",
+  "collector_numbers": [
+    "193",
+    "193★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.mountainwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.7ED.goblin-spelunkers",
+    "set.7ED.goblin-spelunkers.mountainwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.goblin-spelunkers",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.7ED.goblin-spelunkers.mountainwalk",
+      "template": "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

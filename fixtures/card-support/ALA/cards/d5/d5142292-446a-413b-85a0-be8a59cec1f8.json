@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Goblin Deathraiders",
+  "oracle_id": "d5142292-446a-413b-85a0-be8a59cec1f8",
+  "collector_numbers": [
+    "169"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.ALA.goblin-deathraiders",
+    "set.ALA.goblin-deathraiders.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.goblin-deathraiders",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, red]",
+        "power": 3,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ALA.goblin-deathraiders.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

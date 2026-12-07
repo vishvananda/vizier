@@ -1,0 +1,14 @@
+legal;
+$first.card_types = ["Artifact", "Creature", "Enchantment", "Land"];
+$first.subtypes = ["Equipment", "Forest", "Human", "Shrine", "Warrior"];
+$first.colors = [red, green];
+$first.power = 3;
+$first.toughness = 4;
+$first.tapped = true;
+$second.card_types = ["Creature"];
+$second.subtypes = ["Frog"];
+$second.colors = [blue];
+$second.power = 1;
+$second.toughness = 1;
+$aura.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Traveling Philosopher",
+  "oracle_id": "1adc4691-20cf-4f55-af85-3132fe1ff2a8",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.THS.traveling-philosopher"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.traveling-philosopher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Advisor\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

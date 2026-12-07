@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.aura_packet_veteran_s_voice_expires";
+case = "Veteran taps a newly controlled creature and pumps another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aura", "activated-ability", "typed-rules"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "514.2"];
+
+state {
+  card oracle "68d25ba4-d710-4090-bceb-5cfbd6bb63a1" as $aura { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+  mana A = { red: 1 };
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $subject { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  card oracle "e62ec170-c588-41ff-8be8-b05a125693a1" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $subject;
+  A activate $aura ability printed 2 targeting $target;
+  A attack [] at B;
+  B attack [] at A hold;
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ISD.festerhide-boar";
+case = "Festerhide Boar tramples through a blocker and enters without counters before a death and with two counters after a creature died this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Festerhide Boar", "creature", "trample", "Morbid", "+1/+1 counter", "enters with", "creature died this turn"];
+covers = ["702.19a", "122.1a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 8, colorless: 1, black: 2 };
+  player B { life = 20; }
+  card "Crimson Kobolds" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Festerhide Boar" as $attacking_boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Festerhide Boar" as $before_death { owner = A; controller = A; zone = hand; }
+  card "Festerhide Boar" as $new_boar { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $before_death;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A cast $new_boar;
+  A attack [$attacking_boar] at B hold;
+  B block [$blocker -> $attacking_boar];
+  A assign combat_damage from $attacking_boar = [$blocker: 1, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

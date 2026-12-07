@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.auras.attached-ward-paid";
+case = "Controlled artifact Aura: attached-ward-paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "ward", "linked-exile"];
+covers = ["303.4", "603.2", "610.3", "702.21a"];
+state {
+  mana A = { white: 2, colorless: 1 };
+  card oracle "8054092a-1940-4f4b-991d-81f4d384cdb1" as $aura { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $remove { owner = B; zone = hand; }
+  mana B = { red: 1, colorless: 2 };
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $artifact hold;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = $victim;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $remove targeting $artifact;
+  B payment auto;
+  A pass priority; B pass priority;
+}

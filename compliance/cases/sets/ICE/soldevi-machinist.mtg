@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.soldevi-machinist";
+case = "Soldevi Machinist spends its restricted mana on an artifact ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Soldevi Machinist", "activated-ability", "artifact", "mana", "payment", "restriction"];
+covers = ["106.1a", "106.3", "106.4", "605.1a", "605.3a", "605.3b"];
+
+state {
+  mana A = { colorless: 0 };
+  card "Soldevi Machinist" as $machinist {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fountain of Youth" as $artifact {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $machinist ability printed 1;
+  A activate $artifact ability printed 1;
+}

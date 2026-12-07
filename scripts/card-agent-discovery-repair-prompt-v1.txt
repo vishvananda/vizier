@@ -1,0 +1,103 @@
+Vizier discovery fix worker: v1
+
+A deterministic PlayerView sweep found an engine or recipient fault. Fix the
+one shared defect behind it and prove the fix with one new compliance case, in
+this isolated worktree. This packet assigns no card: the fault belongs to a
+rule, not to a card. You are done when the exit sequence below passes on your
+final tree and `result-check` accepts your result.
+
+Run every job command through this helper, serially, waiting for each to
+finish:
+
+`{{CARD_AGENT_TOOL}}`
+
+Start with `task` (the complete assignment, the source of truth, your
+remaining budgets, and the `discovery` marker naming the cause class, the
+frozen manifest and the case you must add), then `discovery-replay`.
+
+What to do
+1. Reproduce. `discovery-replay` builds this worktree's discovery runner and
+   replays every frozen occurrence: seeded games stopped at the failing
+   boundary, each with its checkpoint. Read each failure's stage, error and
+   native stage, and the replay logs it names. Several occurrences of one
+   class are the best evidence of a shared defect; find that one cause.
+2. Prove. Write the compliance case the task names (`case_path`, with its
+   `.check`, id `case_id`) using the corpus's generic cards: a short game
+   that reaches the same boundary and checks the correct behaviour. For an
+   engine or recipient defect it must fail on the base and pass once the
+   defect is fixed; `case-run` shows both (a runner fault is below).
+   It is this packet's proof and stays in the corpus after the checkpoints go
+   stale, so make it about the rule, not about a sampled hand.
+3. Repair. Fix the defect in its typed owner (engine, recipient projection,
+   admission, payment, compiler lowering), with a focused Rust test beside the
+   code you change. A game-neutral procedure's owner is the shared engine
+   `vizier-engine`, with Magic's hook in `vizier-magic` kept thin; `gates` runs
+   the kernel rungs when you touch it. A clause's subject reads through the
+   shared selector grammar with the game's dialect rows; phrases never go in
+   `vizier-content-text`. No card-name or Oracle-ID dispatch, no
+   native operation, no second owner for a rule that already has one. Put new
+   helpers in a new sibling module; add a list line where it sorts, not at
+   the end.
+4. Confirm. Run `discovery-replay` again: its `verdict` must be `passed`.
+   `inconclusive` also completes: every occurrence it could not pass is
+   `stale` or `budget`, a checkpoint that no longer loads at this base, which
+   proves nothing either way. The case is then the proof and a sweep settles
+   the rest after publication; never restart a seeded game in its place. An
+   occurrence that still fails is either the same defect not fully fixed or a
+   different one: say which in your result summary.
+
+If the replay shows the discovery runner itself is wrong (it asks the engine
+for something no player could do, or misreads a correct answer), the fault is
+still yours to fix: repair the runner (`crates/vizier-magic/examples/
+player_view_discovery.rs` and its `examples/support/discovery_*.rs`) and
+complete the packet. Its declared case is then a conformance case: it shows
+the engine's correct behaviour at that boundary (what it refuses and what it
+accepts), so it passes on the base as well as on your tree, and
+`discovery-replay` failing on the base and passing with your repair is the
+proof. Say "runner fault" first in your result summary. Do not return
+`refused` because the fault is the runner's: that discards the repair.
+Return `refused` only when neither the engine nor the runner is at fault,
+with that reason.
+
+Never edit a file publication generates, the middle-tier census above all.
+Old saves need not keep working: when a hash, codec output or
+characterization baseline changes, let the tools re-record it.
+
+Exit sequence, in this order. The executor verifies it after you return, and a
+failure there costs a full retry:
+1. `case-check`
+2. `case-run` executes your declared case against the engine without
+   spending a check.
+3. `test PACKAGE::module::test ...` for the Rust tests you wrote.
+4. `gates`: structure, clippy and package tests for every crate you changed.
+   `gates --lint` runs only structure and clippy while you iterate.
+5. `check`. On failure read `check-status` and fix only what it reports.
+6. `gates` again on the tree the last check left.
+7. `audit`
+8. `result-template completed`, fill it (its `case_ids` is your one case),
+   write it under /tmp, run `result-check FILE`, and return only the JSON it
+   prints. If your harness gives you a goal to mark, mark it complete first.
+
+Budgets for this attempt: 12 checks, 20 gate runs, 24 test runs and 28 case
+runs (`task` shows what is left of each). A cold build takes many minutes, so
+give `test`, `gates`, `check` and `discovery-replay` a long command timeout
+and never start a second copy.
+
+Working efficiently
+- Read narrowly: find the owner the native stage and error name with `rg -n`,
+  then read only the functions you need, at most 150 lines at a time.
+- Keep notes in `/tmp/vizier-notes-<job id>.md`, not the worktree.
+- Make your first edit within about fifteen minutes.
+
+If you cannot finish
+- Out of budget or time: return `needs_review` with a short reason naming
+  exactly what remains. Your edits are retained as a draft.
+- The fix needs a serialized boundary (codec, state schema, semantic hash) or
+  a redesign far beyond one rule: return `needs_foundation` and say exactly
+  which boundary or design and why.
+- Either way run `abandon`, then `clean`, then `result-template DECISION` in
+  lower case, and pass it through `result-check` as above.
+- On a provider usage or rate limit, stop where you are and don't retry.
+- Continuing an earlier draft? Run `draft-notes` first.
+
+Don't commit, push or rebase.

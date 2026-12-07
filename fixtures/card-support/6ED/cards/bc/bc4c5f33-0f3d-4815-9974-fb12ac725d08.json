@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Mesa Falcon",
+  "oracle_id": "bc4c5f33-0f3d-4815-9974-fb12ac725d08",
+  "collector_numbers": [
+    "31"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.HML.mesa-falcon",
+    "set.HML.mesa-falcon.activated-pump",
+    "set.HML.mesa-falcon.flying"
+  ]
+}

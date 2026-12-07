@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ONS.mage-s-guile";
+case = "Mage's Guile gives its target shroud until end of turn for either player, expires at cleanup, and cycles for blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Mage's Guile", "shroud", "targeting", "duration", "cycling"];
+covers = ["611.2a", "608.2c", "702.18a", "702.29a"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 5, colorless: 2, black: 4 };
+  card "Mage's Guile" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Island" as $drawn { owner = A; zone = library; }
+  card "Mountain" as $turn_draw { owner = A; zone = library; }
+  card "Balduvian Bears" as $expiry { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A cast "Bilbo's Deadly Slice" as $own_removal targeting $target hold;
+  A cast "Mage's Guile" as $guile targeting $target;
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $opponent_removal targeting $expiry hold;
+  B pass priority;
+  A cast "Mage's Guile" as $other_guile targeting $expiry;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $after_cleanup targeting $expiry;
+}

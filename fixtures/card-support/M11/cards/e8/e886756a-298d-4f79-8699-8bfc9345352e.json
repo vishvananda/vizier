@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Barony Vampire",
+  "oracle_id": "e886756a-298d-4f79-8699-8bfc9345352e",
+  "collector_numbers": [
+    "82"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M11.barony-vampire",
+    "set.M20.barony-vampire"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.barony-vampire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

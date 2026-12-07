@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Captivating Cave",
+  "oracle_id": "4c77767a-8133-43bc-b7a5-09a73259d354",
+  "collector_numbers": [
+    "268"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.oracle_activated_haste_rejects_nonempty_stack",
+    "foundation.effects.oracle_activated_haste_rejects_opponent_turn",
+    "foundation.effects.target_counter_pair_all_depart",
+    "foundation.life.sacrifice_toughness_life",
+    "foundation.mana.tap_mana_any_color_pays_each_color",
+    "foundation.power_up.ordinary_repeat"
+  ],
+  "set_cases": [
+    "set.LCI.captivating-cave"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.2ED.psionic_blast_damages_target_and_controller";
+case = "Psionic Blast damages a player and its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "damage", "spell"];
+covers = ["115.1a", "120.3a", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Island" as $island_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_three {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Psionic Blast" as $blast targeting B;
+}

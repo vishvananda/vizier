@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.constellation_non_enchantment_source";
+case = "The explicit source branch triggers even when the source is not an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "constellation", "enchantment", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c"];
+
+definitions {
+  card @source { name = "Generic Constellation Draw Source"; types = [creature]; power = 2; toughness = 2; oracle_text = "Constellation — Whenever this creature or another enchantment you control enters, draw a card."; }
+}
+
+state {
+  mana A = { green: 1 };
+  card @source as $source { owner = A; zone = hand; }
+  card "Urza's Bauble" as $one { owner = A; zone = library; }
+  card "Urza's Bauble" as $two { owner = A; zone = library; }
+  card "Urza's Bauble" as $three { owner = A; zone = library; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Seal of Strength" as $entry hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

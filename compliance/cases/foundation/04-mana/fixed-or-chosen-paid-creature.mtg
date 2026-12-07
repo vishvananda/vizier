@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.mana.fixed_or_chosen_paid_creature";
+case = "A newly animated land can use haste to pay for a colored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  mana A = { colorless: 4, green: 1 };
+  card "Unknown Shores" as $source { owner = A; zone = hand; }
+  card "Reach Through Mists" as $payment { owner = A; zone = hand; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $source;
+  A cast "Earthbending Lesson" as $animation targeting $source;
+  A activate $source ability printed 2 producing blue;
+  A cast $payment targeting A;
+}

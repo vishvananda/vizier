@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.attached-other-aura-condition";
+case = "A conditional Aura excludes itself and unrelated attachments and loses the grant when its companion leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["303.4", "611.3b", "702.7a", "702.15a"];
+
+state {
+  mana A = { white: 5, blue: 2, colorless: 8 };
+  card "Grizzly Bears" as $alone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Grizzly Bears" as $removed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Grizzly Bears" as $double { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Grizzly Bears" as $unrelated { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Bonebreaker Giant" as $alone_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Bonebreaker Giant" as $removed_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card "Vizzerdrix" as $double_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast "Face of Divinity" as $alone_aura targeting $alone;
+  A cast "Flight" as $unrelated_aura targeting $unrelated;
+  A cast "Face of Divinity" as $removed_aura targeting $removed;
+  A cast "Flight" as $companion targeting $removed;
+  A cast "Demystify" as $removal targeting $companion;
+  A cast "Face of Divinity" as $double_first targeting $double;
+  A cast "Face of Divinity" as $double_second targeting $double;
+  A attack [$alone, $removed, $double] at B hold;
+  B block [$alone_blocker -> $alone, $removed_blocker -> $removed, $double_blocker -> $double];
+}

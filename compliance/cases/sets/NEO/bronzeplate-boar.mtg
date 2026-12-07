@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.NEO.bronzeplate-boar";
+case = "Bronzeplate Boar reconfigures at sorcery speed to grant +3/+2 and trample, a second copy detaches and both the bearer and detached Boar trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Bronzeplate Boar", "reconfigure", "equipment", "trample"];
+covers = ["301.5", "702.151a", "702.151b", "702.19b"];
+
+# Shared owners: compiler_reconfigure.rs; compiler_lowering_pipeline.rs; game/reconfigure.rs; reconfigure_render.rs.
+# Native proof (positive and negative): foundation.effects.reconfigure_attach; foundation.effects.reconfigure_detach; foundation.effects.reconfigure_opponent_near_miss; foundation.effects.reconfigure_stack_timing_near_miss; foundation.effects.reconfigure_detach_timing_near_miss.
+# Recipient impact: composes existing equipment, reconfigure and combat shapes; recipient support is unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 15 };
+  card "Bronzeplate Boar" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bronzeplate Boar" as $detached { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $former { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $boar ability printed 3 targeting $host;
+  A activate $detached ability printed 3 targeting $former;
+  A activate $detached ability printed 4;
+  A attack [$host, $detached] at B hold;
+  B block [$blocker -> $host, $second_blocker -> $detached];
+  A assign combat_damage from $host = [$blocker: 1, B: 4];
+  A assign combat_damage from $detached = [$second_blocker: 1, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

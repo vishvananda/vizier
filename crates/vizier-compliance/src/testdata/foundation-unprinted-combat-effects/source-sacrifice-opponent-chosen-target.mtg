@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.source_sacrifice_opponent_chosen_target";
+case = "A sacrificed damage source retains both target choosers through a checkpoint";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "damage", "target", "mana", "tap", "sacrifice", "persistence:source-sacrifice-split-authority-target"];
+covers = ["113.7a", "115.1c", "118.3", "602.2b", "608.2c", "701.21a"];
+
+definitions {
+  card @source {
+    name = "Generic Sacrificed Split-Authority Damager";
+    types = [creature];
+    power = 2;
+    toughness = 4;
+    abilities {
+      activated deal_damage_to_target_and_opponent_chosen_target 1 {
+        mana_cost = [generic 1];
+        taps_source = true;
+        sacrifices_source = true;
+      }
+    }
+  }
+}
+
+state {
+  mana A = { colorless: 1 };
+  card @source as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B;
+  checkpoint;
+  B choose for $source choice 0 = A;
+}

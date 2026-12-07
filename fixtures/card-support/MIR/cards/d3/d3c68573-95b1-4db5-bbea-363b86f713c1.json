@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "name": "Searing Spear Askari",
+  "oracle_id": "d3c68573-95b1-4db5-bbea-363b86f713c1",
+  "collector_numbers": [
+    "191"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flanking_expires_at_cleanup",
+    "foundation.combat.flanking_immune_blocker",
+    "foundation.combat.flanking_multiple_blockers",
+    "foundation.combat.flanking_single_blocker",
+    "foundation.combat.menace_allows_two_blockers",
+    "foundation.combat.menace_rejects_single_blocker",
+    "foundation.combat.menace_requirement_lone_eligible_blocker",
+    "foundation.combat.menace_requirement_rejects_omitted_pair",
+    "foundation.combat.menace_requirement_rejects_single_block",
+    "foundation.combat.menace_requirement_temporary_lone_blocker",
+    "foundation.combat.menace_requirement_temporary_pair",
+    "foundation.combat.menace_requirement_temporary_rejects_omitted_pair",
+    "foundation.combat.menace_requirement_two_eligible_blockers"
+  ],
+  "set_cases": [
+    "set.MIR.searing-spear-askari"
+  ]
+}

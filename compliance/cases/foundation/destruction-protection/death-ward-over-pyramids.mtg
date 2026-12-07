@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.destruction-protection.death-ward-over-pyramids";
+case = "An animated land regenerates when its controller chooses Death Ward over Pyramids";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "regeneration", "replacement", "boundary:recipient-root-order", "persistence:destruction-shield-identity"];
+covers = ["614.8", "616.1e", "701.19a"];
+
+state {
+  mana A = { colorless: 3, white: 1 };
+  mana B = { colorless: 1, black: 2 };
+  card oracle "5963e0ef-e0bc-4611-ad4f-813a4c0eacfb" as $factory { owner = A; zone = battlefield; }
+  card oracle "da2f0d16-3cb4-492d-8535-52a31dbae95e" as $pyramids { owner = A; zone = battlefield; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $factory ability printed 2;
+  A cast $ward targeting $factory;
+  A activate $pyramids ability printed 1 choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$factory];
+  };
+  A pass priority;
+  B cast $murder targeting $factory hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A choose for $ward choice 0 = 1;
+}

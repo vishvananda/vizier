@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.APC.goblin-legionnaire";
+case = "Goblin Legionnaire deals damage and prevents the next damage to its target this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Goblin Legionnaire", "activated-ability", "sacrifice", "damage", "prevention", "duration"];
+covers = ["602.2b", "608.2c", "615.1", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Goblin Legionnaire" as $damage_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Legionnaire" as $prevention_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Legionnaire" as $prevented_damage_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Legionnaire" as $creature_damage_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Legionnaire" as $creature_prevention_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Legionnaire" as $prevented_creature_damage_source { owner = A; controller = A; zone = battlefield; }
+  card "Goblin Legionnaire" as $expiring_prevention_source { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $unprotected { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $protected { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Shock" as $later_blast { owner = B; zone = hand; }
+  mana A = { red: 4, white: 3 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $damage_source ability printed 1 targeting B;
+  A activate $prevention_source ability printed 2 targeting A;
+  A activate $prevented_damage_source ability printed 1 targeting A;
+  A activate $creature_damage_source ability printed 1 targeting $unprotected;
+  A activate $creature_prevention_source ability printed 2 targeting $protected;
+  A activate $prevented_creature_damage_source ability printed 1 targeting $protected;
+  A activate $expiring_prevention_source ability printed 2 targeting A;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast $later_blast targeting A;
+}

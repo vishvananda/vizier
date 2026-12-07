@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DIS.ragamuffyn";
+case = "Ragamuffyn taps and sacrifices either printed type while empty handed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ragamuffyn" as $land_drawer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ragamuffyn" as $creature_drawer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = library; }
+}
+
+actions {
+  A activate $land_drawer ability printed 1 hold choosing { sacrifice = $land; };
+  A activate $creature_drawer ability printed 1 choosing { sacrifice = $creature; };
+}

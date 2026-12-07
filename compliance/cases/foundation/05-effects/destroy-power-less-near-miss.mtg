@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.destroy_power_less_near_miss";
+case = "destroy power less near miss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "destroy", "power", "targeting"];
+covers = ["107.3a", "115.1a", "601.2c", "608.2b", "701.8a"];
+
+
+state {
+  card oracle "4a3cc4f6-037f-461d-a3b7-9f9e24c4b8cf" as $subject { owner = A; controller = A; zone = hand;  }
+  card oracle "edc52483-19c7-4d3a-8915-6b1f41b2d6e5" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $subject targeting $target;
+}

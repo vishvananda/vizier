@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.TMP.ancient-tomb";
+case = "Ancient Tomb spends its two colorless mana and deals two damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Ancient Tomb", "land", "colorless", "damage"];
+
+state {
+  mana A = { white: 2 };
+  card "Craw Wurm" as $witness1 { owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $witness2 { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Ancient Tomb" as $tomb { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tomb ability printed 1;
+  A cast "Spatial Contortion" as $colorless_spell targeting $witness1 hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment commit;
+  A cast "Spatial Contortion" as $second_payment targeting $witness2 hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment commit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

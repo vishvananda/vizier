@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Burnout Bashtronaut",
+  "oracle_id": "1b122fbb-c2e1-42d1-bfc5-fcacacdfa0bc",
+  "collector_numbers": [
+    "115",
+    "340",
+    "455",
+    "539"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_allows_two_blockers",
+    "foundation.combat.menace_rejects_single_blocker",
+    "foundation.max_speed.static_at_four",
+    "foundation.max_speed.static_below_four",
+    "foundation.speed.cap_and_extra_turns",
+    "foundation.speed.once_per_turn",
+    "foundation.speed.other_turn_near_miss",
+    "foundation.speed.own_loss_near_miss",
+    "foundation.speed.starts_at_one"
+  ],
+  "set_cases": [
+    "set.DFT.burnout-bashtronaut"
+  ]
+}

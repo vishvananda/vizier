@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Consulate Skygate",
+  "oracle_id": "671db0d7-b103-4c13-9914-a444f2ecf9d6",
+  "collector_numbers": [
+    "202"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.BBD.consulate-skygate",
+    "set.BBD.consulate-skygate.defender",
+    "set.BBD.consulate-skygate.reach",
+    "set.KLD.consulate-skygate",
+    "set.KLD.consulate-skygate.defender",
+    "set.KLD.consulate-skygate.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.consulate-skygate",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.KLD.consulate-skygate.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.KLD.consulate-skygate.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

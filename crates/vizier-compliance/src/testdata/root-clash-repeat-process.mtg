@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.effects.clash_repeat_process";
+case = "A clash win repeats life loss and draws then a loss stops the process";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["clash", "library", "foundation:5"];
+covers = ["401.2", "608.2c", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+definitions {
+  card @subject { name = "Clash Trial"; types = [sorcery]; mana_cost = [generic 1]; oracle_text = "You lose 3 life and draw two cards, then clash with an opponent. If you win, repeat this process."; }
+  card @high { name = "Generic High Card"; types = [artifact]; mana_cost = [generic 7]; }
+  card @low { name = "Generic Low Card"; types = [artifact]; mana_cost = [generic 2]; }
+  card @equal { name = "Generic Equal Card"; types = [artifact]; mana_cost = [generic 7]; }
+  card @zero { name = "Generic Zero Card"; types = [land]; }
+}
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card @zero as $last;
+    card @zero as $draw_four;
+    card @zero as $draw_three;
+    card @high as $first_clash;
+    card @zero as $draw_two;
+    card @zero as $draw_one;
+  }
+  zone B.library bottom_to_top {
+    card @low as $b_top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$first_clash];
+  B choose for $subject choice 0 = [];
+  A choose for $subject choice 0 = [];
+  B choose for $subject choice 0 = [];
+}

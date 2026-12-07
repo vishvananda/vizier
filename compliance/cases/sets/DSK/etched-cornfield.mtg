@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DSK.etched-cornfield";
+case = "Etched Cornfield checks its conditional tapped entry and produces either printed mana color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Etched Cornfield", "land", "enters-tapped", "mana", "life"];
+covers = ["106.1a", "305.4", "605.1a", "614.1c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 13; }
+  card "Etched Cornfield" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Etched Cornfield" as $first_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Etched Cornfield" as $second_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A activate $first_source ability printed 2 producing green;
+  A cast "Seal of Strength" as $first_spell;
+  A activate $second_source ability printed 2 producing white;
+  A cast "Gerrard's Battle Cry" as $second_spell;
+}

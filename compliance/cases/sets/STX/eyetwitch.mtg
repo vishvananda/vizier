@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.STX.eyetwitch";
+case = "Eyetwitch is a legal flying-only removal target and learns when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "learn", "flying"];
+covers = ["701.48a", "608.2c"];
+state {
+  mana A = { green: 1, colorless: 1 };
+  card "Eyetwitch" as $subject { owner = A; controller = A; zone = battlefield; }
+  player A { outside_game = ["Inkling Summoning"]; }
+}
+actions {
+  A cast "Plummet" as $removal targeting $subject;
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = component "Inkling Summoning";
+}

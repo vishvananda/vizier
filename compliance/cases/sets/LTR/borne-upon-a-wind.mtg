@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTR.borne-upon-a-wind";
+case = "Borne lets its caster play a creature spell on the opponent’s turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "boundary:recipient-root-order", "foundation:2", "casting", "flash", "timing", "draw"];
+covers = ["702.8", "601.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ce19962d-94f9-4b2b-b668-963c0acce308" as $wind { owner = B; controller = B; zone = hand; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $cat { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $wind_draw { owner = B; zone = library; }
+  mana B = { blue: 1, colorless: 1, white: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $wind hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $cat;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_movement.spell_search_excludes_legendary";
+case = "A nonlegendary search leaves the legendary card in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "shuffle", "boundary:recipient-root-order", "spell", "zone-move"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legendary;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $artifact;
+  }
+}
+
+actions {
+  A cast oracle "134dfb35-0c32-4143-aa63-7701f406b59e" as $source;
+  A choose for $source choice 0 = [$artifact];
+}

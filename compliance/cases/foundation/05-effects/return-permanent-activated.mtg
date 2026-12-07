@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.return_permanent_activated";
+case = "An activated permanent return uses the same owner-hand movement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "return", "activated", "owner", "targeting"];
+covers = ["115.1c", "400.3", "602.2", "608.2c"];
+
+state {
+  mana A = { blue: 3 };
+  card "Temporal Adept" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $target { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target;
+}

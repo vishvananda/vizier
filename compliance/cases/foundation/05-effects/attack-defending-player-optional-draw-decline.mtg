@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.attack_defending_player_optional_draw_decline";
+case = "Only the defending player chooses the optional attack draw: decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "attack", "defending-player", "optional", "draw"];
+covers = ["508.1", "603.2", "608.2d", "121.1"];
+
+template {
+  subject @source from "Harbor Guardian";
+}
+
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  A pass priority;
+  B pass priority;
+  B cancel decision;
+}

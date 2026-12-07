@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.KLD.fairgrounds-warden";
+case = "Fairgrounds Warden exiles an opponent's creature when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Fairgrounds Warden", "creature", "enters", "trigger", "exile", "opponent", "until-leaves"];
+covers = ["400.7", "603.2", "603.3d", "610.3", "701.11a"];
+
+state {
+  card "Balduvian Bears" as $retained_target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = A; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $own_creature { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 7, black: 2 };
+}
+
+actions {
+  A cast "Fairgrounds Warden" as $retaining_warden;
+  A choose for $retaining_warden choice 0 = $retained_target;
+  A pass priority;
+  B pass priority;
+  A cast "Fairgrounds Warden" as $warden;
+  A choose for $warden choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $warden;
+  A pass priority;
+  B pass priority;
+}

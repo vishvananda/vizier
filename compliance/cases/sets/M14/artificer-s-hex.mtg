@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.M14.artificer-s-hex";
+case = "Artificer's Hex destroys a creature attached to its enchanted Equipment and leaves unattached Equipment alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Artificer's Hex", "aura", "equipment", "attachment", "upkeep", "destruction"];
+covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.7"];
+
+# Proof: foundation.effects.attached_equipment_aura_leaves
+# Proof: foundation.effects.attached_equipment_condition_fails
+# Proof: foundation.effects.attached_equipment_rejects_artifact
+# Proof: foundation.effects.attached_equipment_upkeep
+# Shared owners: attached_trigger_programs, compiler_triggers/attached_payment_upkeep,
+# compiler_effects_attached_triggers, trigger_parameter_role, and turn's upkeep continuation.
+# Composes existing IR actions, attachment operands, modal and payment continuations;
+# no new serialized representation. Paired generic foundation cases assert both
+# recipients, view wire round trips, independent recipient roots, issued choices,
+# payments, source departure and resolution. Unified integration admission remains
+# unverified on this pre-cutover base; local recipient proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 1 };
+  zone B.library bottom_to_top { card "Forest" as $b_draw; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bonesplitter" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Bonesplitter" as $empty_equipment { owner = A; controller = A; zone = battlefield; }
+  card "Artificer's Hex" as $aura { owner = A; zone = A.hand; }
+  card "Artificer's Hex" as $empty_aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature hold;
+  A pass priority; B pass priority;
+  A cast $aura targeting $equipment hold;
+  A pass priority; B pass priority;
+  A cast $empty_aura targeting $empty_equipment hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

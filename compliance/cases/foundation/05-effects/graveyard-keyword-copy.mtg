@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.effects.graveyard_keyword_copy";
+case = "A graveyard copy activation exiles its source and creates a token with the keyword's color and stats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "graveyard", "activated-ability", "token-copy"];
+covers = ["602.2b", "702.128a", "702.129a", "707.9"];
+
+template {
+  subject @subject from "Trueheart Duelist";
+  parameters { position = 2; pool = { white: 1, colorless: 2 }; color = white; power = 2; toughness = 2; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $source { owner = A; zone = A.graveyard; }
+  card "Grizzly Bears" as $other { owner = A; zone = A.graveyard; }
+  mana A = %{pool};
+}
+
+actions {
+  A activate $source ability printed %{position} creating $token;
+}

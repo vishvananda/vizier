@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.necropolis";
+case = "Necropolis exiles a graveyard creature for counters equal to its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Necropolis", "activated-ability", "counter", "exile", "graveyard", "mana-value"];
+covers = ["122.1", "602.2b", "608.2c", "701.11a"];
+
+definitions {}
+
+state {
+  card "Necropolis" as $necropolis {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Coral Commando" as $exiled { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $necropolis ability printed 2 choosing { exile = $exiled; };
+}

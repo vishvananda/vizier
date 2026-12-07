@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Ordinary Bear",
+  "oracle_id": "89a2fab8-b074-42aa-a871-d9c5de2d0895",
+  "collector_numbers": [
+    "133"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.HOB.ordinary-bear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOB.ordinary-bear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

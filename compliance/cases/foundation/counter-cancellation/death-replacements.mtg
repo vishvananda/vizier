@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.counter-cancellation.death-replacements";
+case = "Scar cancels counters when regeneration prevents the creature from dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counters", "death-replacement", "regeneration", "state-based-actions"];
+covers = ["122.3", "614.1a", "701.15a", "704.3", "704.5g", "704.5q", "704.8"];
+
+state {
+  mana A = { black: 1, red: 4 };
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $saved { owner = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $exiled { owner = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "fe16f1ab-58b4-4452-abe4-cbd9addd348f" as $spray_saved { owner = A; zone = hand; }
+  card oracle "fe16f1ab-58b4-4452-abe4-cbd9addd348f" as $spray_exiled { owner = A; zone = hand; }
+  card oracle "4eafe158-abff-43e9-aeae-596430c5ce21" as $scar_saved { owner = A; zone = hand; }
+  card oracle "4eafe158-abff-43e9-aeae-596430c5ce21" as $scar_exiled { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $saved ability printed 1;
+  A cast $spray_saved targeting $saved;
+  A cast $scar_saved targeting $saved;
+  A cast $spray_exiled targeting $exiled;
+  A cast $scar_exiled targeting $exiled;
+}

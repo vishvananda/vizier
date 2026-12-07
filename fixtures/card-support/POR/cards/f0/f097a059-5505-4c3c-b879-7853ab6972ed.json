@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Armored Pegasus",
+  "oracle_id": "f097a059-5505-4c3c-b879-7853ab6972ed",
+  "collector_numbers": [
+    "6",
+    "6d"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.6ED.armored-pegasus",
+    "set.6ED.armored-pegasus.flying",
+    "set.POR.armored-pegasus",
+    "set.POR.armored-pegasus.flying",
+    "set.TMP.armored-pegasus",
+    "set.TMP.armored-pegasus.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.armored-pegasus",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Pegasus\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.POR.armored-pegasus.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

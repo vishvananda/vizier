@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.FEM.thorn-thallid";
+case = "Thorn Thallid grows a spore counter during upkeep and spends three to deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Thorn Thallid", "activated-ability", "counter", "damage", "upkeep"];
+covers = ["122.1", "503.1", "602.2b", "603.1", "603.2", "608.2c", "122.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thorn Thallid" as $thallid {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $a_draw_two { owner = A; zone = library; }
+  card "Mountain" as $a_draw_three { owner = A; zone = library; }
+  card "Mountain" as $a_draw_four { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $b_draw_two { owner = B; zone = library; }
+  card "Mountain" as $b_draw_three { owner = B; zone = library; }
+  card "Mountain" as $b_draw_four { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A activate $thallid ability printed 2 targeting B;
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Raptor Companion",
+  "oracle_id": "20e65887-c68c-4dc0-b74b-9ce093f40b06",
+  "collector_numbers": [
+    "19"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BBD.raptor-companion",
+    "set.RIX.raptor-companion",
+    "set.XLN.raptor-companion"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.raptor-companion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

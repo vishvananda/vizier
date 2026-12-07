@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.ICE.celestial-sword";
+case = "Celestial Sword's +3/+3 survives combat with a larger attacker, then its controller sacrifices the creature at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Celestial Sword", "activated-ability", "pump", "delayed-trigger", "end-step", "sacrifice"];
+covers = ["513.1", "602.2b", "608.2c", "603.7b", "603.7d", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Celestial Sword" as $sword {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $sword ability printed 1 targeting $target hold;
+  A block [$target -> $attacker];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

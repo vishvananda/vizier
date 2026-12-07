@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DMU.argivian-phalanx";
+case = "Argivian Phalanx discounts for creatures and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Argivian Phalanx", "affinity", "creature", "vigilance"];
+covers = ["601.2f", "601.2h", "702.20a"];
+
+state {
+  card "Argivian Phalanx" as $cast { owner = A; zone = A.hand; }
+  card "Argivian Phalanx" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $creature_one { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature_two { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature_three { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $creature_four { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $cast;
+  A attack [$attacker] at B hold;
+}

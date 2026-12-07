@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.entry-target-characteristics.excludes-source";
+case = "Toxic Scorpion requires another creature for its trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "entry-trigger", "targeting"];
+covers = ["115.1d", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, green: 1 };
+  card oracle "612ea70d-f4f2-4909-a025-218161ae1059" as $scorpion { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast $scorpion hold;
+  A pass priority;
+  B pass priority;
+  A choose for $scorpion choice 0 = $scorpion;
+}

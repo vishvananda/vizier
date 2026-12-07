@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.CON.ember-weaver";
+case = "Ember Weaver uses reach and red permanence to gain first strike and survive blocking a flyer, then loses the bonus when its red permanent leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Ember Weaver", "reach", "first-strike", "red permanent"];
+covers = ["702.7a", "702.17a"];
+
+state {
+  mana A = { white: 1 };
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Ember Weaver" as $weaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seal of Fire" as $red { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Fire" as $opponent_red { owner = B; controller = B; zone = battlefield; }
+  card "Dawn Gryff" as $small { owner = B; controller = B; zone = battlefield; }
+  card "Demystify" as $remove { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+  card "Nimbus of the Isles" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  A block [$weaver -> $flyer];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $remove targeting $red;
+  A attack [$weaver] at B hold;
+  B block [$small -> $weaver];
+}

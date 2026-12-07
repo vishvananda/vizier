@@ -1,0 +1,12 @@
+legal;
+$host.zone = B.graveyard;
+$walker.zone = B.graveyard;
+$normal.zone = A.graveyard;
+$awaken.zone = A.graveyard;
+$land.card_types = ["Artifact", "Creature", "Land"];
+$land.subtypes = ["Elemental", "Forest", "Mountain", "Plains"];
+$land.counter["+1/+1"] = 4;
+$land.power = 4;
+$land.toughness = 4;
+B.life = 16;
+stack.objects = [];

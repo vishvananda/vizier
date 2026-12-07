@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.EVE.jawbone-skulkin";
+case = "Jawbone Skulkin grants haste to a red creature so it can attack immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Jawbone Skulkin", "activated-ability", "haste", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.1", "611.2a", "702.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Jawbone Skulkin" as $skulkin {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = graveyard; }
+  mana A = { colorless: 5, black: 1 };
+}
+
+actions {
+  A cast "Zombify" as $reanimation targeting $target;
+  A activate $skulkin ability printed 1 targeting $target;
+  A attack [$target] at B hold;
+}

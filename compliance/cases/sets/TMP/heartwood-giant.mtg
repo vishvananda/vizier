@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TMP.heartwood-giant";
+case = "Heartwood Giant taps and sacrifices a Forest to deal two damage to a player or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Heartwood Giant", "activated-ability", "tap", "sacrifice", "forest", "damage", "player-or-planeswalker"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Heartwood Giant" as $player_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Heartwood Giant" as $walker_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $player_forest { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $walker_forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $player_source ability printed 1 targeting B choosing { sacrifice = $player_forest; };
+  A pass priority;
+  B pass priority;
+  A activate $walker_source ability printed 1 targeting $walker choosing { sacrifice = $walker_forest; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.battlefield_count.opponent_creature_color";
+case = "Pygmy Kavu counts black creatures controlled by opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "battlefield", "draw", "enters-battlefield"];
+covers = ["603.6a", "608.2h"];
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  card oracle "17407b73-0dbe-4a71-84ec-3aaca9651f5b" as $subject { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $borrowed { owner = A; controller = B; zone = battlefield; }
+  card oracle "749141aa-f6c4-4ad8-b146-406e68ae9b0b" as $friendly { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions { A cast $subject; }

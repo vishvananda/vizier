@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ICE.fumarole";
+case = "Fumarole pays its additional life cost and destroys a creature and a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Fumarole", "additional-cost", "destroy", "land", "targeting"];
+covers = ["115.1a", "118.3", "119.3", "601.2b", "601.2f", "608.2c", "701.8a"];
+
+state {
+  card "Fumarole" as $fumarole { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $fumarole choosing {
+    target_group 1 = [$victim];
+    target_group 2 = [$land];
+  };
+}

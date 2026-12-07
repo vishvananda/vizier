@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Isamaru, Hound of Konda",
+  "oracle_id": "cfb756dd-6fe1-430a-8f04-8b10cac62a86",
+  "collector_numbers": [
+    "113"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.CHK.isamaru-hound-of-konda",
+    "set.J22.isamaru-hound-of-konda",
+    "set.JMP.isamaru-hound-of-konda"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JMP.isamaru-hound-of-konda",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 2
+      }
+    }
+  ]
+}

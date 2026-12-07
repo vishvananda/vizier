@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.enters_draw_aura";
+case = "Spreading Seas draws exactly one card when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "draw", "trigger", "aura"];
+covers = ["121.1", "603.1", "603.2", "603.6a", "608.2h"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Spreading Seas" as $subject { owner = A; zone = hand; }
+  card "Mountain" as $bear { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject targeting $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

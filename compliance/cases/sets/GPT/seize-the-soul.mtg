@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GPT.seize-the-soul";
+case = "Seize the Soul destroys the first creature and haunts another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "boundary:recipient-root-order", "foundation", "haunt", "linked-exile", "trigger"];
+covers = ["603.2", "701.8a", "702.55a", "702.55b"];
+state {
+  mana A = { black: 2, colorless: 2 };
+  card oracle "91557f08-15b1-4e3e-90fd-cec35ed0868a" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $haunted { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $source hold targeting $first;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $haunted;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.kicker.spell_draw_unpaid";
+case = "An unpaid kicker cost leaves a spell's ordinary draw count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "kicker", "casting", "draw", "near-miss"];
+covers = ["601.2b", "608.2c", "702.33"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card "Field Research" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+}

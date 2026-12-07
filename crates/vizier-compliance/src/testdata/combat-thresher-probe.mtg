@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.BRO.combat-thresher";
+case = "Combat Thresher casts at either size, draws once per entry, and retains double strike when prototyped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "prototype", "artifact creature", "double strike", "enters the battlefield", "draw a card"];
+covers = ["117.3", "510.1", "514.2", "603.2", "702.4a", "702.160"];
+
+state {
+  card "Utopia Tree" as $advance_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Utopia Tree" as $advance_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 20; }
+  card "Combat Thresher" as $full { owner = A; controller = A; zone = hand; }
+  card "Combat Thresher" as $prototype { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+  card "Mountain" as $drawn_full { owner = A; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 9, white: 1 };
+}
+
+actions {
+  A cast $full;
+  A cast $prototype face back;
+  A attack [$advance_a] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$advance_b] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A attack [$full, $prototype] at B;
+}

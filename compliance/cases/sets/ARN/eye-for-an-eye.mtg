@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ARN.eye_for_an_eye";
+case = "Eye for an Eye reflects the chosen source's next damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Eye for an Eye", "choice", "damage", "reflection", "replacement", "source"];
+covers = ["115.1a", "120.3", "608.2c", "609.7", "614.1a", "614.9"];
+
+state {
+  mana A = { white: 2 };
+  mana B = { colorless: 8 };
+  card "Aladdin's Ring" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Eye for an Eye" as $eye;
+  A choose for $eye choice 0 = $source;
+  A pass priority;
+  B activate $source ability printed 1 targeting A;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_damage_reattached";
+case = "Damage to an enchanted creature triggers its destruction and cleans up the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage", "creature", "destroy", "trigger"];
+covers = ["303.4", "603.2", "603.3", "608.2h", "701.5a", "704.5m"];
+
+state {
+  card "Crown of the Ages" as $crown { owner = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mortal Wound" as $aura { owner = A; zone = A.hand; }
+  card "Devoted Hero" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $other { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Shock" as $shock { owner = A; zone = A.hand; }
+  mana A = { green: 1, red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A cast $shock targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A activate $crown ability printed 1 targeting $aura;
+  A choose for $crown choice 0 = $other;
+  A pass priority; B pass priority;
+}

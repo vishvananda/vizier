@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.damage_source_counter_lethal";
+case = "A lethal damage trigger cannot put a counter on its departed source or a namesake";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enrage", "counter", "departure", "parsed-oracle"];
+covers = ["603.2", "608.2h", "704.5g"];
+state {
+  mana A = { colorless: 3, red: 1 };
+  card "Fungusaur" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Fungusaur" as $other { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Flame Lash" as $damage targeting $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

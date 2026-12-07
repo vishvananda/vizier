@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MSC.winter-soldier-bucky-barnes";
+case = "Winter Soldier enters the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "enters", "tapped"];
+covers = ["614.1c"];
+
+state {
+  mana A = { white: 1 };
+  card "Winter Soldier, Bucky Barnes" as $soldier { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $soldier;
+}

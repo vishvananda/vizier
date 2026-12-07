@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.saga.main_phase";
+case = "Only the active controller adds lore at the precombat main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saga", "lore", "chapter"];
+covers = ["714.2", "714.3", "714.4", "704.5s"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a6d646e8-0d84-489b-a46a-3bd5b1141864" as $subject { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card oracle "a6d646e8-0d84-489b-a46a-3bd5b1141864" as $opposing { owner = B; controller = B; zone = battlefield; counters = {"lore": 1}; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

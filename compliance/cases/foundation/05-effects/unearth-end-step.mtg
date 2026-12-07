@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.unearth_end_step";
+case = "Etherium Abomination is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "unearth", "activated-ability", "graveyard", "delayed-trigger", "exile"];
+covers = ["602.2b", "702.84a", "603.7b"];
+
+state {
+  mana A = { colorless: 1, blue: 1, black: 1 };
+  card "Etherium Abomination" as $unearther { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $unearther ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

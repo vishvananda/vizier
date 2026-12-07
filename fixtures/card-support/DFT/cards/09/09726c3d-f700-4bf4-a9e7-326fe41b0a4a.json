@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Skybox Ferry",
+  "oracle_id": "09726c3d-f700-4bf4-a9e7-326fe41b0a4a",
+  "collector_numbers": [
+    "243",
+    "332"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.crew_combined_power",
+    "foundation.effects.crew_equipment_detaches_and_expires",
+    "foundation.effects.crew_rejects_insufficient_power",
+    "foundation.effects.cycling_generic_two",
+    "foundation.effects.cycling_near_miss"
+  ],
+  "set_cases": [
+    "set.DFT.skybox-ferry"
+  ]
+}

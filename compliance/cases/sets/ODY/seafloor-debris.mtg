@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ODY.seafloor-debris";
+case = "Seafloor Debris enters tapped, taps for blue, and sacrifices itself for a chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Seafloor Debris", "land", "enters-tapped", "mana", "activated-ability", "tap", "sacrifice", "any-color"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "305.2", "602.2b", "605.1a", "605.3a", "605.3b", "614.1c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Seafloor Debris" as $entry { owner = A; controller = A; zone = A.hand; }
+  card "Seafloor Debris" as $blue_source { owner = A; controller = A; zone = battlefield; }
+  card "Seafloor Debris" as $any_color_source { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $blue_spell { owner = A; zone = hand; }
+  card "Bandage" as $white_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $first_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $second_draw { owner = A; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  A play $entry;
+  A activate $blue_source ability printed 2;
+  A cast $blue_spell targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $any_color_source ability printed 3 producing white;
+  A cast $white_spell targeting A;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MOM.saiba-cryptomancer";
+case = "Saiba Cryptomancer flashes in, backs up another creature, and leaves it with a counter and hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Saiba Cryptomancer", "flash", "backup", "hexproof", "counter", "duration"];
+covers = ["702.8", "702.11", "702.165a", "702.165b", "702.165c", "122.1", "603.2", "611.2a"];
+
+definitions {
+  card @recipient { name = "Saiba Backup Recipient"; types = [creature]; power = 2; toughness = 3; }
+}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Saiba Cryptomancer" as $cryptomancer { owner = A; zone = hand; }
+  card @recipient as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $cryptomancer;
+  A choose for $cryptomancer choice 0 = $recipient;
+  B pass priority;
+  A pass priority;
+}

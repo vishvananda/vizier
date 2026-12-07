@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "Aven of Enduring Hope",
+  "oracle_id": "e8291185-9d87-4aa2-b7ba-d4946e5a082f",
+  "collector_numbers": [
+    "5"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.HOU.aven-of-enduring-hope",
+    "set.HOU.aven-of-enduring-hope.enters-gain-life",
+    "set.HOU.aven-of-enduring-hope.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HOU.aven-of-enduring-hope",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bird\", \"Cleric\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.HOU.aven-of-enduring-hope.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ white: 1, colorless: 4 }"
+      }
+    },
+    {
+      "case_id": "set.HOU.aven-of-enduring-hope.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

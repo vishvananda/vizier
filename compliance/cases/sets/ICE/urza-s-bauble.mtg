@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ICE.urza-s-bauble";
+case = "Urza's Bauble inspects a random card and draws at the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Urza's Bauble", "activated-ability", "draw", "hidden-information", "random", "sacrifice", "tap-cost", "upkeep"];
+covers = ["115.1c", "400.2", "503.1", "602.1", "602.2b", "608.2c", "701.21a", "701.26a"];
+
+state {
+  turn { number = 1; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $first { owner = B; controller = B; zone = hand; }
+  card "Forest" as $second { owner = B; controller = B; zone = hand; }
+  card "Plains" as $drawn { owner = A; zone = library; }
+  card "Island" as $backup_a { owner = A; zone = library; }
+  card "Swamp" as $backup_b { owner = B; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

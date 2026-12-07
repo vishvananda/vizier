@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.destroy_target_artifact_or_enchantment_resolves";
+case = "An artifact-or-enchantment destroy spell destroys the chosen permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "destroy", "enchantment", "targeting", "zone-change"];
+covers = ["115.1a", "400.3", "601.2c", "608.2c", "701.8a"];
+
+template {
+  subject @destroy_spell from "Disenchant";
+  parameters { pool = { white: 1, colorless: 1 }; target = enchantment; other = artifact; }
+}
+
+state {
+  card @destroy_spell as $spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = A; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $spell targeting $%{target};
+}

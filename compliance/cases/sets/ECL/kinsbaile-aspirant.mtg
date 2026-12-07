@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ECL.kinsbaile-aspirant";
+case = "Kinsbaile Aspirant beholds a controlled Kithkin and does not grow when it enters itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Kinsbaile Aspirant", "behold", "another creature", "until end of turn"];
+covers = ["601.2b", "601.2f", "601.2h", "603.2", "603.4", "611.3b", "701.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1 };
+  card "Kinsbaile Aspirant" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kinsbaile Aspirant" as $aspirant { owner = A; zone = hand; }
+  card "Goldmeadow Harrier" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aspirant choosing { sacrifice = $witness; };
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.KTK.molting-snakeskin";
+case = "Molting Snakeskin grants +2/+0 and regenerates its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Molting Snakeskin", "Aura", "regeneration"];
+covers = ["303.4", "611.3", "602.2", "701.15"];
+
+# Review: Existing attached-characteristic and granted-ability programs in compiler_continuous_effect/regeneration.rs and vizier-magic regeneration. Positive/one-shot proof: foundation.effects.regeneration_replaces_destruction and foundation.effects.regeneration_shields_are_one_shot.
+# Recipient impact: composes existing typed shapes; recipient support remains unverified on this base.
+
+definitions {
+  card @creature { name = "Molting Snakeskin Test Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @destroy { name = "Molting Snakeskin Destruction"; types = [instant]; oracle_text = "Destroy target creature."; }
+}
+
+state {
+  mana A = { colorless: 2, black: 2 };
+  card "Molting Snakeskin" as $aura { owner = A; controller = A; zone = hand; }
+  card @creature as $creature { owner = A; controller = A; zone = battlefield; damage = 1; }
+  card @destroy as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $creature;
+  A activate $creature ability printed 1;
+  A cast @destroy as $destroy_spell targeting $creature;
+}

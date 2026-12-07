@@ -1,0 +1,12 @@
+legal;
+$survivor.zone = battlefield;
+$survivor.counter["age"] = 1;
+$survivor.tapped = true;
+A.cards_drawn = 2;
+$drawn_one.zone = A.hand;
+$drawn_two.zone = A.library;
+$old_top.zone = A.library;
+A.library.objects = [$old_top, $drawn_two];
+$mana_one.tapped = true;
+$mana_two.tapped = true;
+stack.objects = [];

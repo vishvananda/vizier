@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.attached_land_animation";
+case = "An Aura animates a Mountain into a hasty 3/4 green Treefolk and keeps it a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "Mountain", "animation", "haste"];
+covers = ["303.4", "205.1b", "613.1e", "613.1d", "613.1f", "613.1g", "702.10a"];
+
+definitions {
+  card @aura { name = "Generic Land Animation Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant Mountain\nEnchanted Mountain is a 3/4 green Treefolk creature with haste. It's still a land."; }
+  card @mountain {
+    name = "Generic Mountain";
+    types = [land]; subtypes = [mountain]; colors = [blue];
+  }
+  card @remove { name = "Generic Animation Removal"; types = [instant]; oracle_text = "Destroy target enchantment."; }
+}
+
+state {
+  card @aura as $aura { owner = A; zone = A.hand; }
+  card @mountain as $mountain { owner = A; controller = A; zone = battlefield; }
+  card @aura as $removed_aura { owner = A; zone = A.hand; }
+  card @mountain as $restored { owner = A; controller = A; zone = battlefield; }
+  card @mountain as $untouched { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, red: 6 };
+}
+
+actions {
+  A cast $aura targeting $mountain;
+  A cast $removed_aura targeting $restored;
+  A cast @remove as $removal targeting $removed_aura;
+  A attack [$mountain] at B hold;
+}

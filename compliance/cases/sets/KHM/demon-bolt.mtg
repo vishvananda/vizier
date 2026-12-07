@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.KHM.demon-bolt";
+case = "Demon Bolt damages creatures and planeswalkers, foretells face down for two mana, and casts for red on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Demon Bolt", "damage", "planeswalker", "targeting", "foretell", "face-down", "alternative-cost"];
+covers = ["115.1a", "120.1", "608.2c", "702.143a", "702.143b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 6, colorless: 4 };
+  card "Demon Bolt" as $foretold { owner = A; controller = A; zone = hand; }
+  card "Demon Bolt" as $still_exiled { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $drawn { owner = A; zone = library; }
+  card "Pillarfield Ox" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Armored Cancrix" as $later_target { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Demon Bolt" as $bolt_creature targeting $creature;
+  A cast "Demon Bolt" as $bolt_walker targeting $walker;
+  A activate $foretold ability printed 2;
+  A activate $still_exiled ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast $foretold targeting $later_target;
+}

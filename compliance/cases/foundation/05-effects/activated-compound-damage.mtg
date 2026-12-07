@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.activated_compound_damage";
+case = "One activated ability damages its target and source controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "compound-damage", "tap-cost", "targeting"];
+covers = ["107.5", "115.1a", "120.3a", "602.1", "602.2b", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Orcish Artillery" as $artillery {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $artillery ability printed 1 targeting B;
+}

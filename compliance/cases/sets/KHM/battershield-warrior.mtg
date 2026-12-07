@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.KHM.battershield-warrior";
+case = "Battershield Warrior can boast after attacking and boosts its controller's team";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Battershield Warrior", "boast", "attack-history", "team-pump", "until-end-of-turn"];
+covers = ["702.142a", "508.1", "602.5", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  card "Battershield Warrior" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A attack [$warrior] at B hold;
+  A activate $warrior ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.NEM.air-bladder";
+case = "Air Bladder grants flying and flying-only blocking to its enchanted creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Air Bladder", "Aura", "flying", "block-only-flying"];
+covers = ["303.4", "702.9", "509.1b", "509.1i"];
+
+state {
+  card "Air Bladder" as $flying_aura { owner = A; zone = A.hand; }
+  card "Air Bladder" as $blocker_aura { owner = A; zone = A.hand; }
+  card "Amphin Cutthroat" as $flying_attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $only_flying_blocker {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $flying_aura targeting $flying_attacker;
+  A cast $blocker_aura targeting $only_flying_blocker;
+  A attack [$flying_attacker] at B hold;
+  B block [$only_flying_blocker -> $flying_attacker];
+}

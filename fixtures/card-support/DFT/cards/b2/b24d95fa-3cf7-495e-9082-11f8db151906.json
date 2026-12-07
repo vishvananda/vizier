@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Tyrox, Saurid Tyrant",
+  "oracle_id": "b24d95fa-3cf7-495e-9082-11f8db151906",
+  "collector_numbers": [
+    "149"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.DFT.tyrox-saurid-tyrant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DFT.tyrox-saurid-tyrant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Dinosaur\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 1
+      }
+    }
+  ]
+}

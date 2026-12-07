@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.KLD.skyship-stalker";
+case = "Skyship Stalker grants itself power, first strike, and haste for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Skyship Stalker", "flying", "pump", "first-strike", "haste", "activated-ability"];
+covers = ["602.2b", "611.2a", "702.7a", "702.9b", "702.10a"];
+
+state {
+  card "Skyship Stalker" as $stalker { owner = A; zone = A.hand; }
+  card "Scion of Ugin" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Skyship Stalker" as $untouched { owner = A; controller = A; zone = battlefield; }
+  card "Bane Alley Blackguard" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 5, red: 8 };
+}
+
+actions {
+  A cast "Fault Line" as $flight_probe choosing { variable x = 3; };
+  A cast $stalker;
+  A activate $stalker ability printed 2;
+  A activate $stalker ability printed 2;
+  A activate $stalker ability printed 3;
+  A activate $stalker ability printed 4;
+  A attack [$stalker] at B hold;
+  B block [$blocker -> $stalker];
+}

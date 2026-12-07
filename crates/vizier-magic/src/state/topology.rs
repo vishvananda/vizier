@@ -1,0 +1,1000 @@
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::sync::Arc;
+
+use vizier_core::{
+    ClientCommandId, DecisionId, DenseArena, EventSeq, GenerationalArena, Hash256, MatchId,
+    ObjectId, PlayerId, RngAlgorithm, RngSnapshot, StateRevision,
+};
+
+use super::turn_structure::{PhaseKind, StepKind};
+use super::{
+    BandId, CardComponentKey, CardComponentState, CombatId, ContinuationId, CounterBag,
+    DesignationSet, EffectKey, FlowId, FlowKey, GameInstanceId, GameInt, KnowledgeGrantId,
+    LastKnownKey, LastKnownState, ManaUnit, ObjectReference, OwnerBindingKey, OwnerBindingState,
+    RegionContainerId, RegionId, RegionKey, RegionState, RelationKey, RuleTag, RulesSource, SeatId,
+    StackChoices, TeamId, Timestamp, TransactionId, TriggerId, TurnId, TypedValue,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MagicState {
+    pub(crate) header: MatchHeader,
+    /// The sections a search rarely or never writes sit behind shared
+    /// pointers: a fork shares them and a write copies its own first.
+    pub(crate) participants: Arc<ParticipantState>,
+    pub(crate) root_game: GameInstanceId,
+    pub(crate) instances: super::GameInstances,
+    pub(crate) components: Arc<DenseArena<CardComponentKey, CardComponentState>>,
+    pub(crate) owner_bindings: Arc<DenseArena<OwnerBindingKey, OwnerBindingState>>,
+    pub(crate) object_directory: super::GameEntityDirectory<vizier_core::ObjectKey>,
+    pub(crate) effect_directory: super::GameEntityDirectory<EffectKey>,
+    pub(crate) relation_directory: super::GameEntityDirectory<RelationKey>,
+    pub(crate) last_known: Arc<super::LastKnownStore>,
+    pub(crate) record_schemas: Arc<BTreeMap<super::RecordSchemaId, super::RecordSchema>>,
+    pub(crate) record_directory: super::GameRecordDirectory,
+    pub(crate) scheduler: FlowScheduler,
+    pub(crate) revision: StateRevision,
+    pub(crate) next_event: EventSeq,
+    pub(crate) next_transaction: TransactionId,
+    pub(crate) next_timestamp: Timestamp,
+    pub(crate) next_trigger: TriggerId,
+    pub(crate) rng: RngSnapshot,
+    pub(crate) event_chain_hash: Hash256,
+    pub(crate) status: MatchStatus,
+    /// Which content this state has, for what is derived from it; not part
+    /// of the state's identity, equality or encoding.
+    pub(crate) memo_epoch: super::MemoEpoch,
+}
+
+/// Complete state payload exposed only for trusted serialization adapters.
+#[doc(hidden)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MagicStateRecord {
+    pub header: MatchHeader,
+    pub participants: ParticipantState,
+    pub root_game: GameInstanceId,
+    pub instances: super::GameInstances,
+    pub components: DenseArena<CardComponentKey, CardComponentState>,
+    pub owner_bindings: DenseArena<OwnerBindingKey, OwnerBindingState>,
+    pub object_directory: super::GameEntityDirectory<vizier_core::ObjectKey>,
+    pub effect_directory: super::GameEntityDirectory<EffectKey>,
+    pub relation_directory: super::GameEntityDirectory<RelationKey>,
+    pub last_known: DenseArena<LastKnownKey, LastKnownState>,
+    pub record_schemas: BTreeMap<super::RecordSchemaId, super::RecordSchema>,
+    pub record_directory: super::GameRecordDirectory,
+    pub scheduler: FlowScheduler,
+    pub revision: StateRevision,
+    pub next_event: EventSeq,
+    pub next_transaction: TransactionId,
+    pub next_timestamp: Timestamp,
+    pub next_trigger: TriggerId,
+    pub rng: RngSnapshot,
+    pub event_chain_hash: Hash256,
+    pub status: MatchStatus,
+}
+
+impl MagicState {
+    #[must_use]
+    pub const fn revision(&self) -> StateRevision {
+        self.revision
+    }
+
+    /// The epoch of this state's content, for memos keyed by it.
+    #[must_use]
+    pub(crate) fn memo_epoch_value(&self) -> u64 {
+        self.memo_epoch.get()
+    }
+
+    #[must_use]
+    pub const fn header(&self) -> &MatchHeader {
+        &self.header
+    }
+
+    #[must_use]
+    pub const fn next_event(&self) -> EventSeq {
+        self.next_event
+    }
+
+    #[must_use]
+    pub const fn event_chain_hash(&self) -> Hash256 {
+        self.event_chain_hash
+    }
+
+    #[must_use]
+    pub const fn status(&self) -> &MatchStatus {
+        &self.status
+    }
+
+    #[must_use]
+    /// Returns the root game from a validated state.
+    ///
+    /// # Panics
+    ///
+    /// Panics if an unchecked serialization record omitted the root instance.
+    pub fn root_instance(&self) -> &GameInstanceState {
+        self.instances
+            .get(self.root_game)
+            .expect("validated state has a root instance")
+    }
+
+    #[must_use]
+    pub fn root_execution(&self) -> Option<&ExecutionState> {
+        self.instances
+            .get(self.root_game)
+            .map(|instance| &instance.execution)
+    }
+
+    #[doc(hidden)]
+    #[must_use]
+    pub fn serialization_record(&self) -> MagicStateRecord {
+        // Exhaustive on purpose: new state requires a checkpoint decision.
+        let Self {
+            header,
+            participants,
+            root_game,
+            instances,
+            components,
+            owner_bindings,
+            object_directory,
+            effect_directory,
+            relation_directory,
+            last_known,
+            record_schemas,
+            record_directory,
+            scheduler,
+            revision,
+            next_event,
+            next_transaction,
+            next_timestamp,
+            next_trigger,
+            rng,
+            event_chain_hash,
+            status,
+            memo_epoch: _,
+        } = self;
+        MagicStateRecord {
+            header: header.clone(),
+            participants: ParticipantState::clone(participants),
+            root_game: *root_game,
+            instances: instances.without_indexes(),
+            components: DenseArena::clone(components),
+            owner_bindings: DenseArena::clone(owner_bindings),
+            object_directory: object_directory.clone(),
+            effect_directory: effect_directory.clone(),
+            relation_directory: relation_directory.clone(),
+            last_known: last_known.record(),
+            record_schemas: BTreeMap::clone(record_schemas),
+            record_directory: record_directory.clone(),
+            scheduler: scheduler.clone(),
+            revision: *revision,
+            next_event: *next_event,
+            next_transaction: *next_transaction,
+            next_timestamp: *next_timestamp,
+            next_trigger: *next_trigger,
+            rng: *rng,
+            event_chain_hash: *event_chain_hash,
+            status: status.clone(),
+        }
+    }
+
+    #[doc(hidden)]
+    #[must_use]
+    pub fn from_serialization_record(value: MagicStateRecord) -> Self {
+        let state = Self {
+            header: value.header,
+            participants: Arc::new(value.participants),
+            root_game: value.root_game,
+            instances: value.instances,
+            components: Arc::new(value.components),
+            owner_bindings: Arc::new(value.owner_bindings),
+            object_directory: value.object_directory,
+            effect_directory: value.effect_directory,
+            relation_directory: value.relation_directory,
+            last_known: Arc::new(value.last_known.into()),
+            record_schemas: Arc::new(value.record_schemas),
+            record_directory: value.record_directory,
+            scheduler: value.scheduler,
+            revision: value.revision,
+            next_event: value.next_event,
+            next_transaction: value.next_transaction,
+            next_timestamp: value.next_timestamp,
+            next_trigger: value.next_trigger,
+            rng: value.rng,
+            event_chain_hash: value.event_chain_hash,
+            status: value.status,
+            memo_epoch: super::MemoEpoch::fresh(),
+        };
+        state.populate_proposal_effect_index();
+        state.populate_conditional_duration_effect_index();
+        state
+    }
+}
+
+/// Returns whether two players are opponents in the selected game's team topology.
+///
+/// Players on the same team are not opponents. Players without an explicit
+/// shared team are opponents, matching the free-for-all topology default.
+#[must_use]
+pub(crate) fn players_are_opponents(
+    game: &GameInstanceState,
+    left: PlayerId,
+    right: PlayerId,
+) -> bool {
+    if left == right {
+        return false;
+    }
+    let team_for = |player| {
+        game.teams
+            .values()
+            .find_map(|team| team.members.contains(&player).then_some(team.id))
+    };
+    match (team_for(left), team_for(right)) {
+        (Some(left), Some(right)) => left != right,
+        _ => true,
+    }
+}
+
+/// Persisted state and checkpoint contract.
+///
+/// Unified history and day/night require the combined codec and hash profile.
+/// Older games retain their exact runtime; no implicit upcaster is supplied.
+pub const MTG_STATE_CODEC_VERSION: CodecVersion = CodecVersion(166);
+pub const MTG_EVENT_CODEC_VERSION: CodecVersion = CodecVersion(123);
+pub const MTG_STATE_HASH_PROFILE: u32 = 130;
+pub(crate) const SEMANTIC_SETUP_RULE: super::RuleTag = super::RuleTag(104);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct CodecVersion(pub u32);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatchHeader {
+    pub match_id: MatchId,
+    pub root_game: GameInstanceId,
+    pub engine_build: Hash256,
+    pub ruleset_hash: Hash256,
+    pub cardpack_hash: Hash256,
+    pub format_hash: Hash256,
+    pub extension_hashes: Vec<Hash256>,
+    pub rng_algorithm: RngAlgorithm,
+    pub state_codec_version: CodecVersion,
+    pub event_codec_version: CodecVersion,
+    pub state_hash_profile: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParticipantState {
+    pub seats: Vec<SeatState>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GameInstanceState {
+    pub id: GameInstanceId,
+    pub parent: Option<SuspendedParent>,
+    pub status: GameInstanceStatus,
+    pub day_night: super::DayNight,
+    pub dungeons: BTreeMap<PlayerId, super::DungeonProgress>,
+    pub players: BTreeMap<PlayerId, PlayerState>,
+    pub teams: BTreeMap<TeamId, TeamState>,
+    pub player_ring: Vec<PlayerId>,
+    pub team_ring: Vec<TeamId>,
+    pub decision_authority: BTreeMap<PlayerId, DecisionAuthority>,
+    pub regions: DenseArena<RegionKey, RegionState>,
+    pub flows: GenerationalArena<FlowKey, GameFlowState>,
+    pub designations: DesignationSet,
+    pub knowledge: KnowledgeState,
+    pub execution: ExecutionState,
+    /// What the rules read of the game's past.
+    pub rules_history: super::RulesHistory,
+    pub commander_history: super::commander::CommanderHistory,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SuspendedParent {
+    pub game: GameInstanceId,
+    pub flow: FlowId,
+    pub continuation: ContinuationId,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GameInstanceStatus {
+    Running,
+    Complete {
+        event: EventSeq,
+        outcomes: Vec<PlayerOutcome>,
+        reason: EndReason,
+    },
+    Retired {
+        event: EventSeq,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GameFlowState {
+    pub id: FlowId,
+    pub status: FlowStatus,
+    pub turn: TurnMachineState,
+    pub stack: StackState,
+    pub priority: PriorityState,
+    pub combat: Option<CombatState>,
+    pub pending_triggers: VecDeque<PendingTrigger>,
+    pub influence: InfluenceSnapshot,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FlowStatus {
+    Runnable { ticket: u64 },
+    AwaitingDecision { decision: DecisionId },
+    SuspendedBySubgame { child: GameInstanceId },
+    Complete { event: EventSeq },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct FlowAddress {
+    pub game: GameInstanceId,
+    pub flow: FlowId,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FlowScheduler {
+    /// Selected rules context, retained while its flow waits for a decision.
+    /// `current` only identifies work executing in the runnable scheduler.
+    pub active: FlowAddress,
+    pub runnable: VecDeque<FlowAddress>,
+    pub current: Option<FlowAddress>,
+    pub next_ticket: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InfluenceSnapshot {
+    pub players: BTreeSet<PlayerId>,
+    pub teams: BTreeSet<TeamId>,
+    pub policy: RuleTag,
+    pub captured_at: StateRevision,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerState {
+    pub id: PlayerId,
+    pub participation: PlayerParticipation,
+    /// Immutable setup resource, independent of life changes during play.
+    pub starting_life: GameInt,
+    pub life: GameInt,
+    pub speed: super::PlayerSpeed,
+    pub counters: CounterBag,
+    pub designations: DesignationSet,
+    pub unlimited_mana: bool,
+    pub mana: Vec<ManaUnit>,
+    pub regions: PlayerRegions,
+    pub outside_game: Vec<super::CardComponentId>,
+    pub turn_usage: PlayerTurnUsage,
+    pub failed_draw_attempts: u32,
+    pub opening_hand: super::OpeningHandState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlayerRegions {
+    pub library: RegionId,
+    pub hand: RegionId,
+    pub graveyard: RegionId,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PlayerParticipation {
+    Playing,
+    Lost { event: EventSeq, reason: EndReason },
+    Conceded { event: EventSeq },
+    Left { event: EventSeq },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerTurnUsage {
+    pub turn: TurnId,
+    pub lands_played: GameInt,
+    pub cards_drawn: GameInt,
+    pub spells_cast: GameInt,
+    pub previous_turn_spells_cast: GameInt,
+    pub nonhand_spells_cast: GameInt,
+    pub qualified_spells_cast: [GameInt; vizier_content_magic::SpellCastQualifier::ALL.len()],
+    pub attacks_declared: GameInt,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamState {
+    pub id: TeamId,
+    pub members: Vec<PlayerId>,
+    pub participation: TeamParticipation,
+    pub starting_shared_life: Option<GameInt>,
+    pub shared_life: Option<GameInt>,
+    pub counters: CounterBag,
+    pub designations: DesignationSet,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TeamParticipation {
+    Playing,
+    Lost { event: EventSeq, reason: EndReason },
+    Left { event: EventSeq },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DecisionAuthority {
+    SelfControlled,
+    ControlledBy {
+        player: PlayerId,
+        source: ObjectReference,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
+    pub turn: U,
+    pub ordinal: u64,
+    pub started_at: T,
+    /// Each player's last actual turn start in this flow. An opponent's turn
+    /// must not clear the continuous-control requirement for tap abilities.
+    /// Snapshots share these maps. Turn and upkeep entry copy the map they update.
+    pub player_turn_starts: Arc<BTreeMap<PlayerId, T>>,
+    /// Last actual upkeep and the upkeep before it, including extra upkeeps.
+    /// Echo needs the earlier boundary while the current upkeep is resolving.
+    pub player_upkeep_starts: Arc<BTreeMap<PlayerId, T>>,
+    pub previous_player_upkeep_starts: Arc<BTreeMap<PlayerId, T>>,
+    pub player: TurnPlayer,
+    /// Last normal-turn position; extra turns and departures do not advance it.
+    pub normal_turn_player: PlayerId,
+    pub phase: PhaseKind,
+    pub step: Option<StepKind>,
+    pub step_ordinal: u64,
+    pub cleanup_iteration: u32,
+    pub upcoming_turns: VecDeque<TurnGrant<R, T>>,
+    pub skipped: BTreeSet<ScheduledPart<U>>,
+    pub extra_phases: VecDeque<PhaseGrant<R, T>>,
+}
+
+impl TurnMachineState {
+    /// Records an actual entered upkeep, never a skipped or prospective step.
+    pub fn record_upkeep_start(&mut self, at: Timestamp) {
+        let player = self.player.id();
+        if let Some(previous) = Arc::make_mut(&mut self.player_upkeep_starts).insert(player, at) {
+            Arc::make_mut(&mut self.previous_player_upkeep_starts).insert(player, previous);
+        }
+    }
+}
+
+/// Retains the current turn's ring position after its player leaves (CR 800.4j).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TurnPlayer {
+    Active(PlayerId),
+    Departed(PlayerId),
+}
+
+impl TurnPlayer {
+    #[must_use]
+    pub const fn id(self) -> PlayerId {
+        match self {
+            Self::Active(player) | Self::Departed(player) => player,
+        }
+    }
+
+    #[must_use]
+    pub const fn active(self) -> Option<PlayerId> {
+        match self {
+            Self::Active(player) => Some(player),
+            Self::Departed(_) => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ScheduledPart<U = TurnId> {
+    Turn(U),
+    Phase(PhaseKind),
+    Step(StepKind),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnGrant<R = ObjectReference, T = Timestamp> {
+    pub player: PlayerId,
+    pub source: Option<R>,
+    pub created_at: T,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhaseGrant<R = ObjectReference, T = Timestamp> {
+    pub phase: PhaseKind,
+    pub source: R,
+    pub created_at: T,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PriorityState {
+    Unavailable,
+    TriggerPlacement {
+        holder: PlayerId,
+    },
+    Window {
+        holder: PlayerId,
+        started_with: PlayerId,
+        passed: Vec<PlayerId>,
+        revision: StateRevision,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StackState {
+    pub region: RegionId,
+    pub resolving: Option<ObjectReference>,
+    pub resolving_since: Option<Timestamp>,
+    /// The resolving object's controller had drawn this many cards this turn.
+    pub resolving_draw_floor: Option<u32>,
+}
+
+impl StackState {
+    /// A live object available to stages that still require its stack presence.
+    #[must_use]
+    pub const fn live_resolving(&self) -> Option<ObjectId> {
+        match &self.resolving {
+            Some(ObjectReference::Live(object)) => Some(*object),
+            Some(ObjectReference::LastKnown(_)) | None => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CombatState<C = CombatId, O = ObjectId, R = ObjectReference, E = EventSeq, B = BandId> {
+    pub id: C,
+    pub phase_owner: PlayerId,
+    pub attacking_players: Vec<PlayerId>,
+    pub defending_players: Vec<PlayerId>,
+    /// Declared direct player attacks (attacker controller, opponent), deduplicated.
+    pub player_attacks: BTreeSet<(PlayerId, PlayerId)>,
+    /// CR 508.8: declared or entered attacking in this combat, even if removed.
+    pub had_attackers: bool,
+    pub stage: CombatStage,
+    pub attackers: Vec<AttackerAssignment<O, R, E, B>>,
+    pub blockers: Vec<BlockerAssignment<O, E>>,
+    pub damage_step: Option<DamageStepState<O, R>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CombatStage {
+    Beginning,
+    AttackersDeclared,
+    BlockersDeclared,
+    Damage,
+    Complete,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DefenderRef<R = ObjectReference> {
+    Player(PlayerId),
+    Planeswalker(R),
+    Battle(R),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AttackOrigin {
+    Declared,
+    PutAttacking,
+    EffectMadeAttacking,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BlockStatus<E = EventSeq> {
+    Unblocked,
+    BecameBlocked { event: E },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttackerAssignment<O = ObjectId, R = ObjectReference, E = EventSeq, B = BandId> {
+    pub attacker: O,
+    pub controller: PlayerId,
+    pub origin: AttackOrigin,
+    pub declared_defender: DefenderRef<R>,
+    pub current_defender: Option<DefenderRef<R>>,
+    pub defending_player: PlayerId,
+    pub declared_at: E,
+    pub block_status: BlockStatus<E>,
+    pub band: Option<B>,
+    /// Unique blocker incarnations seen during this attacker's combat participation.
+    pub blockers_seen: BTreeSet<R>,
+}
+
+impl CombatState {
+    pub(crate) fn bandmates(&self, object: ObjectId) -> impl Iterator<Item = ObjectId> + '_ {
+        let band = self
+            .attackers
+            .iter()
+            .find(|attacker| attacker.attacker == object)
+            .and_then(|attacker| attacker.band);
+        self.attackers
+            .iter()
+            .filter(move |attacker| {
+                band.is_some() && attacker.band == band && attacker.attacker != object
+            })
+            .map(|attacker| attacker.attacker)
+    }
+
+    pub(crate) fn preserves_attack_history(&self, before: Option<&Self>) -> bool {
+        self.had_attackers
+            == (!self.attackers.is_empty()
+                || before.is_some_and(|before| before.id == self.id && before.had_attackers))
+    }
+
+    /// Add current blocking pairs without forgetting creatures that stopped blocking.
+    pub(crate) fn record_blockers(&mut self) {
+        let indexes = self
+            .attackers
+            .iter()
+            .enumerate()
+            .map(|(index, value)| (value.attacker, index))
+            .collect::<BTreeMap<_, _>>();
+        for blocker in &self.blockers {
+            for attacker in &blocker.attackers {
+                if let Some(index) = indexes.get(attacker) {
+                    self.attackers[*index]
+                        .blockers_seen
+                        .insert(ObjectReference::Live(blocker.blocker));
+                }
+            }
+        }
+    }
+
+    pub(crate) fn preserves_blocker_history(&self, before: Option<&Self>) -> bool {
+        let mut expected = before
+            .filter(|before| before.id == self.id)
+            .map(|before| {
+                before
+                    .attackers
+                    .iter()
+                    .map(|attacker| (attacker.attacker, attacker.blockers_seen.clone()))
+                    .collect::<BTreeMap<_, _>>()
+            })
+            .unwrap_or_default();
+        for blocker in &self.blockers {
+            for attacker in &blocker.attackers {
+                expected
+                    .entry(*attacker)
+                    .or_default()
+                    .insert(ObjectReference::Live(blocker.blocker));
+            }
+        }
+        self.attackers.iter().all(|attacker| {
+            expected.get(&attacker.attacker).map_or_else(
+                || attacker.blockers_seen.is_empty(),
+                |expected| *expected == attacker.blockers_seen,
+            )
+        })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockerAssignment<O = ObjectId, E = EventSeq> {
+    pub blocker: O,
+    pub controller: PlayerId,
+    pub attackers: Vec<O>,
+    pub origin: BlockOrigin,
+    pub declared_at: E,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BlockOrigin {
+    Declared,
+    PutBlocking,
+    EffectMadeBlocking,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DamageStepKind {
+    FirstStrike,
+    Regular,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DamageAssignmentPhase {
+    /// No assignment-time reveal separates the two groups.
+    #[default]
+    Combined,
+    Attackers,
+    /// Attacker divisions are locked before the remaining blockers assign.
+    Blockers,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DamageStepState<O = ObjectId, R = ObjectReference> {
+    pub kind: DamageStepKind,
+    pub assignment_phase: DamageAssignmentPhase,
+    pub first_step_occurred: bool,
+    pub first_step_non_strikers: Vec<O>,
+    pub assignments: Vec<CombatDamageAssignment<O, R>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CombatDamageAssignment<O = ObjectId, R = ObjectReference> {
+    pub source: O,
+    pub recipients: Vec<DamageDivision<R>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CombatDamageRecipient<R = ObjectReference> {
+    Object(R),
+    Defender(DefenderRef<R>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DamageDivision<R = ObjectReference> {
+    pub recipient: CombatDamageRecipient<R>,
+    pub amount: GameInt,
+}
+
+pub type PendingTrigger = vizier_engine::trigger::PendingTrigger<
+    TriggerId,
+    super::PendingTriggerOrigin,
+    PlayerId,
+    EventSeq,
+    Vec<TypedValue>,
+>;
+pub use vizier_engine::trigger::TriggerPlacement;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KnowledgeState {
+    pub viewers: BTreeMap<PlayerId, ViewerKnowledge>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewerKnowledge {
+    pub controlled_player_grants: Vec<ControlledPlayerKnowledgeGrant>,
+    pub object_grants: Vec<ObjectKnowledgeGrant>,
+    pub component_grants: Vec<ComponentKnowledgeGrant>,
+    pub region_grants: Vec<RegionKnowledgeGrant>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct KnowledgeMask(pub u16);
+
+impl KnowledgeMask {
+    pub const EXISTENCE: Self = Self(1 << 0);
+    pub const DEFINITION: Self = Self(1 << 1);
+    pub const FACE: Self = Self(1 << 2);
+    pub const CHARACTERISTICS: Self = Self(1 << 3);
+    pub const POSITION: Self = Self(1 << 4);
+    pub const ORDER: Self = Self(1 << 5);
+    pub const INSPECT: Self = Self(1 << 6);
+    pub const ALL: Self = Self((1 << 7) - 1);
+
+    #[must_use]
+    pub const fn contains(self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+
+    #[must_use]
+    pub const fn is_valid(self) -> bool {
+        self.0 != 0 && self.0 & !Self::ALL.0 == 0
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ControlledPlayerKnowledgeGrant {
+    pub id: KnowledgeGrantId,
+    pub game: GameInstanceId,
+    pub player: PlayerId,
+    pub source: RulesSource,
+    pub created_at: Timestamp,
+    pub duration: super::Duration,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ObjectKnowledgeGrant {
+    pub id: KnowledgeGrantId,
+    pub game: GameInstanceId,
+    pub object: ObjectId,
+    pub facts: KnowledgeMask,
+    pub source: RulesSource,
+    pub created_at: Timestamp,
+    pub duration: super::Duration,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComponentKnowledgeGrant {
+    pub id: KnowledgeGrantId,
+    pub game: GameInstanceId,
+    pub component: super::CardComponentId,
+    pub facts: KnowledgeMask,
+    pub source: RulesSource,
+    pub created_at: Timestamp,
+    pub duration: super::Duration,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegionKnowledgeGrant {
+    pub id: KnowledgeGrantId,
+    pub game: GameInstanceId,
+    pub region: RegionId,
+    pub container: Option<RegionContainerId>,
+    pub identity_epoch: u64,
+    pub facts: KnowledgeMask,
+    pub source: RulesSource,
+    pub created_at: Timestamp,
+    pub duration: super::Duration,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ExecutionState {
+    Ready,
+    Running {
+        flow: FlowId,
+        transaction: TransactionState,
+    },
+    AwaitingDecision {
+        flow: FlowId,
+        transaction: TransactionState,
+        decision: DecisionState,
+        continuation: Box<ContinuationState>,
+    },
+    /// Resolution waits across child commands, independently of their
+    /// transactions and revision-fenced decisions.
+    SuspendedBySubgame {
+        flow: FlowId,
+        child: GameInstanceId,
+        source: ObjectReference,
+        controller: PlayerId,
+        result_players: vizier_content_magic::SubgameResultPlayers,
+        continuation: Box<ContinuationState>,
+    },
+    BoundaryWork {
+        flow: FlowId,
+        stage: BoundaryStage,
+    },
+    Faulted {
+        flow: Option<FlowId>,
+        code: RuleTag,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransactionState {
+    pub id: TransactionId,
+    pub command: ClientCommandId,
+    pub base_revision: StateRevision,
+    pub staged_events: Vec<EventSeq>,
+    pub proposals: Vec<EventProposal>,
+    pub consumed_replacements: BTreeSet<super::EffectId>,
+    pub rng_checkpoint: RngSnapshot,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EventProposal {
+    pub source: super::RulesSource,
+    pub kind: EventProposalKind,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EventProposalKind {
+    Damage(super::DamageEvent),
+    LifeChange {
+        game: GameInstanceId,
+        player: PlayerId,
+        amount: GameInt,
+    },
+    ZoneChange(super::ZoneChangeBatch),
+    DrawCards {
+        game: GameInstanceId,
+        player: PlayerId,
+        count: u32,
+    },
+    CounterChange {
+        subject: CounterSubject,
+        kind: super::CounterKindId,
+        amount: GameInt,
+    },
+    CreateToken {
+        game: GameInstanceId,
+        controller: PlayerId,
+        definition: vizier_content_magic::TokenDefId,
+        destination: super::ObjectLocation,
+        count: u32,
+    },
+    Discard {
+        object: ObjectId,
+    },
+    TapState {
+        object: ObjectId,
+        tapped: bool,
+    },
+}
+
+impl EventProposalKind {
+    #[must_use]
+    pub const fn proposal_kind(&self) -> vizier_rules::ProposalKind {
+        match self {
+            Self::Damage(_) => vizier_rules::ProposalKind::Damage,
+            Self::LifeChange { .. } => vizier_rules::ProposalKind::LifeChange,
+            Self::ZoneChange(_) => vizier_rules::ProposalKind::ZoneMove,
+            Self::DrawCards { .. } => vizier_rules::ProposalKind::Draw,
+            Self::CounterChange { .. } => vizier_rules::ProposalKind::CounterChange,
+            Self::CreateToken { .. } => vizier_rules::ProposalKind::CreateToken,
+            Self::Discard { .. } => vizier_rules::ProposalKind::Discard,
+            Self::TapState { .. } => vizier_rules::ProposalKind::TapState,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CounterSubject {
+    Object(ObjectId),
+    Player {
+        game: GameInstanceId,
+        player: PlayerId,
+    },
+    Team {
+        game: GameInstanceId,
+        team: TeamId,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DecisionState {
+    pub id: DecisionId,
+    pub kind: RuleTag,
+    pub subject: PlayerId,
+    pub authority: PlayerId,
+    pub choices: Vec<TypedValue>,
+    pub expected_revision: StateRevision,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ContinuationState {
+    pub id: ContinuationId,
+    pub program: vizier_content_magic::ProgramId,
+    pub instruction: u32,
+    pub frames: Vec<u32>,
+    pub registers: Vec<TypedValue>,
+    pub live_objects: Vec<ObjectId>,
+    pub semantic_work: u64,
+    pub choices: Option<StackChoices>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundaryStage {
+    StateBasedActions,
+    TriggerCollection,
+    TriggerPlacement,
+    PriorityGrant,
+    SubgameReturn,
+    Evaluation,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MatchStatus {
+    InProgress,
+    Ended {
+        event: EventSeq,
+        outcomes: Vec<PlayerOutcome>,
+        reason: EndReason,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlayerOutcome {
+    pub player: PlayerId,
+    pub result: WinLossDraw,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WinLossDraw {
+    Win,
+    Loss,
+    Draw,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EndReason {
+    LifeTotal,
+    EmptyLibrary,
+    Concession,
+    Rule(RuleTag),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SeatState {
+    pub seat: SeatId,
+    pub player: PlayerId,
+}

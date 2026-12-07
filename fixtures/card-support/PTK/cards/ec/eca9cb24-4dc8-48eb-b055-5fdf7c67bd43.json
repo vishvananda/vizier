@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Barbarian Horde",
+  "oracle_id": "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43",
+  "collector_numbers": [
+    "101"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.PTK.barbarian-horde"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.barbarian-horde",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Barbarian\", \"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

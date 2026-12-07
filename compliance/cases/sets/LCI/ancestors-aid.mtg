@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.LCI.ancestors-aid";
+case = "Ancestors' Aid gives its target power and first strike, then its Treasure pays for a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient impact: compiler::composed_temporary_pump composes existing typed
+# continuous-effect and CreateToken proposals. Foundation positive/negative proof:
+# foundation.effects.temporary_pump_treasure.expires and
+# foundation.effects.temporary_pump_treasure.illegal_target. Native resolution,
+# target departure and cleanup are covered; PlayerView admission is unverified.
+tags = ["set:LCI", "Ancestors' Aid", "target", "first-strike", "until-end-of-turn", "treasure"];
+covers = ["601.2", "608.2c", "611.2a", "702.7a", "111.10a", "605.3a", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Serra Angel" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Dwarven Trader" as $second_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, colorless: 1 };
+  card "Serra Angel" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancestors' Aid" as $aid { owner = A; controller = A; zone = A.hand; }
+  card "Reach Through Mists" as $payment { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aid targeting $target;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast $payment;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [$second_attacker] at A hold;
+  A block [$target -> $second_attacker];
+}

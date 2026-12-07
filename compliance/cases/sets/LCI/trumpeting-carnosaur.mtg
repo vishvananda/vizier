@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.LCI.trumpeting-carnosaur";
+case = "Trumpeting Carnosaur discovers, discards itself for damage, and tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Trumpeting Carnosaur", "discover", "discard", "damage", "trample"];
+covers = ["120.3", "602.2", "603.3", "608.2b", "701.8", "701.57", "702.19a"];
+
+state {
+  card "Trumpeting Carnosaur" as $discover_source { owner = A; controller = A; zone = hand; }
+  card "Trumpeting Carnosaur" as $discard_source { owner = A; controller = A; zone = hand; }
+  card "Trumpeting Carnosaur" as $walker_source { owner = A; controller = A; zone = hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+  card "Trumpeting Carnosaur" as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $damage_target { owner = B; controller = B; zone = battlefield; }
+  card "Willow Elf" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $untouched; card "Kjeldoran Skycaptain" as $hit; card "Serpent Generator" as $expensive; card "Maze of Ith" as $land; }
+  mana A = { colorless: 8, red: 4 };
+}
+
+actions {
+  A activate $discard_source ability printed 3 targeting $damage_target hold;
+  A pass priority;
+  B pass priority;
+  A activate $walker_source ability printed 3 targeting $walker;
+  A cast $discover_source hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $discover_source choice 0 = [];
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 1, B: 6];
+}

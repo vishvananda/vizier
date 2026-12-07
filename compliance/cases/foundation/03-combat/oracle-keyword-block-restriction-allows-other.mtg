@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.combat.oracle_keyword_block_restriction_allows_other";
+case = "An Oracle keyword blocking restriction allows a flying blocker without the forbidden keyword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking-restriction", "keyword-filter", "horsemanship"];
+covers = ["509.1b", "702.31a"];
+
+state {
+  card "Taoist Mystic" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Envoy" as $blocker { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

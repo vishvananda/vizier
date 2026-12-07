@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.draw_without_scry";
+case = "Drawing a card does not grant a scry choice or reorder the remaining library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "hidden-zone", "library", "near-miss", "scry"];
+covers = ["401.2", "608.2c", "701.22a"];
+
+state {
+  card "Archivist" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $first;
+  }
+}
+
+actions { A activate $source ability printed 1; }

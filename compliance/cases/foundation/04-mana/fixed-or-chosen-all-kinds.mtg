@@ -1,0 +1,111 @@
+compliance = 3;
+id = "foundation.mana.fixed_or_chosen_all_kinds";
+case = "Thriving lands pay for spells of every color, and colorless mana pays a colorless requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "chosen-color"];
+covers = ["106.1a", "106.3", "614.12", "605.1a", "605.3b"];
+
+state {
+  card "Fastbond" as $permission { owner = A; controller = A; zone = battlefield; }
+  card "Amulet of Vigor" as $amulet { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $generic_source { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Citadel" as $colorless_source { owner = A; controller = A; zone = battlefield; }
+  card "Fortress Crab" as $target { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Forest" as $first_draw; card "Island" as $second_draw; }
+  mana A = { colorless: 0 };
+  card "Thriving Heath" as $sfixed0 { owner = A; zone = A.hand; }
+  card "Holy Day" as $pfixed0 { owner = A; zone = A.hand; }
+  card "Thriving Heath" as $schosen0 { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $pchosen0 { owner = A; zone = A.hand; }
+  card "Thriving Isle" as $sfixed1 { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $pfixed1 { owner = A; zone = A.hand; }
+  card "Thriving Isle" as $schosen1 { owner = A; zone = A.hand; }
+  card "Darkness" as $pchosen1 { owner = A; zone = A.hand; }
+  card "Thriving Moor" as $sfixed2 { owner = A; zone = A.hand; }
+  card "Darkness" as $pfixed2 { owner = A; zone = A.hand; }
+  card "Thriving Moor" as $schosen2 { owner = A; zone = A.hand; }
+  card "Shock" as $pchosen2 { owner = A; zone = A.hand; }
+  card "Thriving Bluff" as $sfixed3 { owner = A; zone = A.hand; }
+  card "Shock" as $pfixed3 { owner = A; zone = A.hand; }
+  card "Thriving Bluff" as $schosen3 { owner = A; zone = A.hand; }
+  card "Fog" as $pchosen3 { owner = A; zone = A.hand; }
+  card "Thriving Grove" as $sfixed4 { owner = A; zone = A.hand; }
+  card "Fog" as $pfixed4 { owner = A; zone = A.hand; }
+  card "Thriving Grove" as $schosen4 { owner = A; zone = A.hand; }
+  card "Holy Day" as $pchosen4 { owner = A; zone = A.hand; }
+}
+actions {
+  A play $sfixed0;
+  A choose for $sfixed0 choice 0 = 2;
+  A pass priority; B pass priority;
+  A activate $sfixed0 ability printed 3 producing white;
+  A cast $pfixed0;
+  A play $schosen0;
+  A choose for $schosen0 choice 0 = 2;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $schosen0 ability printed 3 producing blue;
+  A cast $pchosen0 targeting A;
+  A play $sfixed1;
+  A choose for $sfixed1 choice 0 = 3;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $sfixed1 ability printed 3 producing blue;
+  A cast $pfixed1 targeting A;
+  A play $schosen1;
+  A choose for $schosen1 choice 0 = 3;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $schosen1 ability printed 3 producing black;
+  A cast $pchosen1;
+  A play $sfixed2;
+  A choose for $sfixed2 choice 0 = 4;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $sfixed2 ability printed 3 producing black;
+  A cast $pfixed2;
+  A play $schosen2;
+  A choose for $schosen2 choice 0 = 4;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $schosen2 ability printed 3 producing red;
+  A cast $pchosen2 targeting B;
+  A play $sfixed3;
+  A choose for $sfixed3 choice 0 = 5;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $sfixed3 ability printed 3 producing red;
+  A cast $pfixed3 targeting B;
+  A play $schosen3;
+  A choose for $schosen3 choice 0 = 5;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $schosen3 ability printed 3 producing green;
+  A cast $pchosen3;
+  A play $sfixed4;
+  A choose for $sfixed4 choice 0 = 1;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $sfixed4 ability printed 3 producing green;
+  A cast $pfixed4;
+  A play $schosen4;
+  A choose for $schosen4 choice 0 = 1;
+  A choose for $permission choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $schosen4 ability printed 3 producing white;
+  A cast $pchosen4;
+  A activate $generic_source ability printed 1;
+  A activate $colorless_source ability printed 2;
+  A cast "Spatial Contortion" as $colorless_payment targeting $target;
+}

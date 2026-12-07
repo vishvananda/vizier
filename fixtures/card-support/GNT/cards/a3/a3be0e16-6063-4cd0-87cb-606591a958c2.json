@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "name": "Snare Thopter",
+  "oracle_id": "a3be0e16-6063-4cd0-87cb-606591a958c2",
+  "collector_numbers": [
+    "57"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.GNT.snare-thopter",
+    "set.GNT.snare-thopter.flying",
+    "set.GNT.snare-thopter.haste",
+    "set.KLD.snare-thopter",
+    "set.KLD.snare-thopter.flying",
+    "set.KLD.snare-thopter.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GNT.snare-thopter",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 3,
+        "subtypes": "[\"Thopter\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.GNT.snare-thopter.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.GNT.snare-thopter.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

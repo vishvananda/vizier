@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.speed.source_departs";
+case = "Player speed and its inherent trigger survive losing the keyword permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "start-your-engines", "speed"];
+covers = ["702.179", "603.2", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { black: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 21; }
+  card "The Speed Demon" as $engine { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $first { owner = A; zone = library; }
+  card "Swamp" as $second { owner = A; zone = library; }
+  card "Plains" as $third { owner = A; zone = library; }
+}
+actions {
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast "Murder" as $destroy targeting $engine hold;
+  B pass priority; A pass priority;
+  A cast "Shock" as $loss targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.movement_results.tokens_excluded";
+case = "Blood Money creates a tapped Treasure for each nontoken creature destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "destruction", "movement-result", "boundary:recipient-root-order"];
+covers = ["111.2", "111.7", "608.2h", "701.8a"];
+
+state {
+  mana A = { colorless: 6, white: 1, black: 2 };
+  card oracle "75f5d372-4ff9-430c-8302-72472439e0d2" as $spell { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $soldiers { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $soldiers;
+  A cast $spell;
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Cylian Elf",
+  "oracle_id": "2d425f5d-326f-46f8-ab84-852b01db4adb",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ALA.cylian-elf"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.cylian-elf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Elf\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

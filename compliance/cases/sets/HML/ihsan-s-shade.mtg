@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.HML.ihsan-s-shade";
+case = "Ihsan's protection prevents white-source damage and allows black-source damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Ihsan's Shade", "protection", "white", "damage-prevention"];
+covers = ["120.3", "608.2c", "615.1a", "702.16e"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Ihsan's Shade" as $ihsan { owner = A; controller = A; zone = battlefield; }
+  card "Cowl Prowler" as $witness { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Fault Line" as $sweep { owner = B; controller = B; zone = hand; }
+  card "Fault Line" as $black_sweep { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1, black: 1, red: 4, colorless: 6 };
+}
+
+actions {
+  B cast $sweep hold choosing { variable x = 5; };
+  B cast "Purelace" as $paint_white targeting $sweep;
+  B cast $black_sweep hold choosing { variable x = 1; };
+  B cast "Deathlace" as $paint_black targeting $black_sweep;
+}

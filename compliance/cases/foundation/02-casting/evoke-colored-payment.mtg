@@ -1,0 +1,14 @@
+compliance = 5;
+id = "foundation.evoke.colored_payment";
+case = "Evoke requires its printed colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "evoke", "casting", "sacrifice"];
+covers = ["702.74a", "601.2b", "603.6a"];
+
+state {
+  card oracle "127795e6-3f0e-4318-95ad-ccb1912580ac" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { green: 1 };
+}
+actions { A cast $subject choosing { mode_group 1 = [mode 2]; }; }

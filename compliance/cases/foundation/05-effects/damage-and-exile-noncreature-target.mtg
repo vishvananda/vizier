@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.damage_and_exile_noncreature_target";
+case = "Chosen-X damage reduces a noncreature planeswalker's loyalty and lets it regenerate a later destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "planeswalker", "regeneration", "variable-cost"];
+covers = ["120.3c", "608.2c", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, white: 1, black: 2, colorless: 3 };
+  card oracle "92d6af2f-728e-4e41-87cb-5c90878a2f2f" as $spell { owner = A; zone = A.hand; }
+  card oracle "963e36de-b803-417f-8166-4d328d358203" as $reknit { owner = A; zone = A.hand; }
+  card oracle "d902074a-2a2b-42b7-a1e5-750862c64fbe" as $walker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$walker];
+    variable x = 1;
+  };
+  A cast $reknit targeting $walker;
+  A cast oracle "03df6a57-37c9-46d3-83b3-4a6240100714" as $destroy targeting $walker;
+}

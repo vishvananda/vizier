@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.geardrake_unearth_sacrifice_exile";
+case = "A sacrificed unearthed artifact is exiled and still triggers Gleaming Geardrake";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "unearth", "replacement", "counter"];
+covers = ["603.2", "701.17a", "702.84a"];
+state {
+  mana A = { colorless: 2 };
+  card oracle "af294df7-f8a0-4d52-88cb-086678463970" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; }
+  card oracle "c87ff8e8-a3da-4848-9881-fbc896acf7c5" as $thopter { owner = A; zone = graveyard; }
+}
+actions {
+  A activate $thopter ability printed 2;
+  A activate $altar ability printed 1 choosing { sacrifice = $thopter; };
+}

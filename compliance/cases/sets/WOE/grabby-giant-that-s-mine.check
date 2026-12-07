@@ -1,0 +1,16 @@
+legal;
+$main.zone = battlefield;
+$main.power = 4;
+$main.toughness = 4;
+$flyer.zone = B.graveyard;
+$adventure.zone = exile;
+$artifact.zone = A.graveyard;
+$land.zone = A.graveyard;
+$first_drawn.zone = A.hand;
+$second_drawn.zone = A.hand;
+$created_token_1.zone = absent;
+$payment.zone = A.graveyard;
+A.life = 20;
+B.life = 20;
+stack.objects = [];
+$undrawn.zone = A.library;

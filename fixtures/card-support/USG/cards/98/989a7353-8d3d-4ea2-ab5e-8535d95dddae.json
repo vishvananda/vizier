@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Serra Zealot",
+  "oracle_id": "989a7353-8d3d-4ea2-ab5e-8535d95dddae",
+  "collector_numbers": [
+    "46"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.USG.serra-zealot",
+    "set.USG.serra-zealot.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.serra-zealot",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.USG.serra-zealot.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

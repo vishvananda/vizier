@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.WOE.faerie-dreamthief";
+case = "Faerie Dreamthief surveils on entry, blocks a flyer, and exiles itself from the graveyard to draw and lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Faerie Dreamthief", "flying", "surveil", "enters", "graveyard-activation", "draw", "life-loss"];
+covers = ["603.1", "603.2", "608.2c", "121.2a", "119.3", "701.25a", "702.9a"];
+
+# Recipient impact: Composes flying, entry surveil, and the existing fixed
+# draw/life shape (compiler_fixed_draw_life.rs). This case exercises the
+# surveil suspension, graveyard-to-exile payment, resolution, and flying block;
+# linked entry_surveil_one_keep supplies the negative graveyard-choice branch.
+# Recipient support is unverified; native evidence does not establish PlayerView
+# admission. No new representation or recipient mapping is introduced.
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  player A { life = 20; }
+  card "Faerie Dreamthief" as $dreamthief { owner = A; controller = A; zone = A.hand; }
+  card "Faerie Dreamthief" as $grave_dreamthief { owner = A; zone = A.graveyard; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Faerie Dreamthief" as $defender { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $drawn;
+    card "Urza's Bauble" as $surveilled;
+  }
+}
+
+actions {
+  A cast $dreamthief hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $dreamthief choice 0 = ordered [$surveilled];
+  A activate $grave_dreamthief ability printed 3;
+  A attack [$flyer] at B hold;
+  B block [$defender -> $flyer];
+}

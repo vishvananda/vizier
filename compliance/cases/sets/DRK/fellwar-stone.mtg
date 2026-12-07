@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DRK.fellwar-stone";
+case = "Fellwar Stone uses an opponent's Forest to pay for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Fellwar Stone", "activated-ability", "artifact", "land", "mana"];
+covers = ["106.1a", "106.3", "605.1a", "605.3a", "605.3b"];
+
+state {
+  card "Fellwar Stone" as $stone { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A activate $stone ability printed 1 producing green;
+  A cast "Willow Elf" as $spell;
+}

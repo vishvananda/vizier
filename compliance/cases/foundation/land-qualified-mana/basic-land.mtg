@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.land-qualified-mana.basic-land";
+case = "Star Compass asks only lands with the Basic supertype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-ability", "basic-land"];
+covers = ["106.7", "205.4c", "605.3b"];
+
+state {
+  mana A = {};
+  card oracle "b5e9599f-9561-4e3f-9904-9a4dab98cabb" as $first { owner = A; zone = battlefield; }
+  card oracle "b5e9599f-9561-4e3f-9904-9a4dab98cabb" as $second { owner = A; zone = battlefield; }
+  card oracle "f15fb0cc-8e96-4f03-94d0-b51410415afd" as $nonbasic { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $first ability printed 2;
+  A play $plains;
+  A activate $second ability printed 2 producing white;
+}

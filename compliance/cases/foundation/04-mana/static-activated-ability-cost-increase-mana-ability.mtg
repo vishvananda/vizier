@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.mana.static_activated_ability_cost_increase_mana_ability";
+case = "An activated-ability cost increase applies to a mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "cost-increase", "mana", "mana-ability", "static-ability"];
+covers = ["105.2", "118.8", "602.2b", "604.1", "605.1a", "605.3a", "605.3b", "611.3b"];
+
+state {
+  card "Gloom" as $gloom { owner = B; controller = B; zone = battlefield; }
+  card "Paradise Mantle" as $mantle { owner = A; controller = A; zone = battlefield; }
+  card "Nyxborn Shieldmate" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $mantle ability printed 2 targeting $source;
+  A activate $source ability printed 3 producing red;
+  A cast "Dwarven Trader" as $consumer;
+}

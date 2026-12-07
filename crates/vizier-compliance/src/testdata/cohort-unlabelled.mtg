@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.cohort.unlabelled";
+case = "An unlabelled activation uses exactly the same Ally tap cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cohort", "parsed-oracle"];
+covers = ["207.2c", "302.6", "602.2b", "701.21"];
+
+# Recipient impact: reuses typed Exhaust controlled-subtype payments and ordinary
+# tap, life and draw programs. Owners: compiler_activated_cost.rs,
+# compiler_activated_cohort.rs and compiler_fixed_draw_life.rs.
+# Native proof includes paid costs before resolution and payment near misses.
+# Recipient support is unverified on this base; native proof is not admission.
+definitions {
+  card @source { name = "Generic Cooperation Subject"; types = [creature]; subtypes = [ally]; power = 2; toughness = 3; oracle_text = "{T}, Tap an untapped Ally you control: You gain 2 life."; }
+  card @ally { name = "Generic Allied Assistant"; types = [creature]; subtypes = [ally]; power = 1; toughness = 1; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @ally as $assistant { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $assistant;
+  A activate $source ability printed 1 choosing { sacrifice = $assistant; };
+}

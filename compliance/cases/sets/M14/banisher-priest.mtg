@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M14.banisher-priest";
+case = "Banisher Priest exiles an opponent's creature until the Priest leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Banisher Priest", "creature", "enters", "trigger", "exile", "opponent", "until-leaves", "owner"];
+covers = ["302.6", "400.7", "603.2", "603.3d", "610.3", "701.11a"];
+
+state {
+  card "Armored Warhorse" as $retained_target { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $target { owner = A; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $own_creature { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 6, colorless: 4, black: 2 };
+}
+
+actions {
+  A cast "Banisher Priest" as $retaining_priest;
+  A choose for $retaining_priest choice 0 = $retained_target;
+  A pass priority;
+  B pass priority;
+  A cast "Banisher Priest" as $priest;
+  A choose for $priest choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $priest;
+  A pass priority;
+  B pass priority;
+}

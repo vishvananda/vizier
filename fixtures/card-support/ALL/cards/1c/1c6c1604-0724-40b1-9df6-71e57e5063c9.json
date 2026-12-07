@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Kjeldoran Escort",
+  "oracle_id": "1c6c1604-0724-40b1-9df6-71e57e5063c9",
+  "collector_numbers": [
+    "7a",
+    "7b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.banding_bands_with_nonbander"
+  ],
+  "set_cases": [
+    "set.ALL.kjeldoran-escort",
+    "set.ALL.kjeldoran-escort.banding"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALL.kjeldoran-escort",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ALL.kjeldoran-escort.banding",
+      "template": "foundation.combat.banding_bands_with_nonbander",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+compliance = 3;
+id = "set.MH2.gargadon";
+case = "Gargadon waits four own upkeeps, casts free and immediately tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Gargadon", "suspend", "haste", "trample"];
+covers = ["702.62", "702.19a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A, B, A, B, A, B, A]; }
+  zone A.library bottom_to_top {
+    card "Forest" as $a_draw_1;
+    card "Forest" as $a_draw_2;
+    card "Forest" as $a_draw_3;
+    card "Forest" as $a_draw_4;
+    card "Forest" as $a_draw_5;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $b_draw_1;
+    card "Forest" as $b_draw_2;
+    card "Forest" as $b_draw_3;
+    card "Forest" as $b_draw_4;
+    card "Forest" as $b_draw_5;
+  }
+  mana A = { colorless: 1, red: 1 };
+  card "Gargadon" as $suspended { owner = A; controller = A; zone = hand; }
+  card "Barbarian Horde" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $suspended ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $suspended choice 0 = $suspended;
+  A pass priority;
+  B pass priority;
+  A attack [$suspended] at B hold;
+  B block [$blocker -> $suspended];
+  A assign combat_damage from $suspended = [$blocker: 3, B: 4];
+}

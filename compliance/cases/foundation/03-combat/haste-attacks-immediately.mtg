@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.combat.haste_attacks_immediately";
+case = "A creature with haste can attack during the turn it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "haste", "summoning-sickness", "class-template"];
+covers = ["302.6", "508.1c", "702.10", "702.10a", "702.10b", "702.10c"];
+
+template {
+  subject @sprinter from "Raging Goblin";
+}
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  card @sprinter as $sprinter { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast "Zombify" as $reanimation targeting $sprinter;
+  A attack [$sprinter] at B hold;
+  A pass priority;
+  B pass priority;
+}

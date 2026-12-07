@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Storm Shaman",
+  "oracle_id": "65e07c0f-4eff-4b38-9785-63684d67c0d8",
+  "collector_numbers": [
+    "81a",
+    "81b"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.7ED.storm-shaman",
+    "set.7ED.storm-shaman.activated-pump"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Ogre Taskmaster",
+  "oracle_id": "5604f04e-fd72-41bf-906f-eb89d4a3475d",
+  "collector_numbers": [
+    "203",
+    "203★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_block_rejects_block"
+  ],
+  "set_cases": [
+    "set.7ED.ogre-taskmaster",
+    "set.7ED.ogre-taskmaster.cant-block",
+    "set.8ED.ogre-taskmaster",
+    "set.8ED.ogre-taskmaster.cant-block",
+    "set.MMQ.ogre-taskmaster",
+    "set.MMQ.ogre-taskmaster.cant-block",
+    "set.P02.ogre-taskmaster",
+    "set.P02.ogre-taskmaster.cant-block"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.ogre-taskmaster",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Ogre\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.7ED.ogre-taskmaster.cant-block",
+      "template": "foundation.combat.intrinsic_cant_block_rejects_block",
+      "bindings": {}
+    }
+  ]
+}

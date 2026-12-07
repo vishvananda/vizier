@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ALA.sedraxis-specter";
+case = "Sedraxis Specter flies, unearths with haste, forces one discard, and exiles on departure and at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Sedraxis Specter", "flying", "unearth", "haste", "combat", "discard", "exile"];
+covers = ["702.9a", "702.84a", "702.10a", "510.2", "701.9a", "603.7b", "614.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sedraxis Specter" as $specter { owner = A; zone = graveyard; }
+  card "Sedraxis Specter" as $departing { owner = A; zone = graveyard; }
+  card "Sedraxis Specter" as $ordinary { owner = A; zone = battlefield; }
+  card "Urza's Bauble" as $own { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = B; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = B; zone = hand; }
+  mana A = { black: 2, colorless: 3, red: 2, blue: 1 };
+  card "Unsummon" as $bounce { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A activate $specter ability printed 3;
+  A activate $departing ability printed 3;
+  A cast "Fault Line" as $probe choosing { variable x = 1; };
+  A cast $bounce targeting $departing;
+  A attack [$specter] at B;
+  B choose for $specter choice 0 = $discard;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $specter choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

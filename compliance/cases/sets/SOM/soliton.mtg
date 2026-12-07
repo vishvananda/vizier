@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOM.soliton";
+case = "Soliton pays blue mana to untap itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Soliton", "activated-ability", "untap"];
+covers = ["602.1", "602.2b", "608.2c", "701.26b"];
+
+state {
+  card "Soliton" as $soliton {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Soliton" as $other {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $soliton ability printed 1;
+}

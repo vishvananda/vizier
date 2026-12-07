@@ -1,0 +1,15 @@
+legal;
+$source.zone = battlefield;
+$source.power = 2;
+$source.toughness = 2;
+$source.damage = 0;
+$ally_vampire.zone = battlefield;
+$ally_vampire.power = 3;
+$ally_vampire.toughness = 3;
+$ally_vampire.damage = 0;
+$non_vampire.zone = A.graveyard;
+$opponent_vampire.zone = A.graveyard;
+$source_blocker.zone = B.graveyard;
+$ally_blocker.zone = B.graveyard;
+B.life = 20;
+stack.objects = [];

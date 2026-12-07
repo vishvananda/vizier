@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.VOW.massive-might";
+case = "Massive Might gives a target creature +2/+2 and trample until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Massive Might", "temporary-pump", "trample"];
+covers = ["608.2c", "611.2a", "702.19"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 1 };
+  card "Massive Might" as $spell { owner = A; zone = hand; }
+  card "Alaborn Trooper" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A assign combat_damage from $target = [$blocker: 2, B: 2];
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.effects.investigate_rider_survive_the_night_expires";
+case = "Survive the Night grants power and indestructible through the turn and investigates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Survive the Night", "pump", "indestructible", "duration", "investigate"];
+covers = ["608.2c", "611.2a", "701.16a", "702.12a"];
+
+
+state {
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $protected { owner = A; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $damage_protected { owner = A; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $expired { owner = A; zone = hand; }
+
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e8fcc7ff-6274-4130-a3a5-99f545eeee30" as $spell { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9dadeecc-1d4b-4799-9ac9-4ca492006e46" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 7, black: 6 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A cast $protected targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A cast $damage_protected targeting $target;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $expired targeting $target;
+}

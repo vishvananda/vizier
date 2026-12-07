@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Archery Training",
+  "oracle_id": "acab4fa9-d9ab-4a89-a50f-0cee9d7ca0c3",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.granting_counter_damage",
+    "foundation.effects.granting_counter_independent_copies",
+    "foundation.effects.granting_counter_optional_decline",
+    "foundation.effects.granting_counter_rejects_idle_target",
+    "foundation.effects.granting_counter_retains_departed_aura",
+    "foundation.effects.sacrifice_source_damage_blocking_creature"
+  ],
+  "set_cases": [
+    "set.UDS.archery-training"
+  ]
+}

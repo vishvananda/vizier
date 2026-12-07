@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Brimstone Dragon",
+  "oracle_id": "b20302d9-eb45-4895-9597-cf3af1abce56",
+  "collector_numbers": [
+    "92"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.P02.brimstone-dragon",
+    "set.P02.brimstone-dragon.flying",
+    "set.P02.brimstone-dragon.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.brimstone-dragon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Dragon\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.P02.brimstone-dragon.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.P02.brimstone-dragon.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

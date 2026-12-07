@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Titanic Growth",
+  "oracle_id": "61e09dd9-7870-48c2-9177-d6abc3162692",
+  "collector_numbers": [
+    "187"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.M12.titanic-growth",
+    "set.M12.titanic-growth.spell-pump-target"
+  ]
+}

@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ULG.grim-monolith";
+case = "Grim Monolith adds three colorless mana, untaps for four, and stays tapped through its controller's untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Grim Monolith", "activated-ability", "colorless-mana", "untap-step"];
+covers = ["106.1", "602.2b", "605.1a", "701.17a"];
+
+state {
+  mana A = { white: 3, blue: 1 };
+  card "Craw Wurm" as $witness1 { owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $witness2 { owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $witness3 { owner = B; controller = B; zone = battlefield; }
+
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Grim Monolith" as $mana_monolith { owner = A; controller = A; zone = battlefield; }
+  card "Grim Monolith" as $skip_monolith { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Grim Monolith" as $untap_monolith { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Spatial Contortion" as $payment { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana B = { green: 4 };
+}
+
+actions {
+  B pass priority;
+  A activate $mana_monolith ability printed 2;
+  A cast $payment targeting $witness1 hold;
+  A payment spend colorless; A payment spend white; A payment commit;
+  A cast "Spatial Contortion" as $payment2 targeting $witness2 hold;
+  A payment spend colorless; A payment spend white; A payment commit;
+  A cast "Spatial Contortion" as $payment3 targeting $witness3 hold;
+  A payment spend colorless; A payment spend white; A payment commit;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  B activate $untap_monolith ability printed 3;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

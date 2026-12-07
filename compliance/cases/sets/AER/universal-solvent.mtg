@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.AER.universal-solvent";
+case = "Universal Solvent sacrifices itself to destroy a target permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Universal Solvent", "activated-ability", "mana", "tap", "sacrifice", "destroy", "permanent", "targeting"];
+covers = ["115.1a", "602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  card "Universal Solvent" as $solvent { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $permanent { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 7 };
+}
+
+actions {
+  A activate $solvent ability printed 1 targeting $permanent;
+  A pass priority;
+  B pass priority;
+}

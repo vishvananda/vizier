@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.BNG.hold-at-bay";
+case = "Hold at Bay prevents exactly the next 7 damage to its targeted player this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Hold at Bay", "instant", "target", "damage", "prevention", "next", "this-turn"];
+covers = ["115.1a", "120.3", "601.2c", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  mana A = { colorless: 1, white: 1 };
+  card "Gigantosaurus" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast "Hold at Bay" as $hold_at_bay targeting A;
+  B pass priority;
+  A pass priority;
+  B attack [$attacker] at A;
+}

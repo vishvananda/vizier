@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.AER.enraged-giant";
+case = "Enraged Giant improvises its cast, attacks with haste, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Enraged Giant", "improvise", "haste", "trample"];
+covers = ["601.2g", "601.2h", "702.10a", "702.19a", "702.126"];
+
+state {
+  mana A = { red: 1 };
+  card "Enraged Giant" as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $artifact1 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact2 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact3 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact4 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact5 { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, B: 2];
+}

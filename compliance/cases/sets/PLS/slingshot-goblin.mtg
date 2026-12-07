@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.PLS.slingshot-goblin";
+case = "Slingshot Goblin deals 2 damage to a blue creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "activated-ability", "damage", "blue-creature", "restriction", "tap"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+  card "Slingshot Goblin" as $goblin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lumengrid Warden" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $goblin ability printed 1 targeting $target;
+}

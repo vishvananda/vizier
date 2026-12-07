@@ -1,0 +1,15 @@
+legal;
+$early.zone = battlefield;
+$early.counter["+1/+1"] = absent;
+$early.power = 1;
+$early.toughness = 1;
+$subject.zone = battlefield;
+$subject.counter["+1/+1"] = 2;
+$subject.power = 3;
+$subject.toughness = 3;
+B.life = 15;
+stack.objects = [];
+$subject.tapped = true;
+$blocker.zone = battlefield;
+
+$lure.zone = battlefield;

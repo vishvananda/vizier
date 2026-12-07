@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entry-target-mill.controller-target";
+case = "Merrow Witsniper may target its controller and mills just the top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mill", "targeting"];
+covers = ["603.3d", "608.2b", "701.17a"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "79f8378a-fb50-4178-be53-b6926bc1cba5" as $mill { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $untouched;
+  }
+}
+
+actions {
+  A cast $mill hold;
+  A pass priority; B pass priority;
+  A choose for $mill choice 0 = A;
+  A pass priority; B pass priority;
+}

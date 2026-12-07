@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.kinship.decline_reveal";
+case = "Declining to reveal a matching card prevents the kinship payoff";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:kinship-decline-reveal", "kinship", "upkeep", "library", "reveal"];
+covers = ["207.2c", "503.1", "603.2", "608.2c", "701.16a"];
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "ea7d5ada-78ac-405b-887e-b262e4935bd3" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d16d2451-1c21-4a6b-8a4a-40ac8cd9fe08" as $top { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = false;
+}

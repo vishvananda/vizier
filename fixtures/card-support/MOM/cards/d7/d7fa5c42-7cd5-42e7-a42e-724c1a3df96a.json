@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Aerial Boost",
+  "oracle_id": "d7fa5c42-7cd5-42e7-a42e-724c1a3df96a",
+  "collector_numbers": [
+    "2"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.grant_flying_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.MOM.aerial-boost"
+  ]
+}

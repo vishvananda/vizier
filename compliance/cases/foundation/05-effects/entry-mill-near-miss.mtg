@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.entry_mill_near_miss";
+case = "Another creature entering does not trigger a waiting source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "mill", "entry-trigger"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.13a"];
+
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "2f72f111-450a-4da2-81fd-cbc4f9c1ef9d" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $other { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card0;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card1;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $card3;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $untouched { owner = B; zone = library; }
+}
+actions { A cast $other; }

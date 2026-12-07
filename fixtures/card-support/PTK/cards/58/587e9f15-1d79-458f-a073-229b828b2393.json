@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Shu Grain Caravan",
+  "oracle_id": "587e9f15-1d79-458f-a073-229b828b2393",
+  "collector_numbers": [
+    "26"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.PTK.shu-grain-caravan",
+    "set.PTK.shu-grain-caravan.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.shu-grain-caravan",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.shu-grain-caravan.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ white: 1, colorless: 2 }"
+      }
+    }
+  ]
+}

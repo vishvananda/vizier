@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.RTR.golgari-decoy";
+case = "Golgari Decoy scavenges for two counters and all able creatures block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Golgari Decoy", "all able blockers", "scavenge", "power counters", "sorcery only"];
+covers = ["509.1a", "509.1b", "702.97a", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Golgari Decoy" as $decoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Golgari Decoy" as $scavenge_source { owner = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, green: 2 };
+}
+
+actions {
+  A activate $scavenge_source ability printed 2 targeting $target;
+  A attack [$decoy] at B hold;
+  B block [$first -> $decoy, $second -> $decoy];
+  A assign combat_damage from $decoy = [$first: 1, $second: 1];
+}

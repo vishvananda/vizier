@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.VOW.torens-fist-of-the-angels";
+case = "Torens triggers only for another creature spell and its Human Soldier trains independently";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Torens, Fist of the Angels", "training", "combat", "trigger"];
+covers = ["603.2", "701.6", "702.149a"];
+
+state {
+  mana B = { blue: 1 };
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Torens, Fist of the Angels" as $subject { owner = A; controller = A; zone = A.hand; }
+  card "Ordinary Bear" as $companion { owner = A; controller = A; zone = A.hand; }
+  mana A = { green: 2, white: 2, colorless: 5 };
+}
+actions {
+  A cast $subject;
+  A cast "Whitesun's Passage" as $blank;
+  A pass priority;
+  B cast "Zealous Guardian" as $intruder;
+  A cast $companion;
+  A attack [$subject, $companion, $created_token_1] at B hold;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

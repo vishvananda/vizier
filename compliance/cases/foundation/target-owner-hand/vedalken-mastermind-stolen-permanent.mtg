@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.target_owner_hand.vedalken_mastermind_stolen_permanent";
+case = "Vedalken Mastermind can return a permanent it controls for another owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-owner-hand", "activated-ability", "controller", "boundary:recipient-root-order", "persistence:owner-hand-activation"];
+covers = ["115.1c", "400.3", "602.2b", "608.2b", "608.2c"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "1ba85537-6dc2-459e-8850-619b41c0a881" as $source {
+    owner = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $target { owner = B; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

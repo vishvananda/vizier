@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.TMP.soltari-emissary";
+case = "Soltari Emissary gains shadow to block a shadow attacker, then expires before next-turn combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Soltari Emissary", "activation", "shadow", "combat", "until-end-of-turn"];
+covers = ["509.1b", "602.2b", "608.2c", "611.2a", "702.28a", "702.28b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Soltari Emissary" as $emissary {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Soltari Foot Soldier" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Soltari Emissary" as $expiring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 3 };
+  card "Balduvian Bears" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plains" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $expiring ability printed 1 hold;
+  A activate $emissary ability printed 1 hold;
+  A activate $emissary ability printed 1 hold;
+  A block [$emissary -> $attacker];
+  A attack [$expiring] at B hold;
+  B block [$ground -> $expiring];
+}

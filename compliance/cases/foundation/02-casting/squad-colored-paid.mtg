@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.squad.colored_paid";
+case = "Squad repeats the full colored cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["squad", "casting", "copy", "additional-cost"];
+covers = ["601.2b", "601.2f", "702.157a", "707.2"];
+
+state {
+  card oracle "da4bf807-93f3-41b7-8bfd-aa63a551754e" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 4, green: 3 };
+}
+actions {
+  A cast $subject choosing { choice 0 = 2; };
+}

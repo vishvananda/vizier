@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.combat.ninjutsu_end_of_combat";
+case = "Ninjutsu remains available during the end of combat step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "ninjutsu", "combat", "activated-ability", "return-to-hand"];
+covers = ["702.49a", "702.49b", "702.49c", "508.4", "509.1h"];
+
+
+state {
+  card oracle "1e79b7bf-8a2d-4585-81d0-755dce78a4ea" as $ninja { owner = A; controller = A; zone = hand; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, black: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $ninja ability printed 1 choosing { sacrifice = $attacker; };
+}

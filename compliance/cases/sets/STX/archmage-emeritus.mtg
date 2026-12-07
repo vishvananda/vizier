@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.STX.archmage-emeritus";
+case = "Archmage Emeritus responds to matching casts and copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "magecraft", "cast", "copy", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "707.10"];
+
+state {
+  mana A = { green: 1, red: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Archmage Emeritus" as $subject { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $draw4;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A cast "Hornet Sting" as $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast "Fork" as $copy targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Scorching Spear" as $other targeting B;
+}

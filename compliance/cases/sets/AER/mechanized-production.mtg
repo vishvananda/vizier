@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.AER.mechanized-production";
+case = "Mechanized Production copies its enchanted artifact and wins with eight matching artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Mechanized Production", "Aura", "upkeep", "copy", "artifact", "win"];
+covers = ["303.4", "603.2", "603.7", "706.2", "104.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, blue: 2 };
+  card "Tormod's Crypt" as $drawA { owner = A; zone = library; }
+  card "Tormod's Crypt" as $drawB { owner = B; zone = library; }
+  card "Mechanized Production" as $production { owner = A; zone = hand; }
+  card "Tormod's Crypt" as $artifact1 { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $artifact2 { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $artifact3 { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $artifact4 { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $artifact5 { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $artifact6 { owner = A; controller = A; zone = battlefield; }
+  card "Tormod's Crypt" as $artifact7 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $production targeting $artifact1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "hash_domains": {
+    "command_trace": "vizier-card-scale-command-trace-v1 over persisted production commands",
+    "event_chain": "MagicState event chain under the current event codec"
+  },
+  "cases": [
+    {
+      "cluster": "destruction replacement",
+      "card": "Regeneration",
+      "case": "compliance/cases/sets/2ED/activated-regeneration.mtg",
+      "command_trace_hash": "3d5a5a4f6cdb67eae516df35c39ae9585f5dae83c109e8aae15dccbd209cc22f",
+      "event_chain_hash": "0d9998d87632d14302a01d82cfdfe1c38f2bfe2f4a2c0c0a1b2ceb92dbd58b83"
+    },
+    {
+      "cluster": "linked reanimation",
+      "card": "Animate Dead",
+      "case": "compliance/cases/sets/2ED/animate-dead-reanimates.mtg",
+      "command_trace_hash": "8642ec91150f5051fac720b193a550a30b9f4965e8e78a30318d005b05a0477e",
+      "event_chain_hash": "9a735d6f342c47e5bfbb37a4feb3111d8963c155fdbb48def36085d8e107c856"
+    },
+    {
+      "cluster": "APNAP equalization",
+      "card": "Balance",
+      "case": "compliance/cases/sets/2ED/balance.mtg",
+      "command_trace_hash": "a3288c3dd626a2205750c7a454b6d2bdc204869c28393b38590f1a2efd9b9541",
+      "event_chain_hash": "2463ea8f42eb96589233573ba07dde18a9510d368360307ead0d56993592e9d2"
+    },
+    {
+      "cluster": "conditional delayed destruction",
+      "card": "Berserk",
+      "case": "compliance/cases/sets/2ED/berserk.mtg",
+      "command_trace_hash": "c8a17ebf80cc4d9a1c0c5084d382edd025c46cf943b1a963f69965d55d1dd161",
+      "event_chain_hash": "535ec2ba4a5b7bf14b25f2f5b1ef805996aa9d276df9450e7534617044b4acac"
+    },
+    {
+      "cluster": "combat declaration replacement",
+      "card": "Camouflage",
+      "case": "compliance/cases/sets/2ED/camouflage.mtg",
+      "command_trace_hash": "6f6892b5664e106558d861925b5fa3c79a80ae2791735bc37a6e1af4232a8137",
+      "event_chain_hash": "0fd096e464ccda459061aa70550e186883a390afbd06ef3a04f1a5ba20ff6766"
+    },
+    {
+      "cluster": "temporary mana permission",
+      "card": "Channel",
+      "case": "compliance/cases/sets/2ED/channel.mtg",
+      "command_trace_hash": "7e3d1a729e113757f5f64bd33d86f741691d950154c91ceceaa6c585944748bc",
+      "event_chain_hash": "e74af759e7440ced1cb246d7dc17f2c28f5e098084f3464b2a24952e6a825b0e"
+    },
+    {
+      "cluster": "optional permanent choice",
+      "card": "Chaos Orb",
+      "case": "compliance/cases/sets/2ED/chaos-orb.mtg",
+      "command_trace_hash": "5b377bc6c00e7ddbf65ac7e44dd756520d5b5935070016cd0a466d8be91d1114",
+      "event_chain_hash": "752f234d3949fa86ca8096bbd0da222139b0663a3d6c605345ae0c376bebe11e"
+    },
+    {
+      "cluster": "end-of-combat delayed destruction",
+      "card": "Cockatrice",
+      "case": "compliance/cases/sets/2ED/cockatrice-destroys-non-wall-at-end-of-combat.mtg",
+      "command_trace_hash": "fc18bb65dff92bb71c9499b598f14a2133e7848db86217df697573c79e780e6e",
+      "event_chain_hash": "5b785b42a0a40b40d84380875b4c858890d8de0a2a53774012cbcdc194816eb6"
+    },
+    {
+      "cluster": "marked-land upkeep and cleanup",
+      "card": "Cyclopean Tomb",
+      "case": "compliance/cases/sets/2ED/cyclopean-tomb-marks-land.mtg",
+      "command_trace_hash": "a45e9e27f86eb90c6a3355d4b8b36d00a50986d12d169afb93d43c22b5ca0144",
+      "event_chain_hash": "d59c46af862d102a26b92a647a0affe638f9afc2b14427cbfe50221fca0323d7"
+    },
+    {
+      "cluster": "damage exile replacement",
+      "card": "Disintegrate",
+      "case": "compliance/cases/sets/2ED/disintegrate.mtg",
+      "command_trace_hash": "2ec864d0cf7514205a1bdfa392efe0fa96a565c56add57b441f3b0340389055e",
+      "event_chain_hash": "0f0cae7b8374412ce1b29b94e0fba134c58fac4f8bf437d5ea4692b88e14cc0b"
+    },
+    {
+      "cluster": "activation-count delayed sacrifice",
+      "card": "Dragon Whelp",
+      "case": "compliance/cases/sets/2ED/dragon-whelp.mtg",
+      "command_trace_hash": "84aa124ca470a0046bb45f92683bdeb4969be2035a856c904b0d7f4dd3de6df4",
+      "event_chain_hash": "6bfc368b25e1d4f29fe3bfa6da88b17547b43e3fb843faeaf305d04773d421da"
+    },
+    {
+      "cluster": "bounded drain",
+      "card": "Drain Life",
+      "case": "compliance/cases/sets/2ED/drain-life.mtg",
+      "command_trace_hash": "cd30b4b34d8476e74b4cad7b5ee196d158a63e7d3df78014a3e2e1bcec3ce4e5",
+      "event_chain_hash": "9086dc356fa3dbed0474fa749d2fd0404e223292b60752ad40566e1f4958cdc0"
+    },
+    {
+      "cluster": "ordered mana activations",
+      "card": "Drain Power",
+      "case": "compliance/cases/sets/2ED/drain-power.mtg",
+      "command_trace_hash": "310f9c8f5ab5707bfe3b7b07e34871436acb8f6b0ab5768d0ca57d3d09258ced",
+      "event_chain_hash": "56a68ae03d92513b18e0358fa95d4e028afce32bcb4233de647e7a0dfff32251"
+    },
+    {
+      "cluster": "face-down casting replacement",
+      "card": "Illusionary Mask",
+      "case": "compliance/cases/sets/2ED/illusionary-mask.mtg",
+      "command_trace_hash": "6b821ef81070c91d9f12b25cd66489ce221eabf7a17a5f05564f51bcc77b8ccc",
+      "event_chain_hash": "909b5d3d018ab7737968191c87d82ed74d421493442aaf6af6ccf7fe829b7c9e"
+    },
+    {
+      "cluster": "linked aura reattachment",
+      "card": "Kudzu",
+      "case": "compliance/cases/sets/2ED/kudzu.mtg",
+      "command_trace_hash": "bd544f1c3fda6c4f18aa43ff947cef4d8ad462cdae6abce2fc17d0c22142e37a",
+      "event_chain_hash": "0726ebb033c1b8df8b2364f8dc0d4b7a217e3747707de4bddb1ce71cd690f564"
+    },
+    {
+      "cluster": "life and loss replacement",
+      "card": "Lich",
+      "case": "compliance/cases/sets/2ED/lich.mtg",
+      "command_trace_hash": "eb434a56951278dacb9e85e23be0a6f26db4e7e434b3ae0d372cbf13d9b74a74",
+      "event_chain_hash": "13ddcb53390ebd4c79c22ae596b33e7c5497d5d0038dd20a33adb6034470fdf1"
+    },
+    {
+      "cluster": "mana activation sweep",
+      "card": "Mana Short",
+      "case": "compliance/cases/sets/2ED/mana-short.mtg",
+      "command_trace_hash": "b3445ff95959dde64847b33f5ee1013cb367f0c151b4873c869efe09311b429b",
+      "event_chain_hash": "2bfb43c92987d99967425a61a08368cab3790cd74a6ca78902a1073e788c3601"
+    },
+    {
+      "cluster": "hidden zone reorder",
+      "card": "Natural Selection",
+      "case": "compliance/cases/sets/2ED/natural-selection.mtg",
+      "command_trace_hash": "ef4951cebf70cfc59ebe3473bcf38e3fb69b030d64ce250d664f645932504210",
+      "event_chain_hash": "8e38d071e8444dbd7449f4eca250ad8db40357d23dbce772b0b280bcfef5d265"
+    },
+    {
+      "cluster": "graveyard upkeep condition",
+      "card": "Nether Shadow",
+      "case": "compliance/cases/sets/2ED/nether-shadow.mtg",
+      "command_trace_hash": "3958838f65ce81e20f113624599779a03d6caff6f5c88963002bc6cfbd36a092",
+      "event_chain_hash": "f8487dd8774c731b791b039ab2b0d3b61e4980e26e1a33d32acfbe2d443077ab"
+    },
+    {
+      "cluster": "combat pile restriction",
+      "card": "Raging River",
+      "case": "compliance/cases/sets/2ED/raging-river.mtg",
+      "command_trace_hash": "36eae1f3fc1343338aabc43e12911cf2ad50a56c1eca15e2c1f0537dcb6b02ea",
+      "event_chain_hash": "4b0bd117536f5d56a538881094a807006c7c46b01f59c2b945faf966b4d9d8c3"
+    },
+    {
+      "cluster": "sacrifice payment",
+      "card": "Sacrifice",
+      "case": "compliance/cases/sets/2ED/sacrifice-adds-mana-value.mtg",
+      "command_trace_hash": "10c8b90bdb4608675d17f6aaf810605ce401399803300593fd756795b8bd054a",
+      "event_chain_hash": "05976f79ef84c05781e703340b624ac3c9e6b2bf8e3b6ad7ac6f143c030c1381"
+    },
+    {
+      "cluster": "end-step attack condition",
+      "card": "Siren's Call",
+      "case": "compliance/cases/sets/2ED/sirens-call.mtg",
+      "command_trace_hash": "a9a78fd8f1ba7dbf825d7e206eb16f36725d2919098bf722fbc92f7158fd6d20",
+      "event_chain_hash": "f2239380cec891f3a60970d06700b41ac1435006d0d0c2fdf027c1f0bccf1c6a"
+    },
+    {
+      "cluster": "chosen land mass damage",
+      "card": "Volcanic Eruption",
+      "case": "compliance/cases/sets/2ED/volcanic-eruption.mtg",
+      "command_trace_hash": "20040577e6f40b57e9283893c7230ca350c88dae78da271530e4f7b31dd6ca26",
+      "event_chain_hash": "144670d46fa779a1ebd9da235b1f84fffff492f7345207415c8a91de09407e45"
+    },
+    {
+      "cluster": "temporary decision authority",
+      "card": "Word of Command",
+      "case": "compliance/cases/sets/2ED/word-of-command.mtg",
+      "command_trace_hash": "622ea3cad6272bb0ea7d5d6fd60585a980ef3b0c08695a7583cd4723cb83fcb3",
+      "event_chain_hash": "7c8737618162498bd70ea87aa26bf61dbb155bef940268ca6e3cdd08a3c6b01f"
+    }
+  ]
+}

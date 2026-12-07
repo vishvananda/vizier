@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.hellbent.shadow_empty";
+case = "Shadow depends on the controller hand and requires matching blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c70526a6-9071-4f34-b5fb-9d075021f667" as $subject { counters = {"+0/+2": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

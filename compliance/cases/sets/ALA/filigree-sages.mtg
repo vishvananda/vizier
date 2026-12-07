@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ALA.filigree-sages";
+case = "Filigree Sages untaps a target artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Filigree Sages", "activated-ability", "artifact", "untap"];
+covers = ["602.2b", "608.2c", "701.21a"];
+
+state {
+  card "Filigree Sages" as $sages { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { colorless: 2, blue: 1 };
+}
+
+actions {
+  A activate $sages ability printed 1 targeting $artifact;
+}

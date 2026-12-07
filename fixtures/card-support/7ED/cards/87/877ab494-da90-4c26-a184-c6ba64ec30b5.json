@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Skyshroud Falcon",
+  "oracle_id": "877ab494-da90-4c26-a184-c6ba64ec30b5",
+  "collector_numbers": [
+    "45",
+    "45★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.7ED.skyshroud-falcon",
+    "set.7ED.skyshroud-falcon.flying",
+    "set.7ED.skyshroud-falcon.vigilance",
+    "set.STH.skyshroud-falcon",
+    "set.STH.skyshroud-falcon.flying",
+    "set.STH.skyshroud-falcon.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.skyshroud-falcon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.7ED.skyshroud-falcon.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.7ED.skyshroud-falcon.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

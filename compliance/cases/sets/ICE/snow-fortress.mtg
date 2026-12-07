@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ICE.snow-fortress";
+case = "Snow Fortress pumps itself and damages a nonflying creature attacking its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Snow Fortress", "activated-ability", "attacking", "defender", "damage", "flying", "power-toughness", "targeting"];
+covers = ["115.1a", "120.3", "302.6", "508.1", "602.2b", "608.2c", "611.2a", "613.4c", "702.3a"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 5 };
+  card "Snow Fortress" as $fortress {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A activate $fortress ability printed 2;
+  B pass priority;
+  A activate $fortress ability printed 3;
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $fortress ability printed 4 targeting $attacker;
+}

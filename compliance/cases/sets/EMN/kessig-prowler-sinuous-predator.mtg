@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.EMN.kessig-prowler-sinuous-predator";
+case = "Kessig Prowler transforms into Sinuous Predator and can be blocked by one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Kessig Prowler", "Sinuous Predator", "transform", "activated-ability", "can't-be-blocked-by-more-than-one"];
+covers = ["701.28a", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 4 };
+  card "Kessig Prowler // Sinuous Predator" as $prowler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloom Pangolin" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Gloom Pangolin" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $prowler ability printed 1;
+  A attack [$prowler] at B hold;
+  B block [$first -> $prowler];
+}

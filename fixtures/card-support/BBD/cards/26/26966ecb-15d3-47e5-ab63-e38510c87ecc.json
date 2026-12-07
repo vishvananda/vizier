@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Charging Rhino",
+  "oracle_id": "26966ecb-15d3-47e5-ab63-e38510c87ecc",
+  "collector_numbers": [
+    "192"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.blocker_limit_allows_one",
+    "foundation.combat.blocker_limit_allows_unblocked",
+    "foundation.combat.blocker_limit_band_rejects_indirect_second_blocker",
+    "foundation.combat.blocker_limit_does_not_limit_other_attacker",
+    "foundation.combat.blocker_limit_mandatory_blocks_allows_one",
+    "foundation.combat.blocker_limit_menace_allows_only_unblocked",
+    "foundation.combat.blocker_limit_rejects_two",
+    "foundation.combat.blocker_limit_unrestricted_allows_two"
+  ],
+  "set_cases": [
+    "set.POR.charging-rhino"
+  ]
+}

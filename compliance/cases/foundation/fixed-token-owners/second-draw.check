@@ -1,0 +1,10 @@
+legal;
+A.hand.objects = [$first, $second, $third];
+A.library.objects = [];
+battlefield.objects = [$source, $created_token_1, $created_token_2];
+$created_token_1.owner = A;
+$created_token_1.subtypes = ["Rat"];
+$created_token_1.colors = [black];
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Rat"];
+stack.objects = [];

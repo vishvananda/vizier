@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Cold-Water Snapper",
+  "oracle_id": "457e4a49-c8fe-4e1d-a4b4-7a880a47f58d",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.DOM.cold-water-snapper",
+    "set.DOM.cold-water-snapper.hexproof"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DOM.cold-water-snapper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 4,
+        "subtypes": "[\"Turtle\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.DOM.cold-water-snapper.hexproof",
+      "template": "foundation.effects.hexproof_opponent_spell",
+      "bindings": {}
+    }
+  ]
+}

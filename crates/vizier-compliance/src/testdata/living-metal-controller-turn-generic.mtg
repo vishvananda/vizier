@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.living_metal.controller_turn";
+case = "Living metal adds Creature only to battlefield sources whose controller is active, even without Vehicle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living-metal", "type-change", "controller-turn"];
+covers = ["702.161a", "613.1d"];
+
+definitions {
+  card @metal { name = "Generic Living Metal Vehicle"; types = [artifact]; subtypes = [vehicle]; power = 3; toughness = 4; oracle_text = "Living metal (During your turn, this Vehicle is also a creature.)"; }
+  card @plain { name = "Generic Plain Vehicle"; types = [artifact]; subtypes = [vehicle]; power = 3; toughness = 4; }
+  card @other { name = "Generic Nonvehicle Living Metal"; types = [enchantment]; power = 2; toughness = 3; oracle_text = "Living metal"; }
+}
+state {
+  card @metal as $active { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @metal as $opponent { owner = B; controller = B; zone = battlefield; }
+  card @metal as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card @metal as $lent { owner = A; controller = B; zone = battlefield; }
+  card @plain as $plain { owner = A; controller = A; zone = battlefield; }
+  card @other as $other { owner = A; controller = A; zone = battlefield; }
+  card @metal as $hand { owner = A; zone = hand; }
+  card @metal as $grave { owner = A; zone = graveyard; }
+}
+actions {
+  A attack [$active] at B;
+}

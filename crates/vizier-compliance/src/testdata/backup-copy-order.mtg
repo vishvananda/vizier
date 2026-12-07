@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.backup.backup_copy_order";
+case = "A creature entering as a copy retains backup and its printed keyword boundary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "backup", "counter", "trigger", "copy"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "608.2b", "611.2a", "707.2"];
+
+definitions {
+  card @copy { name = "Generic Backup Copy"; types = [creature]; power = 0; toughness = 0; oracle_text = "You may have this creature enter as a copy of any creature on the battlefield."; }
+  card @subject {
+    name = "Generic Backup Guide"; types = [creature]; power = 2; toughness = 3;
+    oracle_text = "Flying\nBackup 2\nVigilance";
+  }
+  card @recipient { name = "Generic Backup Recipient"; types = [creature]; power = 2; toughness = 4; }
+  card @blocker { name = "Generic Backup Blocker"; types = [artifact, creature]; power = 0; toughness = 10; }
+}
+
+state {
+  card @subject as $subject { owner = B; controller = B; zone = battlefield; }
+  card @copy as $copy { owner = A; zone = hand; }
+  card @recipient as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $copy;
+  A choose for $copy choice 0 = $subject;
+  A choose for $copy choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A attack [$recipient] at B hold;
+  B block [$blocker -> $recipient];
+}

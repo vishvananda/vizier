@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.entwine.three_modes";
+case = "Entwine three modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["entwine", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.42a"];
+
+definitions {
+  card @subject { name = "Generic Entwine Life Spell"; mana_cost = [colored blue 1]; types = [instant]; oracle_text = "Choose one —\n• You gain 2 life.\n• You gain 3 life.\n• You gain 4 life.\nEntwine {2}"; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 3, mode 1, mode 2]; };
+}

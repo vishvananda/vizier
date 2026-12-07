@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.PLC.uktabi-drake";
+case = "Uktabi Drake proves its combat keywords and pays its printed echo cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Uktabi Drake", "flying", "haste", "echo", "upkeep", "payment"];
+covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "702.9a", "702.10a", "702.30a"];
+
+# Recipient impact: composes existing keyword and compiler_echo.rs trigger/payment shapes.
+# Native echo proof: foundation.turn.echo_paid_preserves_source and foundation.turn.echo_declined_sacrifices_source. Recipient support is unverified on this base.
+state {
+  card "Uktabi Drake" as $attacker { owner = A; controller = A; zone = battlefield; }
+  card "Uktabi Drake" as $source { owner = B; controller = B; zone = battlefield; }
+  card "Aven Envoy" as $flyer { counters = {"+0/+1": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { green: 2, colorless: 1 };
+}
+
+actions {
+  A attack [$attacker, $flyer] at B hold;
+  B block [$source -> $flyer];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

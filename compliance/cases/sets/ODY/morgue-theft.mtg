@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ODY.morgue-theft";
+case = "Morgue Theft returns a creature card from its controller's graveyard to hand after normal casting and flashback, then is exiled after the second cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Morgue Theft", "flashback", "graveyard", "return-to-hand", "exile"];
+covers = ["601.2a", "601.2b", "608.2c", "702.34a"];
+
+state {
+  card "Morgue Theft" as $flashback { owner = A; controller = A; zone = hand; }
+  card "Leopard-Spotted Jiao" as $target { owner = A; controller = A; zone = graveyard; }
+  card "Leopard-Spotted Jiao" as $first { owner = A; controller = A; zone = graveyard; }
+  mana A = { colorless: 5, black: 2 };
+}
+
+actions {
+  A cast $flashback as $normal targeting $first;
+  A cast $flashback as $cast targeting $target;
+}

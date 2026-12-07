@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DRK.season-of-the-witch";
+case = "Season of the Witch destroys eligible untapped nonattackers at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Season of the Witch", "enchantment", "upkeep", "payment", "end-step", "destroy", "combat"];
+covers = ["119.3", "503.1", "508.1", "511.1", "603.1", "603.2", "603.3", "701.7"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Season of the Witch" as $season {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $idle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Barbary Apes" as $recent;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

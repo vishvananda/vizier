@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.next-spell-copy.teach-by-example-inactive-controller";
+case = "Teach by Example watches its controller during another player’s turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "delayed-trigger", "spell-copy", "boundary:recipient-root-order"];
+covers = ["603.7a", "603.7b", "603.7d", "707.10c"];
+
+state {
+  mana B = { blue: 1, red: 2 };
+  card oracle "d85ba214-fa05-44ca-a7f9-ab2c5dc07962" as $setup { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $setup;
+  A pass priority;
+  B cast $first targeting A hold;
+  B pass priority; A pass priority;
+  B choose for $setup choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

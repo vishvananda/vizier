@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.combat.pack_tactics_entry_defender";
+case = "Pack tactics chooses the entering creature defender independently";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "pack-tactics", "trigger", "persistence:pack-tactics-entry-defender", "boundary:recipient-root-order"];
+covers = ["207.2c", "508.1", "603.4", "608.2c"];
+
+state {
+  card "Minion of the Mighty" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Craw Wurm" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Razorfield Thresher" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Murder" as $removal { owner = B; zone = hand; }
+  card "Tiamat's Fanatics" as $dragon { owner = A; zone = hand; }
+  card "Dragon-Scarred Bear" as $wrong { owner = A; zone = hand; }
+  card "Chandra, Novice Pyromancer" as $walker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject, $ally] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = $dragon;
+  checkpoint;
+  A choose for $subject choice 0 = $walker;
+  checkpoint;
+  B block [];
+}

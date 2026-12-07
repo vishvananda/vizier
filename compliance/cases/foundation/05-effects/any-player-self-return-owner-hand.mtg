@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.any_player_self_return_owner_hand";
+case = "Either player can pay to return a creature controlled by another player to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "any-player", "owner-hand", "zone-change"];
+covers = ["400.3", "602.2a", "602.2b", "608.2c"];
+
+state {
+  card "Quicksilver Wall" as $first { owner = A; controller = B; zone = battlefield; }
+  card "Quicksilver Wall" as $second { owner = B; controller = A; zone = battlefield; }
+  mana A = { white: 4 };
+  mana B = { red: 4 };
+}
+
+actions {
+  A activate $first ability printed 2;
+  A pass priority;
+  B activate $second ability printed 2;
+}

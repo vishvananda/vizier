@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.prospective_token_entry.sacrifice_chosen_copy";
+case = "A copied Clone can Devour the creature whose values it copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "copy", "replacement", "devour", "persistence:sacrifice-chosen-copy"];
+covers = ["614.5", "614.12a", "616.1c", "702.82a", "707.2", "707.5"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = battlefield; }
+  card oracle "83d9a5a2-09b0-44bf-b0b8-82a5fc53b00a" as $viashino { owner = A; zone = battlefield; }
+  card oracle "72e1a239-11a7-4dbe-b093-65d395e3ccc9" as $dance { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dance;
+  A choose for $dance choice 0 = $clone;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $dance choice 0 = $viashino;
+  checkpoint;
+  A choose for $dance choice 0 = [$viashino];
+}

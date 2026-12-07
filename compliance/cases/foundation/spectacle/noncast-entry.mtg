@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.spectacle.noncast_entry";
+case = "A noncast entry after life loss never counts as paying spectacle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spectacle", "alternative-cost"];
+covers = ["702.137a", "601.2b", "601.2f", "119.4", "603.4"];
+
+state {
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $loss { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "2e7a03ac-44bb-45f1-b209-85fc3b6e90d3" as $subject { owner = A; zone = graveyard; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discarded { owner = B; zone = hand; }
+}
+actions {
+  A activate $loss ability printed 1 targeting B;
+  A cast oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $revive targeting $subject;
+}

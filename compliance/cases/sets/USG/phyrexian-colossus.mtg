@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.USG.phyrexian-colossus";
+case = "Phyrexian Colossus requires three blockers and executes all printed abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "combat", "minimum-three-blockers"];
+covers = ["509.1b", "509.1c", "611.3b", "602.2b", "502.3", "702.29", "702.86a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Phyrexian Colossus" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card "Suntail Hawk" as $b0 { counters = {"+0/+1": 11}; owner = B; controller = B; zone = battlefield; }
+  card "Suntail Hawk" as $b1 { counters = {"+0/+1": 11}; owner = B; controller = B; zone = battlefield; }
+  card "Suntail Hawk" as $b2 { counters = {"+0/+1": 11}; owner = B; controller = B; zone = battlefield; }
+  card "Phyrexian Colossus" as $resting { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Suntail Hawk" as $ordinary { counters = {"+0/+1": 11}; owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $adraw { owner = A; zone = library; }
+  card "Urza's Bauble" as $bdraw { owner = B; zone = library; }
+}
+actions {
+  B pass priority;
+  A pass priority;
+  A activate $subject ability printed 2;
+  A attack [$subject] at B hold;
+  B block [$b0 -> $subject, $b1 -> $subject, $b2 -> $subject];
+  A assign combat_damage from $subject = [$b0: 8, $b1: 0, $b2: 0];
+}

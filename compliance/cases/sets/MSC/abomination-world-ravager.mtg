@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MSC.abomination-world-ravager";
+case = "Abomination, World Ravager uses Mayhem and its printed creature keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "mayhem", "discard", "casting"];
+covers = ["601.2", "701.9a", "702.187a", "702.187b", "702.187c"];
+
+
+state {
+  card "Tireless Tribe" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Abomination, World Ravager" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 4, red: 2 };
+  card "Dwarven Trader" as $one { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $device ability printed 1 choosing { discard = $subject; };
+  A cast $subject;
+  A cast "Unnatural Speed" as $haste targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$one -> $subject, $two -> $subject];
+  A assign combat_damage from $subject = [$one: 1, $two: 1, B: 8];
+}

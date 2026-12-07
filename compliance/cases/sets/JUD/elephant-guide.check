@@ -1,0 +1,14 @@
+legal;
+$host.zone = B.graveyard;
+$survivor.power = 5;
+$survivor.toughness = 5;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elephant"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.tapped = false;
+stack.objects = [];
+battlefield.objects = [$survivor, $guide_two, $created_token_1];

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MKC.ransom-note";
+case = "Ransom Note surveils, then makes a creature attack a different player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "modal", "draw", "typed-foundation"];
+covers = ["121.1", "601.2b", "601.2c", "603.6a", "608.2b", "608.2c"];
+
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ransom Note" as $note { owner = A; zone = hand; }
+  card "Hill Giant" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Forest" as $bottom;
+    card "Urza's Bauble" as $top;
+  }
+  card "Island" as $draw_b { owner = B; zone = library; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $note hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $note choice 0 = ordered [$top];
+  A activate $note ability printed 2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; };
+  A attack [] at B;
+  B attack [$target] at C;
+}

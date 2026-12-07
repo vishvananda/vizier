@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CSP.balduvian-rage";
+case = "Balduvian Rage adds the announced X to an attacking creature through combat and draws next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Balduvian Rage", "X", "attacking creature", "end of turn", "draw"];
+covers = ["107.3", "107.3a", "611.2", "603.7", "503.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1bc7d73b-0f54-4807-b13a-3def0c5e5616" as $rage { owner = A; zone = A.hand; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A cast $rage choosing {
+    target_group 1 = [$attacker];
+    variable x = 3;
+  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

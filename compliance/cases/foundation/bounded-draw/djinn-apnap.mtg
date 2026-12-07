@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.bounded_draw.djinn_apnap";
+case = "Djinn choices finish in turn order before any draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "ordered", "choice", "boundary:recipient-root-order", "persistence:bounded-draw-quantity"];
+covers = ["101.4", "121.2c", "121.6b", "603.3"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "8ccb3bca-73da-450d-a9d0-61d3e2bd05a5" as $djinn { owner = A; zone = hand; }
+  card oracle "9d954def-0045-4860-b154-cb64b6835fe0" as $dredge { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bottom;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top;
+  }
+}
+
+actions {
+  A cast $djinn;
+  B choose for $djinn choice 0 = 2;
+  checkpoint;
+  C choose for $djinn choice 0 = 0;
+  B choose for $dredge choice 0 = true;
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.BRO.combat-courier";
+case = "Combat Courier draws a card when sacrificed, and unearth replaces its departure with exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Combat Courier", "draw", "sacrifice", "unearth", "exile"];
+covers = ["602.2b", "701.17a", "701.16a", "702.84a", "614.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, blue: 1 };
+  card "Combat Courier" as $courier { owner = A; controller = A; zone = A.graveyard; }
+  card "Combat Courier" as $ordinary { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second_drawn { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $courier ability printed 2;
+  A activate $courier ability printed 1;
+  A activate $ordinary ability printed 1;
+}

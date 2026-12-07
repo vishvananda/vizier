@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.evoke.normal_cost";
+case = "Normal casting of an evoke creature does not trigger sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "evoke", "casting", "sacrifice"];
+covers = ["702.74a", "601.2b", "603.6a"];
+
+state {
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "127795e6-3f0e-4318-95ad-ccb1912580ac" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 4, red: 1 };
+}
+actions { A cast $subject hold choosing { mode_group 1 = [mode 1]; }; A pass priority; B pass priority; A choose for $subject choice 0 = $target; A pass priority; B pass priority; }

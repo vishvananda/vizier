@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.OGW.containment-membrane";
+case = "Containment Membrane surges onto a creature and prevents its untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Containment Membrane", "surge", "aura", "untap-step"];
+covers = ["303.4", "601.2f", "603.2", "502.3", "611.3a", "702.117a"];
+
+# Recipient impact: composes existing surge, Aura attachment and untap restriction.
+# Owners: compiler_surge.rs and compiler_untap_step.rs.
+# Native proof: this case; foundation.surge.friendly and foundation.surge.first_spell,
+# plus foundation.turn.enchanted_creature_untap_restriction_source_leaves.
+# Recipient support is unverified on this base; native proof is not admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card "Containment Membrane" as $membrane { owner = A; controller = A; zone = A.hand; }
+  card "Dwarven Trader" as $locked { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $ordinary { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Urza's Bauble" as $prelude;
+  A cast $membrane as $aura choosing { mode_group 1 = [mode 2]; target_group 1 = [$locked]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A pass priority;
+}

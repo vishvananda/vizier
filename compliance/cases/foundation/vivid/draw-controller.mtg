@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.vivid.draw_controller";
+case = "An entry trigger counts its captured controller even after source control changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["vivid", "foundation"];
+covers = ["207.2c", "202.2", "604.3", "601.2f", "605.1a"];
+
+
+state {
+  mana B = { colorless: 4, red: 1 };
+  card oracle "634d6357-af76-4e25-8c63-81522bc726f5" as $remove { owner = B; zone = hand; }
+  mana A = { colorless: 4, blue: 3 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw1 { owner = A; zone = library; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw2 { owner = A; zone = library; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw3 { owner = A; zone = library; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw4 { owner = A; zone = library; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw5 { owner = A; zone = library; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw6 { owner = A; zone = library; }
+  card oracle "5b410473-1df9-4d16-9b4d-c3ca8e4635b7" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; }
+  card oracle "1b94ee87-a2f4-47f1-9fc7-4a167cad1b3b" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $remove targeting $subject hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

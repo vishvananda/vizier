@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.VIS.viashivan-dragon";
+case = "Viashivan Dragon's red and green activations raise its power and toughness this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Viashivan Dragon", "flying", "pump", "activated-ability", "duration"];
+covers = ["602.2b", "611.2a", "702.9b"];
+
+state {
+  card "Viashivan Dragon" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Viashivan Dragon" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Viashivan Dragon" as $untouched { owner = A; controller = A; zone = battlefield; }
+  card "Seagraf Skaab" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4, green: 3, colorless: 3 };
+}
+
+actions {
+  A cast "Fault Line" as $flight_probe choosing { variable x = 3; };
+  A activate $dragon ability printed 2;
+  A activate $dragon ability printed 2;
+  A activate $dragon ability printed 3;
+  A activate $dragon ability printed 3;
+  A activate $dragon ability printed 3;
+}

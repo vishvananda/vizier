@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.target_owner_library.meldweb_curator_optional_target";
+case = "Meldweb Curator places the one announced spell on its owner's library top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-owner-library", "targeting", "library", "entry-trigger", "graveyard"];
+covers = ["115.1d", "400.3", "401.2", "603.3d", "608.2b"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  card oracle "26d6a089-b867-4b89-be8e-2ad11bff0d64" as $source { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $creature { owner = A; zone = graveyard; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $foreign { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $spell;
+  A pass priority; B pass priority;
+}

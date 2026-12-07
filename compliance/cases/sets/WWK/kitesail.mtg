@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.WWK.kitesail";
+case = "Kitesail equips for {2}, grants +1/+0 and flying, and permits only a flying-capable blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Kitesail", "equipment", "equip", "flying", "power"];
+covers = ["301.5", "604.1", "611.3b", "702.6a", "702.9b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2 };
+  card "Giant Octopus" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 2, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kitesail" as $equipment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $target;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+}

@@ -1,0 +1,27 @@
+compliance = 4;
+id = "foundation.turn.upkeep_transform_zero";
+case = "Previous turn per-player spell counts: zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "transform", "upkeep", "intervening-if"];
+covers = ["603.4", "701.28a"];
+
+template {
+  subject @subject from "Village Ironsmith // Ironfang";
+  parameters { resulting_face = "Ironfang"; }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { spells_cast = 0; }
+  player B { spells_cast = 0; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; face = front; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,11 @@
+legal;
+$spent.tapped = true;
+$spent.counter["depletion"] = absent;
+$idle.tapped = false;
+$idle.counter["depletion"] = absent;
+$proof.zone = A.graveyard;
+A.life = 23;
+turn.number = 3;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

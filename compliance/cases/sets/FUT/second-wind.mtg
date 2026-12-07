@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FUT.second-wind";
+case = "Second Wind uses each tap-cost ability on a different enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Second Wind", "aura", "tap", "untap"];
+covers = ["303.4", "602.1", "701.21"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 4 };
+  card "Second Wind" as $tap_aura { owner = A; zone = A.hand; }
+  card "Second Wind" as $untap_aura { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $to_tap { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $to_untap { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $tap_aura targeting $to_tap;
+  A cast $untap_aura targeting $to_untap;
+  A activate $tap_aura ability printed 2;
+  A activate $untap_aura ability printed 3;
+}

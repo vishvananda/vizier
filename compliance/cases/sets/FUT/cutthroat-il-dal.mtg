@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.FUT.cutthroat-il-dal";
+case = "Cutthroat gains shadow with empty hand and loses it after drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "hellbent", "empty-hand"];
+covers = ["207.2c", "603.4", "608.2a", "613.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Wastes" as $tome_mana1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $tome_mana2 { owner = A; controller = A; zone = battlefield; }
+  card "Cutthroat il-Dal" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cutthroat il-Dal" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cutthroat il-Dal" as $block_subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $normal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thalakos Sentry" as $shadow { counters = {"-1/-1": 1, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $opponent { owner = B; controller = B; zone = hand; }
+  card "Urza's Bauble" as $turn_draw { owner = B; controller = B; zone = library; }
+  card "Urza's Bauble" as $refill { owner = A; controller = A; zone = library; }
+  card "Fool's Tome" as $draw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject, $normal] at B hold;
+  B block [$shadow -> $subject, $enemy -> $normal];
+  B attack [$enemy] at A hold;
+  B pass priority;
+  A activate $tome_mana1 ability printed 1;
+  A activate $tome_mana2 ability printed 1;
+  A activate $draw ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A block [$block_subject -> $enemy];
+}

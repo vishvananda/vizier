@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.aura_opponent_draw_accept";
+case = "An enchanted opponent draw offers an optional draw to the Aura controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "parsed-oracle", "granted-control"];
+covers = ["303.4", "400.7", "602.2", "603.2", "608.2", "611.2a"];
+
+state {
+  mana A = { colorless: 2, blue: 2 };
+  mana B = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $a_draw { owner = A; zone = library; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $b_draw { owner = B; zone = library; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  A cast oracle "d2458d63-c627-4e75-8bda-23bca38cae93" as $aura targeting B;
+  A pass priority;
+  B cast $spell;
+  A choose for $aura choice 0 = $aura;
+}

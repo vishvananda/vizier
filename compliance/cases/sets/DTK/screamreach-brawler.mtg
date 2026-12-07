@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.DTK.screamreach-brawler";
+case = "Screamreach Brawler casts for dash, attacks immediately, and returns while its ordinarily cast copy stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "dash", "haste", "casting", "return"];
+covers = ["702.109a", "601.2b", "603.7b", "302.6"];
+
+state {
+  card "Screamreach Brawler" as $subject { owner = A; controller = A; zone = hand; }
+  card "Screamreach Brawler" as $normal { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 3, red: 2 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2]; };
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

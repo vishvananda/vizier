@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ICE.orcish-librarian";
+case = "Orcish Librarian randomly exiles four of the top eight cards and orders the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 870;
+tags = ["set:ICE", "Orcish Librarian", "activated-ability", "exile", "library", "random", "ordering"];
+covers = ["401.4", "602.1", "602.2b", "608.2c", "701.11a", "701.20"];
+
+state {
+  mana A = { red: 1 };
+  card "Orcish Librarian" as $librarian {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Forest" as $one;
+    card "Island" as $two;
+    card "Mountain" as $three;
+    card "Plains" as $four;
+    card "Swamp" as $five;
+    card "Forest" as $six;
+    card "Island" as $seven;
+    card "Mountain" as $eight;
+  }
+}
+
+actions {
+  A activate $librarian ability printed 1;
+  A choose for $librarian choice 0 = $one;
+  A choose for $librarian choice 0 = $seven;
+  A choose for $librarian choice 0 = $six;
+  A choose for $librarian choice 0 = $four;
+}

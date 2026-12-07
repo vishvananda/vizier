@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.casting.foretell_face_down_exile";
+case = "Foretell moves the card from hand to exile face down during its controller turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "foretell", "face-down", "exile"];
+covers = ["702.143a", "702.143b"];
+
+state {
+  card oracle "9ef2a604-4053-4ce0-bc08-43d9cc0b15cc" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+actions {
+  A activate $subject ability printed 1;
+}

@@ -1,0 +1,1772 @@
+syntax = "proto3";
+
+package vizier.mtg.private.v2;
+
+import "vizier/core/v1/core.proto";
+import "vizier/mtg/v2/boundary.proto";
+import "vizier/mtg/v2/event.proto";
+import "vizier/mtg/v2/semantic.proto";
+import "vizier/mtg/v2/state.proto";
+
+message PlayerDeck {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.mtg.v2.CardDefinitionId definitions = 2;
+}
+
+message MatchSetup {
+  vizier.core.v1.MatchId match_id = 1;
+  repeated PlayerDeck players = 2;
+  uint32 opening_hand = 3;
+  sint64 starting_life = 4;
+}
+
+message StoredObjectCommand { vizier.core.v1.ObjectId object = 1; }
+
+message StoredTarget {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    vizier.core.v1.ObjectId object = 2;
+  }
+}
+
+message StoredTargetGroupSelection {
+  vizier.mtg.v2.TargetGroupId group_id = 1;
+  repeated StoredTarget targets = 2;
+  repeated sint64 divisions = 3;
+}
+
+message StoredTargetSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated StoredTargetGroupSelection groups = 3;
+}
+
+message StoredVariableSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated vizier.mtg.v2.VariableSelection variables = 3;
+}
+
+message StoredObjectSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  vizier.core.v1.ObjectId object = 3;
+}
+
+message StoredTapStateSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  bool tapped = 3;
+}
+
+message StoredBasicLandTypeSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  vizier.mtg.v2.BasicLandType land_type = 3;
+}
+
+message StoredTextWordSubstitutionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  vizier.mtg.v2.TextWordSubstitution substitution = 3;
+}
+
+message StoredManaAbilitySelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  StoredManaAbilityCommand activation = 3;
+}
+
+message StoredDamageInterceptionSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  uint32 option_id = 3;
+}
+
+message StoredReplacementSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  uint32 option_id = 3;
+}
+
+message StoredObjectGroupSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated vizier.core.v1.ObjectId objects = 3;
+}
+
+message StoredProliferateSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated vizier.core.v1.ObjectId objects = 3;
+  repeated vizier.core.v1.PlayerId players = 4;
+}
+
+message StoredComponentSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  vizier.mtg.v2.CardComponentId component = 3;
+}
+
+message StoredDiscardPlacementSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated vizier.core.v1.ObjectId library_top = 3;
+}
+
+message StoredManaPaymentDecision {
+  optional uint32 replicate_ability = 16;
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  vizier.mtg.v2.PaymentChoiceKind choice = 3;
+  optional StoredManaAbilityCommand source = 4;
+  optional vizier.core.v1.ObjectId sacrifice = 5;
+  optional vizier.mtg.v2.EntityId special_source = 6;
+  repeated StoredManaAbilityCommand sources = 7;
+  optional uint32 floating_unit = 8;
+  // With PAY: the floating mana spent, one pool index per mana.
+  repeated uint32 floating_units = 9;
+  // With PAY or AUTO_PAY: the objects sacrificed for additional costs.
+  repeated vizier.core.v1.ObjectId sacrifices = 10;
+  // With PAY: the special mana sources.
+  repeated vizier.mtg.v2.EntityId special_sources = 11;
+  // With COMMIT: the payer paid life instead of mana. A COMMIT without it
+  // is a record written when a payment was made in parts.
+  bool pay_life = 12;
+  optional vizier.core.v1.ObjectId splice_source = 13;
+  uint32 splice_ability_ordinal = 14;
+  uint32 phyrexian_life = 15;
+  vizier.core.v1.PlayerId assist_player = 18;
+  optional int64 assist_amount = 19;
+  repeated StoredFloatingManaAssignment floating_assignments = 20;
+}
+
+message StoredFloatingManaAssignment {
+  uint32 pick = 1;
+  uint32 requirement = 2;
+}
+
+message StoredDecisionCancellation {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+}
+
+message StoredDeclareAttackers {
+  repeated vizier.core.v1.ObjectId attackers = 1;
+  vizier.core.v1.PlayerId defender = 2;
+  repeated StoredAttackBand bands = 3;
+  repeated StoredAttackerDefender attacker_defenders = 4;
+}
+
+message StoredAttackerDefender {
+  vizier.core.v1.ObjectId attacker = 1;
+  vizier.mtg.v2.DefenderReference defender = 2;
+}
+
+message StoredAttackBand { repeated vizier.core.v1.ObjectId attackers = 1; }
+
+message StoredBlockAssignment {
+  vizier.core.v1.ObjectId blocker = 1;
+  vizier.core.v1.ObjectId attacker = 2;
+}
+
+message StoredDeclareBlockers { repeated StoredBlockAssignment blocks = 1; }
+
+message StoredCombatDamageDivision {
+  vizier.core.v1.ObjectId source = 1;
+  oneof recipient {
+    vizier.core.v1.ObjectId object = 2;
+    vizier.core.v1.PlayerId player = 3;
+  }
+  sint64 amount = 4;
+}
+
+message StoredAssignCombatDamage {
+  repeated StoredCombatDamageDivision assignments = 1;
+}
+
+message StoredMagicCommand {
+  oneof kind {
+    StoredObjectCommand play_land = 1;
+    StoredManaAbilityCommand activate_mana_ability = 2;
+    StoredObjectCommand cast_spell = 3;
+    vizier.mtg.v2.Empty pass_priority = 4;
+    vizier.mtg.v2.Empty keep_opening_hand = 5;
+    StoredDeclareAttackers declare_attackers = 6;
+    StoredDeclareBlockers declare_blockers = 7;
+    StoredManaPaymentDecision choose_payment = 8;
+    StoredTargetSelectionDecision choose_targets = 9;
+    StoredDecisionCancellation cancel_decision = 10;
+    StoredAssignCombatDamage assign_combat_damage = 12;
+    StoredAbilityCommand activate_ability = 13;
+    StoredVariableSelectionDecision choose_variables = 14;
+    StoredObjectSelectionDecision choose_object = 15;
+    StoredModeSelectionDecision choose_modes = 16;
+    StoredSpecialActionCommand take_special_action = 17;
+    StoredTapStateSelectionDecision choose_tap_state = 18;
+    StoredBasicLandTypeSelectionDecision choose_basic_land_type = 19;
+    StoredDamageInterceptionSelectionDecision choose_damage_interception = 20;
+    StoredManaAbilitySelectionDecision choose_mana_ability = 21;
+    StoredReplacementSelectionDecision choose_replacement = 22;
+    StoredObjectGroupSelectionDecision choose_object_group = 23;
+    StoredDiscardPlacementSelectionDecision choose_discard_placement = 24;
+    StoredTextWordSubstitutionDecision choose_text_word_substitution = 25;
+    StoredComponentSelectionDecision choose_component = 26;
+    vizier.mtg.v2.Empty mulligan = 27;
+    StoredTriggerOrderDecision choose_trigger_order = 28;
+    vizier.mtg.v2.Empty concede = 29;
+    StoredValueSelectionDecision choose_value = 30;
+    StoredObjectCommand play_back_face = 31;
+    StoredProliferateSelectionDecision choose_proliferate = 32;
+    StoredTriggeredManaCommand activate_mana_with_triggers = 33;
+    StoredVentureDecision choose_venture = 34;
+    bool choose_starting_player = 35;
+  }
+  reserved 11;
+}
+
+message StoredSpecialActionCommand { vizier.mtg.v2.EntityId effect = 1; }
+
+message StoredModeSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated uint32 modes = 3;
+}
+
+message StoredManaAbilityCommand {
+  vizier.core.v1.ObjectId source = 1;
+  uint32 ability_ordinal = 2;
+  optional vizier.mtg.v2.ManaKind mana_kind = 3;
+  StoredTriggeredManaSelections triggered_mana = 4;
+  optional uint32 counters_removed = 5;
+  optional vizier.core.v1.ObjectId sacrifice = 6;
+}
+
+message StoredTriggeredManaSelection {
+  vizier.core.v1.ObjectId source = 1;
+  vizier.mtg.v2.AbilityDefinitionId ability = 2;
+  uint32 amount = 3;
+  optional vizier.mtg.v2.ManaKind produced_kind = 4;
+}
+
+message StoredTriggeredManaSelections {
+  repeated StoredTriggeredManaSelection accepted = 1;
+}
+
+message StoredTriggeredManaCommand {
+  StoredManaAbilityCommand activation = 1;
+  StoredTriggeredManaSelections selections = 2;
+}
+
+message StoredAbilityCommand {
+  vizier.core.v1.ObjectId source = 1;
+  uint32 ability_ordinal = 2;
+}
+
+message StoredCommand {
+  vizier.core.v1.CommandMeta meta = 1;
+  StoredMagicCommand command = 2;
+  StoredOutcome outcome = 3;
+  repeated StoredResume resumes = 4;
+  vizier.mtg.v2.CommandOrigin origin = 5;
+}
+
+message StoredResume {
+  vizier.core.v1.CommandMeta meta = 1;
+  StoredMagicCommand command = 2;
+  vizier.mtg.v2.CommandOrigin origin = 3;
+}
+
+message PendingTargetDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId spell = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  repeated PendingTargetGroup groups = 5;
+  vizier.core.v1.PlayerId authority = 6;
+}
+
+message PendingVariableDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId spell = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  repeated vizier.mtg.v2.VariableRange variables = 5;
+  vizier.core.v1.PlayerId authority = 6;
+}
+
+message PendingModeDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId spell = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  uint32 minimum = 5;
+  uint32 maximum = 6;
+  repeated uint32 modes = 7;
+  vizier.core.v1.PlayerId authority = 8;
+  bool allow_repetition = 9;
+}
+
+message PendingObjectChoiceDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId source = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  repeated vizier.core.v1.ObjectId candidates = 5;
+  vizier.core.v1.PlayerId authority = 6;
+}
+
+message PendingTapStateDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId source = 3;
+  vizier.core.v1.ObjectId target = 4;
+  vizier.core.v1.StateRevision expected_revision = 5;
+  vizier.core.v1.PlayerId authority = 6;
+}
+
+message PendingBasicLandTypeDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId source = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  vizier.core.v1.PlayerId authority = 5;
+  optional vizier.mtg.v2.BasicLandType excluded = 6;
+}
+
+message PendingTextWordDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  vizier.core.v1.ObjectId source = 4;
+  vizier.core.v1.ObjectId target = 5;
+  vizier.mtg.v2.TextWordDomain domain = 6;
+  vizier.core.v1.StateRevision expected_revision = 7;
+}
+
+message PendingManaAbilityDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.ObjectId spell = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  vizier.core.v1.PlayerId authority = 5;
+  repeated StoredManaAbilityCommand sources = 6;
+}
+
+message PendingReplacementOption {
+  uint32 option_id = 1;
+  vizier.mtg.v2.ReplacementChoiceKind kind = 2;
+  optional vizier.core.v1.ObjectId source = 3;
+  optional vizier.mtg.v2.EntityId effect = 4;
+}
+
+message PendingReplacementDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  repeated PendingReplacementOption options = 5;
+}
+
+message PendingObjectGroupDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  optional vizier.core.v1.ObjectId source = 4;
+  vizier.core.v1.StateRevision expected_revision = 5;
+  vizier.mtg.v2.ObjectGroupChoiceKind kind = 6;
+  uint32 minimum = 7;
+  uint32 maximum = 8;
+  bool ordered = 9;
+  repeated vizier.core.v1.ObjectId candidates = 10;
+}
+
+message PendingProliferateDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  repeated vizier.core.v1.ObjectId candidates = 5;
+  repeated vizier.core.v1.PlayerId players = 6;
+}
+
+message PendingComponentDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  optional vizier.core.v1.ObjectId source = 4;
+  vizier.core.v1.StateRevision expected_revision = 5;
+  repeated vizier.mtg.v2.CardComponentId candidates = 6;
+}
+
+message PendingDiscardPlacementDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  optional vizier.core.v1.ObjectId source = 4;
+  vizier.core.v1.StateRevision expected_revision = 5;
+  repeated vizier.core.v1.ObjectId cards = 6;
+}
+
+message PendingDamageInterceptionOption {
+  uint32 option_id = 1;
+  vizier.mtg.v2.DamageInterceptionKind kind = 2;
+  optional vizier.core.v1.ObjectId source = 3;
+}
+
+message PendingDamageOrderDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.StateRevision expected_revision = 3;
+  vizier.core.v1.PlayerId authority = 4;
+  repeated PendingDamageInterceptionOption options = 5;
+}
+
+message PendingTargetGroup {
+  vizier.mtg.v2.TargetGroupId group_id = 1;
+  uint32 minimum = 2;
+  uint32 maximum = 3;
+  bool ordered = 4;
+  bool allow_repeated = 5;
+  repeated vizier.mtg.v2.Target legal_targets = 6;
+  repeated PendingTargetPartition candidate_partitions = 7;
+}
+
+message PendingTargetPartition { repeated vizier.mtg.v2.Target candidates = 1; }
+
+message PendingManaPaymentDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  oneof subject {
+    vizier.core.v1.ObjectId spell = 3;
+    StoredAbilityCommand activated_ability = 8;
+    vizier.core.v1.ObjectId resolution_ability = 10;
+    vizier.mtg.v2.EntityId special_action = 11;
+    InFlightCombatDeclarationSubject combat_declaration = 13;
+  }
+  repeated StoredManaAbilityCommand sources = 4;
+  vizier.core.v1.StateRevision expected_revision = 5;
+  bool cancelable = 6;
+  vizier.core.v1.PlayerId authority = 7;
+  repeated vizier.core.v1.ObjectId sacrifices = 9;
+  repeated vizier.mtg.v2.EntityId special_sources = 12;
+  bool buyback_available = 14;
+}
+
+message StoredWorkYield {
+  vizier.mtg.v2.BoundaryStage stage = 1;
+  uint64 completed_iterations = 2;
+  uint64 completed_slices = 3;
+}
+
+enum StoredCommandRejection {
+  STORED_COMMAND_REJECTION_UNSPECIFIED = 0;
+  STORED_COMMAND_REJECTION_ATTACK_DECLARATION_UNAVAILABLE = 1;
+  STORED_COMMAND_REJECTION_BLOCK_DECLARATION_UNAVAILABLE = 2;
+  reserved 3;
+  STORED_COMMAND_REJECTION_CANNOT_CAST_LAND = 4;
+  STORED_COMMAND_REJECTION_CANNOT_PAY = 5;
+  STORED_COMMAND_REJECTION_COMBAT_DAMAGE_ASSIGNMENT_UNAVAILABLE = 6;
+  reserved 7;
+  STORED_COMMAND_REJECTION_COMBAT_DAMAGE_OVERFLOW = 8;
+  STORED_COMMAND_REJECTION_COMBAT_DAMAGE_TOTAL = 9;
+  STORED_COMMAND_REJECTION_COMMAND_ID_PAYLOAD_MISMATCH = 10;
+  STORED_COMMAND_REJECTION_DECISION_PENDING = 11;
+  STORED_COMMAND_REJECTION_DUPLICATE_COMBAT_DAMAGE_RECIPIENT = 12;
+  STORED_COMMAND_REJECTION_GAME_ENDED = 13;
+  STORED_COMMAND_REJECTION_ILLEGAL_ATTACKER = 14;
+  STORED_COMMAND_REJECTION_ILLEGAL_BLOCKER = 15;
+  reserved 16;
+  STORED_COMMAND_REJECTION_ILLEGAL_COMBAT_DAMAGE_ASSIGNMENT = 17;
+  STORED_COMMAND_REJECTION_ILLEGAL_COMBAT_DAMAGE_RECIPIENT = 18;
+  STORED_COMMAND_REJECTION_ILLEGAL_DEFENDER = 19;
+  STORED_COMMAND_REJECTION_ILLEGAL_PAYMENT_DECISION = 20;
+  STORED_COMMAND_REJECTION_ILLEGAL_TARGET_DECISION = 21;
+  STORED_COMMAND_REJECTION_INCOMPLETE_COMBAT_DAMAGE_ASSIGNMENT = 22;
+  STORED_COMMAND_REJECTION_INVALID_ACTOR = 23;
+  STORED_COMMAND_REJECTION_INVALID_IN_FLIGHT_CAST = 24;
+  STORED_COMMAND_REJECTION_LAND_LIMIT = 25;
+  STORED_COMMAND_REJECTION_LAND_TIMING = 26;
+  STORED_COMMAND_REJECTION_MANA_SOURCE_UNAVAILABLE = 27;
+  STORED_COMMAND_REJECTION_NO_LEGAL_TARGETS = 28;
+  STORED_COMMAND_REJECTION_NO_PENDING_COMMAND = 29;
+  STORED_COMMAND_REJECTION_NO_PENDING_DECISION = 30;
+  STORED_COMMAND_REJECTION_NO_PRIORITY = 31;
+  STORED_COMMAND_REJECTION_NOT_CARD = 32;
+  STORED_COMMAND_REJECTION_NOT_DEFENDING_PLAYER = 33;
+  STORED_COMMAND_REJECTION_NOT_IN_HAND = 34;
+  STORED_COMMAND_REJECTION_NOT_LAND = 35;
+  STORED_COMMAND_REJECTION_NOT_MANA_LAND = 36;
+  STORED_COMMAND_REJECTION_OPENING_HAND_ALREADY_KEPT = 37;
+  STORED_COMMAND_REJECTION_OPENING_HAND_CLOSED = 38;
+  STORED_COMMAND_REJECTION_PRIORITY_UNAVAILABLE = 39;
+  STORED_COMMAND_REJECTION_SORCERY_TIMING = 40;
+  STORED_COMMAND_REJECTION_STALE_REVISION = 41;
+  STORED_COMMAND_REJECTION_TARGET_CONTEXT_CHANGED = 42;
+  STORED_COMMAND_REJECTION_UNKNOWN_OBJECT = 43;
+  STORED_COMMAND_REJECTION_UNKNOWN_PAYMENT_SOURCE = 44;
+  STORED_COMMAND_REJECTION_UNKNOWN_PLAYER = 45;
+  STORED_COMMAND_REJECTION_WRONG_MATCH = 46;
+  STORED_COMMAND_REJECTION_UNKNOWN_ABILITY = 47;
+  STORED_COMMAND_REJECTION_ILLEGAL_VARIABLE_DECISION = 48;
+  STORED_COMMAND_REJECTION_CAST_TIMING_RESTRICTION = 49;
+  STORED_COMMAND_REJECTION_ILLEGAL_OBJECT_DECISION = 50;
+  STORED_COMMAND_REJECTION_ILLEGAL_MODE_DECISION = 51;
+  STORED_COMMAND_REJECTION_ILLEGAL_DAMAGE_INTERCEPTION_DECISION = 52;
+  STORED_COMMAND_REJECTION_ILLEGAL_MANA_ABILITY_DECISION = 53;
+}
+
+enum StoredEngineFault {
+  STORED_ENGINE_FAULT_UNSPECIFIED = 0;
+  STORED_ENGINE_FAULT_ABILITY_DEFINITION = 1;
+  STORED_ENGINE_FAULT_ABILITY_PROGRAM = 2;
+  STORED_ENGINE_FAULT_ARENA = 3;
+  STORED_ENGINE_FAULT_ATTACK_COUNT_OVERFLOW = 4;
+  STORED_ENGINE_FAULT_COMBAT_BLOCKER = 5;
+  STORED_ENGINE_FAULT_COMBAT_DAMAGE_STEP = 6;
+  STORED_ENGINE_FAULT_COMBAT_DAMAGE_STEP_MISSING = 7;
+  STORED_ENGINE_FAULT_COMBAT_HAS_NO_DEFENDER = 8;
+  STORED_ENGINE_FAULT_COMBAT_MISSING = 9;
+  STORED_ENGINE_FAULT_COMBAT_POWER = 10;
+  STORED_ENGINE_FAULT_COMBAT_STAGE = 11;
+  STORED_ENGINE_FAULT_COMBAT_TOUGHNESS = 12;
+  STORED_ENGINE_FAULT_CREATURE_OWNER = 13;
+  STORED_ENGINE_FAULT_DECISION_ID_OVERFLOW = 14;
+  STORED_ENGINE_FAULT_DECISION_REVISION_OVERFLOW = 15;
+  STORED_ENGINE_FAULT_DECISION_ROUTING = 16;
+  STORED_ENGINE_FAULT_DRAW_COUNT_OVERFLOW = 17;
+  STORED_ENGINE_FAULT_EFFECT_IDENTITY = 18;
+  STORED_ENGINE_FAULT_EMPTY_EVENT_TRANSACTION = 19;
+  STORED_ENGINE_FAULT_EMPTY_STATE_BASED_EVENT = 20;
+  STORED_ENGINE_FAULT_EMPTY_TRIGGER_EVENT = 21;
+  STORED_ENGINE_FAULT_EVENT_APPLY = 22;
+  STORED_ENGINE_FAULT_IN_FLIGHT_FENCE_MISMATCH = 23;
+  STORED_ENGINE_FAULT_IN_FLIGHT_RESUME_HASH_MISMATCH = 24;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_CHOICES = 25;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_CAST = 26;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_CURSOR = 27;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_SOURCE = 28;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_SOURCES = 29;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_TARGETS = 30;
+  STORED_ENGINE_FAULT_INVALID_RESOLUTION_EFFECT = 31;
+  STORED_ENGINE_FAULT_INVALID_STACK_ROLE = 32;
+  STORED_ENGINE_FAULT_LAND_COUNT_OVERFLOW = 33;
+  STORED_ENGINE_FAULT_LIFE_OVERFLOW = 34;
+  STORED_ENGINE_FAULT_MANA_ABILITY_EFFECT = 35;
+  STORED_ENGINE_FAULT_MANA_ABILITY_PLAYER = 36;
+  STORED_ENGINE_FAULT_MANA_ABILITY_PROGRAM = 37;
+  STORED_ENGINE_FAULT_MANA_ABILITY_SHAPE = 38;
+  STORED_ENGINE_FAULT_MISSING_SPELL_PROGRAM = 39;
+  STORED_ENGINE_FAULT_PAYMENT_PROJECTION = 40;
+  STORED_ENGINE_FAULT_PROGRAM_EVALUATION = 41;
+  STORED_ENGINE_FAULT_PROPOSAL = 42;
+  STORED_ENGINE_FAULT_REVISION_OVERFLOW = 43;
+  STORED_ENGINE_FAULT_SPELL_COUNT_OVERFLOW = 44;
+  STORED_ENGINE_FAULT_SPELL_DEFINITION = 45;
+  STORED_ENGINE_FAULT_SPELL_OWNER = 46;
+  STORED_ENGINE_FAULT_STACK_OBJECT = 47;
+  STORED_ENGINE_FAULT_STATE_BASED_ITERATION_OVERFLOW = 48;
+  STORED_ENGINE_FAULT_STEP_ORDINAL_OVERFLOW = 49;
+  STORED_ENGINE_FAULT_TRIGGER_PLAYER = 50;
+  STORED_ENGINE_FAULT_TRIGGER_CONDITION_PROGRAM_UNHANDLED = 51;
+  STORED_ENGINE_FAULT_TURN_OVERFLOW = 52;
+  STORED_ENGINE_FAULT_UNSUPPORTED_COMBAT_RECIPIENT = 53;
+  STORED_ENGINE_FAULT_UNSUPPORTED_MANA_COST = 54;
+  STORED_ENGINE_FAULT_UNSUPPORTED_SPELL_PROGRAM = 55;
+  STORED_ENGINE_FAULT_UNSUPPORTED_TEAM_TARGET = 56;
+  STORED_ENGINE_FAULT_UNSUPPORTED_TRIGGER_EFFECT = 57;
+  STORED_ENGINE_FAULT_UNSUPPORTED_TURN_BOUNDARY = 58;
+  STORED_ENGINE_FAULT_ZERO_STATE_BASED_WORK_BUDGET = 59;
+  STORED_ENGINE_FAULT_ZONE_TRIGGER_MISSING_METADATA = 60;
+  STORED_ENGINE_FAULT_ZONE_TRIGGER_REGION = 61;
+  STORED_ENGINE_FAULT_ZONE_CHANGE = 62;
+  STORED_ENGINE_FAULT_CHARACTERISTICS = 63;
+  STORED_ENGINE_FAULT_DRAW_PLAYER = 64;
+  STORED_ENGINE_FAULT_SPELL_CONTROLLER = 65;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_VARIABLES = 66;
+  STORED_ENGINE_FAULT_VARIABLE_RANGE_OVERFLOW = 67;
+  STORED_ENGINE_FAULT_INVALID_IN_FLIGHT_MODES = 68;
+}
+
+message StoredOutcome {
+  oneof kind {
+    StoredCommandRejection rejection = 1;
+    PendingTargetDecision suspended = 2;
+    vizier.mtg.v2.CommittedBatch committed = 3;
+    StoredEngineFault fault = 4;
+    PendingManaPaymentDecision suspended_payment = 5;
+    vizier.mtg.v2.Empty cancelled = 6;
+    PendingVariableDecision suspended_variables = 7;
+    PendingObjectChoiceDecision suspended_object_choice = 8;
+    PendingModeDecision suspended_modes = 9;
+    PendingTapStateDecision suspended_tap_state = 10;
+    PendingBasicLandTypeDecision suspended_basic_land_type = 11;
+    PendingDamageOrderDecision suspended_damage_order = 12;
+    PendingManaAbilityDecision suspended_mana_ability = 13;
+    PendingReplacementDecision suspended_replacement = 14;
+    PendingObjectGroupDecision suspended_object_group = 15;
+    PendingDiscardPlacementDecision suspended_discard_placement = 16;
+    PendingTextWordDecision suspended_text_word = 17;
+    StoredWorkYield work_yield = 18;
+    PendingComponentDecision suspended_component = 19;
+    PendingValueDecision suspended_value_choice = 20;
+    PendingProliferateDecision suspended_proliferate = 21;
+    PendingVentureDecision suspended_venture = 22;
+  }
+}
+
+message BoundaryObservedTrigger {
+  vizier.mtg.v2.AbilityDefinitionId ability = 1;
+  vizier.mtg.v2.ObjectReference source = 2;
+  vizier.core.v1.PlayerId controller = 3;
+  vizier.core.v1.EventSeq caused_by = 4;
+  repeated vizier.mtg.v2.TypedValue captured = 5;
+  vizier.mtg.v2.ProgramId program = 6;
+  vizier.mtg.v2.FlowAddress address = 7;
+}
+
+message BoundaryTurnStart {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 untapped_lands = 2;
+}
+
+message BoundaryWork {
+  vizier.core.v1.CommandMeta meta = 1;
+  vizier.mtg.v2.MagicStateSnapshot working_state = 2;
+  repeated vizier.mtg.v2.CommittedEvent events = 3;
+  repeated BoundaryObservedTrigger observed_triggers = 4;
+  optional BoundaryTurnStart turn_start = 5;
+  optional vizier.core.v1.PlayerId priority_holder = 6;
+  vizier.core.v1.EventSeq parent = 7;
+  vizier.mtg.v2.BoundaryStage stage = 8;
+  uint64 completed_iterations = 9;
+  uint64 completed_slices = 10;
+  uint32 work_budget = 11;
+  vizier.mtg.v2.CommandOrigin origin = 12;
+  vizier.mtg.v2.FlowAddress address = 13;
+  EvaluationWork evaluation = 14;
+  // Last journal event scanned for deferred boundary trigger observations.
+  vizier.core.v1.EventSeq observed_through = 15;
+}
+
+message EvaluationWork {
+  vizier.core.v1.ObjectId object = 1;
+  ProgramEvaluation evaluation = 2;
+  uint64 initial_remaining_work = 3;
+  uint64 credit = 4;
+  optional vizier.core.v1.StateRevision last_decision_revision = 5;
+  vizier.core.v1.Hash256 resume_hash = 6;
+  uint64 initial_clash_replenished_work = 7;
+}
+
+message InFlightVariableStage {
+  repeated vizier.mtg.v2.VariableRange variables = 1;
+  vizier.mtg.v2.StackChoices choices = 2;
+}
+message InFlightModeStage {
+  uint32 minimum = 1;
+  uint32 maximum = 2;
+  repeated uint32 modes = 3;
+  vizier.mtg.v2.StackChoices choices = 4;
+}
+message InFlightTargetStage {
+  repeated PendingTargetGroup groups = 1;
+  vizier.mtg.v2.StackChoices choices = 2;
+}
+message InFlightPaymentStage { vizier.mtg.v2.StackChoices choices = 1; }
+message InFlightObjectChoiceStage {
+  repeated vizier.core.v1.ObjectId candidates = 1;
+  repeated vizier.core.v1.ObjectId chosen = 2;
+}
+message InFlightPlayerChoiceStage {
+  repeated vizier.core.v1.PlayerId candidates = 1;
+  // Absence retains the resolution-sacrifice chooser continuation.
+  oneof continuation {
+    vizier.mtg.v2.StackChoices target_choices = 2;
+    vizier.mtg.v2.StackChoices resolution_number_choices = 3;
+    bool clash = 4;
+    vizier.mtg.v2.StackChoices gift_choices = 5;
+  }
+}
+message InFlightTapStateStage {
+  vizier.core.v1.ObjectId target = 1;
+  repeated vizier.core.v1.ObjectId constrained_choices = 2;
+  repeated vizier.core.v1.ObjectId remaining = 3;
+  repeated vizier.core.v1.ObjectId kept_tapped = 4;
+  bool optional_untap = 5;
+}
+message InFlightTextWordStage {
+  vizier.core.v1.ObjectId target = 1;
+  vizier.mtg.v2.TextWordDomain domain = 2;
+}
+message InFlightManaAbilityStage {
+  repeated vizier.core.v1.ObjectId lands = 1;
+}
+
+message StoredCounterBackedDamageInterception {
+  vizier.core.v1.ObjectId object = 1;
+  vizier.mtg.v2.AbilityDefinitionId ability = 2;
+  vizier.mtg.v2.CounterKindId counter = 3;
+}
+
+message StoredStaticAbilityDamageInterception {
+  vizier.core.v1.ObjectId source = 1;
+  vizier.mtg.v2.ProgramId program = 2;
+}
+
+message StoredOccurrenceStaticDamageInterception {
+  vizier.core.v1.ObjectId source = 1;
+  vizier.mtg.v2.ProgramId program = 2;
+  uint32 occurrence = 3;
+}
+
+// An additive checkpoint representation for choices that are scoped to one
+// damaged object. Older checkpoints continue to use the effect-only arm.
+message StoredObjectScopedDamageInterception {
+  vizier.mtg.v2.EntityId effect = 1;
+  vizier.core.v1.ObjectId object = 2;
+  bool declined = 3;
+}
+
+message StoredDamageInterception {
+  oneof kind {
+    vizier.mtg.v2.EntityId effect = 1;
+    StoredCounterBackedDamageInterception counter_backed = 2;
+    StoredStaticAbilityDamageInterception static_ability = 3;
+    StoredObjectScopedDamageInterception object_scoped = 4;
+    StoredOccurrenceStaticDamageInterception occurrence_static = 5;
+  }
+}
+
+message StoredDamageAffected {
+  oneof kind {
+    vizier.core.v1.PlayerId player = 1;
+    vizier.core.v1.ObjectId object = 2;
+  }
+}
+
+message StoredDamageInterceptionOption {
+  uint32 option_id = 1;
+  StoredDamageInterception interception = 2;
+  vizier.mtg.v2.DamageInterceptionKind kind = 3;
+  optional vizier.core.v1.ObjectId source = 4;
+}
+
+message InFlightDamageOrderStage {
+  vizier.mtg.v2.DamageEvent proposal = 1;
+  repeated StoredDamageInterception choices = 2;
+  StoredDamageAffected affected = 3;
+  repeated StoredDamageInterceptionOption options = 4;
+}
+
+message InFlightCombatDamageSubject {}
+message InFlightCombatDamageAssignmentSubject {}
+message InFlightTurnBoundarySubject {}
+message InFlightOpeningHandSubject {}
+// Paying what the attack or block declaration being made costs.
+message InFlightCombatDeclarationSubject {}
+
+message InFlightReplacementProposal {
+  oneof kind {
+    InFlightDrawReplacementProposal draw = 1;
+    InFlightTurnReplacementProposal turn = 2;
+    InFlightLifeGainReplacementProposal life_gain = 3;
+    InFlightDeathZoneMoveReplacementProposal death_zone_move = 4;
+    InFlightDestructionProtectionProposal destruction = 6;
+  }
+}
+
+message InFlightDestructionProtectionProposal {
+  vizier.core.v1.ObjectId target = 1;
+  vizier.core.v1.PlayerId player = 2;
+  repeated vizier.core.v1.ObjectId prior_objects = 3;
+}
+
+message InFlightDeathZoneMoveReplacementProposal {
+  vizier.core.v1.ObjectId target = 1;
+  vizier.core.v1.PlayerId player = 2;
+  repeated vizier.core.v1.ObjectId prior_objects = 3;
+}
+
+message InFlightLifeGainReplacementProposal {
+  vizier.core.v1.PlayerId player = 1;
+  int64 amount = 2;
+  uint32 occurrence = 3;
+}
+
+message InFlightDrawReplacementProposal {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 occurrence = 2;
+}
+
+message InFlightTurnReplacementProposal {
+  vizier.core.v1.PlayerId player = 1;
+  bool extra_turn = 2;
+  uint32 occurrence = 3;
+  optional vizier.mtg.v2.ObjectReference source = 4;
+}
+
+message InFlightReplacementSelection {
+  InFlightReplacementProposal proposal = 1;
+  optional PendingReplacementOption selected = 2;
+  optional uint32 applied_program = 3;
+}
+
+message InFlightReplacementChoiceStage {
+  InFlightReplacementProposal proposal = 1;
+  repeated PendingReplacementOption options = 2;
+  reserved 3;
+  reserved "selections";
+}
+
+message InFlightObjectGroupChoiceStage {
+  optional vizier.core.v1.ObjectId source = 1;
+  vizier.mtg.v2.ObjectGroupChoiceKind kind = 2;
+  uint32 minimum = 3;
+  uint32 maximum = 4;
+  bool ordered = 5;
+  repeated vizier.core.v1.ObjectId candidates = 6;
+}
+
+message InFlightProliferateChoiceStage {
+  repeated vizier.core.v1.ObjectId objects = 1;
+  repeated vizier.core.v1.PlayerId players = 2;
+}
+
+message InFlightComponentChoiceStage {
+  optional vizier.core.v1.ObjectId source = 1;
+  repeated vizier.mtg.v2.CardComponentId candidates = 2;
+  optional vizier.mtg.v2.CardComponentId chosen = 3;
+}
+
+message InFlightDiscardPlacementChoiceStage {
+  optional vizier.core.v1.ObjectId source = 1;
+  repeated vizier.core.v1.ObjectId cards = 2;
+}
+
+message InFlightObjectGroupSelection {
+  InFlightObjectGroupChoiceStage choice = 1;
+  repeated vizier.core.v1.ObjectId objects = 2;
+}
+
+message InFlightDiscardPlacementSelection {
+  optional vizier.core.v1.ObjectId source = 1;
+  repeated vizier.core.v1.ObjectId cards = 2;
+  repeated vizier.core.v1.ObjectId library_top = 3;
+}
+
+message InFlightRandomDiscardWitness {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 count = 2;
+  vizier.mtg.v2.DiscardCause cause = 3;
+  vizier.mtg.v2.RegionRandomSelection event = 4;
+}
+
+message InFlightAction {
+  reserved 25;
+  reserved "basic_land_type";
+  vizier.core.v1.CommandMeta meta = 1;
+  oneof subject {
+    vizier.core.v1.ObjectId cast = 2;
+    vizier.core.v1.ObjectId cast_back = 54;
+    vizier.core.v1.ObjectId play_land = 60;
+    StoredAbilityCommand activated_ability = 15;
+    vizier.core.v1.ObjectId resolution_ability = 17;
+    vizier.mtg.v2.EntityId special_action = 21;
+    vizier.core.v1.ObjectId resolution_spell = 22;
+    vizier.core.v1.ObjectId turn_untap = 24;
+    InFlightCombatDamageSubject combat_damage = 27;
+    InFlightCombatDamageAssignmentSubject combat_damage_assignment = 28;
+    InFlightTurnBoundarySubject turn_boundary = 32;
+    InFlightOpeningHandSubject opening_hand = 40;
+    InFlightTriggerPlacementSubject trigger_placement = 41;
+    InFlightCombatDeclarationSubject combat_declaration = 51;
+  }
+  oneof stage {
+    InFlightTargetStage targets = 3;
+    InFlightPaymentStage payment = 4;
+    InFlightVariableStage variables = 16;
+    InFlightObjectChoiceStage object_choice = 19;
+    InFlightModeStage modes = 20;
+    InFlightTapStateStage tap_state = 23;
+    InFlightPlayerChoiceStage player_choice = 26;
+    InFlightDamageOrderStage damage_order = 29;
+    InFlightManaAbilityStage mana_ability = 30;
+    InFlightReplacementChoiceStage replacement_choice = 33;
+    InFlightObjectGroupChoiceStage object_group_choice = 34;
+    InFlightDiscardPlacementChoiceStage discard_placement_choice = 35;
+    InFlightTextWordStage text_word = 38;
+    InFlightComponentChoiceStage component_choice = 39;
+    InFlightTriggerOrderStage trigger_order = 42;
+    InFlightEntryValuesStage entry_values = 43;
+    InFlightValueChoiceStage value_choice = 47;
+    InFlightProliferateChoiceStage proliferate_choice = 55;
+    InFlightVentureStage venture_choice = 57;
+  }
+  repeated StoredManaAbilityCommand activated_mana_abilities = 5;
+  vizier.core.v1.DecisionId decision = 6;
+  vizier.core.v1.StateRevision decision_revision = 7;
+  vizier.core.v1.EventSeq base_event = 8;
+  vizier.mtg.v2.TransactionId base_transaction = 9;
+  vizier.core.v1.Hash256 base_event_chain_hash = 10;
+  vizier.core.v1.Hash256 base_state_hash = 11;
+  vizier.mtg.v2.RngSnapshot rng_checkpoint = 12;
+  vizier.core.v1.Hash256 resume_hash = 13;
+  vizier.mtg.v2.CommandOrigin origin = 14;
+  vizier.core.v1.PlayerId decision_player = 18;
+  repeated vizier.mtg.v2.EntityId activated_special_mana = 31;
+  repeated InFlightObjectGroupSelection object_group_selections = 36;
+  repeated InFlightDiscardPlacementSelection discard_placement_selections = 37;
+  repeated InFlightReplacementSelection rule_replacement_selections = 44;
+  vizier.mtg.v2.FlowAddress address = 45;
+  ProgramEvaluation evaluation = 46;
+  InFlightBoundaryDamage boundary_damage = 48;
+  // Floating mana chosen for the payment, one pool index per mana.
+  repeated uint32 spent_floating = 49;
+  // The mana ability whose own cost this payment pays, when one opened it.
+  StoredManaAbilityCommand paid_mana_ability = 50;
+  // Presence distinguishes explicit refusal of every optional trigger from default choices.
+  StoredTriggeredManaSelections paid_mana_triggers = 56;
+  repeated InFlightRandomDiscardWitness random_discard_witnesses = 52;
+  vizier.mtg.v2.FaceDefinitionId cast_face = 53;
+  vizier.mtg.v2.StackChoices cast_choices = 58;
+  InFlightAssist assist = 59;
+  optional uint32 next_mana_trigger = 61;
+  vizier.mtg.v2.StackChoices mana_trigger_payment_resume = 62;
+  repeated InFlightBatchOptionalPaymentAnswer batch_optional_payment_answers = 63;
+}
+
+message InFlightBatchOptionalPaymentAnswer {
+  vizier.core.v1.PlayerId player = 1;
+  oneof election {
+    bool decline = 2;
+    bool damage = 3;
+    InFlightBatchPaymentSacrifices sacrifice = 4;
+  }
+}
+
+message InFlightBatchPaymentSacrifices {
+  repeated vizier.core.v1.ObjectId objects = 1;
+}
+
+message ProgramEvaluation {
+  uint32 program = 1;
+  EvaluationContinuation continuation = 2;
+  reserved 3;
+  reserved "pending_draw";
+  repeated EvaluationRequest requests = 4;
+  optional uint32 mode_ordinal = 5;
+  uint64 completed_mode_credit = 6;
+  uint64 clash_replenished_work = 7;
+  optional uint32 splice_ordinal = 8;
+  EvaluationVote completed_vote = 9;
+  repeated EntryCopyAnswer entry_copy_answers = 10;
+}
+
+message EntryCopyAnswer {
+  oneof answer {
+    vizier.core.v1.ObjectId copy_from = 1;
+    bool decline = 2;
+  }
+}
+
+message EvaluationRequest {
+  oneof kind {
+    EvaluationCounterPayment counter_payment = 31;
+    EvaluationCounterAdjustment adjust_existing_counters = 33;
+    EvaluationPublicLibraryPiles public_library_piles = 32;
+    EvaluationCounterDistribution counter_distribution = 34;
+    EvaluationBoundedPlayerDraws bounded_player_draws = 35;
+    EvaluationSimultaneousSacrifice simultaneous_sacrifice = 36;
+    EvaluationObjectCoinFlips object_coin_flips = 38;
+    EvaluationCalledCoinSeries called_coin_series = 39;
+    EvaluationLibraryMillWalk library_mill_walk = 40;
+    EvaluationVote vote = 28;
+    vizier.core.v1.PlayerId cloak_subset = 30;
+    EvaluationObjectSelection object_selection = 29;
+    EvaluationDraw draw = 1;
+    EvaluationDiscard discard = 2;
+    EvaluationSourceChoice source_choice = 3;
+    EvaluationDamage damage = 4;
+    EvaluationValueChoice value_choice = 5;
+    EvaluationCoordinatedLandSelection coordinated_land_selection = 6;
+    EvaluationLibraryTopChoice library_top_choice = 7;
+    EvaluationRandomHandLife random_hand_life = 8;
+    EvaluationProliferate proliferate = 9;
+    EvaluationConniveDiscard connive_discard = 10;
+    EvaluationConniveCounter connive_counter = 11;
+    EvaluationPhaseOutSubset phase_out_subset = 12;
+    EvaluationBasicLandSearch basic_land_search = 13;
+    EvaluationPopulate populate = 14;
+    EvaluationClash clash = 15;
+    EvaluationDiscover discover = 16;
+    EvaluationWaterbend waterbend = 17;
+    EvaluationEntryInteger entry_integer = 18;
+    EvaluationBlight blight = 19;
+    EvaluationVenture venture = 20;
+    EvaluationResourcePayment resource_payment = 21;
+    EvaluationDrawCast draw_cast = 22;
+    EvaluationAttackingCopies attacking_copies = 23;
+    EvaluationRegionCardMove region_card_move = 24;
+    vizier.core.v1.PlayerId learn_lesson = 25;
+    EvaluationEntryDevour entry_devour = 27;
+    EvaluationMiracleReveal miracle_reveal = 26;
+  }
+}
+
+message EvaluationCalledCoinSeries {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 primary = 2;
+  uint64 wins = 3;
+  optional uint64 last_win = 4;
+}
+
+message EvaluationLibraryMillWalk {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 maximum_arrivals = 2;
+  uint64 visits = 3;
+  sint64 arrivals = 4;
+  optional vizier.core.v1.ObjectId creature = 5;
+}
+
+message EvaluationObjectCoinFlips {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.core.v1.ObjectId objects = 2;
+  bool regeneration_allowed = 3;
+  uint32 next = 4;
+  repeated vizier.core.v1.ObjectId tails = 5;
+}
+
+message EvaluationCounterAdjustment {
+  vizier.core.v1.ObjectId target = 1;
+  vizier.core.v1.PlayerId player = 2;
+  uint32 maximum = 3;
+  optional vizier.mtg.v2.CounterKindId current_kind = 4;
+  repeated bool add = 5;
+}
+
+message EvaluationCounterPayment {
+  vizier.core.v1.ObjectId target = 1;
+  vizier.core.v1.PlayerId player = 2;
+  sint64 amount = 3;
+}
+
+message EvaluationCounterDistribution {
+  vizier.core.v1.PlayerId chooser = 1;
+  vizier.mtg.v2.CounterKindId counter = 2;
+  sint64 total = 3;
+  repeated vizier.core.v1.ObjectId candidates = 4;
+}
+
+message EvaluationBoundedPlayerDraws {
+  vizier.core.v1.PlayerId controller = 1;
+  uint32 maximum = 2;
+  bool other_players_only = 3;
+  uint32 life_per_undrawn_card = 4;
+  vizier.mtg.v2.BoundedDrawProgress progress = 5;
+}
+
+message EvaluationSimultaneousSacrifice {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 scope = 2;
+  uint32 first_domain = 3;
+  uint32 second_domain = 4;
+  uint32 maximum = 5;
+  SimultaneousSacrificePreparation preparation = 6;
+}
+
+message SimultaneousSacrificePreparation {
+  message Participant {
+    vizier.core.v1.PlayerId player = 1;
+    repeated vizier.core.v1.ObjectId first = 2;
+    repeated vizier.core.v1.ObjectId second = 3;
+  }
+
+  message CompletedRole {
+    vizier.mtg.v2.ObjectReference selected = 1;
+    repeated uint32 newly_eligible = 2;
+  }
+
+  repeated Participant players = 1;
+  repeated CompletedRole completed = 2;
+}
+
+message EvaluationPublicLibraryPiles {
+  vizier.core.v1.PlayerId controller = 1;
+  uint32 count = 2;
+  bool opponent_separates = 3;
+  repeated vizier.core.v1.ObjectId window = 4;
+  vizier.mtg.v2.LibraryPileProgress progress = 5;
+}
+
+message EvaluationObjectSelection {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.core.v1.ObjectId candidates = 2;
+  uint32 count = 3;
+  bool library_search = 4;
+  bool require_count = 5;
+  bool ordered = 6;
+  vizier.core.v1.PlayerId library_owner = 7;
+}
+
+message EvaluationRegionCardMove {
+  optional uint32 revealed_top = 5;
+  optional uint32 entry_counters = 6;
+  vizier.core.v1.PlayerId player = 1;
+  vizier.mtg.v2.ObjectLocation source = 2;
+  vizier.mtg.v2.ObjectLocation destination = 3;
+  uint32 card_types = 4;
+  vizier.core.v1.ObjectId entering_aura = 7;
+}
+
+message EvaluationClash {
+  vizier.core.v1.PlayerId controller = 1;
+  bool repeat_process = 2;
+  optional vizier.core.v1.PlayerId opponent = 3;
+  bool revealed = 4;
+  repeated EvaluationClashCard cards = 5;
+}
+
+message EvaluationAttackingCopies {
+  vizier.mtg.v2.ObjectReference source = 1;
+  uint32 definition = 2;
+  uint32 ability = 3;
+  vizier.core.v1.PlayerId controller = 4;
+  vizier.core.v1.PlayerId defending_player = 5;
+}
+
+message EvaluationClashCard {
+  vizier.core.v1.PlayerId player = 1;
+  vizier.core.v1.ObjectId object = 2;
+  int64 mana_value = 3;
+  optional bool bottom = 4;
+}
+
+message EvaluationDiscover {
+  vizier.core.v1.PlayerId player = 1;
+  int64 limit = 2;
+}
+
+message EvaluationWaterbend {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 cost = 2;
+  uint32 discard_count = 3;
+}
+
+message EvaluationBlight {
+  vizier.core.v1.PlayerId controller = 1;
+  uint32 amount = 2;
+}
+
+message EvaluationBasicLandSearch {
+  vizier.core.v1.PlayerId player = 1;
+  bool tapped = 2;
+}
+
+message EvaluationPopulate {
+  vizier.core.v1.PlayerId controller = 1;
+  int64 remaining = 2;
+}
+
+message EvaluationProliferate {
+  vizier.core.v1.PlayerId controller = 1;
+  int64 remaining = 2;
+}
+
+message EvaluationLibraryTopChoice {
+  vizier.core.v1.PlayerId player = 1;
+  int64 count = 2;
+}
+
+message EvaluationRandomHandLife {
+  vizier.core.v1.PlayerId player = 1;
+}
+
+message EvaluationCoordinatedLandSelection {
+  reserved 1;
+  reserved "source";
+  vizier.core.v1.PlayerId controller = 2;
+  repeated vizier.core.v1.PlayerId players = 3;
+  oneof phase {
+    uint32 tap_player = 4;
+    EvaluationCoordinatedLandSelectionPlainsChoice choose_plains = 5;
+  }
+  repeated EvaluationCoordinatedLandSelectionTappedCreature tapped = 6;
+  repeated vizier.core.v1.ObjectId chosen_plains = 7;
+}
+
+message EvaluationCoordinatedLandSelectionPlainsChoice {
+  uint32 player = 1;
+  uint32 creature = 2;
+}
+
+message EvaluationCoordinatedLandSelectionTappedCreature {
+  vizier.core.v1.PlayerId player = 1;
+  vizier.core.v1.ObjectId creature = 2;
+}
+
+message EvaluationDamage {
+  repeated EvaluationDamageTarget targets = 1;
+  optional uint32 result = 2;
+  EvaluationDamageProgress progress = 3;
+}
+
+message EvaluationDamageProgress {
+  vizier.mtg.v2.DamageEvent damage = 1;
+  repeated StoredDamageInterception consumed = 2;
+  repeated EvaluationDamageEffect effects = 3;
+  repeated EvaluationDamageCounter counters = 4;
+  repeated EvaluationDamageLifeGain life_gains = 5;
+  uint32 choices_applied = 6;
+}
+
+message EvaluationDamageEffect {
+  vizier.mtg.v2.EntityId effect = 1;
+  oneof remainder {
+    bool removed = 2;
+    sint64 prevention_shield = 3;
+    sint64 replacement_amount = 4;
+  }
+}
+
+message EvaluationDamageCounter {
+  vizier.core.v1.ObjectId object = 1;
+  uint32 counter = 2;
+  sint64 before = 3;
+  sint64 after = 4;
+}
+
+message EvaluationDamageLifeGain {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 amount = 2;
+}
+
+message EvaluationDamageTarget {
+  vizier.mtg.v2.Target target = 1;
+  sint64 amount = 2;
+}
+
+message EvaluationDamageOutcome {
+  sint64 total = 1;
+  repeated EvaluationDamageRecipient recipients = 2;
+}
+
+message EvaluationDamageRecipient {
+  vizier.mtg.v2.Target target = 1;
+  sint64 amount = 2;
+  sint64 bound = 3;
+}
+
+message EvaluationSourceChoice {
+  oneof kind {
+    EvaluationSourceFilter prevention = 1;
+    vizier.core.v1.ObjectId redirection = 2;
+    bool gain_life = 3;
+    bool reflection = 4;
+    sint64 unblocked_combat = 5;
+  }
+}
+
+message EvaluationSourceFilter {
+  oneof kind {
+    bool any = 1;
+    uint32 color = 2;
+    uint32 permanent_types = 3;
+  }
+}
+
+message EvaluationDiscard {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 count = 2;
+  vizier.core.v1.PlayerId chooser = 3;
+  bool only_if_drawn = 4;
+  // Absent is the legacy unrestricted discard. Present values: 1 instant,
+  // 2 sorcery, 3 instant or sorcery; all other values are invalid.
+  optional uint32 revealed_spell_types = 5;
+}
+
+message EvaluationConniveDiscard {
+  vizier.core.v1.PlayerId player = 1;
+  vizier.core.v1.ObjectId creature = 2;
+  sint64 count = 3;
+}
+
+message EvaluationConniveCounter {
+  vizier.core.v1.ObjectId creature = 1;
+  sint64 count = 2;
+}
+
+message EvaluationPhaseOutSubset {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.core.v1.ObjectId candidates = 2;
+}
+
+message EvaluationMiracleReveal {
+  vizier.core.v1.ObjectId card = 1;
+  EvaluationDraw remainder = 2;
+}
+
+message EvaluationDraw {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 count = 2;
+  DrawObservation observation = 3;
+}
+
+message DrawObservation {
+  oneof kind {
+    DrawRevealAndDiscardUnlessCardTypes reveal_and_discard_unless_card_types = 1;
+    bool reveal_only = 2;
+  }
+}
+
+message DrawRevealAndDiscardUnlessCardTypes {
+  uint32 allowed_type_mask = 1;
+  bool discard_nonmatching = 2;
+}
+
+message InFlightTriggerPlacementSubject { vizier.mtg.v2.FlowAddress address = 1; }
+message InFlightTriggerOrderStage { repeated vizier.mtg.v2.TriggerId candidates = 1; }
+
+message InFlightEntryValuesStage {
+  // An absent value records a declaration with no legal candidate.
+  repeated EntryValueSelection chosen = 1;
+  vizier.mtg.v2.CopyState copy = 2;
+  repeated vizier.mtg.v2.Designation designations = 3;
+  repeated vizier.core.v1.ObjectId copy_sources = 4;
+}
+
+message EntryValueSelection { vizier.mtg.v2.TypedValue value = 1; }
+message StoredTriggerOrderDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  repeated uint32 order = 3;
+}
+
+message PrivateCheckpoint {
+  vizier.mtg.v2.MagicStateSnapshot state = 1;
+  vizier.mtg.v2.MagicStateSnapshot initial_state = 2;
+  repeated StoredCommand idempotency = 3;
+  repeated vizier.mtg.v2.CommittedBatch batches = 4;
+  optional InFlightAction in_flight = 5;
+  optional BoundaryWork boundary_work = 6;
+  uint32 work_budget = 7;
+  // A replay baseline for journal compaction. If current_state_is_base is
+  // true, the baseline is field 1 and no earlier batches are carried.
+  vizier.mtg.v2.MagicStateSnapshot journal_base_state = 8;
+  bool current_state_is_base = 9;
+  optional bool had_committed_batch = 10;
+  optional uint32 last_priority_grant_cause = 11;
+}
+
+// Typed evaluator records. The checkpoint owner binds these to its pinned
+// program, flow and revision before admitting a suspended resolution.
+message EvaluationContinuation {
+  repeated EvaluationRegister registers = 1;
+  repeated uint32 validated_targets = 2;
+  repeated uint32 invalid_registers = 3;
+  repeated EvaluationCapture captures = 4;
+  repeated uint32 invalid_captures = 5;
+  uint64 remaining_work = 6;
+  uint32 root_next = 7;
+  repeated EvaluationFrame frames = 8;
+  bool complete = 9;
+  bool failed = 10;
+}
+
+message EvaluationRegister { optional EvaluationValue value = 1; }
+message EvaluationCapture { uint32 tag = 1; EvaluationValue value = 2; }
+
+message EvaluationValue {
+  oneof kind {
+    VoteDomain vote_domain = 25;
+    bool boolean = 1;
+    sint64 integer = 2;
+    vizier.core.v1.PlayerId player = 3;
+    uint32 ability_definition = 4;
+    vizier.mtg.v2.ObjectReference object = 5;
+    vizier.mtg.v2.ObjectLocation region = 6;
+    uint32 token_definition = 7;
+    EvaluationDuration duration = 8;
+    uint32 schedule_boundary = 9;
+    uint32 entry_value_domain = 10;
+    uint32 captured_rule = 11;
+    uint32 combat_membership = 12;
+    vizier.mtg.v2.Target target = 13;
+    EvaluationTargets target_set = 14;
+    EvaluationObjects object_set = 15;
+    EvaluationPlayers player_set = 16;
+    string subtype = 17;
+    uint32 damage_result = 18;
+    EvaluationDamageOutcome resolved_damage = 19;
+    vizier.mtg.v2.CardNameId card_name = 20;
+    vizier.mtg.v2.Color color = 21;
+    uint32 decision_options = 22;
+    uint32 pending_choice = 23;
+    vizier.mtg.v2.SubtypeId creature_type = 24;
+    vizier.mtg.v2.CounterKindId counter_kind = 26;
+    EvaluationCounterKinds counter_kind_options = 27;
+  }
+}
+message EvaluationCounterKinds { optional vizier.core.v1.ObjectId source = 1; }
+message EvaluationTargets { repeated vizier.mtg.v2.Target values = 1; }
+message EvaluationObjects { repeated vizier.mtg.v2.ObjectReference values = 1; }
+message EvaluationPlayers { repeated vizier.core.v1.PlayerId values = 1; }
+
+message EvaluationDuration {
+  enum Kind {
+    UNSPECIFIED = 0;
+    UNTIL_END_OF_TURN = 1;
+    UNTIL_END_OF_COMBAT = 2;
+    WHILE_SOURCE = 3;
+    WHILE_SOURCE_REMAINS_TAPPED = 4;
+    WHILE_CONDITIONS = 5;
+    UNTIL_NEXT_STEP = 6;
+    PERMANENT = 7;
+    UNTIL_NEXT_TURN = 8;
+  }
+  Kind kind = 1;
+  repeated vizier.mtg.v2.DurationCondition conditions = 2;
+  vizier.mtg.v2.DurationPlayer player = 3;
+  // Stable DurationStep tag, currently 1 for upkeep.
+  uint32 step = 4;
+}
+
+message EvaluationFrame {
+  repeated EvaluationBlockStep path = 1;
+  uint32 next = 2;
+  optional EvaluationIteration iteration = 3;
+  optional EvaluationGroup group = 4;
+}
+message EvaluationBlockStep {
+  enum Branch {
+    UNSPECIFIED = 0;
+    THEN = 1;
+    ELSE = 2;
+    ITERATION = 3;
+    SIMULTANEOUS = 4;
+    ZONE_MOVE_THEN = 5;
+  }
+  uint32 instruction = 1;
+  Branch branch = 2;
+}
+message EvaluationIteration {
+  uint32 item = 1;
+  repeated EvaluationValue values = 2;
+  uint32 next = 3;
+}
+message EvaluationGroup {
+  oneof kind {
+    uint32 simultaneous_maximum = 1;
+    EvaluatedZoneMove zone_move_then = 2;
+  }
+  repeated EvaluatedProposal effects = 3;
+}
+message EvaluatedProposal {
+  oneof kind {
+    EvaluatedDraw draw = 1;
+    EvaluatedZoneMove zone_move = 2;
+    EvaluatedZoneMoves zone_move_batch = 3;
+    EvaluationDamageTarget damage = 4;
+    EvaluationDamage damage_batch = 5;
+    EvaluatedCounterChange counter_change = 6;
+    EvaluatedCounterChanges counter_change_batch = 7;
+  }
+}
+message EvaluatedCounterChange {
+  vizier.mtg.v2.Target target = 1;
+  sint64 counter_kind = 2;
+  sint64 amount = 3;
+}
+message EvaluatedCounterChanges { repeated EvaluatedCounterChange changes = 1; }
+message EvaluatedDraw { vizier.core.v1.PlayerId player = 1; sint64 count = 2; }
+message EvaluatedZoneMove {
+  vizier.mtg.v2.Target target = 1;
+  vizier.mtg.v2.ObjectLocation destination = 2;
+  vizier.core.v1.PlayerId controller = 3;
+  bool enters_tapped = 4;
+}
+message EvaluatedZoneMoves { repeated EvaluatedZoneMove moves = 1; }
+
+message StoredValueSelectionDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  vizier.mtg.v2.DecisionValue value = 3;
+}
+message PendingValueDecision {
+  vizier.core.v1.DecisionId id = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  vizier.core.v1.ObjectId source = 4;
+  vizier.core.v1.StateRevision expected_revision = 5;
+  repeated vizier.mtg.v2.DecisionValue candidates = 6;
+}
+message InFlightValueChoiceStage { repeated vizier.mtg.v2.DecisionValue candidates = 1; }
+message EvaluationValueChoice {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 domain = 2;
+  uint32 result = 3;
+  optional vizier.core.v1.ObjectId counter_source = 4;
+}
+
+message InFlightBoundaryDamage {
+  oneof resume {
+    bool command = 1;
+    InFlightPaymentStage payment = 2;
+    InFlightManaAbilityStage forced_mana = 3;
+  }
+  vizier.core.v1.PlayerId player = 4;
+  repeated StoredManaAbilityCommand activations = 5;
+  repeated InFlightBoundaryDamageSelection selections = 6;
+  repeated vizier.mtg.v2.MagicEventKind prefix = 7;
+}
+message InFlightBoundaryDamageSelection {
+  vizier.mtg.v2.DamageEvent proposal = 1;
+  repeated StoredDamageInterception choices = 2;
+}
+
+// Ordered typed mutations frozen while an entering permanent chooses an integer.
+message EvaluationEntryInteger {
+  bool complete = 4;
+  vizier.core.v1.MatchId match_id = 3;
+  repeated PendingResolutionMutation mutations = 1;
+  repeated vizier.core.v1.ObjectId answered = 2;
+  repeated EntryDefenderAnswer defenders = 5;
+  repeated EffectEntryValues values = 6;
+}
+
+message EffectEntryValues {
+  vizier.core.v1.ObjectId object = 1;
+  repeated EffectEntryValue chosen = 2;
+}
+message EffectEntryValue { optional vizier.mtg.v2.TypedValue selected = 1; }
+
+message EntryDefenderAnswer {
+  vizier.core.v1.ObjectId object = 1;
+  vizier.mtg.v2.Target defender = 2;
+}
+
+message PendingResolutionMutation {
+  // Stable tags: 1 enter attacking, 2 events, 3 shuffle, 4 reveal, 5 draw,
+  // 6 random discard, 7 zone changes, 8 conditional move, 9 release exiles,
+  // 10 moved-object effects, 11 turn start, 12 opening round,
+  // 13 transformed return, 14 miracle reveal, 15 library reorder.
+  uint32 kind = 1;
+  vizier.core.v1.ObjectId target = 2;
+  vizier.core.v1.PlayerId player = 3;
+  PendingAttackingEntry attacking = 4;
+  repeated vizier.mtg.v2.MagicEventKind events = 5;
+  EvaluationDraw draw = 6;
+  PendingRandomDiscard random_discard = 7;
+  repeated PendingZoneChange moves = 8;
+  PendingConditionalZoneMove conditional = 9;
+  PendingMovedObjectEffects moved_effects = 10;
+  repeated vizier.core.v1.ObjectId shuffle_excluded = 11;
+  PendingLibraryReorder library_reorder = 12;
+}
+
+message PendingLibraryReorder {
+  repeated vizier.core.v1.ObjectId objects = 1;
+  bool bottom = 2;
+  bool random = 3;
+}
+
+message PendingAttackingEntry {
+  vizier.core.v1.PlayerId controller = 1;
+  vizier.mtg.v2.Target defender = 2;
+  vizier.core.v1.PlayerId defending_player = 3;
+}
+
+message PendingRandomDiscard {
+  vizier.core.v1.PlayerId player = 1;
+  int64 count = 2;
+  vizier.mtg.v2.DiscardCause cause = 3;
+  repeated vizier.core.v1.ObjectId library_top = 4;
+  InFlightRandomDiscardWitness selection = 5;
+}
+
+message PendingConditionalZoneMove {
+  uint32 kind = 1;
+  PendingZoneChange request = 2;
+  repeated PendingResolutionMutation then = 3;
+  repeated PendingZoneMoveWithDraw requests = 4;
+  repeated PendingZoneChange meld_requests = 5;
+  uint32 meld_result = 6;
+  vizier.core.v1.PlayerId meld_controller = 7;
+  PendingAttackingEntry meld_attacking = 8;
+  repeated vizier.mtg.v2.Designation meld_entry_designations = 9;
+  PendingArrivalControlLoss control_loss = 10;
+  PendingLibraryConsultation consultation = 11;
+  PendingLinkedExilePaymentNote linked_exile_note = 12;
+  PendingAuraReanimation aura_reanimation = 13;
+  vizier.mtg.v2.Target attachment_host = 14;
+}
+message PendingAuraReanimation {
+  PendingZoneChange request = 1;
+  vizier.mtg.v2.EntityId effect = 2;
+  vizier.core.v1.ObjectId aura = 3;
+  vizier.core.v1.PlayerId controller = 4;
+  uint32 program = 5;
+  uint32 departure = 6;
+}
+message PendingLinkedExilePaymentNote {
+  vizier.mtg.v2.EffectState note = 1;
+  PendingZoneChange request = 2;
+  vizier.mtg.v2.EntityId permission = 3;
+}
+message PendingLibraryConsultation {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 name = 2;
+  uint64 initial_exile = 3;
+}
+message PendingArrivalControlLoss {
+  repeated PendingZoneChange requests = 1;
+  vizier.mtg.v2.EntityId effect = 2;
+  vizier.mtg.v2.ObjectReference source = 3;
+  vizier.core.v1.PlayerId controller = 4;
+  uint32 program = 5;
+  uint32 ability = 6;
+}
+message PendingZoneMoveWithDraw {
+  PendingZoneChange request = 1;
+  EvaluationDraw draw = 2;
+}
+message PendingMovedObjectEffects {
+  vizier.mtg.v2.EntityId continuous_effect = 1;
+  vizier.mtg.v2.EntityId replacement_effect = 2;
+  optional uint32 ability = 3;
+  vizier.mtg.v2.ObjectReference source = 4;
+  vizier.core.v1.PlayerId controller = 5;
+  uint32 program = 6;
+  optional int64 counter_before = 7;
+  optional int64 counter_after = 8;
+  optional uint32 unearth = 9;
+  vizier.mtg.v2.EntityId haste_effect = 10;
+  vizier.mtg.v2.EntityId schedule_effect = 11;
+  bool suspect = 12;
+  vizier.mtg.v2.EntityId keyword_effect = 13;
+  optional uint32 keyword = 14;
+}
+message PendingZoneChange {
+  vizier.core.v1.ObjectId object = 1;
+  // A missing move denotes retirement.
+  PendingZoneDestination move = 2;
+  uint32 reason = 3;
+  vizier.mtg.v2.DiscardCause discard_cause = 4;
+  vizier.mtg.v2.LibraryPlacementEvidence library_placement = 5;
+  optional uint32 face = 6;
+  bool has_face_down = 7;
+  optional uint32 face_down = 8;
+  bool has_cast_method = 9;
+  optional uint32 cast_method = 10;
+  optional uint32 chosen_split_face = 11;
+  repeated vizier.mtg.v2.Designation entering_designations = 12;
+  vizier.core.v1.ObjectId exploit_source = 13;
+  vizier.core.v1.PlayerId battlefield_actor = 14;
+  bool completed_cast = 15;
+  PendingGraveyardCastGrant graveyard_cast_grant = 16;
+}
+message PendingGraveyardCastGrant {
+  vizier.core.v1.ObjectId source = 1;
+  vizier.mtg.v2.AbilityDefinitionId ability = 2;
+}
+message PendingZoneDestination {
+  uint32 game = 1;
+  vizier.mtg.v2.ObjectLocation location = 2;
+  vizier.mtg.v2.RegionPlacement placement = 3;
+  vizier.mtg.v2.ObjectRole role = 4;
+  repeated vizier.mtg.v2.CounterEntry counters = 5;
+  vizier.mtg.v2.CopyState copy = 6;
+  optional uint32 face = 7;
+}
+message EvaluationVenture { vizier.core.v1.PlayerId player = 1; uint32 entrance = 2; }
+message VentureOption {
+  oneof kind { vizier.mtg.v2.CardDefinitionId dungeon = 1; uint32 room = 2; }
+}
+message InFlightVentureStage { repeated VentureOption options = 1; }
+message StoredVentureDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.StateRevision decision_revision = 2;
+  VentureOption option = 3;
+}
+message PendingVentureDecision {
+  vizier.core.v1.DecisionId decision = 1;
+  vizier.core.v1.PlayerId player = 2;
+  vizier.core.v1.PlayerId authority = 3;
+  vizier.core.v1.StateRevision expected_revision = 4;
+  repeated VentureOption options = 5;
+}
+
+message EvaluationResourcePayment { vizier.core.v1.PlayerId player = 1; uint32 resource = 2; sint64 life_loss = 3; bool optional = 4; }
+
+message EvaluationDrawCast {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 count = 2;
+  repeated vizier.core.v1.ObjectId drawn = 3;
+  vizier.core.v1.ObjectId selected = 4;
+  vizier.mtg.v2.Target copy_target = 5;
+  vizier.mtg.v2.ObjectReference convert_source = 6;
+  uint32 exile_play_stage = 7;
+}
+
+// Devour records choices before either sacrificing or introducing the entrant.
+message EvaluationEntryDevour {
+  oneof entry {
+    EvaluationDevourSpell spell = 1;
+    EvaluationEntryInteger effects = 2;
+  }
+  repeated EvaluationDevourAnswer answers = 3;
+}
+message EvaluationDevourSpell {
+  vizier.core.v1.ObjectId object = 1;
+  vizier.core.v1.PlayerId controller = 2;
+  vizier.mtg.v2.CopyState copy = 3;
+  repeated vizier.mtg.v2.Designation designations = 4;
+}
+message EvaluationDevourAnswer {
+  repeated vizier.core.v1.ObjectId objects = 1;
+}
+// A fenced election and the assistant's exact retained payment.
+message InFlightAssist {
+  vizier.core.v1.PlayerId caster = 1;
+  vizier.core.v1.PlayerId assistant = 2;
+  StoredManaPaymentDecision contribution = 3;
+  StoredAssistManaWindows mana_windows = 4;
+}
+
+message StoredAssistManaWindow {
+  repeated StoredManaAbilityCommand sources = 1;
+}
+
+message StoredAssistManaWindows {
+  StoredAssistManaWindow assistant = 1;
+  StoredAssistManaWindow caster = 2;
+}
+
+message VoteDomain {
+  oneof kind {
+    bool objects = 1;
+    uint32 colors = 2;
+    VoteNames named = 3;
+  }
+}
+message VoteNames { repeated string names = 1; }
+message VoteChoice {
+  oneof kind {
+    vizier.core.v1.ObjectId object = 1;
+    vizier.mtg.v2.Color color = 2;
+    uint32 option = 3;
+    vizier.mtg.v2.LastKnownId historical_object = 4;
+  }
+}
+message VoteBallot {
+  vizier.core.v1.PlayerId voter = 1;
+  VoteChoice answer = 2;
+}
+message VoteBallots { repeated VoteBallot values = 1; }
+message EvaluationVote {
+  vizier.core.v1.PlayerId controller = 1;
+  EvaluationObjects objects = 2;
+  VoteDomain domain = 3;
+  VoteBallots ballots = 4;
+  repeated vizier.mtg.v2.ObjectReference historical_objects = 5;
+}

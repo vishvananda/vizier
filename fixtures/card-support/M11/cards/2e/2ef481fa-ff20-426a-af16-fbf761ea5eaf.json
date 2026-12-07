@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Cloud Crusader",
+  "oracle_id": "2ef481fa-ff20-426a-af16-fbf761ea5eaf",
+  "collector_numbers": [
+    "10"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M11.cloud-crusader",
+    "set.M11.cloud-crusader.first-strike",
+    "set.M11.cloud-crusader.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.cloud-crusader",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.M11.cloud-crusader.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.M11.cloud-crusader.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

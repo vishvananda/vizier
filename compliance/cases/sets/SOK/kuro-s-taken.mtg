@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.SOK.kuro-s-taken";
+case = "Kuro's Taken grows when blocked and uses its paid regeneration ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Kuro's Taken", "Bushido", "regeneration", "combat"];
+covers = ["509.1", "611.2a", "701.15a", "701.15b", "702.45"];
+
+state {
+  player A { life = 20; }
+  card "Kuro's Taken" as $kuro {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 3, red: 1, colorless: 1 };
+}
+
+actions {
+  A attack [$kuro] at B hold;
+  B block [$blocker -> $kuro];
+  A pass priority;
+  B pass priority;
+  A activate $kuro ability printed 2;
+  A cast "Murder" as $destroy targeting $kuro;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.2ED.force_of_nature";
+case = "Force of Nature deals no upkeep damage when its controller pays four green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Force of Nature", "damage", "optional-payment", "trample", "upkeep"];
+covers = ["118.12", "118.12a", "120.3a", "603.1", "603.2", "603.3", "608.2c", "702.19"];
+
+state {
+  card "Bane Alley Blackguard" as $advance { counters = {"-1/-1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Force of Nature" as $force {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = B; zone = library; }
+  mana B = { green: 4 };
+}
+
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}

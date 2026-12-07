@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Throttle",
+  "oracle_id": "01823ab7-b9f6-48bc-b45c-9b0fabc6f657",
+  "collector_numbers": [
+    "138"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.KTK.throttle",
+    "set.KTK.throttle.spell-pump-target"
+  ]
+}

@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.DMU.timeless-lotus";
+case = "Timeless Lotus enters tapped and its activation pays for all five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "artifact", "enters", "tapped", "mana"];
+covers = ["106.1", "605.1a", "614.1c"];
+
+state {
+  mana A = { colorless: 5 };
+  mana B = { };
+  card "Soul Warden" as $warden1 { owner = B; controller = B; zone = battlefield; }
+  card "Essence Warden" as $warden2 { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+  card "Timeless Lotus" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Timeless Lotus" as $lotus { owner = B; controller = B; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card "Healing Salve" as $white { owner = B; zone = B.hand; }
+  card "Reach Through Mists" as $blue { owner = B; zone = B.hand; }
+  card "Dark Ritual" as $black { owner = B; zone = B.hand; }
+  card "Shock" as $red { owner = B; zone = B.hand; }
+  card "Sprout" as $green { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast $entered hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B activate $lotus ability printed 2;
+  B cast $white hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B cast $blue hold;
+  B cast $black hold;
+  B cast $red targeting A hold;
+  B cast $green hold;
+  B pass priority; A pass priority;
+  B choose for $warden1 choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.replicate_energy.variants";
+case = "One and five energy costs debit the actual caster and compose with mana replicate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "energy", "casting", "spell-copy"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10", "122.1b"];
+
+definitions {
+  card @subject { name = "Generic Replicate Energy subject"; types = [instant]; mana_cost = [generic 0]; oracle_text = "Replicate—Pay {E}.\nReplicate {U}\nYou gain 1 life."; }
+  card @second { name = "Generic Replicate Energy second"; types = [instant]; mana_cost = [generic 0]; oracle_text = "Replicate—Pay {E}{E}{E}{E}{E}.\nYou gain 1 life."; }
+}
+
+state {
+  player A { life = 20; counters = {"energy": 7}; }
+  player B { life = 20; counters = {"energy": 6}; }
+  mana B = { blue: 1 };
+  card @subject as $subject { owner = B; zone = hand; }
+  card @second as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $subject hold choosing { choice 0 = 1; choice 1 = 1; };
+  B choose for $subject choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $second hold choosing { choice 0 = 1; };
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

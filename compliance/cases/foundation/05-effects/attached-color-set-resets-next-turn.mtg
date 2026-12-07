@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.effects.attached_color_set_resets_next_turn";
+case = "Chosen colors persist across cleanup and an Aura can activate on the opposing turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activation", "attachment"];
+covers = ["602.5d", "500.1", "611.2a", "613.1e"];
+
+state {
+  mana A = { blue: 2, white: 2 };
+  mana B = { white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c497c4f2-62c5-44fc-b485-f8d40868d8dc" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c497c4f2-62c5-44fc-b485-f8d40868d8dc" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c497c4f2-62c5-44fc-b485-f8d40868d8dc" as $witness { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast oracle "988aaf54-2e46-4afc-ae37-b0a01191a1f1" as $coat targeting $second;
+  A activate $coat ability printed 2;
+  A choose for $coat choice 0 = 4;
+  A choose for $coat choice 0 = true;
+  A choose for $coat choice 0 = 2;
+  A choose for $coat choice 0 = false;
+  A cast oracle "988aaf54-2e46-4afc-ae37-b0a01191a1f1" as $permanent targeting $first;
+  A activate $permanent ability printed 2;
+  A choose for $permanent choice 0 = 4;
+  A choose for $permanent choice 0 = false;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $coat ability printed 2;
+  A choose for $coat choice 0 = 3;
+  A choose for $coat choice 0 = false;
+}

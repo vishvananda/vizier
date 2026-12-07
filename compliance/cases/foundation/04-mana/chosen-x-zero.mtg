@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.mana.chosen_x_zero";
+case = "Zero is a legal choice for an ordinary X spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "zero"];
+covers = ["107.1", "107.3", "107.3a", "601.2b", "601.2h"];
+
+
+state {
+  mana A = {};
+  card "Island" as $island_one { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island_two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Braingeyser" as $spell choosing {
+    target_group 1 = [B];
+    variable x = 0;
+  };
+}

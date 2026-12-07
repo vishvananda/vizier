@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.attached_characteristic_override_later_removal_resolved";
+case = "A later ability removal suppresses an older resolved keyword grant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "ability-removal", "type-change", "layers"];
+covers = ["303.4", "611.3b", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c"];
+
+state {
+  mana A = { blue: 2, colorless: 1 };
+  card "Llanowar Elves" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Jump" as $flight targeting $subject;
+  A cast "Frogify" as $aura targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

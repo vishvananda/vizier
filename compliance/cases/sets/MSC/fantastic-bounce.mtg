@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MSC.fantastic-bounce";
+case = "Fantastic Bounce discounts only tapped creatures, returns nonland permanents to their owners and draws after each return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "tapped-target-discount", "bounce", "draw"];
+covers = ["601.2f", "608.2b", "701.8a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Fantastic Bounce" as $bounce { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card "Welding Jar" as $drawn { owner = A; zone = library; }
+  card "Fantastic Bounce" as $untapped_bounce { owner = A; zone = hand; }
+  card "Fantastic Bounce" as $artifact_bounce { owner = A; zone = hand; }
+  card "Balduvian Bears" as $untapped { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card "Welding Jar" as $drawn_two { owner = A; zone = library; }
+  card "Welding Jar" as $drawn_three { owner = A; zone = library; }
+  mana A = { blue: 3, colorless: 7 };
+}
+
+actions {
+  A cast $bounce targeting $target;
+  A cast $untapped_bounce targeting $untapped;
+  A cast $artifact_bounce targeting $artifact;
+}

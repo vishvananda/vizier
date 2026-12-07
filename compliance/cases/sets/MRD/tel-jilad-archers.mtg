@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MRD.tel-jilad-archers";
+case = "Tel-Jilad Archers uses reach to block an artifact flyer and protection prevents its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Tel-Jilad Archers", "reach", "protection", "artifacts", "flying"];
+covers = ["509.1b", "702.16a", "702.16c", "702.16e", "702.17b", "510.1"];
+
+state {
+  turn { number = 4; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Tel-Jilad Archers" as $archers { owner = A; controller = A; zone = battlefield; }
+  card "A.I.M. Bot" as $attacker { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$attacker] at A hold;
+  A block [$archers -> $attacker];
+}

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.attached_monarch_allows_walker";
+case = "Fealty permits an attack on the Aura controller's planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "monarch", "control", "attack", "restriction"];
+covers = ["303.4", "611.2a", "613.1", "508.1d", "508.1c"];
+
+state {
+  card "Jace Beleren" as $walker { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4, blue: 1 };
+  card "Raging Goblin" as $creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $adraw { owner = A; zone = library; }
+  card "Urza's Bauble" as $bdraw { owner = B; zone = library; }
+  card "Plains" as $fund_one { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $fund_two { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $fund_three { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $fund_four { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Fealty to the Realm" as $aura targeting $creature;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast "Palace Sentinels" as $monarch;
+  B attack [$creature -> $walker] at A hold;
+}

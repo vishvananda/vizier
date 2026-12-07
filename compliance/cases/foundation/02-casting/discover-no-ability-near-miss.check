@@ -1,0 +1,8 @@
+legal;
+$subject.zone = battlefield;
+$land.zone = A.library;
+$expensive.zone = A.library;
+$untouched.zone = A.library;
+stack.objects = [];
+$hit.zone = A.library;
+A.library.objects = [$untouched, $hit, $expensive, $land];

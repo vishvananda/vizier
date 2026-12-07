@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.GRN.fire-urchin";
+case = "Fire Urchin gets one power for each instant or sorcery cast and tramples through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Fire Urchin", "trample", "instant", "sorcery", "until-end-of-turn"];
+covers = ["601.2", "603.2", "611.2a", "510.2", "702.19a"];
+
+
+state {
+  mana A = { red: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4000e119-3372-431c-bc3a-0db0639311ce" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "4000e119-3372-431c-bc3a-0db0639311ce" as $urchin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = A.hand; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $sorcery { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $instant targeting B;
+  A cast $sorcery targeting B;
+  A cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $nonmatching;
+  A attack [$urchin] at B hold;
+  B block [$blocker -> $urchin];
+  A assign combat_damage from $urchin = [$blocker: 2, B: 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

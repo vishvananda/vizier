@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Raging Poltergeist",
+  "oracle_id": "15d460da-9110-4f33-a24f-8582a2bcd96f",
+  "collector_numbers": [
+    "150"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AVR.raging-poltergeist"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.raging-poltergeist",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

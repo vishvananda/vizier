@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.fateful_hour.vigilance_5";
+case = "Life guard grants vigilance only to other controlled creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fateful-hour", "foundation:5"];
+covers = ["207.2c", "608.2c", "611.3b"];
+
+state {
+  player A { life = 5; }
+  player B { life = 2; }
+  card "Village Survivors" as $subject { owner = B; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$ally] at B hold;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.AER.tezzeret-s-touch";
+case = "Tezzeret's Touch makes an artifact a 5/5 creature in addition to its other types and returns it to its owner's hand when put into a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Tezzeret's Touch", "aura", "artifact", "animation", "trigger", "combat"];
+covers = ["303.4", "508.1a", "603.6c", "608.2c", "613.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  mana A = { blue: 2, black: 2, colorless: 8, red: 1 };
+  card "Tormod's Crypt" as $artifact { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tormod's Crypt" as $witness { owner = A; controller = A; zone = battlefield; };
+}
+
+actions {
+  A cast "Tezzeret's Touch" as $touch targeting $artifact;
+  A cast "Tezzeret's Touch" as $witness_aura targeting $witness;
+  A attack [$artifact] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Smelt" as $destroy targeting $artifact;
+  A pass priority; B pass priority;
+}

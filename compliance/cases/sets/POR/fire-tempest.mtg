@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.POR.fire-tempest";
+case = "Fire Tempest deals 6 damage to every creature and both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Fire Tempest", "damage", "each-creature", "each-player"];
+covers = ["120.3", "601.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Fire Tempest" as $spell { owner = A; controller = A; zone = hand; }
+  card "Indomitable Ancients" as $a_creature { owner = A; controller = A; zone = battlefield; }
+  card "Indomitable Ancients" as $b_creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 5 };
+}
+
+actions {
+  A cast $spell;
+}

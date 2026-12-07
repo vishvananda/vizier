@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.OGW.akoum-flameseeker";
+case = "Akoum Flameseeker's Cohort taps an Ally, discards a card, and draws only if it discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Akoum Flameseeker", "Cohort", "Ally", "tap", "discard", "if-you-do", "draw"];
+covers = ["207.2c", "302.6", "602.2b", "701.8a", "701.9a", "121.2a"];
+
+# Recipient impact: Preserves existing Exhaust costs in compiler_discard_followup.rs.
+# foundation.cohort.discard_paid_before_resolution and
+# foundation.cohort.discard_rejects_non_ally cover the payment boundary;
+# this case covers discard suspension and populated/empty-hand resolutions.
+# Recipient support is unverified; native evidence does not establish PlayerView
+# admission. No new representation or recipient mapping is introduced.
+
+definitions {}
+
+state {
+  card "Akoum Flameseeker" as $flameseeker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Expedition Envoy" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $discard { owner = A; zone = A.hand; }
+  card "Akoum Flameseeker" as $empty { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Expedition Envoy" as $empty_ally { owner = B; controller = B; zone = battlefield; }
+  card "Welding Jar" as $undrawn { owner = B; zone = B.library; }
+  card "Welding Jar" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A activate $flameseeker ability printed 1 choosing { sacrifice = $ally; };
+  A choose for $flameseeker choice 0 = $discard;
+  A pass priority;
+  B activate $empty ability printed 1 choosing { sacrifice = $empty_ally; };
+}

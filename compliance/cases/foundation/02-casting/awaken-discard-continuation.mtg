@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.awaken.discard_continuation";
+case = "Awaken resumes after each opponent discard choice before animating the locked land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "awaken", "casting", "discard"];
+covers = ["601.2b", "601.2c", "608.2c", "701.8a", "702.113a", "702.113b"];
+state {
+  mana A = { black: 1, colorless: 5 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = B; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $second { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $kept { owner = B; zone = hand; }
+}
+actions {
+  A cast oracle "1e7b18a3-43eb-4491-bb19-99f261a94719" as $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; target_group 2 = [$land]; };
+  B choose for $spell choice 0 = $first;
+  B choose for $spell choice 0 = $second;
+  A attack [$land] at B;
+}

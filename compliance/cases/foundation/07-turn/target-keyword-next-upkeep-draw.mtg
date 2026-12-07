@@ -1,0 +1,35 @@
+compliance = 4;
+id = "foundation.turn.target_keyword_next_upkeep_draw";
+case = "An immediate keyword grant leaves a draw for the caster at the following turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "delayed-trigger", "draw", "keyword-grant", "upkeep"];
+covers = ["121.1", "503.1", "603.7", "608.2c", "611.2a"];
+
+template {
+  subject @subject from "Updraft";
+  parameters { pool = { blue: 1, green: 1, colorless: 2 }; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card @subject as $spell { owner = A; zone = A.hand; }
+  card "Eager Cadet" as $target { owner = B; zone = battlefield; }
+  card "Eager Cadet" as $other { owner = B; zone = battlefield; }
+  card "Urza's Bauble" as $caster_draw { owner = A; zone = A.library; }
+  card "Urza's Bauble" as $opponent_draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A cast "Hurricane" as $probe choosing { variable x = 1; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

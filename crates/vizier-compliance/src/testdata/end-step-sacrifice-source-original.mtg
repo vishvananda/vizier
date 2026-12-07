@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.end_step_sacrifice_source";
+case = "An unconditional end-step trigger sacrifices only its source while other creatures remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "end-step", "trigger", "sacrifice", "source"];
+covers = ["513.1", "603.2", "608.2c", "701.17a"];
+
+definitions {
+  card @subject { name = "Generic End Step Creature"; types = [creature]; power = 2; toughness = 2;
+    oracle_text = "At the beginning of the end step, sacrifice this creature."; }
+}
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+actions { B pass priority; A pass priority; B pass priority; A pass priority; }

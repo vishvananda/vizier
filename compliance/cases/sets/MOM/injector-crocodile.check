@@ -1,0 +1,15 @@
+legal;
+$cycler.zone = A.graveyard;
+$swamp.zone = A.hand;
+$forest.zone = A.library;
+$dying.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Phyrexian Token";
+$created_token_1.counter["+1/+1"] = 3;
+stack.objects = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Phyrexian"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+A.library.identity_epoch = 1;

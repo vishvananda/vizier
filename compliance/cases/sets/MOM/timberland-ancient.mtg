@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.MOM.timberland-ancient";
+case = "Timberland Ancient reaches a flyer, tramples over a blocker, and optionally Forestcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Timberland Ancient", "reach", "trample", "forestcycling", "search", "shuffle"];
+covers = ["509.1b", "702.9b", "702.17a", "702.17b", "702.17c", "702.19b", "510.1c", "602.2b", "702.29d", "701.23a", "701.24a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 4 };
+  card "Timberland Ancient" as $reacher {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Timberland Ancient" as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ornithopter" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Timberland Ancient" as $declining_cycler { owner = A; controller = A; zone = hand; }
+  card "Timberland Ancient" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Mountain" as $other_land { owner = A; zone = library; }
+}
+
+actions {
+  A activate $declining_cycler ability printed 2;
+  A choose for $declining_cycler choice 0 = [];
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+  A attack [$flyer, $tramper] at B hold;
+  B block [$reacher -> $flyer, $blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 3, B: 3];
+}

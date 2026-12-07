@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Eager Cadet",
+  "oracle_id": "39780477-01ba-40c6-8fe6-2178efb10b92",
+  "collector_numbers": [
+    "S1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.7ED.eager-cadet",
+    "set.8ED.eager-cadet",
+    "set.S99.eager-cadet"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.eager-cadet",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

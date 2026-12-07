@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.TMT.high-flying-ace";
+case = "High-Flying Ace grants an opposing ground creature flying to block and the grant expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT"];
+covers = ["115.1a", "602.2b", "608.2c", "611.2a"];
+
+state {
+  mana B = { red: 2, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "High-Flying Ace" as $ace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 3, white: 1 };
+}
+
+actions {
+  A activate $ace ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A attack [$ace] at B hold;
+  A pass priority;
+  B block [$target -> $ace];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast "Fault Line" as $damage choosing { variable x = 4; };
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DKA.wolfbitten-captive-krallenhorde-killer";
+case = "Both faces pay their distinct costs and pump only their own creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Wolfbitten Captive", "activated-ability", "once-per-turn", "power-toughness", "transform"];
+covers = ["602.1", "602.5d", "611.2a", "701.28a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5, green: 3 };
+  card "Wolfbitten Captive // Krallenhorde Killer" as $front {
+    owner = A; controller = A; zone = battlefield; face = front;
+    controlled_since = before_current_turn;
+  }
+  card "Wolfbitten Captive // Krallenhorde Killer" as $back {
+    owner = A; controller = A; zone = battlefield; face = back;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $front ability printed 1;
+  A activate $back ability printed 1;
+}

@@ -1,0 +1,17 @@
+legal;
+$source.zone = A.graveyard;
+$empty_source.zone = A.graveyard;
+$reacher.zone = battlefield;
+$reacher.damage = 2;
+$flyer.zone = battlefield;
+$flyer.damage = 1;
+A.life = 20;
+B.life = 20;
+A.counter["poison"] = 1;
+$marked.counter["charge"] = 3;
+$marked.counter["+1/+1"] = 2;
+B.counter["poison"] = 3;
+B.counter["charge"] = 2;
+$other.counter["charge"] = 1;
+stack.objects = [];
+combat.present = false;

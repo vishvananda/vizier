@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MIR.zhalfirin-knight";
+case = "First strike saves the flanking attacker from lethal return damage and expires before later blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Zhalfirin Knight", "flanking", "first-strike", "activated-ability"];
+covers = ["510.4", "611.2a", "702.7", "702.25"];
+
+state {
+  card "Zhalfirin Knight" as $knight {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A activate $knight ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$knight] at B hold;
+  B block [$blocker -> $knight];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [$attacker] at A hold;
+  A block [$knight -> $attacker];
+}

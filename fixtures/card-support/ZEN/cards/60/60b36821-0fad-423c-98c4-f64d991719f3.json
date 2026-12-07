@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Graypelt Refuge",
+  "oracle_id": "60b36821-0fad-423c-98c4-f64d991719f3",
+  "collector_numbers": [
+    "214"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.ZEN.graypelt-refuge"
+  ]
+}

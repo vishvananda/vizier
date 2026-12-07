@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.fear_rejects_green_reach_blocker";
+case = "A creature with fear cannot be blocked by a green creature with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking", "fear", "illegal", "class-template"];
+covers = ["509.1b", "702.36a", "702.36b"];
+
+template {
+  subject @fearsome from "Severed Legion";
+}
+
+state {
+  card @fearsome as $fearsome {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Giant Spider" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$fearsome] at B hold;
+  B block [$blocker -> $fearsome];
+}

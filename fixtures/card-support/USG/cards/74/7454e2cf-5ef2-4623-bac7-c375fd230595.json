@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Unworthy Dead",
+  "oracle_id": "7454e2cf-5ef2-4623-bac7-c375fd230595",
+  "collector_numbers": [
+    "163"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.USG.unworthy-dead",
+    "set.USG.unworthy-dead.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.unworthy-dead",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Phyrexian\", \"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.USG.unworthy-dead.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

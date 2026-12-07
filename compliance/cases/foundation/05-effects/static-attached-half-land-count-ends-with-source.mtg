@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.static_attached_half_land_count_ends_with_source";
+case = "An attached half-count modifier ends when its Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "basic-land-type", "continuous-effect", "power", "toughness", "zone-change"];
+covers = ["303.4", "400.7", "604.1", "611.3b", "613.4c"];
+
+state {
+  mana A = { white: 1, green: 1, colorless: 2 };
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Aspect of Wolf" as $aspect targeting $target;
+  A cast "Disenchant" as $disenchant targeting $aspect;
+}

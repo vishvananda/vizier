@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Lose Focus",
+  "oracle_id": "1cea6439-7ae5-4887-8c33-7da9fb36e2d4",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.replicate.countered_original",
+    "foundation.replicate.new_target",
+    "foundation.replicate.unaffordable",
+    "foundation.replicate.wrong_color",
+    "foundation.replicate.zero_and_near_miss",
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.stack.sacrifice_counter_unless_paid"
+  ],
+  "set_cases": [
+    "set.MH2.lose-focus"
+  ]
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.commander_draw_life.near_misses";
+case = "Commander mana value bound before drawing: near-misses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "commander", "draw", "life-loss", "mana-value"];
+covers = ["608.2d", "608.2h", "903.3"];
+state {
+  mana A = { black: 1, colorless: 4 };
+  card oracle "115bc79e-a109-42d7-ac58-2ee8dc0a959f" as $subject { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $ordinary { owner = A; controller = A; zone = battlefield; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $foreign { owner = B; controller = A; zone = battlefield; commander = B; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $hand { owner = A; zone = hand; commander = A; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $yard { owner = A; zone = graveyard; commander = A; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $exiled { owner = A; zone = exile; commander = A; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $phased { owner = A; controller = A; zone = battlefield; commander = A; phased_out = true; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $foreign_command { owner = B; zone = command; commander = B; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $ordinary_command { owner = A; zone = command; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $undrawn; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw1; }
+}
+actions {
+  A cast $subject;
+}

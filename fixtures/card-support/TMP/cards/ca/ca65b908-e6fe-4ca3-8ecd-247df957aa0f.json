@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Thalakos Sentry",
+  "oracle_id": "ca65b908-e6fe-4ca3-8ecd-247df957aa0f",
+  "collector_numbers": [
+    "95"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.nonshadow_blocks_nonshadow",
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_flying_still_needs_flying_or_reach",
+    "foundation.combat.shadow_reach_blocks_shadow_flying",
+    "foundation.combat.shadow_rejects_nonshadow_blocker",
+    "foundation.combat.shadow_rejects_reach_artifact"
+  ],
+  "set_cases": [
+    "set.TMP.thalakos-sentry"
+  ]
+}

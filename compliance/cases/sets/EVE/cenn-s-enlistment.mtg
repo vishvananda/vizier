@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.EVE.cenn-s-enlistment";
+case = "Cenn's Enlistment retraces with a land and creates two 1/1 white Kithkin Soldiers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Cenn's Enlistment", "Retrace", "create-token", "Kithkin", "Soldier"];
+covers = ["111.1", "111.2", "601.2", "608.2c", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  card "Cenn's Enlistment" as $spell { owner = A; zone = graveyard; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { discard = $land; };
+}

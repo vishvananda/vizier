@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.source_dies_owner_loses_half_life";
+case = "A source-death trigger makes its owner lose half an odd life total rounded up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "death", "last-known-information", "life-loss", "owner", "rounding", "trigger"];
+covers = ["107.1", "108.3", "119.4", "603.2", "603.6c", "704.5f"];
+
+state {
+  player A { life = 19; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "6e49a5b8-6bc4-4c7b-82c1-957f1fb0ca5f" as $incarnation { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $destroy targeting $incarnation;
+}

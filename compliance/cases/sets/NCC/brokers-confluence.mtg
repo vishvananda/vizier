@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.NCC.brokers-confluence";
+case = "Brokers Confluence composes all three modes and repeats proliferating, phasing, and countering with independent choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Brokers Confluence", "modal", "proliferate", "phasing", "stack"];
+covers = ["601.2b", "601.2c", "608.2b", "608.2c", "700.2", "701.34", "702.26", "701.5a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 4, white: 4, blue: 4, colorless: 8 };
+  player A { life = 20; counters = {"charge": 1}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  card "Marble Chalice" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Marble Chalice" as $second_source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $marked { owner = A; controller = A; zone = battlefield; counters = {"charge": 1, "+1/+1": 1}; }
+  card "Urza's Bauble" as $kept { owner = B; controller = B; zone = battlefield; counters = {"charge": 5}; }
+  card "Armored Warhorse" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $third { owner = B; controller = B; zone = battlefield; }
+  card "Armored Warhorse" as $fourth { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 hold creating $ability;
+  A cast "Brokers Confluence" as $mixed hold choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [$first]; target_group 2 = [$ability]; };
+  A pass priority;
+  B pass priority;
+  A choose for $mixed choice 0 = [$marked, A, B];
+  B pass priority;
+  A cast "Brokers Confluence" as $repeated hold choosing { mode_group 1 = [mode 1, mode 1, mode 1]; };
+  A pass priority;
+  B pass priority;
+  A choose for $repeated choice 0 = [$marked];
+  A choose for $repeated choice 0 = [];
+  A choose for $repeated choice 0 = [$marked, B];
+  B pass priority;
+  A cast "Brokers Confluence" as $phasing choosing { mode_group 1 = [mode 2, mode 2, mode 2]; target_group 1 = [$second]; target_group 2 = [$third]; target_group 3 = [$fourth]; };
+  B pass priority;
+  A activate $second_source ability printed 1 hold creating $again;
+  A cast "Brokers Confluence" as $counter choosing { mode_group 1 = [mode 3, mode 3, mode 3]; target_group 1 = [$again]; target_group 2 = [$again]; target_group 3 = [$again]; };
+}

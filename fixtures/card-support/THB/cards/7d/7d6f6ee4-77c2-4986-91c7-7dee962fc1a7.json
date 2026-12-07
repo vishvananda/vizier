@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Moss Viper",
+  "oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
+  "collector_numbers": [
+    "179"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_blocker_kills_attacker"
+  ],
+  "set_cases": [
+    "set.THB.moss-viper",
+    "set.THB.moss-viper.deathtouch"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THB.moss-viper",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.THB.moss-viper.deathtouch",
+      "template": "foundation.combat.deathtouch_blocker_kills_attacker",
+      "bindings": {}
+    }
+  ]
+}

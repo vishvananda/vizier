@@ -1,0 +1,233 @@
+//! Representation markers indexed by game-owned storage, including inactive games.
+//! Writes and undo advance the store version; forks share only immutable indexes.
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use vizier_core::{EventSeq, ObjectId, ObjectKey};
+
+use super::game_entity_store::GameEntityStore;
+use super::{
+    CardSubstrate, GameInstanceId, MagicState, ObjectRole, ObjectState, Representation, RuleTag,
+};
+
+#[derive(Debug, Clone, Default)]
+pub(super) struct ObjectMarkerIndexCache {
+    index: RefCell<Option<Arc<ObjectMarkerIndex>>>,
+}
+
+impl PartialEq for ObjectMarkerIndexCache {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for ObjectMarkerIndexCache {}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ObjectMarkerIndex {
+    mutation: u64,
+    by_method: BTreeMap<RuleTag, Vec<ObjectId>>,
+    tokens: Vec<ObjectId>,
+    designations: Vec<ObjectId>,
+    information_references: Vec<ObjectId>,
+    face_down: BTreeMap<RuleTag, Vec<ObjectId>>,
+    named_conjured: Vec<ObjectId>,
+}
+
+impl MagicState {
+    fn with_object_markers<T>(
+        &self,
+        game: GameInstanceId,
+        read: impl FnOnce(&ObjectMarkerIndex) -> T,
+    ) -> Option<T> {
+        let runtime = self.instances.runtime(game)?;
+        let mut cache = runtime.indexes.object_markers.index.borrow_mut();
+        if cache
+            .as_ref()
+            .is_none_or(|index| index.mutation != runtime.objects.mutation())
+        {
+            let store = &runtime.objects;
+            if let Some(index) = cache.as_mut()
+                && let Some(changes) = store.changes_since(index.mutation)
+            {
+                let index = Arc::make_mut(index);
+                for id in changes {
+                    index.remove(id);
+                    if let Some(object) = store.get(&self.object_directory, id) {
+                        index.insert(id, object);
+                    }
+                }
+                index.mutation = store.mutation();
+            } else {
+                *cache = Some(Arc::new(ObjectMarkerIndex::build(store)));
+            }
+        }
+        if crate::state::verifying_memos() {
+            assert_eq!(
+                cache.as_deref(),
+                Some(&ObjectMarkerIndex::build(&runtime.objects)),
+                "incremental object markers must match the complete scan",
+            );
+        }
+        Some(read(
+            cache.as_ref().expect("initialized object marker index"),
+        ))
+    }
+
+    fn marked_objects(
+        &self,
+        select: impl for<'a> Fn(&'a ObjectMarkerIndex) -> &'a [ObjectId],
+    ) -> Vec<ObjectId> {
+        let mut objects = Vec::new();
+        for (game, _) in self.instances.iter() {
+            self.with_object_markers(game, |index| {
+                objects.extend_from_slice(select(index));
+            });
+        }
+        // Match the former flat arena scan even when games' IDs interleave.
+        objects.sort_unstable();
+        objects
+    }
+
+    pub(crate) fn objects_cast_with(&self, method: RuleTag) -> Vec<ObjectId> {
+        self.marked_objects(|index| index.by_method.get(&method).map_or(&[], Vec::as_slice))
+    }
+
+    pub(crate) fn objects_with_designations(&self) -> Vec<ObjectId> {
+        self.marked_objects(|index| &index.designations)
+    }
+
+    pub(crate) fn objects_with_designations_in(&self, game: GameInstanceId) -> Vec<ObjectId> {
+        self.with_object_markers(game, |index| index.designations.clone())
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn has_object_designation_expiring_at(&self, deadline: EventSeq) -> bool {
+        self.instances.iter().any(|(game, _)| {
+            self.with_object_markers(game, |index| {
+                index.designations.iter().any(|id| {
+                    self.objects().get(*id).is_some_and(|object| {
+                        object.designations.iter().any(|designation| {
+                            designation.duration == super::Duration::UntilEvent(deadline)
+                        })
+                    })
+                })
+            }) == Some(true)
+        })
+    }
+
+    pub(crate) fn object_information_reference_candidates(&self) -> Vec<ObjectId> {
+        self.marked_objects(|index| &index.information_references)
+    }
+
+    pub(crate) fn has_face_down_rule(&self, rule: RuleTag) -> bool {
+        self.instances.iter().any(|(game, _)| {
+            self.with_object_markers(game, |index| index.face_down.contains_key(&rule))
+                == Some(true)
+        })
+    }
+
+    pub(crate) fn named_conjured_in(
+        &self,
+        game: GameInstanceId,
+        limit: usize,
+    ) -> Option<Vec<ObjectId>> {
+        self.with_object_markers(game, |index| {
+            (index.named_conjured.len() <= limit).then(|| index.named_conjured.clone())
+        })?
+    }
+
+    pub(crate) fn token_objects_in(&self, game: GameInstanceId) -> Vec<ObjectId> {
+        self.with_object_markers(game, |index| index.tokens.clone())
+            .unwrap_or_default()
+    }
+}
+
+impl ObjectMarkerIndex {
+    fn build(store: &GameEntityStore<ObjectKey, ObjectState>) -> Self {
+        let mut index = Self {
+            mutation: store.mutation(),
+            by_method: BTreeMap::new(),
+            tokens: Vec::new(),
+            designations: Vec::new(),
+            information_references: Vec::new(),
+            face_down: BTreeMap::new(),
+            named_conjured: Vec::new(),
+        };
+        for (id, object) in store.iter() {
+            index.insert(id, object);
+        }
+        index
+    }
+
+    fn insert(&mut self, id: ObjectId, object: &ObjectState) {
+        let add = |ids: &mut Vec<ObjectId>| {
+            if let Err(position) = ids.binary_search(&id) {
+                ids.insert(position, id);
+            }
+        };
+        if !object.designations.is_empty() {
+            add(&mut self.designations);
+        }
+        if may_rebind_information(object) {
+            add(&mut self.information_references);
+        }
+        if object.is_token() {
+            add(&mut self.tokens);
+        }
+        if let Some(card) = object.representation.card_like() {
+            if matches!(
+                card.substrate,
+                CardSubstrate::Virtual {
+                    kind: super::VirtualObjectKind::Conjured,
+                    ..
+                }
+            ) {
+                add(&mut self.named_conjured);
+            }
+            if let Some(rule) = card.face.face_down {
+                add(self.face_down.entry(rule).or_default());
+            }
+            if let Some(method) = card.face.cast_method {
+                add(self.by_method.entry(method).or_default());
+            }
+        }
+    }
+
+    fn remove(&mut self, id: ObjectId) {
+        let remove = |ids: &mut Vec<ObjectId>| {
+            if let Ok(position) = ids.binary_search(&id) {
+                ids.remove(position);
+            }
+            !ids.is_empty()
+        };
+        remove(&mut self.tokens);
+        remove(&mut self.named_conjured);
+        remove(&mut self.designations);
+        remove(&mut self.information_references);
+        self.face_down.retain(|_, ids| remove(ids));
+        self.by_method.retain(|_, ids| remove(ids));
+    }
+}
+
+// Conservative candidates for transition::apply::rebind_object_information.
+// Checked execution also applies that reducer to each excluded row and verifies
+// that it stays unchanged, independently of this classification.
+fn may_rebind_information(object: &ObjectState) -> bool {
+    let representation = match &object.representation {
+        Representation::CardLike(card) => {
+            card.copy.is_some() || matches!(card.substrate, CardSubstrate::Token { .. })
+        }
+        Representation::Ability { .. }
+        | Representation::InherentAbility(_)
+        | Representation::Emblem { .. } => true,
+    };
+    representation
+        || match &object.role {
+            ObjectRole::Spell(_) | ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_) => {
+                true
+            }
+            ObjectRole::ZoneCard | ObjectRole::Permanent(_) | ObjectRole::Emblem { .. } => false,
+        }
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FRF.collateral-damage";
+case = "Collateral Damage sacrifices a creature and can target a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Collateral Damage", "additional-cost", "sacrifice", "damage", "target"];
+covers = ["115.1a", "601.2b", "601.2f", "601.2h", "608.2c", "701.21a"];
+
+state {
+  mana A = { red: 1 };
+  card "Collateral Damage" as $spell { owner = A; controller = A; zone = hand; }
+  card "Dwarven Trader" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $decoy { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [B];
+    sacrifice = $sacrifice;
+  };
+}

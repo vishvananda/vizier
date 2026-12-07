@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.amplify.multiplier_3";
+case = "Kilnmouth Dragon gets three counters for each revealed Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "amplify", "entry-replacement", "reveal", "counter"];
+covers = ["702.38a", "702.38b", "614.1c", "122.1a"];
+
+state {
+  mana A = { red: 2, colorless: 5 };
+  card oracle "5cb73cd3-2cd2-45e2-a593-a498a73b2cf5" as $subject { owner = A; zone = hand; }
+  card oracle "3f48f6a7-906d-4287-8440-06bfabc93b89" as $dragon1 { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon2 { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon3 { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $outsider { owner = A; zone = hand; }
+  card oracle "3f48f6a7-906d-4287-8440-06bfabc93b89" as $foreign { owner = B; zone = hand; }
+  card oracle "3f48f6a7-906d-4287-8440-06bfabc93b89" as $graveyard { owner = A; zone = A.graveyard; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$dragon1, $dragon2, $dragon3];
+}

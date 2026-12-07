@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.DKA.thraben-doomsayer";
+case = "Thraben Doomsayer makes a Human token and boosts only other creatures at five life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Thraben Doomsayer", "Fateful hour", "Human", "other creatures", "token"];
+covers = ["111.1", "111.2", "207.2c", "602.2b", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 5; }
+  card "Thraben Doomsayer" as $doomsayer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $enemy { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $doomsayer ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

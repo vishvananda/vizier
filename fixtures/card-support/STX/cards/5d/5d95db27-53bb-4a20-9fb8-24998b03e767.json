@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Moldering Karok",
+  "oracle_id": "5d95db27-53bb-4a20-9fb8-24998b03e767",
+  "collector_numbers": [
+    "206"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.STX.moldering-karok",
+    "set.STX.moldering-karok.lifelink",
+    "set.STX.moldering-karok.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.STX.moldering-karok",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, green]",
+        "power": 3,
+        "subtypes": "[\"Crocodile\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.STX.moldering-karok.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    },
+    {
+      "case_id": "set.STX.moldering-karok.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

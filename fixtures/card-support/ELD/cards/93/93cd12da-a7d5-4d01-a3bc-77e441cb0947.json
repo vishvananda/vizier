@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Oko's Accomplices",
+  "oracle_id": "93cd12da-a7d5-4d01-a3bc-77e441cb0947",
+  "collector_numbers": [
+    "310"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ELD.oko-s-accomplices",
+    "set.ELD.oko-s-accomplices.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ELD.oko-s-accomplices",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Faerie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ELD.oko-s-accomplices.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

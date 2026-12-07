@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.effects.source_sacrifice_target_pump";
+case = "Source sacrifice is paid before resolution and a departed source still pumps only its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "sacrifice", "power-toughness", "duration"];
+covers = ["107.5", "113.7a", "115.1a", "400.7", "514.2", "602.2b", "608.2c", "611.2a", "613.4c", "701.17a"];
+
+
+state {
+  card oracle "ae93292a-458a-441b-a7de-4b10f0d20cc0" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, green: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target hold choosing { sacrifice = $source; };
+  # This target is legal only if sacrifice was paid while the pump is still on the stack.
+  A cast oracle "7a4ddb8f-08ad-4bf9-82f6-72b073dd859a" as $recover targeting $source;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M10.convincing-mirage";
+case = "Convincing Mirage changes the enchanted land to the chosen basic land type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Convincing Mirage", "aura", "land-type", "choice"];
+covers = ["303.4", "611.3b", "613.1d", "305.7"];
+
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast oracle "685c4665-e04c-4012-aa5b-888a042c2a21" as $mirage targeting $land;
+  A choose for $mirage choice 0 = island;
+}

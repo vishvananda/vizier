@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.parley.two_nonlands";
+case = "Count only the captured nonland tops and draw exactly the revealed cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["parley", "reveal", "draw"];
+covers = ["207.2c", "701.16", "121.2a"];
+
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  card oracle "e5e42293-ce01-4872-be2a-a79ff4312992" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_below; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_top; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_below; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_top; }
+}
+
+actions {
+  A cast $subject;
+}

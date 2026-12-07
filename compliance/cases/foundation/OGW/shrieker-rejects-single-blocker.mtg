@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.ogw.shrieker-rejects-single-blocker";
+case = "Repeated colorless activations stack power and menace rejects a single blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "devoid", "menace", "colorless-mana", "until-end-of-turn"];
+covers = ["602.2b", "611.2a", "613.4c", "702.111a", "702.114a"];
+
+state {
+  card "Kozilek's Shrieker" as $shrieker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Stone" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Wall of Stone" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $shrieker ability printed 2;
+  A activate $shrieker ability printed 2;
+  A attack [$shrieker] at B hold;
+  B block [$first -> $shrieker];
+}

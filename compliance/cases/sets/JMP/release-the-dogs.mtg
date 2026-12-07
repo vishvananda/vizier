@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.JMP.release-the-dogs";
+case = "Release the Dogs creates four 1/1 white Dog creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Release the Dogs", "create-token"];
+covers = ["111.1", "111.2", "111.4", "608.2c"];
+
+state {}
+
+actions {
+  A cast "Release the Dogs" as $spell;
+}

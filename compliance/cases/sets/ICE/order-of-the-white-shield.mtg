@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ICE.order-of-the-white-shield";
+case = "Order of the White Shield prevents black damage, pumps, and kills before return damage with first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Order of the White Shield", "protection", "first-strike", "activated-ability", "combat", "damage-prevention"];
+covers = ["120.3e", "510.4", "602.1", "602.2b", "608.2c", "611.2a", "613.4c", "615.1a", "702.7a", "702.7b", "702.16a", "702.16e"];
+
+state {
+  card "Order of the White Shield" as $order {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker { counters = {"+0/+1": 2};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 3, black: 1, red: 1, colorless: 1 };
+}
+
+actions {
+  A cast "Earthquake" as $damage hold choosing { variable x = 1; };
+  A cast "Deathlace" as $damage_color targeting $damage;
+  A activate $order ability printed 2;
+  A activate $order ability printed 3;
+  A attack [$order] at B hold;
+  B block [$blocker -> $order];
+}

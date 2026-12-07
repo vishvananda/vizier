@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LEG.eternal-warrior";
+case = "Eternal Warrior gives the enchanted creature vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Eternal Warrior", "aura", "enchant-creature", "vigilance", "combat"];
+covers = ["303.4", "303.4a", "508.1f", "611.3b", "702.20a"];
+
+state {
+  card "Eternal Warrior" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $aura targeting $bear;
+  A attack [$bear] at B;
+}

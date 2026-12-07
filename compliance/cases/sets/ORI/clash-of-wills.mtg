@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ORI.clash-of-wills";
+case = "Clash of Wills leaves a paid-for spell on the stack and counters it when a second payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Clash of Wills", "counter", "variable-cost", "optional-payment", "stack"];
+covers = ["107.3", "107.3a", "115.1a", "118.12", "608.2b", "608.2c", "701.5a"];
+
+state {
+  mana A = { blue: 4, colorless: 4 };
+  mana B = { red: 1, colorless: 2 };
+}
+
+actions {
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A cast "Clash of Wills" as $clash choosing {
+    target_group 1 = [$bolt];
+    variable x = 2;
+  };
+  B payment auto;
+  B pass priority;
+  A cast "Clash of Wills" as $second_clash choosing {
+    target_group 1 = [$bolt];
+    variable x = 2;
+  };
+  B payment cancel;
+}

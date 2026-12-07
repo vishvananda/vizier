@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.ORI.languish";
+case = "Languish gives all creatures -4/-4 through combat and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Languish", "sorcery", "continuous-effect", "duration", "power-toughness", "turn-boundary"];
+covers = ["608.2c", "611.2c", "613.4c"];
+
+state {
+  card "Languish" as $languish { owner = A; zone = hand; }
+  card "Balduvian Bears" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Colossapede" as $survivor {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossapede" as $opponent_survivor {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast $languish;
+  A attack [$survivor] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

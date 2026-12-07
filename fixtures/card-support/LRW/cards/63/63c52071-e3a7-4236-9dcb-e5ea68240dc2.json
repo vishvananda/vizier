@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Cloudcrown Oak",
+  "oracle_id": "63c52071-e3a7-4236-9dcb-e5ea68240dc2",
+  "collector_numbers": [
+    "201"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.LRW.cloudcrown-oak",
+    "set.LRW.cloudcrown-oak.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LRW.cloudcrown-oak",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Treefolk\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.LRW.cloudcrown-oak.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

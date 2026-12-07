@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.2ED.artifact_enchantment_destruction";
+case = "Shatter and Disenchant destroy their legal permanent targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "artifact", "destroy", "enchantment", "red", "targeting", "white"];
+covers = ["115.1a", "400.3", "601.2c", "608.2c", "701.8a"];
+
+state {
+  card "Mountain" as $mountain_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Plains" as $plains_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Plains" as $plains_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mox Emerald" as $artifact {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Seal of Cleansing" as $enchantment {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { red: 0, white: 0 };
+}
+
+actions {
+  A cast "Shatter" as $shatter targeting $artifact;
+  A cast "Disenchant" as $disenchant targeting $enchantment;
+}

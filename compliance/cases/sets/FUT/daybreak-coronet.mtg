@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FUT.daybreak-coronet";
+case = "Daybreak Coronet requires another Aura and grants first strike, vigilance, lifelink, and +3/+3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Daybreak Coronet", "Aura", "first-strike", "vigilance", "lifelink"];
+covers = ["303.4", "613.4", "702.7a", "702.20a", "702.15a"];
+
+
+state {
+  mana A = { white: 3 };
+  card "Balduvian Bears" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Panther Warriors" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ephara's Radiance" as $first_aura { owner = A; zone = hand; }
+  card "Daybreak Coronet" as $coronet { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first_aura targeting $host;
+  A cast $coronet targeting $host;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+}

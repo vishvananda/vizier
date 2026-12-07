@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.attached_dealt_damage_destroy";
+case = "Damage from the enchanted creature destroys each creature recipient with normal destruction rules";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "damage", "trigger"];
+covers = ["303.4", "603.2", "608.2c", "400.7", "701.7", "701.15"];
+
+state {
+  mana A = { green: 1, red: 6, black: 2, colorless: 8 };
+  card "Shivan Hellkite" as $source { owner = A; zone = battlefield; }
+  card "Prodigal Pyromancer" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $victim { owner = B; zone = battlefield; }
+  card "Ancient Crab" as $untouched { owner = B; zone = battlefield; }
+  card "Drudge Skeletons" as $regen { owner = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card "Drudge Skeletons" as $repeat { owner = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card "Darksteel Myr" as $indestructible { owner = B; zone = battlefield; }
+  card "Venomous Fangs" as $aura { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $aura targeting $source;
+  A activate $other ability printed 1 targeting $untouched;
+  A activate $source ability printed 2 targeting B;
+  A activate $regen ability printed 1;
+  A activate $source ability printed 2 targeting $regen;
+  A activate $repeat ability printed 1;
+  A activate $source ability printed 2 targeting $repeat;
+  A activate $source ability printed 2 targeting $repeat;
+  A activate $source ability printed 2 targeting $indestructible;
+  A activate $source ability printed 2 targeting $victim;
+}

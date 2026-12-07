@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ODY.roar-of-the-wurm";
+case = "Roar of the Wurm creates its token from hand and again with flashback, then exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Roar of the Wurm", "flashback", "token", "green", "Wurm"];
+covers = ["601.2", "701.6a", "702.34a"];
+
+state {
+  card "Roar of the Wurm" as $spell { owner = A; zone = hand; }
+  mana A = { green: 2, colorless: 9 };
+}
+
+actions {
+  A cast $spell;
+  A cast $spell;
+}

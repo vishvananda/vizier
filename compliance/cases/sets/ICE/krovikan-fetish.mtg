@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ICE.krovikan-fetish";
+case = "Krovikan Fetish pumps its enchanted creature and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Krovikan Fetish", "attachment", "aura", "continuous-effect", "delayed-trigger", "draw", "upkeep"];
+covers = ["121.1", "303.4", "303.4a", "603.1", "603.2", "603.7", "608.2c", "611.3b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 2 };
+  card "Krovikan Fetish" as $fetish { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $enchanted {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $fetish targeting $enchanted;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

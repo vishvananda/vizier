@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_movement.observed_filter_optional_reveal";
+case = "Reality Heist can reveal one artifact when its bounded choice offers two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "choice", "reveal", "random", "boundary:recipient-root-order", "persistence:observed-filter-optional-reveal"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { blue: 2, colorless: 5 };
+  zone A.library bottom_to_top {
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $outside;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $mine;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+  }
+}
+
+actions {
+  A cast oracle "569da5d3-6af2-4021-a464-b30ebaaf6fa0" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$ring];
+}

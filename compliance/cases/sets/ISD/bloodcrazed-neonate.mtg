@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.ISD.bloodcrazed-neonate";
+case = "Bloodcrazed Neonate attacks and grows after combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Bloodcrazed Neonate", "attack-each-combat", "combat-damage", "+1/+1-counter"];
+covers = ["508.1a", "508.1d", "510.2", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bloodcrazed Neonate" as $neonate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions { A attack [$neonate] at B; }

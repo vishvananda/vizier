@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.fixed-step-counters.combat-qualified-target";
+case = "Loxodon Battle Priest chooses another creature at its controller's combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "triggered-target", "counter-placement", "boundary:recipient-root-order", "persistence:combat-step-counter-target"];
+covers = ["115.1d", "507.1", "603.2", "603.3d", "608.2b"];
+
+state {
+  card oracle "8cf4ddb0-2a83-4d8f-b636-7ba3c81ea4ca" as $priest { owner = B; controller = A; zone = battlefield; }
+  card oracle "8cf4ddb0-2a83-4d8f-b636-7ba3c81ea4ca" as $opposing { owner = A; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing_recipient { owner = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $priest choice 0 = $borrowed;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

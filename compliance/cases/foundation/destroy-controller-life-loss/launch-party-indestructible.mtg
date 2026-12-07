@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.destroy-controller-life-loss.launch-party-indestructible";
+case = "Launch Party causes life loss even though its indestructible target survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["additional-cost", "destroy", "indestructible", "life-loss"];
+covers = ["119.3", "601.2h", "608.2c", "609.3", "701.21a", "702.12b"];
+
+state {
+  card oracle "f713a6b4-bd9c-4bc3-9e00-26ecf16e4a92" as $party { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $payment { owner = A; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions { A cast $party choosing { sacrifice = $payment; target_group 1 = [$myr]; }; }

@@ -1,0 +1,15 @@
+legal;
+$dragon.zone = battlefield;
+$created_token_1.name = "Treasure";
+$created_token_1.zone = battlefield;
+$spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];
+$created_token_1.controller = A;
+$created_token_1.owner = A;
+$created_token_1.tapped = false;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+battlefield.objects = [$dragon, $flyer, $blocker, $created_token_1];
+$blocker.damage = 3;

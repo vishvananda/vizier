@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Zodiac Dog",
+  "oracle_id": "4431ec11-9bd7-4750-8bc7-378beba06201",
+  "collector_numbers": [
+    "130"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.mountainwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.PTK.zodiac-dog",
+    "set.PTK.zodiac-dog.mountainwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zodiac-dog",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.zodiac-dog.mountainwalk",
+      "template": "foundation.combat.mountainwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

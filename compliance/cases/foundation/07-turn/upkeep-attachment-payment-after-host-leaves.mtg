@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.turn.upkeep_attachment_payment_after_host_leaves";
+case = "The observed player can decline Erosion's payment after the enchanted land leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "aura", "last-known-information", "optional-payment", "upkeep"];
+covers = ["118.12a", "303.4", "503.1", "603.3", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 3 };
+  player B { life = 20; }
+  card "Erosion" as $aura { owner = A; zone = hand; }
+  card "Plains" as $observed { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Strip Mine" as $remove { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $observed;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $remove ability printed 2 targeting $observed hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

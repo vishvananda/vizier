@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.keyword_damage.entry_and_nondeath_departure";
+case = "Subterranean Shambler uses the same damage body on entry and on returning to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "keyword-filter"];
+covers = ["603.2", "603.6a", "603.6c", "608.2c"];
+
+state {
+  mana A = { colorless: 3, red: 1, blue: 1 };
+  card oracle "d06be0a6-0d45-4e95-b132-88ce80dd7cb6" as $source { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $return { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $reach { owner = B; zone = battlefield; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $flying { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+  A cast $return targeting $source;
+}

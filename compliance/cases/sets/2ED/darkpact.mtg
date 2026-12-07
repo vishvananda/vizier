@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.darkpact";
+case = "Darkpact takes ownership of an ante card and exchanges it with the library top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Darkpact", "ante", "exchange", "owner", "targeting"];
+covers = ["108.3", "115.1a", "400.3", "400.7", "407.3", "608.2c", "701.12a", "701.12d"];
+
+state {
+  card "Darkpact" as $darkpact { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $library_bottom { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $library_top { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $ante_target { owner = B; controller = B; zone = ante; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $darkpact targeting $ante_target;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.controller_draw_counters_multiple_sources";
+case = "Generic Draw Counter Observer puts a +1/+1 counter on itself when its controller draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw-trigger", "counter", "plus-one-plus-one"];
+covers = ["603.1", "603.2", "608.2c", "121.1", "122.1"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  card "Lorescale Coatl" as $coatl { owner = A; controller = A; zone = battlefield; }
+  card "Lorescale Coatl" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Lorescale Coatl" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Inspiration" as $spell { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; card "Urza's Bauble" as $drawn_second; }
+}
+
+actions {
+  A cast $spell targeting A hold;
+  A pass priority;
+  B pass priority;
+  A choose for $coatl choice 0 = ordered [1, 2, 3, 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

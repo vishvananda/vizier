@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.entry_threshold_blackcleave_enters_tapped_with_three_other_lands";
+case = "Blackcleave Cliffs enters tapped with three other lands you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Blackcleave Cliffs", "entry-replacement", "land-threshold"];
+covers = ["305.2", "614.12"];
+
+state {
+  card oracle "5ad94412-6f79-4c5d-bbd4-4ef5779a7b6d" as $land { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+}

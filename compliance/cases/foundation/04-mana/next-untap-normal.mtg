@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.mana.next-untap-normal";
+case = "Colorless mana does not create the colored ability restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "untap", "activated-ability", "duration"];
+covers = ["106.3", "605.1a", "605.3b", "502.3"];
+
+state {
+  mana A = {};
+  card "Slaughter Drone" as $colorless_payment { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rootwater Depths" as $normal_source { owner = A; controller = A; zone = battlefield; }
+  card "Rootwater Depths" as $first_source { owner = A; controller = A; zone = battlefield; }
+  card "Rootwater Depths" as $second_source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $a_draw0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_draw1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_draw2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_draw3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $a_draw4 { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw0 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_draw1 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_draw2 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_draw3 { owner = B; zone = library; }
+  card "Urza's Bauble" as $b_draw4 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $normal_source ability printed 1;
+  A activate $colorless_payment ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

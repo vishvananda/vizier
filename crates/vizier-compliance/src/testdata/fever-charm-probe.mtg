@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ONS.fever-charm";
+case = "Fever Charm grants haste, boosts power, and damages only a Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "modal", "haste", "power", "wizard", "damage"];
+covers = ["601.2", "608.2", "611.3a", "702.10a"];
+
+definitions {
+  card @haste_subject { name = "Generic Fever Haste Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @power_subject { name = "Generic Fever Power Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @blocker { name = "Generic Fever Blocker"; types = [creature]; power = 2; toughness = 2; }
+  card @wizard { name = "Generic Fever Wizard"; types = [creature]; subtypes = [wizard]; power = 1; toughness = 4; }
+}
+
+state {
+  card "Fever Charm" as $haste_mode { owner = A; zone = hand; }
+  card "Fever Charm" as $power_mode { owner = A; zone = hand; }
+  card "Fever Charm" as $wizard_mode { owner = A; zone = hand; }
+  card @haste_subject as $haste_creature { owner = A; controller = A; zone = battlefield; }
+  card @power_subject as $power_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @wizard as $wizard { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $haste_mode choosing { mode_group 1 = [mode 1]; target_group 1 = [$haste_creature]; };
+  A cast $power_mode choosing { mode_group 1 = [mode 2]; target_group 1 = [$power_creature]; };
+  A cast $wizard_mode choosing { mode_group 1 = [mode 3]; target_group 1 = [$wizard]; };
+  A attack [$haste_creature, $power_creature] at B hold;
+  B block [$blocker -> $haste_creature];
+}

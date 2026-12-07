@@ -1,0 +1,18 @@
+legal;
+battlefield.objects = [$ally, $haste, $created_token_1];
+$source.zone = A.graveyard;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Phyrexian", "Golem"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.damage = 0;
+$ally.damage = 0;
+$ally.zone = battlefield;
+$opponent.zone = A.graveyard;
+$token_blocker.zone = B.graveyard;
+$source_blocker.zone = B.graveyard;
+stack.objects = [];

@@ -1,0 +1,15 @@
+legal;
+$first.counter["+1/+1"] = 1;
+$second.counter["+1/+1"] = 1;
+$overlapped.counter["+1/+1"] = 1;
+$stolen.controller = B;
+$overlapped.controller = B;
+$own.controller = A;
+$stolen.damage = 1;
+$overlapped.damage = 1;
+$own.damage = 1;
+$subject.zone = A.graveyard;
+$zero.zone = A.graveyard;
+$overlap.zone = A.graveyard;
+B.life = 12;
+stack.objects = [];

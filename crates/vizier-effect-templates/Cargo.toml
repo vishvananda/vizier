@@ -1,0 +1,29 @@
+[package]
+name = "vizier-effect-templates"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Measures ability-builder templates against the pinned card compilers."
+[features]
+default = ["magic"]
+# Magic's compiler adapter and the `effect-templates` command. Another game's
+# exporter depends on this crate without it.
+magic = [
+    "dep:vizier-content-magic", "dep:vizier-content-magic-compiler", "dep:vizier-content-text", "dep:vizier-core",
+    "dep:vizier-rules",
+]
+[[bin]]
+name = "effect-templates"
+path = "src/main.rs"
+required-features = ["magic"]
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+vizier-content-magic = { workspace = true, optional = true }
+vizier-content-magic-compiler = { workspace = true, optional = true }
+vizier-content-text = { workspace = true, optional = true }
+vizier-rules = { workspace = true, optional = true }
+vizier-core = { workspace = true, optional = true }
+[lints]
+workspace = true

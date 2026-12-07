@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Civic Wayfinder",
+  "oracle_id": "b9e53414-c21f-4479-b8c1-8b36c3e6e006",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_basic_land_search_accept",
+    "foundation.effects.entry_basic_land_search_decline",
+    "foundation.effects.entry_basic_land_search_fail_to_find",
+    "foundation.effects.entry_basic_land_search_legacy_snow",
+    "foundation.effects.entry_basic_land_search_nonbasic_only",
+    "foundation.effects.entry_basic_land_search_other_entry"
+  ],
+  "set_cases": [
+    "set.RAV.civic-wayfinder"
+  ]
+}

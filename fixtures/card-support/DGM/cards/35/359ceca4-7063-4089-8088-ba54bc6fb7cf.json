@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Fatal Fumes",
+  "oracle_id": "359ceca4-7063-4089-8088-ba54bc6fb7cf",
+  "collector_numbers": [
+    "24"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.DGM.fatal-fumes",
+    "set.DGM.fatal-fumes.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.fatal-fumes",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.DGM.fatal-fumes.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 3 }",
+        "power_change": -4,
+        "toughness_change": -2
+      }
+    }
+  ]
+}

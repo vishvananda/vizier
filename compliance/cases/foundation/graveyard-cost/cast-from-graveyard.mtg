@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.graveyard_cost.cast_from_graveyard";
+case = "Stone Calendar reduces Bloodbraid Challenger’s paid escape cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard", "cost-reduction", "escape", "boundary:recipient-root-order"];
+covers = ["601.2a", "601.2f", "118.7a", "702.138a"];
+
+state {
+  card "Stone Calendar" as $reducer { owner = A; controller = A; zone = battlefield; }
+  card "Bloodbraid Challenger" as $subject { owner = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $body { owner = A; zone = A.graveyard; }
+  card "Urza's Bauble" as $filler { owner = A; zone = A.graveyard; }
+  card "Ornithopter" as $second { owner = A; zone = A.graveyard; }
+  card "Welding Jar" as $third { owner = A; zone = A.graveyard; }
+  card "Forest" as $land { owner = A; zone = A.library; }
+  mana A = { colorless: 2, red: 1, green: 1 };
+}
+
+actions {
+  A cast $subject choosing { exile = $filler; exile = $second; exile = $third; };
+}

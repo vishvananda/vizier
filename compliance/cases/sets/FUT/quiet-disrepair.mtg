@@ -1,0 +1,57 @@
+compliance = 3;
+id = "set.FUT.quiet-disrepair";
+case = "Quiet Disrepair destroys its enchanted artifact or gains its controller two life at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Quiet Disrepair", "aura", "artifact", "enchantment", "choice", "upkeep", "destruction", "life-gain"];
+covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "700.2", "701.7", "119.3"];
+
+# Proof: foundation.effects.attached_modal_rejects_creature
+# Proof: foundation.effects.attached_upkeep_modal
+# Shared owners: attached_trigger_programs, compiler_triggers/attached_payment_upkeep,
+# compiler_effects_attached_triggers, trigger_parameter_role, and turn's upkeep continuation.
+# Composes existing IR actions, attachment operands, modal and payment continuations;
+# no new serialized representation. Paired generic foundation cases assert both
+# recipients, view wire round trips, independent recipient roots, issued choices,
+# payments, source departure and resolution. Unified integration admission remains
+# unverified on this pre-cutover base; local recipient proof is not admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 1, green: 1 };
+  mana B = { colorless: 1, green: 1 };
+  card "Forest" as $b_mana1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_mana2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card "Forest" as $a_draw; }
+  zone B.library bottom_to_top { card "Forest" as $b_draw; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Crusade" as $enchantment { owner = A; controller = A; zone = battlefield; }
+  card "Quiet Disrepair" as $destroy_aura { owner = A; zone = A.hand; }
+  card "Quiet Disrepair" as $life_aura { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast $destroy_aura targeting $artifact hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $life_aura targeting $enchantment hold;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $destroy_aura choice 0 = 1;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $life_aura choice 0 = 2;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.GPT.skarrgan-skybreaker";
+case = "Skarrgan Skybreaker gets bloodthirst counters after an opponent is damaged, then sacrifices itself to deal damage equal to its power to any target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Skarrgan Skybreaker", "bloodthirst", "counter", "sacrifice", "power", "damage", "target"];
+covers = ["702.54", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Shock" as $shock { owner = A; controller = A; zone = A.hand; }
+  card "Skarrgan Skybreaker" as $unblooded { owner = A; controller = A; zone = A.hand; }
+  card "Skarrgan Skybreaker" as $skybreaker { owner = A; controller = A; zone = A.hand; }
+  card "Kami of Old Stone" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 9, red: 5, green: 2 };
+}
+
+actions {
+  A cast $unblooded;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast $skybreaker hold;
+  A pass priority;
+  B pass priority;
+  A activate $skybreaker ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+}

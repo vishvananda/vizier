@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.KHM.immersturm-raider";
+case = "Immersturm Raider discards before drawing only when its controller accepts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "discard", "draw", "enters"];
+covers = ["603.6a", "608.2c", "701.8a", "121.1"];
+
+state {
+  card "Immersturm Raider" as $subject { owner = A; zone = hand; }
+  card "Immersturm Raider" as $declined { owner = A; zone = hand; }
+  card "Urza's Bauble" as $discard { owner = A; zone = hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $left; card "Urza's Bauble" as $draw; }
+  mana A = { red: 4 };
+}
+actions {
+  A cast $declined;
+  A choose for $declined choice 0 = false;
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  A choose for $subject choice 0 = $discard;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.combat.attached_combat_prohibition_rejects_block";
+case = "An enchanted creature cannot block even when another player controls the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "508.1d", "509.1b", "509.1c", "611.3b"];
+
+state {
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $victim { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $other { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A cast oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $restraint targeting $victim;
+  A attack [$other] at B hold;
+  B block [$victim -> $other];
+}

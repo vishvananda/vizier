@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.move_counter_recipient_leaves";
+case = "A vanished destination prevents both the counter choice and its removal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter-movement", "target-group"];
+covers = ["122.5", "608.2b"];
+
+state {
+  card oracle "d27bb97d-286b-4947-8d7b-443e4df93319" as $grounds { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $source { owner = A; zone = battlefield; counters = {"+1/+1": 2, "charge": 2}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $recipient { owner = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+  mana A = { colorless: 1 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A activate $grounds ability printed 2 hold choosing { target_group 1 = [$source]; target_group 2 = [$recipient]; };
+  A pass priority;
+  B cast $bounce hold targeting $recipient;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

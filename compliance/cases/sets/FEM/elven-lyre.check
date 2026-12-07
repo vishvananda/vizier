@@ -1,0 +1,17 @@
+legal;
+A.life = 18;
+$tap_witness.zone = A.graveyard;
+$lyre.zone = A.graveyard;
+$creature.zone = battlefield;
+$creature.power = 4;
+$creature.toughness = 4;
+$other.power = 2;
+$other.toughness = 2;
+$expiring_lyre.zone = A.graveyard;
+$expiry_target.power = 2;
+$expiry_target.toughness = 2;
+$payment.tapped = true;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

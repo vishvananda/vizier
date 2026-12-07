@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Revolutionist",
+  "oracle_id": "d00607b1-77ce-4b89-ad04-763d0d390c5c",
+  "collector_numbers": [
+    "139"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_spell_return.instant",
+    "foundation.entry_spell_return.no_target",
+    "foundation.entry_spell_return.noncast_entry_source_leaves",
+    "foundation.entry_spell_return.rejects_creature",
+    "foundation.entry_spell_return.rejects_hand",
+    "foundation.entry_spell_return.rejects_opponent_graveyard",
+    "foundation.entry_spell_return.sorcery",
+    "foundation.entry_spell_return.target_leaves",
+    "foundation.madness.creature",
+    "foundation.madness.decline",
+    "foundation.madness.draw",
+    "foundation.madness.near_miss",
+    "foundation.madness.opponent_turn",
+    "foundation.madness.targets",
+    "foundation.madness.variable",
+    "foundation.madness.variable_unpayable",
+    "foundation.madness.waits_for_trigger",
+    "foundation.madness.zero"
+  ],
+  "set_cases": [
+    "set.MH2.revolutionist"
+  ]
+}

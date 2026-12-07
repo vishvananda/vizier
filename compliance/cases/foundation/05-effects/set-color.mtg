@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.set_color";
+case = "A color-changing effect replaces a permanent's previous colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "color", "continuous-effect", "targeting"];
+covers = ["105.3", "115.1c", "602.2b", "608.2c", "611.2a", "613.1e"];
+
+state {
+  card oracle "61473d8e-45f1-4753-918d-04918a466031" as $tomb {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card oracle "86f94f8e-f45e-42fc-8ad6-e9bdfaaa997d" as $target {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $tomb ability printed 1 choosing {
+    target_group 1 = [$target];
+    choice 1 = color blue;
+  };
+  A choose for $tomb choice 0 = 2;
+}

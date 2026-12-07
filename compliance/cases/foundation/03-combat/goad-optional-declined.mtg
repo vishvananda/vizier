@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.combat.goad_optional_declined";
+case = "Declining an entry goad leaves the target free not to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "goad", "combat", "entry-trigger", "near-miss"];
+covers = ["603.6a", "508.1d", "701.15"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "146de263-fece-4a00-ab67-35dc934165d8" as $goad { owner = A; controller = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $subject {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A cast $goad hold;
+  A pass priority;
+  B pass priority;
+  A choose for $goad choice 0 = $subject;
+  A pass priority;
+  B pass priority;
+  A choose for $goad choice 0 = false;
+  A attack [] at B;
+  B attack [] at A hold;
+}

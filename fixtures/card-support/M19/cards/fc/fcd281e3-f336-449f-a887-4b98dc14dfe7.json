@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Siegebreaker Giant",
+  "oracle_id": "fcd281e3-f336-449f-a887-4b98dc14dfe7",
+  "collector_numbers": [
+    "157"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_counts_marked_damage",
+    "foundation.combat.trample_damages_defending_player",
+    "foundation.combat.trample_has_no_effect_while_blocking",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.trample_requires_lethal_blocker_damage"
+  ],
+  "set_cases": [
+    "set.M19.siegebreaker-giant"
+  ]
+}

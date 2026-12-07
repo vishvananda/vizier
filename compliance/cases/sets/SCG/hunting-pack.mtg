@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SCG.hunting-pack";
+case = "Hunting Pack creates a Beast token for the spell and its Storm copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Hunting Pack", "beast", "token", "storm"];
+covers = ["111.1", "702.40a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Healing Salve" as $seed { owner = A; controller = A; zone = A.hand; }
+  card "Hunting Pack" as $pack { owner = A; controller = A; zone = A.hand; }
+  mana A = { white: 1, green: 7 };
+}
+
+actions {
+  A cast $seed as $seed_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $pack as $pack_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

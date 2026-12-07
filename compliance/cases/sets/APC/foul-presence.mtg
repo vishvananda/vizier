@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.APC.foul-presence";
+case = "Foul Presence gives its enchanted creature -1/-1 and its tapped ability kills a target 1/1 creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Foul Presence", "aura", "power-toughness", "activated-ability", "target", "until-end-of-turn"];
+covers = ["303.4a", "613.4c", "611.2a", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16f3a09f-e29b-4fb5-95ed-d76ad550c2ad" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A activate $host ability printed 1 targeting $victim;
+}

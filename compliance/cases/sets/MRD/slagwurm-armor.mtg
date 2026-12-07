@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MRD.slagwurm-armor";
+case = "Slagwurm Armor remains after its carrier dies and can equip another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Slagwurm Armor", "equip", "attachment", "continuous-effect", "zone-change"];
+covers = ["702.6", "613.4c"];
+
+state {
+  card "Slagwurm Armor" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 7, black: 2 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $first;
+  A cast "Bilbo's Deadly Slice" as $destruction targeting $first;
+  A activate $equipment ability printed 2 targeting $second;
+}

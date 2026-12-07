@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Coral Commando",
+  "oracle_id": "03ce2235-50d9-4f67-b588-166b9b37c664",
+  "collector_numbers": [
+    "36"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.RNA.coral-commando"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RNA.coral-commando",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Merfolk\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

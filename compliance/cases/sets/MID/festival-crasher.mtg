@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MID.festival-crasher";
+case = "Festival Crasher stacks instant and sorcery cast boosts in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Festival Crasher", "cast", "trigger", "combat", "power-toughness", "until-end-of-turn"];
+covers = ["601.2", "603.2", "603.3", "608.2c", "611.2a", "613.4c"];
+
+state {
+  mana A = { red: 2 };
+  card "Festival Crasher" as $subject {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+
+}
+
+actions {
+  A cast "Spark Spray" as $instant targeting B;
+  A cast "Scorching Spear" as $sorcery targeting B;
+  A attack [$subject] at B;
+}

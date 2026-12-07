@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ARN.ebony_horse";
+case = "Ebony Horse untaps an attacker and prevents its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Ebony Horse", "activated-ability", "combat", "damage", "prevention", "untap"];
+covers = ["506.4", "608.2c", "701.21", "615.1a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Ebony Horse" as $horse {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A activate $horse ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

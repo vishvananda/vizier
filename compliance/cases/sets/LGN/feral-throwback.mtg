@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.LGN.feral-throwback";
+case = "Feral Throwback amplifies from a revealed Beast and provokes a tapped defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "provoke", "combat", "trigger", "targeting"];
+covers = ["702.39a", "509.1c", "702.38a"];
+state {
+  mana A = { green: 2, colorless: 4 };
+  card "Leatherback Baloth" as $beast { owner = A; zone = hand; }
+  card "Fervor" as $haste { owner = A; zone = battlefield; }
+  card "Feral Throwback" as $subject { owner = A; zone = hand; }
+  card "Aegis Turtle" as $blocker { counters = {"+0/+1": 3}; owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$beast];
+  A attack [$subject] at B hold;
+  A choose for $subject choice 0 = $blocker;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  B block [$blocker -> $subject];
+}

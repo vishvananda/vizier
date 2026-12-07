@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SOM.withstand-death";
+case = "Withstand Death preserves a creature through lethal damage and a destroy effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Withstand Death", "target", "indestructible", "damage", "destroy", "until-end-of-turn"];
+covers = ["115.1a", "608.2c", "611.2a", "702.12a", "702.12b", "704.5g"];
+
+state {
+  card "Withstand Death" as $spell { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $protected { owner = B; controller = B; zone = battlefield; }
+  card "Ferocious Zheng" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; controller = A; zone = hand; }
+  mana A = { green: 1, colorless: 3, black: 2 };
+}
+
+actions {
+  A cast $spell targeting $protected;
+  A attack [$attacker] at B hold;
+  B block [$protected -> $attacker];
+  A cast $destroy targeting $protected;
+}

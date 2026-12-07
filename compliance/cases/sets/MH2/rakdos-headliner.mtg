@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MH2.rakdos-headliner";
+case = "Rakdos Headliner attacks the turn it is cast and pays its discard echo cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Rakdos Headliner", "haste", "echo", "discard", "upkeep"];
+covers = ["302.6", "603.1", "603.2", "603.3", "702.10a", "702.10b", "702.30a"];
+
+definitions {}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rakdos Headliner" as $echo_source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $discard { owner = B; controller = B; zone = hand; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  mana A = { black: 1, red: 1 };
+}
+
+actions {
+  A cast "Rakdos Headliner" as $haste;
+  A attack [$haste] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $echo_source choice 0 = $discard;
+}

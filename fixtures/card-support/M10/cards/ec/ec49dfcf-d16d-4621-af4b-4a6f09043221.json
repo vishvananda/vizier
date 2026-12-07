@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Runeclaw Bear",
+  "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221",
+  "collector_numbers": [
+    "203"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M10.runeclaw-bear",
+    "set.M11.runeclaw-bear",
+    "set.M12.runeclaw-bear",
+    "set.M15.runeclaw-bear"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.runeclaw-bear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

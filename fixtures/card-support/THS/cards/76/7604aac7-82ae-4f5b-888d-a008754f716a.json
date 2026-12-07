@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Guardians of Meletis",
+  "oracle_id": "7604aac7-82ae-4f5b-888d-a008754f716a",
+  "collector_numbers": [
+    "217"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.ORI.guardians-of-meletis",
+    "set.ORI.guardians-of-meletis.defender",
+    "set.THS.guardians-of-meletis",
+    "set.THS.guardians-of-meletis.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.guardians-of-meletis",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 0,
+        "subtypes": "[\"Golem\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.THS.guardians-of-meletis.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

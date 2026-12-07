@@ -1,0 +1,9 @@
+legal;
+A.life = 20;
+B.life = 20;
+$target_spell.zone = A.graveyard;
+$counter.zone = B.graveyard;
+$discarded.zone = B.graveyard;
+$bottom.zone = B.library;
+B.library.objects = [$bottom];
+stack.objects = [];

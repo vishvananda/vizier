@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.domain.resolving_pump_expires";
+case = "The domain bonus and its keyword expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "domain", "boundary:recipient-root-order", "persistence:domain-resolving_pump_expires"];
+covers = ["207.2c", "611.2", "613.4c", "702.19", "514.2"];
+
+definitions {
+  card @pump { name = "Generic Resolving Domain"; types = [instant]; oracle_text = "Domain — Target creature you control gets +X/+X and gains trample until end of turn, where X is the number of basic land types among lands you control."; }
+  card @creature { name = "Generic Domain Recipient"; types = [creature]; power = 2; toughness = 3; }
+  card @dual { name = "Generic Domain Dual"; types = [land]; subtypes = [Island, Swamp]; }
+  card @destroy { name = "Generic Land Removal"; types = [instant]; oracle_text = "Destroy target land."; }
+  card @probe { name = "Generic Domain Trample Probe"; types = [instant]; abilities { spell deal_damage_each 1 creature without_keyword trample and_players; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @creature as $target { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast @pump as $pump targeting $target;
+  checkpoint;
+  A pass priority; B pass priority;
+  B cast @probe as $probe;
+}

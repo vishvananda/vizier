@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.NEM.flowstone-overseer";
+case = "Flowstone Overseer gives a target creature +1/-1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Flowstone Overseer", "activated-ability", "targeting", "power-toughness", "duration", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Flowstone Overseer" as $overseer { owner = A; controller = A; zone = battlefield; }
+  card "Axebane Beast" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $overseer ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

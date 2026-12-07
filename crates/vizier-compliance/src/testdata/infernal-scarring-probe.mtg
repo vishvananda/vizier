@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ORI.infernal-scarring";
+case = "Infernal Scarring gives plus two power and draws for the enchanted creature's death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Infernal Scarring", "Aura", "+2/+0", "dies", "draw"];
+covers = ["303.4", "613.4a", "603.6a", "700.4", "121.1"];
+
+state {
+  card "Infernal Scarring" as $buff_aura { owner = A; zone = A.hand; }
+  card "Infernal Scarring" as $death_aura { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $buffed { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = B.library; }
+  mana A = { colorless: 3, black: 4 };
+}
+
+actions {
+  A cast $buff_aura targeting $buffed;
+  A cast $death_aura targeting $victim;
+  A cast "Bilbo's Deadly Slice" as $kill targeting $victim;
+}

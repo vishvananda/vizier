@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.THS.satyr-hedonist";
+case = "Satyr Hedonist sacrifices itself for three red mana which pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Satyr Hedonist", "activated-ability", "mana", "sacrifice"];
+covers = ["106.4", "602.2b", "608.2c", "701.17a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a75bf714-ed3e-4403-a009-3a81f430bc64" as $hedonist { owner = A; controller = A; zone = battlefield; }
+  card oracle "842578ca-0a86-4e96-bfd5-45931488f7c1" as $spell { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 1, blue: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $hedonist ability printed 1;
+  A cast $spell hold choosing { target_group 1 = [B]; divisions 1 = [4]; };
+  A pass priority; B pass priority;
+  A cast oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $drawspell;
+  A choose for $drawspell choice 0 = ordered [];
+  A pass priority;
+  B pass priority;
+}

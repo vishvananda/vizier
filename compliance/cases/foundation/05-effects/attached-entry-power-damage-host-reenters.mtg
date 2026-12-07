@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.attached_entry_power_damage_host_reenters";
+case = "A reentered host cannot replace the captured incarnation or its lifelink controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage", "parsed-oracle"];
+covers = ["303.4", "603.2", "608.2h", "120.2a"];
+
+state {
+  mana A = { blue: 2, white: 1, green: 1, colorless: 1 };
+  card oracle "8d1a3935-8a8c-4754-b474-189611188bc5" as $aura { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+  card oracle "4fe8316a-9cff-43e9-a1d5-993a0c9daf3a" as $link { owner = A; zone = hand; }
+
+ card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $host { counters = {"+1/+1": 1}; owner = A; controller = B; zone = battlefield; } }
+actions {
+  A cast $link targeting $host;
+  A cast $aura targeting $host hold;
+  A pass priority; B pass priority;
+  A cast $bounce targeting $host;
+  A cast $host as $returned;
+  A pass priority; B pass priority;
+}

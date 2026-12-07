@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.next-spell-copy.doublecast-first-matching";
+case = "Doublecast waits for its controller to cast a matching spell and consumes one registration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "delayed-trigger", "spell-copy", "boundary:recipient-root-order", "persistence:next-spell-copy"];
+covers = ["603.7a", "603.7b", "603.7d", "707.10c"];
+
+state {
+  mana A = { red: 4, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "946675f5-8998-4f1b-934b-85ffe6e2f002" as $setup { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $wrong_player { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wrong_type { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $setup;
+  A pass priority;
+  B cast $wrong_player targeting A;
+  A cast $wrong_type;
+  checkpoint;
+  A cast $first targeting B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $setup choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second targeting B;
+}

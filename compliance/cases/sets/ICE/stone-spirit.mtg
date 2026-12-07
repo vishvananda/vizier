@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ICE.stone-spirit";
+case = "Stone Spirit rejects a flying creature as its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Stone Spirit", "blocking", "combat", "flying", "illegal"];
+covers = ["509.1b", "702.9b"];
+
+state {
+  card "Stone Spirit" as $spirit {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dawn Gryff" as $flyer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$spirit] at B hold;
+  B block [$flyer -> $spirit];
+}

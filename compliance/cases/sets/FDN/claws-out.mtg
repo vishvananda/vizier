@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.claws-out";
+case = "Claws Out discounts for Cats and pumps only your creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "affinity", "cat", "pump", "until-end-of-turn"];
+covers = ["601.2f", "601.2h", "611.2a", "613.4c", "702.41"];
+
+
+state {
+  card oracle "499d76c1-97ff-4006-922c-be1684a7754c" as $claws { owner = A; zone = hand; }
+  card oracle "2b0ba5a5-649a-4d7a-8136-6bcf692337f5" as $cat { owner = A; controller = A; zone = battlefield; }
+  card oracle "2b0ba5a5-649a-4d7a-8136-6bcf692337f5" as $enemy_cat { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 2 };
+}
+
+actions {
+  A cast $claws;
+  A pass priority;
+  B pass priority;
+}

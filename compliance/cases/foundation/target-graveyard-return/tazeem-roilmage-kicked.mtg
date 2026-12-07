@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.target_graveyard_return.tazeem_roilmage_kicked";
+case = "Tazeem Roilmage only recovers a spell after paying its kicker cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-graveyard-return", "targeting", "kicker", "entry-trigger", "graveyard"];
+covers = ["115.1d", "601.2f", "603.3d", "603.4", "702.33"];
+
+state {
+  mana A = { colorless: 6, blue: 2 };
+  card oracle "55a277b4-575f-463b-913c-7857acad20be" as $ordinary { owner = A; zone = hand; }
+  card oracle "55a277b4-575f-463b-913c-7857acad20be" as $kicked { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $ordinary choosing { choice 0 = false; };
+  A cast $kicked choosing { choice 0 = true; };
+  A choose for $kicked choice 0 = $target;
+  A pass priority; B pass priority;
+}

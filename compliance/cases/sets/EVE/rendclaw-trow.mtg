@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.EVE.rendclaw-trow";
+case = "Rendclaw Trow deals wither damage as minus counters and persists after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Rendclaw Trow", "wither", "persist", "minus-counter", "combat"];
+covers = ["702.80a", "120.3d", "702.79", "702.79a", "510.1c"];
+
+state {
+  card "Rendclaw Trow" as $trow {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Barbarian Horde" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$trow] at B hold;
+  B block [$blocker -> $trow];
+}

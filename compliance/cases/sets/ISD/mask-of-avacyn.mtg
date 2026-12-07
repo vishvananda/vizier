@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ISD.mask-of-avacyn";
+case = "Mask of Avacyn gives its equipped creature +1/+2 and opposing spells cannot target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Mask of Avacyn", "equip", "hexproof", "power-toughness", "targeting"];
+covers = ["702.6a", "702.11b", "613.4c"];
+
+state {
+  card "Mask of Avacyn" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+  A attack [$creature] at B hold;
+  B block [];
+  A pass priority;
+  B cast "Murder" as $removal targeting $creature;
+}

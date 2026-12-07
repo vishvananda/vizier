@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.dies_damage_bounce_near_miss";
+case = "Returning the source to hand is not dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "death", "damage", "trigger"];
+covers = ["115.1d", "120.3", "603.2", "603.3d", "603.6c", "603.10a", "700.4"];
+
+
+state {
+  mana A = { blue: 1 };
+  card oracle "045b2b84-96bd-46fb-8aae-a33968e741c7" as $dier { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $dier;
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.blight.cost_no_creature";
+case = "Blight cost cannot be paid without a controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "blight"];
+covers = ["701.68", "602.2b", "608.2c", "122.1"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card oracle "b5bc4adf-9105-4901-989c-63612314af5c" as $subject { owner = A; zone = graveyard; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $subject ability printed 3;
+}

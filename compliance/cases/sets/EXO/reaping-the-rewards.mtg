@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.EXO.reaping-the-rewards";
+case = "Reaping the Rewards pays buyback and resolves its printed effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Reaping the Rewards", "buyback"];
+covers = ["601.2f", "608.2c", "702.27"];
+
+
+state {
+  card "Reaping the Rewards" as $subject { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = true; sacrifice = $land; };
+  A pass priority;
+  B pass priority;
+}

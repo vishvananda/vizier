@@ -1,0 +1,38 @@
+compliance = 4;
+id = "foundation.magecraft.nonmatching_actions";
+case = "Magecraft ignores opposing casts, creature casts and activated abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "magecraft", "cast", "copy", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "707.10"];
+
+template {
+  subject @subject from "Quandrix Pledgemage";
+  parameters { power = 2; toughness = 2; }
+}
+state {
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+  card "Plains" as $land { owner = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Zuran Orb" as $device { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $draw4;
+    card "Urza's Bauble" as $draw3;
+    card "Urza's Bauble" as $draw2;
+    card "Urza's Bauble" as $draw1;
+    card "Urza's Bauble" as $top;
+  }
+}
+actions {
+  A cast "Eager Cadet" as $creature;
+  A activate $device ability printed 1 choosing { sacrifice = $land; };
+  A pass priority;
+  B cast "Shock" as $instant targeting A;
+  A pass priority;
+  B pass priority;
+}

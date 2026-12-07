@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Shadow Glider",
+  "oracle_id": "b92e0156-ea0f-4b13-b3bc-7e84a31445fc",
+  "collector_numbers": [
+    "47"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.BFZ.shadow-glider",
+    "set.BFZ.shadow-glider.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.shadow-glider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Kor\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.BFZ.shadow-glider.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

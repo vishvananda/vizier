@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOI.kessig-dire-swine";
+case = "Kessig Dire Swine tramples over a blocker with four graveyard card types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Kessig Dire Swine", "delirium", "trample", "graveyard"];
+covers = ["205.2a", "604.1", "611.3a", "702.19b"];
+
+state {
+  player B { life = 20; }
+  card oracle "61c10a4c-b1d5-4777-a813-d231980be2a7" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact_creature { owner = A; zone = graveyard; }
+  card oracle "d08e9784-75f7-4164-ac48-d06160f8c56b" as $instant { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+  A assign combat_damage from $subject = [$blocker: 2, B: 4];
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Nightwing Shade",
+  "oracle_id": "e679ef01-8d12-4246-850a-efed7f4316b2",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.M11.nightwing-shade",
+    "set.M11.nightwing-shade.activated-pump",
+    "set.M11.nightwing-shade.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.nightwing-shade",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Shade\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.M11.nightwing-shade.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2,
+        "power": 2,
+        "power_change": 1,
+        "toughness": 2,
+        "toughness_change": 1
+      }
+    },
+    {
+      "case_id": "set.M11.nightwing-shade.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

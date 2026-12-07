@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.oracle_land_destruction_costs_paid_before_resolution";
+case = "Repeated parsed land destruction activations pay creature and land sacrifices before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "activated-ability", "sacrifice", "nonbasic-land", "costs", "stack"];
+covers = ["602.2b", "701.17a", "113.7a"];
+
+state {
+  mana A = { red: 11 };
+  card oracle "27c3d7cd-f92e-4203-9fb5-f6b4776f6ffd" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "d3df7128-31dd-4d71-90be-87e2e9ff51b4" as $land_source { owner = A; controller = A; zone = battlefield; }
+  card oracle "43144f06-079b-4515-a03a-01ea3e90d586" as $self_source { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $second { owner = B; controller = A; zone = battlefield; }
+  card oracle "22e3cf1d-3559-4ce1-954c-8dc815342979" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 hold creating $first_activation choosing { sacrifice = $first; target_group 1 = [$target]; };
+  A activate $source ability printed 1 hold creating $second_activation choosing { sacrifice = $second; target_group 1 = [$target]; };
+  A activate $land_source ability printed 2 hold creating $land_activation choosing { sacrifice = $land_source; target_group 1 = [$target]; };
+  A activate $self_source ability printed 2 targeting $target hold creating $self_activation;
+}

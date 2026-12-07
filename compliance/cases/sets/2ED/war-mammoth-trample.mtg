@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.2ED.war_mammoth_trample";
+case = "War Mammoth tramples over an Unlimited creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "combat", "trample"];
+covers = ["702.19a", "702.19b"];
+
+state {
+  card "War Mammoth" as $mammoth {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $bear {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$mammoth] at B hold;
+  B block [$bear -> $mammoth];
+  A assign combat_damage from $mammoth = [$bear: 2, B: 1];
+}

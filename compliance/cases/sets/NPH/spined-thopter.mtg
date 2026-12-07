@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.NPH.spined-thopter";
+case = "Spined Thopter pays its printed Phyrexian mana cost and enters with its printed characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "phyrexian-mana", "creature"];
+covers = ["107.4f", "601.2h", "702.9b"];
+
+state {
+  player A { life = 1; }
+  mana A = { colorless: 2, blue: 1 };
+  card "Suntail Hawk" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spined Thopter" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Spined Thopter" as $subject;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

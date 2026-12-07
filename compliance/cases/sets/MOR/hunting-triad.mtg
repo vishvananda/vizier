@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MOR.hunting-triad";
+case = "Hunting Triad makes three Elf Warriors and reinforces a creature with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Hunting Triad", "three tokens", "Elf Warrior", "reinforce", "discard", "counters"];
+covers = ["111.10a", "702.77a", "602.2b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Hunting Triad" as $spell { owner = A; zone = A.hand; }
+  card "Hunting Triad" as $reinforce { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 6, green: 2 };
+}
+
+actions {
+  A cast $spell;
+  A activate $reinforce ability printed 2 targeting $target;
+}

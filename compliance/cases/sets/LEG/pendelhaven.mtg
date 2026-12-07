@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.LEG.pendelhaven";
+case = "Pendelhaven's green mana pays for a spell and its 1/1 pump changes combat before expiring";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Pendelhaven", "land", "mana", "1/1", "until-end-of-turn"];
+covers = ["106.4", "305.4", "602.2b", "605.1a", "608.2c", "611.2a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Pendelhaven" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Healing Leaves" as $proof { owner = A; zone = A.hand; }
+  card "Twiddle" as $untap { owner = A; zone = A.hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A activate $land ability printed 2 targeting $small hold;
+  A pass priority;
+  B pass priority;
+  A cast $untap targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A choose for $untap choice 0 = untap;
+  A activate $land ability printed 1;
+  A cast $proof choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [$small] at B hold;
+  B block [$blocker -> $small];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

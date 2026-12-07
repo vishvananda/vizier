@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M11.arc-runner";
+case = "Arc Runner attacks immediately with haste and is sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Arc Runner", "haste", "attack", "end-step", "sacrifice"];
+covers = ["302.6", "508.1c", "603.2", "702.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Arc Runner" as $runner { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $runner;
+  A attack [$runner] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

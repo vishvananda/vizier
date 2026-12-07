@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "Demonic Hordes",
+  "oracle_id": "2847c8a0-f6aa-4e4a-a7b8-fc116436a264",
+  "collector_numbers": [
+    104
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_tap_source_tapped",
+    "foundation.effects.activated_tap_summoning_sick",
+    "foundation.effects.destroy_target_land",
+    "foundation.effects.destroy_target_land_fizzles",
+    "foundation.effects.destroy_target_land_rejects_creature",
+    "foundation.turn.upkeep_payment_prevents_controller_damage",
+    "foundation.turn.upkeep_sacrifices_another_creature"
+  ],
+  "set_cases": [
+    "set.2ED.demonic_hordes_destroys_land",
+    "set.2ED.demonic_hordes_upkeep_opponent_chooses_land"
+  ]
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.linked_exile_group_returns_with_source_departure";
+case = "A linked creature and Aura return when the exile source leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "exile", "linked", "return", "source-departure"];
+covers = ["303.4", "400.7", "607.1", "610.3"];
+
+state {
+  mana A = { white: 10, colorless: 10 };
+  card "Tawnos's Coffin" as $coffin { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Holy Strength" as $aura targeting $creature;
+  A activate $coffin ability printed 2 targeting $creature;
+  A cast "Disenchant" as $disenchant targeting $coffin;
+}

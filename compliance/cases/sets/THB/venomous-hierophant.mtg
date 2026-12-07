@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.THB.venomous-hierophant";
+case = "Venomous Hierophant mills its controller's top three cards on entry and destroys a larger blocker with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "mill", "entry-trigger"];
+covers = ["401.2", "603.6a", "608.2c", "701.13a", "702.2"];
+
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $third;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $top;
+  }
+  card "Urza's Bauble" as $untouched { owner = B; zone = library; }
+  card "Suntail Hawk" as $blocker { counters = {"+0/+1": 7}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Venomous Hierophant" as $subject;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

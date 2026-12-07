@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FUT.haze-of-rage";
+case = "Haze of Rage buys back, then recasts without buyback and stacks its storm copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "storm", "buyback", "pump", "until-end-of-turn"];
+covers = ["601.2f", "608.2b", "611.2a", "702.27", "702.40"];
+
+definitions {
+  card @creature { name = "Generic Creature"; types = [creature]; power = 1; toughness = 2; }
+}
+
+state {
+  card "Haze of Rage" as $haze { owner = A; zone = hand; }
+  card @creature as $ally { owner = A; controller = A; zone = battlefield; }
+  card @creature as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 4 };
+}
+
+actions {
+  A cast $haze choosing { choice 0 = true; };
+  A cast $haze;
+}

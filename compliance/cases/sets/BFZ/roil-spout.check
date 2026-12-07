@@ -1,0 +1,12 @@
+legal;
+$subject.zone = A.graveyard;
+$target.zone = B.library;
+$land.zone = battlefield;
+$land.power = 4;
+$land.toughness = 4;
+$land.counter["+1/+1"] = 4;
+$land.card_types = ["Creature", "Land"];
+$land.subtypes = ["Elemental", "Plains"];
+B.library.objects = [$draw, $target];
+B.life = 16;
+stack.objects = [];

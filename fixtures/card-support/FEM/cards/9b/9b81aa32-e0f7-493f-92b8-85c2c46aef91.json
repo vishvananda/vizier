@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Icatian Moneychanger",
+  "oracle_id": "9b81aa32-e0f7-493f-92b8-85c2c46aef91",
+  "collector_numbers": [
+    "10a",
+    "10b",
+    "10c"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_plus_one_plus_zero_counters",
+    "foundation.life.bolt_damages_player",
+    "foundation.turn.upkeep_removes_source_counter_gains_life"
+  ],
+  "set_cases": [
+    "set.FEM.icatian-moneychanger"
+  ]
+}

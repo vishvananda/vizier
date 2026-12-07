@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Tar Pit Warrior",
+  "oracle_id": "05a7ca83-e820-433f-b9e9-151e817d3708",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.target_sacrifice_changed_target",
+    "foundation.stack.target_sacrifice_controller_not_owner",
+    "foundation.stack.target_sacrifice_opponent_ability",
+    "foundation.stack.target_sacrifice_opponent_spell",
+    "foundation.stack.target_sacrifice_other_target_near_miss",
+    "foundation.stack.target_sacrifice_own_ability",
+    "foundation.stack.target_sacrifice_own_spell",
+    "foundation.stack.target_sacrifice_triggered_ability",
+    "foundation.stack.target_sacrifice_untargeted_near_miss"
+  ],
+  "set_cases": [
+    "set.VIS.tar-pit-warrior"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "Siege Wurm",
+  "oracle_id": "8a802eae-abfb-47fd-8458-1689055531ef",
+  "collector_numbers": [
+    "183"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.mana.convoke_casts_with_creature"
+  ],
+  "set_cases": [
+    "set.RAV.siege-wurm",
+    "set.RAV.siege-wurm.convoke",
+    "set.RAV.siege-wurm.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RAV.siege-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.RAV.siege-wurm.convoke",
+      "template": "foundation.mana.convoke_casts_with_creature",
+      "bindings": {
+        "pool": "{ green: 6 }"
+      }
+    },
+    {
+      "case_id": "set.RAV.siege-wurm.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

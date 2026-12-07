@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.prospective_token_entry.copy_into_tapped";
+case = "A copied Clone uses the chosen creature’s tapped entry rule";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "copy", "replacement", "persistence:copy-into-tapped"];
+covers = ["614.5", "614.12a", "616.1c", "707.2", "707.5"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = battlefield; }
+  card oracle "6048fc70-0dcc-4b54-977d-16e240225f82" as $ghoul { owner = B; zone = battlefield; tapped = false; }
+  card oracle "72e1a239-11a7-4dbe-b093-65d395e3ccc9" as $dance { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dance;
+  A choose for $dance choice 0 = $clone;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $dance choice 0 = $ghoul;
+}

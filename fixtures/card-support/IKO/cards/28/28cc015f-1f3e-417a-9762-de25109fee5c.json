@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Mosscoat Goriak",
+  "oracle_id": "28cc015f-1f3e-417a-9762-de25109fee5c",
+  "collector_numbers": [
+    "167"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.IKO.mosscoat-goriak",
+    "set.IKO.mosscoat-goriak.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.mosscoat-goriak",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.IKO.mosscoat-goriak.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

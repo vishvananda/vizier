@@ -1,0 +1,289 @@
+//! Legal land and spell faces of an exact card offered during resolution.
+use super::{can_play_land, draw_cast, draw_cast::CastFace, play_land};
+use crate::game::command::{faulted, rejected};
+use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
+use crate::game::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::state::{EvaluationRequest, ModeId};
+use vizier_content_magic::{CardDefId, ExpansionCode, FaceDefId};
+use vizier_core::{ObjectId, PlayerId, StateRevision};
+
+const FRONT: ModeId = ModeId(264_001);
+const BACK: ModeId = ModeId(264_002);
+
+pub(in crate::game) const LAND_FACE_MODES: [ModeId; 2] = [FRONT, BACK];
+
+pub(in crate::game) fn public_mode_ids(modes: &[ModeId]) -> bool {
+    modes == LAND_FACE_MODES
+}
+
+pub(in crate::game) fn public_land_forms(pack: &crate::CardPack, card: CardDefId) -> bool {
+    pack.is_land(card)
+        && pack
+            .modal_back_face(card)
+            .is_some_and(|face| pack.is_land_face(face))
+}
+
+pub(in crate::game) fn only_land_forms(pack: &crate::CardPack, card: CardDefId) -> bool {
+    pack.is_land(card)
+        && pack
+            .modal_back_face(card)
+            .is_none_or(|face| pack.is_land_face(face))
+        && crate::game::adventure_layout::spell_face(pack, card).is_none()
+        && pack.split_halves(card).is_none()
+}
+
+#[derive(Clone, Copy)]
+enum Play {
+    Land(Option<FaceDefId>),
+    Spell(CastFace),
+}
+
+fn select(cursor: &mut InFlightAction, card: ObjectId) -> Option<()> {
+    let EvaluationRequest::DrawCast(request) = cursor.evaluation.as_mut()?.requests.front_mut()?
+    else {
+        return None;
+    };
+    request.selected = Some(card);
+    Some(())
+}
+
+fn spell_view(engine: &MagicEngine, card: ObjectId) -> Option<MagicEngine> {
+    if !crate::game::spell_casting_prohibition::allowed(engine.rules_query()) {
+        return None;
+    }
+    let mut view = engine.clone();
+    select(view.in_flight.as_mut()?, card)?;
+    Some(view)
+}
+
+fn forms(engine: &MagicEngine, definition: CardDefId) -> [Option<Play>; 2] {
+    if let Some(halves) = engine.pack.split_halves(definition) {
+        // Fuse grants the combined cast only from hand. The face offer still
+        // checks restrictions such as Aftermath separately for each half.
+        return halves.map(|face| Some(Play::Spell(CastFace::Split(face))));
+    }
+    let front = if engine.pack.is_land(definition) {
+        Play::Land(None)
+    } else {
+        Play::Spell(CastFace::Front)
+    };
+    let back = engine
+        .pack
+        .modal_back_face(definition)
+        .map(|face| {
+            if engine.pack.is_land_face(face) {
+                Play::Land(Some(face))
+            } else {
+                Play::Spell(CastFace::ModalBack)
+            }
+        })
+        .or_else(|| {
+            crate::game::adventure_layout::spell_face(&engine.pack, definition)
+                .map(|_| Play::Spell(CastFace::Adventure))
+        });
+    [Some(front), back]
+}
+
+fn can_cast(
+    view: &mut MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    prohibited: &[ExpansionCode],
+    face: CastFace,
+) -> bool {
+    let mut preview = view.in_flight.clone().expect("selected exile receipt");
+    preview.subject = face.subject(card);
+    preview.meta.player = player;
+    if matches!(face, CastFace::Adventure | CastFace::Split(_))
+        && face.prepare(&mut preview, card).is_err()
+    {
+        return false;
+    }
+    let previous = view.in_flight.replace(preview);
+    let can_cast = view.can_offer_cast_subject_with(player, card, prohibited, face.back());
+    view.in_flight = previous;
+    can_cast
+}
+
+fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeId, Play)> {
+    let Some(definition) = engine.card_definition(card) else {
+        return Vec::new();
+    };
+    let mut casting = None;
+    [FRONT, BACK]
+        .into_iter()
+        .zip(forms(engine, definition))
+        .filter_map(|(mode, play)| {
+            let play = play?;
+            let permitted = match play {
+                Play::Land(face) => can_play_land(engine, player, card, face),
+                Play::Spell(face) => casting
+                    .get_or_insert_with(|| {
+                        let view = spell_view(engine, card)?;
+                        let restrictions = view.prohibited_original_expansions().ok()?;
+                        Some((view, restrictions))
+                    })
+                    .as_mut()
+                    .is_some_and(|(view, prohibited)| {
+                        can_cast(view, player, card, prohibited, face)
+                    }),
+            };
+            permitted.then_some((mode, play))
+        })
+        .collect()
+}
+
+pub(in crate::game::resolution_evaluation) fn can_play(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+) -> bool {
+    !options(engine, player, card).is_empty()
+}
+
+pub(in crate::game::resolution_evaluation) fn choose_card(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    parent: ObjectId,
+    card: ObjectId,
+) -> MagicOutcome {
+    let Some(player) = draw_cast::request_player(engine) else {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    };
+    let modes = options(engine, player, card);
+    match modes.as_slice() {
+        [] => rejected(CommandRejection::IllegalObjectDecision),
+        [(_, play)] => announce(engine, meta, parent, card, *play),
+        _ => {
+            let Some(previous) = engine.in_flight.as_ref() else {
+                return faulted(EngineFault::InvalidInFlightCursor);
+            };
+            let Some(revision) = previous.decision_revision.0.checked_add(1) else {
+                return faulted(EngineFault::DecisionRevisionOverflow);
+            };
+            let mut cursor = match InFlightAction::for_subject_modes_with_player(
+                &engine.state,
+                previous.meta,
+                InFlightSubject::Cast(card),
+                player,
+                1,
+                1,
+                modes.iter().map(|(mode, _)| *mode).collect(),
+            ) {
+                Ok(cursor) => cursor,
+                Err(error) => return faulted(error),
+            };
+            cursor.evaluation.clone_from(&previous.evaluation);
+            if select(&mut cursor, card).is_none() {
+                return faulted(EngineFault::InvalidInFlightCursor);
+            }
+            cursor.decision_revision = StateRevision(revision);
+            cursor.refresh_hash();
+            engine.in_flight = Some(cursor);
+            engine.pending_mode_decision().map_or_else(
+                || faulted(EngineFault::DecisionRouting),
+                MagicOutcome::SuspendedModes,
+            )
+        }
+    }
+}
+
+fn announce(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    parent: ObjectId,
+    card: ObjectId,
+    play: Play,
+) -> MagicOutcome {
+    match play {
+        Play::Land(face) => play_land(engine, meta, parent, card, face),
+        Play::Spell(face) => draw_cast::begin_selected_cast(engine, meta, card, face),
+    }
+}
+
+pub(in crate::game) fn context(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    player: PlayerId,
+    modes: &[ModeId],
+) -> Option<ObjectId> {
+    let InFlightSubject::Cast(card) = subject else {
+        return None;
+    };
+    if !modes.iter().any(|mode| [FRONT, BACK].contains(mode)) || !draw_cast::normal_play(engine) {
+        return None;
+    }
+    draw_cast::cast_context(engine, card, player)
+}
+
+pub(in crate::game) fn expected(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Option<Vec<ModeId>> {
+    let InFlightStage::Modes { modes, gift, .. } = &cursor.stage else {
+        return None;
+    };
+    context(engine, cursor.subject, cursor.decision_player, modes)?;
+    let legal = options(engine, cursor.decision_player, cursor.subject.object());
+    Some(
+        if legal.len() == 2
+            && *gift == crate::state::GiftPromise::Unannounced
+            && cursor.cast_face.is_none()
+            && cursor.cast_choices == crate::state::StackChoices::default()
+        {
+            legal.into_iter().map(|(mode, _)| mode).collect()
+        } else {
+            Vec::new()
+        },
+    )
+}
+
+pub(in crate::game) fn labels(
+    engine: &MagicEngine,
+    card: ObjectId,
+    modes: &[ModeId],
+) -> std::collections::BTreeMap<u32, String> {
+    engine
+        .card_definition(card)
+        .and_then(|id| engine.pack.catalog().card(id))
+        .into_iter()
+        .flat_map(|card| {
+            modes.iter().filter_map(|mode| {
+                let face = engine
+                    .pack
+                    .catalog()
+                    .face(*card.faces.get(usize::from(*mode == BACK))?)?;
+                let name = engine.pack.catalog().registries.card_names.get(face.name)?;
+                Some((mode.0, name.external_id.clone()))
+            })
+        })
+        .collect()
+}
+
+pub(in crate::game) fn finish(
+    engine: &mut MagicEngine,
+    selections: &[ModeId],
+) -> Option<MagicOutcome> {
+    let cursor = engine.in_flight.as_ref()?;
+    let InFlightStage::Modes { modes, .. } = &cursor.stage else {
+        return None;
+    };
+    let parent = context(engine, cursor.subject, cursor.decision_player, modes)?;
+    let card = cursor.subject.object();
+    let legal = options(engine, cursor.decision_player, card);
+    let [choice] = selections else {
+        return Some(rejected(CommandRejection::IllegalModeDecision));
+    };
+    if legal.len() != 2 || !legal.iter().map(|(mode, _)| mode).eq(modes) {
+        return Some(rejected(CommandRejection::IllegalModeDecision));
+    }
+    let Some((_, play)) = legal.into_iter().find(|(mode, _)| mode == choice) else {
+        return Some(rejected(CommandRejection::IllegalModeDecision));
+    };
+    let before = cursor.clone();
+    let outcome = announce(engine, before.meta, parent, card, play);
+    if outcome.refused() {
+        engine.in_flight = Some(before);
+    }
+    Some(outcome)
+}

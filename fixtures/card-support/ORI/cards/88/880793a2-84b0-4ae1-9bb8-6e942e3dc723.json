@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Boggart Brute",
+  "oracle_id": "880793a2-84b0-4ae1-9bb8-6e942e3dc723",
+  "collector_numbers": [
+    "133"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.ORI.boggart-brute",
+    "set.ORI.boggart-brute.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ORI.boggart-brute",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ORI.boggart-brute.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

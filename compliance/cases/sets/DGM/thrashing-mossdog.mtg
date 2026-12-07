@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DGM.thrashing-mossdog";
+case = "Thrashing Mossdog blocks a flyer with reach and scavenges from its graveyard for three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Thrashing Mossdog", "reach", "scavenge", "last known power", "sorcery only"];
+covers = ["702.17b", "702.97a", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Thrashing Mossdog" as $source { owner = A; zone = A.graveyard; }
+  card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Thrashing Mossdog" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Updraft Elemental" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4, green: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target;
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

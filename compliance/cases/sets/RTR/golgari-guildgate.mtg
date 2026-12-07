@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.RTR.golgari-guildgate";
+case = "Golgari Guildgate enters tapped and produces black or green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Golgari Guildgate", "land", "gate", "enters-tapped", "mana", "black", "green"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c"];
+
+state {
+  card "Golgari Guildgate" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Golgari Guildgate" as $black_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Golgari Guildgate" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { black: 0, green: 0 };
+}
+
+actions {
+  A play $entered;
+  A cast "Muck Rats" as $black_spell;
+  A cast "Willow Elf" as $green_spell;
+}

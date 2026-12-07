@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.extort.nonspell_opponent_near_miss";
+case = "Land plays, mana abilities and an opponent casting a spell do not trigger extort";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "extort", "cast", "life", "optional-payment"];
+covers = ["119.3", "603.2", "603.3", "608.2c", "702.101a", "702.101b"];
+
+state {
+  card "Syndic of Tithes" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wastes" as $land { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  mana B = { blue: 1 };
+  card "Urza's Bauble" as $draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A play $land;
+  A activate $land ability printed 1;
+  A pass priority;
+  B cast "Reach Through Mists" as $spell;
+}

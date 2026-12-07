@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ONS.forgotten-cave";
+case = "Forgotten Cave enters tapped, produces red mana, and cycles for red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Forgotten Cave", "land", "enters-tapped", "mana", "cycling"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "608.2c", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { red: 1 };
+  card "Forgotten Cave" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Forgotten Cave" as $producer { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Forgotten Cave" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $entered;
+  A activate $producer ability printed 2;
+  A cast "Seal of Fire" as $spell;
+  A activate $cycler ability printed 3;
+}

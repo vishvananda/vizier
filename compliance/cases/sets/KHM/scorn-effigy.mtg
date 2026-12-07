@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.KHM.scorn-effigy";
+case = "Scorn Effigy is foretold for two mana and cast for zero on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Scorn Effigy", "foretell", "face-down"];
+covers = ["702.143a", "702.143b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Scorn Effigy" as $subject { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $subject;
+}

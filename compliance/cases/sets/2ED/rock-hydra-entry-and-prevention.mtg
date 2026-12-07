@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.rock_hydra_entry_and_prevention";
+case = "Rock Hydra enters with X counters and spends them to prevent damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Rock Hydra", "counter", "damage", "prevention", "variable-cost"];
+covers = ["107.3a", "107.3i", "107.3m", "120.3", "122.1", "122.1a", "601.2b", "614.12", "615.1", "615.6"];
+
+state {
+  mana A = { red: 5 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast "Rock Hydra" as $hydra choosing { variable x = 3; };
+  A pass priority;
+  B cast "Shock" as $blast targeting $hydra;
+}

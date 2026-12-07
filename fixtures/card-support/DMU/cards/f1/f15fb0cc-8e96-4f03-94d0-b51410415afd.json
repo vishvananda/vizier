@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Crystal Grotto",
+  "oracle_id": "f15fb0cc-8e96-4f03-94d0-b51410415afd",
+  "collector_numbers": [
+    "246"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_entry_scry_one_bottom",
+    "foundation.effects.land_entry_scry_one_keep",
+    "foundation.effects.land_entry_scry_other_land_near_miss",
+    "foundation.mana.counted_colorless_mana_pays_for_spell",
+    "foundation.mana.tap_mana_any_color_pays_each_color"
+  ],
+  "set_cases": [
+    "set.DMU.crystal-grotto"
+  ]
+}

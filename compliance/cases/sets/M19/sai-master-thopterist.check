@@ -1,0 +1,17 @@
+legal;
+$artifact.zone = battlefield;
+$first_fodder.zone = A.graveyard;
+$second_fodder.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Thopter Token";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Thopter"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$drawn.zone = A.hand;
+$ground.zone = A.graveyard;
+battlefield.objects = [$artifact, $created_token_1, $sai];
+stack.objects = [];

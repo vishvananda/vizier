@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.SOM.strider-harness";
+case = "Strider Harness equips at sorcery speed for {1}, grants +1/+1 and haste, and enables a new creature to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Strider Harness", "equipment", "equip", "haste", "power", "toughness"];
+covers = ["301.5", "604.1", "611.3b", "702.6a", "702.10a", "702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1 };
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Steward of Valeron" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Valiant Guard" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Strider Harness" as $equipment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $target;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A activate $target ability printed 2;
+  A cast "Giant Growth" as $payment targeting $other hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

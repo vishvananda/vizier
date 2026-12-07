@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Thraben Purebloods",
+  "oracle_id": "cf8aef54-3f43-413c-9f3f-d4a1b2090904",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.ISD.thraben-purebloods"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.thraben-purebloods",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

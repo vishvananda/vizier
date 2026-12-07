@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.JOU.renowned-weaver";
+case = "Renowned Weaver sacrifices itself to create a green Spider enchantment creature token with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Renowned Weaver", "activated-ability", "sacrifice", "token", "spider", "reach"];
+covers = ["111.1", "111.2", "111.3", "602.2b", "608.2c", "509.1b", "702.9b", "702.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Renowned Weaver" as $weaver { owner = A; controller = A; zone = battlefield; }
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  B pass priority;
+  A activate $weaver ability printed 1 creating $spider;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$spider -> $flyer];
+}

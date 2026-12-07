@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.library_top_cast_subtype";
+case = "A static permission casts a matching top spell normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "library-top", "static-permission"];
+covers = ["401.2", "401.3", "601.2"];
+
+definitions {
+  card @observer { name = "Generic Library Observer"; types = [artifact]; oracle_text = "You may cast Dragon spells from the top of your library."; }
+  card @top { name = "Generic Library Top"; types = [creature]; subtypes = [dragon]; power = 1; toughness = 2; }
+}
+
+state {
+  zone A.library bottom_to_top { card "Urza's Bauble" as $bottom; card @top as $top; }
+  zone B.library bottom_to_top { card "Urza's Bauble" as $other_bottom; card @top as $other_top; }
+  card @observer as $source { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $top;
+}

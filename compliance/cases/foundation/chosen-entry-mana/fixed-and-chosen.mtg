@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.chosen_entry_mana.fixed_and_chosen";
+case = "The land produces its fixed color and its recorded color on separate activations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "land", "chosen-color", "mana"];
+covers = ["106.1", "305.4", "605.1a", "614.12"];
+
+template {
+  subject @subject from "Thriving Heath";
+  parameters { choice = 2; color = blue; position = 3; fixed = white; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = A.hand; }
+  card "Blossom Dryad" as $first_untap { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blossom Dryad" as $second_untap { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $subject;
+  A choose for $subject choice 0 = %{choice};
+  A activate $first_untap ability printed 1 targeting $subject;
+  A activate $subject ability printed %{position} producing %{fixed};
+  A activate $second_untap ability printed 1 targeting $subject;
+  A activate $subject ability printed %{position} producing %{color};
+}

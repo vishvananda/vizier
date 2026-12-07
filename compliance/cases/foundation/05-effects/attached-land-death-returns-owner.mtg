@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.attached_land_death_returns_owner";
+case = "Each death trigger returns only its enchanted land to that lands owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura"];
+covers = ["303.4", "400.7", "603.2", "608.2c", "613.1"];
+
+state {
+  mana A = { colorless: 3, red: 1, blue: 2 };
+  card "Dryad Arbor" as $land { owner = B; controller = A; zone = battlefield; }
+  card "Dryad Arbor" as $other { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Wind Zendikon" as $aura targeting $land;
+  A cast "Wind Zendikon" as $other_aura targeting $other;
+  A cast "Volcanic Upheaval" as $kill targeting $land;
+}

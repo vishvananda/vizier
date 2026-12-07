@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.LCI.echo-of-dusk";
+case = "Echo of Dusk gains its stats and lifelink only at four permanent cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:LCI", "descend", "graveyard", "continuous-effect"];
+covers = ["110.4a", "207.2c", "604.1", "611.3a", "613.4c"];
+
+state {
+  card "Echo of Dusk" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $ag1 { owner = A; zone = graveyard; }
+  card "Memnite" as $ag2 { owner = A; zone = graveyard; }
+  card "Fervor" as $ag3 { owner = A; zone = graveyard; }
+  card "Forest" as $ag4 { owner = A; zone = graveyard; }
+  card "Echo of Dusk" as $low { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $bg1 { owner = B; zone = graveyard; }
+  card "Memnite" as $bg2 { owner = B; zone = graveyard; }
+  card "Fervor" as $bg3 { owner = B; zone = graveyard; }
+  card "Opt" as $extra { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$subject] at B;
+}

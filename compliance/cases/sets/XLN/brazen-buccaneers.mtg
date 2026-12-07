@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.XLN.brazen-buccaneers";
+case = "Brazen Buccaneers explores all reveal outcomes and attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Brazen Buccaneers", "haste", "explore", "land", "choice", "counter"];
+covers = ["603.2", "701.44", "702.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 12 };
+  card "Brazen Buccaneers" as $land_runner { owner = A; zone = hand; }
+  card "Brazen Buccaneers" as $keep_runner { owner = A; zone = hand; }
+  card "Brazen Buccaneers" as $bin_runner { owner = A; zone = hand; }
+  card "Brazen Buccaneers" as $empty_runner { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Sol Ring" as $nonland;
+    card "Forest" as $land;
+  }
+}
+
+actions {
+  A cast $land_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $keep_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $keep_runner choice 0 = [];
+  A cast $bin_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $bin_runner choice 0 = [$nonland];
+  A cast $empty_runner hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$keep_runner] at B;
+}

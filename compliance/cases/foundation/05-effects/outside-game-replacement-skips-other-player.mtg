@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.outside_game_replacement_skips_other_player";
+case = "An opponent draws normally while an outside-game replacement waits for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "outside-game", "replacement", "boundary:recipient-root-order", "persistence:outside-game-opponent"];
+covers = ["121.2", "121.5", "400.11", "614.1a"];
+
+state {
+  player A { outside_game = ["Grizzly Bears"]; }
+  mana A = { colorless: 9, blue: 1 };
+  card "Ring of Ma'rûf" as $ring { owner = A; zone = battlefield; }
+  card "Jayemdae Tome" as $tome { owner = A; zone = battlefield; }
+  card "Ancestral Recall" as $recall { owner = A; zone = hand; }
+  card "Mountain" as $not_drawn { owner = A; zone = library; }
+  zone B.library bottom_to_top {
+    card "Mountain" as $third;
+    card "Forest" as $second;
+    card "Island" as $first;
+  }
+}
+
+actions {
+  A activate $ring ability printed 1;
+  checkpoint;
+  A cast $recall targeting B hold;
+  A pass priority;
+  B pass priority;
+  A activate $tome ability printed 1;
+}

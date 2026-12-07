@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.effects.entry_map_explores";
+case = "A creature creates a Map whose paid explore puts the top land into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry", "create-token", "map", "explore"];
+covers = ["111.1", "111.2", "602.2b", "603.2", "608.2c", "701.44"];
+
+template {
+  subject @source from "Spyglass Siren";
+  parameters { pool = { blue: 1, colorless: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @source as $source { owner = A; zone = hand; }
+  card "Island" as $top_land { owner = A; zone = library; }
+}
+
+actions {
+  A cast $source;
+  A activate $created_token_1 ability printed 1 targeting $source;
+}

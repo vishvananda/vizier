@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.suspect_no_longer_single_blocker";
+case = "Two Lammasu entries clear menace and clear again without changing the permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4d1885d1-212e-47ae-865f-e6dc4148ddf2" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "dbedd45e-f76c-4be7-ad89-ff57bed6626f" as $clear { owner = A; zone = hand; }
+  card oracle "dbedd45e-f76c-4be7-ad89-ff57bed6626f" as $again { owner = A; zone = hand; }
+  mana A = { black: 3, white: 2, colorless: 8 };
+}
+actions {
+  A activate $attacker ability printed 1;
+  A cast $clear;
+  A cast $again;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Deadly Alliance",
+  "oracle_id": "0d2cdcc6-da65-4f66-ba38-111efad44919",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_or_planeswalker_indestructible",
+    "foundation.effects.destroy_creature_or_planeswalker_reject_artifact",
+    "foundation.effects.destroy_creature_or_planeswalker_reject_player",
+    "foundation.effects.destroy_creature_or_planeswalker_spell",
+    "foundation.party.empty_party",
+    "foundation.party.full_party",
+    "foundation.party.scaled_discount"
+  ],
+  "set_cases": [
+    "set.ZNR.deadly-alliance"
+  ]
+}

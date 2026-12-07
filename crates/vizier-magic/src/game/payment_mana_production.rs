@@ -1,0 +1,712 @@
+//! Mana-production evaluation and triggered-mana additions.
+
+use super::mana_program_inputs;
+use crate::SimulationError;
+use crate::game::evaluator::{
+    CoreActionEffect, EvaluationError, ProgramEffect, RuntimeValue, evaluate_verified,
+};
+use crate::game::{
+    EngineFault, MagicEngine, ManaAbilityActivation, TriggeredManaSelection,
+    mana_activation_triggers, resolve,
+};
+use crate::state::{ManaExpiry, ManaUnit, ObjectReference, StackChoices, TargetRef, ZoneKind};
+
+#[path = "land_mana_qualification.rs"]
+pub(in crate::game) mod qualification;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::game) enum ManaProductionQuery {
+    NoProduction,
+    UnavailableChoice,
+    Single(ManaUnit),
+    Multiple(Vec<ManaUnit>),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum ManaProgramError {
+    Engine(EngineFault),
+    Evaluation(EvaluationError),
+}
+
+impl From<EngineFault> for ManaProgramError {
+    fn from(fault: EngineFault) -> Self {
+        Self::Engine(fault)
+    }
+}
+
+impl ManaProgramError {
+    fn fault(self) -> EngineFault {
+        match self {
+            Self::Engine(fault) => fault,
+            Self::Evaluation(_) => EngineFault::ProgramEvaluation,
+        }
+    }
+
+    fn unavailable_query(&self) -> bool {
+        matches!(
+            self,
+            Self::Evaluation(
+                EvaluationError::UnavailableSelectorQuery(_)
+                    | EvaluationError::UnavailableStateQuery(_)
+            )
+        )
+    }
+}
+
+impl ManaProductionQuery {
+    pub(in crate::game) fn units(&self) -> &[ManaUnit] {
+        match self {
+            Self::NoProduction | Self::UnavailableChoice => &[],
+            Self::Single(unit) => std::slice::from_ref(unit),
+            Self::Multiple(units) => units,
+        }
+    }
+
+    fn into_units(self) -> Vec<ManaUnit> {
+        match self {
+            Self::NoProduction | Self::UnavailableChoice => Vec::new(),
+            Self::Single(unit) => vec![unit],
+            Self::Multiple(units) => units,
+        }
+    }
+}
+
+impl MagicEngine {
+    pub(in crate::game) fn optional_triggered_mana_selections(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<Vec<TriggeredManaSelection>, EngineFault> {
+        if !mana_activation_triggers::has_activation_trigger_sources(self.rules_query()) {
+            return Ok(Vec::new());
+        }
+        let production = self.mana_production(activation)?;
+        let Some(first) = production.units().first() else {
+            return Ok(Vec::new());
+        };
+        mana_activation_triggers::optional_selections(
+            self.rules_query(),
+            activation,
+            first.kind,
+            self.state.next_event,
+        )
+    }
+
+    pub(in crate::game) fn land_tap_mana_replacements(
+        &self,
+        source: vizier_core::ObjectId,
+    ) -> Result<Vec<crate::state::ManaKind>, EngineFault> {
+        self.rules_query().land_tap_mana_replacements(source)
+    }
+
+    fn replace_land_mana_units(
+        &self,
+        activation: ManaAbilityActivation,
+        units: &mut [ManaUnit],
+    ) -> Result<(), EngineFault> {
+        if units.is_empty() {
+            return Ok(());
+        }
+        let taps_source = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .and_then(|ability| ability.activation.as_ref())
+            .ok_or(EngineFault::AbilityDefinition)?
+            .taps_source;
+        if !taps_source {
+            return Ok(());
+        }
+        let kinds = self.land_tap_mana_replacements(activation.source)?;
+        let kind = match kinds.as_slice() {
+            [] => return Ok(()),
+            [kind] => *kind,
+            _ => {
+                let Some(selected) = activation.mana_kind else {
+                    return Err(EngineFault::ManaAbilityShape);
+                };
+                if !kinds.contains(&selected) {
+                    return Err(EngineFault::ManaAbilityShape);
+                }
+                selected
+            }
+        };
+        for unit in units {
+            unit.kind = kind;
+        }
+        Ok(())
+    }
+
+    pub(in crate::game) fn mana_unit(&self, activation: ManaAbilityActivation) -> Option<ManaUnit> {
+        self.checked_mana_unit(activation).ok().flatten()
+    }
+
+    /// Unlike a display hint, an exact cost query must distinguish a failed
+    /// production query from a valid activation that produces several units.
+    pub(in crate::game) fn checked_mana_unit(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<Option<ManaUnit>, EngineFault> {
+        self.mana_production(activation).map(|query| match query {
+            ManaProductionQuery::Single(unit) => Some(unit),
+            ManaProductionQuery::NoProduction
+            | ManaProductionQuery::UnavailableChoice
+            | ManaProductionQuery::Multiple(_) => None,
+        })
+    }
+
+    pub(in crate::game) fn mana_production(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<ManaProductionQuery, EngineFault> {
+        if super::delve::is_delve(activation) {
+            return Ok(ManaProductionQuery::Single(super::delve::unit(activation)));
+        }
+        if super::convoke::is_tapping(activation) {
+            return Ok(ManaProductionQuery::Single(super::convoke::unit(
+                activation,
+            )));
+        }
+        if let crate::game::payment_memo::Remembered::Known(unit) =
+            crate::game::payment_memo::unit(&self.state, activation)
+        {
+            if crate::state::verifying_memos() {
+                crate::state::check_memo("mana unit", &unit, &self.mana_unit_uncached(activation));
+            }
+            return unit;
+        }
+        let unit = self.mana_unit_uncached(activation);
+        crate::game::payment_memo::remember_unit(&self.state, activation, &unit);
+        unit
+    }
+
+    fn mana_unit_uncached(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<ManaProductionQuery, EngineFault> {
+        let Some(effects) = self.mana_effects(activation, None)? else {
+            return Ok(ManaProductionQuery::NoProduction);
+        };
+        let Some(units) = self.mana_units_from_effects(activation, &effects)? else {
+            return Ok(ManaProductionQuery::UnavailableChoice);
+        };
+        let mut units = mana_activation_triggers::apply_mana_production_modifications(
+            self.rules_query(),
+            activation,
+            units,
+        )?;
+        self.replace_land_mana_units(activation, &mut units)?;
+        Ok(classify_mana_production(units))
+    }
+
+    pub(in crate::game) fn mana_effects(
+        &self,
+        activation: ManaAbilityActivation,
+        choices: Option<&StackChoices>,
+    ) -> Result<Option<Vec<ProgramEffect>>, EngineFault> {
+        self.mana_effects_detailed(activation, choices)
+            .map_err(ManaProgramError::fault)
+    }
+
+    fn mana_effects_detailed(
+        &self,
+        activation: ManaAbilityActivation,
+        choices: Option<&StackChoices>,
+    ) -> Result<Option<Vec<ProgramEffect>>, ManaProgramError> {
+        self.rules_query()
+            .current_characteristics_shared(activation.source)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let ability = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let activation_definition = ability
+            .activation
+            .as_ref()
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let counter_choices = match (choices, ability.activation_time_source_counter_payment()) {
+            (None, Some((_, variable))) => Some(
+                self.mana_source_counter_choices(activation, variable)
+                    .ok_or(EngineFault::ManaAbilityShape)?,
+            ),
+            (Some(_), Some(_) | None) | (None, None) => None,
+        };
+        let choices = choices.or(counter_choices.as_ref());
+        let program_id = choices
+            .map_or(ability.programs.resolution, |choices| {
+                crate::game::activation_announcement::resolution_program(ability, choices)
+            })
+            .ok_or(EngineFault::ManaAbilityProgram)?;
+        let (program, verification) = self
+            .pack
+            .verified_program(program_id)
+            .ok_or(EngineFault::ManaAbilityProgram)?;
+        let controller = self
+            .controller(activation.source)
+            .ok_or(EngineFault::ManaAbilityPlayer)?;
+        let parameters =
+            if let Some(choices) = choices {
+                resolve::spell_program_inputs_for_source(
+                    program,
+                    ability,
+                    choices,
+                    controller,
+                    &ObjectReference::Live(activation.source),
+                )
+                .ok_or(EngineFault::ManaAbilityShape)?
+            } else {
+                let mut intrinsic_activation = activation;
+                let replaces_mana = activation_definition.taps_source
+                    && !self
+                        .land_tap_mana_replacements(activation.source)?
+                        .is_empty();
+                if (replaces_mana || activation.mana_kind.is_none())
+                    && let Some(scope) = vizier_content_magic::land_mana_scope(program)
+                {
+                    let kinds = self
+                        .rules_query()
+                        .qualified_land_mana_kinds(controller, scope)?;
+                    let available = activation_definition
+                        .mana_kind_choices
+                        .iter()
+                        .copied()
+                        .map(crate::cardpack::map_mana_kind)
+                        .find(|kind| kinds.contains(*kind));
+                    let Some(kind) = available else {
+                        return Ok(Some(Vec::new()));
+                    };
+                    if !replaces_mana {
+                        return Err(EngineFault::ManaAbilityShape.into());
+                    }
+                    intrinsic_activation.mana_kind = Some(kind);
+                } else if replaces_mana {
+                    intrinsic_activation.mana_kind = activation_definition
+                        .mana_kind_choices
+                        .first()
+                        .copied()
+                        .map(crate::cardpack::map_mana_kind);
+                }
+                let mut parameters = mana_program_inputs(
+                    program,
+                    controller,
+                    intrinsic_activation,
+                    &activation_definition.mana_kind_choices,
+                )
+                .ok_or(EngineFault::ManaAbilityShape)?;
+                if program.parameters.last().is_some_and(|parameter| {
+                    parameter.value_type == vizier_rules::ValueType::Ability
+                }) {
+                    parameters.push(RuntimeValue::Ability(ability.id));
+                }
+                parameters
+            };
+        classify_mana_evaluation(evaluate_verified(
+            &self.rules_query(),
+            self.pack.ruleset(),
+            program,
+            verification,
+            parameters,
+        ))
+    }
+
+    fn mana_units_from_effects(
+        &self,
+        activation: ManaAbilityActivation,
+        effects: &[ProgramEffect],
+    ) -> Result<Option<Vec<ManaUnit>>, EngineFault> {
+        let source = ObjectReference::Live(activation.source);
+        if super::super::linked_exile_mana::restores_payment(effects, &source) {
+            return super::super::linked_exile_mana::noted_mana(self.rules_query(), &source)
+                .map(Some);
+        }
+        let controller = self
+            .controller(activation.source)
+            .ok_or(EngineFault::ManaAbilityPlayer)?;
+        let resource_count = effects
+            .iter()
+            .take_while(|effect| {
+                matches!(
+                    effect,
+                    ProgramEffect::CoreAction(
+                        CoreActionEffect::AddResource { .. }
+                            | CoreActionEffect::LandQualifiedResource { .. },
+                    )
+                )
+            })
+            .count();
+        if !effects[..resource_count].iter().all(|effect| {
+            matches!(
+                effect,
+                ProgramEffect::CoreAction(
+                    CoreActionEffect::AddResource { player, .. }
+                        | CoreActionEffect::LandQualifiedResource { player, .. },
+                )
+                    if *player == controller
+            )
+        }) || !effects[resource_count..].iter().all(|effect| {
+            matches!(effect, ProgramEffect::ScheduleProgram { .. })
+                || matches!(effect, ProgramEffect::RestrictObjectUntap { target: TargetRef::Object(object), .. } if *object == activation.source)
+                || matches!(effect, ProgramEffect::CounterChange {
+                        target: TargetRef::Object(object),
+                        ..
+                    } if *object == activation.source)
+                || matches!(effect, ProgramEffect::Damage {
+                        target: crate::state::TargetRef::Player(recipient), amount,
+                    } if *recipient == controller && *amount > 0)
+        }) {
+            return Err(EngineFault::ManaAbilityShape);
+        }
+        let definition = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .ok_or(EngineFault::AbilityDefinition)?
+            .activation
+            .as_ref()
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let restrictions = definition
+            .mana_spend_restrictions
+            .iter()
+            .map(|restriction| crate::state::ManaRestrictionId::from_definition(*restriction))
+            .collect::<Option<Vec<_>>>()
+            .ok_or(EngineFault::ManaAbilityShape)?;
+        let snow = self
+            .rules_query()
+            .source_is_snow(&ObjectReference::Live(activation.source))
+            .map_err(|_| EngineFault::Characteristics)?;
+        let units = effects[..resource_count]
+            .iter()
+            .map(|effect| {
+                let ProgramEffect::CoreAction(
+                    CoreActionEffect::AddResource { kind, amount, .. }
+                    | CoreActionEffect::LandQualifiedResource { kind, amount, .. },
+                ) = effect
+                else {
+                    unreachable!("resource prefix was validated")
+                };
+                if let ProgramEffect::CoreAction(CoreActionEffect::LandQualifiedResource {
+                    scope,
+                    ..
+                }) = effect
+                    && !self
+                        .rules_query()
+                        .qualified_land_mana_kinds(controller, *scope)?
+                        .contains(*kind)
+                {
+                    return Ok(None);
+                }
+                Ok(Some(ManaUnit {
+                    kind: *kind,
+                    amount: i64::from(*amount).into(),
+                    source: ObjectReference::Live(activation.source),
+                    produced_by: self.state.next_event,
+                    restrictions: restrictions.clone(),
+                    riders: Vec::new(),
+                    snow,
+                    cast_only: None,
+                    expires: ManaExpiry::Step,
+                }))
+            })
+            .collect::<Result<Option<Vec<_>>, EngineFault>>()?;
+        Ok(units)
+    }
+
+    pub(in crate::game) fn append_mana_followups(
+        &self,
+        activation: ManaAbilityActivation,
+        choices: Option<&StackChoices>,
+        mutations: &mut Vec<crate::state::MagicEventKind>,
+    ) -> Result<(), crate::game::EngineFault> {
+        let effects = self
+            .mana_effects(activation, choices)?
+            .ok_or(EngineFault::ManaAbilityEffect)?;
+        if super::super::linked_exile_mana::restores_payment(
+            &effects,
+            &ObjectReference::Live(activation.source),
+        ) {
+            return Ok(());
+        }
+        self.mana_units_from_effects(activation, &effects)?
+            .ok_or(crate::game::EngineFault::ManaAbilityEffect)?;
+        let definition = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .ok_or(crate::game::EngineFault::AbilityDefinition)?;
+        let controller = self
+            .controller(activation.source)
+            .ok_or(crate::game::EngineFault::AbilityDefinition)?;
+        // A legal activation can produce no mana. Skip the evaluated resource
+        // effects even when the selected ability produced no mana units.
+        for effect in effects.into_iter().skip_while(|effect| {
+            matches!(
+                effect,
+                ProgramEffect::CoreAction(
+                    CoreActionEffect::AddResource { .. }
+                        | CoreActionEffect::LandQualifiedResource { .. }
+                ) | ProgramEffect::CreateRuleEffect {
+                    rule: vizier_rules::CapturedRuleKind::RestoreLinkedExilePayment,
+                    ..
+                }
+            )
+        }) {
+            // Damage proposals are prepared at the command boundary, after costs
+            // have been staged and before state-based actions or priority.
+            if matches!(effect, ProgramEffect::Damage { .. }) {
+                continue;
+            }
+            if matches!(effect, ProgramEffect::CounterChange { .. }) {
+                continue;
+            }
+            if let ProgramEffect::RestrictObjectUntap { target, duration } = effect {
+                crate::game::mana_next_untap::append(
+                    self, activation, &target, duration, mutations,
+                )?;
+                continue;
+            }
+            let ProgramEffect::ScheduleProgram {
+                ability,
+                boundary,
+                captures,
+            } = effect
+            else {
+                return Err(crate::game::EngineFault::ManaAbilityEffect);
+            };
+            let id = self
+                .state
+                .effects()
+                .next_id_after_events(mutations.iter(), crate::game::MAXIMUM_LIVE_ARENA_ENTRIES)
+                .map_err(|_| crate::game::EngineFault::EffectIdentity)?;
+            mutations.push(crate::game::schedule::program_event(
+                self.rules_query(),
+                id,
+                crate::game::schedule::ScheduledProgramContext {
+                    source: ObjectReference::Live(activation.source),
+                    controller,
+                    provenance_program: definition
+                        .programs
+                        .resolution
+                        .ok_or(crate::game::EngineFault::AbilityDefinition)?,
+                },
+                ability,
+                boundary,
+                &captures,
+            )?);
+        }
+        Ok(())
+    }
+
+    pub(in crate::game) fn apply_mana_ability_counter_changes(
+        &self,
+        activation: ManaAbilityActivation,
+        mutations: &mut Vec<crate::state::MagicEventKind>,
+    ) -> Result<(), crate::game::EngineFault> {
+        let effects = self
+            .mana_effects(activation, None)?
+            .ok_or(EngineFault::ManaAbilityEffect)?;
+        for effect in effects {
+            let ProgramEffect::CounterChange {
+                target: TargetRef::Object(object),
+                counter_kind,
+                amount,
+            } = effect
+            else {
+                continue;
+            };
+            if object != activation.source {
+                return Err(crate::game::EngineFault::ManaAbilityEffect);
+            }
+            crate::game::source_counter::change(
+                self.rules_query(),
+                &ObjectReference::Live(activation.source),
+                counter_kind,
+                amount,
+                mutations,
+            )?;
+        }
+        Ok(())
+    }
+
+    pub(in crate::game) fn checked_mana_units_with_choices(
+        &self,
+        activation: ManaAbilityActivation,
+        choices: &StackChoices,
+    ) -> Result<Vec<ManaUnit>, EngineFault> {
+        let effects = self
+            .mana_effects(activation, Some(choices))?
+            .ok_or(EngineFault::ManaAbilityEffect)?;
+        let mut units = mana_activation_triggers::apply_mana_production_modifications(
+            self.rules_query(),
+            activation,
+            self.mana_units_from_effects(activation, &effects)?
+                .ok_or(EngineFault::ManaAbilityEffect)?,
+        )?;
+        self.replace_land_mana_units(activation, &mut units)?;
+        if let Some(produced_kind) = units.first().map(|unit| unit.kind) {
+            units.extend(mana_activation_triggers::additional_mana_units(
+                self.rules_query(),
+                activation,
+                produced_kind,
+                self.state.next_event,
+                None,
+            )?);
+        }
+        Ok(units)
+    }
+
+    pub(in crate::game) fn mana_units(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Option<Vec<ManaUnit>> {
+        if super::delve::is_delve(activation) {
+            return Some(vec![super::delve::unit(activation)]);
+        }
+        if super::convoke::is_tapping(activation) {
+            return Some(vec![super::convoke::unit(activation)]);
+        }
+        self.checked_mana_units(activation).ok()
+    }
+
+    pub(in crate::game) fn checked_mana_units(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<Vec<ManaUnit>, EngineFault> {
+        self.checked_mana_units_with_triggered_mana_choices(activation, None)
+    }
+
+    /// Cost preparation must not read an infallible display projection first:
+    /// it may omit a source whose characteristics or mana program failed.
+    fn payment_mana_query_failure(
+        &self,
+        player: vizier_core::PlayerId,
+    ) -> Result<(), (EngineFault, Option<ManaAbilityActivation>)> {
+        let query = self.rules_query();
+        for object in query.rules_objects_in(query.location(ZoneKind::Battlefield, None)) {
+            query
+                .current_characteristics_shared(object)
+                .map_err(|_| (EngineFault::Characteristics, None))?;
+        }
+        for activation in self.available_mana_abilities(player) {
+            self.mana_production(activation)
+                .map_err(|fault| (fault, Some(activation)))?;
+        }
+        Ok(())
+    }
+
+    /// Preserve a recipient-only query gap without changing saved command
+    /// faults. Native mana execution keeps its existing fault code.
+    pub(in crate::game) fn validate_recipient_payment_mana_queries(
+        &self,
+        player: vizier_core::PlayerId,
+    ) -> Result<(), SimulationError> {
+        self.payment_mana_query_failure(player)
+            .map_err(|(fault, activation)| self.recipient_mana_query_error(fault, activation))
+    }
+
+    /// A standalone preview needs only the chosen source's production query.
+    /// Another source may lack an exact quote without poisoning this one.
+    pub(in crate::game) fn validate_recipient_mana_activation_query(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<(), SimulationError> {
+        self.mana_production(activation)
+            .map(|_| ())
+            .map_err(|fault| self.recipient_mana_query_error(fault, Some(activation)))
+    }
+
+    fn recipient_mana_query_error(
+        &self,
+        fault: EngineFault,
+        activation: Option<ManaAbilityActivation>,
+    ) -> SimulationError {
+        if fault == EngineFault::ProgramEvaluation
+            && self.cost_query_regions.is_some()
+            && activation.is_some_and(|activation| {
+                self.mana_effects_detailed(activation, None)
+                    .is_err_and(|error| error.unavailable_query())
+            })
+        {
+            SimulationError::QueryUnavailable
+        } else {
+            SimulationError::RulesFault(fault)
+        }
+    }
+
+    pub(in crate::game) fn mana_trigger_questions(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<Vec<mana_activation_triggers::ManaTriggerQuestion>, EngineFault> {
+        let mut produced = self.mana_production(activation)?.into_units();
+        self.replace_land_mana_units(activation, &mut produced)?;
+        mana_activation_triggers::choices(
+            self.rules_query(),
+            activation,
+            &produced,
+            self.state.next_event,
+        )
+    }
+
+    pub(in crate::game) fn mana_trigger_elections_valid(
+        &self,
+        activation: ManaAbilityActivation,
+        elections: &[TriggeredManaSelection],
+    ) -> Result<bool, EngineFault> {
+        let questions = self.mana_trigger_questions(activation)?;
+        let options = questions
+            .iter()
+            .flat_map(|question| &question.options)
+            .filter_map(|(selection, _)| *selection);
+        let optional = self.optional_triggered_mana_selections(activation)?;
+        let mut identities = std::collections::BTreeSet::new();
+        for selection in elections {
+            if !identities.insert((selection.source, selection.ability))
+                || !(optional.contains(selection)
+                    || options.clone().any(|answer| answer == *selection))
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    pub(in crate::game) fn checked_mana_units_with_triggered_mana_choices(
+        &self,
+        activation: ManaAbilityActivation,
+        accepted_triggered_mana: Option<&[TriggeredManaSelection]>,
+    ) -> Result<Vec<ManaUnit>, EngineFault> {
+        if super::delve::is_delve(activation) {
+            return Ok(vec![super::delve::unit(activation)]);
+        }
+        if super::convoke::is_tapping(activation) {
+            return Ok(vec![super::convoke::unit(activation)]);
+        }
+        let mut units = self.mana_production(activation)?.into_units();
+        if let Some(produced_kind) = units.first().map(|unit| unit.kind) {
+            units.extend(mana_activation_triggers::additional_mana_units(
+                self.rules_query(),
+                activation,
+                produced_kind,
+                self.state.next_event,
+                accepted_triggered_mana,
+            )?);
+        }
+        Ok(units)
+    }
+}
+
+fn classify_mana_production(mut units: Vec<ManaUnit>) -> ManaProductionQuery {
+    match units.len() {
+        0 => ManaProductionQuery::NoProduction,
+        1 => ManaProductionQuery::Single(units.pop().expect("one unit")),
+        _ => ManaProductionQuery::Multiple(units),
+    }
+}
+
+fn classify_mana_evaluation(
+    result: Result<Vec<ProgramEffect>, EvaluationError>,
+) -> Result<Option<Vec<ProgramEffect>>, ManaProgramError> {
+    match result {
+        Ok(effects) => Ok(Some(effects)),
+        Err(EvaluationError::ExplicitFailure(_)) => Ok(None),
+        Err(error) => Err(ManaProgramError::Evaluation(error)),
+    }
+}
+
+#[cfg(test)]
+#[path = "payment_mana_production_tests.rs"]
+pub(in crate::game) mod counted_tests;
+#[cfg(test)]
+#[path = "payment_mana_query_tests.rs"]
+mod tests;

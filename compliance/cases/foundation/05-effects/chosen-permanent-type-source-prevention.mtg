@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.chosen_permanent_type_source_prevention";
+case = "A chosen-source shield filters by permanent type and locks the chosen source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "artifact", "choice", "damage", "prevention", "source"];
+covers = ["109.2", "115.1a", "120.3", "602.2b", "608.2c", "609.7", "615.1a", "615.7"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card "Rune of Protection: Artifacts" as $ward { owner = A; controller = A; zone = battlefield; }
+  card "Rod of Ruin" as $artifact_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Psionic Entity" as $other_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $ward ability printed 1;
+  A choose for $ward choice 0 = $artifact_source;
+  A activate $other_source ability printed 1 targeting A;
+  A activate $artifact_source ability printed 1 targeting A;
+}

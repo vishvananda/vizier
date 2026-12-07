@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.ONE.myr-convert";
+case = "Myr Convert's toxic damage adds poison and its tap-life ability pays for every color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "toxic", "poison", "activated-ability", "mana-choice", "life-payment"];
+covers = ["106.1a", "106.3", "106.4", "120.3g", "605.1a", "605.3a", "605.3b", "702.164a", "702.164b", "702.164c"];
+
+state {
+  card "Forest" as $payment_draw { owner = A; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Myr Convert" as $toxic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Myr Convert" as $white_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Myr Convert" as $blue_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Myr Convert" as $black_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Myr Convert" as $red_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Myr Convert" as $green_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $white_source ability printed 2 producing white;
+  A cast "Wake the Reflections" as $white_spell;
+  A activate $blue_source ability printed 2 producing blue;
+  A cast "Reach Through Mists" as $blue_spell;
+  A activate $black_source ability printed 2 producing black;
+  A cast "Songs of the Damned" as $black_spell;
+  A activate $red_source ability printed 2 producing red;
+  A cast "Bull Rush" as $red_spell targeting $white_source;
+  A activate $green_source ability printed 2 producing green;
+  A cast "Giant Growth" as $green_spell targeting $white_source;
+  A attack [$toxic] at B;
+}

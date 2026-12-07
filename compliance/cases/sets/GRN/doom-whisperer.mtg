@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.GRN.doom-whisperer";
+case = "Doom Whisperer pays life twice to surveil two, then keeps and reorders the remaining cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Doom Whisperer", "flying", "trample", "surveil", "life payment"];
+covers = ["702.9a", "702.19b", "602.2b", "701.25a", "119.4"];
+
+# Recipient impact: composes existing supported typed shapes; no new representation.
+# Shared owners: compiler_ordered_zones_surveil.rs; game/library_top_surveil_plan.rs; shared life payment.
+# Native proof (positive and negative):
+#   foundation.combat.flying_rejects_ground_blocker
+#   foundation.combat.trample_counts_marked_damage
+#   foundation.effects.surveil_activated_keep
+#   foundation.effects.surveil_activated_single
+# Recipient support is unverified on this base; native evidence is not PlayerView admission.
+
+state {
+  card "Doom Whisperer" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  A choose for $subject choice 0 = $first;
+  A choose for $subject choice 0 = $subject;
+  A activate $subject ability printed 2;
+  A choose for $subject choice 0 = $subject;
+  A choose for $subject choice 0 = $bottom;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SOI.heir-of-falkenrath-heir-to-the-night";
+case = "Heir of Falkenrath discards a card to transform into Heir to the Night";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Heir of Falkenrath", "activated-ability", "discard", "transform", "flying"];
+covers = ["602.2b", "608.2c", "701.8", "701.28", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Heir of Falkenrath // Heir to the Night" as $heir {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $discard { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A activate $heir ability printed 1 hold choosing { discard = $discard; };
+  A pass priority;
+  B pass priority;
+}

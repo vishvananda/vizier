@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.KLD.prakhata-pillar-bug";
+case = "Prakhata Pillar-Bug pays black to gain lifelink and its combat damage gains its controller that much life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Prakhata Pillar-Bug", "activated-ability", "lifelink", "combat", "life-gain"];
+covers = ["120.3f", "510.1a", "602.2b", "608.2c", "611.2a", "702.15a", "702.15b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1 };
+  card "Prakhata Pillar-Bug" as $bug {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $bug ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [$bug] at B;
+}

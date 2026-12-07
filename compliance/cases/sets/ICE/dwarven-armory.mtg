@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ICE.dwarven-armory";
+case = "Dwarven Armory sacrifices a land during any upkeep step to put a plus-two counter on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Dwarven Armory", "activated-ability", "counter", "sacrifice", "targeting", "upkeep"];
+covers = ["122.1a", "503.1", "602.2b", "602.5", "701.21a"];
+
+state {
+  turn {
+    number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B];
+  }
+  card "Dwarven Armory" as $armory {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  B pass priority;
+  A activate $armory ability printed 1 choosing {
+    target_group 1 = [$target];
+    sacrifice = $land;
+  };
+}

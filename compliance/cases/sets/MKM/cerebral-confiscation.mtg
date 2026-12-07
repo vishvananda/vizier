@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MKM.cerebral-confiscation";
+case = "Cerebral Confiscation uses opponent-chosen double discard or caster-chosen nonland discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Cerebral Confiscation", "sorcery", "mode", "discard"];
+covers = ["608.2c", "701.8a", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cerebral Confiscation" as $first_spell { owner = A; controller = A; zone = A.hand; }
+  card "Cerebral Confiscation" as $second_spell { owner = A; controller = A; zone = A.hand; }
+  card "Opt" as $first { owner = B; controller = B; zone = B.hand; }
+  card "Drag Under" as $second { owner = B; controller = B; zone = B.hand; }
+  card "Urza's Bauble" as $third { owner = B; controller = B; zone = B.hand; }
+  card "Maze of Ith" as $land { owner = B; controller = B; zone = B.hand; }
+  mana A = { black: 2, colorless: 4 };
+}
+
+actions {
+  A cast $first_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B choose for $first_spell choice 0 = $first;
+  B choose for $first_spell choice 0 = $second;
+  A cast $second_spell choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A choose for $second_spell choice 0 = [$third];
+}

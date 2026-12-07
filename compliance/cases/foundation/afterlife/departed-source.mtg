@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.afterlife.departed-source";
+case = "Afterlife resolves even after the dead source leaves the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["persistence:afterlife-departed-source", "afterlife", "parsed-oracle"];
+covers = ["702.135a", "702.135b", "603.10a", "111.2"];
+
+state { mana A = { black: 2, green: 1, colorless: 2 }; card "Ministrant of Obligation" as $subject { owner = A; zone = battlefield; } }
+actions {
+  A cast "Murder" as $removal targeting $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast "Wildwood Rebirth" as $return targeting $subject;
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.ROE.kor-line-slinger";
+case = "Kor Line-Slinger taps a target creature at the power-three limit and rejects a creature above it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Kor Line-Slinger", "activated-ability", "target", "tap", "power-restriction"];
+covers = ["302.6", "602.2b", "608.2b", "608.2c", "701.21a"];
+
+state {
+  card "Kor Line-Slinger" as $second {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kor Line-Slinger" as $slinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Axebane Beast" as $valid {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Bonebreaker Giant" as $too_powerful {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $slinger ability printed 1 targeting $valid;
+  A activate $second ability printed 1 targeting $too_powerful;
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.casting.controlled_cast_restarts_unpayable_announcement";
+case = "An unpayable controlled cast restarts the announcement under the same controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "player-control", "persistence:controlled-cast-retry"];
+covers = ["601.2c", "601.2f", "601.2h", "723.7", "733.1"];
+
+state {
+  card "Word of Command" as $word { owner = A; zone = hand; }
+  card "Fireball" as $fireball { owner = B; zone = hand; }
+  card "Mountain" as $mountain { owner = B; zone = battlefield; }
+  card "Wastes" as $wastes { owner = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $word targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $word choice 0 = $fireball;
+  A choose for $fireball choice 0 = 1;
+  A choose for $fireball choice 0 = [A, B];
+  A payment activate $mountain;
+  A payment activate $wastes;
+  checkpoint;
+  A payment cancel;
+  checkpoint;
+  A choose for $fireball choice 0 = 1;
+  A choose for $fireball choice 0 = B;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

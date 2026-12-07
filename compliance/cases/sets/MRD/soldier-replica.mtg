@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MRD.soldier-replica";
+case = "Two Soldier Replicas damage attacking and blocking creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Soldier Replica", "activated-ability", "mana", "sacrifice", "damage", "attacking-creature"];
+covers = ["115.1a", "120.3a", "506.4", "602.2b", "701.17a"];
+
+state {
+  mana A = { white: 4 };
+  card "Soldier Replica" as $replica { owner = A; controller = A; zone = battlefield; }
+  card "Soldier Replica" as $other_replica { owner = A; controller = A; zone = battlefield; }
+  card "Kraken Hatchling" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $replica ability printed 1 targeting $attacker hold;
+  A activate $other_replica ability printed 1 targeting $blocker;
+}

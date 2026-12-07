@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.APC.whirlpool-warrior";
+case = "Whirlpool Warrior's entry shuffles and redraws only its controller's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Whirlpool Warrior", "hand", "shuffle", "draw"];
+covers = ["121.2c", "603.2", "608.2c", "701.20"];
+
+state {
+  card "Whirlpool Warrior" as $subject { owner = A; zone = hand; }
+  card "Island" as $first { owner = A; zone = hand; }
+  card "Mountain" as $second { owner = A; zone = hand; }
+  card "Forest" as $other { owner = B; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+}
+actions {
+  A cast $subject;
+}

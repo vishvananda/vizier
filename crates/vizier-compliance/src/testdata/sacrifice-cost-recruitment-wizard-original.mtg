@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.sacrifice_cost_recruitment";
+case = "A sacrificed activation payment does not answer a later library selection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "sacrifice", "activated-ability", "shuffle"];
+covers = ["602.2b", "608.2c", "701.23a", "701.24a"];
+
+definitions {
+  card @source { name = "Generic Sacrifice Recruiter"; types = [artifact]; oracle_text = "{T}, Sacrifice a land: Search your library for a Wizard permanent card with mana value 2 or less, put it onto the battlefield, then shuffle."; }
+  card @recruit { name = "Generic Recruitment Wizard"; types = [creature]; subtypes = [wizard]; mana_cost = [generic 2]; power = 1; toughness = 1; }
+}
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $payment { owner = A; controller = A; zone = battlefield; }
+  card @recruit as $recruit { owner = A; zone = library; }
+}
+actions {
+  A activate $source ability printed 1 hold choosing { sacrifice = $payment; };
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $recruit;
+}

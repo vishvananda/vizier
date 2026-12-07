@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Train of Thought",
+  "oracle_id": "90ba0366-57ff-4dc4-a290-3925548129ce",
+  "collector_numbers": [
+    "39"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.replicate.countered_original",
+    "foundation.replicate.new_target",
+    "foundation.replicate.paid_draw",
+    "foundation.replicate.unaffordable",
+    "foundation.replicate.wrong_color",
+    "foundation.replicate.zero_and_near_miss"
+  ],
+  "set_cases": [
+    "set.GPT.train-of-thought"
+  ]
+}

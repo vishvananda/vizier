@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.WOE.toadstool-admirer";
+case = "Toadstool Admirer's ward pays to save one target spell, declines the next, and its activation adds a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Toadstool Admirer", "ward", "optional payment", "counter", "+1/+1"];
+covers = ["702.21a", "603.2", "603.3", "602.2b", "122.1a", "611.2a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Toadstool Admirer" as $admirer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Shape the Sands" as $paid { owner = B; controller = B; zone = B.hand; }
+  card "Shape the Sands" as $declined { owner = B; controller = B; zone = B.hand; }
+  mana A = { colorless: 3, green: 1 };
+  mana B = { colorless: 2, green: 2 };
+}
+
+actions {
+  B cast $paid targeting $admirer;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $declined targeting $admirer;
+  B payment cancel;
+  B pass priority;
+  A activate $admirer ability printed 2;
+}

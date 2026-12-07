@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Shatter",
+  "oracle_id": "84d32e68-72b9-432d-a023-7bc6a26b8ad0",
+  "collector_numbers": [
+    "175"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_target_artifact",
+    "foundation.effects.destroy_target_artifact_rejects_enchantment",
+    "foundation.effects.destroy_target_land_fizzles"
+  ],
+  "set_cases": [
+    "set.2ED.artifact_enchantment_destruction"
+  ]
+}

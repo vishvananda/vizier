@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.LEG.the-wretched";
+case = "The Wretched gains control of every creature blocking it until it leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "The Wretched", "combat", "blocking", "delayed-trigger", "control", "duration"];
+covers = ["509.1h", "603.2", "603.7b", "611.2a", "611.2b"];
+
+state {
+  mana B = { black: 2, colorless: 1 };
+  card "The Wretched" as $wretched {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Fortress Crab" as $blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$wretched] at B hold;
+  B block [$blocker -> $wretched];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $removal targeting $wretched;
+  A pass priority;
+  B pass priority;
+}

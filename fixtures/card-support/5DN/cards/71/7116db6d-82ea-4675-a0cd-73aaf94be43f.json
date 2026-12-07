@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Arachnoid",
+  "oracle_id": "7116db6d-82ea-4675-a0cd-73aaf94be43f",
+  "collector_numbers": [
+    "102"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.5DN.arachnoid",
+    "set.5DN.arachnoid.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5DN.arachnoid",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.5DN.arachnoid.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

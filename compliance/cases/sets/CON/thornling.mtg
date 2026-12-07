@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.CON.thornling";
+case = "Thornling gains haste, trample, indestructible, and its two opposing power and toughness changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Thornling", "activated-ability", "continuous-effect", "haste", "indestructible", "power-toughness", "trample", "until-end-of-turn"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "611.2a", "613.4c", "701.15a", "701.15b", "702.10a", "702.10b", "702.10c", "702.12a", "702.19a"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 5, colorless: 1, black: 2 };
+  card "Thornling" as $thornling {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Thornling" as $opposite {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $thornling ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A activate $thornling ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $thornling ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A activate $thornling ability printed 4 hold;
+  A pass priority;
+  B pass priority;
+  A cast "Murder" as $destroy targeting $thornling;
+  A pass priority;
+  B pass priority;
+  A activate $opposite ability printed 5 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$thornling] at B hold;
+  B block [$blocker -> $thornling];
+  A assign combat_damage from $thornling = [$blocker: 1, B: 4];
+}

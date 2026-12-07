@@ -1,0 +1,159 @@
+use std::sync::Arc;
+
+use vizier_content_magic::{AbilityDefId, CardNameId, ColorSet, DefinitionCatalog, TypeLine};
+use vizier_core::{ObjectId, PlayerId};
+
+use super::{
+    CharacteristicEffectApplication, CharacteristicError, CharacteristicRules,
+    CurrentCharacteristics, MagicState, base_characteristics, layer_order, static_contribution,
+};
+use crate::state::{ContinuousLayer, PowerToughnessLayer};
+
+/// Earlier-layer facts available to permanent-set predicates.
+///
+/// Deliberately excludes power/toughness and other derived numeric values so a
+/// predicate cannot accidentally consume a partially derived result.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PermanentSetCharacteristics {
+    pub name: CardNameId,
+    pub colors: ColorSet,
+    pub type_line: TypeLine,
+    pub abilities: vizier_content_magic::TypeList<AbilityDefId>,
+    pub controller: Option<PlayerId>,
+}
+
+/// Reads characteristics used by permanent-set predicates before layer 7.
+///
+/// This includes current control, text, type, and color effects, and static
+/// contributions through the ability phase. It never evaluates a conditional
+/// power/toughness contribution while asking for that contribution's inputs.
+pub(crate) fn derive_before_power_toughness(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<PermanentSetCharacteristics, CharacteristicError> {
+    super::memo::derived_before_power_toughness(state, object_id, || {
+        derive_before_power_toughness_fresh(state, catalog, rules, object_id)
+    })
+}
+
+fn derive_before_power_toughness_fresh(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<PermanentSetCharacteristics, CharacteristicError> {
+    let current = derive_early_characteristics(
+        state,
+        catalog,
+        rules,
+        object_id,
+        StaticBoundary::BeforePowerToughness,
+    )?;
+    Ok(PermanentSetCharacteristics {
+        name: current.name,
+        colors: current.colors,
+        type_line: current.type_line,
+        abilities: current.abilities,
+        controller: current.controller,
+    })
+}
+
+/// Permanent-set conditions observe layers 1–5. Evaluating conditional layer-6
+/// grants while counting their own inputs would recursively evaluate the condition.
+pub(crate) fn derive_before_abilities(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<PermanentSetCharacteristics, CharacteristicError> {
+    let current = derive_early_characteristics(
+        state,
+        catalog,
+        rules,
+        object_id,
+        StaticBoundary::BeforeAbilities,
+    )?;
+    Ok(PermanentSetCharacteristics {
+        name: current.name,
+        colors: current.colors,
+        type_line: current.type_line,
+        abilities: current.abilities,
+        controller: current.controller,
+    })
+}
+
+pub(super) fn derive_before_power_toughness_without_static(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<Arc<CurrentCharacteristics>, CharacteristicError> {
+    super::memo::early_without_static(state, object_id, || {
+        derive_early_characteristics(
+            state,
+            catalog,
+            rules,
+            object_id,
+            StaticBoundary::WithoutStatic,
+        )
+    })
+}
+
+#[derive(Clone, Copy)]
+enum StaticBoundary {
+    WithoutStatic,
+    BeforeAbilities,
+    BeforePowerToughness,
+}
+
+fn derive_early_characteristics(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+    static_boundary: StaticBoundary,
+) -> Result<CurrentCharacteristics, CharacteristicError> {
+    #[cfg(any(test, feature = "runtime-profiling"))]
+    crate::state::profile::record_characteristic_derivation();
+    let object = state
+        .objects()
+        .get(object_id)
+        .ok_or(CharacteristicError::UnknownObject)?;
+    let mut current = base_characteristics(object, catalog, rules)?;
+    super::bestow::apply(state, object_id, catalog, &mut current);
+    super::reconfigure::apply(state, object_id, catalog, &mut current);
+    let effects = layer_order::ordered_applicable_effects(state, object_id)?;
+    let application = CharacteristicEffectApplication {
+        state,
+        catalog,
+        rules,
+        object: object_id,
+    };
+    let boundary = ContinuousLayer::PowerToughness(PowerToughnessLayer::CharacteristicDefining);
+    match static_boundary {
+        StaticBoundary::WithoutStatic => {
+            application.apply_before_layer(&effects, &mut current, boundary)?;
+        }
+        StaticBoundary::BeforeAbilities | StaticBoundary::BeforePowerToughness => {
+            application.apply_before_layer_with_statics_deferred(
+                &effects,
+                &mut current,
+                boundary,
+            )?;
+            let query = &mut super::CharacteristicQuery::reference(state, catalog, rules);
+            if matches!(static_boundary, StaticBoundary::BeforeAbilities) {
+                static_contribution::apply_before_abilities(
+                    query,
+                    object_id,
+                    &mut current,
+                    &effects,
+                )?;
+            } else {
+                static_contribution::apply_earlier(query, object_id, &mut current, &effects, true)?;
+            }
+        }
+    }
+    Ok(current)
+}

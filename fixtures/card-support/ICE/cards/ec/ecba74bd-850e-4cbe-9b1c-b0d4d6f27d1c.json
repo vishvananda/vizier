@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Drought",
+  "oracle_id": "ecba74bd-850e-4cbe-9b1c-b0d4d6f27d1c",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.static_activated_ability_cost_increase",
+    "foundation.mana.static_activated_ability_cost_increase_mana_ability",
+    "foundation.mana.static_spell_cost_increase",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.ICE.drought",
+    "set.ICE.drought-activation-no-swamp-control"
+  ]
+}

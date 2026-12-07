@@ -1,0 +1,9 @@
+legal;
+$blocker.zone = B.graveyard;
+A.life = 20;
+B.life = 16;
+battlefield.objects = [$attacker, $blocked, $created_token_1];
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Food"];
+stack.objects = [];

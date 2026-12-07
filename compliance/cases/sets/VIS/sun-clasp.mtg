@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.VIS.sun-clasp";
+case = "Sun Clasp boosts only its enchanted creature and returns it to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Sun Clasp", "aura", "return", "power toughness"];
+covers = ["303.4", "613.4", "602.2", "701.10"];
+
+state {
+  card "Sun Clasp" as $used { owner = A; zone = hand; }
+  card "Sun Clasp" as $observed { owner = A; zone = hand; }
+  card "Grizzly Bears" as $returned { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $boosted { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $unaffected { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 5 };
+}
+
+actions {
+  A cast $used targeting $returned;
+  A cast $observed targeting $boosted;
+  A activate $used ability printed 3;
+}

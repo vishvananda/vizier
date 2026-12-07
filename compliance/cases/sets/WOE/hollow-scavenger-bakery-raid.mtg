@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.WOE.hollow-scavenger-bakery-raid";
+case = "Bakery Raid creates a Food and exiles Hollow Scavenger, whose Food activation gets +2/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Hollow Scavenger", "Bakery Raid", "food", "adventure", "sacrifice", "once-each-turn", "+2/+2", "until-end-of-turn"];
+covers = ["701.4a", "701.16a", "715.3d", "613.4b", "611.2a", "602.5a"];
+
+state {
+  player B { life = 20; }
+  card "Hollow Scavenger // Bakery Raid" as $scavenger { owner = A; controller = A; zone = A.hand; }
+  card "Golden Egg" as $food { owner = A; controller = A; zone = battlefield; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Golden Egg" as $other_food { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4, green: 2 };
+}
+
+actions {
+  A cast $scavenger choosing {
+    mode_group 1 = [mode 2];
+  };
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $scavenger as $creature_spell;
+  A activate $scavenger ability printed 1 hold creating $activation choosing {
+    sacrifice = $food;
+  }
+  A pass priority;
+  B pass priority;
+}

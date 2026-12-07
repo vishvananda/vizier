@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Sea Sprite",
+  "oracle_id": "b318d94e-314f-4df8-a178-b5ddd756e1c4",
+  "collector_numbers": [
+    "120"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.effects.protection_detaches_matching_color_equipment",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.HML.sea-sprite"
+  ]
+}

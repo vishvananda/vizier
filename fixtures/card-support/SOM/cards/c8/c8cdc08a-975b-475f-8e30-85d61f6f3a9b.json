@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Bladed Pinions",
+  "oracle_id": "c8cdc08a-975b-475f-8e30-85d61f6f3a9b",
+  "collector_numbers": [
+    "140"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_grants_flying",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.SOM.bladed-pinions"
+  ]
+}

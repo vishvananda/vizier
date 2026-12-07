@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.combat.attached_unblocked_damage_controller_chooses";
+case = "The Aura controller targets and the captured attacker's controller decides whether to deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "boundary:recipient-root-order", "attachment", "combat", "optional", "target"];
+covers = ["509.1h", "510.1a", "603.3a", "603.3d", "608.2d"];
+
+state {
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card "Island" as $blue_one { owner = B; zone = battlefield; }
+  card "Island" as $blue_two { owner = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 2 };
+  card "Farrel's Mantle" as $mantle { owner = A; zone = hand; }
+  card "Grizzly Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $mantle targeting $attacker;
+  A attack [] at B;
+  B attack [] at A;
+  B cast "Steal Enchantment" as $control targeting $mantle;
+  A attack [$attacker] at B hold;
+  B block [];
+  B choose for $mantle choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $mantle choice 0 = $mantle;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

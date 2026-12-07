@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.ULG.phyrexian-reclamation";
+case = "Phyrexian Reclamation pays life and returns a target creature card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Phyrexian Reclamation", "activated-ability", "life", "graveyard", "return", "creature-card"];
+covers = ["602.2b", "608.2c", "701.21a"];
+
+state {
+  card "Phyrexian Reclamation" as $reclamation { owner = A; controller = A; zone = battlefield; }
+  card "Leopard-Spotted Jiao" as $creature_card { owner = A; zone = graveyard; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $reclamation ability printed 1 targeting $creature_card;
+}

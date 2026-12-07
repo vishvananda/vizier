@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "name": "Textbook Tabulator",
+  "oracle_id": "ebb40a50-cfbc-4ec1-9c54-26a1bc2e7a6e",
+  "collector_numbers": [
+    "70"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.entry_surveil_three_split",
+    "foundation.effects.entry_surveil_two_order",
+    "foundation.effects.entry_surveil_unrelated_entry",
+    "foundation.increment.both_greater",
+    "foundation.increment.colored_and_colorless",
+    "foundation.increment.countered_spell",
+    "foundation.increment.creature_cast",
+    "foundation.increment.equal_near_miss",
+    "foundation.increment.false_at_cast",
+    "foundation.increment.greater_power",
+    "foundation.increment.greater_toughness",
+    "foundation.increment.intervening_growth",
+    "foundation.increment.multiple_instances_recheck",
+    "foundation.increment.negative_power_free_cast",
+    "foundation.increment.opponent_near_miss",
+    "foundation.increment.pending_payments",
+    "foundation.increment.reduced_payment",
+    "foundation.increment.smaller_near_miss",
+    "foundation.increment.source_reentered",
+    "foundation.increment.zero_mana_near_miss"
+  ],
+  "set_cases": [
+    "set.SOS.textbook-tabulator"
+  ]
+}

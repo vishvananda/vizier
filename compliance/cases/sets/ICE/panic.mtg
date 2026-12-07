@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ICE.panic";
+case = "Panic stops a compelled target creature from blocking and draws at the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Panic", "blocking-restriction", "combat", "delayed-trigger", "draw", "instant", "targeting"];
+covers = ["121.1", "506.1", "509.1b", "509.1c", "601.2", "603.7", "608.2c", "611.2a", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, red: 1, colorless: 1 };
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Panic" as $panic { owner = A; controller = A; zone = hand; }
+  card "Lure" as $lure { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  A cast $panic targeting $blocker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

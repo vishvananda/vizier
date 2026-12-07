@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Public Enemy",
+  "oracle_id": "c5f360dc-fe4e-4796-b5c1-468cbd0f6d24",
+  "collector_numbers": [
+    "55"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_attack_allows_own_controller",
+    "foundation.effects.attached_attack_allows_unable",
+    "foundation.effects.attached_attack_preserves_intrinsic_requirement",
+    "foundation.effects.attached_attack_rejects_omission",
+    "foundation.effects.attached_attack_source_leaves",
+    "foundation.effects.attached_controller_attack_draw",
+    "foundation.effects.attached_death_draw_ignores_bounce"
+  ],
+  "set_cases": [
+    "set.SNC.public-enemy"
+  ]
+}

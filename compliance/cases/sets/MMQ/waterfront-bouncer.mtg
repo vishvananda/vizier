@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.waterfront-bouncer";
+case = "Waterfront Bouncer discards a card to return a target to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Waterfront Bouncer", "activated-ability", "spellshaper", "discard", "return", "owner"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Waterfront Bouncer" as $bouncer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = A; zone = battlefield; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A activate $bouncer ability printed 1 hold choosing { discard = $discard; target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+}

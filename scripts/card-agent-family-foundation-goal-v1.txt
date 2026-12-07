@@ -1,0 +1,22 @@
+The assigned shared rule is built once in its canonical typed owner, proven
+by foundation cases the worker added, and registered: each assigned family's
+entry in policy/proven-features.json lists those foundation cases as its
+proof. Every entry the worker added or split, and each assigned family,
+declares "template": "keyword", "shape" or "none" (with a template_reason).
+When a family the worker built or added with proof is declared keyword or
+shape (the assignment claims template:NAME for those the base declared),
+that entry also declares the family's class template, which passes as
+written, fails without its keyword, passes with each keyword its contract
+claims compatible on its generic subject, and passes with each covered
+exemplar in that subject's place; every other template that claims the new
+keyword compatible passes with it on its subject. The template asserts the
+outcome its keyword produces and what distinguishes it from its mutant, and
+nothing else.
+Every exemplar card works end to end with its canonical compliance case. The
+goal is met when case-check, the Rust tests the worker wrote, check (which
+runs the registered proof cases and each declared class template), a gates
+run after that check, and audit (which refuses an unregistered family, an
+unclassified one, or a keyword or shape family without its template) all
+pass on the final tree and result-check has accepted the completed result.
+It is also met when the worker has run abandon and clean and result-check has
+accepted a needs_review or needs_foundation result.

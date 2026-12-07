@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.atomic_target_destruction.protected-enchantment";
+case = "Hull Breach checks indestructible before either target leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:atomic-target-destruction", "modal", "replacement", "persistence:atomic-destruction-modal"];
+covers = ["601.2b", "608.2c", "701.8", "702.12"];
+
+state {
+  mana A = { red: 1, green: 1 };
+  card oracle "2da232d8-580f-4116-b977-2c59cd21b5a4" as $spell { owner = A; zone = hand; }
+  card oracle "af7d7da5-aff5-48e1-901a-f81257a85f71" as $walls { owner = B; zone = battlefield; }
+  card oracle "46779609-4fa7-4fd2-b5b4-7d4d749339e6" as $enchantment { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 3]; target_group 1 = [$walls]; target_group 2 = [$enchantment]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

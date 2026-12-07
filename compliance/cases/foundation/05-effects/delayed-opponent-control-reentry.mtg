@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.delayed_opponent_control_reentry";
+case = "A delayed transfer cannot give away a new incarnation of the land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "delayed-trigger", "multiplayer", "control", "boundary:recipient-root-order"];
+covers = ["400.7", "603.7c", "608.2c"];
+
+template {
+  subject @subject from "Rainbow Vale";
+  parameters { position = 1; color = red; }
+}
+
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Boomerang" as $return { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $subject ability printed %{position} producing %{color};
+  A cast $return targeting $subject;
+  A play $subject;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

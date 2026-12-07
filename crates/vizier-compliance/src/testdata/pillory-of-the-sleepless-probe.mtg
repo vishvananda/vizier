@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.GPT.pillory-of-the-sleepless";
+case = "Pillory grants upkeep life loss to the enchanted creature controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Pillory of the Sleepless", "Aura", "attack", "block", "upkeep", "life-loss"];
+covers = ["303.4", "508.1c", "509.1b", "603.1", "603.2"];
+
+definitions {
+  card @victim { name = "Pillory Test Creature"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Pillory of the Sleepless" as $pillory { owner = A; zone = A.hand; }
+  card @victim as $host { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1, white: 1, black: 1 };
+}
+
+actions {
+  A cast $pillory targeting $host;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

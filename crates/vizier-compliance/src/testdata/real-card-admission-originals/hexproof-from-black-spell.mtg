@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.hexproof_from_black_spell";
+case = "Hexproof from black rejects an opposing black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof-from", "targeting"];
+covers = ["115.1a", "115.1c", "702.11d", "702.11e"];
+
+definitions {
+  card @subject { name = "Generic Qualified Hexproof Subject"; types = [creature]; power = 2; toughness = 8; oracle_text = "Hexproof from black"; }
+  card @hostile { name = "Generic hostile Spell"; types = [instant]; colors = [black]; oracle_text = "Target creature gets +1/+1 until end of turn."; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast @hostile as $hostile targeting $subject;
+}

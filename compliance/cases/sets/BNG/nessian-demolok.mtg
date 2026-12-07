@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.BNG.nessian-demolok";
+case = "Nessian Demolok settles tribute before its conditional entry payoff";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "parsed-oracle", "tribute", "as-enters"];
+covers = ["702.104a", "702.104b", "603.4"];
+
+state {
+ mana A = { green: 4, colorless: 6 };
+ card "Nessian Demolok" as $paid { owner = A; zone = hand; }
+ card "Nessian Demolok" as $unpaid { owner = A; zone = hand; }
+ card "Urza's Bauble" as $relic { owner = B; controller = B; zone = battlefield; }
+ card "Devoted Hero" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+ A cast $paid hold;
+ A pass priority; B pass priority;
+ A choose for $paid choice 0 = B;
+ B choose for $paid choice 0 = 1;
+ A cast $unpaid hold;
+ A pass priority; B pass priority;
+ A choose for $unpaid choice 0 = B;
+ B choose for $unpaid choice 0 = 0;
+ A choose for $unpaid choice 0 = $relic;
+ A pass priority; B pass priority;
+}

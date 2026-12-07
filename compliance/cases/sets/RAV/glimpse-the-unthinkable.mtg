@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.RAV.glimpse-the-unthinkable";
+case = "Glimpse the Unthinkable can target either player, mills exactly ten, and mills an entire shorter library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "glimpse-the-unthinkable", "target-player", "mill"];
+covers = ["401.2", "601.2c", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Glimpse the Unthinkable" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Glimpse the Unthinkable" as $self_spell { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $self_milled_1;
+    card "Urza's Bauble" as $self_milled_2;
+    card "Urza's Bauble" as $self_milled_3;
+  }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $remaining;
+    card "Urza's Bauble" as $milled_1;
+    card "Urza's Bauble" as $milled_2;
+    card "Urza's Bauble" as $milled_3;
+    card "Urza's Bauble" as $milled_4;
+    card "Urza's Bauble" as $milled_5;
+    card "Urza's Bauble" as $milled_6;
+    card "Urza's Bauble" as $milled_7;
+    card "Urza's Bauble" as $milled_8;
+    card "Urza's Bauble" as $milled_9;
+    card "Urza's Bauble" as $milled_10;
+  }
+  mana A = { blue: 2, black: 2 };
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; };
+  A cast $self_spell choosing { target_group 1 = [A]; };
+}

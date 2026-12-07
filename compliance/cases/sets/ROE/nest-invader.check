@@ -1,0 +1,17 @@
+legal;
+$entry_one.zone = battlefield;
+$entry_two.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Eldrazi Spawn Token";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Eldrazi", "Spawn"];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$draw_spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+battlefield.objects = [$witness, $entry_one, $entry_two, $created_token_1];
+stack.objects = [];

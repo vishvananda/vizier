@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Ambush Party",
+  "oracle_id": "454ed336-362d-46d9-96d5-8fcaa8a1c543",
+  "collector_numbers": [
+    "208"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.5ED.ambush-party",
+    "set.5ED.ambush-party.first-strike",
+    "set.5ED.ambush-party.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.5ED.ambush-party",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Rogue\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.5ED.ambush-party.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.5ED.ambush-party.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

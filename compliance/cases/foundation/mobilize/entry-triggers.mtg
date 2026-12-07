@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.mobilize.entry_triggers";
+case = "Mobilize tokens trigger creature-entry abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mobilize", "persistence:mobilize-entry-triggers"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cdd1a043-bd47-4197-be26-e2f7d3f1d209" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c7107a2d-2dcf-42e9-9ea9-d0fc0d6d2ec6" as $observer { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  A choose for $observer choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  B block [];
+}

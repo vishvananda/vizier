@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Fire Nation Soldier",
+  "oracle_id": "6a15fad7-8171-4bce-bb39-fe3a8175f8fa",
+  "collector_numbers": [
+    "238",
+    "280"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.TLE.fire-nation-soldier",
+    "set.TLE.fire-nation-soldier.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.fire-nation-soldier",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.TLE.fire-nation-soldier.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.commander.cast_from_command";
+case = "Only the owner may cast the designated physical card from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation",  "commander",  "cost"];
+covers = ["903.3",  "903.8"];
+
+state {
+  mana A = { black: 1,  colorless: 4 };
+  card oracle "ed66cd31-958f-4b28-82a3-e04acc819afc" as $leader {
+    owner = A;
+    zone = command;
+    commander = A;
+  }
+  card oracle "ed66cd31-958f-4b28-82a3-e04acc819afc" as $ordinary {
+    owner = A;
+    zone = command;
+  }
+  card oracle "ed66cd31-958f-4b28-82a3-e04acc819afc" as $foreign {
+    owner = B;
+    zone = command;
+    commander = B;
+  }
+}
+
+actions {
+  A cast $leader;
+}

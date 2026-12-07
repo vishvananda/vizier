@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "name": "Sigiled Sentinel",
+  "oracle_id": "79c90a68-1c31-4e16-be53-1304132da80f",
+  "collector_numbers": [
+    "37"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.backup.backup_activated",
+    "foundation.backup.backup_copy_instances",
+    "foundation.backup.backup_duplicate_triggers",
+    "foundation.backup.backup_expires",
+    "foundation.backup.backup_external_grant",
+    "foundation.backup.backup_multiple",
+    "foundation.backup.backup_noncreature",
+    "foundation.backup.backup_other",
+    "foundation.backup.backup_self",
+    "foundation.backup.backup_source_leaves",
+    "foundation.backup.backup_target_leaves",
+    "foundation.backup.backup_triggered"
+  ],
+  "set_cases": [
+    "set.MOM.sigiled-sentinel"
+  ]
+}

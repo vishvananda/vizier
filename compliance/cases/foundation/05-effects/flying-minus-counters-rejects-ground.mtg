@@ -1,0 +1,13 @@
+compliance = 3;
+id = "foundation.effects.flying_minus_counters_rejects_ground";
+case = "A parsed flying-only minus counter spell refuses a grounded creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "flying", "counters", "illegal"];
+covers = ["601.2c", "122.1"];
+state {
+  mana A = { green: 1 };
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions { A cast "Stinging Shot" as $spell targeting $target; }

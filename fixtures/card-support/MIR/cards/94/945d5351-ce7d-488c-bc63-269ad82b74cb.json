@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Amulet of Unmaking",
+  "oracle_id": "945d5351-ce7d-488c-bc63-269ad82b74cb",
+  "collector_numbers": [
+    "293"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_type_union_exile_cost_boundary",
+    "foundation.effects.activated_type_union_exile_rejects_enchantment",
+    "foundation.effects.activated_type_union_exile_rejects_tapped",
+    "foundation.effects.activated_type_union_exile_rejects_unpaid_mana",
+    "foundation.effects.ground_only_sorcery_flying_rejects_combat",
+    "foundation.effects.ground_only_sorcery_flying_rejects_stack",
+    "foundation.effects.sorcery_activation_rejects_opponent_turn"
+  ],
+  "set_cases": [
+    "set.MIR.amulet-of-unmaking"
+  ]
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.stack.target_change_rejects_the_current_target";
+case = "Changing a target cannot re-choose the target the spell already has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "spell", "stack", "targeting", "illegal"];
+covers = ["115.1a", "115.7b", "608.2b"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast "Lightning Bolt" as $bolt targeting B hold;
+  A pass priority;
+  B cast "Deflection" as $deflection targeting $bolt hold;
+  B pass priority;
+  A pass priority;
+  B choose for $deflection choice 0 = B;
+}

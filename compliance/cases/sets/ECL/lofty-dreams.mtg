@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ECL.lofty-dreams";
+case = "Lofty Dreams convokes for blue, draws for its controller, and grants an opposing creature flying and +2/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Lofty Dreams", "convoke", "aura", "draw", "flying"];
+covers = ["303.4", "603.2", "121.2", "613.4b", "702.9a", "702.51"];
+
+state {
+  card "Lotus Petal" as $fault_payment_1 { owner = A; zone = hand; }
+  card "Lotus Petal" as $fault_payment_2 { owner = A; zone = hand; }
+  card "Lotus Petal" as $fault_payment_3 { owner = A; zone = hand; }
+  card "Lofty Dreams" as $aura { owner = A; controller = A; zone = hand; }
+  card "Willow Elf" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Merfolk of the Pearl Trident" as $blue_helper { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $red_helper { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn_card { owner = A; zone = library; }
+  card "Fault Line" as $probe { owner = A; controller = A; zone = hand; }
+  mana A = { green: 2, blue: 1 };
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast $fault_payment_1;
+  A activate $fault_payment_1 ability printed 1 producing red;
+  A cast $fault_payment_2;
+  A activate $fault_payment_2 ability printed 1 producing red;
+  A cast $fault_payment_3;
+  A activate $fault_payment_3 ability printed 1 producing green;
+  A cast $probe choosing { variable x = 1; };
+}

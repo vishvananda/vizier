@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.effects.attached_reattach_concurrent";
+case = "An Aura destroys a tapped enchanted land, damages its controller, and moves to a chosen land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "land", "tap", "destroy", "damage", "attach"];
+covers = ["303.4", "603.2", "603.6a", "701.5a", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1e687c04-b573-425d-b2d1-0e0cbe02bb52" as $aura { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; }
+  card oracle "53929852-6359-4e7a-8f2c-a5954c76ffcc" as $untapper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next_land { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 3, colorless: 2 };
+}
+
+actions {
+  A cast $aura targeting $land;
+  A pass priority;
+  B activate $land ability printed 1;
+  B activate $untapper ability printed 1 targeting $land hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $land ability printed 1;
+  B pass priority;
+  A pass priority;
+  B choose for $aura choice 0 = [$next_land];
+  A pass priority;
+  B pass priority;
+  B choose for $aura choice 0 = [$next_land];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.attached_sacrifice_rejects_tapped";
+case = "Aura sacrifice costs refuse an ineligible permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability"];
+covers = ["303.4", "602.2", "608.2", "611.2", "701.17"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card oracle "77849657-c872-4d54-9149-a08bbe90f787" as $aura { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $paid { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $aura targeting $paid;
+  A activate $aura ability printed 2 choosing { sacrifice = $paid; };
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.AKH.grasping-dunes";
+case = "Grasping Dunes produces colorless mana and puts a -1/-1 counter on a target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Grasping Dunes", "activated-ability", "mana", "colorless", "tap", "sacrifice", "counter", "-1/-1", "creature"];
+covers = ["106.1a", "602.2b", "605.1a", "605.3a", "605.3b", "122.1", "701.17a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Grasping Dunes" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Grasping Dunes" as $counter_source { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $drawn_card { owner = A; zone = library; }
+  mana A = { green: 1, white: 1, blue: 1 };
+}
+
+actions {
+  A activate $counter_source ability printed 2 targeting $target choosing { sacrifice = $counter_source; };
+  A activate $mana_source ability printed 1;
+  A cast $payment_spell targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

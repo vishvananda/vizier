@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DRK.marsh-gas";
+case = "Marsh Gas gives all creatures -2/-0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Marsh Gas", "instant", "continuous-effect", "power-toughness"];
+covers = ["608.2c", "611.2c", "613.4c"];
+
+state {
+  card "Marsh Gas" as $marsh_gas { owner = A; controller = A; zone = hand; }
+  card "Barony Vampire" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Barony Vampire" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $marsh_gas;
+}

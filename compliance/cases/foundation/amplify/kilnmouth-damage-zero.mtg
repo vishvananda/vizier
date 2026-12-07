@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.amplify.kilnmouth_damage_zero";
+case = "Kilnmouth Dragon with no counters deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "amplify", "activated-ability", "damage"];
+covers = ["113.7a", "120.8", "602.2b", "608.2h"];
+
+state {
+  card oracle "5cb73cd3-2cd2-45e2-a593-a498a73b2cf5" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+
+}
+actions {
+  A activate $subject ability printed 3 targeting B;
+}

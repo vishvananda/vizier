@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.optional_equipment_rejects_opponent";
+case = "Resolute Strike cannot attach an opponent's Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "equipment"];
+covers = ["608.2d", "701.3a"];
+
+state {
+  card "Resolute Strike" as $spell { owner = A; zone = hand; }
+  card "Defiant Khenra" as $warrior { owner = B; controller = B; zone = battlefield; }
+  card "Bonesplitter" as $foreign { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $spell targeting $warrior;
+}

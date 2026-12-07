@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.aura_enchant_wall_rejects_nonwall";
+case = "An Aura with enchant Wall cannot target a non-Wall creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "illegal", "targeting", "wall"];
+covers = ["303.4", "303.4a", "601.2c"];
+
+
+state {
+  mana A = { white: 1 };
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Animate Wall" as $aura targeting $bear;
+}

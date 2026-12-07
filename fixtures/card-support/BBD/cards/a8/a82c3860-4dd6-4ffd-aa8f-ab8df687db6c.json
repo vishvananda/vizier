@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Last Gasp",
+  "oracle_id": "a82c3860-4dd6-4ffd-aa8f-ab8df687db6c",
+  "collector_numbers": [
+    "147"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.BBD.last-gasp",
+    "set.BBD.last-gasp.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BBD.last-gasp",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[black]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.BBD.last-gasp.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "power_change": -3,
+        "toughness_change": -3
+      }
+    }
+  ]
+}

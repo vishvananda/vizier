@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.rebel-search.inclusive-0";
+case = "Recruit a Rebel at the inclusive mana value boundary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "rebel", "mana-value", "shuffle"];
+covers = ["602.2", "701.19a", "701.19b", "701.20a"];
+
+definitions {
+  card @source { name = "Generic Recruiter"; types = [creature]; subtypes = [rebel]; power = 1; toughness = 1; oracle_text = "{4}, {T}: Search your library for a Rebel permanent card with mana value 0 or less, put it onto the battlefield, then shuffle."; }
+  card @target { name = "Generic Target"; types = [creature]; subtypes = [rebel]; mana_cost = [generic 0]; power = 1; toughness = 1; }
+}
+state {
+  mana A = { colorless: 4 };
+  card @source as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @target as $target { owner = A; zone = library; }
+}
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = $target;
+}

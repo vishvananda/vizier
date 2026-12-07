@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.DFT.skybox-ferry";
+case = "Skybox Ferry crews, flies over ground damage, attacks, expires at cleanup, and cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Skybox Ferry", "flying", "vehicle", "crew", "cycling"];
+covers = ["301.7", "702.9a", "702.29a", "702.122a", "701.8a"];
+
+state {
+  card "Skybox Ferry" as $ferry { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Skybox Ferry" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Willow Elf" as $helper_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Eager Cadet" as $helper_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn_card { owner = A; zone = library; }
+  card "Urza's Bauble" as $next_turn_draw { owner = B; zone = library; }
+  card "Fault Line" as $probe { owner = A; controller = A; zone = hand; }
+  mana A = { green: 2, red: 2, colorless: 1 };
+}
+
+actions {
+  A activate $ferry ability printed 2 choosing {
+    sacrifice = $helper_one;
+    sacrifice = $helper_two;
+  };
+  A activate $cycler ability printed 3;
+  A cast $probe choosing { variable x = 1; };
+  A attack [$ferry] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

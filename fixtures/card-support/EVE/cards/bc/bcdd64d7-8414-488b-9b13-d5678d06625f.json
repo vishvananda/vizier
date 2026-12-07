@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Harvest Gwyllion",
+  "oracle_id": "bcdd64d7-8414-488b-9b13-d5678d06625f",
+  "collector_numbers": [
+    "90"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.wither_blocker_kills_indestructible"
+  ],
+  "set_cases": [
+    "set.EVE.harvest-gwyllion",
+    "set.EVE.harvest-gwyllion.wither"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EVE.harvest-gwyllion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black, white]",
+        "power": 2,
+        "subtypes": "[\"Hag\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.EVE.harvest-gwyllion.wither",
+      "template": "foundation.combat.wither_blocker_kills_indestructible",
+      "bindings": {}
+    }
+  ]
+}

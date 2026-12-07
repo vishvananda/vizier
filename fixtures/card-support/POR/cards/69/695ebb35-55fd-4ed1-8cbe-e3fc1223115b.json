@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Raging Cougar",
+  "oracle_id": "695ebb35-55fd-4ed1-8cbe-e3fc1223115b",
+  "collector_numbers": [
+    "144"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.POR.raging-cougar",
+    "set.POR.raging-cougar.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.raging-cougar",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.POR.raging-cougar.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

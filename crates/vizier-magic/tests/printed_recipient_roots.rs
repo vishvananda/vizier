@@ -1,0 +1,89 @@
+#[path = "printed_recipient_roots/akawalli.rs"]
+mod akawalli;
+#[path = "printed_recipient_roots/blood_fountain.rs"]
+mod blood_fountain;
+#[path = "printed_recipient_roots/bola.rs"]
+mod bola;
+#[path = "printed_recipient_roots/branch.rs"]
+mod branch;
+#[path = "printed_recipient_roots/cast_through_time.rs"]
+mod cast_through_time;
+#[path = "printed_recipient_roots/cayth.rs"]
+mod cayth;
+#[path = "printed_recipient_roots/common.rs"]
+mod common;
+#[path = "printed_recipient_roots/crocodelf.rs"]
+mod crocodelf;
+#[path = "printed_recipient_roots/cry.rs"]
+mod cry;
+#[path = "printed_recipient_roots/dryad.rs"]
+mod dryad;
+#[path = "printed_recipient_roots/eliminate.rs"]
+mod eliminate;
+#[path = "printed_recipient_roots/elk.rs"]
+mod elk;
+#[path = "printed_recipient_roots/geier.rs"]
+mod geier;
+#[path = "printed_recipient_roots/glistening.rs"]
+mod glistening;
+#[path = "printed_recipient_roots/helium.rs"]
+mod helium;
+#[path = "printed_recipient_roots/hexmage.rs"]
+mod hexmage;
+#[path = "printed_recipient_roots/knight.rs"]
+mod knight;
+#[path = "printed_recipient_roots/lammasu.rs"]
+mod lammasu;
+#[path = "printed_recipient_roots/loot.rs"]
+mod loot;
+#[path = "printed_recipient_roots/ninja.rs"]
+mod ninja;
+#[path = "printed_recipient_roots/obosh.rs"]
+mod obosh;
+#[path = "printed_recipient_roots/specimen.rs"]
+mod specimen;
+#[path = "printed_recipient_roots/sporeweb.rs"]
+mod sporeweb;
+#[path = "printed_recipient_roots/tithing.rs"]
+mod tithing;
+#[path = "printed_recipient_roots/training.rs"]
+mod training;
+#[path = "printed_recipient_roots/unfortunate.rs"]
+mod unfortunate;
+
+#[path = "printed_recipient_roots/uthros.rs"]
+mod uthros;
+#[path = "printed_recipient_roots/varolz.rs"]
+mod varolz;
+
+#[path = "printed_recipient_roots/zirda.rs"]
+mod zirda;
+
+#[path = "printed_recipient_roots/rhythm.rs"]
+mod rhythm;
+
+#[path = "printed_recipient_roots/chandra_restock.rs"]
+mod chandra_restock;
+#[path = "printed_recipient_roots/wood_kin.rs"]
+mod wood_kin;
+
+#[path = "printed_recipient_roots/octomancer.rs"]
+mod octomancer;
+
+#[path = "printed_recipient_roots/monastery.rs"]
+mod monastery;
+
+#[path = "printed_recipient_roots/yorion.rs"]
+mod yorion;
+
+#[path = "printed_recipient_roots/floorboards.rs"]
+mod floorboards;
+
+#[path = "printed_recipient_roots/perch.rs"]
+mod perch;
+
+#[path = "printed_recipient_roots/throne.rs"]
+mod throne;
+
+#[path = "printed_recipient_roots/umori.rs"]
+mod umori;

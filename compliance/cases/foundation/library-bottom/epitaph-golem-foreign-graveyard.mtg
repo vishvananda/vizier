@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.library_bottom.epitaph_golem_foreign_graveyard";
+case = "Epitaph Golem cannot choose an opposing graveyard card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:library-bottom", "activated-ability", "graveyard"];
+covers = ["115.1c", "602.2b"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "e3483dd4-0118-4143-9b55-51078a6f274a" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $target { owner = B; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = A; zone = graveyard; }
+}
+
+actions { A activate $source ability printed 1 targeting $target; }

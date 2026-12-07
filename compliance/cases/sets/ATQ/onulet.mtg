@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.ATQ.onulet";
+case = "Onulet's controller gains 2 life when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Onulet", "death-trigger", "life", "zone-change"];
+covers = ["603.1", "603.2", "603.3", "603.6c"];
+
+state {
+  card "Onulet" as $onulet { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast "Shatter" as $shatter targeting $onulet;
+}

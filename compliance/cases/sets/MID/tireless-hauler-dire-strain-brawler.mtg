@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MID.tireless-hauler-dire-strain-brawler";
+case = "Tireless Hauler and Dire-Strain Brawler attack untapped on consecutive day and night turns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Tireless Hauler // Dire-Strain Brawler", "vigilance", "daybound", "nightbound", "transform"];
+covers = ["508.1f", "702.20a", "702.20b", "702.20c", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Tireless Hauler // Dire-Strain Brawler" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tireless Hauler // Dire-Strain Brawler" as $night_subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$subject] at B;
+  B attack [$night_subject] at A hold;
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Kami of the Tended Garden",
+  "oracle_id": "e2770ebf-24e3-4787-956b-ca01aaa50a6f",
+  "collector_numbers": [
+    "134"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.soulshift_declines",
+    "foundation.effects.soulshift_inclusive",
+    "foundation.effects.soulshift_noncreature_spirit",
+    "foundation.effects.soulshift_rejects_nonspirit",
+    "foundation.effects.soulshift_rejects_opponent_graveyard",
+    "foundation.effects.soulshift_rejects_too_large",
+    "foundation.effects.soulshift_target_leaves_before_resolution",
+    "foundation.turn.resolution_payment_refusal_retains_death_trigger_target",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.SOK.kami-of-the-tended-garden"
+  ]
+}

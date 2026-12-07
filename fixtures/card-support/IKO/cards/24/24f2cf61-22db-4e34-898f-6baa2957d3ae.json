@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Savai Sabertooth",
+  "oracle_id": "24f2cf61-22db-4e34-898f-6baa2957d3ae",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.IKO.savai-sabertooth"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.savai-sabertooth",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Segovian Angel",
+  "oracle_id": "50372c54-359c-4ee6-9e21-1e40ba53652d",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.MH1.segovian-angel",
+    "set.MH1.segovian-angel.flying",
+    "set.MH1.segovian-angel.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MH1.segovian-angel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Angel\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.MH1.segovian-angel.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MH1.segovian-angel.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

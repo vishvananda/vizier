@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.source_trigger_alternatives.entry_and_leave_target";
+case = "Keldon Marauders can choose different targets on entry and departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "zone-change", "boundary:recipient-root-order", "persistence:source-trigger-entry-and-leave-target"];
+covers = ["603.3d", "603.6a", "603.6c", "608.2b"];
+
+state {
+  mana A = { colorless: 1, red: 1, blue: 1 };
+  card oracle "e05b850f-24cd-42b9-bc4f-0f05f9aea679" as $subject { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $bounce targeting $subject;
+  checkpoint;
+  A choose for $subject choice 0 = A;
+  A pass priority;
+  B pass priority;
+}

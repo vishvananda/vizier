@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.saga.crossed_chapters";
+case = "One proliferate spell crosses two Saga chapters before sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saga", "lore", "chapter", "persistence:saga-crossed-chapters"];
+covers = ["714.2", "714.3", "714.4", "704.5s"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "8b4bfdc5-8c0a-40c3-abbf-ada4a536dc34" as $subject { owner = A; zone = battlefield; counters = {"lore": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; zone = battlefield; }
+  card oracle "afbc348a-7b27-4577-8c24-cd6d5b894dc1" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 2; };
+  A pass priority; B pass priority;
+  A choose for $spell choice 0 = [$subject];
+  checkpoint;
+  A choose for $spell choice 0 = [$subject];
+  A choose for $subject choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

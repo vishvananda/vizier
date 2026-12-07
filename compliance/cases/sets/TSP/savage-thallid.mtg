@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.TSP.savage-thallid";
+case = "Savage Thallid adds a spore counter, makes two exact Saprolings and regenerates an opposing Fungus by sacrificing one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Savage Thallid", "upkeep", "spore-counter", "Saproling", "sacrifice", "regeneration"];
+covers = ["122.1", "503.1", "603.1", "603.2", "701.15a", "701.15b"];
+
+state {
+  mana A = {};
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card "Savage Thallid" as $thallid {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+    counters = {"spore": 6};
+  }
+  card "Thallid Soothsayer" as $fungus { owner = B; controller = B; zone = battlefield; damage = 1; }
+  card "Swamp" as $mana1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $mana2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $mana3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_library { owner = A; zone = library; }
+  card "Forest" as $b_library { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $thallid ability printed 2 creating $saproling;
+  A activate $thallid ability printed 2 creating $remaining;
+  A activate $thallid ability printed 3 targeting $fungus choosing { sacrifice = $saproling; };
+  A cast "Murder" as $destroy targeting $fungus;
+}

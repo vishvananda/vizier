@@ -1,0 +1,17 @@
+legal;
+$spell.zone = A.graveyard;
+$target.power = 1;
+$target.toughness = 1;
+$target.damage = 0;
+$target.zone = battlefield;
+$blocker.zone = B.graveyard;
+$green_helper.tapped = true;
+$generic_helper.tapped = true;
+$generic_helper2.tapped = true;
+$second_spell.zone = B.graveyard;
+$second_target.power = 4;
+$second_target.toughness = 4;
+$second_green.tapped = true;
+$second_generic.tapped = true;
+$second_generic2.tapped = true;
+stack.objects = [];

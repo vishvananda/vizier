@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Jackhammer",
+  "oracle_id": "f73d89ec-05c9-4998-a24b-bc675b04ec16",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.SNC.jackhammer",
+    "set.SNC.jackhammer.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SNC.jackhammer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[red]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.SNC.jackhammer.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 2 }",
+        "power_change": 2,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

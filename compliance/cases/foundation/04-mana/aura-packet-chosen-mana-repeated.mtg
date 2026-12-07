@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.mana.aura_packet_chosen_mana_repeated";
+case = "A land loses its former color and repeatedly produces original and extra chosen mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "aura-packet", "attachment"];
+covers = ["303.4a", "509.1b", "603.2", "611.3b", "614.12", "605.1b"];
+
+# Recipient impact: composes attachment selectors, designation checks, continuous
+# restrictions, count/subtype characteristics, captured combat objects and recorded colors.
+# Owners: compiler_aura, static_program, characteristics, combat_attached_triggers,
+# block_oracle and mana_activation_triggers. This aura-packet-* family includes
+# positive/negative targets, source departure, multiple instances and repeated use.
+# Recipient support is unverified on this base; native proof is not admission.
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  mana A = { colorless: 1, green: 1 };
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $draw1 { owner = A; zone = library; }
+  card "Memnite" as $draw2 { owner = A; zone = library; }
+}
+actions {
+  A cast "Shimmerwilds Growth" as $aura targeting $land;
+  A choose for $aura choice 0 = 2;
+  A activate $land ability printed 1;
+  A cast "Think Twice" as $first;
+  A activate $island ability printed 1;
+  A cast "Twiddle" as $untap targeting $land;
+  A choose for $untap choice 0 = untap;
+  A activate $land ability printed 1;
+  A cast "Think Twice" as $second;
+}

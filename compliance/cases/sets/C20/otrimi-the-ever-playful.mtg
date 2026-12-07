@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.C20.otrimi-the-ever-playful";
+case = "Otrimi mutates onto a non-Human host at its alternative cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:C20", "mutate", "casting"];
+covers = ["702.140"];
+
+state {
+  card "Otrimi, the Ever-Playful" as $subject { owner = A; zone = hand; }
+  card "Mosscoat Goriak" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sea-Dasher Octopus" as $returnable { owner = A; zone = graveyard; }
+  card "Willow Elf" as $near_miss { owner = A; zone = graveyard; }
+  mana A = { black: 1, green: 1, blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $subject choice 0 = 1;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+  A assign combat_damage from $host = [$blocker: 1, B: 5];
+  A choose for $host choice 0 = $returnable;
+  A pass priority;
+  B pass priority;
+}

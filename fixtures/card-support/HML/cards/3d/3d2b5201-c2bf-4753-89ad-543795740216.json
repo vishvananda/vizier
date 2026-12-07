@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Ebony Rhino",
+  "oracle_id": "3d2b5201-c2bf-4753-89ad-543795740216",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.HML.ebony-rhino",
+    "set.HML.ebony-rhino.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.HML.ebony-rhino",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 4,
+        "subtypes": "[\"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.HML.ebony-rhino.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

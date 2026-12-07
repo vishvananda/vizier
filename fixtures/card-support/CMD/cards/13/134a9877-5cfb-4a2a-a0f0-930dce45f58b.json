@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Prophetic Prism",
+  "oracle_id": "134a9877-5cfb-4a2a-a0f0-930dce45f58b",
+  "collector_numbers": [
+    "256"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_artifact",
+    "foundation.effects.enters_draw_unrelated_entry",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.paid_mana_ability_cannot_pay"
+  ],
+  "set_cases": [
+    "set.ROE.prophetic-prism"
+  ]
+}

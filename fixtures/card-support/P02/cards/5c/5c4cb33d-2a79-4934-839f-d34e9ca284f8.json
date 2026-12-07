@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Raiding Nightstalker",
+  "oracle_id": "5c4cb33d-2a79-4934-839f-d34e9ca284f8",
+  "collector_numbers": [
+    "84"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.P02.raiding-nightstalker",
+    "set.P02.raiding-nightstalker.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.raiding-nightstalker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Nightstalker\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.P02.raiding-nightstalker.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

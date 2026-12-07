@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Leonin Skyhunter",
+  "oracle_id": "517c7295-8ba2-47a6-a1c6-aee722f8ca88",
+  "collector_numbers": [
+    "11"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.FDN.leonin-skyhunter",
+    "set.FDN.leonin-skyhunter.flying",
+    "set.MBS.leonin-skyhunter",
+    "set.MBS.leonin-skyhunter.flying",
+    "set.MRD.leonin-skyhunter",
+    "set.MRD.leonin-skyhunter.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.leonin-skyhunter",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cat\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.MRD.leonin-skyhunter.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

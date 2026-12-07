@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.tome_scour_mills_five";
+case = "Tome Scour moves exactly five cards from its target player's library to their graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "mill", "library", "targeting", "zone-change"];
+covers = ["401.2", "601.2c", "608.2c", "701.13a"];
+
+state {
+  card "Tome Scour" as $spell { owner = A; controller = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $third;
+    card "Urza's Bauble" as $fourth;
+    card "Urza's Bauble" as $fifth;
+    card "Urza's Bauble" as $top;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; };
+}

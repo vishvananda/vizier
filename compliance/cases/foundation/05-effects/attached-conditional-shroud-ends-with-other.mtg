@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.attached-conditional-shroud-ends-with-other";
+case = "Shroud is lost when the host controller loses its other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Aura", "attached-characteristics"];
+covers = ["303.4", "613.4"];
+
+state {
+  mana B = { colorless: 2, black: 4 };
+  mana A = { colorless: 1, white: 1 };
+  card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee04afb0-184f-4a13-8d44-0fbe121b1eff" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A pass priority;
+  B cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove_other targeting $other;
+  A pass priority;
+  B cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $remove_host targeting $host;
+}

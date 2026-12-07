@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.targeted-spell-copy.reiterate-unpaid-buyback";
+case = "Reiterate makes its copy and goes to the graveyard when buyback is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spell-copy", "buyback", "boundary:recipient-root-order", "persistence:targeted-copy-buyback-declined"];
+covers = ["601.2b", "608.2b", "702.27a", "707.10c"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { colorless: 1, red: 2 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "38394ee3-6726-4f91-bc25-36bce0c6aab9" as $copy { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $copy hold choosing { choice 0 = false; target_group 1 = [$bolt]; };
+  B pass priority; A pass priority;
+  checkpoint;
+  B choose for $copy choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

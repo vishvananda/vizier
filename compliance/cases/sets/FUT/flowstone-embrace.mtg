@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FUT.flowstone-embrace";
+case = "Flowstone Embrace taps to strengthen and weaken the enchanted creature until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Flowstone Embrace", "aura", "power-toughness", "tap", "activated"];
+covers = ["303.4a", "602.2", "611.2"];
+
+state {
+  mana A = { red: 2 };
+  card "Axebane Beast" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Flowstone Embrace" as $aura targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A activate $aura ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+}

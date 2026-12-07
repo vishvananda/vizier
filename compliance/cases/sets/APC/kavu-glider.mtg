@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.APC.kavu-glider";
+case = "Kavu Glider's toughness boost lets it survive blocking a flyer after gaining flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Kavu Glider", "activated-ability", "combat", "continuous-effect", "flying", "power-toughness", "until-end-of-turn"];
+covers = ["509.1b", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "613.4c", "702.9b"];
+
+state {
+  card "Aven Skirmisher" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kavu Glider" as $glider {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { white: 1, blue: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $glider ability printed 1 hold;
+  B activate $glider ability printed 2 hold;
+  B block [$glider -> $attacker];
+}

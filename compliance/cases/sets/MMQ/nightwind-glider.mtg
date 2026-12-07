@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.nightwind-glider";
+case = "Nightwind Glider flies past ground and black blockers, prevents black damage, and sheds a black Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Nightwind Glider", "flying", "protection", "black", "damage", "aura", "blocking"];
+covers = ["509.1b", "509.1c", "702.9b", "702.16a", "702.16b", "702.16c", "702.16e", "702.16f"];
+
+state {
+  mana A = { black: 2, green: 5, colorless: 3 };
+  card "Nightwind Glider" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sengir Vampire" as $matching_flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $ground { counters = {"+1/+2": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $able_flyer { counters = {"+0/+1": 8}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Hurricane" as $damage hold choosing { variable x = 1; };
+  A cast "Deathlace" as $damage_setter targeting $damage;
+  A cast "Lure" as $removed_lure targeting $subject;
+  A cast "Deathlace" as $setter targeting $removed_lure;
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$able_flyer -> $subject];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.stack.counter_payment_decline_counters_target_spell";
+case = "Declining an affordable payment counters the original spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "class-template", "counter", "targeting", "optional-payment"];
+covers = ["118.12", "608.2c", "701.5a"];
+
+template {
+  subject @counter from "Mana Leak";
+  parameters {
+    pool = { blue: 1, colorless: 1 };
+    payer_pool = { red: 1, colorless: 3 };
+  }
+}
+
+state {
+  mana A = %{pool};
+  mana B = %{payer_pool};
+  card @counter as $counter { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A cast $counter targeting $bolt hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

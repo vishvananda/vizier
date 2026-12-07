@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Deadly Visit",
+  "oracle_id": "04a3bb42-0464-4638-a6ac-d5f412c222cc",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_then_surveil_invalid_target",
+    "foundation.effects.destroy_then_surveil_keeps_and_reorders",
+    "foundation.effects.surveil_moves_subset_and_orders_remainder"
+  ],
+  "set_cases": [
+    "set.GRN.deadly-visit"
+  ]
+}

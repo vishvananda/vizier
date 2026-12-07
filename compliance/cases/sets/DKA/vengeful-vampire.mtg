@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DKA.vengeful-vampire";
+case = "Vengeful Vampire blocks a flyer, dies, and returns under its owner's control with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Vengeful Vampire", "flying", "undying"];
+covers = ["702.9a", "702.9b", "702.93a", "603.4", "400.7", "122.1a"];
+
+state {
+  mana B = { colorless: 2, black: 4 };
+  card "Vengeful Vampire" as $countered { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Vengeful Vampire" as $stolen { owner = A; controller = B; zone = battlefield; }
+
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Vengeful Vampire" as $vampire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phantom Monster" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast "Bilbo's Deadly Slice" as $remove_countered targeting $countered;
+  B cast "Bilbo's Deadly Slice" as $remove_stolen targeting $stolen;
+  B attack [$flyer] at A hold;
+  A block [$vampire -> $flyer];
+}

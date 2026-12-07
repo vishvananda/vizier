@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.survival.target_counter";
+case = "Survival selects any target creature and places the printed counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "survival", "trigger", "boundary:recipient-root-order", "persistence:survival-target-counter"];
+covers = ["207.2c", "505.1", "603.2", "603.3", "603.4", "608.2a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ec238819-81f6-4904-922d-298a17cbac7e" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  checkpoint;
+  A choose for $subject choice 0 = $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

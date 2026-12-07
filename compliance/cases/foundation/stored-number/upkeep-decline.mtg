@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.stored_number.upkeep_decline";
+case = "Declining the optional upkeep number keeps the source's recorded characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "upkeep", "characteristic-defining-ability"];
+covers = ["107.1", "208.2a", "503.1", "604.3a", "614.12"];
+
+template {
+  subject @subject from "Shapeshifter";
+  parameters { pool = { colorless: 6 }; entry_choice = 0; power = 0; toughness = 7; }
+}
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = %{entry_choice};
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

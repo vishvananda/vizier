@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.2ED.flashfires_destroys_all_plains";
+case = "Flashfires destroys every Plains including a dual land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Flashfires", "destroy", "plains", "subtype"];
+covers = ["205.3i", "305.5", "400.3", "608.2c", "701.8a", "701.8b"];
+
+state {
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_four { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains { owner = B; controller = B; zone = battlefield; }
+  card "Tundra" as $tundra { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Flashfires" as $flashfires;
+}

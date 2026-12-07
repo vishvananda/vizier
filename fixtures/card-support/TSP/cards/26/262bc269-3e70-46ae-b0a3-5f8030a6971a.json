@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Thallid Germinator",
+  "oracle_id": "262bc269-3e70-46ae-b0a3-5f8030a6971a",
+  "collector_numbers": [
+    "225"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.source_sacrifice_target_pump",
+    "foundation.effects.upkeep_adds_source_counter"
+  ],
+  "set_cases": [
+    "set.TSP.thallid-germinator"
+  ]
+}

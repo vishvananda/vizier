@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Unforgiving Aim",
+  "oracle_id": "be7e220e-272e-45ca-8265-8d78da2cd2a7",
+  "collector_numbers": [
+    "200"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.choose_two.choose_one_near_miss",
+    "foundation.effects.destroy_target_artifact_or_enchantment",
+    "foundation.effects.modal_destroy_flying_mode",
+    "foundation.effects.modal_destroy_rejects_ground_creature"
+  ],
+  "set_cases": [
+    "set.ECL.unforgiving-aim"
+  ]
+}

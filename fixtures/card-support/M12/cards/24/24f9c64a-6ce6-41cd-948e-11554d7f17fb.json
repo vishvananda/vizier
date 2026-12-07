@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Kite Shield",
+  "oracle_id": "24f9c64a-6ce6-41cd-948e-11554d7f17fb",
+  "collector_numbers": [
+    "210"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_pump_attaches_generic_bonus",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.M12.kite-shield",
+    "set.M12.kite-shield.equip-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.kite-shield",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\"]",
+        "colors": "[]",
+        "power": "none",
+        "subtypes": "[\"Equipment\"]",
+        "supertypes": "none",
+        "toughness": "none"
+      }
+    },
+    {
+      "case_id": "set.M12.kite-shield.equip-pump",
+      "template": "foundation.effects.equip_pump_attaches_generic_bonus",
+      "bindings": {
+        "pool": "{ colorless: 3 }",
+        "power_change": 0,
+        "toughness_change": 3
+      }
+    }
+  ]
+}

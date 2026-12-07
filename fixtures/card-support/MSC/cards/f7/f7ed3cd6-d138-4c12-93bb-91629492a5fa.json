@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Experimental Armor",
+  "oracle_id": "f7ed3cd6-d138-4c12-93bb-91629492a5fa",
+  "collector_numbers": [
+    "543"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying-only-reach-blocks-flyer",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_grants_flying",
+    "foundation.effects.equip_moves_between_creatures",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.m12-crimson-mage",
+    "foundation.mana.summoning_sick_creature_cannot_pay"
+  ],
+  "set_cases": [
+    "set.MSC.experimental-armor"
+  ]
+}

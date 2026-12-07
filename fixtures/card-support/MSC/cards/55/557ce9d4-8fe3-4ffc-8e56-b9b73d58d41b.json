@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Happy Hogan, Dauntless Driver",
+  "oracle_id": "557ce9d4-8fe3-4ffc-8e56-b9b73d58d41b",
+  "collector_numbers": [
+    "545",
+    "849"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.MSC.happy-hogan-dauntless-driver"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MSC.happy-hogan-dauntless-driver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Pilot\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 1
+      }
+    }
+  ]
+}

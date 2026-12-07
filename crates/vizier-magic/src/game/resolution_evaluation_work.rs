@@ -1,0 +1,273 @@
+//! Persist interpreter progress in the existing private command transaction.
+
+use crate::game::query::RulesQuery;
+use vizier_core::{Hash256, ObjectId};
+
+use super::{Preparation, Prepared, library_mill, object_coins, prepare};
+use crate::game::command::{InitialPlan, ResolutionDecision, faulted};
+use crate::game::in_flight::{InFlightStage, InFlightSubject};
+use crate::game::{
+    BoundaryGameFrame, BoundaryWork, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
+    PendingWork,
+};
+use crate::state::{
+    BoundaryStage, CauseRef, EvaluationWork, ObjectReference, ProgramEvaluation, RulesSource,
+};
+
+pub(super) fn begin(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    evaluation: ProgramEvaluation,
+    initial: InitialPlan,
+    initial_work: (u64, u64),
+    credit: u64,
+) -> MagicOutcome {
+    let (initial_remaining_work, initial_clash_replenished_work) = initial_work;
+    let meta = engine
+        .in_flight
+        .as_ref()
+        .filter(|cursor| matches!(&cursor.stage, InFlightStage::ValueChoice { .. }))
+        .map_or(meta, |cursor| cursor.meta);
+    let remaining = match super::modal::remaining_work(engine.rules_query(), object, &evaluation) {
+        Ok(value) => value,
+        Err(error) => return faulted(error),
+    };
+    let Some(completed_iterations) = super::clash_work::charged(
+        initial_remaining_work,
+        initial_clash_replenished_work,
+        remaining,
+        evaluation.clash_replenished_work,
+    )
+    .and_then(|work| work.checked_add(object_coins::charged(&evaluation)))
+    .and_then(|work| work.checked_add(library_mill::charged(&evaluation))) else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
+    let mut retained = EvaluationWork {
+        object,
+        evaluation,
+        initial_remaining_work,
+        initial_clash_replenished_work,
+        credit,
+        last_decision_revision: engine
+            .in_flight
+            .as_ref()
+            .map(|cursor| cursor.decision_revision),
+        resume_hash: Hash256::ZERO,
+    };
+    retained.resume_hash = retained.calculate_hash();
+    let mut work = BoundaryWork {
+        meta,
+        working_state: engine.state.clone(),
+        events: Vec::new(),
+        observed_triggers: Vec::new(),
+        observed_through: None,
+        frame: BoundaryGameFrame {
+            address: engine.state.active_flow_address(),
+            turn_start: None,
+            priority_holder: None,
+        },
+        parent: None,
+        stage: BoundaryStage::Evaluation,
+        completed_iterations,
+        completed_slices: 1,
+        work_budget: engine.work_budget,
+        evaluation: Some(retained),
+    };
+    if let Err(error) = engine.append_evaluation_initial(
+        &mut work,
+        RulesSource::Object(ObjectReference::Live(object)),
+        initial,
+    ) {
+        return faulted(error);
+    }
+    engine.in_flight = None;
+    yield_work(engine, work)
+}
+
+pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) -> MagicOutcome {
+    let Some(mut retained) = work.evaluation.take() else {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    };
+    let Some(available) = retained.credit.checked_add(u64::from(work.work_budget)) else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
+    let preparation = Preparation {
+        state: work.working_state.clone(),
+        cause: work
+            .parent
+            .map_or(CauseRef::Command(work.meta.command_id), CauseRef::Event),
+        available,
+        cursor: None,
+    };
+    let Prepared {
+        initial,
+        decision,
+        yielded,
+        remaining_credit,
+        ..
+    } = match prepare(
+        engine,
+        retained.object,
+        &mut retained.evaluation,
+        None,
+        preparation,
+    ) {
+        Ok(value) => value,
+        Err(error) => return faulted(error),
+    };
+    if let Err(error) = engine.append_evaluation_initial(
+        &mut work,
+        RulesSource::Object(ObjectReference::Live(retained.object)),
+        initial,
+    ) {
+        return faulted(error);
+    }
+    retained.credit = remaining_credit;
+    retained.resume_hash = retained.calculate_hash();
+    let remaining = match super::modal::remaining_work(
+        RulesQuery::new(
+            &work.working_state,
+            &engine.pack,
+            &engine.characteristic_rules,
+        ),
+        retained.object,
+        &retained.evaluation,
+    ) {
+        Ok(value) => value,
+        Err(error) => return faulted(error),
+    };
+    let Some(iterations) = super::clash_work::charged(
+        retained.initial_remaining_work,
+        retained.initial_clash_replenished_work,
+        remaining,
+        retained.evaluation.clash_replenished_work,
+    )
+    .and_then(|work| work.checked_add(object_coins::charged(&retained.evaluation)))
+    .and_then(|work| work.checked_add(library_mill::charged(&retained.evaluation))) else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
+    let Some(slices) = work.completed_slices.checked_add(1) else {
+        return faulted(EngineFault::StateBasedIterationOverflow);
+    };
+    work.completed_iterations = iterations;
+    work.completed_slices = slices;
+    let decision = decision.map(|(player, stage)| ResolutionDecision {
+        subject: InFlightSubject::ResolutionAbility(retained.object),
+        player,
+        stage,
+        mana_abilities: Vec::new(),
+        special_mana: Vec::new(),
+        evaluation: Some(retained.evaluation.clone()),
+        answers: crate::game::command::ResolutionAnswers::default(),
+    });
+    work.evaluation = Some(retained);
+    if yielded {
+        return yield_work(engine, work);
+    }
+    if let Some(decision) = decision {
+        let outcome = engine.commit_evaluation_work_choice(work, decision);
+        return super::choice::committed_outcome(engine, outcome);
+    }
+    work.evaluation = None;
+    work.stage = BoundaryStage::StateBasedActions;
+    work.completed_iterations = 0;
+    work.completed_slices = 0;
+    work.frame.priority_holder = Some(engine.priority_starter());
+    engine.resume_boundary_work(work)
+}
+
+fn yield_work(engine: &mut MagicEngine, work: BoundaryWork) -> MagicOutcome {
+    let pending = PendingWork {
+        stage: work.stage,
+        completed_iterations: work.completed_iterations,
+        completed_slices: work.completed_slices,
+    };
+    engine.boundary_work = Some(work);
+    MagicOutcome::WorkYield(pending)
+}
+
+pub(in crate::game) fn validate(
+    engine: &MagicEngine,
+    work: &BoundaryWork,
+) -> Result<(), EngineFault> {
+    use EngineFault::InvalidInFlightCursor;
+    if work.stage != BoundaryStage::Evaluation {
+        return if work.evaluation.is_none() {
+            Ok(())
+        } else {
+            Err(InvalidInFlightCursor)
+        };
+    }
+    let retained = work.evaluation.as_ref().ok_or(InvalidInFlightCursor)?;
+    let evaluation = &retained.evaluation;
+    let object_coin_request = object_coins::pending(evaluation);
+    let mill_request = library_mill::pending(evaluation);
+    if retained.resume_hash != retained.calculate_hash()
+        || evaluation.continuation.failed
+        || evaluation.continuation.cursor.complete
+        || !(evaluation.requests.is_empty()
+            || evaluation.requests.len() == 1
+                && (object_coin_request.is_some() || mill_request.is_some()))
+        || work.frame.turn_start.is_some()
+        || work.frame.priority_holder.is_some()
+    {
+        return Err(InvalidInFlightCursor);
+    }
+    let query = engine.query_environment().query(&work.working_state);
+    let subject = super::context::Context::load(query, retained.object)?;
+    let context = work
+        .working_state
+        .flow_context(work.frame.address)
+        .map_err(|_| InvalidInFlightCursor)?;
+    let stack = &context.flow().stack;
+    if !super::modal::valid(query, &subject, evaluation)
+        || !query.evaluation_references_are_valid(&evaluation.continuation)
+        || !(query.is_resolving_object(retained.object)
+            || (stack.resolving.is_none()
+                && query.stack_objects().last().copied() == Some(retained.object)))
+    {
+        return Err(InvalidInFlightCursor);
+    }
+    let (program, report) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(InvalidInFlightCursor)?;
+    evaluation
+        .continuation
+        .validate_for_program(program, report)
+        .map_err(|_| InvalidInFlightCursor)?;
+    let required = if let Some(request) = object_coin_request {
+        object_coins::validate_work(engine, work, retained.object, request)?;
+        1
+    } else if let Some(request) = mill_request {
+        library_mill::validate_work(engine, work, retained.object, *request)?;
+        library_mill::required(engine, evaluation)?
+    } else {
+        evaluation
+            .continuation
+            .next_operation_work(engine.pack.ruleset(), program)
+            .map_err(|_| InvalidInFlightCursor)?
+    };
+    if !super::clash_work::valid(evaluation, program, report.worst_case_work)
+        || required <= retained.credit
+        || retained.initial_remaining_work
+            > super::modal::maximum_work(query, &subject, evaluation)?
+                .checked_add(evaluation.clash_replenished_work)
+                .ok_or(InvalidInFlightCursor)?
+        || super::clash_work::charged(
+            retained.initial_remaining_work,
+            retained.initial_clash_replenished_work,
+            super::modal::remaining_work(query, retained.object, evaluation)?,
+            evaluation.clash_replenished_work,
+        )
+        .and_then(|work| work.checked_add(object_coins::charged(evaluation)))
+        .and_then(|work| work.checked_add(library_mill::charged(evaluation)))
+            != Some(work.completed_iterations)
+        || retained.credit.checked_add(work.completed_iterations)
+            != u64::from(work.work_budget).checked_mul(work.completed_slices)
+    {
+        return Err(InvalidInFlightCursor);
+    }
+    Ok(())
+}

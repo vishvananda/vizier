@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.PTK.riding-red-hare";
+case = "Riding Red Hare grants a target +3/+3 and horsemanship until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Riding Red Hare", "pump", "horsemanship", "duration"];
+covers = ["611.2a", "613.4", "702.31"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Riding Red Hare" as $hare { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $hare choosing { target_group 1 = [$target]; };
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B hold;
+  B block [];
+}

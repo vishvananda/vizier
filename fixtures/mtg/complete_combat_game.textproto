@@ -1,0 +1,726 @@
+header {
+  name: "complete game with combat and spell damage"
+  ruleset: "mtg-complete-state-v2"
+  tags: "magic"
+  tags: "complete-game"
+  tags: "combat"
+  tags: "protocol"
+  tags: "replay"
+}
+setup {
+  match_id { value: "mtg-complete-v01" }
+  players {
+    player { value: 1 }
+    oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+    oracle_ids: "4457ed35-7c10-48c8-9776-456485fdf070"
+    oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+    oracle_ids: "00000000-0000-4000-8000-000000000017"
+  }
+  players {
+    player { value: 2 }
+    oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+    oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+    oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+    oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+  }
+  opening_hand: 3
+  starting_life: 20
+  complete_match: true
+}
+
+steps {
+  label: "player one keeps"
+  command {
+    command_id { value: 1 }
+    player { value: 1 }
+    command { keep_opening_hand {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "player two keeps"
+  command {
+    command_id { value: 2 }
+    player { value: 2 }
+    command { keep_opening_hand {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: upkeep active passes"
+  command {
+    command_id { value: 3 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: upkeep defender passes"
+  command {
+    command_id { value: 4 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "play opening Mountain"
+  command {
+    command_id { value: 5 }
+    player { value: 1 }
+    command { play_land { oracle_id: "a3fb7228-e76b-4e96-a40e-20b5fed75685" } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "tap opening Mountain"
+  command {
+    command_id { value: 6 }
+    player { value: 1 }
+    command { activate_mana_ability { oracle_id: "a3fb7228-e76b-4e96-a40e-20b5fed75685" } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "cast test Colossus"
+  command {
+    command_id { value: 7 }
+    player { value: 1 }
+    command { cast_spell { oracle_id: "00000000-0000-4000-8000-000000000017" } }
+  }
+  # The floating red pays only once chosen, so the payment asks.
+  expected { kind: TRANSITION_KIND_SUSPENDED }
+  disconnect_after_input: true
+}
+
+steps {
+  label: "pay for test Colossus with the floating red"
+  command {
+    command_id { value: 7 }
+    player { value: 1 }
+    command { auto_pay {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "resolve creature active passes"
+  command {
+    command_id { value: 8 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "resolve creature defender passes"
+  command {
+    command_id { value: 9 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: precombat active passes"
+  command {
+    command_id { value: 10 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: precombat defender passes"
+  command {
+    command_id { value: 11 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: beginning combat active passes"
+  command {
+    command_id { value: 12 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: beginning combat defender passes"
+  command {
+    command_id { value: 13 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: declare no attackers"
+  command {
+    command_id { value: 14 }
+    player { value: 1 }
+    command { declare_attackers { defender { value: 2 } } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: attackers active passes"
+  command {
+    command_id { value: 15 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: attackers defender passes"
+  command {
+    command_id { value: 16 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end combat active passes"
+  command {
+    command_id { value: 22 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end combat defender passes"
+  command {
+    command_id { value: 23 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: postcombat active passes"
+  command {
+    command_id { value: 24 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: postcombat defender passes"
+  command {
+    command_id { value: 25 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end step active passes"
+  command {
+    command_id { value: 1001 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn one: end step defender passes"
+  command {
+    command_id { value: 1002 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: upkeep active passes"
+  command {
+    command_id { value: 26 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: upkeep defender passes"
+  command {
+    command_id { value: 27 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: draw active passes"
+  command {
+    command_id { value: 28 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: draw defender passes"
+  command {
+    command_id { value: 29 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: precombat active passes"
+  command {
+    command_id { value: 30 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: precombat defender passes"
+  command {
+    command_id { value: 31 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: beginning combat active passes"
+  command {
+    command_id { value: 32 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: beginning combat defender passes"
+  command {
+    command_id { value: 33 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: declare no attackers"
+  command {
+    command_id { value: 34 }
+    player { value: 2 }
+    command { declare_attackers { defender { value: 1 } } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: attackers active passes"
+  command {
+    command_id { value: 35 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: attackers defender passes"
+  command {
+    command_id { value: 36 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: end combat active passes"
+  command {
+    command_id { value: 42 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: end combat defender passes"
+  command {
+    command_id { value: 43 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: postcombat active passes"
+  command {
+    command_id { value: 44 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: postcombat defender passes"
+  command {
+    command_id { value: 45 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: end step active passes"
+  command {
+    command_id { value: 1003 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn two: end step defender passes"
+  command {
+    command_id { value: 1004 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: upkeep active passes"
+  command {
+    command_id { value: 46 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: upkeep defender passes"
+  command {
+    command_id { value: 47 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: draw active passes"
+  command {
+    command_id { value: 48 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: draw defender passes"
+  command {
+    command_id { value: 49 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: precombat active passes"
+  command {
+    command_id { value: 50 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: precombat defender passes"
+  command {
+    command_id { value: 51 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: beginning combat active passes"
+  command {
+    command_id { value: 52 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: beginning combat defender passes"
+  command {
+    command_id { value: 53 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "declare Colossus attacker"
+  command {
+    command_id { value: 54 }
+    player { value: 1 }
+    command { declare_attackers { attacker_oracle_ids: "00000000-0000-4000-8000-000000000017" defender { value: 2 } } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+  checkpoint_before_input: true
+}
+
+steps {
+  label: "turn three: attackers active passes"
+  command {
+    command_id { value: 55 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: attackers defender passes"
+  command {
+    command_id { value: 56 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "declare no blockers"
+  command {
+    command_id { value: 57 }
+    player { value: 2 }
+    command { declare_blockers {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: blockers active passes"
+  command {
+    command_id { value: 58 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: blockers defender passes"
+  command {
+    command_id { value: 59 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: combat damage active passes"
+  command {
+    command_id { value: 60 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "turn three: combat damage defender passes"
+  command {
+    command_id { value: 61 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "tap Mountain for Bolt"
+  command {
+    command_id { value: 62 }
+    player { value: 1 }
+    command { activate_mana_ability { oracle_id: "a3fb7228-e76b-4e96-a40e-20b5fed75685" } }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "cast Bolt"
+  command {
+    command_id { value: 63 }
+    player { value: 1 }
+    command { cast_spell { oracle_id: "4457ed35-7c10-48c8-9776-456485fdf070" } }
+  }
+  expected { kind: TRANSITION_KIND_SUSPENDED decision_pending: true }
+}
+
+steps {
+  label: "choose player two for Bolt"
+  command {
+    command_id { value: 63 }
+    player { value: 1 }
+    command { choose_player_target { player { value: 2 } } }
+  }
+  # The floating mana pays only once chosen, so the payment asks.
+  expected { kind: TRANSITION_KIND_SUSPENDED decision_pending: true }
+}
+
+steps {
+  label: "pay for choose player two for Bolt with floating mana"
+  command {
+    command_id { value: 63 }
+    player { value: 1 }
+    command { auto_pay {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED decision_pending: false }
+}
+
+steps {
+  label: "resolve Bolt active passes"
+  command {
+    command_id { value: 64 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected { kind: TRANSITION_KIND_COMMITTED }
+}
+
+steps {
+  label: "resolve Bolt defender passes"
+  command {
+    command_id { value: 65 }
+    player { value: 2 }
+    command { pass_priority {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_COMMITTED
+    state {
+      revision: 59
+      # The creature entry also commits its nonland-entry history marker.
+      next_event: 146
+      active_player: 1
+      priority_player: 0
+      stack_size: 0
+      game_ended: true
+      end_reason: MAGIC_END_REASON_LIFE_TOTAL
+      winners: 1
+      players { player: 1 life: 20 library_size: 0 hand_size: 1 graveyard_size: 1 }
+      players { player: 2 life: 0 library_size: 0 hand_size: 4 graveyard_size: 0 }
+      zones {
+        oracle_id: "00000000-0000-4000-8000-000000000017"
+        zone: MAGIC_ZONE_BATTLEFIELD
+        count: 1
+      }
+      zones {
+        oracle_id: "4457ed35-7c10-48c8-9776-456485fdf070"
+        zone: MAGIC_ZONE_GRAVEYARD
+        player: 1
+        count: 1
+      }
+    }
+    viewers {
+      viewer: 1
+      has_decision: false
+      game_ended: true
+      winners: 1
+      battlefield_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      battlefield_oracle_ids: "00000000-0000-4000-8000-000000000017"
+      players { player: 1 life: 20 hand_size: 1 visible_hand_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685" }
+      players { player: 2 life: 0 hand_size: 4 }
+    }
+    viewers {
+      viewer: 2
+      has_decision: false
+      game_ended: true
+      winners: 1
+      battlefield_oracle_ids: "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      battlefield_oracle_ids: "00000000-0000-4000-8000-000000000017"
+      players { player: 1 life: 20 hand_size: 1 }
+      players {
+        player: 2
+        life: 0
+        hand_size: 4
+        visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+        visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+        visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+        visible_hand_oracle_ids: "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+      }
+    }
+  }
+}
+
+steps {
+  label: "reject command after game end"
+  command {
+    command_id { value: 66 }
+    player { value: 1 }
+    command { pass_priority {} }
+  }
+  expected {
+    kind: TRANSITION_KIND_REJECTED
+    rejection: MAGIC_COMMAND_REJECTION_GAME_ENDED
+  }
+}
+
+replay {
+  production_replay: true
+  audit_replay: true
+  snapshot_round_trip: true
+}

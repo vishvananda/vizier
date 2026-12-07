@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.INV.urborg-shambler";
+case = "Urborg Shambler weakens other black creatures only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "static-ability", "power-toughness", "color", "other"];
+covers = ["604.1", "611.3a", "613.4b"];
+
+state {
+  card "Urborg Shambler" as $shambler {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Felhide Minotaur" as $black {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Felhide Minotaur" as $opposing_black {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Alaborn Trooper" as $white {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions { A attack [$black] at B; }

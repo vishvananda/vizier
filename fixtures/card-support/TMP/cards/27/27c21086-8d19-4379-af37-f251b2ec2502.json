@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Heartwood Treefolk",
+  "oracle_id": "27c21086-8d19-4379-af37-f251b2ec2502",
+  "collector_numbers": [
+    "233"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.TMP.heartwood-treefolk",
+    "set.TMP.heartwood-treefolk.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.heartwood-treefolk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Treefolk\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.TMP.heartwood-treefolk.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

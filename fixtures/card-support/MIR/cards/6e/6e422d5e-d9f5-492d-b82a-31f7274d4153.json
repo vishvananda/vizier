@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Teferi's Curse",
+  "oracle_id": "6e422d5e-d9f5-492d-b82a-31f7274d4153",
+  "collector_numbers": [
+    "96"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_artifact_or_creature_artifact",
+    "foundation.casting.enchant_artifact_or_creature_artifact_creature",
+    "foundation.casting.enchant_artifact_or_creature_creature",
+    "foundation.casting.enchant_artifact_or_creature_enchantment",
+    "foundation.casting.enchant_artifact_or_creature_land",
+    "foundation.turn.enchanted_permanent_phasing_in",
+    "foundation.turn.enchanted_permanent_phasing_no_grant",
+    "foundation.turn.enchanted_permanent_phasing_out",
+    "foundation.turn.enchanted_permanent_phasing_skip_untap"
+  ],
+  "set_cases": [
+    "set.MIR.teferi-s-curse"
+  ]
+}

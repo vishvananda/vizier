@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Wall of Mist",
+  "oracle_id": "b2ca8824-6bd8-4aa3-b156-618118eb98a4",
+  "collector_numbers": [
+    "58"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker"
+  ],
+  "set_cases": [
+    "set.GRN.wall-of-mist",
+    "set.GRN.wall-of-mist.defender",
+    "set.M19.wall-of-mist",
+    "set.M19.wall-of-mist.defender"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GRN.wall-of-mist",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 0,
+        "subtypes": "[\"Wall\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.GRN.wall-of-mist.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    }
+  ]
+}

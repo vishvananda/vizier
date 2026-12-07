@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Broodhunter Wurm",
+  "oracle_id": "02d50c11-51e3-4b3f-bf3d-3b1775d514f6",
+  "collector_numbers": [
+    "171"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.BFZ.broodhunter-wurm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.BFZ.broodhunter-wurm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

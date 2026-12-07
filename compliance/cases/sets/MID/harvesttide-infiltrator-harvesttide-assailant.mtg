@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MID.harvesttide-infiltrator-harvesttide-assailant";
+case = "Harvesttide Infiltrator and Harvesttide Assailant trample blockers on day and night turns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Harvesttide Infiltrator // Harvesttide Assailant", "trample", "daybound", "nightbound", "transform"];
+covers = ["702.19a", "702.19b", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  card "Harvesttide Infiltrator // Harvesttide Assailant" as $subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Harvesttide Infiltrator // Harvesttide Assailant" as $night_subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $night_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  B attack [$subject] at A hold;
+  A block [$blocker -> $subject];
+  B assign combat_damage from $subject = [$blocker: 1, A: 2];
+  A attack [$night_subject] at B hold;
+  B block [$night_blocker -> $night_subject];
+  A assign combat_damage from $night_subject = [$night_blocker: 1, B: 3];
+}

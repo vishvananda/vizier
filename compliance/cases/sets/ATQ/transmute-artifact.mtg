@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.ATQ.transmute_artifact";
+case = "Transmute Artifact pays the mana-value difference to put the searched artifact onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Transmute Artifact", "artifact", "choice", "hidden-zone", "payment", "sacrifice", "search", "shuffle"];
+covers = ["608.2c", "701.17a", "701.20", "701.23"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card "Hedron Archive" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Dreamstone Hedron" as $chosen { owner = A; zone = library; }
+  card "Aether Spellbomb" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Transmute Artifact" as $transmute;
+  A choose for $transmute choice 0 = $fodder;
+  A choose for $transmute choice 0 = $chosen;
+  A payment auto;
+}

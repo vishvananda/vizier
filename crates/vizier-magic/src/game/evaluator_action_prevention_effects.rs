@@ -1,0 +1,175 @@
+fn evaluate_prevention(
+    kind: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    captures: &BTreeMap<u16, RuntimeValue>,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    match (kind, inputs) {
+        (ActionKind::CreatePreventionShield, _) => {
+            return prevention::evaluate_shield(inputs, registers, effects);
+        }
+        (ActionKind::CreateObjectCombatDamagePrevention, [_, _, _, _, _]) => {
+            return prevention::evaluate_source_combat_payment(inputs, registers, effects);
+        }
+        (
+            ActionKind::PreventionShieldWithCounterRider,
+            [target, amount, counter_kind, per, ability],
+        ) => {
+            let per = int_value(registers, per.index)?;
+            if per <= 0 {
+                return Err(EvaluationError::InvalidActionCount(per));
+            }
+            effects.push(ProgramEffect::PreventionShieldWithCounterRider {
+                target: target_value(registers, target.index)?.clone(),
+                amount: int_value(registers, amount.index)?,
+                counter_kind: int_value(registers, counter_kind.index)?,
+                ability: ability_value(registers, ability.index)?,
+            });
+        }
+        (ActionKind::SpecialDamagePrevention, [mode]) => match int_value(registers, mode.index)? {
+            vizier_rules::SPECIAL_PREVENTION_CHOSEN_SOURCE_HALF => {
+                effects.push(ProgramEffect::ChosenSourceDamageHalfPrevention);
+            }
+            vizier_rules::SPECIAL_PREVENTION_FLYING_CREATURES => {
+                effects.push(ProgramEffect::PreventControllerDamageFromFlyingCreatures);
+            }
+            mode => return Err(EvaluationError::InvalidActionCount(mode)),
+        },
+        (ActionKind::InstallObjectDamagePrevention, [target]) => {
+            effects.push(ProgramEffect::CreateObjectDamagePrevention {
+                target: target_value(registers, target.index)?.clone(),
+            });
+        }
+        (ActionKind::InstallAttackingCreaturesWithoutFlyingDamagePrevention, [player]) => {
+            effects.push(
+                ProgramEffect::PreventPlayerDamageFromAttackingCreaturesWithoutFlying {
+                    player: player_value(registers, player.index)?,
+                },
+            );
+        }
+        (ActionKind::CreateCombatDamagePrevention, []) => effects.push(ProgramEffect::CombatShield),
+        (
+            kind @ (ActionKind::CreateObjectCombatDamagePrevention
+            | ActionKind::MayCreateObjectCombatDamagePrevention),
+            [target],
+        ) => {
+            let target = target_value(registers, target.index)?.clone();
+            // The marker capture narrows the mandatory shield to damage dealt
+            // by the target; optional prevention retains its own action kind.
+            if kind == ActionKind::CreateObjectCombatDamagePrevention
+                && matches!(
+                    captures.get(&vizier_rules::SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE),
+                    Some(RuntimeValue::Bool(true))
+                )
+            {
+                effects.push(ProgramEffect::CreateSourceCombatDamagePrevention { target });
+            } else {
+                effects.push(ProgramEffect::CreateObjectCombatDamagePrevention { target });
+            }
+        }
+        (ActionKind::CreateDamageRedirectionToPlayer, [target, player, amount]) => {
+            let amount = int_value(registers, amount.index)?;
+            if amount <= 0 {
+                return Err(EvaluationError::InvalidActionCount(amount));
+            }
+            effects.push(ProgramEffect::CreateDamageRedirectionToPlayer {
+                target: target_value(registers, target.index)?.clone(),
+                player: player_value(registers, player.index)?,
+                amount,
+            });
+        }
+        (ActionKind::ShieldObjectFromChosenSource, [target]) => {
+            effects.push(ProgramEffect::CreateChosenSourceObjectPreventionShield {
+                target: target_value(registers, target.index)?.clone(),
+            });
+        }
+        (ActionKind::CreateChosenSourceDamagePrevention, [filter_kind, filter_mask, gain_life]) => {
+            let filter_kind_value = int_value(registers, filter_kind.index)?;
+            let filter_mask_value = int_value(registers, filter_mask.index)?;
+            let filter_kind = ChosenSourceFilterKind::from_runtime_tag(filter_kind_value)
+                .ok_or(EvaluationError::InvalidActionCount(filter_kind_value))?;
+            let gain_life = bool_value(registers, gain_life.index)?;
+            match (filter_kind, filter_mask_value, gain_life) {
+                (ChosenSourceFilterKind::Any, 0, true) => {
+                    effects.push(ProgramEffect::CreateChosenSourcePreventionAndLifeShield);
+                }
+                (ChosenSourceFilterKind::Any, 0, false) => {
+                    effects.push(ProgramEffect::CreateChosenSourcePreventionShield {
+                        filter: ChosenSourceFilter::Any,
+                    });
+                }
+                (ChosenSourceFilterKind::Color, color_mask, false) => {
+                    let color_mask = u8::try_from(color_mask)
+                        .ok()
+                        .filter(|mask| *mask != 0 && ColorSet::from_bits(*mask).is_ok())
+                        .ok_or(EvaluationError::InvalidColorMask(color_mask))?;
+                    effects.push(ProgramEffect::CreateChosenSourcePreventionShield {
+                        filter: ChosenSourceFilter::Color(color_mask),
+                    });
+                }
+                (ChosenSourceFilterKind::PermanentType, permanent_type_mask, false) => {
+                    let permanent_type_mask = u8::try_from(permanent_type_mask)
+                        .ok()
+                        .filter(|mask| {
+                            *mask != 0
+                                && *mask
+                                    & !vizier_content_magic::PermanentType::ALL
+                                        .into_iter()
+                                        .fold(0, |known, value| known | value.runtime_bit())
+                                    == 0
+                        })
+                        .ok_or(EvaluationError::InvalidPermanentTypeMask(
+                            permanent_type_mask,
+                        ))?;
+                    effects.push(ProgramEffect::CreateChosenSourcePreventionShield {
+                        filter: ChosenSourceFilter::PermanentTypes(permanent_type_mask),
+                    });
+                }
+                (ChosenSourceFilterKind::Source, 0, false) => {
+                    effects.push(ProgramEffect::CreateSourceDamagePreventionShield);
+                }
+                (ChosenSourceFilterKind::Color | ChosenSourceFilterKind::Any, invalid_mask, _) => {
+                    return Err(EvaluationError::InvalidColorMask(invalid_mask));
+                }
+                (ChosenSourceFilterKind::PermanentType, invalid_mask, _) => {
+                    return Err(EvaluationError::InvalidPermanentTypeMask(invalid_mask));
+                }
+                (ChosenSourceFilterKind::Source, invalid_mask, _) => {
+                    return Err(EvaluationError::InvalidActionCount(invalid_mask));
+                }
+            }
+        }
+        (ActionKind::CreateChosenSourceDamageRedirection, [target]) => {
+            effects.push(ProgramEffect::CreateChosenSourceDamageRedirection {
+                target: target_value(registers, target.index)?.clone(),
+            });
+        }
+        (ActionKind::PreventChosenSourceDamageToTarget, [target]) => {
+            let TargetRef::Object(target) = target_value(registers, target.index)? else {
+                return Err(EvaluationError::UnsupportedAction(kind));
+            };
+            effects.push(ProgramEffect::PreventChosenSourceDamageToTarget {
+                target: TargetRef::Object(*target),
+            });
+        }
+        (ActionKind::RedirectAttachedDamageToTarget, [target]) => {
+            effects.push(ProgramEffect::RedirectAttachedDamageToTarget {
+                target: target_value(registers, target.index)?.clone(),
+            });
+        }
+        (ActionKind::CreateChosenSourceDamageReflection, []) => {
+            effects.push(ProgramEffect::CreateChosenSourceDamageReflection);
+        }
+        (ActionKind::CreateUnblockedCombatDamagePrevention, [unprevented]) => {
+            let unprevented = int_value(registers, unprevented.index)?;
+            if unprevented < 0 {
+                return Err(EvaluationError::InvalidActionCount(unprevented));
+            }
+            effects
+                .push(ProgramEffect::CreateChosenUnblockedCombatPreventionShield { unprevented });
+        }
+        (kind, _) => return Err(EvaluationError::UnsupportedAction(kind)),
+    }
+    Ok(())
+}

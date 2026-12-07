@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.for_mirrodin.no_keyword";
+case = "An Equipment with only a stat bonus does not create a Rebel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "For Mirrodin!", "equipment", "token"];
+covers = ["702.163a", "301.5c", "111.2", "608.2c"];
+
+
+state {
+  mana A = { colorless: 1 };
+  card "Bonesplitter" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+}

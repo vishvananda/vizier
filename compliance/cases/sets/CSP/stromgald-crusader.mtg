@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.CSP.stromgald-crusader";
+case = "Stromgald Crusader uses its flying and power activations and protects against damage, stacks pumps, flies, and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Stromgald Crusader", "protection", "flying", "activated-ability", "power"];
+covers = ["509.1b", "702.9a", "702.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { black: 5, red: 4, colorless: 4, white: 1 };
+  card "Stromgald Crusader" as $crusader {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Fault Line" as $protected_damage hold choosing { variable x = 3; };
+  A cast "Purelace" as $protected_damage_color targeting $protected_damage;
+  A activate $crusader ability printed 2;
+  A activate $crusader ability printed 3;
+  A activate $crusader ability printed 3;
+  A cast "Fault Line" as $ground_damage choosing { variable x = 1; };
+  A attack [$crusader] at B;
+  B attack [] at A;
+}

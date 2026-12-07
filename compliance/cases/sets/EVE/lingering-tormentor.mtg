@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.EVE.lingering-tormentor";
+case = "Lingering Tormentor returns with a minus counter and does not return from a second death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "persist", "parsed-oracle", "zone-change", "counter"];
+covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
+
+state {
+  mana A = { colorless: 3, black: 4, green: 2 };
+  card "Lingering Tormentor" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lingering Tormentor" as $returned { owner = B; controller = A; zone = battlefield; }
+  card "Tasseled Dromedary" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Bladed Sentinel" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Disowned Ancestor" as $black { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Lure" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$artifact -> $subject, $black -> $subject];
+  A assign combat_damage from $subject = [$artifact: 2, $black: 0];
+  A cast "Bilbo's Deadly Slice" as $second targeting $subject;
+  A cast "Bilbo's Deadly Slice" as $third targeting $returned;
+}

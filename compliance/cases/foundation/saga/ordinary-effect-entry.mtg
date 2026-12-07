@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.saga.ordinary_effect_entry";
+case = "An effect entry starts at chapter 1 and resolves only the appropriate chapter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saga", "lore", "chapter", "persistence:saga-ordinary-effect-entry"];
+covers = ["714.2", "714.3", "714.4", "702.155", "704.5s"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 1, white: 1 };
+  mana B = { colorless: 2, white: 1 };
+  card "History of Benalia" as $subject { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $basic { owner = A; zone = library; }
+  card "Balduvian Bears" as $buffed { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B cast "Banishing Light" as $prison;
+  B choose for $prison choice 0 = $subject;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast "Disenchant" as $revival targeting $prison hold;
+  A pass priority;
+  checkpoint;
+  B pass priority;
+  B pass priority; A pass priority;
+}

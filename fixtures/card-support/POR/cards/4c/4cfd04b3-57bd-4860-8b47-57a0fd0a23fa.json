@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Raging Minotaur",
+  "oracle_id": "4cfd04b3-57bd-4860-8b47-57a0fd0a23fa",
+  "collector_numbers": [
+    "146"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.POR.raging-minotaur",
+    "set.POR.raging-minotaur.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.POR.raging-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Berserker\", \"Minotaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.POR.raging-minotaur.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

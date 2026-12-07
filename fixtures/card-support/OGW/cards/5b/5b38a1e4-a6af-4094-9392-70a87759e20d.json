@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Affa Protector",
+  "oracle_id": "5b38a1e4-a6af-4094-9392-70a87759e20d",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.OGW.affa-protector",
+    "set.OGW.affa-protector.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.OGW.affa-protector",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Ally\", \"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.OGW.affa-protector.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

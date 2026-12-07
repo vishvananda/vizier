@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Sanguine Guard",
+  "oracle_id": "d86cc093-5db9-437a-a5bd-77d6faf97ca0",
+  "collector_numbers": [
+    "155"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.USG.sanguine-guard",
+    "set.USG.sanguine-guard.activated-regenerate",
+    "set.USG.sanguine-guard.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.sanguine-guard",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Knight\", \"Phyrexian\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.USG.sanguine-guard.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.USG.sanguine-guard.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

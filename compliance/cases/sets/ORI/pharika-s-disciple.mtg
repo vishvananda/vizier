@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ORI.pharika-s-disciple";
+case = "Pharika's Disciple uses deathtouch in a fight and earns renown from combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Pharika's Disciple", "deathtouch", "renown", "fight", "combat"];
+covers = ["702.2a", "702.112a", "510.2"];
+
+state {
+  mana A = { red: 1, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Pharika's Disciple" as $disciple { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Rivals' Duel" as $fight_spell choosing { target_group 1 = [$disciple]; target_group 2 = [$small]; };
+  A pass priority;
+  B pass priority;
+  A attack [$disciple] at B hold;
+  B block [];
+}

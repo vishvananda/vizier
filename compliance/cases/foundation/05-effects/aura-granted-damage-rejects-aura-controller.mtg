@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.aura_granted_damage_rejects_aura_controller";
+case = "The Aura's controller cannot activate an ability granted to a creature controlled by another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "granted-ability", "damage", "control", "class-template"];
+covers = ["303.4", "602.2b", "611.2a"];
+
+template {
+  subject @aura from "Hermetic Study";
+  parameters { pool = { blue: 1, colorless: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @aura as $aura { owner = A; zone = hand; }
+  card "Balduvian Bears" as $holder {
+    owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $aura targeting $holder;
+  A activate $holder ability printed 1 targeting B;
+}

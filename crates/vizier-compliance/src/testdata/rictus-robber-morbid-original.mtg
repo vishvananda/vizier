@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.OTJ.rictus-robber";
+case = "Rictus Robber plots from hand and creates its Zombie when a creature dies before its later cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Rictus Robber", "morbid", "plot", "create-token", "zombie"];
+covers = ["603.4", "700.4", "702.170", "111.1", "111.2"];
+
+definitions {
+  card @return { name = "Generic Return"; types = [instant]; abilities { spell move_target source_controller_battlefield from your graveyard card_type creature; } }
+  card @removal { name = "Generic Creature Removal"; types = [instant]; oracle_text = "Destroy target creature."; }
+  card @victim { name = "Generic Creature"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card @victim as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Rictus Robber" as $before { owner = A; zone = graveyard; }
+  card "Rictus Robber" as $robber { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast @return as $return targeting $before;
+  A activate $robber ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast @removal as $removal targeting $victim;
+  A cast $robber;
+}

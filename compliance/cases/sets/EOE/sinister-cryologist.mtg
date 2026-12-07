@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.EOE.sinister-cryologist";
+case = "Sinister Cryologist is warped, exiled at the next end step, and recast from exile on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "enters", "power-reduction", "warp"];
+covers = ["601.2a", "603.2", "611.3b", "702.185a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card "Sinister Cryologist" as $subject { owner = A; controller = A; zone = hand; }
+  card "Barbarian Horde" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Sol Ring" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw_0 { owner = A; zone = library; }
+  card "Forest" as $b_draw_0 { owner = B; zone = library; }
+  card "Forest" as $a_draw_1 { owner = A; zone = library; }
+  card "Forest" as $b_draw_1 { owner = B; zone = library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $subject as $warped hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $ring ability printed 1;
+  A activate $island ability printed 1;
+  A cast $subject as $again hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = $target;
+  A pass priority; B pass priority;
+}

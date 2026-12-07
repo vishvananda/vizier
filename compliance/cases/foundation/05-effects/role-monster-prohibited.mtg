@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.role.monster_prohibited";
+case = "Monster creates nothing and grants nothing on an unenchantable creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 10, green: 1, red: 1 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast oracle "85255c26-4e74-4cf0-91a6-78ddba5abdc6" as $tetra;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $tetra choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $tetra choice 0 = [];
+  A pass priority; B pass priority;
+  A choose for $tetra choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast oracle "789e034c-7f4a-4fd5-9dd8-48313742126e" as $maker targeting $created_token_1;
+}

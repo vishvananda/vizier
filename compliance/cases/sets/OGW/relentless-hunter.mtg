@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.OGW.relentless-hunter";
+case = "Relentless Hunter gets +1/+1 and tramples through a blocker for the excess combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Relentless Hunter", "activated-ability", "combat", "trample", "power-toughness", "until-end-of-turn"];
+covers = ["510.1c", "602.2b", "608.2c", "611.2a", "613.4c", "702.19a"];
+
+state {
+  card "Relentless Hunter" as $hunter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1, red: 1, green: 1 };
+}
+
+actions {
+  A activate $hunter ability printed 1;
+  A attack [$hunter] at B hold;
+  B block [$blocker -> $hunter];
+  A assign combat_damage from $hunter = [$blocker: 1, B: 3];
+}

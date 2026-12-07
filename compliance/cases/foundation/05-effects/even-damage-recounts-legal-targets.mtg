@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.even_damage_recounts_legal_targets";
+case = "Evenly divided damage is recalculated over legal targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "fizzle", "multi-target", "resolution", "variable-cost"];
+covers = ["115.1a", "120.3a", "608.2b", "608.2c"];
+
+state {
+  card "Dwarven Trader" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = { red: 1 };
+  player B { life = 20; }
+}
+
+actions {
+  A cast "Fireball" as $spell hold choosing {
+    target_group 1 = [B, $creature];
+    variable x = 5;
+  };
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $creature;
+}

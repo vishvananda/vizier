@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.renew.reach";
+case = "Renew places functional reach counters on another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["renew", "activated-ability", "counters"];
+covers = ["207.2c", "113.6m", "122.1b", "602.2b", "307.5"];
+
+state {
+  card oracle "00f1d167-c143-471d-bd52-da2a65d087c4" as $subject { owner = A; zone = graveyard; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 4, green: 1 };
+  card oracle "3d529824-8e82-4c44-8e28-ed3419740c11" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+  A attack [$flyer] at B hold;
+  B block [$target -> $flyer];
+}

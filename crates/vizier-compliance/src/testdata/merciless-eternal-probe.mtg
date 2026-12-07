@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.HOU.merciless-eternal";
+case = "Merciless Eternal afflicts once, pays for two pumps to survive combat, and resets at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Merciless Eternal", "afflict", "discard", "pump", "until-end-of-turn"];
+covers = ["509.1h", "603.2", "602.2b", "701.9a", "611.2a", "702.130a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Merciless Eternal" as $eternal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossapede" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Drag Under" as $discard { owner = A; zone = A.hand; }
+  card "Drag Under" as $discard2 { owner = A; zone = A.hand; }
+  card "Forest" as $draw { owner = B; zone = B.library; }
+  mana A = { black: 6 };
+}
+
+actions {
+  A activate $eternal ability printed 2 choosing { discard = $discard; };
+  A activate $eternal ability printed 2 choosing { discard = $discard2; };
+  A attack [$eternal] at B hold;
+  B block [$blocker -> $eternal];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+}

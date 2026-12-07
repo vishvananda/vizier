@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.combat.blocker_limit_allows_one";
+case = "blocker limit allows one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocker-limit"];
+covers = ["509.1b", "509.1c", "611.3b"];
+
+state {
+  card "Bristling Boar" as $attacker { counters = {"-1/-1": 2, "+0/+1": 4}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ancient Crab" as $first { owner = B; controller = B; zone = battlefield; }
+  card "Ancient Crab" as $second { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [$first -> $attacker];
+}

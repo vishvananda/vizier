@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Defender en-Vec",
+  "oracle_id": "bb8a55a5-596e-427c-b745-4de8b0dfb095",
+  "collector_numbers": [
+    "5"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_targeted_prevention_creature",
+    "foundation.effects.activated_targeted_prevention_player",
+    "foundation.effects.activated_targeted_three_prevention_expires",
+    "foundation.fading.empty-sacrifice",
+    "foundation.fading.last-counter",
+    "foundation.fading.lifetime",
+    "foundation.fading.opponent-upkeep",
+    "foundation.fading.other-counter"
+  ],
+  "set_cases": [
+    "set.NEM.defender-en-vec"
+  ]
+}

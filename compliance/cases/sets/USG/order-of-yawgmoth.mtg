@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.USG.order-of-yawgmoth";
+case = "Order of Yawgmoth deals damage to a player, who chooses a card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Order of Yawgmoth", "fear", "damage", "trigger", "discard", "choice"];
+covers = ["120.3a", "510.1b", "510.2", "603.2", "701.9a", "702.36a", "702.36b"];
+
+state {
+  card "Aphetto Alchemist" as $untapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 2, blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Order of Yawgmoth" as $order { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sol Ring" as $controller_kept { owner = A; zone = hand; }
+  card "Island" as $controller_discard { owner = A; zone = hand; }
+  card "Sol Ring" as $kept { owner = B; controller = B; zone = hand; }
+  card "Island" as $discard { owner = B; controller = B; zone = hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Hermetic Study" as $pinger targeting $order;
+  A activate $order ability printed 1 targeting A hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $order choice 0 = $controller_discard;
+  A activate $untapper ability printed 1 targeting $order;
+  A cast "Lure" as $lure targeting $order;
+  A attack [$order] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $order choice 0 = $discard;
+}

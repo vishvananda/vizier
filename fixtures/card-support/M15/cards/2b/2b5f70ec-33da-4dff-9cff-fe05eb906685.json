@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Caustic Tar",
+  "oracle_id": "2b5f70ec-33da-4dff-9cff-fe05eb906685",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_land_life_loss_grant_ends",
+    "foundation.effects.aura_enchant_land_attaches",
+    "foundation.effects.aura_enchant_land_rejects_creature",
+    "foundation.effects.target_player_loses_mana_tap",
+    "foundation.mana.attached_land_granted_mana_all_colors"
+  ],
+  "set_cases": [
+    "set.ODY.caustic-tar"
+  ]
+}

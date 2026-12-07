@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOM.glistening-dawn";
+case = "Glistening Dawn counts the caster's lands as it resolves, twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Glistening Dawn", "incubate", "token"];
+covers = ["111.10i", "608.2h", "701.53a"];
+
+state {
+  mana A = { green: 2, colorless: 2 };
+  card oracle "13ee85c3-a16a-41ac-bbaa-c7549c700a03" as $dawn { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $my_island { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $opposing_island { owner = B; controller = B; zone = battlefield; }
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $mine { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $dawn hold;
+  A pass priority;
+  B activate $mine ability printed 2 targeting $forest hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

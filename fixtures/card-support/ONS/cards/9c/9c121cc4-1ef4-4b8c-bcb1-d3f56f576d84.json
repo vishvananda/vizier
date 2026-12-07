@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Dive Bomber",
+  "oracle_id": "9c121cc4-1ef4-4b8c-bcb1-d3f56f576d84",
+  "collector_numbers": [
+    "26"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.sky-skiff-rejects-ground-blocker",
+    "foundation.effects.combat_target_damage_attacker_blocker",
+    "foundation.effects.combat_target_damage_rejects_idle",
+    "foundation.effects.combat_target_damage_rejects_player",
+    "foundation.effects.oracle_activated_shrink_sacrifice_paid_before_resolution"
+  ],
+  "set_cases": [
+    "set.ONS.dive-bomber"
+  ]
+}

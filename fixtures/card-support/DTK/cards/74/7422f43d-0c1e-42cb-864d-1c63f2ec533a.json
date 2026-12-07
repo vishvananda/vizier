@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Scion of Ugin",
+  "oracle_id": "7422f43d-0c1e-42cb-864d-1c63f2ec533a",
+  "collector_numbers": [
+    "1"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.set_base_power_only_until_end_of_turn",
+    "foundation.effects.set_base_power_toughness_until_end_of_turn"
+  ],
+  "set_cases": [
+    "set.DTK.scion-of-ugin",
+    "set.DTK.scion-of-ugin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.scion-of-ugin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[]",
+        "power": 4,
+        "subtypes": "[\"Dragon\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.DTK.scion-of-ugin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

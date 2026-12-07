@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.combat.block_power_tax_paid_once";
+case = "A conditional block cost applies once to a blocker facing two qualifying attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "payment", "boundary:recipient-root-order"];
+covers = ["509.1a", "509.1d", "509.1f"];
+
+state {
+  card "Centaur Courser" as $first { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Centaur Courser" as $second { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hipparion" as $blocker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2, white: 2 };
+  mana B = { colorless: 1 };
+}
+
+actions {
+  A cast "Entangler" as $capacity targeting $blocker;
+  A attack [$first, $second] at B hold;
+  B block [$blocker -> $first, $blocker -> $second];
+  B assign combat_damage from $blocker = [$first: 1, $second: 0];
+}

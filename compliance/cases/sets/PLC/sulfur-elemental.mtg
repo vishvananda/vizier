@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.PLC.sulfur-elemental";
+case = "Sulfur Elemental gives white creatures +1/-1 while leaving nonwhite creatures unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Sulfur Elemental", "split-second", "flash", "white", "power-toughness"];
+covers = ["302.4", "601.2", "613.1g", "702.8a", "702.61a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Pearled Unicorn" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Fugitive Wizard" as $nonwhite { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Pearled Unicorn" as $opposite_white { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast "Sulfur Elemental" as $sulfur;
+}

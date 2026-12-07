@@ -1,0 +1,15 @@
+compliance = 3;
+id = "set.OTJ.deadeye-duelist";
+case = "Deadeye Duelist pays mana and taps to damage target opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Deadeye Duelist", "reach", "activated-ability", "damage", "targeting"];
+covers = ["115.1a", "120.3a", "602.1", "602.2b", "608.2c"];
+
+state {
+  player B { life = 20; }
+  mana A = { green: 1 };
+  card "Deadeye Duelist" as $duelist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions { A activate $duelist ability printed 2 targeting B; }

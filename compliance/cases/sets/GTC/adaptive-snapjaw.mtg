@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.GTC.adaptive-snapjaw";
+case = "Adaptive Snapjaw proves evolve and its printed keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "evolve", "counter"];
+covers = ["702.100a", "702.100b", "603.4", "122.1"];
+
+state {
+  mana A = { green: 1, colorless: 4, white: 1 };
+  card "Adaptive Snapjaw" as $subject { owner = A; zone = hand; }
+  card "Staunch Shieldmate" as $entrant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A cast $entrant;
+  A pass priority;
+  B pass priority;
+}

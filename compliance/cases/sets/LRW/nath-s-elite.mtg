@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.LRW.nath-s-elite";
+case = "Nath's Elite clashes on entry and requires every able creature to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Nath's Elite", "clash", "combat", "blocking-requirement"];
+covers = ["509.1a", "509.1b", "701.30a", "701.30b", "701.30c", "701.30d"];
+
+
+state {
+  mana A = { green: 5 };
+  card oracle "2445fb97-a9c9-4078-8a8e-64b8c3951c4a" as $nath {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "2445fb97-a9c9-4078-8a8e-64b8c3951c4a" as $entering { owner = A; controller = A; zone = hand; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $first_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $unable_blocker {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $omitted_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $a_bottom;
+    card oracle "b87a2d20-4e9f-4256-9d24-80c38515119e" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $b_bottom;
+    card oracle "3a940dfa-a026-4969-8981-ef90cdfbe9ef" as $b_top;
+  }
+}
+
+actions {
+  A cast $entering hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $entering choice 0 = [];
+  B choose for $entering choice 0 = [$b_top];
+  A attack [$nath] at B hold;
+  B block [$first_blocker -> $nath, $omitted_blocker -> $nath];
+  A assign combat_damage from $nath = [$first_blocker: 3, $omitted_blocker: 1];
+}

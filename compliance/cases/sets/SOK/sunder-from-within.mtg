@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.SOK.sunder-from-within";
+case = "Sunder from Within destroys artifact and land targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Sunder from Within", "sorcery", "target", "artifact", "land", "destroy"];
+covers = ["608.2c", "701.8a", "701.8b"];
+
+state {
+  card "Sunder from Within" as $artifact_spell { owner = A; controller = A; zone = hand; }
+  card "Sunder from Within" as $land_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 8 };
+}
+
+actions {
+  A cast $artifact_spell targeting $artifact;
+  A cast $land_spell targeting $land;
+}

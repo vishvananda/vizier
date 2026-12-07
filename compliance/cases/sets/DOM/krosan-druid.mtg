@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DOM.krosan-druid";
+case = "Krosan Druid gains ten life when kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Krosan Druid", "kicker", "life"];
+covers = ["601.2b", "603.2", "702.33"];
+
+state {
+  player A { life = 20; }
+  mana A = { green: 8 };
+  card "Krosan Druid" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject choosing { choice 0 = true; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

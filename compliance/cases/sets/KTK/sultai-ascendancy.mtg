@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.KTK.sultai-ascendancy";
+case = "Sultai Ascendancy surveils 2 at its controller upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "parsed-oracle", "upkeep", "surveil", "choice", "library", "graveyard", "ordering"];
+covers = ["401.2", "503.1", "603.2", "608.2c", "701.25a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Sultai Ascendancy" as $subject { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  card "Mountain" as $untouched { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [];
+  A choose for $subject choice 0 = ordered [$second, $first];
+}

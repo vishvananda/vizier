@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.called_coin_series.departed_source";
+case = "The Firecat trigger still calls each flip after its own source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 0;
+tags = ["foundation", "coin-flip", "counter"];
+covers = ["113.7a", "400.7", "608.2c", "705.2"];
+
+state {
+  mana A = { colorless: 6, red: 2, black: 1 };
+  card oracle "ba7cc6be-e575-4592-ada7-bbad3ae2225b" as $firecat { owner = A; zone = hand; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $removal { owner = A; zone = hand; }
+  card oracle "ba7cc6be-e575-4592-ada7-bbad3ae2225b" as $other { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $firecat hold;
+  A pass priority; B pass priority;
+  A cast $removal targeting $firecat hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $firecat choice 0 = true;
+  A choose for $firecat choice 0 = true;
+}

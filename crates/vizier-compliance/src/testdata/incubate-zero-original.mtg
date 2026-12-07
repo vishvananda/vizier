@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.incubate_zero";
+case = "Incubate zero still creates a noncreature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "incubate", "token", "transform"];
+covers = ["111.10i", "701.53a", "701.27a", "122.1a"];
+
+definitions {
+  card @subject { name = "Generic Incubation Spell"; types = [sorcery]; oracle_text = "Incubate 0."; }
+}
+
+state {
+
+}
+
+actions {
+  A cast @subject as $subject;
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "name": "Vastwood Gorger",
+  "oracle_id": "a17a86a3-9f9c-4e09-93e6-e543a70733bc",
+  "collector_numbers": [
+    "196"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M12.vastwood-gorger",
+    "set.M13.vastwood-gorger",
+    "set.ORI.vastwood-gorger",
+    "set.ZEN.vastwood-gorger"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.vastwood-gorger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Wurm\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

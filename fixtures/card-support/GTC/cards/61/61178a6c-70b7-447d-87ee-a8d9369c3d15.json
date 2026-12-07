@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Skyknight Legionnaire",
+  "oracle_id": "61178a6c-70b7-447d-87ee-a8d9369c3d15",
+  "collector_numbers": [
+    "197"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.GRN.skyknight-legionnaire",
+    "set.GRN.skyknight-legionnaire.flying",
+    "set.GRN.skyknight-legionnaire.haste",
+    "set.GTC.skyknight-legionnaire",
+    "set.GTC.skyknight-legionnaire.flying",
+    "set.GTC.skyknight-legionnaire.haste",
+    "set.RAV.skyknight-legionnaire",
+    "set.RAV.skyknight-legionnaire.flying",
+    "set.RAV.skyknight-legionnaire.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GTC.skyknight-legionnaire",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red, white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.GTC.skyknight-legionnaire.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.GTC.skyknight-legionnaire.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

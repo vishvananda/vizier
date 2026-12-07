@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Abundant Growth",
+  "oracle_id": "947a2665-2f4d-4193-8768-118f85334549",
+  "collector_numbers": [
+    "194",
+    "722"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_enchant_land_attaches",
+    "foundation.effects.aura_enchant_land_rejects_creature",
+    "foundation.effects.enters_draw_aura",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.attached_land_granted_mana_all_colors",
+    "foundation.mana.attached_land_granted_mana_ends",
+    "foundation.mana.attached_land_granted_mana_ignores_other_land"
+  ],
+  "set_cases": [
+    "set.AVR.abundant-growth"
+  ]
+}

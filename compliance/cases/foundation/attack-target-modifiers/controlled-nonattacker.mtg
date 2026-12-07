@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.attack-target-modifiers.controlled-nonattacker";
+case = "Eel-Hounds pumps a controlled nonattacker when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attack-trigger", "power-toughness", "trample", "persistence:attack-target-modifier"];
+covers = ["508.1m", "603.3d", "608.2b", "611.2a"];
+
+state {
+  card oracle "25432a3a-bcfd-4c43-b662-07676e9b3fdd" as $hounds { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $ally { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $opponent { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$hounds] at B hold;
+  checkpoint;
+  A choose for $hounds choice 0 = $ally;
+  A pass priority;
+  B pass priority;
+}

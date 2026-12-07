@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.attached_combat_triggers_ignore_noncombat";
+case = "Attached combat damage triggers do not observe activated noncombat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "parsed-oracle", "trigger"];
+covers = ["303.4", "603.2", "603.3", "608.2c"];
+state {
+  mana A = { blue: 1, black: 3, colorless: 2 };
+  card "Island" as $retained { owner = A; zone = library; }
+  card "Prodigal Sorcerer" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Sorcerer" as $target { owner = A; zone = graveyard; }
+}
+actions {
+  A cast "Sleeper's Robe" as $robe targeting $host;
+  A cast "Necromantic Thirst" as $thirst targeting $host;
+  A activate $host ability printed 1 targeting B;
+}

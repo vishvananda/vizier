@@ -1,0 +1,14 @@
+legal;
+$subject.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+stack.objects = [];
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Spirit Token";
+$created_token_1.controller = A;
+$created_token_1.colors = [white, black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.damage = 0;
+battlefield.objects = [$created_token_1];

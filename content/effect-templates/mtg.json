@@ -1,0 +1,1311 @@
+{
+ "schema": 2,
+ "game": "mtg",
+ "contexts": [
+  {
+   "id": "creature",
+   "label": "Creature",
+   "types": [
+    "Creature"
+   ],
+   "self_noun": "this creature",
+   "source": "This creature",
+   "shapes": [
+    "triggered",
+    "activated",
+    "continuous",
+    "keyword"
+   ],
+   "card": {
+    "local_id": {
+     "namespace": "00000000-0000-4000-8000-000000000e17",
+     "card": "00000000-0000-4000-8000-000000000e17",
+     "revision": 1
+    },
+    "name": "Template Probe",
+    "layout": "normal",
+    "type_line": "Creature — Human",
+    "mana_cost": "{1}",
+    "power": "1",
+    "toughness": "1"
+   },
+   "trigger_source": "it"
+  },
+  {
+   "id": "artifact",
+   "label": "Artifact",
+   "types": [
+    "Artifact"
+   ],
+   "self_noun": "this artifact",
+   "source": "This artifact",
+   "shapes": [
+    "triggered",
+    "activated",
+    "continuous"
+   ],
+   "card": {
+    "local_id": {
+     "namespace": "00000000-0000-4000-8000-000000000e17",
+     "card": "00000000-0000-4000-8000-000000000e17",
+     "revision": 1
+    },
+    "name": "Template Probe",
+    "layout": "normal",
+    "type_line": "Artifact",
+    "mana_cost": "{1}"
+   },
+   "trigger_source": "it"
+  },
+  {
+   "id": "spell",
+   "label": "Instant or sorcery",
+   "types": [
+    "Instant",
+    "Sorcery"
+   ],
+   "source": "{name}",
+   "shapes": [
+    "spell"
+   ],
+   "card": {
+    "local_id": {
+     "namespace": "00000000-0000-4000-8000-000000000e17",
+     "card": "00000000-0000-4000-8000-000000000e17",
+     "revision": 1
+    },
+    "name": "Template Probe",
+    "layout": "normal",
+    "type_line": "Instant",
+    "mana_cost": "{1}"
+   }
+  }
+ ],
+ "domains": {
+  "target": [
+   {
+    "value": "any target",
+    "label": "Any target"
+   },
+   {
+    "value": "target creature",
+    "label": "Creature"
+   },
+   {
+    "value": "target creature an opponent controls",
+    "label": "Creature an opponent controls"
+   },
+   {
+    "value": "target creature you control",
+    "label": "Creature you control"
+   },
+   {
+    "value": "target permanent",
+    "label": "Permanent"
+   },
+   {
+    "value": "target permanent an opponent controls",
+    "label": "Permanent an opponent controls"
+   },
+   {
+    "value": "target nonland permanent",
+    "label": "Nonland permanent"
+   },
+   {
+    "value": "target artifact",
+    "label": "Artifact"
+   },
+   {
+    "value": "target enchantment",
+    "label": "Enchantment"
+   },
+   {
+    "value": "target player",
+    "label": "Player"
+   },
+   {
+    "value": "target opponent",
+    "label": "Opponent"
+   }
+  ],
+  "keyword": [
+   {
+    "value": "Flying",
+    "label": "Flying"
+   },
+   {
+    "value": "First strike",
+    "label": "First strike"
+   },
+   {
+    "value": "Deathtouch",
+    "label": "Deathtouch"
+   },
+   {
+    "value": "Lifelink",
+    "label": "Lifelink"
+   },
+   {
+    "value": "Menace",
+    "label": "Menace"
+   },
+   {
+    "value": "Reach",
+    "label": "Reach"
+   },
+   {
+    "value": "Trample",
+    "label": "Trample"
+   },
+   {
+    "value": "Hexproof",
+    "label": "Hexproof"
+   },
+   {
+    "value": "Indestructible",
+    "label": "Indestructible"
+   },
+   {
+    "value": "Haste",
+    "label": "Haste"
+   },
+   {
+    "value": "Vigilance",
+    "label": "Vigilance"
+   },
+   {
+    "value": "Defender",
+    "label": "Defender"
+   }
+  ],
+  "card_type": [
+   {
+    "value": "creature card",
+    "label": "Creature"
+   },
+   {
+    "value": "artifact card",
+    "label": "Artifact"
+   },
+   {
+    "value": "enchantment card",
+    "label": "Enchantment"
+   },
+   {
+    "value": "instant card",
+    "label": "Instant"
+   },
+   {
+    "value": "sorcery card",
+    "label": "Sorcery"
+   },
+   {
+    "value": "land card",
+    "label": "Land"
+   },
+   {
+    "value": "permanent card",
+    "label": "Permanent"
+   }
+  ],
+  "subject": [
+   {
+    "value": "Creatures you control",
+    "label": "Creatures you control"
+   },
+   {
+    "value": "Other creatures you control",
+    "label": "Other creatures you control"
+   },
+   {
+    "value": "Creatures your opponents control",
+    "label": "Creatures your opponents control"
+   }
+  ],
+  "spell_type": [
+   {
+    "value": "Creature",
+    "label": "Creature"
+   },
+   {
+    "value": "Artifact",
+    "label": "Artifact"
+   },
+   {
+    "value": "Instant",
+    "label": "Instant"
+   },
+   {
+    "value": "Sorcery",
+    "label": "Sorcery"
+   }
+  ]
+ },
+ "triggers": [
+  {
+   "id": "enters",
+   "label": "When this enters",
+   "text": "When {self} enters"
+  },
+  {
+   "id": "attacks",
+   "label": "Whenever this attacks",
+   "text": "Whenever {self} attacks"
+  },
+  {
+   "id": "combat-damage",
+   "label": "Whenever this deals combat damage to a player",
+   "text": "Whenever {self} deals combat damage to a player"
+  },
+  {
+   "id": "dies",
+   "label": "When this dies",
+   "text": "When {self} dies"
+  },
+  {
+   "id": "upkeep",
+   "label": "At the beginning of your upkeep",
+   "text": "At the beginning of your upkeep"
+  },
+  {
+   "id": "end-step",
+   "label": "At the beginning of your end step",
+   "text": "At the beginning of your end step"
+  },
+  {
+   "id": "ally-enters",
+   "label": "Whenever another creature you control enters",
+   "text": "Whenever another creature you control enters"
+  },
+  {
+   "id": "cast-noncreature",
+   "label": "Whenever you cast a noncreature spell",
+   "text": "Whenever you cast a noncreature spell"
+  }
+ ],
+ "actions": [
+  {
+   "id": "draw",
+   "label": "Draw cards",
+   "text": "draw {amount}",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Cards",
+     "kind": "draw",
+     "values": [
+      {
+       "value": "1",
+       "label": "1",
+       "text": "a card"
+      },
+      {
+       "value": "2",
+       "label": "2",
+       "text": "two cards"
+      },
+      {
+       "value": "3",
+       "label": "3",
+       "text": "three cards"
+      },
+      {
+       "value": "4",
+       "label": "4",
+       "text": "four cards"
+      },
+      {
+       "value": "5",
+       "label": "5",
+       "text": "five cards"
+      }
+     ],
+     "default": "1"
+    }
+   ]
+  },
+  {
+   "id": "damage",
+   "label": "Deal damage",
+   "text": "{source} deals {amount} damage to {target}",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Damage",
+     "kind": "n",
+     "values": [
+      {
+       "value": "1",
+       "label": "1"
+      },
+      {
+       "value": "2",
+       "label": "2"
+      },
+      {
+       "value": "3",
+       "label": "3"
+      },
+      {
+       "value": "4",
+       "label": "4"
+      },
+      {
+       "value": "5",
+       "label": "5"
+      },
+      {
+       "value": "6",
+       "label": "6"
+      },
+      {
+       "value": "7",
+       "label": "7"
+      },
+      {
+       "value": "8",
+       "label": "8"
+      },
+      {
+       "value": "9",
+       "label": "9"
+      },
+      {
+       "value": "10",
+       "label": "10"
+      }
+     ],
+     "default": "2"
+    },
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "any target"
+    }
+   ]
+  },
+  {
+   "id": "gain-life",
+   "label": "Gain life",
+   "text": "you gain {amount} life",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Life",
+     "kind": "n",
+     "values": [
+      {
+       "value": "1",
+       "label": "1"
+      },
+      {
+       "value": "2",
+       "label": "2"
+      },
+      {
+       "value": "3",
+       "label": "3"
+      },
+      {
+       "value": "4",
+       "label": "4"
+      },
+      {
+       "value": "5",
+       "label": "5"
+      },
+      {
+       "value": "6",
+       "label": "6"
+      },
+      {
+       "value": "7",
+       "label": "7"
+      },
+      {
+       "value": "8",
+       "label": "8"
+      },
+      {
+       "value": "9",
+       "label": "9"
+      },
+      {
+       "value": "10",
+       "label": "10"
+      }
+     ],
+     "default": "3"
+    }
+   ]
+  },
+  {
+   "id": "lose-life",
+   "label": "Lose life",
+   "text": "you lose {amount} life",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Life",
+     "kind": "n",
+     "values": [
+      {
+       "value": "1",
+       "label": "1"
+      },
+      {
+       "value": "2",
+       "label": "2"
+      },
+      {
+       "value": "3",
+       "label": "3"
+      },
+      {
+       "value": "4",
+       "label": "4"
+      },
+      {
+       "value": "5",
+       "label": "5"
+      },
+      {
+       "value": "6",
+       "label": "6"
+      },
+      {
+       "value": "7",
+       "label": "7"
+      },
+      {
+       "value": "8",
+       "label": "8"
+      },
+      {
+       "value": "9",
+       "label": "9"
+      },
+      {
+       "value": "10",
+       "label": "10"
+      }
+     ],
+     "default": "2"
+    }
+   ]
+  },
+  {
+   "id": "drain",
+   "label": "Each opponent loses life",
+   "text": "each opponent loses {amount} life",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Life",
+     "kind": "n",
+     "values": [
+      {
+       "value": "1",
+       "label": "1"
+      },
+      {
+       "value": "2",
+       "label": "2"
+      },
+      {
+       "value": "3",
+       "label": "3"
+      },
+      {
+       "value": "4",
+       "label": "4"
+      },
+      {
+       "value": "5",
+       "label": "5"
+      },
+      {
+       "value": "6",
+       "label": "6"
+      },
+      {
+       "value": "7",
+       "label": "7"
+      },
+      {
+       "value": "8",
+       "label": "8"
+      },
+      {
+       "value": "9",
+       "label": "9"
+      },
+      {
+       "value": "10",
+       "label": "10"
+      }
+     ],
+     "default": "1"
+    }
+   ]
+  },
+  {
+   "id": "destroy",
+   "label": "Destroy",
+   "text": "destroy {target}",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target creature"
+    }
+   ]
+  },
+  {
+   "id": "exile",
+   "label": "Exile",
+   "text": "exile {target}",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target creature"
+    }
+   ]
+  },
+  {
+   "id": "bounce",
+   "label": "Return to owner's hand",
+   "text": "return {target} to its owner's hand",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target creature an opponent controls"
+    }
+   ]
+  },
+  {
+   "id": "counters",
+   "label": "Put +1/+1 counters",
+   "text": "put {amount} on {target}",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Counters",
+     "kind": "counters",
+     "values": [
+      {
+       "value": "1",
+       "label": "1",
+       "text": "a +1/+1 counter"
+      },
+      {
+       "value": "2",
+       "label": "2",
+       "text": "two +1/+1 counters"
+      },
+      {
+       "value": "3",
+       "label": "3",
+       "text": "three +1/+1 counters"
+      },
+      {
+       "value": "4",
+       "label": "4",
+       "text": "four +1/+1 counters"
+      },
+      {
+       "value": "5",
+       "label": "5",
+       "text": "five +1/+1 counters"
+      }
+     ],
+     "default": "1"
+    },
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target creature you control"
+    }
+   ]
+  },
+  {
+   "id": "pump",
+   "label": "Stat change until end of turn",
+   "text": "{target} gets {power}/{toughness} until end of turn",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target creature"
+    },
+    {
+     "name": "power",
+     "label": "Power",
+     "kind": "signed",
+     "values": [
+      {
+       "value": "-5",
+       "label": "-5",
+       "text": "-5"
+      },
+      {
+       "value": "-4",
+       "label": "-4",
+       "text": "-4"
+      },
+      {
+       "value": "-3",
+       "label": "-3",
+       "text": "-3"
+      },
+      {
+       "value": "-2",
+       "label": "-2",
+       "text": "-2"
+      },
+      {
+       "value": "-1",
+       "label": "-1",
+       "text": "-1"
+      },
+      {
+       "value": "0",
+       "label": "+0",
+       "text": "+0"
+      },
+      {
+       "value": "1",
+       "label": "+1",
+       "text": "+1"
+      },
+      {
+       "value": "2",
+       "label": "+2",
+       "text": "+2"
+      },
+      {
+       "value": "3",
+       "label": "+3",
+       "text": "+3"
+      },
+      {
+       "value": "4",
+       "label": "+4",
+       "text": "+4"
+      },
+      {
+       "value": "5",
+       "label": "+5",
+       "text": "+5"
+      }
+     ],
+     "default": "2"
+    },
+    {
+     "name": "toughness",
+     "label": "Toughness",
+     "kind": "signed",
+     "values": [
+      {
+       "value": "-5",
+       "label": "-5",
+       "text": "-5"
+      },
+      {
+       "value": "-4",
+       "label": "-4",
+       "text": "-4"
+      },
+      {
+       "value": "-3",
+       "label": "-3",
+       "text": "-3"
+      },
+      {
+       "value": "-2",
+       "label": "-2",
+       "text": "-2"
+      },
+      {
+       "value": "-1",
+       "label": "-1",
+       "text": "-1"
+      },
+      {
+       "value": "0",
+       "label": "+0",
+       "text": "+0"
+      },
+      {
+       "value": "1",
+       "label": "+1",
+       "text": "+1"
+      },
+      {
+       "value": "2",
+       "label": "+2",
+       "text": "+2"
+      },
+      {
+       "value": "3",
+       "label": "+3",
+       "text": "+3"
+      },
+      {
+       "value": "4",
+       "label": "+4",
+       "text": "+4"
+      },
+      {
+       "value": "5",
+       "label": "+5",
+       "text": "+5"
+      }
+     ],
+     "default": "0"
+    }
+   ]
+  },
+  {
+   "id": "grant-keyword",
+   "label": "Gain a keyword until end of turn",
+   "text": "{target} gains {keyword:lower} until end of turn",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target creature you control"
+    },
+    {
+     "name": "keyword",
+     "label": "Keyword",
+     "kind": "keyword",
+     "default": "Haste"
+    }
+   ]
+  },
+  {
+   "id": "tap",
+   "label": "Tap",
+   "text": "tap {target}",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target permanent"
+    }
+   ]
+  },
+  {
+   "id": "untap",
+   "label": "Untap",
+   "text": "untap {target}",
+   "slots": [
+    {
+     "name": "target",
+     "label": "Target",
+     "kind": "target",
+     "default": "target permanent"
+    }
+   ]
+  },
+  {
+   "id": "search-any",
+   "label": "Search library for a card",
+   "text": "search your library for a card, put that card into your hand, then shuffle"
+  },
+  {
+   "id": "search-type",
+   "label": "Search library for a card type",
+   "text": "search your library for a {type}, reveal it, put it into your hand, then shuffle",
+   "slots": [
+    {
+     "name": "type",
+     "label": "Card type",
+     "kind": "card_type",
+     "default": "creature card"
+    }
+   ]
+  },
+  {
+   "id": "recover",
+   "label": "Return a card from your graveyard",
+   "text": "return target {type} from your graveyard to your hand",
+   "slots": [
+    {
+     "name": "type",
+     "label": "Card type",
+     "kind": "card_type",
+     "default": "creature card"
+    }
+   ]
+  },
+  {
+   "id": "scry",
+   "label": "Scry",
+   "text": "scry {amount}",
+   "slots": [
+    {
+     "name": "amount",
+     "label": "Scry",
+     "kind": "n",
+     "values": [
+      {
+       "value": "1",
+       "label": "1"
+      },
+      {
+       "value": "2",
+       "label": "2"
+      },
+      {
+       "value": "3",
+       "label": "3"
+      },
+      {
+       "value": "4",
+       "label": "4"
+      },
+      {
+       "value": "5",
+       "label": "5"
+      }
+     ],
+     "default": "2"
+    }
+   ]
+  },
+  {
+   "id": "counter-spell",
+   "label": "Counter target spell",
+   "text": "counter target spell"
+  }
+ ],
+ "continuous": [
+  {
+   "id": "anthem",
+   "label": "Group stat bonus",
+   "text": "{subject} get {power}/{toughness}",
+   "slots": [
+    {
+     "name": "subject",
+     "label": "Affected",
+     "kind": "subject",
+     "default": "Creatures you control"
+    },
+    {
+     "name": "power",
+     "label": "Power",
+     "kind": "signed",
+     "values": [
+      {
+       "value": "-3",
+       "label": "-3",
+       "text": "-3"
+      },
+      {
+       "value": "-2",
+       "label": "-2",
+       "text": "-2"
+      },
+      {
+       "value": "-1",
+       "label": "-1",
+       "text": "-1"
+      },
+      {
+       "value": "0",
+       "label": "+0",
+       "text": "+0"
+      },
+      {
+       "value": "1",
+       "label": "+1",
+       "text": "+1"
+      },
+      {
+       "value": "2",
+       "label": "+2",
+       "text": "+2"
+      },
+      {
+       "value": "3",
+       "label": "+3",
+       "text": "+3"
+      }
+     ],
+     "default": "1"
+    },
+    {
+     "name": "toughness",
+     "label": "Toughness",
+     "kind": "signed",
+     "values": [
+      {
+       "value": "-3",
+       "label": "-3",
+       "text": "-3"
+      },
+      {
+       "value": "-2",
+       "label": "-2",
+       "text": "-2"
+      },
+      {
+       "value": "-1",
+       "label": "-1",
+       "text": "-1"
+      },
+      {
+       "value": "0",
+       "label": "+0",
+       "text": "+0"
+      },
+      {
+       "value": "1",
+       "label": "+1",
+       "text": "+1"
+      },
+      {
+       "value": "2",
+       "label": "+2",
+       "text": "+2"
+      },
+      {
+       "value": "3",
+       "label": "+3",
+       "text": "+3"
+      }
+     ],
+     "default": "1"
+    }
+   ]
+  },
+  {
+   "id": "group-keyword",
+   "label": "Group keyword",
+   "text": "{subject} have {keyword:lower}",
+   "slots": [
+    {
+     "name": "subject",
+     "label": "Affected",
+     "kind": "subject",
+     "default": "Creatures you control"
+    },
+    {
+     "name": "keyword",
+     "label": "Keyword",
+     "kind": "keyword",
+     "default": "Vigilance"
+    }
+   ]
+  },
+  {
+   "id": "cost-reduction",
+   "label": "Spells cost less",
+   "text": "{kind} spells you cast cost {amount} less to cast",
+   "slots": [
+    {
+     "name": "kind",
+     "label": "Spell type",
+     "kind": "spell_type",
+     "default": "Creature"
+    },
+    {
+     "name": "amount",
+     "label": "Reduction",
+     "kind": "generic",
+     "values": [
+      {
+       "value": "1",
+       "label": "1",
+       "text": "{1}"
+      },
+      {
+       "value": "2",
+       "label": "2",
+       "text": "{2}"
+      },
+      {
+       "value": "3",
+       "label": "3",
+       "text": "{3}"
+      }
+     ],
+     "default": "1"
+    }
+   ]
+  }
+ ],
+ "cost_parts": [
+  {
+   "id": "generic",
+   "label": "Generic",
+   "kind": "generic",
+   "values": [
+    {
+     "value": "1",
+     "label": "1",
+     "text": "{1}"
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "text": "{2}"
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "text": "{3}"
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "text": "{4}"
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "text": "{5}"
+    },
+    {
+     "value": "6",
+     "label": "6",
+     "text": "{6}"
+    },
+    {
+     "value": "7",
+     "label": "7",
+     "text": "{7}"
+    },
+    {
+     "value": "8",
+     "label": "8",
+     "text": "{8}"
+    },
+    {
+     "value": "9",
+     "label": "9",
+     "text": "{9}"
+    },
+    {
+     "value": "10",
+     "label": "10",
+     "text": "{10}"
+    }
+   ]
+  },
+  {
+   "id": "symbols",
+   "label": "Symbols",
+   "kind": "symbol",
+   "values": [
+    {
+     "value": "W",
+     "label": "White",
+     "text": "{W}"
+    },
+    {
+     "value": "U",
+     "label": "Blue",
+     "text": "{U}"
+    },
+    {
+     "value": "B",
+     "label": "Black",
+     "text": "{B}"
+    },
+    {
+     "value": "R",
+     "label": "Red",
+     "text": "{R}"
+    },
+    {
+     "value": "G",
+     "label": "Green",
+     "text": "{G}"
+    },
+    {
+     "value": "C",
+     "label": "Colorless",
+     "text": "{C}"
+    }
+   ]
+  },
+  {
+   "id": "tap",
+   "label": "Tap",
+   "kind": "tap",
+   "values": [
+    {
+     "value": "T",
+     "label": "Tap",
+     "text": "{T}"
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "label": "Pay life",
+   "kind": "life",
+   "values": [
+    {
+     "value": "1",
+     "label": "1",
+     "text": "Pay 1 life"
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "text": "Pay 2 life"
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "text": "Pay 3 life"
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "text": "Pay 4 life"
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "text": "Pay 5 life"
+    },
+    {
+     "value": "6",
+     "label": "6",
+     "text": "Pay 6 life"
+    },
+    {
+     "value": "7",
+     "label": "7",
+     "text": "Pay 7 life"
+    },
+    {
+     "value": "8",
+     "label": "8",
+     "text": "Pay 8 life"
+    },
+    {
+     "value": "9",
+     "label": "9",
+     "text": "Pay 9 life"
+    },
+    {
+     "value": "10",
+     "label": "10",
+     "text": "Pay 10 life"
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "label": "Other costs",
+   "kind": "other",
+   "values": [
+    {
+     "value": "Sacrifice {self}",
+     "label": "Sacrifice this"
+    },
+    {
+     "value": "Sacrifice a creature",
+     "label": "Sacrifice a creature"
+    },
+    {
+     "value": "Sacrifice an artifact",
+     "label": "Sacrifice an artifact"
+    },
+    {
+     "value": "Sacrifice a land",
+     "label": "Sacrifice a land"
+    },
+    {
+     "value": "Discard a card",
+     "label": "Discard a card"
+    },
+    {
+     "value": "Exile a card from your graveyard",
+     "label": "Exile a card from your graveyard"
+    }
+   ]
+  }
+ ],
+ "default_cost": "{T}",
+ "restrictions": [
+  {
+   "value": "",
+   "label": "Any time you have priority"
+  },
+  {
+   "value": "Activate only as a sorcery.",
+   "label": "Only as a sorcery"
+  },
+  {
+   "value": "Activate only once each turn.",
+   "label": "Only once each turn"
+  }
+ ],
+ "keywords": [
+  {
+   "value": "Flying",
+   "label": "Flying"
+  },
+  {
+   "value": "First strike",
+   "label": "First strike"
+  },
+  {
+   "value": "Deathtouch",
+   "label": "Deathtouch"
+  },
+  {
+   "value": "Lifelink",
+   "label": "Lifelink"
+  },
+  {
+   "value": "Menace",
+   "label": "Menace"
+  },
+  {
+   "value": "Reach",
+   "label": "Reach"
+  },
+  {
+   "value": "Trample",
+   "label": "Trample"
+  },
+  {
+   "value": "Hexproof",
+   "label": "Hexproof"
+  },
+  {
+   "value": "Indestructible",
+   "label": "Indestructible"
+  },
+  {
+   "value": "Haste",
+   "label": "Haste"
+  },
+  {
+   "value": "Vigilance",
+   "label": "Vigilance"
+  },
+  {
+   "value": "Defender",
+   "label": "Defender"
+  }
+ ]
+}

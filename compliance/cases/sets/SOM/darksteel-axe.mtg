@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.SOM.darksteel-axe";
+case = "Darksteel Axe equips for {2}, boosts its bearer by +2/+0, and survives an opponent's destroy effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Darksteel Axe", "equipment", "indestructible", "equip", "power"];
+covers = ["613.4c", "701.7a", "702.6a", "702.12b"];
+
+state {
+  mana B = { red: 1 };
+  mana A = { colorless: 2 };
+  card "Darksteel Axe" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $carrier { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $equipment ability printed 3 targeting $carrier;
+  A pass priority;
+  B cast "Smelt" as $probe targeting $equipment;
+}

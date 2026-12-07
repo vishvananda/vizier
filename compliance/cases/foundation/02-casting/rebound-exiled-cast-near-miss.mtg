@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.casting.rebound_exiled_cast_near_miss";
+case = "Staggershock cast from exile through Elkin Bottle does not rebound";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "rebound", "delayed-trigger", "casting", "exile"];
+covers = ["702.88a", "603.7", "601.2", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1e381361-7404-4654-bfb4-5ea65f6e4dce" as $bottle { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_draw { owner = B; zone = library; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw;
+    card oracle "056c3b7d-b603-40b8-8404-18c2eb7e7129" as $subject;
+  }
+  mana A = { red: 1, colorless: 5 };
+}
+
+actions {
+  A activate $bottle ability printed 1;
+  A cast $subject targeting B;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

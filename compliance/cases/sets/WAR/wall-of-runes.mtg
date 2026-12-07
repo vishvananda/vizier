@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.WAR.wall-of-runes";
+case = "Wall of Runes may put its scryed top card on the bottom on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Wall of Runes", "defender", "enters", "scry", "optional choice"];
+covers = ["603.2", "603.6a", "608.2c", "701.22a", "702.3a"];
+
+state {
+  mana A = { blue: 2 };
+  card "Wall of Runes" as $wall { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $top;
+  }
+  card "Wall of Runes" as $keeper { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $wall hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $wall choice 0 = ordered [$top];
+  A cast $keeper hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $keeper choice 0 = ordered [];
+}

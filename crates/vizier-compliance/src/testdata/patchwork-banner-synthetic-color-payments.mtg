@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.SLD.patchwork-banner";
+case = "Patchwork Banner names a creature type, buffs only your matching creatures, and makes spendable mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Patchwork Banner", "enters-the-battlefield", "creature-type", "anthem", "mana-ability"];
+covers = ["608.2c", "611.2a", "613.4", "605.1a"];
+
+definitions {
+  card @elf { name = "Patchwork Elf Witness"; types = [creature]; subtypes = [Elf]; power = 2; toughness = 3; }
+  card @goblin { name = "Patchwork Goblin Witness"; types = [creature]; subtypes = [Goblin]; power = 2; toughness = 3; }
+  card @payment { name = "Patchwork Green Mana Payment"; mana_cost = [colored green 1]; types = [instant]; oracle_text = "You gain 2 life."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Patchwork Banner" as $banner { owner = A; controller = A; zone = A.hand; }
+  card @elf as $ally_elf { owner = A; controller = A; zone = battlefield; }
+  card @goblin as $ally_goblin { owner = A; controller = A; zone = battlefield; }
+  card @elf as $opponent_elf { owner = B; controller = B; zone = battlefield; }
+  card @payment as $payment { owner = A; zone = A.hand; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $banner hold;
+  A pass priority;
+  B pass priority;
+  A choose for $banner choice 0 = Elf;
+  A activate $banner ability printed 3 producing green;
+  A cast $payment;
+}

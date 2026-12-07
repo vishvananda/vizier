@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Spidersilk Armor",
+  "oracle_id": "ad73e5eb-197c-45a3-9d20-a406ba126c79",
+  "collector_numbers": [
+    "273"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.effects.all_creatures_negative_modifier",
+    "foundation.effects.static_controller_modifier_live_scope",
+    "foundation.effects.static_controller_modifier_source_departure",
+    "foundation.effects.static_controller_reach_excludes_opponent",
+    "foundation.effects.static_controller_reach_source_departure"
+  ],
+  "set_cases": [
+    "set.MMQ.spidersilk-armor"
+  ]
+}

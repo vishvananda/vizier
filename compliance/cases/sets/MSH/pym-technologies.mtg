@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.MSH.pym-technologies";
+case = "Pym Technologies enters tapped, gains one life and pays for both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Pym Technologies", "land", "enters-tapped", "triggered-ability", "life", "activated-ability", "mana"];
+covers = ["305.1", "614.1c", "603.2", "605.1a", "106.4", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pym Technologies" as $source_green { owner = A; controller = A; zone = battlefield; }
+  card "Pym Technologies" as $source_blue { owner = A; controller = A; zone = battlefield; }
+  card "Pym Technologies" as $entry { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $entry;
+  A pass priority;
+  B pass priority;
+  A activate $source_green ability printed 3 producing green;
+  A cast "Willow Elf" as $green_spell;
+  A activate $source_blue ability printed 3 producing blue;
+  A cast "Fugitive Wizard" as $blue_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

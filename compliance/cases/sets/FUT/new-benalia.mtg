@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FUT.new-benalia";
+case = "New Benalia enters tapped, scries one, and pays spells with each printed mana option";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "New Benalia", "land", "enters", "scry", "mana"];
+covers = ["106.1", "305.1", "401.2", "603.2", "603.6a", "605.1a", "605.3b", "701.22a", "614.12"];
+
+
+state {
+  card "New Benalia" as $entered { owner = A; zone = A.hand; }
+  card "New Benalia" as $source0 { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Dispeller's Capsule" as $payment0 { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Island" as $first;
+  }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = ordered [];
+  A activate $source0 ability printed 3;
+  A cast $payment0 hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.living_metal.turn_without_object_change";
+case = "Living metal rechecks turn scope when neither Vehicle changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "living-metal", "turn", "type-change"];
+covers = ["702.161a", "613.1d"];
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $first { owner = A; controller = A; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card "Jetfire, Ingenious Scientist // Jetfire, Air Guardian" as $second { owner = B; controller = B; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

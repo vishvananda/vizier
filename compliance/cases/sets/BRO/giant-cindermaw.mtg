@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.BRO.giant-cindermaw";
+case = "Giant Cindermaw tramples and prevents both players gaining life until it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Giant Cindermaw", "trample", "life-gain"];
+covers = ["101.2", "119.3", "611.3b", "702.19a"];
+
+state {
+  mana A = { white: 2 };
+  mana B = { colorless: 1, black: 2, white: 2 };
+  card "Giant Cindermaw" as $cindermaw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$cindermaw] at B hold;
+  B block [$blocker -> $cindermaw];
+  A assign combat_damage from $cindermaw = [$blocker: 3, B: 1];
+  A cast "Healing Salve" as $blocked_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast "Healing Salve" as $blocked_b choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B cast "Bilbo's Deadly Slice" as $remove targeting $cindermaw;
+  A cast "Healing Salve" as $gain_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast "Healing Salve" as $gain_b choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

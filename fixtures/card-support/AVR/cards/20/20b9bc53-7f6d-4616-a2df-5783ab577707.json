@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Haunted Guardian",
+  "oracle_id": "20b9bc53-7f6d-4616-a2df-5783ab577707",
+  "collector_numbers": [
+    "216"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.AVR.haunted-guardian",
+    "set.AVR.haunted-guardian.defender",
+    "set.AVR.haunted-guardian.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AVR.haunted-guardian",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Construct\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.AVR.haunted-guardian.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.AVR.haunted-guardian.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

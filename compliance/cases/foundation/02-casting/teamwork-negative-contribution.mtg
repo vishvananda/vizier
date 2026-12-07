@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.teamwork.negative-contribution";
+case = "Teamwork negative contribution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "teamwork", "casting", "additional-cost"];
+covers = ["601.2b", "601.2f", "601.2h", "702.194"];
+
+
+state {
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2, white: 1 };
+  card oracle "8025313d-048d-4a43-bc01-22398939a7e7" as $subject { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $payer { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card oracle "758aeca5-6ef3-4463-a65a-66b39289cc86" as $second { owner = A; controller = A; zone = battlefield; }
+}
+actions { A cast $subject choosing { choice 0 = true; sacrifice = $payer; sacrifice = $second; target_group 1 = [$target]; }; }

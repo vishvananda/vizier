@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.alliance_near_misses";
+case = "Source entry, noncreature entry and opponent creature entry do not trigger Alliance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "alliance", "entry-trigger"];
+covers = ["207.2c", "603.2", "603.6a", "608.2c"];
+
+state {
+  mana A = { white: 1, colorless: 4 };
+  mana B = { green: 1, colorless: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Celebrity Fencer" as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A cast "Sol Ring" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Pouncing Cheetah" as $opponent hold;
+  B pass priority;
+  A pass priority;
+}

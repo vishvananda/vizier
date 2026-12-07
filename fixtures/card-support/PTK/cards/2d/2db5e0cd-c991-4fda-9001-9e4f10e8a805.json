@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Wei Elite Companions",
+  "oracle_id": "2db5e0cd-c991-4fda-9001-9e4f10e8a805",
+  "collector_numbers": [
+    "87"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers"
+  ],
+  "set_cases": [
+    "set.PTK.wei-elite-companions",
+    "set.PTK.wei-elite-companions.horsemanship"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.wei-elite-companions",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.PTK.wei-elite-companions.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    }
+  ]
+}

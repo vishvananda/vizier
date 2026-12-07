@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Arashin Cleric",
+  "oracle_id": "69bcdb42-c170-4848-b95b-f4621867d084",
+  "collector_numbers": [
+    "5"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.FRF.arashin-cleric",
+    "set.FRF.arashin-cleric.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FRF.arashin-cleric",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Cleric\", \"Human\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.FRF.arashin-cleric.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 3,
+        "pool": "{ white: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

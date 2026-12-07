@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.VOW.drogskol-infantry-drogskol-armaments";
+case = "Drogskol Armaments grants plus two plus two and is exiled when destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "disturb", "Aura", "+2/+2", "exile"];
+covers = ["702.146a", "303.4", "303.4a", "601.2b", "400.7", "613.4a"];
+
+state {
+  mana B = { blue: 2 };
+  card "Drogskol Infantry // Drogskol Armaments" as $countered { owner = A; zone = A.graveyard; }
+  card "Drogskol Infantry // Drogskol Armaments" as $front_dies { owner = A; controller = A; zone = battlefield; }
+  card "Drogskol Infantry // Drogskol Armaments" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Drogskol Infantry // Drogskol Armaments" as $subject { owner = A; zone = A.graveyard; }
+  card "Drogskol Infantry // Drogskol Armaments" as $subject2 { owner = A; zone = A.graveyard; }
+  card "Armored Warhorse" as $host { owner = A; controller = A; zone = battlefield; }
+  card "Armored Warhorse" as $host2 { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 13, colorless: 1, black: 2 };
+}
+
+actions {
+  A cast $countered face back targeting $host hold;
+  A pass priority;
+  B cast "Counterspell" as $counter_spell targeting $countered;
+  A cast "Bilbo's Deadly Slice" as $front_destruction targeting $front_dies;
+  A cast $subject face back targeting $host;
+  A cast $subject2 face back targeting $host2;
+  A cast "Demystify" as $destroy_aura targeting $subject2;
+}

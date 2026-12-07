@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Silent Observer",
+  "oracle_id": "c377c3e0-2b91-43c6-9f49-5dd6fbf94308",
+  "collector_numbers": [
+    "86"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.SOI.silent-observer",
+    "set.SOI.silent-observer.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOI.silent-observer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.SOI.silent-observer.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

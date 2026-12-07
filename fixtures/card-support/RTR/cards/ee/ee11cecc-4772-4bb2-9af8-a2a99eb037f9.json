@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Tenement Crasher",
+  "oracle_id": "ee11cecc-4772-4bb2-9af8-a2a99eb037f9",
+  "collector_numbers": [
+    "108"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.RTR.tenement-crasher",
+    "set.RTR.tenement-crasher.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RTR.tenement-crasher",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.RTR.tenement-crasher.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

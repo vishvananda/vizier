@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.FUT.logic-knot";
+case = "Logic Knot delves for X=3 and allows a spell when its controller pays exactly X using a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Logic Knot", "delve", "variable-cost", "counterspell"];
+covers = ["601.2h", "608.2b", "608.2c", "702.66", "107.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Logic Knot" as $knot { owner = A; zone = hand; }
+  card "Dwarven Trader" as $fodder0 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder1 { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $fodder2 { owner = A; zone = graveyard; }
+  mana A = { blue: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card "Island" as $payment_land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B cast "Lightning Bolt" as $bait_spell targeting A hold;
+  B pass priority;
+  A cast $knot as $counter hold choosing { variable x = 3; target_group 1 = [$bait_spell]; };
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+}

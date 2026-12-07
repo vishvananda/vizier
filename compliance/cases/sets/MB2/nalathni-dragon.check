@@ -1,0 +1,12 @@
+legal;
+$ground.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+B.life = 20;
+$three_activations.zone = battlefield;
+$three_activations.power = 1;
+$three_activations.toughness = 1;
+$four_activations.zone = A.graveyard;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

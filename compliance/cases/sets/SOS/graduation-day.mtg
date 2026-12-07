@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SOS.graduation-day";
+case = "Graduation Day independently targets a controlled creature for its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Graduation Day", "repartee", "cast", "target"];
+covers = ["207.2c", "601.2c", "603.2", "603.3", "611.2a"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Graduation Day" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Moss Monster" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Twiddle" as $spell targeting $target hold;
+  A choose for $subject choice 0 = $own;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $spell choice 0 = tap;
+}

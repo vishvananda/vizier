@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.TLA.mongoose-lizard";
+case = "Mongoose Lizard pings a planeswalker, Mountaincycles, and requires two blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Mongoose Lizard", "menace", "enters-battlefield", "damage", "Mountaincycling", "search"];
+covers = ["115.1a", "120.3a", "603.2", "608.2c", "509.1b", "702.111a", "702.29c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 6 };
+  card "Mongoose Lizard" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Mongoose Lizard" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Mongoose Lizard" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Jibbirik Omnivore" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Swordwise Centaur" as $second_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Taiga" as $mountain { owner = A; zone = library; }
+  card "Island" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 3;
+  A choose for $cycler choice 0 = $mountain;
+  A cast $entrant;
+  A choose for $entrant choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker, $second_blocker -> $attacker];
+}

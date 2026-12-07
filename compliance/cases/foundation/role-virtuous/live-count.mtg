@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.role_virtuous.live_count";
+case = "Virtuous bonus changes when a counted enchantment leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "role-token-virtuous", "parsed-oracle", "persistence:role-virtuous-live-count"];
+covers = ["111.10", "303.4", "613.4c", "704.5y"];
+
+state {
+  card oracle "97f9b82f-b3cf-44ff-9abc-2d92d7cbaa27" as $maker { owner = A; zone = hand; }
+  mana A = { white: 2, green: 1, colorless: 3 };
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $extra { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $maker;
+  A choose for $maker choice 0 = $host;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $destroy targeting $extra;
+}

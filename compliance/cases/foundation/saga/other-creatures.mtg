@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.saga.other_creatures";
+case = "Saga chapter I pumps other friendly creatures and excludes its source and opposing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "saga", "lore", "chapter", "persistence:saga-other-creatures"];
+covers = ["714.2", "714.3", "714.4", "704.5s"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  card oracle "8b4bfdc5-8c0a-40c3-abbf-ada4a536dc34" as $subject { owner = A; controller = A; zone = hand; }
+  card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

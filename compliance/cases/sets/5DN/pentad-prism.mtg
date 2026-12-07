@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.5DN.pentad-prism";
+case = "Pentad Prism enters with charge counters and spends them on any-color mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "set:5DN"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card "Pentad Prism" as $prism { owner = A; zone = hand; }
+  card "Walking Corpse" as $proof { owner = A; zone = hand; }
+  mana A = { green: 1, blue: 1 };
+}
+
+actions {
+  A cast $prism;
+  A activate $prism ability printed 2 producing white;
+  A activate $prism ability printed 2 producing black;
+  A cast $proof;
+}

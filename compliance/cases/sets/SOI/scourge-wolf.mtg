@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOI.scourge-wolf";
+case = "Scourge Wolf deals combat damage in both steps with four graveyard card types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Scourge Wolf", "first strike", "delirium", "double strike", "graveyard"];
+covers = ["205.2a", "510.4", "604.1", "613.4c", "702.4a", "702.4b", "702.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "fd74d0f6-bbe5-47f6-af15-a127489ca7f3" as $wolf {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { owner = A; zone = graveyard; }
+  card oracle "d08e9784-75f7-4164-ac48-d06160f8c56b" as $instant { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$wolf] at B;
+}

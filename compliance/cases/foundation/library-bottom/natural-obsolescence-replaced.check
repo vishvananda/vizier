@@ -1,0 +1,8 @@
+legal;
+$spell.zone = A.graveyard;
+$target.zone = exile;
+A.library.objects = [$bottom, $top];
+$ordinary_spell.zone = A.graveyard;
+$stolen.zone = B.library;
+B.library.objects = [$stolen, $b_top];
+stack.objects = [];

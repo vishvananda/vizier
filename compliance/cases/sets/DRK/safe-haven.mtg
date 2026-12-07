@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.DRK.safe-haven";
+case = "Safe Haven exiles a creature and returns it when its upkeep sacrifice is accepted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Safe Haven", "activated-ability", "exile", "linked", "return", "sacrifice", "targeting", "upkeep"];
+covers = ["115.1a", "503.1", "602.2b", "603.1", "603.2", "603.3", "608.2c", "610.3", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { colorless: 2 };
+  card "Safe Haven" as $haven {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $creature {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Island" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A activate $haven ability printed 1 targeting $creature;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $haven choice 0 = $haven;
+}

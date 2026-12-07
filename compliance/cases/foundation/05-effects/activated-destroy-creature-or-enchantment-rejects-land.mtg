@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.activated_destroy_creature_or_enchantment_rejects_land";
+case = "An activated creature-or-enchantment union rejects a noncreature land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "targeting", "destroy", "creature", "enchantment"];
+covers = ["115.1a", "602.2b", "608.2c", "701.7a"];
+
+state {
+  card "Ethersworn Adjudicator" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Glorious Anthem" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $land { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, white: 1, black: 1 };
+}
+
+actions {
+  A activate $first ability printed 2 targeting $land;
+}

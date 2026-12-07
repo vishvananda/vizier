@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Augmenting Automaton",
+  "oracle_id": "5ec0e58c-99b5-4ebf-8053-f59c30b86ef7",
+  "collector_numbers": [
+    "143"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.AER.augmenting-automaton",
+    "set.AER.augmenting-automaton.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.augmenting-automaton",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 1,
+        "subtypes": "[\"Construct\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.AER.augmenting-automaton.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 1,
+        "power": 1,
+        "power_change": 1,
+        "toughness": 1,
+        "toughness_change": 1
+      }
+    }
+  ]
+}

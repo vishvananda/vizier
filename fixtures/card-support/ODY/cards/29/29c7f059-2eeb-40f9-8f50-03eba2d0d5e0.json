@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Timberland Ruins",
+  "oracle_id": "29c7f059-2eeb-40f9-8f50-03eba2d0d5e0",
+  "collector_numbers": [
+    "330"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.land_enters_tapped_when_played",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.mana.basic_land_pays_for_spell",
+    "foundation.mana.multiple_sacrificed_mana_abilities",
+    "foundation.mana.sacrificed_mana_ability",
+    "foundation.mana.sacrificed_mana_ability_leaves_mana"
+  ],
+  "set_cases": [
+    "set.ODY.timberland-ruins"
+  ]
+}

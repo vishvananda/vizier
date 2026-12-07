@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BFZ.carrier-thrall";
+case = "Carrier Thrall creates an Eldrazi Scion that sacrifices itself for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient impact: composes existing source-death, CreateToken and token ability shapes.
+# Owner: vizier-magic token_creation and evaluator_token_creation; no representation change.
+# Positive proof: this set case; negative proof: foundation.dies_treasure.exiled
+# and foundation.dies_treasure.other_creature. PlayerView support unverified on this lane.
+tags = ["set:BFZ", "Carrier Thrall", "dies", "Eldrazi Scion", "sacrifice", "mana", "token"];
+covers = ["111.1", "603.2", "605.1a", "700.4"];
+
+state {
+  mana A = { colorless: 7, black: 4, blue: 1 };
+  card "Carrier Thrall" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card "Eldrazi Ravager" as $payment { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = A.library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Carrier Thrall" as $thrall { owner = A; controller = A; zone = battlefield; }
+  card "Murder" as $killer { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $killer targeting $thrall;
+  A cast "Murder" as $second_killer targeting $borrowed;
+  A activate $created_token_2 ability printed 1;
+  A cast $payment;
+  A cast "Reach Through Mists" as $draw_spell;
+}

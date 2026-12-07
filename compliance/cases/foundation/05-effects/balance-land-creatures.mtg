@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.effects.balance_land_creatures";
+case = "Balance counts creatures after the land sacrifices finish";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "APNAP", "choice", "land-creature", "ordering", "sacrifice", "simultaneous"];
+covers = ["101.4", "608.2c", "701.21a"];
+
+state {
+  card "Balance" as $balance { owner = A; controller = A; zone = hand; }
+  card "Dryad Arbor" as $a_keep {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dryad Arbor" as $a_first {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dryad Arbor" as $a_second {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $b_land { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $b_creature {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $balance hold;
+  A pass priority;
+  B pass priority;
+  A choose for $balance choice 0 = [$a_first, $a_second];
+}

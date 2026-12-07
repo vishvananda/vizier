@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.activated_keyword_mode_grants_flying";
+case = "An activated keyword mode grants the selected keyword until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "flying", "modal", "power-toughness"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "702.9b"];
+
+state {
+  card "Urza's Avenger" as $chooser {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dune Beetle" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $chooser ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $chooser choice 0 = 2;
+  A attack [$chooser] at B hold;
+  B block [$blocker -> $chooser];
+}

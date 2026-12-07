@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.INV.hunting-kavu";
+case = "Hunting Kavu taps to exile itself and a target nonflying creature attacking its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Hunting Kavu", "activated-ability", "attacking", "exile", "flying", "tap"];
+covers = ["302.6", "508.1c", "602.2b", "608.2c", "701.11a", "702.9a"];
+
+state {
+  card "Hunting Kavu" as $kavu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { colorless: 1, red: 1, green: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $kavu ability printed 1 targeting $attacker;
+}

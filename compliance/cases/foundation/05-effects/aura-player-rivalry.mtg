@@ -1,0 +1,62 @@
+compliance = 5;
+id = "foundation.effects.aura_player_rivalry";
+case = "Archnemesis punishes an attack on the enchanted opponent, then reattaches to a player who attacks its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:MSC", "Archnemesis", "Aura", "opponent", "attack", "life loss", "draw", "life gain", "reattach"];
+covers = ["303.4", "603.1", "603.2", "603.3", "608.2c", "701.17a", "119.3"];
+
+state {
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_A_7;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_B_7;
+  }
+  zone C.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve_C_7;
+  }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 15; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  card oracle "c408717c-e07b-484f-9c81-5666595adf81" as $aura { owner = A; zone = hand; }
+  card oracle "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350" as $a_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350" as $c_attacker { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $aura targeting B;
+  A attack [$a_attacker] at B;
+  B attack [] at A;
+  C attack [$c_attacker] at A;
+  A choose for $aura choice 0 = true;
+  A block [];
+  A attack [$a_attacker] at C;
+}

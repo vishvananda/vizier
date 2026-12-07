@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ZEN.aether-figment";
+case = "Aether Figment with kicker counters cannot be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "kicker", "entry-counters", "unblockable"];
+covers = ["601.2b", "614.1c", "509.1b", "702.33"];
+
+state {
+  card "Aether Figment" as $figment { owner = A; zone = hand; }
+  card "Fervor" as $haste { owner = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 5, blue: 1, green: 2 };
+}
+
+actions {
+  A cast $figment hold choosing { choice 0 = true; };
+  A pass priority; B pass priority;
+  A cast "Lure" as $lure targeting $figment;
+  A attack [$figment] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

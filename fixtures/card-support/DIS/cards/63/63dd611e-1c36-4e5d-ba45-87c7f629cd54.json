@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Rakdos Pit Dragon",
+  "oracle_id": "63dd611e-1c36-4e5d-ba45-87c7f629cd54",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_unblocked_hits_twice",
+    "foundation.effects.activated_mana_life_pump_repeats_expires",
+    "foundation.hellbent.static_empty",
+    "foundation.hellbent.static_nonempty",
+    "foundation.hellbent.static_refill"
+  ],
+  "set_cases": [
+    "set.DIS.rakdos-pit-dragon",
+    "set.DIS.rakdos-pit-dragon-ground-control"
+  ]
+}

@@ -1,0 +1,57 @@
+compliance = 3;
+id = "set.ALA.sarkhan-vol";
+case = "Sarkhan Vol pumps hasty attackers, steals and untaps a creature for a hasty attack, checks expiration across turns, then makes five flying Dragons";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Sarkhan Vol", "loyalty", "pump", "haste", "control", "untap", "create-token", "Dragon"];
+covers = ["306.5b", "606.3", "606.4", "606.5", "611.2a", "701.5", "702.10", "111.1", "111.2"];
+
+state {
+  mana A = { green: 2, red: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sarkhan Vol" as $sarkhan {
+    owner = A; controller = A; zone = battlefield;
+    counters = {"loyalty": 7};
+  }
+  card "Armored Warhorse" as $friendly { owner = A; controller = A; zone = battlefield; }
+  card "Blind Phantasm" as $target { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw_one { owner = A; zone = library; }
+  card "Forest" as $a_draw_two { owner = A; zone = library; }
+  card "Forest" as $b_draw_one { owner = B; zone = library; }
+  card "Forest" as $b_draw_two { owner = B; zone = library; }
+}
+
+actions {
+  A activate $sarkhan ability printed 1;
+  A attack [$friendly] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $sarkhan ability printed 2 hold creating $steal_activation choosing {
+    target_group 1 = [$target];
+  };
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $sarkhan ability printed 3;
+  A cast "Geistflame" as $loss_a targeting A;
+  A cast "Geistflame" as $loss_b targeting B;
+  A cast "Squall Line" as $flying_probe choosing { variable x = 1; };
+}

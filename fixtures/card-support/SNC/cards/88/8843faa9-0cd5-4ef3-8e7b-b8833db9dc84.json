@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Rooftop Nuisance",
+  "oracle_id": "8843faa9-0cd5-4ef3-8e7b-b8833db9dc84",
+  "collector_numbers": [
+    "57"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casualty.new_target",
+    "foundation.casualty.noncreature",
+    "foundation.casualty.noncreature_crewed_control",
+    "foundation.casualty.paid_one",
+    "foundation.casualty.paid_two",
+    "foundation.casualty.too_small",
+    "foundation.casualty.unpaid",
+    "foundation.turn.tap_next_untap_expires",
+    "foundation.turn.tap_next_untap_immediate",
+    "foundation.turn.tap_next_untap_skipped"
+  ],
+  "set_cases": [
+    "set.SNC.rooftop-nuisance"
+  ]
+}

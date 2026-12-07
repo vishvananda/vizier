@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Amphin Cutthroat",
+  "oracle_id": "e766a5eb-684b-4939-b164-6093d15600c9",
+  "collector_numbers": [
+    "43"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M12.amphin-cutthroat"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M12.amphin-cutthroat",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Rogue\", \"Salamander\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.ICE.reality-twist";
+case = "Reality Twist replaces mana from four basic land types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Reality Twist", "basic-land-type", "enchantment", "mana", "replacement-effect"];
+covers = ["305.6", "605.1a", "605.3a", "614.1", "614.12"];
+
+state {
+  mana A = {};
+  card "Reality Twist" as $twist { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $plains { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw_1 { owner = A; zone = library; }
+  card "Mountain" as $draw_2 { owner = A; zone = library; }
+  card "Mountain" as $draw_3 { owner = A; zone = library; }
+  card "Mountain" as $draw_4 { owner = A; zone = library; }
+  card "Mountain" as $draw_5 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $plains ability printed 1;
+  A activate $island ability printed 1;
+  A activate $swamp ability printed 1;
+  A activate $mountain ability printed 1;
+  A activate $forest ability printed 1;
+  A cast "Shock" as $red_spell targeting B;
+  A payment spend red from $plains;
+  A payment commit;
+  A cast "Reach Through Mists" as $blue_spell;
+  A payment spend blue from $island;
+  A payment commit;
+  A cast "Sprout" as $green_spell;
+  A payment spend green from $swamp;
+  A payment commit;
+  A cast "Healing Salve" as $white_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A payment spend white from $mountain;
+  A payment commit;
+  A cast "Dark Ritual" as $black_spell;
+  A payment spend black from $forest;
+  A payment commit;
+}

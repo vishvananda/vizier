@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.combat.vigilance_attacks_untapped";
+case = "A creature with vigilance attacks without becoming tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "vigilance", "class-template"];
+covers = ["508.1f", "702.20a", "702.20b"];
+
+template {
+  subject @vigilant from "Steadfast Guard";
+}
+
+state {
+  player B { life = 20; }
+  card @vigilant as $vigilant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$vigilant] at B hold;
+  A pass priority;
+  B pass priority;
+}

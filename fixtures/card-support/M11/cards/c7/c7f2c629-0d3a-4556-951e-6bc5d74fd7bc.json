@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Quag Sickness",
+  "oracle_id": "c7f2c629-0d3a-4556-951e-6bc5d74fd7bc",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_swamp_count_changes_with_land_departure",
+    "foundation.effects.attached_swamp_count_includes_nonbasic",
+    "foundation.effects.attached_swamp_count_source_controller",
+    "foundation.effects.attached_swamp_count_stacks_and_kills",
+    "foundation.effects.attached_swamp_count_zero_ignores_opponent"
+  ],
+  "set_cases": [
+    "set.M11.quag-sickness"
+  ]
+}

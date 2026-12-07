@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.effects.aura_shared_type_expires";
+case = "Crown of Ascension's shared flying grant ends at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules", "attachment", "printed-witness"];
+covers = ["303.4", "602.2b", "608.2c", "611.2a", "702.9a", "514.2"];
+
+# Recipient impact: supported printed attachment, sacrifice action, and end-of-turn duration.
+# Crown of Ascension's existing set and foundation cases cover the shared-type grant; this
+# case observes that the enchanted and shared creatures lose flying after cleanup.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 2, colorless: 1 };
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $a1; card "Urza's Bauble" as $a2;
+    card "Urza's Bauble" as $a3; card "Urza's Bauble" as $a4;
+    card "Urza's Bauble" as $a5; card "Urza's Bauble" as $a6;
+  }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $b1; card "Urza's Bauble" as $b2;
+    card "Urza's Bauble" as $b3; card "Urza's Bauble" as $b4;
+    card "Urza's Bauble" as $b5; card "Urza's Bauble" as $b6;
+  }
+  card "Crown of Ascension" as $aura { owner = A; controller = A; zone = hand; }
+  card "Selesnya Guildmage" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Vedalken Entrancer" as $shared { owner = B; controller = B; zone = battlefield; }
+  card "Catacomb Slug" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $source;
+  A activate $aura ability printed 3;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast "Fault Line" as $probe choosing { variable x = 1; };
+}

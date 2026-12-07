@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.craft.tithing_blade_entry_sacrifice";
+case = "Tithing Blade collects each opponent’s single creature sacrifice in turn order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "multiplayer", "boundary:recipient-root-order", "persistence:tithing-blade-apnap"];
+covers = ["101.4", "101.4b", "603.6a", "608.2d", "609.3", "701.21a"];
+
+state {
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "883a4180-9ede-4249-a4b8-3a29c998fb63" as $blade { owner = A; zone = hand; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $own { owner = A; zone = battlefield; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $b_pay { owner = B; zone = battlefield; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $b_keep { owner = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_land { owner = B; zone = battlefield; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $c_pay { owner = C; zone = battlefield; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $c_keep { owner = C; zone = battlefield; }
+}
+actions {
+  A cast $blade hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  B choose for $blade choice 0 = [$b_pay];
+  checkpoint;
+  C choose for $blade choice 0 = [$c_pay];
+}

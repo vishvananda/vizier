@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.STX.leech-fanatic";
+case = "Leech Fanatic gains life equal to its combat damage during its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Leech Fanatic", "lifelink", "during-your-turn", "combat-damage"];
+covers = ["120.3", "119.3", "702.15a", "611.3a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 10; }
+  player B { life = 20; }
+  card "Leech Fanatic" as $leech { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leech Fanatic" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Leech Fanatic" as $defender { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$leech, $other] at B hold;
+  B block [$defender -> $leech];
+  A pass priority;
+  B pass priority;
+}

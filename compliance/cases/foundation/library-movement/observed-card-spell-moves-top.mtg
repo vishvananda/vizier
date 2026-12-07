@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_movement.observed_card_spell_moves_top";
+case = "Eye Spy moves only the inspected top card of the targeted library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-information", "optional", "zone-move", "boundary:recipient-root-order", "persistence:observed-card-spell-moves-top"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { blue: 1 };
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lower;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $top;
+  }
+}
+
+actions {
+  A cast oracle "0fef3f4f-18b6-452c-a634-c870709abcf5" as $source targeting B;
+  checkpoint;
+  A choose for $source choice 0 = [$top];
+}

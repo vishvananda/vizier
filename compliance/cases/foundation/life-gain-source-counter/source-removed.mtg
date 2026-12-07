@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.life_gain_source_counter.source_removed";
+case = "A queued life gain trigger cannot counter its source after it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life-gain", "counter", "trigger"];
+covers = ["118.9", "603.2", "122.1"];
+
+state {
+  mana A = { colorless: 2, black: 2, green: 1 };
+  card "Ajani's Pridemate" as $subject { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Vital Surge" as $gift hold;
+  A pass priority; B pass priority;
+  A cast "Bilbo's Deadly Slice" as $removal targeting $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

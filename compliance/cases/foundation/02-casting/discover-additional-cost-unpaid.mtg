@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.casting.discover_additional_cost_unpaid";
+case = "Discover stops at an equal-value spell with no legal target and puts it in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "discover"];
+covers = ["701.57", "601.2", "603.3", "608.2"];
+
+state {
+  player A { life = 2; }
+  card oracle "56f5ed8d-ef53-4766-9ef3-1e24a10e267b" as $subject { owner = A; controller = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $legal_land { owner = B; zone = battlefield; }
+  card oracle "03ce2235-50d9-4f67-b588-166b9b37c664" as $legal_creature { owner = B; zone = battlefield; }
+  mana A = { colorless: 5 };
+  zone A.library bottom_to_top {
+    card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $untouched; card oracle "a9e33138-e1c0-4b69-b868-1ce8493c073d" as $hit; card oracle "017568ea-613f-4057-9a8d-61b087d6dc92" as $expensive; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land;
+  }
+}
+
+actions {
+  A activate $subject ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+}

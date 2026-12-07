@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.casting.aftermath_fizzled";
+case = "Generic aftermath fizzled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "aftermath"];
+covers = ["702.127a", "709.3", "601.2", "614.1"];
+
+definitions {
+  card @artifact { name = "Generic Aftermath Target"; types = [artifact]; }
+  card @remove { name = "Generic Target Removal"; types = [instant]; oracle_text = "Exile target artifact."; }
+}
+
+state {
+  card "Generic Beginning // Generic Targeted Aftermath" as $subject { owner = A; zone = graveyard; }
+  mana A = { blue: 1, green: 1 };
+  card @artifact as $artifact { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$artifact]; };
+  A pass priority;
+  B cast @remove as $remove targeting $artifact;
+  A pass priority;
+  B pass priority;
+}

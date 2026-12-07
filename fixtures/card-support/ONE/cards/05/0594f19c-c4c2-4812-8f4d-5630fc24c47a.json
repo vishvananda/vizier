@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Swooping Lookout",
+  "oracle_id": "0594f19c-c4c2-4812-8f4d-5630fc24c47a",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.ONE.swooping-lookout",
+    "set.ONE.swooping-lookout.flying",
+    "set.ONE.swooping-lookout.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ONE.swooping-lookout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Construct\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ONE.swooping-lookout.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ONE.swooping-lookout.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

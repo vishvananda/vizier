@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RTR.dreg-mangler";
+case = "Dreg Mangler has haste and scavenges for counters equal to its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Dreg Mangler", "haste", "scavenge", "+1/+1 counters"];
+covers = ["702.10", "702.97a", "602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dreg Mangler" as $mangler { owner = A; controller = A; zone = A.graveyard; }
+  card "Dreg Mangler" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 2, green: 2, colorless: 4 };
+}
+
+actions {
+  A activate $mangler ability printed 2 targeting $target;
+  A pass priority; B pass priority;
+  A attack [$haste] at B hold;
+  B block [];
+}

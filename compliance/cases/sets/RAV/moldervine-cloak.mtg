@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.RAV.moldervine-cloak";
+case = "Moldervine Cloak pumps only its enchanted creature and dredge may be declined before replacing a later draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Moldervine Cloak", "aura", "enchanted-creature", "power", "toughness", "dredge", "draw", "mill"];
+covers = ["303.4a", "702.5a", "613.4a", "702.52a", "702.52b", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, colorless: 2, blue: 2 };
+  card "Moldervine Cloak" as $cloak { owner = A; controller = A; zone = A.hand; }
+  card "Moldervine Cloak" as $dredge { owner = A; controller = A; zone = A.graveyard; }
+  card "Balduvian Bears" as $host { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $decline { owner = A; zone = A.hand; }
+  card "Reach Through Mists" as $draw { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $card0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $cloak targeting $host;
+  A pass priority; B pass priority;
+  A cast $decline targeting A hold;
+  A pass priority; B pass priority;
+  A choose for $dredge choice 0 = false;
+  A cast $draw targeting A hold;
+  A pass priority; B pass priority;
+  A choose for $dredge choice 0 = true;
+}

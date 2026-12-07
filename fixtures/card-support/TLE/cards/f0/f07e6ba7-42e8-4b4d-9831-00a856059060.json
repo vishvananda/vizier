@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Warship Scout",
+  "oracle_id": "f07e6ba7-42e8-4b4d-9831-00a856059060",
+  "collector_numbers": [
+    "244",
+    "285"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.TLE.warship-scout"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.warship-scout",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

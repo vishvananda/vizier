@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.tempest_efreet_empty_hand";
+case = "An empty hand preserves the sacrificed source ownership and owner graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Tempest Efreet", "activated-ability", "ante", "hand", "life", "owner", "random", "sacrifice", "targeting"];
+covers = ["118.12", "400.7", "602.2b", "608.2c", "701.17a"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 1 };
+  card "Tempest Efreet" as $efreet {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $ante_setup {
+    owner = A; controller = A; zone = ante;
+  }
+}
+
+actions {
+  A activate $efreet ability printed 2 targeting B;
+  B payment cancel;
+}

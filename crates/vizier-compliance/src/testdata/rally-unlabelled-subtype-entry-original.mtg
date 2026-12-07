@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.rally_unlabelled_subtype_entry";
+case = "The source-or-subtype entry rule also works without its ability word and with historic wording";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "rally", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c", "611.2a"];
+
+definitions {
+  card @source { name = "Generic Rally Observer"; types = [creature]; subtypes = [human]; power = 2; toughness = 4; oracle_text = "Whenever this creature or another Elf you control enters, each opponent loses 2 life and you gain 3 life."; }
+  card @elf { name = "Generic Elf"; types = [creature]; subtypes = [elf]; power = 1; toughness = 2; }
+  card @ally { name = "Generic Entering Ally"; types = [creature]; subtypes = [ally]; power = 1; toughness = 2; abilities { keyword flash; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @source as $source { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast @elf as $elf hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast @ally as $wrong hold;
+  A pass priority; B pass priority;
+}

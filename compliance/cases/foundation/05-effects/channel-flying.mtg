@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.channel_flying";
+case = "A discarded source grants flying so the target avoids ground damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["channel", "activated-ability", "discard"];
+covers = ["207.2c", "113.6j", "602.2b", "701.9a", "611.2a"];
+
+
+state {
+  card oracle "5fa542e5-d3a7-45d3-ac1d-32546fbfe784" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { blue: 1, red: 2, colorless: 3 };
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 targeting $target;
+  A cast oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $damage choosing { variable x = 3; };
+}

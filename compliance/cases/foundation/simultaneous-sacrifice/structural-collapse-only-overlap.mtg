@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.simultaneous_sacrifice.structural_collapse_only_overlap";
+case = "Structural Collapse sacrifices an artifact land once when it is the only eligible permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "simultaneous-sacrifice"];
+covers = ["608.2d", "609.3", "701.21a"];
+
+state {
+  mana A = { red: 1, colorless: 5 };
+  card oracle "de97ec82-d09d-440e-8c7d-a3f0fb552418" as $subject { owner = A; zone = hand; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $artifact_land { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $subject targeting B hold;
+  A pass priority; B pass priority;
+}

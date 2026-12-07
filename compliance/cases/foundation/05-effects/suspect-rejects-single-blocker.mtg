@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.suspect_rejects_single_blocker";
+case = "Suspecting grants menace to a generic subject";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+
+
+state {
+  mana A = { blue: 4, colorless: 5 };
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $pending { owner = A; zone = hand; }
+  card oracle "020503f5-0915-4cd5-a617-1c7bde045e10" as $mark { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $pending hold;
+  A cast $mark choosing { target_group 1 = [$pending]; target_group 2 = [$subject]; };
+  A payment cancel;
+  A attack [$subject] at B hold;
+  B block [$blocker -> $subject];
+}

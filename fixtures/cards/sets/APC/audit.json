@@ -1,0 +1,3207 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 101,
+    "evidence_manifest": 1
+  },
+  "card_count": 143,
+  "status_counts": {
+    "parsed": 65,
+    "unsupported": 78
+  },
+  "cards": [
+    {
+      "name": "Aether Mutation",
+      "oracle_id": "6697fe5b-90ac-4321-aa2f-cdc6ec283cb4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ana Disciple",
+      "oracle_id": "f543dfcd-015e-48bc-851d-08002d0241fa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ana Sanctuary",
+      "oracle_id": "51f17fe1-1cf7-4362-b9a2-8ec225d41b03",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Anavolver",
+      "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "casting cost has no unique matching source clause",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Angelfire Crusader",
+      "oracle_id": "1a587b8d-fcb4-47ca-9689-610897117166",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Battlefield Forge",
+      "oracle_id": "6b75b94e-83b7-457e-ac41-7ca90b5a59aa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloodfire Colossus",
+      "oracle_id": "cc59e28a-eda3-468c-a31b-73e4b615f953",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloodfire Dwarf",
+      "oracle_id": "ff42551a-a08e-4d0c-a5b1-d1c1bbff4915",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloodfire Infusion",
+      "oracle_id": "d5bd7c0b-c412-47ed-afb8-1a9ba04be77c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloodfire Kavu",
+      "oracle_id": "a12880c4-1987-42af-8595-0b88981e1091",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bog Gnarr",
+      "oracle_id": "537ebea5-f805-4f78-9151-58eb43c4a62d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Brass Herald",
+      "oracle_id": "ea9b2e3d-2de4-4cde-b233-6d0ba5797c20",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Captain's Maneuver",
+      "oracle_id": "a8b93d4d-bb67-4063-ac6d-7775be1b1f10",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Caves of Koilos",
+      "oracle_id": "33de01e9-ce5a-42d4-afcb-343cd54a6d80",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ceta Disciple",
+      "oracle_id": "1f085c2d-bd1b-4889-882f-367e0e970f44",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ceta Sanctuary",
+      "oracle_id": "45c4e67c-e452-41c5-8baa-050819a1321f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Cetavolver",
+      "oracle_id": "3ae86510-f828-48f8-adab-759df4b5544e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "casting cost has no unique matching source clause",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Coalition Flag",
+      "oracle_id": "b45a0a2f-39fd-47b9-bc9d-3d4321b377d3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Coalition Honor Guard",
+      "oracle_id": "c95cebf7-c28c-4453-b5e4-e895d621f290",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Coastal Drake",
+      "oracle_id": "d4220231-e9ac-4390-8c7b-979549b26d33",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Consume Strength",
+      "oracle_id": "53fd9fb1-c28f-4d73-bf98-94cdab418f21",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Cromat",
+      "oracle_id": "376601b6-fe51-4e2d-8ec6-98f965d649a3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dead Ringers",
+      "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Death Grasp",
+      "oracle_id": "a2335149-d2db-48c1-9699-0df8ce12d4dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Death Mutation",
+      "oracle_id": "6f705338-b00b-4a6d-924f-443e7c5670b7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dega Disciple",
+      "oracle_id": "c6c53277-daad-4aa3-b29a-11378d550651",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dega Sanctuary",
+      "oracle_id": "75c626fb-9dfc-4a94-b59f-f0e45c7b2f56",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Degavolver",
+      "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "casting cost has no unique matching source clause",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Desolation Angel",
+      "oracle_id": "87f82107-eaba-484a-800d-e61a0cc5e1f2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Desolation Giant",
+      "oracle_id": "c23aaf6d-151e-481a-a345-ca00c14940d1",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Diversionary Tactics",
+      "oracle_id": "880367e4-50b9-49d0-b596-d462d9b42855",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Divine Light",
+      "oracle_id": "924bf3bb-9f06-4a2c-a17f-3fe11551bcf2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dodecapod",
+      "oracle_id": "2c189e3b-90d3-49b4-bebe-a4f14c8a275b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dragon Arch",
+      "oracle_id": "fdf21a39-7392-49b1-b9c4-ee8122631cab",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dwarven Landslide",
+      "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dwarven Patrol",
+      "oracle_id": "4369adc8-d8e0-4d51-b2a9-7e4a8dfd9f8f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ebony Treefolk",
+      "oracle_id": "04683bd7-b100-4fc8-8165-316c5508c255",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Emblazoned Golem",
+      "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Enlistment Officer",
+      "oracle_id": "e9517fc3-d1bc-42f7-b052-9f629b302735",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Evasive Action",
+      "oracle_id": "4543a99d-eefa-470d-976d-11250524ae28",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "False Dawn",
+      "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Fervent Charge",
+      "oracle_id": "6226db2b-d1a8-4c41-b802-67d3f65d2ca3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Fire // Ice",
+      "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Flowstone Charger",
+      "oracle_id": "a19e0a7f-d356-4d2c-8414-70a40ce18674",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Foul Presence",
+      "oracle_id": "16f3a09f-e29b-4fb5-95ed-d76ad550c2ad",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fungal Shambler",
+      "oracle_id": "9991941e-436f-42d4-8b0c-1ee84234774b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Balance",
+      "oracle_id": "5aadbd03-c459-4893-aa1b-efcf193faa1b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Skyfolk",
+      "oracle_id": "dd0da475-55d0-462e-bfac-6eeb5d39a099",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gerrard Capashen",
+      "oracle_id": "27521e70-3a1f-4819-a111-c38216ffe7c3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Gerrard's Verdict",
+      "oracle_id": "670b5dfb-ffdf-43ed-acc3-855006e352fc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Glade Gnarr",
+      "oracle_id": "1a42fd1d-a2c3-40c4-8c34-7a3559aa9caf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Goblin Legionnaire",
+      "oracle_id": "582fdfbe-c5fe-45d0-b3ff-e66db5183725",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Goblin Ringleader",
+      "oracle_id": "4100e486-0d27-436c-8429-76bc2c1a26ab",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Trenches",
+      "oracle_id": "b43f40e6-c0ad-4a12-b75d-f2ba12629bfe",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Grave Defiler",
+      "oracle_id": "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Guided Passage",
+      "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Haunted Angel",
+      "oracle_id": "437be0ad-2dd1-42c8-bf62-5af95228b2f8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Helionaut",
+      "oracle_id": "8d4de785-20e9-430e-8df1-f39dac0ef07d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ice Cave",
+      "oracle_id": "c532ecd2-feeb-41f5-bda0-b05e86f86a45",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Illuminate",
+      "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "casting cost has no unique matching source clause",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Illusion // Reality",
+      "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Index",
+      "oracle_id": "613b824e-39d1-4c6e-a19c-c915abdc860b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jaded Response",
+      "oracle_id": "23917517-7561-45b3-b156-77cd2f340466",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Jilt",
+      "oracle_id": "382bc554-d170-4c19-82dd-829f254e855e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Jungle Barrier",
+      "oracle_id": "dcf65293-14a0-46a5-a0b0-ca2b7fda8bef",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kavu Glider",
+      "oracle_id": "425050a7-41d2-4850-bb45-3a83275d3c50",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kavu Howler",
+      "oracle_id": "635c0a7d-d832-4c10-a5f0-9cde19152cbb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kavu Mauler",
+      "oracle_id": "6ffbcaba-5437-4fb6-a2d6-e94b1e6dc1d2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Last Caress",
+      "oracle_id": "620b13cf-b8ea-48b7-8300-3c48390e32e3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Last Stand",
+      "oracle_id": "4d2a465e-9ebd-4002-b6cd-e0eab08bad54",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Lay of the Land",
+      "oracle_id": "cedc52eb-66a6-4b43-87f1-9bb9f4d4871e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Legacy Weapon",
+      "oracle_id": "aa1a248d-2f76-4f15-b065-08f299af07b9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Life // Death",
+      "oracle_id": "d476f4b3-db63-4756-ab76-4b35f63c2825",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Lightning Angel",
+      "oracle_id": "2be85439-4606-4e1e-8be7-56d9e31f77c4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Living Airship",
+      "oracle_id": "3bcead90-f7be-4fba-84e7-3d7c788a8b64",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Llanowar Dead",
+      "oracle_id": "3a48541a-240b-4406-945c-1d0d032eca25",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Llanowar Wastes",
+      "oracle_id": "32116127-cf96-4a1b-8896-a1ebc087b597",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Manacles of Decay",
+      "oracle_id": "69095c25-6ae6-42f5-9c3d-1d8f86f03fae",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Martyrs' Tomb",
+      "oracle_id": "a0baa9eb-0b1e-4d90-a7a1-f7102f575467",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mask of Intolerance",
+      "oracle_id": "990d4798-3f59-462d-952c-777da5af1c41",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mind Extraction",
+      "oracle_id": "0077740a-528b-4ee3-b331-fac321b95302",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast casting cost or spell body",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Minotaur Illusionist",
+      "oracle_id": "ee5fc6e9-0c10-4015-8853-dd1f33dcc27e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Minotaur Tactician",
+      "oracle_id": "197fd850-0a08-4e82-9249-a8d719436f77",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mournful Zombie",
+      "oracle_id": "f0ed2cf1-7bd4-4586-a682-fd588632cb3d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mystic Snake",
+      "oracle_id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Necra Disciple",
+      "oracle_id": "ef85a5eb-9cde-47b7-97e4-daa9aa9d4676",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Necra Sanctuary",
+      "oracle_id": "2586a59d-8501-4c22-9d69-f4bf91de7024",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Necravolver",
+      "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "casting cost has no unique matching source clause",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Night // Day",
+      "oracle_id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Order // Chaos",
+      "oracle_id": "bc540259-459d-4561-9268-c4f323ea62d2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Orim's Thunder",
+      "oracle_id": "380429d5-82db-449c-b9b9-3e82ab987972",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Overgrown Estate",
+      "oracle_id": "4d52c4a5-e5c8-4fb4-be50-78d5482dd1ae",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Penumbra Bobcat",
+      "oracle_id": "f0787397-8edb-4794-8ee1-22f97a057be8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Penumbra Kavu",
+      "oracle_id": "0abcf934-2552-4885-bbe7-38d93ce0e642",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Penumbra Wurm",
+      "oracle_id": "abccb19f-098b-4453-b7bc-838ad5914ebe",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pernicious Deed",
+      "oracle_id": "62e44e0d-eda0-4275-8367-49dab9a087c3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Arena",
+      "oracle_id": "ee579a32-a048-4335-b966-231ba731cdea",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Phyrexian Gargantua",
+      "oracle_id": "a3925dfd-62b0-44ef-8545-7bee92cad5a2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Phyrexian Rager",
+      "oracle_id": "e409c9be-0c9a-43c3-adb4-8c47afc1d551",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Planar Despair",
+      "oracle_id": "1ba36042-8902-4abb-a4ae-a8d26d81a0de",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Powerstone Minefield",
+      "oracle_id": "3a8a67ad-e4ff-4b55-9976-a2f13cc9b41b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Prophetic Bolt",
+      "oracle_id": "d5e4bf5e-1a66-4315-8c82-640c27977b88",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Putrid Warrior",
+      "oracle_id": "6ec24c24-7e87-4c12-b94e-3cd5b184beb5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Quagmire Druid",
+      "oracle_id": "560e1e81-6675-4d08-8e82-cdf1abd4b3d0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Quicksilver Dagger",
+      "oracle_id": "5c77bf76-bb0f-4e44-babe-0e7b7b555e1f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Raka Disciple",
+      "oracle_id": "88c5a681-4095-4e37-9149-002bcbaf4c0b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Raka Sanctuary",
+      "oracle_id": "0b085c90-95df-4823-ba67-9eb398b1ec94",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Rakavolver",
+      "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "casting cost has no unique matching source clause",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Razorfin Hunter",
+      "oracle_id": "45baa5d1-79aa-4583-b938-0d5feaa5aa0c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Reef Shaman",
+      "oracle_id": "4ad870b2-133c-4229-84a8-f91e4c62fcd0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Savage Gorilla",
+      "oracle_id": "6c876a57-c567-4d26-8ab6-a9c051e83ace",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shield of Duty and Reason",
+      "oracle_id": "1c64ab87-1da1-4b07-a3f2-73631ae3d501",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shimmering Mirage",
+      "oracle_id": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shivan Reef",
+      "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Smash",
+      "oracle_id": "1602f8c7-fe00-4bc9-b4fc-b26b7223ac75",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Soul Link",
+      "oracle_id": "bb81aa50-49db-4743-85fc-6b4d9ed29bc6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Spectral Lynx",
+      "oracle_id": "b5187725-9a39-433c-ae09-eccd6111574c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Spiritmonger",
+      "oracle_id": "3913c7f2-86b7-4dd4-84a6-9bd4c1c66781",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Squee's Embrace",
+      "oracle_id": "095f8dac-15b8-4c28-ae33-6dc71152bcc7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Squee's Revenge",
+      "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Standard Bearer",
+      "oracle_id": "1d6e9716-8c3c-443d-afd8-68d0d6c469a5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Strength of Night",
+      "oracle_id": "0045cf16-86dd-4417-ae36-88ca63b30c26",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Suffocating Blast",
+      "oracle_id": "2a9d9433-7b0f-45a3-88aa-9fd7e410c224",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Suppress",
+      "oracle_id": "b39651ad-1c05-45f8-b036-536c4d7324c0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sylvan Messenger",
+      "oracle_id": "ba310102-8272-4d64-a00b-9e7346cb5f46",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Symbiotic Deployment",
+      "oracle_id": "a6872d7a-b647-4baf-bd1e-06707ccbb71a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tahngarth's Glare",
+      "oracle_id": "390cbc61-6291-4e7d-b262-4de57c827702",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Temporal Spring",
+      "oracle_id": "1d7a4e9c-b3c9-421e-b5f4-82d51d7d5125",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tidal Courier",
+      "oracle_id": "b0a0c17b-87c8-4610-adca-5e7f5ced49f6",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Path",
+      "oracle_id": "a9595011-8ddb-403a-ba35-5a79d346557e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tundra Kavu",
+      "oracle_id": "b0b7d88b-694b-4bbe-888d-05245e7d1c3e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Unnatural Selection",
+      "oracle_id": "0be10525-09dc-4970-b495-2db7d4d3c3e7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Urborg Elf",
+      "oracle_id": "9c382817-5c62-44ff-8f29-d283e65712a1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Urborg Uprising",
+      "oracle_id": "882d3be7-1c0f-4d2b-8f2e-32369488ef82",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vindicate",
+      "oracle_id": "63c1ac21-e3d8-40c2-8c09-3f31c52992ef",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vodalian Mystic",
+      "oracle_id": "c7feecf0-5229-4c12-806a-16c9ab38e147",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Whirlpool Drake",
+      "oracle_id": "aef9fcf0-b755-40f6-821d-836ae1b5497a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Whirlpool Rider",
+      "oracle_id": "13a3f2c1-0454-4661-a462-542254f8360d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Whirlpool Warrior",
+      "oracle_id": "b7a1c54b-bb2f-4423-865a-ad114cd18c76",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Wild Research",
+      "oracle_id": "d4721c7e-1a55-42cf-99c9-9118e386f48b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Yavimaya Coast",
+      "oracle_id": "40b36bc6-c185-4bda-99e7-0118953c2c97",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yavimaya's Embrace",
+      "oracle_id": "d5cb0370-a6f0-40c0-8b8f-553fca23778d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Zombie Boa",
+      "oracle_id": "c4949d62-c2f9-4425-a77e-444824955ecc",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "unsupported oracle ast operands",
+          "semantic_fragments": [
+            "ability:unsupported_syntax"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast operands",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 71,
+      "complete_unlock_count": 71,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 78095,
+      "blocked_cards": [
+        {
+          "name": "Aether Mutation",
+          "oracle_id": "6697fe5b-90ac-4321-aa2f-cdc6ec283cb4"
+        },
+        {
+          "name": "Ana Sanctuary",
+          "oracle_id": "51f17fe1-1cf7-4362-b9a2-8ec225d41b03"
+        },
+        {
+          "name": "Brass Herald",
+          "oracle_id": "ea9b2e3d-2de4-4cde-b233-6d0ba5797c20"
+        },
+        {
+          "name": "Captain's Maneuver",
+          "oracle_id": "a8b93d4d-bb67-4063-ac6d-7775be1b1f10"
+        },
+        {
+          "name": "Ceta Sanctuary",
+          "oracle_id": "45c4e67c-e452-41c5-8baa-050819a1321f"
+        },
+        {
+          "name": "Consume Strength",
+          "oracle_id": "53fd9fb1-c28f-4d73-bf98-94cdab418f21"
+        },
+        {
+          "name": "Cromat",
+          "oracle_id": "376601b6-fe51-4e2d-8ec6-98f965d649a3"
+        },
+        {
+          "name": "Dead Ringers",
+          "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160"
+        },
+        {
+          "name": "Death Mutation",
+          "oracle_id": "6f705338-b00b-4a6d-924f-443e7c5670b7"
+        },
+        {
+          "name": "Dega Sanctuary",
+          "oracle_id": "75c626fb-9dfc-4a94-b59f-f0e45c7b2f56"
+        },
+        {
+          "name": "Desolation Angel",
+          "oracle_id": "87f82107-eaba-484a-800d-e61a0cc5e1f2"
+        },
+        {
+          "name": "Desolation Giant",
+          "oracle_id": "c23aaf6d-151e-481a-a345-ca00c14940d1"
+        },
+        {
+          "name": "Divine Light",
+          "oracle_id": "924bf3bb-9f06-4a2c-a17f-3fe11551bcf2"
+        },
+        {
+          "name": "Dodecapod",
+          "oracle_id": "2c189e3b-90d3-49b4-bebe-a4f14c8a275b"
+        },
+        {
+          "name": "Dragon Arch",
+          "oracle_id": "fdf21a39-7392-49b1-b9c4-ee8122631cab"
+        },
+        {
+          "name": "Dwarven Landslide",
+          "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054"
+        },
+        {
+          "name": "Dwarven Patrol",
+          "oracle_id": "4369adc8-d8e0-4d51-b2a9-7e4a8dfd9f8f"
+        },
+        {
+          "name": "Emblazoned Golem",
+          "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8"
+        },
+        {
+          "name": "Enlistment Officer",
+          "oracle_id": "e9517fc3-d1bc-42f7-b052-9f629b302735"
+        },
+        {
+          "name": "Evasive Action",
+          "oracle_id": "4543a99d-eefa-470d-976d-11250524ae28"
+        },
+        {
+          "name": "False Dawn",
+          "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4"
+        },
+        {
+          "name": "Fervent Charge",
+          "oracle_id": "6226db2b-d1a8-4c41-b802-67d3f65d2ca3"
+        },
+        {
+          "name": "Fire // Ice",
+          "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a"
+        },
+        {
+          "name": "Fungal Shambler",
+          "oracle_id": "9991941e-436f-42d4-8b0c-1ee84234774b"
+        },
+        {
+          "name": "Gaea's Balance",
+          "oracle_id": "5aadbd03-c459-4893-aa1b-efcf193faa1b"
+        },
+        {
+          "name": "Gerrard Capashen",
+          "oracle_id": "27521e70-3a1f-4819-a111-c38216ffe7c3"
+        },
+        {
+          "name": "Gerrard's Verdict",
+          "oracle_id": "670b5dfb-ffdf-43ed-acc3-855006e352fc"
+        },
+        {
+          "name": "Goblin Ringleader",
+          "oracle_id": "4100e486-0d27-436c-8429-76bc2c1a26ab"
+        },
+        {
+          "name": "Grave Defiler",
+          "oracle_id": "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99"
+        },
+        {
+          "name": "Guided Passage",
+          "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93"
+        },
+        {
+          "name": "Haunted Angel",
+          "oracle_id": "437be0ad-2dd1-42c8-bf62-5af95228b2f8"
+        },
+        {
+          "name": "Ice Cave",
+          "oracle_id": "c532ecd2-feeb-41f5-bda0-b05e86f86a45"
+        },
+        {
+          "name": "Illusion // Reality",
+          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336"
+        },
+        {
+          "name": "Jaded Response",
+          "oracle_id": "23917517-7561-45b3-b156-77cd2f340466"
+        },
+        {
+          "name": "Jilt",
+          "oracle_id": "382bc554-d170-4c19-82dd-829f254e855e"
+        },
+        {
+          "name": "Kavu Howler",
+          "oracle_id": "635c0a7d-d832-4c10-a5f0-9cde19152cbb"
+        },
+        {
+          "name": "Last Stand",
+          "oracle_id": "4d2a465e-9ebd-4002-b6cd-e0eab08bad54"
+        },
+        {
+          "name": "Legacy Weapon",
+          "oracle_id": "aa1a248d-2f76-4f15-b065-08f299af07b9"
+        },
+        {
+          "name": "Life // Death",
+          "oracle_id": "d476f4b3-db63-4756-ab76-4b35f63c2825"
+        },
+        {
+          "name": "Manacles of Decay",
+          "oracle_id": "69095c25-6ae6-42f5-9c3d-1d8f86f03fae"
+        },
+        {
+          "name": "Mask of Intolerance",
+          "oracle_id": "990d4798-3f59-462d-952c-777da5af1c41"
+        },
+        {
+          "name": "Mournful Zombie",
+          "oracle_id": "f0ed2cf1-7bd4-4586-a682-fd588632cb3d"
+        },
+        {
+          "name": "Mystic Snake",
+          "oracle_id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a"
+        },
+        {
+          "name": "Necra Sanctuary",
+          "oracle_id": "2586a59d-8501-4c22-9d69-f4bf91de7024"
+        },
+        {
+          "name": "Night // Day",
+          "oracle_id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e"
+        },
+        {
+          "name": "Order // Chaos",
+          "oracle_id": "bc540259-459d-4561-9268-c4f323ea62d2"
+        },
+        {
+          "name": "Orim's Thunder",
+          "oracle_id": "380429d5-82db-449c-b9b9-3e82ab987972"
+        },
+        {
+          "name": "Pernicious Deed",
+          "oracle_id": "62e44e0d-eda0-4275-8367-49dab9a087c3"
+        },
+        {
+          "name": "Planar Despair",
+          "oracle_id": "1ba36042-8902-4abb-a4ae-a8d26d81a0de"
+        },
+        {
+          "name": "Powerstone Minefield",
+          "oracle_id": "3a8a67ad-e4ff-4b55-9976-a2f13cc9b41b"
+        },
+        {
+          "name": "Prophetic Bolt",
+          "oracle_id": "d5e4bf5e-1a66-4315-8c82-640c27977b88"
+        },
+        {
+          "name": "Putrid Warrior",
+          "oracle_id": "6ec24c24-7e87-4c12-b94e-3cd5b184beb5"
+        },
+        {
+          "name": "Quicksilver Dagger",
+          "oracle_id": "5c77bf76-bb0f-4e44-babe-0e7b7b555e1f"
+        },
+        {
+          "name": "Raka Sanctuary",
+          "oracle_id": "0b085c90-95df-4823-ba67-9eb398b1ec94"
+        },
+        {
+          "name": "Reef Shaman",
+          "oracle_id": "4ad870b2-133c-4229-84a8-f91e4c62fcd0"
+        },
+        {
+          "name": "Savage Gorilla",
+          "oracle_id": "6c876a57-c567-4d26-8ab6-a9c051e83ace"
+        },
+        {
+          "name": "Shield of Duty and Reason",
+          "oracle_id": "1c64ab87-1da1-4b07-a3f2-73631ae3d501"
+        },
+        {
+          "name": "Shimmering Mirage",
+          "oracle_id": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da"
+        },
+        {
+          "name": "Spiritmonger",
+          "oracle_id": "3913c7f2-86b7-4dd4-84a6-9bd4c1c66781"
+        },
+        {
+          "name": "Squee's Revenge",
+          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b"
+        },
+        {
+          "name": "Strength of Night",
+          "oracle_id": "0045cf16-86dd-4417-ae36-88ca63b30c26"
+        },
+        {
+          "name": "Suffocating Blast",
+          "oracle_id": "2a9d9433-7b0f-45a3-88aa-9fd7e410c224"
+        },
+        {
+          "name": "Suppress",
+          "oracle_id": "b39651ad-1c05-45f8-b036-536c4d7324c0"
+        },
+        {
+          "name": "Sylvan Messenger",
+          "oracle_id": "ba310102-8272-4d64-a00b-9e7346cb5f46"
+        },
+        {
+          "name": "Tahngarth's Glare",
+          "oracle_id": "390cbc61-6291-4e7d-b262-4de57c827702"
+        },
+        {
+          "name": "Tidal Courier",
+          "oracle_id": "b0a0c17b-87c8-4610-adca-5e7f5ced49f6"
+        },
+        {
+          "name": "Tundra Kavu",
+          "oracle_id": "b0b7d88b-694b-4bbe-888d-05245e7d1c3e"
+        },
+        {
+          "name": "Unnatural Selection",
+          "oracle_id": "0be10525-09dc-4970-b495-2db7d4d3c3e7"
+        },
+        {
+          "name": "Vodalian Mystic",
+          "oracle_id": "c7feecf0-5229-4c12-806a-16c9ab38e147"
+        },
+        {
+          "name": "Wild Research",
+          "oracle_id": "d4721c7e-1a55-42cf-99c9-9118e386f48b"
+        },
+        {
+          "name": "Zombie Boa",
+          "oracle_id": "c4949d62-c2f9-4425-a77e-444824955ecc"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aether Mutation",
+          "oracle_id": "6697fe5b-90ac-4321-aa2f-cdc6ec283cb4"
+        },
+        {
+          "name": "Ana Sanctuary",
+          "oracle_id": "51f17fe1-1cf7-4362-b9a2-8ec225d41b03"
+        },
+        {
+          "name": "Brass Herald",
+          "oracle_id": "ea9b2e3d-2de4-4cde-b233-6d0ba5797c20"
+        },
+        {
+          "name": "Captain's Maneuver",
+          "oracle_id": "a8b93d4d-bb67-4063-ac6d-7775be1b1f10"
+        },
+        {
+          "name": "Ceta Sanctuary",
+          "oracle_id": "45c4e67c-e452-41c5-8baa-050819a1321f"
+        },
+        {
+          "name": "Consume Strength",
+          "oracle_id": "53fd9fb1-c28f-4d73-bf98-94cdab418f21"
+        },
+        {
+          "name": "Cromat",
+          "oracle_id": "376601b6-fe51-4e2d-8ec6-98f965d649a3"
+        },
+        {
+          "name": "Dead Ringers",
+          "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160"
+        },
+        {
+          "name": "Death Mutation",
+          "oracle_id": "6f705338-b00b-4a6d-924f-443e7c5670b7"
+        },
+        {
+          "name": "Dega Sanctuary",
+          "oracle_id": "75c626fb-9dfc-4a94-b59f-f0e45c7b2f56"
+        },
+        {
+          "name": "Desolation Angel",
+          "oracle_id": "87f82107-eaba-484a-800d-e61a0cc5e1f2"
+        },
+        {
+          "name": "Desolation Giant",
+          "oracle_id": "c23aaf6d-151e-481a-a345-ca00c14940d1"
+        },
+        {
+          "name": "Divine Light",
+          "oracle_id": "924bf3bb-9f06-4a2c-a17f-3fe11551bcf2"
+        },
+        {
+          "name": "Dodecapod",
+          "oracle_id": "2c189e3b-90d3-49b4-bebe-a4f14c8a275b"
+        },
+        {
+          "name": "Dragon Arch",
+          "oracle_id": "fdf21a39-7392-49b1-b9c4-ee8122631cab"
+        },
+        {
+          "name": "Dwarven Landslide",
+          "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054"
+        },
+        {
+          "name": "Dwarven Patrol",
+          "oracle_id": "4369adc8-d8e0-4d51-b2a9-7e4a8dfd9f8f"
+        },
+        {
+          "name": "Emblazoned Golem",
+          "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8"
+        },
+        {
+          "name": "Enlistment Officer",
+          "oracle_id": "e9517fc3-d1bc-42f7-b052-9f629b302735"
+        },
+        {
+          "name": "Evasive Action",
+          "oracle_id": "4543a99d-eefa-470d-976d-11250524ae28"
+        },
+        {
+          "name": "False Dawn",
+          "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4"
+        },
+        {
+          "name": "Fervent Charge",
+          "oracle_id": "6226db2b-d1a8-4c41-b802-67d3f65d2ca3"
+        },
+        {
+          "name": "Fire // Ice",
+          "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a"
+        },
+        {
+          "name": "Fungal Shambler",
+          "oracle_id": "9991941e-436f-42d4-8b0c-1ee84234774b"
+        },
+        {
+          "name": "Gaea's Balance",
+          "oracle_id": "5aadbd03-c459-4893-aa1b-efcf193faa1b"
+        },
+        {
+          "name": "Gerrard Capashen",
+          "oracle_id": "27521e70-3a1f-4819-a111-c38216ffe7c3"
+        },
+        {
+          "name": "Gerrard's Verdict",
+          "oracle_id": "670b5dfb-ffdf-43ed-acc3-855006e352fc"
+        },
+        {
+          "name": "Goblin Ringleader",
+          "oracle_id": "4100e486-0d27-436c-8429-76bc2c1a26ab"
+        },
+        {
+          "name": "Grave Defiler",
+          "oracle_id": "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99"
+        },
+        {
+          "name": "Guided Passage",
+          "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93"
+        },
+        {
+          "name": "Haunted Angel",
+          "oracle_id": "437be0ad-2dd1-42c8-bf62-5af95228b2f8"
+        },
+        {
+          "name": "Ice Cave",
+          "oracle_id": "c532ecd2-feeb-41f5-bda0-b05e86f86a45"
+        },
+        {
+          "name": "Illusion // Reality",
+          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336"
+        },
+        {
+          "name": "Jaded Response",
+          "oracle_id": "23917517-7561-45b3-b156-77cd2f340466"
+        },
+        {
+          "name": "Jilt",
+          "oracle_id": "382bc554-d170-4c19-82dd-829f254e855e"
+        },
+        {
+          "name": "Kavu Howler",
+          "oracle_id": "635c0a7d-d832-4c10-a5f0-9cde19152cbb"
+        },
+        {
+          "name": "Last Stand",
+          "oracle_id": "4d2a465e-9ebd-4002-b6cd-e0eab08bad54"
+        },
+        {
+          "name": "Legacy Weapon",
+          "oracle_id": "aa1a248d-2f76-4f15-b065-08f299af07b9"
+        },
+        {
+          "name": "Life // Death",
+          "oracle_id": "d476f4b3-db63-4756-ab76-4b35f63c2825"
+        },
+        {
+          "name": "Manacles of Decay",
+          "oracle_id": "69095c25-6ae6-42f5-9c3d-1d8f86f03fae"
+        },
+        {
+          "name": "Mask of Intolerance",
+          "oracle_id": "990d4798-3f59-462d-952c-777da5af1c41"
+        },
+        {
+          "name": "Mournful Zombie",
+          "oracle_id": "f0ed2cf1-7bd4-4586-a682-fd588632cb3d"
+        },
+        {
+          "name": "Mystic Snake",
+          "oracle_id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a"
+        },
+        {
+          "name": "Necra Sanctuary",
+          "oracle_id": "2586a59d-8501-4c22-9d69-f4bf91de7024"
+        },
+        {
+          "name": "Night // Day",
+          "oracle_id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e"
+        },
+        {
+          "name": "Order // Chaos",
+          "oracle_id": "bc540259-459d-4561-9268-c4f323ea62d2"
+        },
+        {
+          "name": "Orim's Thunder",
+          "oracle_id": "380429d5-82db-449c-b9b9-3e82ab987972"
+        },
+        {
+          "name": "Pernicious Deed",
+          "oracle_id": "62e44e0d-eda0-4275-8367-49dab9a087c3"
+        },
+        {
+          "name": "Planar Despair",
+          "oracle_id": "1ba36042-8902-4abb-a4ae-a8d26d81a0de"
+        },
+        {
+          "name": "Powerstone Minefield",
+          "oracle_id": "3a8a67ad-e4ff-4b55-9976-a2f13cc9b41b"
+        },
+        {
+          "name": "Prophetic Bolt",
+          "oracle_id": "d5e4bf5e-1a66-4315-8c82-640c27977b88"
+        },
+        {
+          "name": "Putrid Warrior",
+          "oracle_id": "6ec24c24-7e87-4c12-b94e-3cd5b184beb5"
+        },
+        {
+          "name": "Quicksilver Dagger",
+          "oracle_id": "5c77bf76-bb0f-4e44-babe-0e7b7b555e1f"
+        },
+        {
+          "name": "Raka Sanctuary",
+          "oracle_id": "0b085c90-95df-4823-ba67-9eb398b1ec94"
+        },
+        {
+          "name": "Reef Shaman",
+          "oracle_id": "4ad870b2-133c-4229-84a8-f91e4c62fcd0"
+        },
+        {
+          "name": "Savage Gorilla",
+          "oracle_id": "6c876a57-c567-4d26-8ab6-a9c051e83ace"
+        },
+        {
+          "name": "Shield of Duty and Reason",
+          "oracle_id": "1c64ab87-1da1-4b07-a3f2-73631ae3d501"
+        },
+        {
+          "name": "Shimmering Mirage",
+          "oracle_id": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da"
+        },
+        {
+          "name": "Spiritmonger",
+          "oracle_id": "3913c7f2-86b7-4dd4-84a6-9bd4c1c66781"
+        },
+        {
+          "name": "Squee's Revenge",
+          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b"
+        },
+        {
+          "name": "Strength of Night",
+          "oracle_id": "0045cf16-86dd-4417-ae36-88ca63b30c26"
+        },
+        {
+          "name": "Suffocating Blast",
+          "oracle_id": "2a9d9433-7b0f-45a3-88aa-9fd7e410c224"
+        },
+        {
+          "name": "Suppress",
+          "oracle_id": "b39651ad-1c05-45f8-b036-536c4d7324c0"
+        },
+        {
+          "name": "Sylvan Messenger",
+          "oracle_id": "ba310102-8272-4d64-a00b-9e7346cb5f46"
+        },
+        {
+          "name": "Tahngarth's Glare",
+          "oracle_id": "390cbc61-6291-4e7d-b262-4de57c827702"
+        },
+        {
+          "name": "Tidal Courier",
+          "oracle_id": "b0a0c17b-87c8-4610-adca-5e7f5ced49f6"
+        },
+        {
+          "name": "Tundra Kavu",
+          "oracle_id": "b0b7d88b-694b-4bbe-888d-05245e7d1c3e"
+        },
+        {
+          "name": "Unnatural Selection",
+          "oracle_id": "0be10525-09dc-4970-b495-2db7d4d3c3e7"
+        },
+        {
+          "name": "Vodalian Mystic",
+          "oracle_id": "c7feecf0-5229-4c12-806a-16c9ab38e147"
+        },
+        {
+          "name": "Wild Research",
+          "oracle_id": "d4721c7e-1a55-42cf-99c9-9118e386f48b"
+        },
+        {
+          "name": "Zombie Boa",
+          "oracle_id": "c4949d62-c2f9-4425-a77e-444824955ecc"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "casting cost has no unique matching source clause",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 6595,
+      "blocked_cards": [
+        {
+          "name": "Anavolver",
+          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09"
+        },
+        {
+          "name": "Cetavolver",
+          "oracle_id": "3ae86510-f828-48f8-adab-759df4b5544e"
+        },
+        {
+          "name": "Degavolver",
+          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b"
+        },
+        {
+          "name": "Illuminate",
+          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
+        },
+        {
+          "name": "Necravolver",
+          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe"
+        },
+        {
+          "name": "Rakavolver",
+          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Anavolver",
+          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09"
+        },
+        {
+          "name": "Cetavolver",
+          "oracle_id": "3ae86510-f828-48f8-adab-759df4b5544e"
+        },
+        {
+          "name": "Degavolver",
+          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b"
+        },
+        {
+          "name": "Illuminate",
+          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
+        },
+        {
+          "name": "Necravolver",
+          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe"
+        },
+        {
+          "name": "Rakavolver",
+          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "unsupported oracle ast casting cost or spell body",
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Mind Extraction",
+          "oracle_id": "0077740a-528b-4ee3-b331-fac321b95302"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Mind Extraction",
+          "oracle_id": "0077740a-528b-4ee3-b331-fac321b95302"
+        }
+      ]
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:unsupported_syntax"
+      ],
+      "ability_clauses": [
+        "casting cost has no unique matching source clause",
+        "unsupported oracle ast casting cost or spell body",
+        "unsupported oracle ast operands"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 78,
+      "complete_unlock_count": 78,
+      "score": 85803,
+      "blocked_cards": [
+        {
+          "name": "Aether Mutation",
+          "oracle_id": "6697fe5b-90ac-4321-aa2f-cdc6ec283cb4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ana Sanctuary",
+          "oracle_id": "51f17fe1-1cf7-4362-b9a2-8ec225d41b03",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Anavolver",
+          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Brass Herald",
+          "oracle_id": "ea9b2e3d-2de4-4cde-b233-6d0ba5797c20",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Captain's Maneuver",
+          "oracle_id": "a8b93d4d-bb67-4063-ac6d-7775be1b1f10",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ceta Sanctuary",
+          "oracle_id": "45c4e67c-e452-41c5-8baa-050819a1321f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cetavolver",
+          "oracle_id": "3ae86510-f828-48f8-adab-759df4b5544e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Consume Strength",
+          "oracle_id": "53fd9fb1-c28f-4d73-bf98-94cdab418f21",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cromat",
+          "oracle_id": "376601b6-fe51-4e2d-8ec6-98f965d649a3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dead Ringers",
+          "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Death Mutation",
+          "oracle_id": "6f705338-b00b-4a6d-924f-443e7c5670b7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dega Sanctuary",
+          "oracle_id": "75c626fb-9dfc-4a94-b59f-f0e45c7b2f56",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Degavolver",
+          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Desolation Angel",
+          "oracle_id": "87f82107-eaba-484a-800d-e61a0cc5e1f2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Desolation Giant",
+          "oracle_id": "c23aaf6d-151e-481a-a345-ca00c14940d1",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Divine Light",
+          "oracle_id": "924bf3bb-9f06-4a2c-a17f-3fe11551bcf2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dodecapod",
+          "oracle_id": "2c189e3b-90d3-49b4-bebe-a4f14c8a275b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dragon Arch",
+          "oracle_id": "fdf21a39-7392-49b1-b9c4-ee8122631cab",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dwarven Landslide",
+          "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dwarven Patrol",
+          "oracle_id": "4369adc8-d8e0-4d51-b2a9-7e4a8dfd9f8f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Emblazoned Golem",
+          "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Enlistment Officer",
+          "oracle_id": "e9517fc3-d1bc-42f7-b052-9f629b302735",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Evasive Action",
+          "oracle_id": "4543a99d-eefa-470d-976d-11250524ae28",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "False Dawn",
+          "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fervent Charge",
+          "oracle_id": "6226db2b-d1a8-4c41-b802-67d3f65d2ca3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fire // Ice",
+          "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fungal Shambler",
+          "oracle_id": "9991941e-436f-42d4-8b0c-1ee84234774b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Gaea's Balance",
+          "oracle_id": "5aadbd03-c459-4893-aa1b-efcf193faa1b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Gerrard Capashen",
+          "oracle_id": "27521e70-3a1f-4819-a111-c38216ffe7c3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Gerrard's Verdict",
+          "oracle_id": "670b5dfb-ffdf-43ed-acc3-855006e352fc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Goblin Ringleader",
+          "oracle_id": "4100e486-0d27-436c-8429-76bc2c1a26ab",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Grave Defiler",
+          "oracle_id": "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Guided Passage",
+          "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Haunted Angel",
+          "oracle_id": "437be0ad-2dd1-42c8-bf62-5af95228b2f8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ice Cave",
+          "oracle_id": "c532ecd2-feeb-41f5-bda0-b05e86f86a45",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Illuminate",
+          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Illusion // Reality",
+          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jaded Response",
+          "oracle_id": "23917517-7561-45b3-b156-77cd2f340466",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jilt",
+          "oracle_id": "382bc554-d170-4c19-82dd-829f254e855e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kavu Howler",
+          "oracle_id": "635c0a7d-d832-4c10-a5f0-9cde19152cbb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Last Stand",
+          "oracle_id": "4d2a465e-9ebd-4002-b6cd-e0eab08bad54",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Legacy Weapon",
+          "oracle_id": "aa1a248d-2f76-4f15-b065-08f299af07b9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Life // Death",
+          "oracle_id": "d476f4b3-db63-4756-ab76-4b35f63c2825",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Manacles of Decay",
+          "oracle_id": "69095c25-6ae6-42f5-9c3d-1d8f86f03fae",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mask of Intolerance",
+          "oracle_id": "990d4798-3f59-462d-952c-777da5af1c41",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mind Extraction",
+          "oracle_id": "0077740a-528b-4ee3-b331-fac321b95302",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mournful Zombie",
+          "oracle_id": "f0ed2cf1-7bd4-4586-a682-fd588632cb3d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mystic Snake",
+          "oracle_id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Necra Sanctuary",
+          "oracle_id": "2586a59d-8501-4c22-9d69-f4bf91de7024",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Necravolver",
+          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Night // Day",
+          "oracle_id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Order // Chaos",
+          "oracle_id": "bc540259-459d-4561-9268-c4f323ea62d2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Orim's Thunder",
+          "oracle_id": "380429d5-82db-449c-b9b9-3e82ab987972",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Pernicious Deed",
+          "oracle_id": "62e44e0d-eda0-4275-8367-49dab9a087c3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Planar Despair",
+          "oracle_id": "1ba36042-8902-4abb-a4ae-a8d26d81a0de",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Powerstone Minefield",
+          "oracle_id": "3a8a67ad-e4ff-4b55-9976-a2f13cc9b41b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Prophetic Bolt",
+          "oracle_id": "d5e4bf5e-1a66-4315-8c82-640c27977b88",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Putrid Warrior",
+          "oracle_id": "6ec24c24-7e87-4c12-b94e-3cd5b184beb5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Quicksilver Dagger",
+          "oracle_id": "5c77bf76-bb0f-4e44-babe-0e7b7b555e1f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Raka Sanctuary",
+          "oracle_id": "0b085c90-95df-4823-ba67-9eb398b1ec94",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rakavolver",
+          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Reef Shaman",
+          "oracle_id": "4ad870b2-133c-4229-84a8-f91e4c62fcd0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Savage Gorilla",
+          "oracle_id": "6c876a57-c567-4d26-8ab6-a9c051e83ace",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shield of Duty and Reason",
+          "oracle_id": "1c64ab87-1da1-4b07-a3f2-73631ae3d501",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shimmering Mirage",
+          "oracle_id": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Spiritmonger",
+          "oracle_id": "3913c7f2-86b7-4dd4-84a6-9bd4c1c66781",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Squee's Revenge",
+          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Strength of Night",
+          "oracle_id": "0045cf16-86dd-4417-ae36-88ca63b30c26",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Suffocating Blast",
+          "oracle_id": "2a9d9433-7b0f-45a3-88aa-9fd7e410c224",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Suppress",
+          "oracle_id": "b39651ad-1c05-45f8-b036-536c4d7324c0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sylvan Messenger",
+          "oracle_id": "ba310102-8272-4d64-a00b-9e7346cb5f46",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tahngarth's Glare",
+          "oracle_id": "390cbc61-6291-4e7d-b262-4de57c827702",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tidal Courier",
+          "oracle_id": "b0a0c17b-87c8-4610-adca-5e7f5ced49f6",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tundra Kavu",
+          "oracle_id": "b0b7d88b-694b-4bbe-888d-05245e7d1c3e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Unnatural Selection",
+          "oracle_id": "0be10525-09dc-4970-b495-2db7d4d3c3e7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vodalian Mystic",
+          "oracle_id": "c7feecf0-5229-4c12-806a-16c9ab38e147",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Wild Research",
+          "oracle_id": "d4721c7e-1a55-42cf-99c9-9118e386f48b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Zombie Boa",
+          "oracle_id": "c4949d62-c2f9-4425-a77e-444824955ecc",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aether Mutation",
+          "oracle_id": "6697fe5b-90ac-4321-aa2f-cdc6ec283cb4"
+        },
+        {
+          "name": "Ana Sanctuary",
+          "oracle_id": "51f17fe1-1cf7-4362-b9a2-8ec225d41b03"
+        },
+        {
+          "name": "Anavolver",
+          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09"
+        },
+        {
+          "name": "Brass Herald",
+          "oracle_id": "ea9b2e3d-2de4-4cde-b233-6d0ba5797c20"
+        },
+        {
+          "name": "Captain's Maneuver",
+          "oracle_id": "a8b93d4d-bb67-4063-ac6d-7775be1b1f10"
+        },
+        {
+          "name": "Ceta Sanctuary",
+          "oracle_id": "45c4e67c-e452-41c5-8baa-050819a1321f"
+        },
+        {
+          "name": "Cetavolver",
+          "oracle_id": "3ae86510-f828-48f8-adab-759df4b5544e"
+        },
+        {
+          "name": "Consume Strength",
+          "oracle_id": "53fd9fb1-c28f-4d73-bf98-94cdab418f21"
+        },
+        {
+          "name": "Cromat",
+          "oracle_id": "376601b6-fe51-4e2d-8ec6-98f965d649a3"
+        },
+        {
+          "name": "Dead Ringers",
+          "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160"
+        },
+        {
+          "name": "Death Mutation",
+          "oracle_id": "6f705338-b00b-4a6d-924f-443e7c5670b7"
+        },
+        {
+          "name": "Dega Sanctuary",
+          "oracle_id": "75c626fb-9dfc-4a94-b59f-f0e45c7b2f56"
+        },
+        {
+          "name": "Degavolver",
+          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b"
+        },
+        {
+          "name": "Desolation Angel",
+          "oracle_id": "87f82107-eaba-484a-800d-e61a0cc5e1f2"
+        },
+        {
+          "name": "Desolation Giant",
+          "oracle_id": "c23aaf6d-151e-481a-a345-ca00c14940d1"
+        },
+        {
+          "name": "Divine Light",
+          "oracle_id": "924bf3bb-9f06-4a2c-a17f-3fe11551bcf2"
+        },
+        {
+          "name": "Dodecapod",
+          "oracle_id": "2c189e3b-90d3-49b4-bebe-a4f14c8a275b"
+        },
+        {
+          "name": "Dragon Arch",
+          "oracle_id": "fdf21a39-7392-49b1-b9c4-ee8122631cab"
+        },
+        {
+          "name": "Dwarven Landslide",
+          "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054"
+        },
+        {
+          "name": "Dwarven Patrol",
+          "oracle_id": "4369adc8-d8e0-4d51-b2a9-7e4a8dfd9f8f"
+        },
+        {
+          "name": "Emblazoned Golem",
+          "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8"
+        },
+        {
+          "name": "Enlistment Officer",
+          "oracle_id": "e9517fc3-d1bc-42f7-b052-9f629b302735"
+        },
+        {
+          "name": "Evasive Action",
+          "oracle_id": "4543a99d-eefa-470d-976d-11250524ae28"
+        },
+        {
+          "name": "False Dawn",
+          "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4"
+        },
+        {
+          "name": "Fervent Charge",
+          "oracle_id": "6226db2b-d1a8-4c41-b802-67d3f65d2ca3"
+        },
+        {
+          "name": "Fire // Ice",
+          "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a"
+        },
+        {
+          "name": "Fungal Shambler",
+          "oracle_id": "9991941e-436f-42d4-8b0c-1ee84234774b"
+        },
+        {
+          "name": "Gaea's Balance",
+          "oracle_id": "5aadbd03-c459-4893-aa1b-efcf193faa1b"
+        },
+        {
+          "name": "Gerrard Capashen",
+          "oracle_id": "27521e70-3a1f-4819-a111-c38216ffe7c3"
+        },
+        {
+          "name": "Gerrard's Verdict",
+          "oracle_id": "670b5dfb-ffdf-43ed-acc3-855006e352fc"
+        },
+        {
+          "name": "Goblin Ringleader",
+          "oracle_id": "4100e486-0d27-436c-8429-76bc2c1a26ab"
+        },
+        {
+          "name": "Grave Defiler",
+          "oracle_id": "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99"
+        },
+        {
+          "name": "Guided Passage",
+          "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93"
+        },
+        {
+          "name": "Haunted Angel",
+          "oracle_id": "437be0ad-2dd1-42c8-bf62-5af95228b2f8"
+        },
+        {
+          "name": "Ice Cave",
+          "oracle_id": "c532ecd2-feeb-41f5-bda0-b05e86f86a45"
+        },
+        {
+          "name": "Illuminate",
+          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
+        },
+        {
+          "name": "Illusion // Reality",
+          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336"
+        },
+        {
+          "name": "Jaded Response",
+          "oracle_id": "23917517-7561-45b3-b156-77cd2f340466"
+        },
+        {
+          "name": "Jilt",
+          "oracle_id": "382bc554-d170-4c19-82dd-829f254e855e"
+        },
+        {
+          "name": "Kavu Howler",
+          "oracle_id": "635c0a7d-d832-4c10-a5f0-9cde19152cbb"
+        },
+        {
+          "name": "Last Stand",
+          "oracle_id": "4d2a465e-9ebd-4002-b6cd-e0eab08bad54"
+        },
+        {
+          "name": "Legacy Weapon",
+          "oracle_id": "aa1a248d-2f76-4f15-b065-08f299af07b9"
+        },
+        {
+          "name": "Life // Death",
+          "oracle_id": "d476f4b3-db63-4756-ab76-4b35f63c2825"
+        },
+        {
+          "name": "Manacles of Decay",
+          "oracle_id": "69095c25-6ae6-42f5-9c3d-1d8f86f03fae"
+        },
+        {
+          "name": "Mask of Intolerance",
+          "oracle_id": "990d4798-3f59-462d-952c-777da5af1c41"
+        },
+        {
+          "name": "Mind Extraction",
+          "oracle_id": "0077740a-528b-4ee3-b331-fac321b95302"
+        },
+        {
+          "name": "Mournful Zombie",
+          "oracle_id": "f0ed2cf1-7bd4-4586-a682-fd588632cb3d"
+        },
+        {
+          "name": "Mystic Snake",
+          "oracle_id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a"
+        },
+        {
+          "name": "Necra Sanctuary",
+          "oracle_id": "2586a59d-8501-4c22-9d69-f4bf91de7024"
+        },
+        {
+          "name": "Necravolver",
+          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe"
+        },
+        {
+          "name": "Night // Day",
+          "oracle_id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e"
+        },
+        {
+          "name": "Order // Chaos",
+          "oracle_id": "bc540259-459d-4561-9268-c4f323ea62d2"
+        },
+        {
+          "name": "Orim's Thunder",
+          "oracle_id": "380429d5-82db-449c-b9b9-3e82ab987972"
+        },
+        {
+          "name": "Pernicious Deed",
+          "oracle_id": "62e44e0d-eda0-4275-8367-49dab9a087c3"
+        },
+        {
+          "name": "Planar Despair",
+          "oracle_id": "1ba36042-8902-4abb-a4ae-a8d26d81a0de"
+        },
+        {
+          "name": "Powerstone Minefield",
+          "oracle_id": "3a8a67ad-e4ff-4b55-9976-a2f13cc9b41b"
+        },
+        {
+          "name": "Prophetic Bolt",
+          "oracle_id": "d5e4bf5e-1a66-4315-8c82-640c27977b88"
+        },
+        {
+          "name": "Putrid Warrior",
+          "oracle_id": "6ec24c24-7e87-4c12-b94e-3cd5b184beb5"
+        },
+        {
+          "name": "Quicksilver Dagger",
+          "oracle_id": "5c77bf76-bb0f-4e44-babe-0e7b7b555e1f"
+        },
+        {
+          "name": "Raka Sanctuary",
+          "oracle_id": "0b085c90-95df-4823-ba67-9eb398b1ec94"
+        },
+        {
+          "name": "Rakavolver",
+          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce"
+        },
+        {
+          "name": "Reef Shaman",
+          "oracle_id": "4ad870b2-133c-4229-84a8-f91e4c62fcd0"
+        },
+        {
+          "name": "Savage Gorilla",
+          "oracle_id": "6c876a57-c567-4d26-8ab6-a9c051e83ace"
+        },
+        {
+          "name": "Shield of Duty and Reason",
+          "oracle_id": "1c64ab87-1da1-4b07-a3f2-73631ae3d501"
+        },
+        {
+          "name": "Shimmering Mirage",
+          "oracle_id": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da"
+        },
+        {
+          "name": "Spiritmonger",
+          "oracle_id": "3913c7f2-86b7-4dd4-84a6-9bd4c1c66781"
+        },
+        {
+          "name": "Squee's Revenge",
+          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b"
+        },
+        {
+          "name": "Strength of Night",
+          "oracle_id": "0045cf16-86dd-4417-ae36-88ca63b30c26"
+        },
+        {
+          "name": "Suffocating Blast",
+          "oracle_id": "2a9d9433-7b0f-45a3-88aa-9fd7e410c224"
+        },
+        {
+          "name": "Suppress",
+          "oracle_id": "b39651ad-1c05-45f8-b036-536c4d7324c0"
+        },
+        {
+          "name": "Sylvan Messenger",
+          "oracle_id": "ba310102-8272-4d64-a00b-9e7346cb5f46"
+        },
+        {
+          "name": "Tahngarth's Glare",
+          "oracle_id": "390cbc61-6291-4e7d-b262-4de57c827702"
+        },
+        {
+          "name": "Tidal Courier",
+          "oracle_id": "b0a0c17b-87c8-4610-adca-5e7f5ced49f6"
+        },
+        {
+          "name": "Tundra Kavu",
+          "oracle_id": "b0b7d88b-694b-4bbe-888d-05245e7d1c3e"
+        },
+        {
+          "name": "Unnatural Selection",
+          "oracle_id": "0be10525-09dc-4970-b495-2db7d4d3c3e7"
+        },
+        {
+          "name": "Vodalian Mystic",
+          "oracle_id": "c7feecf0-5229-4c12-806a-16c9ab38e147"
+        },
+        {
+          "name": "Wild Research",
+          "oracle_id": "d4721c7e-1a55-42cf-99c9-9118e386f48b"
+        },
+        {
+          "name": "Zombie Boa",
+          "oracle_id": "c4949d62-c2f9-4425-a77e-444824955ecc"
+        }
+      ]
+    }
+  ]
+}

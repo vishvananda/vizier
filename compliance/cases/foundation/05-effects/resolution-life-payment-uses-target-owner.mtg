@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.resolution_life_payment_uses_target_owner";
+case = "A resolution life payment is offered to the target owner rather than its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "life", "optional-payment", "owner", "targeting", "zone-change"];
+covers = ["108.3", "118.4", "118.12", "608.2c"];
+
+state {
+  player B { life = 20; }
+  card "Bronze Tablet" as $tablet {
+    owner = A; controller = A; zone = battlefield; tapped = false;
+  }
+  card "Urza's Bauble" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $ante_marker { owner = A; controller = A; zone = ante; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $tablet ability printed 3 targeting $target;
+  B payment auto;
+}

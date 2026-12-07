@@ -1,0 +1,46 @@
+compliance = 3;
+id = "foundation.effects.chosen_unblocked_combat_prevention_ignores_noncombat";
+case = "A chosen combat shield ignores noncombat damage from its source before limiting combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "combat", "damage", "prevention"];
+covers = ["120.2b", "609.7", "615.1a", "615.7"];
+
+definitions {
+  card @forcefield {
+    name = "Generic Combat-Only Forcefield";
+    types = [artifact];
+    abilities {
+      activated prevent_chosen_unblocked_combat_damage_to_controller except 1 {
+        mana_cost = [generic 1];
+      }
+    }
+  }
+  card @attacker {
+    name = "Generic Combat and Noncombat Source";
+    types = [creature]; power = 4; toughness = 4;
+    abilities { activated deal_damage target 2 { mana_cost = [generic 1]; } }
+  }
+}
+
+state {
+  card @forcefield as $forcefield { owner = B; controller = B; zone = battlefield; }
+  card @attacker as $chosen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana B = { colorless: 1 };
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A attack [$chosen] at B hold;
+  B block [];
+  A pass priority;
+  B activate $forcefield ability printed 1;
+  B choose for $forcefield choice 0 = $chosen;
+  A activate $chosen ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+}

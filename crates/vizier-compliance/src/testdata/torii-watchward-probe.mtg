@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.SOK.torii-watchward";
+case = "Torii Watchward attacks untapped, returns a mana-value-four Spirit, and may decline soulshift";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Torii Watchward", "vigilance", "soulshift", "spirit", "optional-trigger"];
+covers = ["702.20a", "702.46a", "603.3d", "608.2b"];
+
+definitions {}
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card "Torii Watchward" as $watchward { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Torii Watchward" as $vigilant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Torii Watchward" as $declined { owner = A; controller = A; zone = battlefield; }
+  card "Accursed Spirit" as $spirit { owner = A; zone = A.graveyard; }
+  card "Accursed Spirit" as $declined_spirit { owner = A; zone = A.graveyard; }
+  card "Banshee of the Dread Choir" as $large { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A attack [$watchward, $vigilant] at B hold;
+  A cast "Go for the Throat" as $destroy targeting $watchward;
+  A choose for $watchward choice 0 = $spirit;
+  A pass priority;
+  B pass priority;
+  A choose for $watchward choice 0 = $watchward;
+  A cast "Go for the Throat" as $second_destroy targeting $declined;
+  A choose for $declined choice 0 = $declined_spirit;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

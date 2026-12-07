@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.RIX.crested-herdcaller";
+case = "Crested Herdcaller creates the specified trample Dinosaur token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "enters", "token", "dinosaur", "trample"];
+covers = ["603.2", "608.2b", "701.6a", "702.19a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Dwarven Trader" as $blocker1 { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker2 { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker3 { owner = B; controller = B; zone = battlefield; }
+  card "Crested Herdcaller" as $herdcaller { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $control { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 5 };
+}
+
+actions {
+  A cast $herdcaller;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$herdcaller, $created_token_1, $control] at B hold;
+  B block [$blocker1 -> $herdcaller, $blocker2 -> $created_token_1, $blocker3 -> $control];
+  A assign combat_damage from $herdcaller = [$blocker1: 1, B: 2];
+  A assign combat_damage from $created_token_1 = [$blocker2: 1, B: 2];
+}

@@ -1,0 +1,14 @@
+legal;
+$effect.zone = A.graveyard;
+$later.zone = battlefield;
+$basic.zone = A.library;
+A.library.identity_epoch = 0;
+$subject.zone = battlefield;
+$subject.controller = A;
+$subject.counter["lore"] = 2;
+$target.power = 2;
+$target.toughness = 2;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Saproling"];
+stack.objects = [];

@@ -1,0 +1,45 @@
+compliance = 3;
+id = "set.MRD.lightning-greaves";
+case = "Lightning Greaves equips for zero, grants tap and attack haste, moves its grants, and rejects targeting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Lightning Greaves", "equipment", "haste", "shroud", "equip"];
+covers = ["302.6", "702.6a", "702.10b", "702.18a"];
+
+definitions {
+  card @artifact_probe { name = "Generic Equipment Destroy Probe"; types = [instant]; abilities { spell destroy_target card_type artifact; } }
+  card @device { name = "Generic Targeted Ability Probe"; types = [artifact]; oracle_text = "{T}: Destroy target creature."; }
+  card @sink { name = "Generic Green Mana Sink"; types = [artifact]; mana_cost = [colored green 1]; }
+  card @ping { name = "Generic Friendly Target Probe"; types = [instant]; abilities { spell deal_damage target 1; } }
+  card @carrier {
+    name = "Lightning Greaves Newly Controlled Carrier";
+    types = [creature]; power = 2; toughness = 2;
+    abilities { mana add green; }
+  }
+  card @probe {
+    name = "Lightning Greaves Opponent Target Probe";
+    types = [instant];
+    abilities { spell destroy_target card_type creature; }
+  }
+}
+
+state {
+  card @device as $device { owner = B; controller = B; zone = battlefield; }
+  card @carrier as $other { owner = A; controller = A; zone = hand; }
+  mana B = { blue: 1 };
+  card "Lightning Greaves" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card @carrier as $carrier { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $carrier;
+  A cast $other;
+  A activate $equipment ability printed 2 targeting $carrier;
+  A activate $carrier ability printed 1;
+  A cast @sink as $sink;
+  A activate $equipment ability printed 2 targeting $other;
+  A attack [$other] at B;
+  A pass priority;
+  B cast @probe as $probe targeting $other;
+}

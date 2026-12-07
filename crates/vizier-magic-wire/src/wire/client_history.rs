@@ -1,0 +1,225 @@
+//! The rules history as a client sees it: the viewer's handles for objects
+//! it was shown, cards for objects that have left.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+use vizier_protocol::vizier::mtg::v2 as wire;
+
+use super::{WireError, decode_card_id, decode_player, encode_card_id, encode_player, required};
+use crate::state::{HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan};
+use crate::{VisibleHistoryFact, VisibleHistoryObject};
+
+pub(super) fn encode_visible_history_fact(value: &VisibleHistoryFact) -> wire::VisibleHistoryFact {
+    use wire::visible_history_fact::Kind;
+    wire::VisibleHistoryFact {
+        turn: value.turn,
+        of_game: value.span == HistorySpan::Game,
+        kind: Some(match &value.kind {
+            HistoryFactKind::NonlandPermanentLeft => Kind::NonlandPermanentLeft(true),
+            HistoryFactKind::SpellWarped => Kind::SpellWarped(true),
+            HistoryFactKind::Damage {
+                source,
+                source_types,
+                recipient_types,
+                recipient,
+                amount,
+            } => Kind::Damage(wire::VisibleHistoryDamage {
+                source: source.as_ref().map(encode_object),
+                source_types: u32::from(*source_types),
+                recipient_types: u32::from(*recipient_types),
+                recipient: Some(encode_recipient(recipient)),
+                amount: amount.get(),
+            }),
+            HistoryFactKind::DamagedThisGame { source, recipient } => {
+                Kind::DamagedThisGame(wire::VisibleHistoryDamagedThisGame {
+                    source: Some(encode_object(source)),
+                    recipient: Some(encode_recipient(recipient)),
+                })
+            }
+            HistoryFactKind::PermanentAcquired {
+                permanent,
+                controller,
+            } => Kind::PermanentAcquired(wire::VisibleHistoryControlAcquisition {
+                permanent: Some(encode_object(permanent)),
+                controller: Some(encode_player(*controller)),
+            }),
+            HistoryFactKind::FriendlyTargeted { object } => {
+                Kind::FriendlyTargeted(encode_object(object))
+            }
+            HistoryFactKind::Died { creature, arrivals } => Kind::Died(wire::VisibleHistoryDeath {
+                creature: Some(encode_object(creature)),
+                arrivals: arrivals.iter().map(encode_object).collect(),
+            }),
+            HistoryFactKind::Drew {
+                player,
+                card,
+                ordinal,
+            } => Kind::Drew(wire::VisibleHistoryDrew {
+                player: Some(encode_player(*player)),
+                card: card.as_ref().map(encode_object),
+                ordinal: *ordinal,
+            }),
+            HistoryFactKind::TappedForAbility { permanent, source } => {
+                Kind::TappedForAbility(wire::VisibleHistoryTapped {
+                    permanent: permanent.as_ref().map(encode_object),
+                    source: Some(encode_object(source)),
+                })
+            }
+            HistoryFactKind::LifeGained { player } => {
+                Kind::LifeGainedPlayer(encode_player(*player))
+            }
+            HistoryFactKind::PermanentLeft { controller } => {
+                Kind::PermanentLeftController(encode_player(*controller))
+            }
+            HistoryFactKind::NonlandPermanentEntered { controller } => {
+                Kind::NonlandPermanentEnteredController(encode_player(*controller))
+            }
+            HistoryFactKind::Discarded { player, card } => {
+                Kind::Discarded(wire::VisibleHistoryDiscarded {
+                    player: Some(encode_player(*player)),
+                    card: Some(encode_object(card)),
+                })
+            }
+            HistoryFactKind::TurnEnded { player } => Kind::TurnEnded(encode_player(*player)),
+        }),
+    }
+}
+
+pub(super) fn decode_visible_history_fact(
+    value: wire::VisibleHistoryFact,
+) -> Result<VisibleHistoryFact, WireError> {
+    use wire::visible_history_fact::Kind;
+    let kind = match required(value.kind, "history.kind")? {
+        Kind::NonlandPermanentLeft(true) => HistoryFactKind::NonlandPermanentLeft,
+        Kind::SpellWarped(true) => HistoryFactKind::SpellWarped,
+        Kind::NonlandPermanentLeft(false) | Kind::SpellWarped(false) => {
+            return Err(WireError::new(
+                crate::WireErrorKind::InvalidBits,
+                "history.unit",
+            ));
+        }
+        Kind::Damage(damage) => HistoryFactKind::Damage {
+            source: damage.source.map(decode_object).transpose()?,
+            source_types: u8::try_from(damage.source_types).map_err(|_| {
+                WireError::new(
+                    crate::WireErrorKind::InvalidBits,
+                    "history.damage.source_types",
+                )
+            })?,
+            recipient_types: u8::try_from(damage.recipient_types).map_err(|_| {
+                WireError::new(
+                    crate::WireErrorKind::InvalidBits,
+                    "history.damage.recipient_types",
+                )
+            })?,
+            recipient: decode_recipient(required(damage.recipient, "history.damage.recipient")?)?,
+            amount: damage.amount.into(),
+        },
+        Kind::DamagedThisGame(damage) => HistoryFactKind::DamagedThisGame {
+            source: decode_object(required(damage.source, "history.damaged_this_game.source")?)?,
+            recipient: decode_recipient(required(
+                damage.recipient,
+                "history.damaged_this_game.recipient",
+            )?)?,
+        },
+        Kind::LifeGainedPlayer(player) => HistoryFactKind::LifeGained {
+            player: decode_player(player),
+        },
+        Kind::PermanentLeftController(controller) => HistoryFactKind::PermanentLeft {
+            controller: decode_player(controller),
+        },
+        Kind::NonlandPermanentEnteredController(controller) => {
+            HistoryFactKind::NonlandPermanentEntered {
+                controller: decode_player(controller),
+            }
+        }
+        Kind::PermanentAcquired(receipt) => HistoryFactKind::PermanentAcquired {
+            permanent: decode_object(required(
+                receipt.permanent,
+                "history.permanent_acquired.permanent",
+            )?)?,
+            controller: decode_player(required(
+                receipt.controller,
+                "history.permanent_acquired.controller",
+            )?),
+        },
+        Kind::FriendlyTargeted(object) => HistoryFactKind::FriendlyTargeted {
+            object: decode_object(object)?,
+        },
+        Kind::Died(death) => HistoryFactKind::Died {
+            creature: decode_object(required(death.creature, "history.died.creature")?)?,
+            arrivals: death
+                .arrivals
+                .into_iter()
+                .map(decode_object)
+                .collect::<Result<_, _>>()?,
+        },
+        Kind::Drew(drew) => HistoryFactKind::Drew {
+            player: decode_player(required(drew.player, "history.drew.player")?),
+            card: drew.card.map(decode_object).transpose()?,
+            ordinal: drew.ordinal,
+        },
+        Kind::TappedForAbility(tapped) => HistoryFactKind::TappedForAbility {
+            permanent: tapped.permanent.map(decode_object).transpose()?,
+            source: decode_object(required(
+                tapped.source,
+                "history.tapped_for_ability.source",
+            )?)?,
+        },
+        Kind::Discarded(value) => HistoryFactKind::Discarded {
+            player: decode_player(required(value.player, "discarded.player")?),
+            card: decode_object(required(value.card, "discarded.card")?)?,
+        },
+        Kind::TurnEnded(player) => HistoryFactKind::TurnEnded {
+            player: decode_player(player),
+        },
+    };
+    Ok(HistoryFact {
+        flow: (),
+        turn: value.turn,
+        span: if value.of_game {
+            HistorySpan::Game
+        } else {
+            HistorySpan::Turn
+        },
+        kind,
+    })
+}
+
+fn encode_object(value: &VisibleHistoryObject) -> wire::VisibleHistoryObject {
+    wire::VisibleHistoryObject {
+        handle: value.handle,
+        card: value.card.map(encode_card_id),
+    }
+}
+
+fn decode_object(value: wire::VisibleHistoryObject) -> Result<VisibleHistoryObject, WireError> {
+    Ok(VisibleHistoryObject {
+        handle: value.handle,
+        card: value
+            .card
+            .map(|card| decode_card_id(Some(card), "history.object.card"))
+            .transpose()?,
+    })
+}
+
+fn encode_recipient(
+    value: &HistoryRecipient<VisibleHistoryObject>,
+) -> wire::VisibleHistoryRecipient {
+    use wire::visible_history_recipient::Kind;
+    wire::VisibleHistoryRecipient {
+        kind: Some(match value {
+            HistoryRecipient::Player(player) => Kind::Player(encode_player(*player)),
+            HistoryRecipient::Object(object) => Kind::Object(encode_object(object)),
+        }),
+    }
+}
+
+fn decode_recipient(
+    value: wire::VisibleHistoryRecipient,
+) -> Result<HistoryRecipient<VisibleHistoryObject>, WireError> {
+    use wire::visible_history_recipient::Kind;
+    Ok(match required(value.kind, "history.recipient.kind")? {
+        Kind::Player(player) => HistoryRecipient::Player(decode_player(player)),
+        Kind::Object(object) => HistoryRecipient::Object(decode_object(object)?),
+    })
+}

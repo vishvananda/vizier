@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.MBS.blisterstick-shaman";
+case = "Blisterstick Shaman entering deals 1 damage to its printed recipient";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Blisterstick Shaman", "damage", "entry-trigger"];
+covers = ["115.1a", "120.3a", "603.6a", "608.2c"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 2 };
+  card "Blisterstick Shaman" as $source { owner = A; controller = A; zone = hand; }
+}
+actions {
+  A cast $source;
+  A choose for $source choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

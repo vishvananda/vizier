@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.enters_draw_land";
+case = "A generic land draws exactly one card when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "draw", "trigger", "land"];
+covers = ["121.1", "603.1", "603.2", "603.6a", "608.2h"];
+
+definitions {
+  card @subject {
+    name = "Generic Entry Draw Land";
+    types = [land];
+    abilities { trigger source_enters draw_cards 1; }
+  }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A play $subject;
+  A pass priority;
+  B pass priority;
+}

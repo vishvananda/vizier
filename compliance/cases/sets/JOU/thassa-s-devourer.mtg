@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.JOU.thassa-s-devourer";
+case = "Thassa's Devourer mills two for itself and another controlled enchantment, ignoring nonenchantments and opposing entries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Thassa's Devourer", "constellation", "another-enchantment", "mill", "target-player"];
+covers = ["603.2", "603.6a", "608.2c", "701.13"];
+
+state {
+  card "Thassa's Devourer" as $devourer { owner = A; zone = A.hand; }
+  card "Welding Jar" as $a1 { owner = A; zone = A.library; }
+  card "Welding Jar" as $a2 { owner = A; zone = A.library; }
+  card "Welding Jar" as $a3 { owner = A; zone = A.library; }
+  card "Welding Jar" as $b1 { owner = B; zone = B.library; }
+  card "Welding Jar" as $b2 { owner = B; zone = B.library; }
+  card "Welding Jar" as $b3 { owner = B; zone = B.library; }
+  mana A = { blue: 1, colorless: 4, red: 1 };
+  mana B = { colorless: 3, green: 2 };
+}
+
+actions {
+  A cast $devourer hold;
+  A pass priority;
+  B pass priority;
+  A choose for $devourer choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast "Seal of Fire" as $other hold;
+  A pass priority;
+  B pass priority;
+  A choose for $devourer choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A cast "Urza's Bauble" as $artifact;
+  A pass priority;
+  B cast "Dictate of Karametra" as $opponent_enchantment;
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Take Vengeance",
+  "oracle_id": "c60b8edd-aa3f-48ea-b202-d10599f91d9d",
+  "collector_numbers": [
+    "40"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_tapped_indestructible",
+    "foundation.effects.destroy_tapped_opponent",
+    "foundation.effects.destroy_tapped_own",
+    "foundation.effects.destroy_tapped_rechecks",
+    "foundation.effects.destroy_tapped_regeneration",
+    "foundation.effects.destroy_tapped_reject_noncreature",
+    "foundation.effects.destroy_tapped_reject_untapped",
+    "foundation.effects.destroy_tapped_without_regeneration"
+  ],
+  "set_cases": [
+    "set.M19.take-vengeance"
+  ]
+}

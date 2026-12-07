@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.unpreventable_damage_after_redirection";
+case = "Choosing a redirection can make damage to a player unpreventable once it reaches a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "prevention", "redirection", "persistence:spell-damage-redirection"];
+covers = ["614.1a", "615.12", "616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 4 };
+  card "Sanctum Custodian" as $shield { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $selected { owner = A; zone = battlefield; }
+  card "Colossodon Yearling" as $other { owner = A; zone = battlefield; }
+  card "Pariah" as $first { owner = A; zone = hand; }
+  card "Pariah" as $second { owner = A; zone = hand; }
+  card "Mountain" as $mountain1 { owner = B; zone = battlefield; }
+  card "Mountain" as $mountain2 { owner = B; zone = battlefield; }
+  card "Mountain" as $mountain3 { owner = B; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = library; }
+}
+actions {
+  A cast $first targeting $selected;
+  A cast $second targeting $other;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A hold;
+  B pass priority;
+  A activate $shield ability printed 1 targeting $selected;
+  B cast "Lava Burst" as $burst hold choosing { target_group 1 = [A]; variable x = 2; };
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A choose for $first choice 0 = true;
+}

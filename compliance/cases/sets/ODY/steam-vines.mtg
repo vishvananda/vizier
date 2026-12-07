@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ODY.steam-vines";
+case = "Steam Vines destroys a tapped enchanted land, damages its controller, and moves to a chosen land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Steam Vines", "aura", "land", "tap", "destroy", "damage", "attach"];
+covers = ["303.4", "603.2", "603.6a", "701.5a", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Steam Vines" as $aura { owner = A; zone = A.hand; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $next_land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $final_land { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 1 };
+}
+
+actions {
+  A cast $aura targeting $land;
+  A pass priority;
+  B activate $land ability printed 1;
+  B pass priority;
+  A pass priority;
+  B choose for $aura choice 0 = [$next_land];
+  A activate $next_land ability printed 1;
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = [$final_land];
+}

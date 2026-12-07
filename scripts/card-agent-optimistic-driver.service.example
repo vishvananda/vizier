@@ -1,0 +1,24 @@
+# Install as an explicitly approved user unit; substitute absolute pinned paths.
+# Campaign approval must already exist. Do not update an active executor checkout.
+# Config JSON exact fields:
+# {"database":"/ABSOLUTE/staging.sqlite", "legacy":"/ABSOLUTE/legacy.sqlite",
+#  "worktree":"/ABSOLUTE/PINNED/WORKTREE", "executor_commit":"FULL_40_HEX_COMMIT",
+#  "state_dir":"/ABSOLUTE/STATE", "owner_prefix":"optimistic-canary-approved-prefix",
+#  "max_workers":4, "interval_seconds":30}
+# Supervisor optimistic.driver copies legacy/state_dir/owner_prefix/max_workers/
+# interval_seconds from this config; also enable optimistic.editor_dispatch.
+[Unit]
+Description=Bounded optimistic campaign and editor driver
+
+[Service]
+Type=simple
+WorkingDirectory=/ABSOLUTE/PINNED/WORKTREE
+ExecStart=/usr/bin/python3 /ABSOLUTE/PINNED/WORKTREE/scripts/card-agent-optimistic-driver.py --config /ABSOLUTE/STATE/driver-config.json
+Restart=on-failure
+RestartSec=10
+KillMode=control-group
+# Editor workers are separate user units, not descendants in this service cgroup.
+# Do not add --collect to worker submission: failed ownership units are evidence.
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,34 @@
+compliance = 4;
+id = "foundation.effects.surveil_activated_single";
+case = "An activated surveil uses its controller's library and graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "surveil", "activated-ability", "tap-cost", "library", "graveyard", "class-template"];
+covers = ["602.2b", "608.2c", "701.25a"];
+
+template {
+  subject @watcher from "Sinister Starfish";
+  parameters {
+    pool = {};
+    position = 1;
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @watcher as $watcher {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Swamp" as $bottom;
+    card "Forest" as $top;
+  }
+  card "Forest" as $other { owner = B; zone = library; }
+}
+
+actions {
+  A activate $watcher ability printed %{position};
+  A choose for $watcher choice 0 = $top;
+}

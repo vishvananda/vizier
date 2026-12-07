@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Armor of Thorns",
+  "oracle_id": "31ead5a5-aa01-4601-8d3e-267b65fce3bb",
+  "collector_numbers": [
+    "206"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.flash_cleanup.changed_controller",
+    "foundation.flash_cleanup.cleanup_sacrifice",
+    "foundation.flash_cleanup.cleanup_trigger",
+    "foundation.flash_cleanup.nonempty_main_stack",
+    "foundation.flash_cleanup.not_cast_near_miss",
+    "foundation.flash_cleanup.opponent_turn",
+    "foundation.flash_cleanup.plain_near_miss",
+    "foundation.flash_cleanup.repeat_cleanup",
+    "foundation.flash_cleanup.returned_near_miss",
+    "foundation.flash_cleanup.sorcery_near_miss"
+  ],
+  "set_cases": [
+    "set.MIR.armor-of-thorns"
+  ]
+}

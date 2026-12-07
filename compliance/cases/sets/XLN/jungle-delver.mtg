@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.XLN.jungle-delver";
+case = "Jungle Delver repeatedly pays its activation cost to add counters to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Jungle Delver", "activated-ability", "plus-one-plus-one-counter"];
+covers = ["122.1", "602.2b", "608.2c"];
+
+state {
+  card "Jungle Delver" as $delver {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { green: 2, colorless: 6 };
+}
+
+actions {
+  A activate $delver ability printed 1;
+  A activate $delver ability printed 1;
+}

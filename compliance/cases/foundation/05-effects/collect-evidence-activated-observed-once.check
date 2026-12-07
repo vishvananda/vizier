@@ -1,0 +1,17 @@
+legal;
+$first.zone = exile;
+$second.zone = exile;
+$third.zone = A.graveyard;
+$foreign.zone = B.graveyard;
+$in_hand.zone = A.hand;
+$zero.zone = A.graveyard;
+$land.card_types = ["Creature", "Land"];
+$land.power = 5;
+$land.toughness = 5;
+$source.tapped = true;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.zone = absent;
+stack.objects = [];

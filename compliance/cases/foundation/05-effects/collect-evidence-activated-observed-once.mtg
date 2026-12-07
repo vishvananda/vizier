@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.collect_evidence_activated_observed_once";
+case = "Hedge Whisperer's paid evidence triggers exactly one of two opposing Examiners";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "collect-evidence", "activated-ability", "cost", "exile"];
+covers = ["701.59a", "701.59b", "602.2b", "118.3"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  card oracle "923b2a1b-d7b6-439d-9681-c7ba88165c31" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3468804-26ad-4919-b030-a1906a7029e8" as $observer { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3468804-26ad-4919-b030-a1906a7029e8" as $opposing_observer { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = graveyard; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $third { owner = A; zone = graveyard; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $foreign { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $in_hand { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $zero { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 2 targeting $land choosing { exile = $first; exile = $second; };
+}

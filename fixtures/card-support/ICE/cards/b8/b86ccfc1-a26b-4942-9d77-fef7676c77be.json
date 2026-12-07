@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Mole Worms",
+  "oracle_id": "b86ccfc1-a26b-4942-9d77-fef7676c77be",
+  "collector_numbers": [
+    "152"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_exile_tapped_duration_no_effect",
+    "foundation.turn.optional_source_untap_multiple",
+    "foundation.turn.target_untap_step_restriction_while_source_tapped",
+    "foundation.turn.untap_restriction_copied_source",
+    "foundation.turn.untap_restriction_source_departs_before_resolution",
+    "foundation.turn.untap_restriction_untap_retap"
+  ],
+  "set_cases": [
+    "set.ICE.mole-worms"
+  ]
+}

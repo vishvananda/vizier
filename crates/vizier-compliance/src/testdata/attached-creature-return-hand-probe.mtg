@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.attached_creature_return_hand";
+case = "Demonic Vigor gives an enchanted creature +1/+1 and returns a dead enchanted creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:DOM", "Demonic Vigor", "aura", "static-bonus", "death-trigger", "return"];
+covers = ["303.4", "603.6c", "608.2c", "700.4", "613.4"];
+
+# Recipient impact: new typed Aura return action and delayed host capture; canonical owners
+# are delayed_aura_return, return_with_counter and return_target_and_auras.
+# Local paired recipient proof: vizier-compliance::attached_return_packet_tests.
+# Product admission remains unverified without an exact integration report.
+definitions {
+  card @subject { name = "Generic Return Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature gets +1/+1.\nWhen enchanted creature dies, return that card to its owner's hand."; }
+  card @host { name = "Generic Returned Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @destroy { name = "Generic Creature Destruction"; types = [instant]; oracle_text = "Destroy target creature."; }
+  card @bonus_host { name = "Generic Aura Bonus Creature"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  card @host as $host { owner = B; controller = B; zone = battlefield; }
+  card @bonus_host as $bonus_host { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast @subject as $return_vigor targeting $host;
+  A cast @subject as $static_vigor targeting $bonus_host;
+  A cast @destroy as $destroy targeting $host;
+}

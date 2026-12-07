@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.2ED.elemental_blasts_destroy_colored_permanents";
+case = "Blue and Red Elemental Blast destroy permanents of their opposing colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Blue Elemental Blast", "Red Elemental Blast", "color", "destruction", "modal"];
+covers = ["601.2b", "601.2c", "608.2b", "701.7a"];
+
+state {
+  card "Falkenrath Reaver" as $red_creature { owner = B; controller = B; zone = battlefield; }
+  card "Fugitive Wizard" as $blue_creature { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 1, red: 1 };
+}
+
+actions {
+  A cast "Blue Elemental Blast" as $blue_blast targeting $red_creature;
+  A cast "Red Elemental Blast" as $red_blast targeting $blue_creature;
+}

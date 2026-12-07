@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.increment.zero_mana_near_miss";
+case = "A free cast does not exceed zero power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "increment", "mana-payment", "counter"];
+covers = ["702.191a", "702.191b", "601.2h", "603.4", "122.1"];
+
+state {
+  card oracle "ebb40a50-cfbc-4ec1-9c54-26a1bc2e7a6e" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $spell;
+}

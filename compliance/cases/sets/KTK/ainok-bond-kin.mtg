@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.KTK.ainok-bond-kin";
+case = "Ainok Bond-Kin outlasts and grants first strike to countered creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Ainok Bond-Kin", "outlast", "first strike", "activated-ability"];
+covers = ["702.107a", "602.2b", "302.6", "307.5", "611.3a", "702.7", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ainok Bond-Kin" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Goblin Piker" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card "Broodhunter Wurm" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Broodhunter Wurm" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, white: 1, blue: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast "Twiddle" as $untap targeting $source;
+  A choose for $untap choice 0 = untap;
+  A attack [$source, $ally] at B hold;
+  B block [$blocker -> $source, $second -> $ally];
+}

@@ -1,0 +1,12 @@
+legal;
+$pinger.tapped = true;
+$pinger.damage = 0;
+A.life = 21;
+B.life = 12;
+$attacker.zone = battlefield;
+$attacker.damage = 0;
+$syphon.damage = 0;
+$outsider.damage = 1;
+$enemy.damage = 1;
+$witness.zone = A.graveyard;
+battlefield.objects = [$syphon, $attacker, $outsider, $enemy, $pinger];

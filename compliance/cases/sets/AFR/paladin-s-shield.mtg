@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.AFR.paladin-s-shield";
+case = "Paladin's Shield flashes in, attaches to its controller's chosen creature, and gives it +0/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Paladin's Shield", "equipment", "flash", "entry-trigger", "toughness"];
+covers = ["603.6a", "613.4c", "701.3b", "702.6a", "702.8"];
+
+state {
+  mana B = { red: 1 };
+  mana A = { colorless: 4, white: 1 };
+  card "Paladin's Shield" as $equipment { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $carrier { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast "Spark Spray" as $probe targeting A hold;
+  B pass priority;
+  A cast $equipment;
+  A choose for $equipment choice 0 = $carrier;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $equipment ability printed 4 targeting $other;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.GTC.zarichi-tiger";
+case = "Zarichi Tiger gains its controller two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Zarichi Tiger", "activation", "life-gain"];
+covers = ["602.2b", "119.3"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 2 };
+  card "Zarichi Tiger" as $tiger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $tiger ability printed 1;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.attached_exile_ignores_departed_incarnation";
+case = "attached exile ignores departed incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-aura", "typed-rules"];
+covers = ["303.4", "702.157", "702.3", "701.11", "701.20"];
+
+definitions {
+ card @bounce { name = "Generic Attachment Departure"; types = [instant]; oracle_text = "Return target creature to its owner's hand."; }
+  card @creature { name = "Generic Aura Subject"; types = [creature]; power = 2; toughness = 2; }
+  card @aura { name = "Generic Coven Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nEnchanted creature has defender.\nPrevent all combat damage that would be dealt by enchanted creature.\nCoven — {2}{W}, Sacrifice this Aura: Exile enchanted creature. Activate only if you control three or more creatures with different powers."; }
+
+  card @power_one { name = "Generic Coven One-Power Creature"; types = [creature]; power = 1; toughness = 2; }
+  card @power_two { name = "Generic Coven Two-Power Creature"; types = [creature]; power = 2; toughness = 2; }
+  card @power_three { name = "Generic Coven Three-Power Creature"; types = [creature]; power = 3; toughness = 2; }
+}
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card @aura as $aura { owner = A; controller = A; zone = hand; }
+  card @creature as $target { owner = B; controller = B; zone = battlefield; }
+  card @power_one as $coven_one { owner = A; controller = A; zone = battlefield; }
+  card @power_two as $coven_two { owner = A; controller = A; zone = battlefield; }
+  card @power_three as $coven_three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A cast $aura targeting $target; A activate $aura ability printed 4 hold; A pass priority; B cast @bounce as $bounce targeting $target; }

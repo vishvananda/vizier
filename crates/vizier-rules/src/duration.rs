@@ -1,0 +1,178 @@
+pub const MAXIMUM_DURATION_CONDITIONS: usize = 8;
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationKind {
+    UntilEndOfTurn,
+    UntilEndOfCombat,
+    WhileSource,
+    WhileSourceRemainsTapped,
+    WhileConditions(Vec<DurationCondition>),
+    UntilNextTurn {
+        player: DurationPlayer,
+    },
+    UntilNextStep {
+        player: DurationPlayer,
+        step: DurationStep,
+    },
+    Permanent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationObject {
+    Source,
+    Affected,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationPlayer {
+    EffectController,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationCharacteristic {
+    Power,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationComparison {
+    LessThanOrEqual,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationCondition {
+    ObjectHasCounter {
+        object: DurationObject,
+        counter: crate::CounterKind,
+    },
+    ObjectIsTapped {
+        object: DurationObject,
+    },
+    ObjectControlledBy {
+        object: DurationObject,
+        player: DurationPlayer,
+    },
+    CompareCharacteristics {
+        left_object: DurationObject,
+        left: DurationCharacteristic,
+        comparison: DurationComparison,
+        right_object: DurationObject,
+        right: DurationCharacteristic,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationStep {
+    Upkeep,
+    Cleanup,
+}
+
+impl DurationStep {
+    /// Stable wire and semantic operand encoding for an effect deadline.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Upkeep => 1,
+            Self::Cleanup => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Upkeep),
+            2 => Some(Self::Cleanup),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ScheduleBoundaryKind {
+    pub step: ScheduleStep,
+    pub player: Option<DurationPlayer>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ScheduleStep {
+    Upkeep,
+    EndOfCombat,
+    /// "At this turn's next end of combat": a combat phase belongs to one
+    /// turn, so this schedule lapses when its turn ends without another.
+    ThisTurnEndOfCombat,
+    End,
+    Draw,
+    Cleanup,
+}
+
+impl ScheduleBoundaryKind {
+    #[must_use]
+    pub const fn any(step: ScheduleStep) -> Self {
+        Self { step, player: None }
+    }
+
+    #[must_use]
+    pub const fn controller(step: ScheduleStep) -> Self {
+        Self {
+            step,
+            player: Some(DurationPlayer::EffectController),
+        }
+    }
+
+    /// Stable encodings, independent of Rust layout. Tag 3 has always meant
+    /// the effect controller's next draw step, not the next draw of any player.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match (self.step, self.player) {
+            (ScheduleStep::Upkeep, Some(DurationPlayer::EffectController)) => 7,
+            (ScheduleStep::Upkeep, None) => 8,
+            (ScheduleStep::Cleanup, None) => 11,
+            (ScheduleStep::Cleanup, Some(DurationPlayer::EffectController)) => 12,
+            (ScheduleStep::EndOfCombat, None) => 1,
+            (ScheduleStep::End, None) => 2,
+            (ScheduleStep::Draw, Some(DurationPlayer::EffectController)) => 3,
+            (ScheduleStep::Draw, None) => 4,
+            (ScheduleStep::EndOfCombat, Some(DurationPlayer::EffectController)) => 5,
+            (ScheduleStep::End, Some(DurationPlayer::EffectController)) => 6,
+            (ScheduleStep::ThisTurnEndOfCombat, None) => 9,
+            (ScheduleStep::ThisTurnEndOfCombat, Some(DurationPlayer::EffectController)) => 10,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        Some(match tag {
+            7 => Self::controller(ScheduleStep::Upkeep),
+            8 => Self::any(ScheduleStep::Upkeep),
+            11 => Self::any(ScheduleStep::Cleanup),
+            12 => Self::controller(ScheduleStep::Cleanup),
+            1 => Self::any(ScheduleStep::EndOfCombat),
+            2 => Self::any(ScheduleStep::End),
+            3 => Self::controller(ScheduleStep::Draw),
+            4 => Self::any(ScheduleStep::Draw),
+            5 => Self::controller(ScheduleStep::EndOfCombat),
+            6 => Self::controller(ScheduleStep::End),
+            9 => Self::any(ScheduleStep::ThisTurnEndOfCombat),
+            10 => Self::controller(ScheduleStep::ThisTurnEndOfCombat),
+            _ => return None,
+        })
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod cleanup_tests {
+    pub(crate) fn cleanup_boundary_tags_roundtrip_without_reusing_existing_tags() {
+        use super::{ScheduleBoundaryKind, ScheduleStep};
+        for (boundary, tag) in [
+            (ScheduleBoundaryKind::any(ScheduleStep::Cleanup), 11),
+            (ScheduleBoundaryKind::controller(ScheduleStep::Cleanup), 12),
+        ] {
+            assert_eq!(boundary.tag(), tag);
+            assert_eq!(ScheduleBoundaryKind::from_tag(tag), Some(boundary));
+        }
+        assert_eq!(
+            ScheduleBoundaryKind::from_tag(2),
+            Some(ScheduleBoundaryKind::any(ScheduleStep::End))
+        );
+        assert_eq!(ScheduleBoundaryKind::from_tag(13), None);
+    }
+}

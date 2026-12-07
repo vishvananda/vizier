@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.turn.entry_untap_frost_lynx_controller_change";
+case = "Frost Lynx restricts an already tapped creature at its new controller's next untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "untap-step", "enters-triggered-ability", "boundary:recipient-root-order", "control-change", "persistence:entry-untap-controller"];
+covers = ["110.2", "502.3", "603.3d", "603.6a", "608.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 4 };
+  card oracle "9400e348-b0c6-4aa3-b92c-1fbc8bc3baf9" as $lynx { owner = A; zone = hand; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $control { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ordinary { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $lynx hold;
+  A pass priority; B pass priority;
+  A choose for $lynx choice 0 = $target;
+  A pass priority; B pass priority;
+  A cast $control targeting $target;
+  checkpoint;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

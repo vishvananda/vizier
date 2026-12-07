@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Stand Up for Yourself",
+  "oracle_id": "00e94b75-ad31-4e1f-b3be-eed7cd3e4d76",
+  "collector_numbers": [
+    "34"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_power_greater_beyond",
+    "foundation.effects.destroy_power_greater_equal",
+    "foundation.effects.destroy_power_greater_near_miss",
+    "foundation.effects.destroy_power_greater_noncreature",
+    "foundation.effects.destroy_power_greater_rechecks"
+  ],
+  "set_cases": [
+    "set.SOS.stand-up-for-yourself"
+  ]
+}

@@ -1,0 +1,9 @@
+legal;
+$source.zone = battlefield;
+$target.tapped = true;
+$target.counter["stun"] = 1;
+$other.tapped = false;
+$other.counter["stun"] = absent;
+$own.tapped = false;
+$own.counter["stun"] = absent;
+stack.objects = [];

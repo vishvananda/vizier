@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.permanents_enter_tapped_all_types";
+case = "A battlefield entry replacement checks matching permanents entering under the source controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "creature", "enchantment", "land", "replacement-effect", "tapped"];
+covers = ["614.1c", "614.12", "611.3b"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card "Orb of Dreams" as $orb { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $artifact { owner = A; controller = A; zone = hand; }
+  card "Crimson Kobolds" as $creature { owner = A; controller = A; zone = hand; }
+  card "Bad Moon" as $enchantment { owner = A; controller = A; zone = hand; }
+  card "Forest" as $land { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $artifact;
+  A cast $creature;
+  A cast $enchantment;
+  A play $land;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.madness.targets";
+case = "Madness retains its alternative cost while selecting a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["madness", "discard", "casting", "persistence:madness-foundation-targets"];
+covers = ["601.2", "701.9a", "702.35a"];
+
+state {
+  card oracle "cd30a128-4b23-476e-8066-2272fdc395d9" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $spare { owner = A; zone = hand; }
+  card oracle "7b0fa80e-6b16-4a4a-9776-6a91f145fc63" as $mad { owner = A; zone = hand; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $spell { owner = B; zone = hand; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = { white: 2, colorless: 2 };
+}
+actions {
+  A pass priority;
+  B cast $spell hold;
+  B pass priority;
+  A activate $source ability printed 1 targeting A;
+  A choose for $source choice 0 = $mad;
+  A pass priority;
+  B pass priority;
+  A choose for $mad choice 0 = $mad;
+  checkpoint;
+  A choose for $mad choice 0 = $spell;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

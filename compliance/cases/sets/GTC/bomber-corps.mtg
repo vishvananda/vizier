@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.GTC.bomber-corps";
+case = "Bomber Corps demonstrates its battalion ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "battalion", "combat", "trigger"];
+covers = ["207.2c", "508.1", "603.2", "608.2c"];
+
+state {
+  card "Bomber Corps" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Valiant Guard" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$subject, $first, $second] at B hold;
+  A choose for $subject choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

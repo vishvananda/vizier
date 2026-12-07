@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.activation-object-count.snow-nonland-counts";
+case = "Heidar counts a snow creature toward its activation limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "activation-legality", "persistence:activation-count-snow-nonland-counts"];
+covers = ["602.2b", "602.5"];
+
+state {
+  card oracle "58ac4cce-506e-4d6e-a19c-0e875fbfcd81" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $island { owner = A; zone = battlefield; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $plain { owner = A; zone = battlefield; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $forest { owner = A; zone = battlefield; }
+  card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $golem { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $source ability printed 1 targeting $bears hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

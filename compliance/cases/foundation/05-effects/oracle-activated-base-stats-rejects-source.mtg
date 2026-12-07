@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.oracle_activated_base_stats_rejects_source";
+case = "A parsed base setter excludes its own object";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4b"];
+
+state {
+  card oracle "3e4cb1b2-e2cc-4925-a226-6c6f1501d9c1" as $sorcerer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "3e4cb1b2-e2cc-4925-a226-6c6f1501d9c1" as $other_creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $sorcerer ability printed 1 targeting $sorcerer;
+}

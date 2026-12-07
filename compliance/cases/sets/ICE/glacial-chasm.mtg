@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.glacial-chasm";
+case = "Glacial Chasm sacrifices a land on entry and prevents damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Glacial Chasm", "land", "sacrifice", "attack-restriction", "damage", "prevention", "cumulative-upkeep"];
+covers = ["120.3", "305.2a", "503.1", "603.1", "603.2", "603.3", "604.1", "608.2c", "615.1a", "701.21a", "702.24"];
+
+state {
+  player A { life = 20; }
+  card "Glacial Chasm" as $chasm { owner = A; zone = hand; }
+  card "Forest" as $fodder {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Lightning Bolt" as $blast { owner = B; zone = hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A play $chasm;
+  A pass priority;
+  B pass priority;
+  A choose for $chasm choice 0 = $fodder;
+  A pass priority;
+  B cast $blast targeting A;
+}

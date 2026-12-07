@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.exiled_aura_group_without_host";
+case = "The other Auras stay in exile when the original host has no returnable incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "aura", "exile", "return", "token"];
+covers = ["111.8", "303.4g", "400.7", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 6, white: 6 };
+}
+
+actions {
+  A cast "Recruit the Worthy" as $alarm choosing { choice 0 = false; };
+  A cast "Flickerform" as $flicker targeting $created_token_1;
+  A cast "Holy Strength" as $other_aura targeting $created_token_1;
+  A activate $flicker ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

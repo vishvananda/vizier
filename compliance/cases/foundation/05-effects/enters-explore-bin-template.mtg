@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.enters_explore_bin_template";
+case = "Explore adds a counter and may put a nonland into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "explore", "library", "counter", "trigger"];
+covers = ["603.2", "701.44"];
+
+template {
+  subject @subject from "Cenote Scout";
+  parameters { pool = { green: 1 }; }
+}
+
+state {
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Sol Ring" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = [$top];
+  A pass priority;
+  B pass priority;
+}

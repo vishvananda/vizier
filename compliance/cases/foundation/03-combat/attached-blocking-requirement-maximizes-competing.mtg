@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.combat.attached_blocking_requirement_maximizes_competing";
+case = "One blocker may choose between competing attached blocking requirements";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "blocking", "choice", "combat", "requirement"];
+covers = ["303.4", "303.4a", "509.1a", "509.1b", "509.1c", "611.3b"];
+
+state {
+  mana A = { green: 4, colorless: 2 };
+  card "Bane Alley Blackguard" as $first_attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Bane Alley Blackguard" as $second_attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $blocker { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Lure" as $first_lure targeting $first_attacker;
+  A cast "Lure" as $second_lure targeting $second_attacker;
+  A attack [$first_attacker, $second_attacker] at B hold;
+  B block [$blocker -> $first_attacker];
+}

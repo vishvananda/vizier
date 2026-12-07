@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TDC.goldlust-triad";
+case = "Goldlust Triad's optional myriad copy attacks another opponent and combat damage makes Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Goldlust Triad", "flying", "myriad", "Treasure", "combat damage"];
+covers = ["702.9", "702.116", "510.2", "111.10a"];
+
+
+state {
+  player C { life = 20; }
+  player D { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, D, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Goldlust Triad" as $triad { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloud Elemental" as $blocker { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$triad] at B;
+  A choose for $triad choice 0 = C;
+  A choose for $triad choice 1 = [];
+  B block [$blocker -> $triad];
+}

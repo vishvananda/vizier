@@ -1,0 +1,13 @@
+compliance = 3;
+id = "foundation.effects.devoid_colored_creature";
+case = "Devoid makes a creature with a red mana cost colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "devoid", "color"];
+covers = ["702.114a", "604.3"];
+
+state {
+  card "Slaughter Drone" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions { A pass priority; B pass priority; }

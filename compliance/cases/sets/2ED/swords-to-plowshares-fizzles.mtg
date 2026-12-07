@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.swords_to_plowshares_fizzles";
+case = "Swords to Plowshares grants no life after its target leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Swords to Plowshares", "exile", "fizzle", "life", "targeting"];
+covers = ["115.1a", "119.3", "608.2b", "608.2c", "701.11a"];
+
+state {
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast "Swords to Plowshares" as $swords targeting $creature hold;
+  A pass priority;
+  B cast "Unsummon" as $unsummon targeting $creature;
+}

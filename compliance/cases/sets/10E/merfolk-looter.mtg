@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.10E.merfolk-looter";
+case = "Merfolk Looter taps to draw, then can discard the card it drew";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Merfolk Looter", "activated-ability", "draw", "discard", "tap"];
+covers = ["121.1", "302.6", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Merfolk Looter" as $looter {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $discard { owner = A; controller = A; zone = hand; }
+  card "Mountain" as $draw { owner = A; controller = A; zone = library; }
+}
+
+actions {
+  A activate $looter ability printed 1;
+  A choose for $looter choice 0 = $draw;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

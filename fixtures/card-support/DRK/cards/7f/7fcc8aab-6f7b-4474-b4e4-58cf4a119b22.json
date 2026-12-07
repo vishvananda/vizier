@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Scarwood Bandits",
+  "oracle_id": "7fcc8aab-6f7b-4474-b4e4-58cf4a119b22",
+  "collector_numbers": [
+    "85"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.landwalk_rejects_matching_land_blocker",
+    "foundation.effects.aura_control_ends_when_source_leaves",
+    "foundation.stack.counter_unless_paid_accepts_payment",
+    "foundation.stack.counter_unless_paid_decline_empties_mana"
+  ],
+  "set_cases": [
+    "set.DRK.scarwood-bandits"
+  ]
+}

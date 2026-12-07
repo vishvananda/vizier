@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.CSP.boreal-centaur";
+case = "Boreal Centaur spends snow mana for one +1/+1 boost per turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Boreal Centaur", "snow-mana", "activated-ability", "continuous-effect", "until-end-of-turn", "once-per-turn"];
+covers = ["602.2", "602.5d", "611.2a", "613.4c", "107.4h"];
+
+definitions {
+  card @snow_land {
+    name = "Generic Snow Forest";
+    supertypes = [basic, snow];
+    types = [land];
+    subtypes = [Forest];
+  }
+}
+
+state {
+  card "Boreal Centaur" as $centaur {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card @snow_land as $snow_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card @snow_land as $snow_forest_2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $centaur ability printed 1 hold;
+  A pass priority; B pass priority;
+  A activate $centaur ability printed 1;
+}

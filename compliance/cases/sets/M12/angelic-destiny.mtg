@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.M12.angelic-destiny";
+case = "Angelic Destiny grants its full combat package and returns to its owner's hand when its enchanted creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Angelic Destiny", "aura", "flying", "first strike", "additional type", "death trigger", "owner's hand"];
+covers = ["303.4", "611.3b", "702.9", "702.7", "603.2", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Tracker" as $static_host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tracker" as $dying_host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Scion of Ugin" as $blocker { counters = {"+1/+1": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Angelic Destiny" as $static_aura { owner = A; controller = A; zone = A.hand; }
+  card "Angelic Destiny" as $returning_aura { owner = A; controller = A; zone = A.hand; }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; controller = A; zone = A.hand; }
+  mana A = { white: 4, colorless: 5, black: 2 };
+}
+
+actions {
+  A cast $static_aura targeting $static_host;
+  A cast $returning_aura targeting $dying_host;
+  A attack [$static_host] at B hold;
+  B block [$blocker -> $static_host];
+  A pass priority;
+  B pass priority;
+  A cast $destroy targeting $dying_host;
+}

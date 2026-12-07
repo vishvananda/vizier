@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.BLC.agate-instigator";
+case = "Agate Instigator copies only when offspring is paid and both copies trigger only for other controlled creature entries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Agate Instigator", "offspring", "creature", "trigger", "damage", "each opponent"];
+covers = ["702.175a", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, red: 3, white: 1 };
+  mana B = { blue: 1 };
+  card "Agate Instigator" as $unpaid { owner = A; zone = hand; }
+  card "Spectral Sailor" as $opposing { owner = B; zone = hand; }
+  card "Agate Instigator" as $instigator { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $instigator hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A cast $unpaid hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority; C pass priority;
+  A choose for $instigator choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A cast "Devoted Hero" as $entry hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $instigator choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A cast "Urza's Bauble" as $artifact;
+  A pass priority;
+  B cast $opposing;
+
+}

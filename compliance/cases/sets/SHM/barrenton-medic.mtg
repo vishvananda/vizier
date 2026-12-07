@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SHM.barrenton-medic";
+case = "Barrenton Medic prevents one damage to a player and pays a counter to untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Barrenton Medic", "prevention", "damage", "any-target", "counter", "untap"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "615.1a", "615.7", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 0, blue: 0, black: 0, red: 1, green: 0, colorless: 0 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Barrenton Medic" as $medic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $medic ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A cast "Shock" as $blast targeting B hold;
+  A pass priority; B pass priority;
+  A activate $medic ability printed 2;
+  A pass priority; B pass priority;
+}

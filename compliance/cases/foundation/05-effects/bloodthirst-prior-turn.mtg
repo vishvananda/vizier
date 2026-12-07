@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.bloodthirst.prior_turn";
+case = "Bloodthirst ignores damage from an earlier turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "bloodthirst", "entry-counters", "damage-history"];
+covers = ["120.3", "614.12", "702.54a", "702.54b", "702.54c"];
+
+state {
+  mana A = { red: 1, black: 1 };
+  card "Doomed Necromancer" as $reviver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ghor-Clan Savage" as $subject { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+}
+actions {
+  A cast "Shock" as $blast targeting B;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A activate $reviver ability printed 1 targeting $subject;
+}

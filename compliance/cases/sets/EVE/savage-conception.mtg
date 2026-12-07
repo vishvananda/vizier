@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.EVE.savage-conception";
+case = "Savage Conception retraces with a land and creates its 3/3 green Beast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Savage Conception", "Retrace", "create-token", "Beast"];
+covers = ["111.1", "111.2", "601.2", "608.2c", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5 };
+  card "Savage Conception" as $spell { owner = A; zone = graveyard; }
+  card "Maze of Ith" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { discard = $land; };
+}

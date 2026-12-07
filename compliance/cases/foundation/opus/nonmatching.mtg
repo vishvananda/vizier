@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.opus.nonmatching";
+case = "Tackle Artist ignores permanent spells activated abilities and opposing spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["opus", "mana-payment", "trigger", "foundation:6"];
+covers = ["207.2c", "601.2h", "603.2", "603.3", "608.2c"];
+
+state {
+  card oracle "2e80d632-cf84-4562-8c93-5850cceb5bec" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "9a02a9a7-39d9-4763-85d3-747a0540b60b" as $artifact { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $device { owner = A; controller = A; zone = battlefield; }
+  card oracle "3a51485b-31b2-4fa5-824a-a919f9d28ca8" as $opposing { owner = B; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 5 };
+  mana B = { colorless: 3, red: 1 };
+}
+actions {
+  A cast $artifact;
+  A activate $device ability printed 1;
+  A pass priority;
+  B cast $opposing;
+  A pass priority; B pass priority;
+}

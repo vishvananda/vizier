@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.THS.purphoros-s-emissary";
+case = "Purphoros's Emissary and its +3/+3 bestowed host can each be blocked by two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Purphoros's Emissary", "bestow", "menace", "power-toughness", "combat"];
+covers = ["601.2b", "508.1", "509.1b", "702.110a", "702.103a", "702.103b", "702.103d", "702.103e", "702.103f", "613.4c"];
+
+state {
+  mana A = { colorless: 6, red: 1 };
+  card "Dwarven Trader" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Purphoros's Emissary" as $native { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Purphoros's Emissary" as $bestowed { owner = A; zone = hand; }
+  card "Aegis Turtle" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $third { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $fourth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bestowed choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A attack [$native, $host] at B hold;
+  B block [$first -> $native, $second -> $native, $third -> $host, $fourth -> $host];
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.per_object_activation_reentry";
+case = "Returning and recasting a permanent creates a fresh once-only activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activation", "zone-change", "boundary:recipient-root-order", "persistence:per-object-activation"];
+covers = ["400.7", "602.2b", "602.5"];
+
+state {
+  mana A = { green: 4, blue: 1, colorless: 8 };
+  card "Greenbelt Guardian" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  A activate $subject ability printed 2;
+  checkpoint;
+  A cast "Unsummon" as $bounce targeting $subject;
+  A cast $subject;
+  A activate $subject ability printed 2;
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Sustaining Spirit",
+  "oracle_id": "683c81ae-38cd-4db1-b7e7-a09d34b6431e",
+  "collector_numbers": [
+    "18"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.static_controller_damage_life_floor",
+    "foundation.turn.cumulative_upkeep_generic_mana",
+    "foundation.turn.cumulative_upkeep_mana_decline",
+    "foundation.turn.cumulative_upkeep_other_players_upkeep"
+  ],
+  "set_cases": [
+    "set.ALL.sustaining-spirit"
+  ]
+}

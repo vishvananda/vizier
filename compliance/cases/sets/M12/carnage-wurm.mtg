@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M12.carnage-wurm";
+case = "Carnage Wurm enters with bloodthirst counters after damage and tramples through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "bloodthirst", "trample"];
+covers = ["702.19a", "702.19b", "702.54a", "702.54b", "702.54c"];
+
+state {
+  card "Carnage Wurm" as $early { owner = A; zone = hand; }
+  card "Carnage Wurm" as $entry { owner = A; zone = hand; }
+  card "Carnage Wurm" as $tramper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 12, red: 2 };
+}
+actions {
+  A cast "Spark Spray" as $self_damage targeting A;
+  A cast $early;
+  A cast "Spark Spray" as $blast targeting B;
+  A cast $entry;
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A assign combat_damage from $tramper = [$blocker: 2, B: 4];
+}

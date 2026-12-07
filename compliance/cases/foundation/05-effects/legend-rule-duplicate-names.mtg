@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.legend_rule_duplicate_names";
+case = "A controller keeps one of two legendary permanents that share a name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "legend-rule", "legendary", "state-based-action", "zone-change"];
+covers = ["205.4a", "704.3", "704.5j"];
+
+state {
+  mana A = { black: 1, red: 2, colorless: 4 };
+  card "Barktooth Warbeard" as $first {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Barktooth Warbeard" as $second;
+  A choose for $first choice 0 = $second;
+}

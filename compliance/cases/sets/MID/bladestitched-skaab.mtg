@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MID.bladestitched-skaab";
+case = "Bladestitched Skaab gives other Zombies +1/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "zombie", "other", "continuous-effect"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Bladestitched Skaab" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Undead Minotaur" as $ally { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $non_zombie { owner = A; controller = A; zone = battlefield; }
+  card "Undead Minotaur" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card "Undead Minotaur" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$ally] at B hold;
+  B block [$blocker -> $ally];
+}

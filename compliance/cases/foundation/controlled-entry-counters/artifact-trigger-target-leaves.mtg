@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.controlled-entry-counters.artifact-trigger-target-leaves";
+case = "Yotian Dissident's artifact-entry trigger loses its target when the creature leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["source-enters", "counter-placement", "targeting", "boundary:recipient-root-order", "persistence:artifact-entry-counter-target"];
+covers = ["115.1d", "122.1a", "603.3d", "608.2b"];
+
+state {
+  mana A = { colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "6ad61622-a70f-423c-99e3-b1ef6ead0b31" as $dissident { owner = A; zone = battlefield; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $stone hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dissident choice 0 = $chosen;
+  A pass priority;
+  B cast $unsummon targeting $chosen hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ICE.foul-familiar";
+case = "Foul Familiar pays life to return itself and cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Foul Familiar", "activated-ability", "blocking", "life", "illegal", "zone-change"];
+covers = ["115.1a", "118.3", "118.4", "509.1b", "602.2b", "608.2c", "701.16a", "702.1"];
+
+state {
+  card "Foul Familiar" as $returner {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Foul Familiar" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $returner ability printed 2;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

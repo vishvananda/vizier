@@ -1,0 +1,42 @@
+compliance = 3;
+id = "foundation.effects.attached_object_death_returns";
+case = "Auras return enchanted creatures, lands, and artifacts to the specified destination when they leave the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "trigger", "zone-change"];
+covers = ["303.4", "603.6c", "608.2c", "701.6a", "700.4", "303.4m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 6, colorless: 14, black: 3, red: 3 };
+  card "Devout Monk" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dryad Arbor" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $noncreature_land { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Wind Zendikon" as $noncreature_aura targeting $noncreature_land;
+  A cast "False Demise" as $creature_aura targeting $creature;
+  A cast "False Demise" as $second_creature_aura targeting $creature;
+  A cast "Wind Zendikon" as $land_aura targeting $land;
+  A cast "Tezzeret's Touch" as $artifact_aura targeting $artifact;
+  A cast "Bilbo's Deadly Slice" as $destroy_creature targeting $creature hold;
+  A pass priority; B pass priority;
+  A choose for $creature_aura choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Volcanic Upheaval" as $destroy_land targeting $land hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Smelt" as $destroy_artifact targeting $artifact hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast "Imprisoned in the Moon" as $strip_animation targeting $noncreature_land;
+  A cast "Volcanic Upheaval" as $noncreature_destroy targeting $noncreature_land hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

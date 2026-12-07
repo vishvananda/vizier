@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.M11.plummet";
+case = "Plummet destroys a creature with flying and leaves a ground creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Plummet", "destroy", "targeting", "flying", "creature"];
+covers = ["115.1a", "608.2c", "701.8a", "702.9a"];
+
+state {
+  card "Dawn Gryff" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $ground { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A cast "Plummet" as $spell targeting $flyer;
+  A pass priority;
+  B pass priority;
+}

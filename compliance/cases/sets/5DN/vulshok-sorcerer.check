@@ -1,0 +1,10 @@
+legal;
+$sorcerer_creature.tapped = true;
+$sorcerer_player.tapped = true;
+$sorcerer_walker.tapped = true;
+$attacker.tapped = true;
+$creature.zone = battlefield;
+$creature.damage = 1;
+$walker.counter["loyalty"] = 6;
+B.life = 18;
+stack.objects = [];

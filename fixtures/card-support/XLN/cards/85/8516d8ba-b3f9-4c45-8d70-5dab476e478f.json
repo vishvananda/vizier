@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Huatli's Snubhorn",
+  "oracle_id": "8516d8ba-b3f9-4c45-8d70-5dab476e478f",
+  "collector_numbers": [
+    "286"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.XLN.huatli-s-snubhorn",
+    "set.XLN.huatli-s-snubhorn.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.huatli-s-snubhorn",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.XLN.huatli-s-snubhorn.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

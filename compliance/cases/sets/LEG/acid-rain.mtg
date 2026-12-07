@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.LEG.acid-rain";
+case = "Acid Rain destroys every land with the Forest subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Acid Rain", "destroy", "forest", "land", "subtype"];
+covers = ["205.3i", "305.5", "400.3", "608.2c", "701.8a", "701.8b"];
+
+state {
+  mana A = { blue: 4 };
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Tropical Island" as $forest_island {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $plains { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Acid Rain" as $acid_rain;
+}

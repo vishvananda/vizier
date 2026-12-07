@@ -1,0 +1,9 @@
+legal;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.zone = battlefield;
+$tetra.zone = battlefield;
+$created_token_1.damage = 0;
+$enemy.damage = 0;
+battlefield.objects = [$tetra, $created_token_1, $enemy];
+stack.objects = [];

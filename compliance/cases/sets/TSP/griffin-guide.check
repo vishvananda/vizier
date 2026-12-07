@@ -1,0 +1,17 @@
+legal;
+$guide.zone = battlefield;
+$host.power = 4;
+$host.toughness = 4;
+$doomed.zone = A.graveyard;
+$doomed_guide.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Griffin"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$ground.zone = B.graveyard;
+$host.damage = 0;
+$created_token_1.damage = 0;
+battlefield.objects = [$created_token_1, $guide, $host];
+stack.objects = [];

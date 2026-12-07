@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.ONE.ossification";
+case = "Ossification enchants your basic land and exiles opposing creatures and planeswalkers independently and returns only its linked creature on departure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Ossification", "aura", "basic-land", "exile", "attachment"];
+covers = ["303.4", "601.2c", "603.2", "603.6a", "611.2a", "611.3a", "702.5a"];
+
+state {
+  mana A = { white: 3, colorless: 2 };
+  card "Ossification" as $aura { owner = A; zone = A.hand; }
+  card "Ossification" as $second { owner = A; zone = A.hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A choose for $aura choice 0 = $creature;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  A cast "Demystify" as $remove targeting $aura;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Dragon's Eye Sentry",
+  "oracle_id": "661b23fc-78cd-44f7-ba53-0cb89ccca41f",
+  "collector_numbers": [
+    "11"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker"
+  ],
+  "set_cases": [
+    "set.DTK.dragon-s-eye-sentry",
+    "set.DTK.dragon-s-eye-sentry.defender",
+    "set.DTK.dragon-s-eye-sentry.first-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.dragon-s-eye-sentry",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.DTK.dragon-s-eye-sentry.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DTK.dragon-s-eye-sentry.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    }
+  ]
+}

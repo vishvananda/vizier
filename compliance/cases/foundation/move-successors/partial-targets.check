@@ -1,0 +1,8 @@
+legal;
+$spell.zone = A.graveyard;
+$response.zone = B.graveyard;
+$illegal.zone = A.hand;
+battlefield.objects = [$borrowed];
+$borrowed.controller = B;
+$borrowed.tapped = false;
+stack.objects = [];

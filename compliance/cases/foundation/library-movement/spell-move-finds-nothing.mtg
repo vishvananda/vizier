@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_movement.spell_move_finds_nothing";
+case = "Choosing zero cards still shuffles after selected movement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "zone-move", "shuffle", "boundary:recipient-root-order", "persistence:spell-move-finds-nothing"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 3, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast oracle "a0abd957-01a0-4aa9-8fc8-0e6840d21606" as $spell;
+  checkpoint;
+  A choose for $spell choice 0 = [];
+}

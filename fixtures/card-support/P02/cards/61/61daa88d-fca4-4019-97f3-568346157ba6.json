@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Alaborn Musketeer",
+  "oracle_id": "61daa88d-fca4-4019-97f3-568346157ba6",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.P02.alaborn-musketeer",
+    "set.P02.alaborn-musketeer.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.alaborn-musketeer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.P02.alaborn-musketeer.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

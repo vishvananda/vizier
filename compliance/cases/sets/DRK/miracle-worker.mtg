@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.miracle-worker";
+case = "Miracle Worker destroys an Aura attached to a creature you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Miracle Worker", "activated-ability", "attachment", "aura", "creature", "destroy"];
+covers = ["115.1a", "303.4", "602.1", "602.2b", "608.2c", "701.8a"];
+
+state {
+  mana A = { white: 1 };
+  card "Miracle Worker" as $worker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Holy Strength" as $aura targeting $creature;
+  A activate $worker ability printed 1 targeting $aura;
+}

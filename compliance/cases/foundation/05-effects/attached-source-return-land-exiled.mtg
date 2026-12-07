@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.attached_source_return_land_exiled";
+case = "Exiling an enchanted land does not trigger its graveyard return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "aura", "attached-object"];
+covers = ["603.6c", "704.5m"];
+
+state {
+  card oracle "8f0179fe-6d7d-49cc-ab06-d3b402c6fc8d" as $living_lands { owner = A; zone = battlefield; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $exile { owner = A; zone = hand; }
+
+  mana A = { green: 1, black: 3, white: 2, red: 1, blue: 1, colorless: 7 };
+  card oracle "ada3c285-3449-4037-8b44-42e128456a65" as $aura { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $host { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $host;
+  A cast $exile targeting $host;
+}

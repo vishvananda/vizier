@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.FIN.summon-choco-mog";
+case = "Choco/Mog pumps only other friendly creatures in all four chapters and sacrifices after IV";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "saga", "lore", "chapter", "pump", "until-end-of-turn"];
+covers = ["714.2", "714.3", "714.4", "611.2a", "613.4c", "704.5s"];
+
+state {
+  mana A = { white: 3 };
+  card "Summon: Choco/Mog" as $subject { owner = A; controller = A; zone = hand; }
+  card "Seagraf Skaab" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Staff of Compleation" as $staff1 { owner = A; controller = A; zone = battlefield; }
+  card "Staff of Compleation" as $staff2 { owner = A; controller = A; zone = battlefield; }
+  card "Staff of Compleation" as $staff3 { owner = A; controller = A; zone = battlefield; }
+  card "Shield Bearer" as $adder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $staff1 ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $staff1 choice 0 = [$subject];
+  A pass priority; B pass priority;
+  A activate $staff2 ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $staff2 choice 0 = [$subject];
+  A pass priority; B pass priority;
+  A activate $staff3 ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $staff3 choice 0 = [$subject];
+  A pass priority; B pass priority;
+  A attack [$ally] at B;
+  B attack [] at A;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.choose_one_or_both_rejects_wrong_target";
+case = "A selected mode cannot target a permanent of the other mode's type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "exile", "illegal", "targeting"];
+covers = ["601.2b", "601.2c"];
+
+state {
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 3, white: 1 };
+}
+
+actions {
+  A cast oracle "ecbc234d-e1d3-4bcc-81d4-fffc2c7ea16a" as $spell choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$enchantment];
+  };
+}

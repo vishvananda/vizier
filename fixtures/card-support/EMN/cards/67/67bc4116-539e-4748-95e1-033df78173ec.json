@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Contingency Plan",
+  "oracle_id": "67bc4116-539e-4748-95e1-033df78173ec",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.surveil_keeps_all_and_reorders",
+    "foundation.effects.surveil_moves_all",
+    "foundation.effects.surveil_moves_subset_and_orders_remainder"
+  ],
+  "set_cases": [
+    "set.EMN.contingency-plan"
+  ]
+}

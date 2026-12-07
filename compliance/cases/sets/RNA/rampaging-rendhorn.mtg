@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RNA.rampaging-rendhorn";
+case = "Rampaging Rendhorn chooses a counter or haste as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "riot", "as-enters", "combat"];
+covers = ["302.6", "614.1c", "702.136a", "702.136b"];
+
+definitions {
+
+}
+state {
+  mana A = { colorless: 20, green: 4, red: 4 };
+  card "Rampaging Rendhorn" as $counter { owner = A; zone = hand; }
+  card "Rampaging Rendhorn" as $haste { owner = A; zone = hand; }
+}
+actions {
+  A cast $counter hold;
+  A pass priority; B pass priority;
+  A choose for $counter choice 0 = 1;
+  A cast $haste hold;
+  A pass priority; B pass priority;
+  A choose for $haste choice 0 = 0;
+  A attack [$haste] at B hold;
+  A pass priority; B pass priority;
+}

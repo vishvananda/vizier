@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.effects.destroy_target_enchantment_rejects_artifact";
+case = "An enchantment-only destroy spell cannot target an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enchantment", "artifact", "destroy", "illegal", "targeting"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  mana A = { white: 1 };
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Demystify" as $spell targeting $target;
+}

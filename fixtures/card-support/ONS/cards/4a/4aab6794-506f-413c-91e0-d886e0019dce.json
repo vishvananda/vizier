@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Wirewood Elf",
+  "oracle_id": "4aab6794-506f-413c-91e0-d886e0019dce",
+  "collector_numbers": [
+    "301"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.ONS.wirewood-elf",
+    "set.ONS.wirewood-elf.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ONS.wirewood-elf",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Druid\", \"Elf\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.ONS.wirewood-elf.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "green",
+        "consumer": "\"Elvish Mystic\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

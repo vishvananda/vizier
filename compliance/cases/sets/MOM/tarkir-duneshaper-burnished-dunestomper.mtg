@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.MOM.tarkir-duneshaper-burnished-dunestomper";
+case = "Tarkir Duneshaper pays green Phyrexian mana to transform into Burnished Dunestomper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Tarkir Duneshaper", "activated-ability", "phyrexian-mana", "trample", "transform"];
+covers = ["602.2b", "701.27a", "712.8a", "702.19a"];
+
+state {
+  card "Tarkir Duneshaper // Burnished Dunestomper" as $duneshaper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 4, green: 1 };
+}
+
+actions { A activate $duneshaper ability printed 1; }

@@ -1,0 +1,64 @@
+compliance = 3;
+id = "set.USG.rune-of-protection-artifacts";
+case = "Rune of Protection: Artifacts shields one artifact source for this turn and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Rune of Protection: Artifacts", "damage", "prevention", "artifact", "cycling"];
+covers = ["602.2b", "608.2c", "615.1a", "615.7", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Rune of Protection: Artifacts" as $rune { owner = A; controller = A; zone = battlefield; }
+  card "Rune of Protection: Artifacts" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Orcish Vandal" as $ordinary_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Orcish Vandal" as $artifact_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Orcish Vandal" as $other_artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Blasted Landscape" as $new_turn_mana { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { white: 3, colorless: 16 };
+  card "Jandor's Saddlebags" as $bag1 { owner = A; controller = A; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag2 { owner = A; controller = A; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag3 { owner = A; controller = A; zone = battlefield; }
+  card "Jandor's Saddlebags" as $bag4 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel1 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel2 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel3 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel4 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel5 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel6 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $fuel7 { owner = A; controller = A; zone = battlefield; }
+  card "Ashnod's Transmogrant" as $trans1 { owner = A; controller = A; zone = battlefield; }
+  card "Ashnod's Transmogrant" as $trans2 { owner = A; controller = A; zone = battlefield; }
+
+}
+
+actions {
+  A activate $trans1 ability printed 1 targeting $artifact_source;
+  A activate $trans2 ability printed 1 targeting $other_artifact;
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $artifact_source;
+  A activate $ordinary_source ability printed 1 choosing { sacrifice = $fuel1; target_group 1 = [A]; };
+  A activate $other_artifact ability printed 1 choosing { sacrifice = $fuel2; target_group 1 = [A]; };
+  A activate $artifact_source ability printed 1 choosing { sacrifice = $fuel3; target_group 1 = [B]; };
+  A activate $bag1 ability printed 1 targeting $artifact_source;
+  A activate $artifact_source ability printed 1 choosing { sacrifice = $fuel4; target_group 1 = [A]; };
+  A activate $bag2 ability printed 1 targeting $artifact_source;
+  A activate $artifact_source ability printed 1 choosing { sacrifice = $fuel5; target_group 1 = [A]; };
+  A activate $bag3 ability printed 1 targeting $artifact_source;
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $artifact_source;
+  A activate $artifact_source ability printed 1 choosing { sacrifice = $fuel6; target_group 1 = [A]; };
+  A activate $bag4 ability printed 1 targeting $artifact_source;
+  A activate $cycler ability printed 2;
+  A activate $rune ability printed 1;
+  A choose for $rune choice 0 = $artifact_source;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $new_turn_mana ability printed 1;
+  A activate $artifact_source ability printed 1 choosing { sacrifice = $fuel7; target_group 1 = [A]; };
+}

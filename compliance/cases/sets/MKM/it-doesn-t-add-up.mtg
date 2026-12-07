@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MKM.it-doesn-t-add-up";
+case = "It Doesn't Add Up returns a creature as a suspected permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+
+state {
+
+
+  card "Rip-Clan Crasher" as $subject { owner = A; zone = graveyard; }
+  card "Arachnoid" as $attacker { counters = {"-1/-1": 2, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "It Doesn't Add Up" as $spell { owner = A; zone = hand; }
+  mana A = { black: 5 };
+  card "Arachnoid" as $second { counters = {"-1/-1": 2, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $spell targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$attacker -> $subject, $second -> $subject];
+}

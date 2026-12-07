@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Silverclaw Griffin",
+  "oracle_id": "5a7ecb5c-9b22-4d2c-b851-db92c1d3c745",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DKA.silverclaw-griffin",
+    "set.DKA.silverclaw-griffin.first-strike",
+    "set.DKA.silverclaw-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DKA.silverclaw-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DKA.silverclaw-griffin.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.DKA.silverclaw-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

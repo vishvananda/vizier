@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.nonsacrifice_zone_trigger_draws";
+case = "A non-sacrifice zone trigger observes an ordinary destroyed artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "sacrifice", "trigger", "zone-change"];
+covers = ["603.1", "603.2", "603.3", "603.4", "603.6c", "608.2c", "701.8a"];
+
+state {
+  mana A = { red: 1, colorless: 4 };
+  card "Urza's Miter" as $source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Urza's Bauble" as $artifact {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Swamp" as $swamp {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Grizzly Bears" as $proof {
+    owner = A; zone = library;
+  }
+}
+
+actions {
+  A cast "Shatter" as $destroy targeting $artifact hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+}

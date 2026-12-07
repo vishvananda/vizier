@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.next-spell-copy.mountain-titan-repeats";
+case = "Mountain Titan retains its scheduled trigger for two matching casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "delayed-trigger", "spell-copy", "boundary:recipient-root-order"];
+covers = ["603.7a", "603.7b", "603.7e"];
+
+state {
+  mana A = { colorless: 1, red: 2, black: 1 };
+  card oracle "160c8e94-ccf9-4058-b7fd-04529456f0fa" as $titan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $first { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $titan ability printed 1;
+  A cast $first;
+  A cast $second;
+}

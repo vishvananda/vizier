@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.activated_taps_target";
+case = "An activated ability taps one targeted permanent of an allowed type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "tap", "targeting"];
+covers = ["107.5", "115.1a", "602.1", "602.2b", "608.2c", "701.26a"];
+
+state {
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $device { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $device ability printed 1 targeting $target;
+}

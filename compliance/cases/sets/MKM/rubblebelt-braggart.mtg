@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.MKM.rubblebelt-braggart";
+case = "Rubblebelt Braggart optionally becomes suspected on attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+
+state {
+  card "Rubblebelt Braggart" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Arachnoid" as $blocker { counters = {"-1/-1": 2, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+  card "Arachnoid" as $second { counters = {"-1/-1": 2, "+0/+1": 4}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = true;
+  B block [$blocker -> $subject, $second -> $subject];
+}

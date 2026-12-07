@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.artifact_protection_rejects_aura_target";
+case = "Protection removes an attached aura when it becomes an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "protection"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16d", "702.16e", "702.16f"];
+
+definitions {
+  card @protected { name = "Generic Protected Carrier"; types = [creature]; power = 3; toughness = 4; abilities { static protection_from artifacts; } }
+  card @attachment {
+    name = "Generic Initially Nonartifact Aura"; types = [artifact, enchantment]; subtypes = [aura];
+    abilities {
+      spell aura_enchant_creature;
+      static modify_power_toughness 1 1 where attached_creature;
+      activated change_characteristics source card_types [artifact] retain_types duration end_of_turn timing any { mana_cost = [generic 1]; }
+    }
+  }
+}
+
+state {
+  mana A = { colorless: 1 };
+  card @protected as $protected { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @attachment as $attachment targeting $protected;
+}

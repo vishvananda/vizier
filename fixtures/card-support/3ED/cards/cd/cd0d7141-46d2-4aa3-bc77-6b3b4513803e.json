@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Control Magic",
+  "oracle_id": "cd0d7141-46d2-4aa3-bc77-6b3b4513803e",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.control_change_creature_cannot_attack",
+    "foundation.effects.aura_control_ends_when_source_leaves",
+    "foundation.effects.aura_controls_attached_permanent",
+    "foundation.mana.control_change_creature_cannot_pay"
+  ],
+  "set_cases": [
+    "set.2ED.control_auras_control_attached_permanents",
+    "set.2ED.control_magic_creature_is_summoning_sick"
+  ]
+}

@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.ZNR.jwari-disruption-jwari-ruins";
+case = "Jwari Disruption permits payment or counters on refusal and Jwari Ruins makes blue mana used to cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Jwari Disruption", "Jwari Ruins", "modal-double-faced", "counter", "optional-payment", "enters-tapped", "mana"];
+covers = ["106.4", "118.12", "608.2b", "608.2c", "701.5a", "712"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Jwari Disruption // Jwari Ruins" as $land { owner = A; controller = A; zone = A.hand; }
+  card "Jwari Disruption // Jwari Ruins" as $counter { owner = A; controller = A; zone = A.hand; }
+  card "Jwari Disruption // Jwari Ruins" as $refused_counter { owner = A; controller = A; zone = A.hand; }
+  card "Island" as $second_payment { owner = A; controller = A; zone = battlefield; }
+  card "Twiddle" as $untapper { owner = A; zone = A.hand; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = { colorless: 2, red: 1 };
+}
+
+actions {
+  A play $land face back;
+  A cast $untapper targeting $land;
+  A choose for $untapper choice 0 = untap;
+  A pass priority;
+  B pass priority;
+  A activate $land ability printed 2;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting A hold;
+  B pass priority;
+  A cast $counter targeting $bolt hold;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A activate $second_payment ability printed 1;
+  A pass priority;
+  B cast "Gut Shot" as $refused_spell targeting A hold;
+  B pass priority;
+  A cast $refused_counter targeting $refused_spell hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

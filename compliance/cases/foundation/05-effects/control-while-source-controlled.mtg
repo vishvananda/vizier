@@ -1,0 +1,43 @@
+compliance = 4;
+id = "foundation.effects.control_while_source_controlled";
+case = "The activating player gains control of the target until losing control of the source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "activated-ability", "continuous-effect", "control", "duration"];
+covers = ["109.5", "602.2b", "608.2c", "611.2a", "611.2b", "613.1b"];
+template {
+  subject @keeper from "Merieke Ri Berit";
+  parameters {
+    pool = { colorless: 1 };
+    position = 2;
+    target_types = [creature];
+    target_subtypes = [];
+    target_power = 2;
+    target_toughness = 2;
+  }
+}
+# A printed changeling artifact creature is a legal positive witness for the
+# pilot's creature, creature-subtype, and artifact target classes. The class
+# bindings remain part of the pilot contract; this proof never asserts an exact
+# target power, toughness, or absence of other types. Fire Whip supplies the
+# original activated damage check after control changes, and Fervor makes its
+# tap cost payable immediately.
+state {
+  mana A = %{pool};
+  card "Island" as $island_a { owner = A; zone = battlefield; }
+  card "Island" as $island_b { owner = B; zone = battlefield; }
+  card "Mountain" as $red { owner = A; zone = battlefield; }
+  card "Fervor" as $haste { owner = A; zone = battlefield; }
+  card "Fire Whip" as $whip { owner = A; zone = hand; }
+  card @keeper as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Universal Automaton" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Seasinger" as $thief { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $source ability printed %{position} targeting $target;
+  A cast $whip targeting $target;
+  A activate $target ability printed 1 targeting B;
+  A pass priority;
+  B activate $thief ability printed 3 targeting $source;
+}

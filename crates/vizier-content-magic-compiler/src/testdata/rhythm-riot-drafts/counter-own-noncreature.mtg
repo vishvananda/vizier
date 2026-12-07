@@ -1,0 +1,22 @@
+compliance = 5;
+id = "draft.rhythm.counter-own-noncreature";
+case = "Rhythm does not protect an instant from Counterspell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "riot", "counterspell"];
+covers = ["701.5a", "113.6", "614.1c"];
+state {
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+  card oracle "acfa77fd-3610-4f12-9c3c-bd860ce91700" as $rhythm { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $subject { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+actions {
+  A cast $subject targeting B hold;
+  A pass priority;
+  B cast $counter targeting $subject hold;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.P02.rally-the-troops";
+case = "Rally the Troops obeys attacked-player timing and resolves its printed effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "casting-restriction", "combat"];
+covers = ["508.1", "508.2", "601.2", "101.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card "Alaborn Trooper" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alaborn Trooper" as $bystander { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Alaborn Trooper" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Alaborn Trooper" as $second { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Rally the Troops" as $spell { owner = A; zone = hand; }
+  mana A = { white: 1 };
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $spell;
+}

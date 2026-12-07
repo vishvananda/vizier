@@ -1,0 +1,13 @@
+legal;
+$spell.zone = A.graveyard;
+$victim.zone = battlefield;
+$victim.damage = 1;
+$cycler.zone = A.graveyard;
+$drawn.zone = A.hand;
+A.life = 19;
+B.life = 19;
+stack.objects = [];
+$self_spell.zone = A.graveyard;
+$opponent_spell.zone = A.graveyard;
+$walker_spell.zone = A.graveyard;
+$walker.counter["loyalty"] = 3;

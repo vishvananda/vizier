@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.BNG.sphinx-s-disciple";
+case = "Sphinx's Disciple triggers only on actual untaps, including a later repeated untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "inspired", "untap", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "701.21a"];
+
+state {
+  mana A = { blue: 8, green: 4, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  card oracle "54634ef2-cb7a-4203-8e48-2733f8c3911b" as $subject { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $ground { owner = B; zone = battlefield; }
+}
+actions {
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_1 targeting $subject;
+  A choose for $twiddle_1 choice 0 = untap;
+  A pass priority; B pass priority;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_2 targeting $subject;
+  A choose for $twiddle_2 choice 0 = untap;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_3 targeting $subject;
+  A choose for $twiddle_3 choice 0 = tap;
+  A cast oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle_4 targeting $subject;
+  A choose for $twiddle_4 choice 0 = untap;
+  A pass priority; B pass priority;
+  A cast oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure targeting $subject;
+  A attack [$subject] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

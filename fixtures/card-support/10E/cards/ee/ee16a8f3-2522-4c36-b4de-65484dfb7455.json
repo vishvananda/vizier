@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "name": "Lumengrid Warden",
+  "oracle_id": "ee16a8f3-2522-4c36-b4de-65484dfb7455",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.lumengrid-warden",
+    "set.MRD.lumengrid-warden"
+  ],
+  "instances": [
+    {
+      "case_id": "set.10E.lumengrid-warden",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Wizard\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

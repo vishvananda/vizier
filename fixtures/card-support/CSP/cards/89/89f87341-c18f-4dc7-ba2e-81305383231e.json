@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Zombie Musher",
+  "oracle_id": "89f87341-c18f-4dc7-ba2e-81305383231e",
+  "collector_numbers": [
+    "75"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.snow_landwalk_allows_ordinary_land_blocker",
+    "foundation.combat.snow_landwalk_rejects_colorless_reach_blocker",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.mana.ordinary_source_rejects_snow_cost",
+    "foundation.mana.snow_source_pays_snow_cost"
+  ],
+  "set_cases": [
+    "set.CSP.zombie-musher"
+  ]
+}

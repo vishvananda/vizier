@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ONE.predation-steward";
+case = "Predation Steward enters with two oil counters and its paid tap pump adds two power and toughness only until cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Predation Steward", "oil counter", "tap", "plus two plus two", "sorcery speed"];
+covers = ["122.1", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 5 };
+  card "Predation Steward" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+  card "Predation Steward" as $entry { owner = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $entry;
+  A activate $source ability printed 2 targeting $target;
+  A attack [$target] at B;
+  B attack [] at A hold;
+}

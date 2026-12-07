@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.IKO.yorion-declines-exile";
+case = "Yorion may leave an eligible permanent on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO"];
+covers = ["603.2", "608.2d"];
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "e15504a7-2b67-4185-b916-172145f10b19" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [];
+}

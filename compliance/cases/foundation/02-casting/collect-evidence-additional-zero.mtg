@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.casting.collect_evidence_additional_zero";
+case = "Mandatory evidence uses the total mana value of distinct chosen permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["collect-evidence", "additional-cost", "foundation:2"];
+covers = ["601.2c", "601.2f", "601.2h", "701.59a", "701.59b"];
+
+
+state {
+  card oracle "378a6203-0d47-4165-bdc2-43dfdfb4d15d" as $subject { owner = A; zone = hand; }
+  card oracle "fd1b237a-7132-4875-b738-8ec65b85ea28" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, green: 1, colorless: 2 };
+
+}
+actions { A cast $subject choosing { target_group 1 = []; target_group 2 = []; target_group 3 = []; target_group 4 = [];  }; }

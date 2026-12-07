@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "name": "Staunch Defenders",
+  "oracle_id": "ec8bf245-4b2c-432b-9b2a-8d7b9224258c",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.6ED.staunch-defenders",
+    "set.6ED.staunch-defenders.enters-gain-life",
+    "set.7ED.staunch-defenders",
+    "set.7ED.staunch-defenders.enters-gain-life",
+    "set.8ED.staunch-defenders",
+    "set.8ED.staunch-defenders.enters-gain-life",
+    "set.TMP.staunch-defenders",
+    "set.TMP.staunch-defenders.enters-gain-life"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMP.staunch-defenders",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.TMP.staunch-defenders.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ white: 2, colorless: 3 }"
+      }
+    }
+  ]
+}

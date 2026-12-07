@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.earthbend_death_trigger";
+case = "A generic creature earthbends after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "earthbend"];
+covers = ["701.66a", "603.7", "613.1d", "613.1f", "613.4b", "122.1"];
+
+state {
+  mana A = { black: 2, blue: 1, colorless: 2 };
+  card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Earth Village Ruffians" as $martyr { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Convincing Mirage" as $mirage targeting $land;
+  A choose for $mirage choice 0 = forest;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $martyr;
+  A choose for $martyr choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Jukai Messenger",
+  "oracle_id": "a8ba7a21-b2fe-42fd-87dd-6611c3105096",
+  "collector_numbers": [
+    "218"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.forestwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.CHK.jukai-messenger",
+    "set.CHK.jukai-messenger.forestwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CHK.jukai-messenger",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.CHK.jukai-messenger.forestwalk",
+      "template": "foundation.combat.forestwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

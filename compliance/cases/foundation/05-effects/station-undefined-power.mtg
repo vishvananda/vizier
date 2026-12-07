@@ -1,0 +1,19 @@
+compliance = 5;
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "station", "charge counter"];
+covers = ["702.184a", "721.2a", "721.2b", "208.5"];
+id = "foundation.station.undefined_power";
+case = "A stationed pilot that loses creature type contributes zero";
+state {
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $ship { owner = A; controller = A; zone = battlefield; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $pilot { owner = A; controller = A; zone = battlefield; counters = {"charge": 3}; }
+  card oracle "fcb2a95b-cef0-4b29-8b2b-538f380aff2b" as $vampire { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $ship ability printed 1 hold choosing { sacrifice = $pilot; };
+  A activate $vampire ability printed 2 targeting $pilot;
+  A pass priority;
+  B pass priority;
+}

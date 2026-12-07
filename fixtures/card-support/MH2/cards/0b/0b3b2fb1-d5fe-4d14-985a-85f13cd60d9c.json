@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Healer's Flock",
+  "oracle_id": "0b3b2fb1-d5fe-4d14-985a-85f13cd60d9c",
+  "collector_numbers": [
+    "16"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.combat.lifelink_gains_its_power_from_a_blocker"
+  ],
+  "set_cases": [
+    "set.MH2.healer-s-flock",
+    "set.MH2.healer-s-flock.flying",
+    "set.MH2.healer-s-flock.lifelink"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MH2.healer-s-flock",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.MH2.healer-s-flock.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.MH2.healer-s-flock.lifelink",
+      "template": "foundation.combat.lifelink_gains_its_power_from_a_blocker",
+      "bindings": {
+        "power": 3
+      }
+    }
+  ]
+}

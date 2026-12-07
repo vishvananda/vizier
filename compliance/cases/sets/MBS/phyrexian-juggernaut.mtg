@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MBS.phyrexian-juggernaut";
+case = "Phyrexian Juggernaut attacks and deals combat damage as poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Phyrexian Juggernaut", "infect", "attack each combat", "poison"];
+covers = ["508.1d", "702.90a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Phyrexian Juggernaut" as $juggernaut { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phyrexian Juggernaut" as $tapped { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Phyrexian Juggernaut" as $new { owner = A; controller = A; zone = hand; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast $new;
+  A attack [$juggernaut] at B;
+}

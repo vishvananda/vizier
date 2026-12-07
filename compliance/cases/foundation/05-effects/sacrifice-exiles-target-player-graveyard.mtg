@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.sacrifice_exiles_target_player_graveyard";
+case = "A sacrifice activation resolves independently of its source to exile an opponent's graveyard, an empty graveyard, and its own graveyard including sacrificed sources";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "exile", "graveyard", "sacrifice", "targeting"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "701.17a", "701.11a"];
+
+
+state {
+  card "Remorseful Cleric" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Remorseful Cleric" as $empty_source { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Remorseful Cleric" as $own_source { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Grizzly Bears" as $first { owner = B; controller = B; zone = graveyard; }
+  card "Island" as $second { owner = B; controller = B; zone = graveyard; }
+  card "Plains" as $own_graveyard_card { owner = A; controller = A; zone = graveyard; }
+}
+
+actions {
+  A activate $source ability printed 2 targeting B;
+  A activate $empty_source ability printed 2 targeting B;
+  A activate $own_source ability printed 2 targeting A;
+}

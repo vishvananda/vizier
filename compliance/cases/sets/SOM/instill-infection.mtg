@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SOM.instill-infection";
+case = "Instill Infection puts a -1/-1 counter on its target and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Instill Infection", "instant", "-1/-1 counter", "draw", "target"];
+covers = ["121.1", "122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Instill Infection" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; }
+  mana A = { colorless: 3, black: 1 };
+}
+
+actions {
+  A cast $spell targeting $target;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.WAR.sarkhan-s-catharsis";
+case = "Sarkhan's Catharsis deals five damage to a chosen player and planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Sarkhan's Catharsis", "damage", "player-or-planeswalker"];
+covers = ["115.1a", "120.3a", "608.2c"];
+
+state {
+  player B { life = 20; }
+  mana A = { red: 10, colorless: 20 };
+  card "Sarkhan's Catharsis" as $player_spell { owner = A; zone = hand; }
+  card "Sarkhan's Catharsis" as $walker_spell { owner = A; zone = hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $player_spell targeting B;
+  A cast $walker_spell targeting $walker;
+}

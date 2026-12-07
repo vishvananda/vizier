@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.mana.drain_life_x_requires_actual_black";
+case = "A red spending permission does not change the black-only X cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "restriction", "as-though"];
+covers = ["107.3a", "601.2b", "601.2f", "601.2g", "601.2h", "609.4b"];
+
+template {
+  subject @spell from "Drain Life";
+  parameters { pool = { black: 3, white: 1 }; amount = 2; }
+}
+
+state {
+  card @spell as $drain { owner = A; zone = hand; }
+  card "Sunglasses of Urza" as $permission { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $drain choosing {
+    target_group 1 = [B];
+    variable x = %{amount};
+  };
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.NPH.batterskull";
+case = "Batterskull creates and equips a Germ, grants combat bonuses, equips another creature, and returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Batterskull", "equipment", "living-weapon", "equip", "vigilance", "lifelink"];
+covers = ["301.5", "301.5c", "303.4", "508.1f", "702.6a", "702.15a", "702.20a"];
+
+# Exercises living weapon and Batterskull's own attachment, combat, and return abilities.
+# Recipient impact: composes supported shapes, owned by game/living_weapon.rs and ordinary equipment effects; positive/negative proof in surveil_equipment_mana_packet_tests and linked foundation cases.
+# Native proof only; PlayerView admission is unverified on this base.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 18 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Batterskull" as $living_weapon { owner = A; controller = A; zone = A.hand; }
+  card "Batterskull" as $equipper { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $carrier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $equipper ability printed 4 targeting $carrier;
+  A attack [$carrier] at B;
+  A activate $equipper ability printed 3;
+  A cast $living_weapon;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Collective Nightmare",
+  "oracle_id": "fa7b7db2-c830-405c-a5e6-e5431d573ed3",
+  "collector_numbers": [
+    "95"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_target_changes_stats",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.MOM.collective-nightmare"
+  ]
+}

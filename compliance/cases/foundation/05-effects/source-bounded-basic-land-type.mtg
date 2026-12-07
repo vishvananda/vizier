@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.source_bounded_basic_land_type";
+case = "An activated source-bounded effect makes its target a basic land with current mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "basic-land-type", "continuous-effect", "mana", "targeting"];
+covers = ["305.6", "305.7", "602.1", "602.2b", "605.1a", "605.3a", "608.2c", "611.2a", "613.1d"];
+
+state {
+  card "Forest" as $support { owner = A; controller = A; zone = battlefield; }
+  card "Gaea's Liege" as $liege {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Charge Through" as $proof { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { green: 0 };
+}
+
+actions {
+  A activate $liege ability printed 2 targeting $land;
+  A activate $land ability printed 1;
+  A cast $proof targeting $liege;
+}

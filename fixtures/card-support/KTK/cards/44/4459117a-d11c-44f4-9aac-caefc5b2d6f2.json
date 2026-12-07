@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Crippling Chill",
+  "oracle_id": "4459117a-d11c-44f4-9aac-caefc5b2d6f2",
+  "collector_numbers": [
+    "35"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.tap_next_untap_already_tapped",
+    "foundation.turn.tap_next_untap_artifact",
+    "foundation.turn.tap_next_untap_expires",
+    "foundation.turn.tap_next_untap_immediate",
+    "foundation.turn.tap_next_untap_skipped",
+    "foundation.turn.tap_next_untap_target_left"
+  ],
+  "set_cases": [
+    "set.AVR.crippling-chill"
+  ]
+}

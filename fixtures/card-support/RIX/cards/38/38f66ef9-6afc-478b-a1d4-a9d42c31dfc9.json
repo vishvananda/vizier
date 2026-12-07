@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Goblin Trailblazer",
+  "oracle_id": "38f66ef9-6afc-478b-a1d4-a9d42c31dfc9",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.menace_class_rejects_single_reach_blocker"
+  ],
+  "set_cases": [
+    "set.RIX.goblin-trailblazer",
+    "set.RIX.goblin-trailblazer.menace"
+  ],
+  "instances": [
+    {
+      "case_id": "set.RIX.goblin-trailblazer",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Pirate\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.RIX.goblin-trailblazer.menace",
+      "template": "foundation.combat.menace_class_rejects_single_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

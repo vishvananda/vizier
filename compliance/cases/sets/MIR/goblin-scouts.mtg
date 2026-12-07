@@ -1,0 +1,14 @@
+compliance = 3;
+id = "set.MIR.goblin-scouts";
+case = "Goblin Scouts creates three 1/1 red Goblin Scout tokens with mountainwalk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Goblin Scouts", "create-token", "mountainwalk", "combat"];
+covers = ["111.1", "111.2", "111.4", "509.1b", "608.2c", "702.14a", "702.14b", "702.14c", "702.14d", "702.14e"];
+
+state {}
+
+actions {
+  A cast "Goblin Scouts" as $spell;
+}

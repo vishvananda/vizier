@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.INV.sleeper-s-robe";
+case = "Sleeper's Robe grants fear and lets its controller draw after enchanted creature combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "parsed-oracle", "aura", "fear", "combat", "trigger", "optional", "draw"];
+covers = ["303.4", "603.2", "603.3", "702.36a", "702.36b", "120.3a", "121.1"];
+
+state {
+  card "Tasseled Dromedary" as $white { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Prized Unicorn" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Island" as $drawn; }
+  mana A = { blue: 1, black: 1 };
+}
+
+actions {
+  A cast "Sleeper's Robe" as $robe targeting $host;
+  A attack [$host] at B;
+  A choose for $robe choice 0 = $robe;
+}

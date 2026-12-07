@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.LEG.craw-giant";
+case = "Craw Giant tramples and gets rampage bonuses for each blocker beyond the first, then loses those bonuses at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Craw Giant", "trample", "rampage", "blocked", "multiple-blockers"];
+covers = ["611.2a", "514.2", "702.19a", "702.23a", "509.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Urza's Bauble" as $turn_draw { owner = B; zone = library; }
+  card "Craw Giant" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker_three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$giant] at B hold;
+  B block [$blocker_one -> $giant, $blocker_two -> $giant, $blocker_three -> $giant];
+  A assign combat_damage from $giant = [$blocker_one: 1, $blocker_two: 1, $blocker_three: 1, B: 7];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

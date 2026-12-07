@@ -1,0 +1,25 @@
+# Install as a user unit next to the staging database; substitute absolute paths.
+# The unit never starts a model. A worker on the model host runs
+# card-agent-optimistic-integrator-local.py and reaches this unit over SSH.
+# Config JSON fields (limits optional):
+# {"database":"/ABSOLUTE/staging.sqlite", "legacy_database":"/ABSOLUTE/legacy.sqlite",
+#  "repo":"/ABSOLUTE/STAGING/REPO", "ledger":"/ABSOLUTE/PUBLISHER/LEDGER",
+#  "state_dir":"/ABSOLUTE/STATE/integrator", "remote":"origin", "batch_size":4,
+#  "min_wait_seconds":1800, "max_rounds":8, "max_step_failures":3, "interval_seconds":60}
+# The repo is the staging repository (staging_config.repo). The ledger is the
+# shared publisher ledger the lanes use, so publications stay serialized.
+[Unit]
+Description=Staging integrator: freeze, seal, validate and publish card batches
+
+[Service]
+Type=simple
+WorkingDirectory=/ABSOLUTE/STAGING/REPO
+Environment=PATH=/ABSOLUTE/.cargo/bin:/ABSOLUTE/node/bin:/usr/local/bin:/usr/bin:/bin
+Environment=CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 VIZIER_CARD_BUILD_JOBS=4 VIZIER_RUST_TEST_JOBS=4
+ExecStart=/usr/bin/python3 /ABSOLUTE/STAGING/REPO/scripts/card-agent-optimistic-integrator.py --config /ABSOLUTE/STATE/integrator/integrator-config.json run
+Restart=on-failure
+RestartSec=60
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

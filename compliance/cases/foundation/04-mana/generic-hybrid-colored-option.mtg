@@ -1,0 +1,11 @@
+compliance = 3;
+id = "foundation.mana.generic_hybrid_colored_option";
+case = "Each two-or-white symbol can be paid with one white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "hybrid-mana", "generic-hybrid", "mana", "casting"];
+covers = ["107.4e", "601.2h"];
+
+state { mana A = { white: 3 }; }
+actions { A cast "Spectral Procession" as $spell hold; }

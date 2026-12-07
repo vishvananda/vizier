@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Soulbound Guardians",
+  "oracle_id": "11f7f6e4-2c39-4478-8c10-4473dbf921a2",
+  "collector_numbers": [
+    "45"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.defender_rejects_attacker",
+    "foundation.combat.flying_defender_blocks_flying",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ROE.soulbound-guardians",
+    "set.ROE.soulbound-guardians.defender",
+    "set.ROE.soulbound-guardians.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ROE.soulbound-guardians",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 4,
+        "subtypes": "[\"Kor\", \"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ROE.soulbound-guardians.defender",
+      "template": "foundation.combat.defender_rejects_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ROE.soulbound-guardians.flying",
+      "template": "foundation.combat.flying_defender_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

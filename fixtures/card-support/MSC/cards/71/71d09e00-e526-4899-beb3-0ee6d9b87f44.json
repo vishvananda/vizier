@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Fantastic Bounce",
+  "oracle_id": "71d09e00-e526-4899-beb3-0ee6d9b87f44",
+  "collector_numbers": [
+    "620"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.return_nonland_artifact_owner",
+    "foundation.effects.return_nonland_creature",
+    "foundation.effects.return_nonland_enchantment",
+    "foundation.effects.return_nonland_planeswalker",
+    "foundation.effects.return_nonland_rejects_graveyard",
+    "foundation.effects.return_nonland_rejects_land",
+    "foundation.effects.return_nonland_rejects_land_creature",
+    "foundation.effects.return_nonland_then_surveil",
+    "foundation.mana.self_target_discount_colored_still_required",
+    "foundation.mana.self_target_discount_generic_floor",
+    "foundation.mana.self_target_discount_tapped_artifact_no_discount",
+    "foundation.mana.self_target_discount_tapped_insufficient",
+    "foundation.mana.self_target_discount_tapped_three_destroy",
+    "foundation.mana.self_target_discount_tapped_three_exile",
+    "foundation.mana.self_target_discount_tapped_two_exile",
+    "foundation.mana.self_target_discount_untapped_full_price",
+    "foundation.mana.self_target_discount_untapped_no_discount"
+  ],
+  "set_cases": [
+    "set.MSC.fantastic-bounce"
+  ]
+}

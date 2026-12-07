@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Reiterating Bolt",
+  "oracle_id": "371da0d8-3845-458e-9b0a-6477017b890e",
+  "collector_numbers": [
+    "134"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_rejects_player",
+    "foundation.effects.fixed_damage_target_creature_or_planeswalker_spell",
+    "foundation.replicate_energy.paid",
+    "foundation.replicate_energy.unaffordable",
+    "foundation.replicate_energy.zero_and_near_miss"
+  ],
+  "set_cases": [
+    "set.MH3.reiterating-bolt"
+  ]
+}

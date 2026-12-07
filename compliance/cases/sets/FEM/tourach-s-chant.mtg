@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.FEM.tourach-s-chant";
+case = "Tourach's Chant sacrifices unless paid and punishes a Forest without a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Tourach's Chant", "counter", "damage", "forest", "sacrifice", "trigger", "upkeep"];
+covers = ["305.3", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.17a"];
+
+state {
+  card "Tourach's Chant" as $chant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  B play $forest;
+  B pass priority;
+  A pass priority;
+  B choose for $chant choice 0 = [];
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

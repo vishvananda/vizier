@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.effects.investigate_nonartifact_near_miss";
+case = "Creating a creature token without investigate does not create a Clue artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "investigate", "near-miss", "token"];
+covers = ["111.1", "111.2", "701.16a"];
+
+state {
+  card "Thraben Doomsayer" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $source ability printed 1 creating $other;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.gate_tap_opponent_damage";
+case = "Crackling Perimeter taps your untapped Gate to damage every opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "packet-regression"];
+covers = ["602.1", "602.2", "701.21", "120.3a"];
+
+state {
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Crackling Perimeter" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Azorius Guildgate" as $second_gate { owner = A; controller = A; zone = battlefield; }
+  card "Azorius Guildgate" as $gate { owner = A; controller = A; zone = battlefield; }
+  card "Azorius Guildgate" as $tapped_gate { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Azorius Guildgate" as $opponent_gate { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 choosing { sacrifice = $gate; };
+  A activate $source ability printed 1 choosing { sacrifice = $second_gate; };
+}

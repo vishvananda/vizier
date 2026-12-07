@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Seized from Slumber",
+  "oracle_id": "7ac608bc-dc2a-43c9-9b3b-1b985c121d60",
+  "collector_numbers": [
+    "28"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_instant",
+    "foundation.mana.self_target_discount_colored_still_required",
+    "foundation.mana.self_target_discount_generic_floor",
+    "foundation.mana.self_target_discount_tapped_artifact_no_discount",
+    "foundation.mana.self_target_discount_tapped_insufficient",
+    "foundation.mana.self_target_discount_tapped_three_destroy",
+    "foundation.mana.self_target_discount_tapped_three_exile",
+    "foundation.mana.self_target_discount_tapped_two_exile",
+    "foundation.mana.self_target_discount_untapped_full_price",
+    "foundation.mana.self_target_discount_untapped_no_discount"
+  ],
+  "set_cases": [
+    "set.DSK.seized-from-slumber"
+  ]
+}

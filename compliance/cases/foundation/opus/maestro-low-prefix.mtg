@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.opus.maestro_low_prefix";
+case = "The four-mana spell adds a counter without funding the red sink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "opus", "mana-payment", "control"];
+covers = ["207.2c", "601.2h", "603.2", "603.3", "608.2c"];
+
+state {
+  card oracle "485233bf-dc4b-4f31-8dfb-5054aee70c08" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3a51485b-31b2-4fa5-824a-a919f9d28ca8" as $low { owner = A; zone = hand; }
+  card oracle "4965f5fe-a5fe-4976-822c-5cf40fea8c34" as $high { owner = A; zone = hand; }
+  card oracle "10849bbb-50ca-4194-a7cb-fa872272b29b" as $sink { owner = A; zone = hand; }
+  card oracle "10849bbb-50ca-4194-a7cb-fa872272b29b" as $second_sink { owner = A; zone = hand; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 7, red: 1, white: 1 };
+}
+actions {
+  A cast $low;
+}

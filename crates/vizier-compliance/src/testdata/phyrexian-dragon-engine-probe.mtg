@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.BRO.phyrexian-dragon-engine";
+case = "Unearth grants haste, permits discarding the entire hand to draw exactly three, hits twice, then exiles at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "double strike", "unearth", "graveyard", "discard", "draw"];
+covers = ["603.2", "702.4a", "702.4b", "702.84a"];
+
+definitions {
+  card @filler { name = "Generic Dragon Engine Card"; types = [artifact]; }
+}
+
+state {
+  mana A = { colorless: 3, red: 2 };
+  card "Phyrexian Dragon Engine" as $engine { owner = A; controller = A; zone = A.graveyard; }
+  card @filler as $discard1 { owner = A; zone = A.hand; }
+  card @filler as $discard2 { owner = A; zone = A.hand; }
+  card @filler as $draw1 { owner = A; zone = A.library; }
+  card @filler as $draw2 { owner = A; zone = A.library; }
+  card @filler as $draw3 { owner = A; zone = A.library; }
+}
+
+actions {
+  A activate $engine ability printed 3;
+  A choose for $engine choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A attack [$engine] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

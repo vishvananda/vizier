@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.ELD.bog-naughty";
+case = "Bog Naughty sacrifices a Food to give a target creature -3/-3 until end of turn and flying qualifies it for its flyer-only blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Bog Naughty", "flying", "activated-ability", "food", "sacrifice", "minus-minus", "until-end-of-turn"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "701.8a", "701.17a", "702.9a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bog Naughty" as $bog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Golden Egg" as $food { owner = A; controller = A; zone = battlefield; }
+  card "Colossapede" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Golden Egg" as $other_food { owner = A; controller = A; zone = battlefield; }
+  card "Kalonian Tusker" as $lethal_target { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A attack [$bog] at B hold;
+  B block [$blocker -> $bog];
+  A activate $bog ability printed 2 targeting $target choosing { sacrifice = $food; };
+  A activate $bog ability printed 2 targeting $lethal_target choosing { sacrifice = $other_food; };
+  A pass priority;
+  B pass priority;
+}

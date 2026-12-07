@@ -1,0 +1,57 @@
+compliance = 3;
+id = "set.HML.serra-paladin";
+case = "Serra Paladin prevents damage and gives an attacker vigilance this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Serra Paladin", "activated-ability", "damage", "prevention", "vigilance"];
+covers = ["302.6", "602.1", "609.7", "615.1a", "702.20b"];
+
+definitions {
+  card @attacker {
+    name = "Generic Serra Paladin Vigilance Recipient";
+    types = [creature]; power = 2; toughness = 2;
+  }
+  card @pinger {
+    name = "Generic Serra Paladin Damage Source";
+    types = [artifact];
+    abilities { activated deal_damage target 1 { mana_cost = [red 1]; taps_source = false; } }
+  }
+  card @untapper {
+    name = "Generic Serra Paladin Untapper";
+    types = [creature];
+    abilities {
+      activated set_tapped target false card_types [creature] {
+        mana_cost = []; taps_source = true;
+      }
+    }
+  }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { white: 2, colorless: 1, red: 2 };
+  card "Serra Paladin" as $paladin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @attacker as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @pinger as $pinger { owner = A; controller = A; zone = battlefield; }
+  card @untapper as $untapper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $paladin ability printed 1 targeting A;
+  A activate $pinger ability printed 1 targeting A;
+  A activate $pinger ability printed 1 targeting A;
+  A activate $untapper ability printed 1 targeting $paladin;
+  A activate $paladin ability printed 2 targeting $attacker;
+  A attack [$attacker] at B hold;
+}

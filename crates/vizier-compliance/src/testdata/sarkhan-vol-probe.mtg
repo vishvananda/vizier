@@ -1,0 +1,62 @@
+compliance = 3;
+id = "set.ALA.sarkhan-vol";
+case = "Sarkhan Vol pumps hasty attackers, steals and untaps a creature for a hasty attack, checks expiration across turns, then makes five flying Dragons";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Sarkhan Vol", "loyalty", "pump", "haste", "control", "untap", "create-token", "Dragon"];
+covers = ["306.5b", "606.3", "606.4", "606.5", "611.2a", "701.5", "702.10", "111.1", "111.2"];
+
+definitions {
+  card @creature { name = "Generic Sarkhan Friendly Creature"; types = [creature]; power = 2; toughness = 3; }
+  card @target { name = "Generic Sarkhan Vol Target"; types = [creature]; power = 2; toughness = 3; }
+  card @haste_probe { name = "Generic Temporary Haste Probe"; types = [instant]; abilities { spell deal_damage_each 1 creature with_keyword haste and_players; } }
+  card @flying_probe { name = "Generic Dragon Flying Probe"; types = [instant]; abilities { spell deal_damage_each 1 creature with_keyword flying and_players; } }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Sarkhan Vol" as $sarkhan {
+    owner = A; controller = A; zone = battlefield;
+    counters = {"loyalty": 7};
+  }
+  card @creature as $friendly { owner = A; controller = A; zone = battlefield; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw_one { owner = A; zone = library; }
+  card "Forest" as $a_draw_two { owner = A; zone = library; }
+  card "Forest" as $b_draw_one { owner = B; zone = library; }
+  card "Forest" as $b_draw_two { owner = B; zone = library; }
+}
+
+actions {
+  A activate $sarkhan ability printed 1;
+  A attack [$friendly] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $sarkhan ability printed 2 hold creating $steal_activation choosing {
+    target_group 1 = [$target];
+  };
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $sarkhan ability printed 3;
+  A cast @haste_probe as $haste_probe;
+  A cast @flying_probe as $flying_probe;
+}

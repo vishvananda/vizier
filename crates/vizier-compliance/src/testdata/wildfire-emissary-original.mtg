@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MIR.wildfire-emissary";
+case = "Wildfire Emissary's activated ability stacks, expires at cleanup, and protection prevents white damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Wildfire Emissary", "protection", "activated-ability", "power"];
+covers = ["601.2c", "702.16a"];
+
+definitions {
+  card @protected_damage { name = "Generic White Damage"; colors = [white]; types = [instant]; abilities { spell deal_damage_each 3 creature without_keyword flying and_players; } }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $draw { owner = B; zone = library; }
+  mana A = { red: 2, colorless: 2 };
+  card "Wildfire Emissary" as $emissary {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast @protected_damage as $protected_damage;
+  A activate $emissary ability printed 2;
+  A activate $emissary ability printed 2;
+  A attack [$emissary] at B;
+  B attack [] at A;
+}

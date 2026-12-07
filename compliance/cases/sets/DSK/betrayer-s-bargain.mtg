@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.DSK.betrayer-s-bargain";
+case = "Betrayer's Bargain chooses creature sacrifice, mana despite an available enchantment, and enchantment sacrifice; deals exactly five damage and exiles lethal targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "additional-cost", "sacrifice", "damage", "exile", "replacement-effect", "this-turn"];
+covers = ["601.2h", "701.17", "608.2c", "614.1a", "704.5g"];
+
+state {
+  mana A = { red: 3, colorless: 5 };
+  card "Betrayer's Bargain" as $subject { owner = A; controller = A; zone = hand; }
+  card "Betrayer's Bargain" as $second { owner = A; zone = hand; }
+  card "Betrayer's Bargain" as $third { owner = A; zone = hand; }
+  card "Devoted Hero" as $body { owner = A; controller = A; zone = battlefield; }
+  card "Dutiful Servants" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Catacomb Slug" as $large { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Strength" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dutiful Servants" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $second choosing { sacrifice = $body; target_group 1 = [$other]; };
+  A cast $third targeting $large;
+  A cast $subject choosing { sacrifice = $victim; target_group 1 = [$target]; };
+}

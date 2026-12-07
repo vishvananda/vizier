@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Ichor Drinker",
+  "oracle_id": "470a8ee9-1870-44d8-8ade-64ec8084b9f7",
+  "collector_numbers": [
+    "111"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.graveyard_token_activation_rejects_nonempty_stack",
+    "foundation.effects.graveyard_token_activation_sorcery_only",
+    "foundation.effects.incubate_activated",
+    "foundation.effects.incubate_front",
+    "foundation.effects.incubate_transform",
+    "foundation.effects.incubate_twice"
+  ],
+  "set_cases": [
+    "set.MOM.ichor-drinker"
+  ]
+}

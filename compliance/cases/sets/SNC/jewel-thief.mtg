@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.SNC.jewel-thief";
+case = "Jewel Thief attacks through a blocker without tapping and its entry Treasure pays for a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Jewel Thief", "vigilance", "trample", "enters-battlefield", "treasure"];
+covers = ["111.10a", "603.2", "608.2c", "605.3a", "510.2", "702.19a", "702.20a"];
+
+state {
+  card "Jewel Thief" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 2 };
+  card "Jewel Thief" as $entrant { owner = A; controller = A; zone = A.hand; }
+  card "Reach Through Mists" as $payment { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $entrant;
+  A activate $created_token_1 ability printed 1 producing blue;
+  A cast $payment;
+  A attack [$ready] at B hold;
+  B block [$blocker -> $ready];
+  A assign combat_damage from $ready = [$blocker: 1, B: 2];
+}

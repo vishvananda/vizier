@@ -1,0 +1,12 @@
+legal;
+$flameseeker.tapped = true;
+$ally.tapped = true;
+$ally.zone = battlefield;
+$discard.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];
+$empty.tapped = true;
+$empty_ally.tapped = true;
+$undrawn.zone = B.library;
+B.cards_drawn = 0;
+A.cards_drawn = 1;

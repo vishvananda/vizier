@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.combat.blocker-exchange-reenters-combat";
+case = "A removed blocker starts blocking again after an exchange, while the attacker remains blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "blocking", "blocker-exchange", "trigger"];
+covers = ["509.1h", "509.3a", "509.3c", "603.2"];
+
+state {
+  card "Sorrow's Path" as $exchange { owner = A; zone = battlefield; }
+  card "Chub Toad" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Catacomb Slug" as $other_attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Chub Toad" as $blocker { owner = B; zone = battlefield; }
+  card "Catacomb Slug" as $other_blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker, $other_attacker] at B hold;
+  B block [$other_blocker -> $attacker, $blocker -> $other_attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $exchange ability printed 1 hold choosing { target_group 1 = [$blocker, $other_blocker]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

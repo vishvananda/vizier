@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.USG.barrin-master-wizard";
+case = "Barrin sacrifices a permanent to return a target creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Barrin, Master Wizard", "sacrifice", "target", "creature", "owner", "hand"];
+covers = ["602.2b", "608.2c", "701.17a", "701.18a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Barrin, Master Wizard" as $barrin { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $sacrifice { owner = B; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $target { owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $barrin ability printed 1 targeting $target choosing { sacrifice = $sacrifice; };
+  A activate $barrin ability printed 1 targeting $barrin choosing { sacrifice = $barrin; };
+}

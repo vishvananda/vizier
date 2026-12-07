@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Shredding Winds",
+  "oracle_id": "9f914186-082e-4a85-a1cc-e9788074637b",
+  "collector_numbers": [
+    "178"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.flying_damage_lost_flying",
+    "foundation.effects.flying_damage_rejects_ground",
+    "foundation.effects.flying_damage_rejects_player",
+    "foundation.effects.flying_damage_rejects_reach",
+    "foundation.effects.spell_damage_any_target_damages_player"
+  ],
+  "set_cases": [
+    "set.THS.shredding-winds"
+  ]
+}

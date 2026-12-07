@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Troll Ascetic",
+  "oracle_id": "0585ea6a-ef78-4386-a22c-6b8d8fc6c03c",
+  "collector_numbers": [
+    "176"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.hexproof_opponent_spell",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.MRD.troll-ascetic",
+    "set.MRD.troll-ascetic.activated-regenerate",
+    "set.MRD.troll-ascetic.hexproof"
+  ]
+}

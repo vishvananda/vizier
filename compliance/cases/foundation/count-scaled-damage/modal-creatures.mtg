@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.count_scaled_damage.modal_creatures";
+case = "Coordinated Maneuver uses creature count only in its selected damage mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "battlefield", "modal"];
+covers = ["608.2h", "700.2a"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card oracle "6ff39311-565e-4414-b32b-eb24c70b3090" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$target]; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.second_draw_counter_variant";
+case = "A three-card draw gives Faerie Vandal exactly one +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "second-draw", "counter", "turn-history"];
+covers = ["121.1", "603.2", "608.2c", "122.1"];
+
+state {
+  mana A = { colorless: 3, blue: 2 };
+  card oracle "b872f147-00eb-4cf8-af8c-4144356b2089" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a0 { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1 { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2 { owner = A; zone = library; }
+}
+actions {
+  A cast oracle "ce588fd3-642e-4df9-8061-6fcfc6e81270" as $draw;
+}

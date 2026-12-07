@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Vernadi Shieldmate",
+  "oracle_id": "03e04034-48b5-4f1f-9859-2b46dedf4d8b",
+  "collector_numbers": [
+    "216"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.CLU.vernadi-shieldmate",
+    "set.CLU.vernadi-shieldmate.vigilance",
+    "set.GRN.vernadi-shieldmate",
+    "set.GRN.vernadi-shieldmate.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.CLU.vernadi-shieldmate",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.CLU.vernadi-shieldmate.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

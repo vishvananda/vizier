@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Bartizan Bats",
+  "oracle_id": "6987d5d4-0ef6-4326-a590-678ac160fe56",
+  "collector_numbers": [
+    "319"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.GRN.bartizan-bats",
+    "set.GRN.bartizan-bats.flying",
+    "set.M20.bartizan-bats",
+    "set.M20.bartizan-bats.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M20.bartizan-bats",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 3,
+        "subtypes": "[\"Bat\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M20.bartizan-bats.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

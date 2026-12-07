@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.FEM.orcish-spy";
+case = "Orcish Spy looks at the top three cards of a target player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Orcish Spy", "activated-ability", "hidden-information", "knowledge", "library", "look", "targeting"];
+covers = ["400.2", "602.1", "602.2b", "608.2c"];
+
+state {
+  card "Orcish Spy" as $spy {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone B.library bottom_to_top {
+    card "Forest" as $bottom;
+    card "Island" as $middle;
+    card "Mountain" as $top;
+  }
+}
+
+actions {
+  A activate $spy ability printed 1 targeting B;
+}

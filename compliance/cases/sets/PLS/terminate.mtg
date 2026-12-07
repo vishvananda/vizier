@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.PLS.terminate";
+case = "Terminate destroys a creature despite an existing regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Terminate", "destroy", "regeneration", "targeting"];
+covers = ["115.1a", "608.2b", "701.8a", "701.15c"];
+
+state {
+  mana A = { green: 1, black: 1, red: 1 };
+  card "Mending Touch" as $shield { owner = A; zone = hand; }
+  card "Terminate" as $terminate { owner = A; zone = hand; }
+  card "Grizzly Bears" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $shield targeting $bear;
+  A cast $terminate targeting $bear;
+}

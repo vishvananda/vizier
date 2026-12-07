@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.turn.impossible_upkeep_sacrifice_is_declined";
+case = "An upkeep sacrifice its controller cannot pay is declined, and the trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "optional-payment", "sacrifice", "trigger", "upkeep"];
+covers = ["118.3", "603.2", "608.2c"];
+
+state {
+  turn {
+    number = 2; active = B; phase = ending; step = end; upcoming = [A, B];
+  }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Leviathan" as $leviathan {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $island {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $a_draw { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.source-entry-target-counters.target-gains-disallowed-keyword";
+case = "Jump makes the chosen creature illegal for Pileated Provisioner's entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counter-placement", "source-enters", "flying", "boundary:recipient-root-order", "persistence:entry-counter-target-recheck"];
+covers = ["115.1d", "603.3d", "608.2b", "702.9a"];
+
+state {
+  mana A = { white: 1, colorless: 4 };
+  mana B = { blue: 1 };
+  card oracle "0534e20d-8352-4d9f-a617-378070602673" as $provisioner { owner = A; zone = hand; }
+  card oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $jump { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $provisioner hold;
+  A pass priority;
+  B pass priority;
+  A choose for $provisioner choice 0 = $chosen;
+  A pass priority;
+  B cast $jump targeting $chosen hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

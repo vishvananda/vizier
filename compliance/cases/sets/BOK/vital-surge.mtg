@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.BOK.vital-surge";
+case = "Vital Surge supplies copied text while remaining in hand and obeys its printed casting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "splice", "casting"];
+covers = ["601.2b", "601.2f", "608.2c", "702.47"];
+
+state {
+  mana A = { green: 6 };
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Vital Surge" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A begin_cast $host;
+  A payment splice $subject;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast $subject;
+  A pass priority;
+  B pass priority;
+}

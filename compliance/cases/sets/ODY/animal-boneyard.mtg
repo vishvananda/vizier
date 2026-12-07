@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ODY.animal-boneyard";
+case = "Animal Boneyard grants its enchanted land a sacrifice ability that gains life equal to toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Animal Boneyard", "aura", "granted-ability", "sacrifice", "life-gain"];
+covers = ["303.4", "611.3b", "602.2b", "701.17a", "119.1"];
+
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $offering { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "6fa9debf-c60e-432d-86c8-aed16556c532" as $boneyard targeting $land;
+  A activate $land ability printed 2 choosing { sacrifice = $offering; };
+}

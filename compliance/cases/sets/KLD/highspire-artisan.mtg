@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.KLD.highspire-artisan";
+case = "Highspire Artisan chooses counters or a Servo and blocks a flyer with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Highspire Artisan", "reach", "flying", "block", "fabricate", "counter"];
+covers = ["509.1b", "702.9a", "702.123a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Highspire Artisan" as $artisan { owner = A; controller = A; zone = A.hand; }
+  card "Highspire Artisan" as $reacher { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wind Drake" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Highspire Artisan" as $servos { owner = A; controller = A; zone = A.hand; };
+  mana A = { green: 2, colorless: 4 };
+}
+
+actions {
+  A cast $artisan;
+  A choose for $artisan choice 0 = true;
+  A cast $servos;
+  A choose for $servos choice 0 = false;
+  A attack [$flyer] at B hold;
+  B block [$reacher -> $flyer];
+}

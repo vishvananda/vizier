@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MH2.bannerhide-krushok";
+case = "Bannerhide Krushok reinforces two then scavenges four while its copy tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Reinforce", "counters"];
+covers = ["702.77a", "702.97a", "702.19b", "510.1"];state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bannerhide Krushok" as $source { owner = A; zone = A.hand; }
+  card "Bannerhide Krushok" as $trampler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kami of Old Stone" as $target { counters = {"+0/+1": 1}; owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 6, green: 3 };
+}
+actions {
+  A activate $source ability printed 2 targeting $target;
+  A activate $source ability printed 3 targeting $target;
+  A attack [$trampler] at B hold;
+  B block [$blocker -> $trampler];
+  A assign combat_damage from $trampler = [$blocker: 2, B: 2];
+}

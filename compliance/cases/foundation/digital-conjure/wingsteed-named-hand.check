@@ -1,0 +1,13 @@
+legal;
+A.hand.objects = [$ordinary, $created_conjured_1, $created_conjured_2];
+$ordinary.name = "Stormfront Pegasus";
+$created_conjured_1.name = "Stormfront Pegasus";
+$created_conjured_1.components = [];
+$created_conjured_1.owner = A;
+$created_conjured_2.name = "Stormfront Pegasus";
+$created_conjured_2.components = [];
+$created_conjured_2.owner = A;
+battlefield.objects = [$attacker, $entering];
+$attacker.owner = B;
+$attacker.controller = A;
+stack.objects = [];

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "internal.room.printed_door_paid_right";
+case = "Paid right door puts one counter on each selected creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["internal:room-door", "payment", "targeting"];
+covers = ["603.2", "709.5h", "709.5i"];
+state {
+  mana A = { colorless: 2, white: 1 };
+  card "Alaborn Trooper" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Alaborn Trooper" as $second { owner = B; controller = B; zone = battlefield; }
+  card "Grand Entryway // Elegant Rotunda" as $room { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $room ability printed 4;
+  A choose for $room choice 0 = [$first, $second];
+  A pass priority; B pass priority;
+}

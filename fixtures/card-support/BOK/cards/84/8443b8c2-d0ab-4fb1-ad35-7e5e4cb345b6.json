@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Baku Altar",
+  "oracle_id": "8443b8c2-d0ab-4fb1-ad35-7e5e4cb345b6",
+  "collector_numbers": [
+    "152"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.spell_cast_opponent_adds_source_counter",
+    "foundation.effects.spell_cast_optional_draw_multiple"
+  ],
+  "set_cases": [
+    "set.BOK.baku-altar"
+  ]
+}

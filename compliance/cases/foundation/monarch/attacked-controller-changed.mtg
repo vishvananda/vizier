@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.monarch.attacked_controller_changed";
+case = "Life loss uses the attacking creature controller at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "monarch", "trigger"];
+covers = ["603.2", "508.1b", "608.2h"];
+
+state {
+  mana A = { colorless: 8, white: 1, red: 1, black: 2 };
+  mana B = { colorless: 4, red: 1 };
+  card oracle "e4ab5ee4-4683-4219-9e15-31975e69efbb" as $subject { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$first] at B hold;
+  A pass priority;
+  B cast oracle "634d6357-af76-4e25-8c63-81522bc726f5" as $response targeting $first;
+}

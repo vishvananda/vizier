@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Suq'Ata Assassin",
+  "oracle_id": "db43b866-13e0-4336-a580-b64fe1ee5954",
+  "collector_numbers": [
+    "69"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacker_unblocked_trigger_ignores_blocked",
+    "foundation.combat.fear_allows_artifact_blocker",
+    "foundation.combat.fear_allows_black_blocker",
+    "foundation.combat.fear_rejects_nonartifact_nonblack_blocker",
+    "foundation.effects.poison_ten_loses"
+  ],
+  "set_cases": [
+    "set.VIS.suq-ata-assassin"
+  ]
+}

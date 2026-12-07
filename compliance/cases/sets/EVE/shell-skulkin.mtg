@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.EVE.shell-skulkin";
+case = "Shell Skulkin grants shroud before a targeted removal spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Shell Skulkin", "activated-ability", "shroud", "until-end-of-turn", "target"];
+covers = ["601.2c", "608.2b", "611.2a", "702.18a"];
+
+state {
+  card "Shell Skulkin" as $skulkin {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Flying Men" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4, black: 2 };
+}
+
+actions {
+  A activate $skulkin ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+  A cast "Bilbo's Deadly Slice" as $destruction targeting $target;
+}

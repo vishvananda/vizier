@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.fight_retains_trigger_controller";
+case = "An optional fight uses its trigger controller after the source changes control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "fight", "entry-trigger", "control", "boundary:recipient-root-order"];
+covers = ["113.8", "603.2", "608.2b", "701.14a"];
+state {
+  mana A = { green: 2, colorless: 3 };
+  mana B = { blue: 1, colorless: 3 };
+  card "Somberwald Stag" as $fighter { owner = A; zone = hand; }
+  card "Ageless Guardian" as $victim { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Ray of Command" as $steal { owner = B; zone = hand; }
+}
+actions {
+  A cast $fighter hold;
+  A pass priority; B pass priority;
+  A choose for $fighter choice 0 = $victim;
+  A pass priority;
+  B cast $steal targeting $fighter hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $fighter choice 0 = true;
+}

@@ -1,0 +1,9 @@
+legal;
+A.life = 20;
+B.cards_drawn = 2;
+$first_draw.zone = B.hand;
+$second_draw.zone = B.hand;
+$bolt.zone = A.graveyard;
+$paid_runeboggle.zone = B.graveyard;
+$declined_runeboggle.zone = B.graveyard;
+stack.objects = [];

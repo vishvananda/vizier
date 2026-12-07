@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.THS.agent-of-horizons";
+case = "Agent of Horizons cannot be blocked during the activation turn but can be blocked on its next turn after paying its activation cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Agent of Horizons", "creature", "unblockable", "combat"];
+covers = ["508.1m", "509.1b", "602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Agent of Horizons" as $agent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $blocker { counters = {"-1/-1": 1, "+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  mana A = { blue: 1, colorless: 3, green: 2 };
+}
+
+actions {
+  A activate $agent ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A cast "Lure" as $lure targeting $agent;
+  A pass priority;
+  B pass priority;
+  A attack [$agent] at B hold;
+  B block [];
+  B attack [] at A;
+  A attack [$agent] at B hold;
+  B block [$blocker -> $agent];
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.aura_upkeep_rejects_blue";
+case = "Enchant rejects an ineligible attachment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "attachment"];
+covers = ["303.4", "603.2", "608.2c"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "20b8911e-6701-485c-ac62-2b3cc79ec288" as $aura { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $target;
+}

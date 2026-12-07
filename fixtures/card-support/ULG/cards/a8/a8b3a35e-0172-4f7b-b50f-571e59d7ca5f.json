@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Cessation",
+  "oracle_id": "a8b3a35e-0172-4f7b-b50f-571e59d7ca5f",
+  "collector_numbers": [
+    "4"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.enchanted_attack_only_ends_with_source",
+    "foundation.combat.enchanted_attack_only_other_attacker",
+    "foundation.combat.enchanted_attack_only_permits_block",
+    "foundation.combat.enchanted_attack_only_rejects_attack",
+    "foundation.effects.aura_graveyard_return_destroyed",
+    "foundation.effects.aura_graveyard_return_host_dies",
+    "foundation.effects.aura_graveyard_return_near_misses",
+    "foundation.effects.aura_graveyard_return_owner"
+  ],
+  "set_cases": [
+    "set.ULG.cessation"
+  ]
+}

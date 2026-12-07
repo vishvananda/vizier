@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.AFR.ranger-s-longbow";
+case = "Ranger's Longbow gives its equipped creature +2/+1 and reach to block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Ranger's Longbow", "equip", "reach", "power-toughness", "combat"];
+covers = ["702.6a", "702.17a", "613.4c"];
+
+definitions {
+  card @creature {
+    name = "Generic Ranger Longbow Carrier";
+    types = [creature]; power = 2; toughness = 2;
+  }
+  card @flyer {
+    name = "Generic Equipment Reach Flyer";
+    types = [creature]; power = 1; toughness = 20;
+    abilities { keyword flying; }
+  }
+  card @draw { name = "Generic Equipment Turn Draw"; types = [artifact]; }
+}
+
+state {
+  card "Ranger's Longbow" as $equipment { owner = A; controller = A; zone = battlefield; }
+  card @creature as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3 };
+  card @flyer as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card @draw as $a_draw { owner = A; controller = A; zone = library; }
+  card @draw as $b_draw { owner = B; controller = B; zone = library; }
+}
+
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$flyer] at A hold;
+  A block [$creature -> $flyer];
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.AER.fen-hauler";
+case = "Fen Hauler pays with improvise and cannot be blocked by artifact creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Fen Hauler", "improvise", "artifact", "blocking"];
+covers = ["509.1b", "702.126"];
+
+state {
+  mana A = { black: 1, colorless: 4 };
+  card "Urza's Bauble" as $artifact1 { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $artifact2 { owner = A; controller = A; zone = battlefield; }
+  card "Fen Hauler" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Stone Golem" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Fen Hauler" as $paid { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $paid;
+  A attack [$attacker] at B hold;
+  B block [$ground -> $attacker];
+}

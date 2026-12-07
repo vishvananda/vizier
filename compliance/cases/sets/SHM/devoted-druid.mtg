@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.SHM.devoted-druid";
+case = "Devoted Druid makes green mana and pays a counter to untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Devoted Druid", "mana", "counter", "untap"];
+covers = ["106.1a", "605.1a", "602.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0, colorless: 0 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Devoted Druid" as $druid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $druid ability printed 1;
+  A cast "Hornet Sting" as $payment targeting B;
+  A pass priority; B pass priority;
+  A activate $druid ability printed 2;
+  A pass priority; B pass priority;
+}

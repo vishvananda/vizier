@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Battlefield Raptor",
+  "oracle_id": "68a99e50-0e98-480b-ad25-aa2c226d24ca",
+  "collector_numbers": [
+    "3"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.KHM.battlefield-raptor",
+    "set.KHM.battlefield-raptor.first-strike",
+    "set.KHM.battlefield-raptor.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KHM.battlefield-raptor",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.KHM.battlefield-raptor.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.KHM.battlefield-raptor.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

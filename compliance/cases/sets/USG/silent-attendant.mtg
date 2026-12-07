@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.USG.silent-attendant";
+case = "Silent Attendant taps to gain one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Silent Attendant", "activated-ability", "tap", "life-gain"];
+covers = ["119.3", "602.2b", "701.26a"];
+
+state {
+  player A { life = 19; }
+  card "Silent Attendant" as $attendant {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $attendant ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

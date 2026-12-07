@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.choose_one_or_more.printed_order";
+case = "Methods of the Mighty destroys the modular creature before giving the remaining creatures counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "choose-one-or-more", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2c", "608.2b", "608.2c", "700.2"];
+
+state {
+  mana A = { colorless: 3, white: 1 };
+  card oracle "6d9af084-cd5d-4242-b0f0-24a36d0a75d4" as $creature { owner = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $recipient { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "45f91d6a-eaab-4179-ac1f-5dc9e647a3da" as $spell choosing { mode_group 1 = [mode 3, mode 1]; target_group 1 = [$creature]; };
+  A choose for $creature choice 0 = $recipient;
+  A pass priority; B pass priority;
+  A choose for $creature choice 0 = $creature;
+}

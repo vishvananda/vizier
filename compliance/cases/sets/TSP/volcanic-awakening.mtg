@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.TSP.volcanic-awakening";
+case = "Volcanic Awakening destroys its target and lets its storm copy destroy another land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "storm", "spell-copy", "stack"];
+covers = ["702.40a", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Blessed Wine" as $first { owner = A; zone = hand; }
+  card "Volcanic Awakening" as $subject { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 5, white: 1 };
+  card "Tropical Island" as $original { owner = B; controller = B; zone = battlefield; }
+  card "Tropical Island" as $replacement { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first hold;
+  A payment spend white;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A cast $subject targeting $original hold;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $replacement;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,70 @@
+compliance = 5;
+id = "foundation.turn.upkeep_first_willing_destroy_replacement";
+case = "A willing player takes damage before the source's controller chooses its destruction replacement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "upkeep", "optional-payment", "boundary:recipient-root-order"];
+covers = ["118.11", "608.2c", "616.1", "701.8a", "702.89a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241" as $worms {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "eb80f233-76b5-4c72-8a4a-f22e56314690" as $toymaker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "f4bdc551-c2eb-4a34-a3e3-b4a017c925af" as $coating {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "4be1ecd0-ee41-4ac0-9155-0fcae7a4d337" as $first { owner = A; zone = A.hand; }
+  card oracle "4be1ecd0-ee41-4ac0-9155-0fcae7a4d337" as $second { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $discard { owner = A; zone = A.hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island_five { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_one { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land_two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $coating ability printed 1 targeting $worms hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $island_one ability printed 1;
+  A activate $toymaker ability printed 1 hold choosing {
+    target_group 1 = [$worms];
+    discard = $discard;
+  };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $island_two ability printed 1;
+  A activate $island_three ability printed 1;
+  A cast $first targeting $worms hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $island_four ability printed 1;
+  A activate $island_five ability printed 1;
+  A cast $second targeting $worms hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $worms choice 0 = [];
+  A cancel decision;
+  A choose for $worms choice 0 = [$first];
+}

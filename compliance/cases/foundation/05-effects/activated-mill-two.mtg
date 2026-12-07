@@ -1,0 +1,31 @@
+compliance = 4;
+id = "foundation.effects.activated_mill_two";
+case = "An activation mills the top two cards of the announced player's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "mill", "targeting"];
+covers = ["401.2", "602.2b", "608.2c", "701.13a"];
+
+template {
+  subject @subject from "Millstone";
+  parameters { position = 1; pool = { colorless: 2 }; tapped = true; }
+}
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = %{pool};
+  card @subject as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $own_top { owner = A; zone = A.library; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $second;
+    card "Urza's Bauble" as $top;
+  }
+}
+
+actions {
+  A activate $subject ability printed %{position} targeting B;
+}

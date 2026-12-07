@@ -1,0 +1,9 @@
+legal;
+$source.tapped = true;
+$permanent.zone = battlefield;
+$permanent.controller = A;
+$permanent.tapped = false;
+$instant.zone = A.library;
+$non_goblin.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

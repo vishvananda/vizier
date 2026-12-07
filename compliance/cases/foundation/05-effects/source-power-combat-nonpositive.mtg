@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.effects.source_power_combat_nonpositive";
+case = "Sinstriker's Will lets its enchanted creature deal damage equal to its power to a combat creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Sinstriker's Will", "aura", "attachment", "activated-ability", "combat", "damage"];
+covers = ["303.4", "602.2b", "608.2c", "120.3", "506.4", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 3, black: 1 };
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "98e7b75b-f24d-4317-8b45-9397a4742081" as $aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast oracle "f07a24c0-bf3c-4733-9473-c6be3b16950e" as $weakness targeting $bearer;
+  A cast $aura targeting $bearer;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A activate $bearer ability printed 1 targeting $blocker;
+  A pass priority;
+  B pass priority;
+}

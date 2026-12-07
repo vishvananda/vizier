@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ONS.visara-the-dreadful";
+case = "Visara the Dreadful destroys a creature despite its regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Visara the Dreadful", "flying", "activated-ability", "tap", "destroy", "regeneration"];
+covers = ["602.2b", "608.2c", "701.8a", "701.15a", "702.9a"];
+
+state {
+  card "Visara the Dreadful" as $visara {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Hellkite Overlord" as $regenerator {
+    owner = B; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, black: 1, green: 1 };
+}
+
+actions {
+  A activate $regenerator ability printed 3;
+  A activate $visara ability printed 2 targeting $regenerator;
+}

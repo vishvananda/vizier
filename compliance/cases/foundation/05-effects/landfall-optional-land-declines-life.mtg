@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.landfall_optional_land_declines_life";
+case = "A printed optional landfall source may decline two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "landfall", "trigger", "choice", "life-gain"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2h"];
+
+
+state {
+  player A { life = 20; }
+  card oracle "f19f28e5-9cad-4398-b2d4-9e7fefb23cb4" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+  A pass priority;
+  B pass priority;
+}

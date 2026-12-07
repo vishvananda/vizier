@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.static-selector-anthems";
+case = "Static anthems compose color, legendary, subtype, other and controller filters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "selector", "vigilance"];
+covers = ["611.3b", "613.4c", "702.20b"];
+
+state {
+  player B { life = 40; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Kaysa" as $green_lord { owner = B; controller = A; zone = battlefield; }
+  card "Day of Destiny" as $legend_lord { owner = A; controller = A; zone = battlefield; }
+  card "Captain of the Watch" as $soldier_lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Torsten Von Ursus" as $green_legend { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $green_scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elite Vanguard" as $red_soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Happy Hogan, Dauntless Driver" as $red_legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Torsten Von Ursus" as $enemy { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$soldier_lord, $green_legend, $green_scout, $red_soldier, $red_legend] at B hold;
+  B block [];
+}

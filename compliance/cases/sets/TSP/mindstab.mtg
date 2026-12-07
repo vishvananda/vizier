@@ -1,0 +1,58 @@
+compliance = 3;
+id = "set.TSP.mindstab";
+case = "Mindstab makes its target choose three discards and suspends a second copy for one black mana with four time counters, removes four counters on successive upkeeps and casts for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Mindstab", "discard", "suspend", "time-counter"];
+covers = ["701.9a", "702.62"];
+
+# Shared owners: compiler_suspend.rs; game/suspend.rs; game/delayed_free_cast.rs; targeted discard.
+# Native proof (positive and negative): foundation.casting.suspend_black_hand; foundation.casting.suspend_last_counter_cast; foundation.casting.suspend_last_counter_decline; foundation.converge.discard_subject_choice.
+# Recipient impact: composes existing targeted discard and suspend shapes; recipient support is unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  card "Mindstab" as $cast { owner = A; controller = A; zone = hand; }
+  card "Mindstab" as $suspended { owner = A; controller = A; zone = hand; }
+  card "Island" as $a_draw1 { owner = A; zone = library; }
+  card "Island" as $a_draw2 { owner = A; zone = library; }
+  card "Island" as $a_draw3 { owner = A; zone = library; }
+  card "Island" as $a_draw4 { owner = A; zone = library; }
+  card "Island" as $a_draw5 { owner = A; zone = library; }
+  card "Island" as $b_draw1 { owner = B; zone = library; }
+  card "Island" as $b_draw2 { owner = B; zone = library; }
+  card "Island" as $b_draw3 { owner = B; zone = library; }
+  card "Island" as $b_draw4 { owner = B; zone = library; }
+  card "Island" as $b_draw5 { owner = B; zone = library; }
+  card "Mountain" as $discard1 { owner = B; zone = hand; }
+  card "Forest" as $discard2 { owner = B; zone = hand; }
+  card "Island" as $discard3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $cast targeting B;
+  B choose for $cast choice 0 = [$discard1, $discard2, $discard3];
+  A activate $suspended ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+  A pass priority; B pass priority; A pass priority; B pass priority;
+  A choose for $suspended choice 0 = $suspended;
+  A choose for $suspended choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $suspended choice 0 = [$b_draw5, $b_draw4, $b_draw3];
+}

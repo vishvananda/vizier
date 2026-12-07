@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.jump.other_turn";
+case = "Jump does not grant flying on its owner turn when another player controls it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["jump", "foundation", "conditional-keyword", "restricted-mana"];
+covers = ["207.2c", "611.3a", "613.1f", "702.9b", "106.6", "605.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Freya Crescent" as $jumper { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dawn Gryff" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$blocker] at A hold;
+  A block [$jumper -> $blocker];
+}

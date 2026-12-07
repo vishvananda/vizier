@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Darksteel Myr",
+  "oracle_id": "f90fe86c-5cca-483b-93c2-6e856fa01c88",
+  "collector_numbers": [
+    "151"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.indestructible_class_survives_lethal"
+  ],
+  "set_cases": [
+    "set.SOM.darksteel-myr",
+    "set.SOM.darksteel-myr.indestructible"
+  ],
+  "instances": [
+    {
+      "case_id": "set.SOM.darksteel-myr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 0,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.SOM.darksteel-myr.indestructible",
+      "template": "foundation.combat.indestructible_class_survives_lethal",
+      "bindings": {}
+    }
+  ]
+}

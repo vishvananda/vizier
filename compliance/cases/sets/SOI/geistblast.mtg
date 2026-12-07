@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.SOI.geistblast";
+case = "Geistblast deals two damage and can exile itself to copy a spell with new targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Geistblast", "damage", "any-target", "graveyard", "exile", "copy", "target"];
+covers = ["115.1a", "120.3", "602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 0, blue: 1, black: 0, red: 2, green: 0, colorless: 4 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Geistblast" as $geistblast { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $geistblast as $first targeting B hold;
+  A pass priority; B pass priority;
+  A cast "Gut Shot" as $original targeting B hold;
+  A activate $geistblast ability printed 2 targeting $original hold;
+  A pass priority; B pass priority;
+  A choose for $geistblast choice 0 = A;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

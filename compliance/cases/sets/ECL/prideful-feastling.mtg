@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ECL.prideful-feastling";
+case = "Prideful Feastling's lifelink gains life when it deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Prideful Feastling", "changeling", "lifelink", "combat", "life"];
+covers = ["205.3m", "510.4", "702.15a", "702.15b", "702.73a"];
+
+state {
+  card "Prideful Feastling" as $feastling {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$feastling] at B;
+}

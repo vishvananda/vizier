@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.5DN.cackling-imp";
+case = "One Cackling Imp blocks a flyer while another taps to drain a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Cackling Imp", "flying", "life-loss", "targeting", "activation"];
+covers = ["115.1a", "119.3", "602.2b", "608.2c", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Cackling Imp" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cackling Imp" as $drainer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Skirmisher" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $drainer ability printed 2 targeting B hold;
+  A block [$blocker -> $attacker];
+}

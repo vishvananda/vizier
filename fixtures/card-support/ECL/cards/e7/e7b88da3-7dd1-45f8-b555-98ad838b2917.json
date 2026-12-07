@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Summit Sentinel",
+  "oracle_id": "e7b88da3-7dd1-45f8-b555-98ad838b2917",
+  "collector_numbers": [
+    "73"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.ECL.summit-sentinel",
+    "set.ECL.summit-sentinel.dies-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ECL.summit-sentinel",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Elemental\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ECL.summit-sentinel.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    }
+  ]
+}

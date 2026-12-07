@@ -1,0 +1,16 @@
+legal;
+$kept.tapped = true;
+$readied.tapped = false;
+$animator.tapped = true;
+$released.tapped = false;
+$land.card_types = ["Creature", "Land"];
+$land.subtypes = ["Boar", "Dryad", "Forest", "Plant"];
+$land.colors = [green];
+$land.power = 5;
+$land.toughness = 5;
+$restored.card_types = ["Land"];
+$restored.subtypes = ["Forest"];
+$first.zone = exile;
+$second.zone = exile;
+B.life = 15;
+stack.objects = [];

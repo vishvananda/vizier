@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Voiceless Spirit",
+  "oracle_id": "56cb7592-ad58-42dc-b568-4b7754bba53d",
+  "collector_numbers": [
+    "42"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ISD.voiceless-spirit",
+    "set.ISD.voiceless-spirit.first-strike",
+    "set.ISD.voiceless-spirit.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.voiceless-spirit",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ISD.voiceless-spirit.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ISD.voiceless-spirit.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

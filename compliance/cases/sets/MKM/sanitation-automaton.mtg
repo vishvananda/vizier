@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MKM.sanitation-automaton";
+case = "Sanitation Automaton surveils 1 on entering the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "surveil", "enters", "trigger", "choice", "library", "graveyard", "ordering"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.25a"];
+
+state {
+  mana A = { colorless: 2 };
+  card "Sanitation Automaton" as $subject { owner = A; zone = hand; };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$first];
+}

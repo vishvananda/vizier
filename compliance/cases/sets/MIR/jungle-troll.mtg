@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MIR.jungle-troll";
+case = "Jungle Troll uses both colored abilities to regenerate itself twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Jungle Troll", "activated-ability", "regeneration", "replacement-effect", "red", "green"];
+covers = ["602.2b", "608.2c", "701.8a", "701.15a", "701.15b"];
+
+state {
+  card "Jungle Troll" as $red_troll {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Jungle Troll" as $green_troll {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1, green: 1, colorless: 2, black: 4 };
+}
+
+actions {
+  A activate $red_troll ability printed 1;
+  A cast "Murder" as $first_destroy targeting $red_troll;
+  A activate $green_troll ability printed 2;
+  A cast "Murder" as $second_destroy targeting $green_troll;
+}

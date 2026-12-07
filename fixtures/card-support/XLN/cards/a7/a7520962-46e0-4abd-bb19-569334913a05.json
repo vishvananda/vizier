@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Shining Aerosaur",
+  "oracle_id": "a7520962-46e0-4abd-bb19-569334913a05",
+  "collector_numbers": [
+    "36"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.XLN.shining-aerosaur",
+    "set.XLN.shining-aerosaur.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.shining-aerosaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.XLN.shining-aerosaur.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

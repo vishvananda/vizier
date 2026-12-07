@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.library_movement.observed_filter_mana_value";
+case = "Collected Company orders only the cards that remain in its inspected window after creature entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "reorder", "boundary:recipient-root-order", "persistence:observed-filter-mana-value"];
+covers = ["401.2", "608.2c", "608.2d"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $outside;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter;
+    card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $dreadmaw;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast oracle "0bbcb563-09b3-499d-a9cc-3a6d7501dd81" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$lions, $bears];
+  checkpoint;
+  A choose for $source choice 0 = ordered [$giant, $thopter, $forest, $dreadmaw];
+}

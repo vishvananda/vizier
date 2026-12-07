@@ -1,0 +1,14 @@
+legal;
+$saga.zone = battlefield;
+$saga.name = "Vector Glider";
+$saga.owner = A;
+$saga.controller = A;
+$saga.card_types = ["Enchantment", "Creature"];
+$saga.subtypes = ["Spirit"];
+$saga.power = 2;
+$saga.toughness = 3;
+$discard1.zone = A.graveyard;
+$discard2.zone = A.graveyard;
+$drawn1.zone = A.hand;
+$drawn2.zone = A.hand;
+stack.objects = [];

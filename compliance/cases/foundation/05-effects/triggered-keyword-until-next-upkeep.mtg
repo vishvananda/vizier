@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.effects.triggered_keyword_until_next_upkeep";
+case = "An upkeep forestwalk grant prevents blocking during the opponent's following turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "duration", "forestwalk", "targeting", "trigger", "upkeep"];
+covers = ["115.1a", "603.1", "603.2", "603.3", "608.2c", "611.2a", "613.1f", "702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Runeclaw Bear" as $other {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Erhnam Djinn" as $guide {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $guide choice 0 = $target;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A attack [$target, $other] at B hold;
+  B block [$guide -> $target];
+}

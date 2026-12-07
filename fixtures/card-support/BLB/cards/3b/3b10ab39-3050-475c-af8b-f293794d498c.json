@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Mind Drill Assailant",
+  "oracle_id": "3b10ab39-3050-475c-af8b-f293794d498c",
+  "collector_numbers": [
+    "225"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.surveil_activated_single",
+    "foundation.effects.surveil_keeps_all_and_reorders",
+    "foundation.effects.surveil_moves_all",
+    "foundation.effects.surveil_moves_subset_and_orders_remainder",
+    "foundation.effects.surveil_near_miss_draws_instead",
+    "foundation.effects.threshold_buff_seven",
+    "foundation.effects.threshold_buff_six_opponent_seven",
+    "foundation.effects.threshold_flying_seven",
+    "foundation.effects.threshold_flying_six",
+    "foundation.mana.colored_hybrid_either_color",
+    "foundation.mana.colored_hybrid_near_miss"
+  ],
+  "set_cases": [
+    "set.BLB.mind-drill-assailant"
+  ]
+}

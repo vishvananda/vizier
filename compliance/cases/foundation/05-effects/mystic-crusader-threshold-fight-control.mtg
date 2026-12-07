@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.effects.mystic_crusader_threshold_fight_control";
+case = "Threshold changes Mystic Crusader damage between two paid fights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Mystic Crusader", "protection", "threshold", "flying"];
+covers = ["702.9a", "702.16a", "702.58a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, colorless: 4 };
+  zone B.library bottom_to_top { card "Forest" as $drawn; }
+  card "Mystic Crusader" as $crusader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Annul" as $grave1 { owner = A; zone = graveyard; }
+  card "Annul" as $grave2 { owner = A; zone = graveyard; }
+  card "Annul" as $grave3 { owner = A; zone = graveyard; }
+  card "Annul" as $grave4 { owner = A; zone = graveyard; }
+  card "Annul" as $grave5 { owner = A; zone = graveyard; }
+  card "Marhault Elsdragon" as $red { owner = B; controller = B; zone = battlefield; }
+  card "Moon Sprite" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mystic Crusader" as $opponent_copy { owner = B; controller = B; zone = battlefield; }
+  card "Catacomb Crocodile" as $before { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Curse of the Werefox" as $boundary_duel { owner = A; zone = hand; }
+  card "Curse of the Werefox" as $red_duel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $boundary_duel targeting $crusader hold;
+  A pass priority; B pass priority;
+  A choose for $boundary_duel choice 0 = $before;
+  A pass priority; B pass priority;
+  A cast $red_duel targeting $crusader hold;
+  A pass priority; B pass priority;
+  A choose for $red_duel choice 0 = $red;
+  A pass priority; B pass priority;
+}

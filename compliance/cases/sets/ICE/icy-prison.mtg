@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.ICE.icy-prison";
+case = "Icy Prison exiles a creature, returns it when the Prison leaves, and accepts its upkeep payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Icy Prison", "exile", "linked", "optional-payment", "return", "upkeep"];
+covers = ["400.7", "503.1", "603.1", "603.2", "603.3", "608.2c", "610.3", "117.5"];
+
+state {
+  card "Icy Prison" as $payment_prison {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Icy Prison" as $return_prison { owner = A; zone = hand; }
+  card "Grizzly Bears" as $creature {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Disenchant" as $disenchant { owner = B; zone = hand; }
+  card "Grizzly Bears" as $advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { blue: 2, white: 2, colorless: 20 };
+}
+
+actions {
+  A cast $return_prison;
+  A choose for $return_prison choice 0 = $creature;
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A payment auto;
+  B cast $disenchant targeting $return_prison;
+}

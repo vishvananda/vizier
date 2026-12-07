@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.effects.attached_enchantment_damage_prevention";
+case = "An enchanted enchantment creature gains double strike while another enchanted creature deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "damage-prevention", "double-strike", "continuous-effect"];
+covers = ["303.4a", "510.4", "614.1", "702.4a", "613.1f"];
+
+definitions {
+  card @plain { name = "Generic Plain Creature"; types = [creature]; power = 3; toughness = 5; oracle_text = "{1}: This creature deals 1 damage to any target."; }
+  card @enchantment_creature { name = "Generic Enchantment Creature"; types = [creature, enchantment]; power = 2; toughness = 3; oracle_text = "{1}: This creature deals 1 damage to any target."; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card @plain as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @enchantment_creature as $enchantment_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, colorless: 6 };
+}
+
+actions {
+  A cast "Armament of Nyx" as $plain_aura targeting $plain;
+  A cast "Armament of Nyx" as $enchantment_aura targeting $enchantment_creature;
+  A activate $plain ability printed 1 targeting B;
+  A activate $enchantment_creature ability printed 1 targeting B;
+  A attack [$plain, $enchantment_creature] at B hold;
+  B block [$blocker -> $plain];
+}

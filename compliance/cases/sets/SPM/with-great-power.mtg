@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SPM.with-great-power";
+case = "With Great Power scales its enchanted creature by attached Auras and Equipment and redirects damage from its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "With Great Power . . .", "Aura", "Equipment", "power-toughness", "damage-replacement"];
+covers = ["303.4", "613.4c", "614.1", "616.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "With Great Power . . ." as $aura { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 5, red: 1 };
+}
+
+actions {
+  A cast $aura targeting $target;
+  A cast "Short Sword" as $equipment;
+  A activate $equipment ability printed 2 targeting $target;
+  A cast "Lightning Bolt" as $burn targeting A;
+}

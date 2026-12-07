@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.energy.other_damage_near_miss";
+case = "Another creature entering does not grant energy or offer the existing source payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "energy", "player-counter-payment", "reflexive", "damage"];
+covers = ["122.1", "118.3", "603.12", "603.6a", "120.1", "608.2c"];
+state {
+  mana A = { green: 1, colorless: 1 };
+  card "Territorial Aetherkite" as $source { owner = A; zone = battlefield; }
+  card "Fortress Crab" as $ally { owner = A; zone = battlefield; }
+  card "Gladecover Scout" as $enemy { counters = {"+1/+1": 8}; owner = B; zone = battlefield; }
+  card "Sage of Shaila's Claim" as $battery { owner = A; zone = hand; }
+  card "Unsummon" as $bounce { owner = A; zone = hand; }
+}
+actions {
+  A cast $battery;
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "House Guildmage",
+  "oracle_id": "257cc8e9-55b4-4510-9d1f-5df8c1ae2061",
+  "collector_numbers": [
+    "177"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.surveil_activated_single",
+    "foundation.effects.surveil_keeps_all_and_reorders",
+    "foundation.turn.target_next_untap_expires",
+    "foundation.turn.target_next_untap_skipped"
+  ],
+  "set_cases": [
+    "set.GRN.house-guildmage"
+  ]
+}

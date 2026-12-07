@@ -1,0 +1,14 @@
+legal;
+$artifact_arrest.zone = A.graveyard;
+$creature_arrest.zone = A.graveyard;
+$artifact_removal.zone = A.graveyard;
+$creature_removal.zone = A.graveyard;
+$artifact_target.zone = battlefield;
+$artifact_target.controller = A;
+$creature_target.zone = battlefield;
+$creature_target.controller = A;
+$opponent_enchantment.zone = battlefield;
+$own_creature.zone = battlefield;
+stack.objects = [];
+$retained_target.zone = exile;
+$retaining_arrest.zone = battlefield;

@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.effects.basic_land_search_selects_a_single_card";
+case = "A basic land search with a single-card choice delivers that card untapped, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "class-template", "library", "basic-land", "search", "shuffle"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+template {
+  subject @search from "Untamed Wilds";
+  parameters {
+    pool = { green: 1, colorless: 2 };
+  }
+}
+
+state {
+  mana A = %{pool};
+  card @search as $search { owner = A; zone = hand; }
+  card "Forest" as $found { owner = A; zone = library; }
+  card "Island" as $remaining { owner = A; zone = library; }
+  card "Maze of Ith" as $nonbasic { owner = A; zone = library; }
+  card "Forest" as $opposing { owner = B; zone = library; }
+}
+
+actions {
+  A cast $search;
+  A choose for $search choice 0 = $found;
+}

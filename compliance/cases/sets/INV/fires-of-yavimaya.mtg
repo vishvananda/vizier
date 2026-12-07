@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.INV.fires-of-yavimaya";
+case = "Fires of Yavimaya grants haste and its +2/+2 sacrifice lets a new attacker survive combat until the turn ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Fires of Yavimaya", "haste", "sacrifice", "power-toughness", "duration"];
+covers = ["302.6", "702.10", "602.1", "602.2b", "608.2c", "611.2a", "701.17a"];
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Fires of Yavimaya" as $fires { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $attacker { owner = A; zone = graveyard; }
+  card "Giant Octopus" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Zombify" as $reanimation targeting $attacker;
+  A attack [$attacker] at B hold;
+  A activate $fires ability printed 2 targeting $attacker hold;
+  A pass priority;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

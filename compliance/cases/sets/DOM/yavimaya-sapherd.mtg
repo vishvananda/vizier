@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.DOM.yavimaya-sapherd";
+case = "Yavimaya Sapherd creates a green 1/1 Saproling token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Yavimaya Sapherd", "create-token", "Saproling"];
+covers = ["111.1", "111.2", "603.6a", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card "Yavimaya Sapherd" as $entry { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $entry;
+}

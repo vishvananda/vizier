@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.STX.blood-researcher";
+case = "Blood Researcher grows once per life-gain event, only for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Blood Researcher", "menace", "life-gain", "counter", "trigger"];
+covers = ["118.9", "603.2", "608.2c", "122.1", "702.111a"];
+
+state {
+  mana A = { colorless: 2, green: 2 };
+  mana B = { colorless: 1, green: 1 };
+  player A { life = 20; }
+  card "Blood Researcher" as $researcher { owner = A; controller = A; zone = battlefield; }
+  card "Vital Surge" as $gift { owner = A; zone = hand; }
+  card "Blood Researcher" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $gift hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Vital Surge" as $opponent_gift hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Vital Surge" as $second_gift hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

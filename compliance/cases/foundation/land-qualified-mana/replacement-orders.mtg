@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.land-qualified-mana.replacement-orders";
+case = "Naga Vitalist sees both mana types possible from a tapped Plains under two replacements";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-ability", "replacement-effect"];
+covers = ["106.7", "605.3b", "616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "9cea8783-c7d7-49f9-b23d-324309efc140" as $red { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9cea8783-c7d7-49f9-b23d-324309efc140" as $black { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card oracle "2c6f9fdb-ee27-4cd8-9d4d-1ea8b2830f73" as $twist { owner = B; zone = battlefield; }
+  card oracle "dd821fca-79a0-48a9-b1cf-5a496bc04f65" as $darkness { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $red ability printed 1 producing red;
+  A activate $black ability printed 1 producing black;
+}

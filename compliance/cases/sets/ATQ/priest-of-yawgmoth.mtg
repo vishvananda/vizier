@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.ATQ.priest_of_yawgmoth";
+case = "Priest of Yawgmoth sacrifices an artifact for black mana equal to its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Priest of Yawgmoth", "activated-ability", "last-known-information", "mana", "sacrifice"];
+covers = ["106.1b", "106.3", "106.4", "202.3", "602.2b", "701.21a"];
+
+state {
+  mana A = { colorless: 0 };
+  card "Priest of Yawgmoth" as $priest {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Manalith" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card "Dread Shade" as $consumer { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $priest ability printed 1 choosing { sacrifice = $fodder; };
+  A cast $consumer;
+}

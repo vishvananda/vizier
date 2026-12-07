@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.HOB.large-bear";
+case = "Large Bear attacks with trample and blocks an attacking flyer using reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Large Bear", "reach", "trample", "haste", "combat"];
+covers = ["702.10", "702.17", "702.19", "509.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Large Bear" as $bear { owner = A; zone = A.hand; }
+  card "Dwarven Trader" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Large Bear" as $reacher { owner = B; controller = B; zone = battlefield; }
+  card "Aven Skirmisher" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 3 };
+}
+
+actions {
+  A cast $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear, $flyer] at B hold;
+  B block [$blocker -> $bear, $reacher -> $flyer];
+  A assign combat_damage from $bear = [$blocker: 1, B: 4];
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.controlled-entry-counters.another-human-per-entrant";
+case = "Champion of the Parish triggers separately for each other Human entering under its controller's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["source-enters", "counter-placement", "typal", "boundary:recipient-root-order", "persistence:controlled-typal-entry"];
+covers = ["122.1a", "603.2", "603.2c", "603.3b"];
+
+state {
+  mana A = { white: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "faeaa3eb-6eb8-4621-98c7-0c6f58bbff85" as $champion { owner = A; zone = hand; }
+  card oracle "ff45677d-977e-4ef5-859c-52393ed71a6c" as $gather { owner = A; zone = hand; }
+  card oracle "cd583365-27cc-4170-b138-4b3dd0d842b6" as $opposing { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $champion hold;
+  A pass priority;
+  B pass priority;
+  A cast $gather hold;
+  A pass priority;
+  B cast $opposing hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $champion choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 2,
+  "name": "Merfolk Branchwalker",
+  "oracle_id": "24b5dbe3-578a-4897-8215-e723f00a8f1a",
+  "collector_numbers": [
+    "197"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_explore_bin_template",
+    "foundation.effects.enters_explore_empty_template",
+    "foundation.effects.enters_explore_keep_template",
+    "foundation.effects.enters_explore_land_template",
+    "foundation.effects.explore_empty_library",
+    "foundation.effects.explore_land_to_hand",
+    "foundation.effects.explore_near_miss_draw",
+    "foundation.effects.explore_nonland_on_top",
+    "foundation.effects.explore_nonland_to_graveyard"
+  ],
+  "set_cases": [
+    "set.J25.merfolk-branchwalker",
+    "set.J25.merfolk-branchwalker.enters-explore",
+    "set.J25.merfolk-branchwalker.enters-explore-bin-template",
+    "set.J25.merfolk-branchwalker.enters-explore-empty-template",
+    "set.J25.merfolk-branchwalker.enters-explore-keep-template",
+    "set.XLN.merfolk-branchwalker",
+    "set.XLN.merfolk-branchwalker.enters-explore",
+    "set.XLN.merfolk-branchwalker.enters-explore-bin-template",
+    "set.XLN.merfolk-branchwalker.enters-explore-empty-template",
+    "set.XLN.merfolk-branchwalker.enters-explore-keep-template"
+  ],
+  "instances": [
+    {
+      "case_id": "set.XLN.merfolk-branchwalker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 2,
+        "subtypes": "[\"Merfolk\", \"Scout\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.XLN.merfolk-branchwalker.enters-explore",
+      "template": "foundation.effects.enters_explore_land_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "power": 2,
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.XLN.merfolk-branchwalker.enters-explore-bin-template",
+      "template": "foundation.effects.enters_explore_bin_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.XLN.merfolk-branchwalker.enters-explore-empty-template",
+      "template": "foundation.effects.enters_explore_empty_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }"
+      }
+    },
+    {
+      "case_id": "set.XLN.merfolk-branchwalker.enters-explore-keep-template",
+      "template": "foundation.effects.enters_explore_keep_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }"
+      }
+    }
+  ]
+}

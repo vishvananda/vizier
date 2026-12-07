@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Gloom Pangolin",
+  "oracle_id": "bcbdeccc-2baa-4158-bf87-8b88e7a19248",
+  "collector_numbers": [
+    "89"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.IKO.gloom-pangolin"
+  ],
+  "instances": [
+    {
+      "case_id": "set.IKO.gloom-pangolin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Nightmare\", \"Pangolin\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Blanchwood Treefolk",
+  "oracle_id": "a3090daf-26d9-4ba5-9fa3-42bd128e229d",
+  "collector_numbers": [
+    "238"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.USG.blanchwood-treefolk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.USG.blanchwood-treefolk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Treefolk\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

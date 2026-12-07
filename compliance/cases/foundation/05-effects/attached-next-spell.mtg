@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.attached_next_spell";
+case = "Bigger on the Inside lets the targeted player pay for their next spell and cast the cascade hit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "activated-ability", "mana-choice", "cascade", "target-player"];
+covers = ["303.4a", "605.1a", "106.4", "702.85a", "702.85b", "702.85c", "603.3"];
+
+state {
+  mana A = { red: 1, green: 1, colorless: 3 };
+  card "Bigger on the Inside" as $inside { owner = A; controller = A; zone = hand; }
+  card "Phyrexian Walker" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Lightning Strike" as $proof { owner = B; controller = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card "Chaplain's Blessing" as $hit;
+  }
+}
+
+actions {
+  A cast $inside targeting $artifact;
+  A activate $artifact ability printed 1 targeting B;
+  B choose for $artifact choice 0 = 4;
+  A pass priority;
+  B cast $proof targeting A;
+  B choose for $proof choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

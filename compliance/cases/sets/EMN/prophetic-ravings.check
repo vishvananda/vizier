@@ -1,0 +1,10 @@
+legal;
+$new_creature.zone = battlefield;
+$new_creature.tapped = true;
+$ready_creature.tapped = true;
+$haste_ravings.zone = battlefield;
+$draw_ravings.zone = battlefield;
+$drawn.zone = A.hand;
+$discard.zone = A.graveyard;
+B.life = 18;
+stack.objects = [];

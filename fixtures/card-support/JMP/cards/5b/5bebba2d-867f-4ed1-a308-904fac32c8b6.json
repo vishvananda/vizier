@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "name": "Feral Prowler",
+  "oracle_id": "5bebba2d-867f-4ed1-a308-904fac32c8b6",
+  "collector_numbers": [
+    "397"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.dies_draw_controller",
+    "foundation.effects.dies_draw_generic",
+    "foundation.effects.dies_draw_other_creature_near_miss"
+  ],
+  "set_cases": [
+    "set.HOU.feral-prowler",
+    "set.HOU.feral-prowler.dies-draw",
+    "set.JMP.feral-prowler",
+    "set.JMP.feral-prowler.dies-draw"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JMP.feral-prowler",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 1,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.JMP.feral-prowler.dies-draw",
+      "template": "foundation.effects.dies_draw_generic",
+      "bindings": {}
+    }
+  ]
+}

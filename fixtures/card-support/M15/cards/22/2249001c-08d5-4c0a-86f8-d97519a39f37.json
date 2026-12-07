@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Stoke the Flames",
+  "oracle_id": "2249001c-08d5-4c0a-86f8-d97519a39f37",
+  "collector_numbers": [
+    "164"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.any_target_permanent_domain",
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.M15.stoke-the-flames"
+  ]
+}

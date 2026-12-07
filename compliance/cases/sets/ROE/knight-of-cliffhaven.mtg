@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ROE.knight-of-cliffhaven";
+case = "Knight of Cliffhaven crosses into its vigilant 4/4 band";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Knight of Cliffhaven", "level up", "flying", "vigilance"];
+covers = ["711.2", "711.3", "702.87a", "702.9a", "702.20a"];
+
+# Recipient impact: composes existing supported typed shapes; no new representation.
+# Shared owners: compiler_leveler.rs; state/leveler.rs and combat keyword queries.
+# Native proof (positive and negative):
+#   foundation.combat.flying_rejects_ground_blocker
+#   foundation.combat.vigilance_attacks_untapped
+#   foundation.leveler.bands
+#   foundation.leveler.counter_loss
+#   foundation.leveler.reject_end_step
+#   foundation.leveler.reject_opponent_turn
+# Recipient support is unverified on this base; native evidence is not PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Knight of Cliffhaven" as $subject { owner = A; controller = A; zone = battlefield; counters = {"level": 3}; controlled_since = before_current_turn; }
+  card "Knight of Cliffhaven" as $lower { owner = A; controller = A; zone = battlefield; counters = {"level": 1}; controlled_since = before_current_turn; }
+  card "Knight of Cliffhaven" as $zero { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A attack [$subject, $lower] at B hold;
+}

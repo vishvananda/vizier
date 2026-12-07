@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.nightblade-brigade";
+case = "Nightblade Brigade surveils on entry, kills a larger blocker with deathtouch and mobilizes a Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "mobilize", "surveil", "deathtouch"];
+covers = ["702.181a", "508.4", "603.7", "701.17a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "36d04190-7ce3-431a-b18e-3a1895ec6fc7" as $subject { owner = A; zone = hand; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $blocker { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+  card oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $haste { owner = A; zone = hand; }
+  mana A = { red: 1, black: 1, colorless: 2 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = ordered [$top];
+  A cast $haste targeting $subject;
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $subject];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

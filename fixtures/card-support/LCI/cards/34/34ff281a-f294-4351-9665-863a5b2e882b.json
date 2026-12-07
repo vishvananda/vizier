@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Colossadactyl",
+  "oracle_id": "34ff281a-f294-4351-9665-863a5b2e882b",
+  "collector_numbers": [
+    "180"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.LCI.colossadactyl",
+    "set.LCI.colossadactyl.reach",
+    "set.LCI.colossadactyl.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LCI.colossadactyl",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.LCI.colossadactyl.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.LCI.colossadactyl.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

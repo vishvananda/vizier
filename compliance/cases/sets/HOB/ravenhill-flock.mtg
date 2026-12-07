@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.HOB.ravenhill-flock";
+case = "Ravenhill Flock gets a counter for each card its controller draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Ravenhill Flock", "flying", "draw-trigger", "plus-one-plus-one-counter"];
+covers = ["603.2", "121.1", "122.1", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card "Ravenhill Flock" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ravenhill Flock" as $second { owner = B; controller = A; zone = battlefield; }
+  card "Ravenhill Flock" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card "Quick Study" as $spell { owner = A; controller = A; zone = hand; }
+  card "Armored Warhorse" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
+  mana B = { white: 1 };
+  player B { life = 20; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; card "Urza's Bauble" as $drawn_second; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $observer choice 0 = ordered [1, 2, 3, 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$observer] at B hold;
+  A pass priority;
+  B cast $compulsion targeting $blocker hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

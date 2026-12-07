@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "name": "Shambling Strider",
+  "oracle_id": "fd65468c-d75a-4be2-8a0c-9c4e808e3dd0",
+  "collector_numbers": [
+    "263"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.ICE.shambling-strider",
+    "set.ICE.shambling-strider.activated-pump"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ICE.shambling-strider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Yeti\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ICE.shambling-strider.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ red: 1, green: 1 }",
+        "position": 1,
+        "power": 5,
+        "power_change": 1,
+        "toughness": 5,
+        "toughness_change": -1
+      }
+    }
+  ]
+}

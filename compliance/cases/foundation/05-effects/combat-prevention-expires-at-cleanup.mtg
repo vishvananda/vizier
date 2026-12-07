@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.combat_prevention_expires_at_cleanup";
+case = "Turn-scoped combat prevention ends before the next turn's combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prevention", "combat-damage", "duration", "cleanup"];
+covers = ["510.1", "514.2", "611.2a", "615.1a"];
+
+state {
+  mana B = { green: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Dwarven Trader" as $attacker { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B cast "Fog" as $fog;
+  B pass priority;
+  A pass priority;
+  A attack [$attacker] at B;
+}

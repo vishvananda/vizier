@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.planeswalker.noncombat_damage";
+case = "Damage to a planeswalker removes loyalty without lowering its controller's life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty"];
+covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
+
+state {
+  mana A = { red: 1 };
+  card "Chandra, Novice Pyromancer" as $walker { owner = B; controller = B; zone = battlefield; }
+  card "Chandra, Novice Pyromancer" as $own { owner = A; controller = A; zone = battlefield; }
+  card "Colossodon Yearling" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossapede" as $lethal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+A cast "Lightning Bolt" as $damage targeting $walker;
+}

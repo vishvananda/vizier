@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.unpreventable_damage_preserves_shield";
+case = "A shield is still available for ordinary damage after a creature takes unpreventable damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "prevention"];
+covers = ["120.3e", "615.12", "615.12a"];
+
+state {
+  card "Sanctum Custodian" as $shield { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $creature { owner = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A activate $shield ability printed 1 targeting $creature;
+  A cast "Lava Burst" as $burst choosing { target_group 1 = [$creature]; variable x = 2; };
+  A cast "Lightning Bolt" as $bolt targeting $creature;
+}

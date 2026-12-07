@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.TMP.scragnoth";
+case = "Scragnoth proves its printed abilities through damage, Aura removal and forced blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Scragnoth", "uncounterable", "protection", "blue", "damage"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1b", "509.1c", "701.5"];
+
+state {
+  mana B = { blue: 2 };
+  card "Scragnoth" as $subject { owner = A; controller = A; zone = hand; }
+  mana A = { green: 5, colorless: 7, blue: 2, red: 2 };
+  card "Scragnoth" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Horned Turtle" as $blue_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Tanglecord" as $able { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B cast "Counterspell" as $counter targeting $subject hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Fault Line" as $blue_damage hold choosing { variable x = 1; };
+  A cast "Thoughtlace" as $blue_damage_color targeting $blue_damage;
+  A cast "Lure" as $blue_aura targeting $attacker;
+  A cast "Thoughtlace" as $blue_setter targeting $blue_aura;
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$able -> $attacker];
+  A pass priority;
+  B pass priority;
+}

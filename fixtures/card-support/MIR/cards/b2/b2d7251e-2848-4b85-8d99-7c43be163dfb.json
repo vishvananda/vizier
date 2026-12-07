@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Crash of Rhinos",
+  "oracle_id": "b2d7251e-2848-4b85-8d99-7c43be163dfb",
+  "collector_numbers": [
+    "210"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.MIR.crash-of-rhinos",
+    "set.MIR.crash-of-rhinos.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MIR.crash-of-rhinos",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 8,
+        "subtypes": "[\"Rhino\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MIR.crash-of-rhinos.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 8
+      }
+    }
+  ]
+}

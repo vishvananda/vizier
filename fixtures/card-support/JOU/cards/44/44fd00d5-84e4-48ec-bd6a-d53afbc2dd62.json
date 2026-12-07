@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Rotted Hulk",
+  "oracle_id": "44fd00d5-84e4-48ec-bd6a-d53afbc2dd62",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.JOU.rotted-hulk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.JOU.rotted-hulk",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

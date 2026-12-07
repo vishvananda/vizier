@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.2ED.crusade_buffs_white_creatures";
+case = "Crusade buffs white creatures controlled by either player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Crusade", "static-ability", "continuous-effect"];
+covers = ["604.1", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card "Crusade" as $crusade {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Savannah Lions" as $white_a {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Pearled Unicorn" as $white_b {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Grizzly Bears" as $green_b {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

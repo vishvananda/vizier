@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ROE.nest-invader";
+case = "Nest Invader creates a colorless Eldrazi Spawn whose sacrifice ability pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Nest Invader", "create-token", "Eldrazi Spawn", "sacrifice", "colorless-mana"];
+covers = ["106.1a", "106.1b", "111.1", "111.2", "603.6a", "608.2c", "701.17a", "605.1a"];
+
+definitions {
+  card @draw_spell {
+    name = "Nest Invader Colorless Payment Spell";
+    mana_cost = [colorless 1];
+    types = [instant];
+    abilities { spell draw_cards 1; }
+  }
+}
+
+state {
+  mana A = { green: 2, colorless: 2 };
+  card "Nest Invader" as $entry_one { owner = A; zone = hand; }
+  card "Nest Invader" as $entry_two { owner = A; zone = hand; }
+  card @draw_spell as $draw_spell { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $entry_one;
+  A cast $entry_two;
+  A activate $created_token_1 ability printed 1;
+  A cast $draw_spell targeting A;
+}

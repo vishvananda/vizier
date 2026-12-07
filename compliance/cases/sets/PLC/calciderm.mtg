@@ -1,0 +1,52 @@
+compliance = 3;
+id = "set.PLC.calciderm";
+case = "Calciderm enters with 4 time counters, removes them on its own upkeeps and sacrifices when the last is removed and shroud is independently proven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "vanishing", "time-counter"];
+covers = ["702.63", "603.1", "603.4", "122.1", "701.17"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card "Calciderm" as $subject { owner = A; controller = A; zone = hand; }
+  card "Forest" as $a_draw_0 { owner = A; zone = library; }
+  card "Forest" as $b_draw_0 { owner = B; zone = library; }
+  card "Forest" as $a_draw_1 { owner = A; zone = library; }
+  card "Forest" as $b_draw_1 { owner = B; zone = library; }
+  card "Forest" as $a_draw_2 { owner = A; zone = library; }
+  card "Forest" as $b_draw_2 { owner = B; zone = library; }
+  card "Forest" as $a_draw_3 { owner = A; zone = library; }
+  card "Forest" as $b_draw_3 { owner = B; zone = library; }
+  card "Forest" as $a_draw_4 { owner = A; zone = library; }
+  card "Forest" as $b_draw_4 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $subject;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

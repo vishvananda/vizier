@@ -1,0 +1,46 @@
+compliance = 3;
+id = "set.SOI.deathcap-cultivator";
+case = "Deathcap Cultivator taps for either color and delirium grants deathtouch with four graveyard card types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Deathcap Cultivator", "mana ability", "black mana", "green mana", "delirium", "deathtouch"];
+covers = ["106.1", "605.1a", "605.1b", "602.2b", "702.2a", "704.5h"];
+
+definitions {
+  card @enchantment { name = "Delirium Type Enchantment"; types = [enchantment]; }
+  card @instant { name = "Delirium Type Instant"; types = [instant]; }
+  card @black_spell { name = "Black Mana Payment Spell"; mana_cost = [colored black 1]; types = [instant]; abilities { spell draw_cards 1; } }
+  card @green_spell { name = "Green Mana Payment Spell"; mana_cost = [colored green 1]; types = [instant]; abilities { spell draw_cards 1; } }
+}
+
+state {
+  mana A = { black: 0, green: 0 };
+  card "Deathcap Cultivator" as $black_druid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deathcap Cultivator" as $green_druid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Deathcap Cultivator" as $fighter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $type_artifact { owner = A; zone = A.graveyard; }
+  card @enchantment as $type_enchantment { owner = A; zone = A.graveyard; }
+  card @instant as $type_instant { owner = A; zone = A.graveyard; }
+  card "Maze of Ith" as $type_land { owner = A; zone = A.graveyard; }
+  card @black_spell as $black { owner = A; zone = A.hand; }
+  card @green_spell as $green { owner = A; zone = A.hand; }
+  card "Forest" as $black_draw { owner = A; zone = A.library; }
+  card "Forest" as $green_draw { owner = A; zone = A.library; }
+  card "Kami of Old Stone" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$fighter] at B hold;
+  B block [$blocker -> $fighter];
+  A pass priority;
+  B pass priority;
+  A activate $black_druid ability printed 1 producing black;
+  A cast $black targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $green_druid ability printed 1 producing green;
+  A cast $green targeting A;
+  A pass priority;
+  B pass priority;
+}

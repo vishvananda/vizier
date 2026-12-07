@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.casting.mayhem_opponent_turn";
+case = "Mayhem preserves sorcery timing for a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mayhem", "discard", "casting"];
+covers = ["601.2", "701.9a", "702.187a", "702.187b", "702.187c"];
+
+
+state {
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $device { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2d1a15dc-3123-4425-b036-a3b5a83fcdf8" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 1, red: 1 };
+}
+
+actions {
+  A activate $device ability printed 1 choosing { discard = $subject; };
+  B pass priority;
+  A cast $subject;
+}

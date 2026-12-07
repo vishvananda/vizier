@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.MMQ.magistrate-s-scepter";
+case = "Magistrate's Scepter stores three charge counters, then removes them to schedule an extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Magistrate's Scepter", "activated-ability", "charge-counter", "extra-turn"];
+covers = ["122.1", "500.7", "602.1", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Magistrate's Scepter" as $scepter { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper_one { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper_two { owner = A; controller = A; zone = battlefield; }
+  card "Voltaic Key" as $untapper_three { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 15 };
+}
+
+actions {
+  A activate $scepter ability printed 1;
+  A activate $untapper_one ability printed 1 targeting $scepter;
+  A activate $scepter ability printed 1;
+  A activate $untapper_two ability printed 1 targeting $scepter;
+  A activate $scepter ability printed 1;
+  A activate $untapper_three ability printed 1 targeting $scepter;
+  A activate $scepter ability printed 2;
+}

@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.alliance_historic_plural";
+case = "Older battlefield wording preserves plural counter type and amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "alliance", "entry-trigger"];
+covers = ["207.2c", "603.2", "603.6a", "608.2c"];
+
+definitions {
+  card @source { name = "Generic Alliance Observer"; types = [creature]; power = 1; toughness = 4; oracle_text = "Alliance — Whenever another creature enters the battlefield under your control, put two +2/+2 counters on this creature."; }
+}
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card @source as $source { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Devoted Hero" as $first hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Omega Myr" as $second hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Flaming Sword",
+  "oracle_id": "05c62f91-2a5b-4cba-8e66-78fb370ea409",
+  "collector_numbers": [
+    "190"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.effects.aura_rejects_noncreature_target",
+    "foundation.heroic.aura"
+  ],
+  "set_cases": [
+    "set.MMQ.flaming-sword"
+  ]
+}

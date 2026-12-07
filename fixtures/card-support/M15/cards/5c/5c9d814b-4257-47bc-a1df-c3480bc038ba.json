@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Geist of the Moors",
+  "oracle_id": "5c9d814b-4257-47bc-a1df-c3480bc038ba",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.M15.geist-of-the-moors",
+    "set.M15.geist-of-the-moors.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M15.geist-of-the-moors",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.M15.geist-of-the-moors.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

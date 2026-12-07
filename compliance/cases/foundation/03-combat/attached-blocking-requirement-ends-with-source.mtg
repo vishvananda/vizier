@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.combat.attached_blocking_requirement_ends_with_source";
+case = "An attached blocking requirement ends when its Aura leaves before blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "blocking", "combat", "requirement", "zone-change"];
+covers = ["303.4", "303.4a", "400.7", "509.1c", "611.3b"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  mana B = { white: 1 };
+  card "Bane Alley Blackguard" as $attacker { counters = {"+1/+1": 1};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $attacker;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast "Demystify" as $destroy targeting $lure hold;
+  B block [];
+}

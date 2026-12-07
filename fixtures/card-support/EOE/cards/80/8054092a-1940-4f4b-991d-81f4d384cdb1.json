@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Hardlight Containment",
+  "oracle_id": "8054092a-1940-4f4b-991d-81f4d384cdb1",
+  "collector_numbers": [
+    "20",
+    "319"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.auras.attached-ward-expires",
+    "foundation.auras.attached-ward-paid",
+    "foundation.auras.controlled-artifact-reject-nonartifact",
+    "foundation.auras.controlled-artifact-reject-opponent",
+    "foundation.auras.linked-aura-leaves-before-trigger",
+    "foundation.auras.linked-aura-reject-friendly",
+    "foundation.casting.disguise_ward_declined",
+    "foundation.effects.aura_attaches_and_buffs",
+    "foundation.effects.linked_exile_group_returns_with_source_departure"
+  ],
+  "set_cases": [
+    "set.EOE.hardlight-containment"
+  ]
+}

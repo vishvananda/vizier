@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.GRN.house-guildmage";
+case = "House Guildmage keeps a target tapped through its next untap and surveils two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "House Guildmage", "activated-ability", "next-untap-step", "surveil", "tap", "target"];
+covers = ["602.2b", "502.2", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  card "House Guildmage" as $freezer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "House Guildmage" as $surveyor {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  zone A.library bottom_to_top {
+    card "Island" as $bottom;
+    card "Mountain" as $kept;
+    card "Forest" as $first;
+  }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+}
+
+actions {
+  A activate $surveyor ability printed 2;
+  A choose for $surveyor choice 0 = $first;
+  A choose for $surveyor choice 0 = $surveyor;
+  A activate $freezer ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

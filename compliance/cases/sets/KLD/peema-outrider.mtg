@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.KLD.peema-outrider";
+case = "Peema Outrider chooses counters or a Servo while trampling excess damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Peema Outrider", "fabricate", "trample", "combat-damage"];
+covers = ["510.1c", "702.19b", "702.123a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Peema Outrider" as $fabricator { owner = A; controller = A; zone = A.hand; }
+  card "Peema Outrider" as $outrider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Peema Outrider" as $servos { owner = A; controller = A; zone = A.hand; };
+  mana A = { green: 4, colorless: 4 };
+}
+
+actions {
+  A cast $fabricator;
+  A choose for $fabricator choice 0 = true;
+  A cast $servos;
+  A choose for $servos choice 0 = false;
+  A attack [$outrider] at B hold;
+  B block [$blocker -> $outrider];
+  A assign combat_damage from $outrider = [$blocker: 2, B: 1];
+}

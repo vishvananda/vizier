@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.AKH.unwavering-initiate";
+case = "Unwavering Initiate and its white Zombie Human Warrior embalm copy attack without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Unwavering Initiate", "vigilance", "embalm"];
+covers = ["702.20", "702.128"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Unwavering Initiate" as $initiate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Unwavering Initiate" as $embalm { owner = A; zone = graveyard; }
+  card "Dwarven Trader" as $b_draw { owner = B; zone = library; }
+  card "Dwarven Trader" as $a_draw { owner = A; zone = library; }
+  mana A = { colorless: 4, white: 1 };
+}
+
+actions {
+  A activate $embalm ability printed 2;
+  B attack [] at A;
+  A attack [$initiate, $created_token_1] at B hold;
+}

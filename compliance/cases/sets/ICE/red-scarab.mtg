@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ICE.red-scarab";
+case = "Red Scarab stops a red creature from blocking the creature it enchants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Red Scarab", "attachment", "aura", "blocking", "conditional", "illegal", "static-ability"];
+covers = ["303.4", "303.4a", "509.1b", "611.3b", "613.4c"];
+
+state {
+  mana A = { white: 1 };
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Falkenrath Reaver" as $red_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Red Scarab" as $scarab targeting $target;
+  A attack [$target] at B hold;
+  B block [$red_blocker -> $target];
+}

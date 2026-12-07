@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "name": "Primordial Pachyderm",
+  "oracle_id": "5ebdc1a5-e678-444b-abb8-8753558a39de",
+  "collector_numbers": [
+    "129"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.effects.source_entry_gains_life_artifact",
+    "foundation.effects.source_entry_gains_life_creature",
+    "foundation.effects.source_entry_gains_life_enchantment",
+    "foundation.effects.source_entry_gains_life_land",
+    "foundation.effects.source_entry_gains_life_near_miss"
+  ],
+  "set_cases": [
+    "set.TMT.primordial-pachyderm",
+    "set.TMT.primordial-pachyderm.enters-gain-life",
+    "set.TMT.primordial-pachyderm.reach",
+    "set.TMT.primordial-pachyderm.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TMT.primordial-pachyderm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Avatar\", \"Elephant\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.TMT.primordial-pachyderm.enters-gain-life",
+      "template": "foundation.effects.source_entry_gains_life_creature",
+      "bindings": {
+        "amount": 2,
+        "pool": "{ green: 1, colorless: 3 }"
+      }
+    },
+    {
+      "case_id": "set.TMT.primordial-pachyderm.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.TMT.primordial-pachyderm.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+name: Compliance framework
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/compliance-framework.yml"
+      - "scripts/run-conformance.sh"
+      - "compliance/run.py"
+      - "compliance/example_adapter.py"
+      - "compliance/corpus.conf"
+      - "compliance/runner/**"
+      - "compliance/spec/**"
+      - "compliance/catalog/**"
+      - "compliance/cases/**"
+      - "fixtures/card-support/**"
+      - "compliance/suites/**"
+      - "proto/vizier/test/compliance/**"
+  push:
+    paths:
+      - ".github/workflows/compliance-framework.yml"
+      - "scripts/run-conformance.sh"
+      - "compliance/run.py"
+      - "compliance/example_adapter.py"
+      - "compliance/corpus.conf"
+      - "compliance/runner/**"
+      - "compliance/spec/**"
+      - "compliance/catalog/**"
+      - "compliance/cases/**"
+      - "fixtures/card-support/**"
+      - "compliance/suites/**"
+      - "proto/vizier/test/compliance/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.14"]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Test the compliance framework
+        env:
+          VIZIER_HOSTED_CI: "1"
+        run: scripts/run-conformance.sh framework

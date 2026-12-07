@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.rebel-search.permanent-types";
+case = "The Rebel search accepts an artifact creature through both type checks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "rebel", "mana-value", "shuffle"];
+covers = ["602.2", "701.19a", "701.19b", "701.20a"];
+
+state {
+  mana A = { colorless: 8 };
+  card "Amrou Scout" as $s_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Universal Automaton" as $creature { owner = A; zone = library; }
+  card "Amrou Scout" as $s_artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Universal Automaton" as $artifact { owner = A; zone = library; }
+}
+actions {
+  A activate $s_creature ability printed 1;
+  A choose for $s_creature choice 0 = $creature;
+  A activate $s_artifact ability printed 1;
+  A choose for $s_artifact choice 0 = $artifact;
+}

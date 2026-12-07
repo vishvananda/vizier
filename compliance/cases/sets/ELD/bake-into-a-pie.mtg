@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ELD.bake-into-a-pie";
+case = "Bake into a Pie destroys a creature and creates a usable Food token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Bake into a Pie", "food", "destroy", "create-token", "life-gain"];
+covers = ["111.10b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  mana A = { black: 2, colorless: 4 };
+  card "Bake into a Pie" as $pie { owner = A; zone = hand; }
+  card "Balduvian Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $pie targeting $victim;
+  A activate $created_token_1 ability printed 1;
+}

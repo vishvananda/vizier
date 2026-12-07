@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.HML.carapace";
+case = "Carapace boosts only its enchanted creature and sacrifices itself to regenerate another enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Carapace", "aura", "sacrifice", "regeneration"];
+covers = ["303.4", "701.15a", "701.15b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Carapace" as $carapace { owner = A; zone = hand; }
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; damage = 1; }
+  card "Carapace" as $remaining { owner = A; zone = hand; }
+  card "Grizzly Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 1, black: 2 };
+}
+
+actions {
+  A cast $carapace targeting $bear;
+  A cast $remaining targeting $other;
+  A activate $carapace ability printed 3;
+  A cast "Murder" as $destroy targeting $bear;
+}

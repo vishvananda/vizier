@@ -1,0 +1,34 @@
+compliance = 3;
+id = "foundation.effects.saga_trample_pump_expires";
+case = "Origin of the Hulk grants chapter trample for one combat only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "saga", "trample", "duration", "cleanup"];
+covers = ["714.2", "714.3", "704.5s", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card "Origin of the Hulk" as $saga { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Steady Progress" as $proliferate { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card "Forest" as $turn_draw; card "Island" as $spell_draw; }
+  card "Mountain" as $b_draw { owner = B; zone = B.library; }
+  card "Dwarven Trader" as $first_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $proliferate;
+  A choose for $proliferate choice 0 = [$saga];
+  A choose for $saga choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A attack [$target] at B hold;
+  B block [$first_blocker -> $target];
+  A assign combat_damage from $target = [$first_blocker: 1, B: 4];
+  B attack [] at A;
+  A attack [$target] at B hold;
+  B block [$second_blocker -> $target];
+}

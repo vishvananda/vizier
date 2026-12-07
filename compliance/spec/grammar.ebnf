@@ -1,0 +1,77 @@
+input_case = header, [definitions], state, actions ;
+
+(* Concrete compliance = 5 additionally admits explicit Oracle UUID references:
+   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+   A cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" targeting B;
+   UUIDs use lowercase canonical 8-4-4-4-12 hexadecimal spelling. The ID
+   identifies the whole card; face selection remains a separate operation.
+   Version 5 requires explicit UUIDs for direct state card declarations and
+   direct casts, and rejects local card definitions; version 3 retains its
+   existing meaning. Alias casts remain available. In a player block:
+   outside_game = [oracle "f0587c55-06c1-4930-a62e-668f37464ce9"];
+   companion = oracle "f0587c55-06c1-4930-a62e-668f37464ce9";
+   The outside-game order is preserved; companion must resolve to a pool slot. *)
+
+(* compliance = 4: a template, which expands to a version 3 input_case before any other parsing.
+   design/compliance-templates.md; vectors in vectors/templates. *)
+template_case = header, template, [definitions], state, actions ;
+template = "template", "{", subject, [parameters], "}" ;
+subject = "subject", definition_ref, ["from", string], ";" ;
+parameters = "parameters", "{", {parameter_name, "=", parameter_value, ";"}, "}" ;
+parameter_name = lower, {lower | digit | "_"} ;
+parameter_value = integer | word | string | parameter_list | map ;   (* default determines type; never "none" *)
+word = (letter | "_"), {letter | digit | "_"} ;
+parameter_list = "[", [item, {",", item}], "]" ;
+item = word | string ;
+map = "{", [entry, {",", entry}], "}" ;          (* ordered; a word is named once *)
+entry = word, ":", integer ;
+placeholder = "%{", (arithmetic | parameter_name, ["?"]), "}" ;  (* anywhere a value may appear, input or check *)
+arithmetic = term, {("+" | "-"), term} ;       (* over integers and integer parameters only *)
+term = integer | parameter_name ;
+(* A binding (support record, instance manifest) is an integer or the spelling of a value, or "none";
+   "none" omits the line of its %{parameter_name?} placeholder and is invalid anywhere else. *)
+
+header = compliance, id, case_name, rules, oracle, defaults,
+         {header_field} ;
+compliance = "compliance", "=", uint, ";" ;
+id = "id", "=", string, ";" ;
+case_name = "case", "=", string, ";" ;
+rules = "rules", "=", string, ";" ;
+oracle = "oracle", "=", string, ";" ;
+defaults = "defaults", "=", identifier, ";" ;
+header_field = ("format" | "seed"), "=", value, ";"
+             | ("tags" | "covers"), "=", list, ";" ;
+
+definitions = "definitions", block ;
+state = "state", block ;
+actions = "actions", block ;
+block = "{", {statement}, "}" ;
+statement = {atom}, (";" | block, [";"]) ;
+atom = identifier | alias | definition_ref | string | integer | symbol
+     | list | tuple ;
+list = "[", [value, {",", value}], "]" ;
+tuple = "(", [value, {",", value}], ")" ;
+value = atom ;
+
+alias = "$", identifier ;
+definition_ref = "@", identifier ;
+identifier = letter, {letter | digit | "_"} ;
+uint = digit, {digit} ;
+integer = ["-"], uint ;
+string = '"', {json_character}, '"' ;
+symbol = "=" | "+=" | "==" | "!=" | "->" | ":" | "." ;
+
+expectation = result, {fact_statement} ;
+result = ("legal" | "illegal"), ";" ;
+
+observation = observation_version, "legal", ";",
+              {fact_statement | action_statement} ;
+observation_version = "observation", "=", uint, ";" ;
+fact_statement = fact_path, "=", fact_value, ";" ;
+action_statement = "action", "[", uint, "]", ".",
+                   ("result" | "reason"), "=", fact_value, ";" ;
+fact_path = (identifier | alias),
+            {".", identifier | "[", (uint | string), "]"} ;
+fact_value = integer | identifier | alias | string | fact_list
+           | identifier, "(", uint, ")" ;
+fact_list = "[", [fact_value, {",", fact_value}], "]" ;

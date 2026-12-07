@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.AVR.builder-s-blessing";
+case = "Builder's Blessing gives only untapped creatures its controller controls plus two toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Builder's Blessing", "continuous-effect", "toughness", "untapped", "controller"];
+covers = ["604.1", "611.2a", "613.4c"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card "Builder's Blessing" as $blessing { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $ready { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $tapped {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Grizzly Bears" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $blessing;
+}

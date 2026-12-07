@@ -1,0 +1,8 @@
+legal;
+$first.zone = battlefield;
+$second.zone = stack;
+battlefield.objects = [$roundup, $first, $created_token_1];
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Mercenary"];
+$created_token_1.tapped = false;
+stack.objects = [$second];

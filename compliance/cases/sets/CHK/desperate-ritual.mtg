@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.CHK.desperate-ritual";
+case = "Desperate Ritual supplies copied text while remaining in hand and obeys its printed casting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "splice", "casting"];
+covers = ["601.2b", "601.2f", "608.2c", "702.47"];
+
+state {
+  card "Dwarven Ruins" as $device { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Flame Javelin" as $probe2 { owner = A; zone = hand; }
+  card "Flame Javelin" as $probe { owner = A; zone = hand; }
+  mana A = { red: 3, green: 1 };
+  card "Vital Surge" as $host { owner = A; zone = hand; }
+  card "Desperate Ritual" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A begin_cast $host;
+  A payment splice $subject;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A cast $probe targeting B hold;
+  A pass priority;
+  B pass priority;
+  A activate $device ability printed 3;
+  A begin_cast $subject;
+  A pass priority;
+  B pass priority;
+  A cast $probe2 targeting B hold;
+  A pass priority;
+  B pass priority;
+}

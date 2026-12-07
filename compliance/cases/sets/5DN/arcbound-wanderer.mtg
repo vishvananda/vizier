@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.5DN.arcbound-wanderer";
+case = "Arcbound Wanderer enters using sunburst and transfers its actual counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["sunburst", "mana-payment", "set:5DN"];
+covers = ["702.44a", "702.44b", "601.2h", "614.12"];
+
+state {
+  card "Arcbound Wanderer" as $entry { owner = A; zone = hand; }
+  card "Sliver Construct" as $receiver { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $helper_mountain {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $entry;
+  A cast "Smelt" as $destroy targeting $entry;
+  A choose for $entry choice 0 = $receiver;
+  A pass priority; B pass priority;
+  A choose for $entry choice 0 = $entry;
+}

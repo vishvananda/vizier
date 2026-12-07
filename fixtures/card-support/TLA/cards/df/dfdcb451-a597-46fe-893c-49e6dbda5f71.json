@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Geyser Leaper",
+  "oracle_id": "dfdcb451-a597-46fe-893c-49e6dbda5f71",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.waterbend_activated_helpers",
+    "foundation.mana.waterbend_artifact_creature_once",
+    "foundation.mana.waterbend_ineligible_helpers",
+    "foundation.mana.waterbend_mana_only",
+    "foundation.mana.waterbend_mixed_mana",
+    "foundation.mana.waterbend_near_miss"
+  ],
+  "set_cases": [
+    "set.TLA.geyser-leaper"
+  ]
+}

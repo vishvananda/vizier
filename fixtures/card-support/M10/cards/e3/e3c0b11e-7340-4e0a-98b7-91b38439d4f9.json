@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "Silvercoat Lion",
+  "oracle_id": "e3c0b11e-7340-4e0a-98b7-91b38439d4f9",
+  "collector_numbers": [
+    "32"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M10.silvercoat-lion",
+    "set.M11.silvercoat-lion",
+    "set.M13.silvercoat-lion"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M10.silvercoat-lion",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Cat\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

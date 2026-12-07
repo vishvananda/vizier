@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Earthshaking Si",
+  "oracle_id": "62c4d349-a18e-40a2-8cc3-244c219dec7f",
+  "collector_numbers": [
+    "31"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.trample_reaches_player_after_blocker_leaves"
+  ],
+  "set_cases": [
+    "set.GS1.earthshaking-si",
+    "set.GS1.earthshaking-si.trample"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GS1.earthshaking-si",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.GS1.earthshaking-si.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 5
+      }
+    }
+  ]
+}

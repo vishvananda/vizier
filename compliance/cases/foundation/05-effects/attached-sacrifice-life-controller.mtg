@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.attached_sacrifice_life_controller";
+case = "An Aura grants its opposing enchanted creature a paid sacrifice ability controlled by that creature controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "restriction", "granted-ability", "life"];
+covers = ["303.4a", "611.3b", "602.2b", "701.21a", "119.1"];
+
+state {
+  card "Grizzly Bears" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { colorless: 2 };
+}
+
+actions {
+  A cast "Compulsory Rest" as $aura targeting $creature;
+  A pass priority;
+  B activate $creature ability printed 1;
+}

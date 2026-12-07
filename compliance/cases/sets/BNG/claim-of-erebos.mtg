@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.BNG.claim-of-erebos";
+case = "Claim of Erebos lets the enchanted permanent controller target themselves and another player; its activation survives Aura removal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Claim of Erebos", "aura", "life loss", "controller", "tap"];
+covers = ["303.4a", "602.2b", "113.6", "113.7a", "119.3"];
+
+state {
+  mana A = { colorless: 1, black: 1, white: 1 };
+  mana B = { colorless: 2, black: 2, blue: 1 };
+  card "Claim of Erebos" as $aura { owner = A; zone = hand; }
+  card "Grizzly Bears" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A pass priority;
+  B activate $host ability printed 1 targeting B;
+  A pass priority;
+  B cast "Twiddle" as $untap targeting $host;
+  B choose for $untap choice 0 = untap;
+  A pass priority;
+  B activate $host ability printed 1 targeting A hold;
+  B pass priority;
+  A cast "Demystify" as $remove targeting $aura hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

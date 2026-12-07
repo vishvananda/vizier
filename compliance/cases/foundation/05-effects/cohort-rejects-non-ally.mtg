@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.cohort.rejects_non_ally";
+case = "Cohort refuses non-ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cohort", "parsed-oracle"];
+covers = ["207.2c", "302.6", "602.2b", "701.21"];
+
+# Recipient impact: reuses typed Exhaust controlled-subtype payments and ordinary
+# tap, life and draw programs. Owners: compiler_activated_cost.rs,
+# compiler_activated_cohort.rs and compiler_fixed_draw_life.rs.
+# Native proof includes paid costs before resolution and payment near misses.
+# Recipient support is unverified on this base; native proof is not admission.
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d011153e-d12a-4eb1-b105-64729e37be12" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $assistant { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 choosing { sacrifice = $assistant; };
+}

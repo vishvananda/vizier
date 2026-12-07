@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.modal_fixed_damage_and_life";
+case = "Midnight Charm's three printed modes keep their own effects and targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "damage", "life-gain", "first-strike", "tap"];
+covers = ["115.1a", "120.3", "601.2b", "601.2c", "608.2c", "702.7a", "702.7b"];
+
+state {
+  player A { life = 12; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  card oracle "ed228f67-3adf-46d4-ac45-e0278592850d" as $drain { owner = A; zone = hand; }
+  card oracle "ed228f67-3adf-46d4-ac45-e0278592850d" as $strike { owner = A; zone = hand; }
+  card oracle "ed228f67-3adf-46d4-ac45-e0278592850d" as $tap { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $damaged { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $blocker { owner = B; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $tapped { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $drain choosing { mode_group 1 = [mode 1]; target_group 1 = [$damaged]; };
+  A cast $strike choosing { mode_group 1 = [mode 2]; target_group 1 = [$attacker]; };
+  A cast $tap choosing { mode_group 1 = [mode 3]; target_group 1 = [$tapped]; };
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

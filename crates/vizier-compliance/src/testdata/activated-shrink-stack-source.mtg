@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.effects.oracle_activated_shrink_sacrifice_paid_before_resolution";
+case = "A parsed shrink sacrifices its source while the effect waits on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "701.6a"];
+
+definitions {
+  card @subject { name = "Generic Oracle Shrinker"; types = [creature]; power = 1; toughness = 3; oracle_text = "{T}: Target creature gets -1/-1 until end of turn.\n{4}{B}{B}, {T}, Sacrifice this creature: Target creature gets -6/-6 until end of turn."; }
+
+  card @first_target {
+    name = "Disciple First Ability Target";
+    types = [creature];
+    power = 4;
+    toughness = 8;
+  }
+  card @second_target {
+    name = "Disciple Sacrifice Ability Target";
+    types = [creature];
+    power = 4;
+    toughness = 12;
+  }
+}
+
+state {
+  mana A = { black: 2, colorless: 4 };
+  card @subject as $small_shrink {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @subject as $large_shrink {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card @first_target as $first_target { owner = B; controller = B; zone = battlefield; }
+  card @second_target as $second_target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $large_shrink ability printed 2 targeting $second_target hold creating $shrink;
+}

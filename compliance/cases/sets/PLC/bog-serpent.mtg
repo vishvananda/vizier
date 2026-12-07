@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.PLC.bog-serpent";
+case = "Bog Serpent attacks while the defending player controls a Swamp and sacrifices itself when its controller loses all Swamps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Bog Serpent", "attack-restriction", "swamp", "state-trigger", "sacrifice"];
+covers = ["508.1c", "603.8", "701.17a"];
+
+state {
+  mana B = { colorless: 3, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Bog Serpent" as $serpent {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Swamp" as $a_swamp { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp { owner = B; controller = B; zone = battlefield; }
+  card "Volcanic Upheaval" as $destroy { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$serpent] at B hold;
+  A pass priority;
+  B cast $destroy targeting $a_swamp hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

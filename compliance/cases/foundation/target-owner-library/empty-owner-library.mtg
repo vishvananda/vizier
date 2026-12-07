@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.target_owner_library.empty_owner_library";
+case = "Griptide puts a friendly creature in its empty owner library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-owner-library", "targeting", "library", "zone-change"];
+covers = ["115.1a", "400.3", "401.2", "608.2b", "608.2c"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  card "Armored Warhorse" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions { A cast "Griptide" as $source targeting $target; }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.suspect_returned_cannot_block";
+case = "The battlefield successor of a returned creature becomes suspected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "suspect", "designation", "combat"];
+covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
+
+
+state {
+  mana A = { colorless: 3, black: 2 };
+  card oracle "dcfc8c59-d032-414d-9da6-125ebcb1366c" as $spell { owner = A; zone = hand; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $subject { owner = A; zone = graveyard; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $spell targeting $subject;
+  B attack [$attacker] at A hold;
+  A block [$subject -> $attacker];
+}

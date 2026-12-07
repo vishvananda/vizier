@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.BLB.feather-of-flight";
+case = "Feather of Flight flashes in, draws, and lets its enchanted creature attack over a ground blocker with increased power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Feather of Flight", "flash", "aura", "enters", "draw", "flying", "power"];
+covers = ["303.4", "603.6a", "702.8", "702.9a", "510.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { green: 2, colorless: 1 };
+  card "Feather of Flight" as $feather { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Staunch Shieldmate" as $blocker { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $feather targeting $attacker;
+  B cast "Lure" as $lure targeting $attacker;
+  B attack [$attacker] at A hold;
+  A block [];
+}

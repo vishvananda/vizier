@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.2ED.the_hive_creates_wasp";
+case = "The Hive creates its named flying Wasp artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "The Hive", "activated-ability", "create-token", "flying"];
+covers = ["111.1", "111.2", "111.3", "602.2b", "608.2c"];
+
+state {
+  mana A = { colorless: 5 };
+  card "The Hive" as $hive { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $hive ability printed 1 creating $wasp;
+}

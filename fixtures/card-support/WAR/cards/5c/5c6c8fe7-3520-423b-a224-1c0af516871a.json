@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Casualties of War",
+  "oracle_id": "5c6c8fe7-3520-423b-a224-1c0af516871a",
+  "collector_numbers": [
+    "187"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_more.first",
+    "foundation.effects.choose_one_or_more.reject_empty",
+    "foundation.effects.choose_one_or_more.reject_repeat",
+    "foundation.effects.choose_one_or_more.reject_wrong_target"
+  ],
+  "set_cases": [
+    "set.WAR.casualties-of-war"
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.RAV.golgari-guildmage";
+case = "Golgari Guildmage sacrifices a creature to return a creature card from the graveyard, and separately places a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Golgari Guildmage", "sacrifice", "return-to-hand", "plus-one-plus-one-counter", "activated-ability"];
+covers = ["602.2b", "701.17a", "701.20a", "122.1"];
+
+state {
+  card "Golgari Guildmage" as $recursion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Golgari Guildmage" as $countermage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $sacrifice { owner = A; controller = A; zone = battlefield; }
+  card "Leopard-Spotted Jiao" as $grave_target { owner = A; controller = A; zone = graveyard; }
+  card "Dwarven Trader" as $counter_target { owner = A; controller = A; zone = battlefield; }
+  card "Leopard-Spotted Jiao" as $second_grave { owner = A; zone = graveyard; }
+  mana A = { black: 2, green: 2, colorless: 16 };
+}
+
+actions {
+  A activate $recursion ability printed 1 targeting $grave_target choosing { sacrifice = $sacrifice; };
+  A activate $countermage ability printed 2 targeting $counter_target;
+  A activate $countermage ability printed 2 targeting $counter_target;
+  A activate $recursion ability printed 1 targeting $second_grave choosing { sacrifice = $recursion; };
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Slag Strider",
+  "oracle_id": "2b154d55-37dd-4e5f-aa99-d4bc547cdec0",
+  "collector_numbers": [
+    "141"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.affinity.artifacts",
+    "foundation.affinity.excludes_other",
+    "foundation.affinity.retains_colored_cost",
+    "foundation.effects.activated_compound_damage",
+    "foundation.effects.artifact_sacrifice_damage_rejects_foreign_artifact",
+    "foundation.effects.artifact_sacrifice_damage_rejects_nonartifact",
+    "foundation.effects.artifact_sacrifice_damage_rejects_unpaid_mana"
+  ],
+  "set_cases": [
+    "set.MH2.slag-strider"
+  ]
+}

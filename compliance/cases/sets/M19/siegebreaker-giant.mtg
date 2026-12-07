@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.M19.siegebreaker-giant";
+case = "Siegebreaker Giant tramples while its blocking restriction expires next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Siegebreaker Giant", "trample", "can't block", "expiration"];
+
+# Recipient impact: composes existing trample and temporary blocking restrictions.
+# Positive trample_damages_defending_player and negative trample_requires_lethal_blocker_damage
+# foundation cases cover combat assignment. Recipient support is unverified on this base.
+
+state {
+  card "Siegebreaker Giant" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Utopia Tree" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $held_back { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, green: 2, colorless: 4 };
+  card "Forest" as $a_draw { owner = A; zone = A.library; }
+  card "Forest" as $b_draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $giant;
+  A activate $giant ability printed 2 targeting $held_back;
+  A attack [$giant] at B hold;
+  B block [$blocker -> $giant];
+  A assign combat_damage from $giant = [$blocker: 2, B: 4];
+  B attack [] at A hold;
+  A attack [$giant] at B hold;
+  B block [$held_back -> $giant];
+  A assign combat_damage from $giant = [$held_back: 5, B: 1];
+}

@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.ICE.lightning-blow";
+case = "Lightning Blow grants first strike until end of turn and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Lightning Blow", "combat", "continuous-effect", "delayed-trigger", "draw", "first-strike", "targeting"];
+covers = ["503.1", "509.1b", "510.4", "603.7", "608.2c", "611.2a", "702.7a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+  mana A = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast "Lightning Blow" as $blow targeting $attacker;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

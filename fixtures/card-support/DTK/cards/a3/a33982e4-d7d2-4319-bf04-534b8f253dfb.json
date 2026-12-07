@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Updraft Elemental",
+  "oracle_id": "a33982e4-d7d2-4319-bf04-534b8f253dfb",
+  "collector_numbers": [
+    "82"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.DTK.updraft-elemental",
+    "set.DTK.updraft-elemental.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DTK.updraft-elemental",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.DTK.updraft-elemental.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ONE.sheoldred-s-headcleaver";
+case = "Sheoldred's Headcleaver deals combat damage and gives its toxic value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "combat", "toxic", "poison"];
+covers = ["510.1", "702.164a", "702.164b", "702.164c", "702.111", "509.1b", "509.1c"];
+
+definitions {
+  card @blocker {
+    name = "Generic Menace Sensitive Attacker";
+    types = [creature]; power = 1; toughness = 4;
+    oracle_text = "This creature can't be blocked by creatures with menace.\nAll creatures able to block this creature do so.";
+  }
+}
+
+state {
+  card "Swamp" as $draw { owner = B; zone = B.library; }
+  card "Sheoldred's Headcleaver" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Sheoldred's Headcleaver" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$subject] at B;
+  B attack [$blocker] at A hold;
+  A block [];
+}

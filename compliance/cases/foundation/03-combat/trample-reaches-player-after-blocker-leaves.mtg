@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.combat.trample_reaches_player_after_blocker_leaves";
+case = "A blocked trampler whose blocker left combat deals its damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "trample", "zone-change", "class-template"];
+covers = ["510.1a", "702.19d"];
+
+template {
+  subject @tramper from "Wild Elephant";
+  parameters { power = 3; }
+}
+
+state {
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 1 };
+  card @tramper as $tramper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Consulate Skygate" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$tramper] at B hold;
+  B block [$blocker -> $tramper];
+  A cast "Doom Blade" as $removal targeting $blocker;
+}

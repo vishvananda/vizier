@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.DSK.valgavoth-s-faithful";
+case = "Valgavoth's Faithful returns a creature card from its controller's graveyard at sorcery timing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Valgavoth's Faithful", "activated-ability", "sacrifice", "graveyard", "return-to-battlefield", "sorcery-speed"];
+covers = ["602.2b", "602.5", "608.2c", "701.17a"];
+
+state {
+  mana A = { black: 1, green: 3 };
+  card "Valgavoth's Faithful" as $faithful { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $return { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $faithful ability printed 1 targeting $return;
+}

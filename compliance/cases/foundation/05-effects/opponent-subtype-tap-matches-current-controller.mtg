@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.opponent_subtype_tap_matches_current_controller";
+case = "A tap trigger matches an opponent's Forest but ignores its controller's Forest and an opponent's non-Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "controller", "life", "opponent", "subtype", "tap", "trigger"];
+covers = ["109.5", "119.3", "205.3i", "603.1", "603.2", "603.3", "701.26a"];
+
+state {
+  card "Lifetap" as $lifetap { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $own_forest { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $opponent_mountain { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $opponent_forest { owner = B; controller = B; zone = battlefield; }
+  card "Icy Manipulator" as $first_tapper { owner = A; controller = A; zone = battlefield; }
+  card "Icy Manipulator" as $second_tapper { owner = A; controller = A; zone = battlefield; }
+  card "Icy Manipulator" as $third_tapper { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $first_tapper ability printed 1 targeting $own_forest;
+  A activate $second_tapper ability printed 1 targeting $opponent_mountain;
+  A activate $third_tapper ability printed 1 targeting $opponent_forest;
+}

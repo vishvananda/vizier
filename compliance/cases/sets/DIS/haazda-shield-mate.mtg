@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.DIS.haazda-shield-mate";
+case = "Haazda Shield Mate pays its upkeep cost and prevents only the next damage from its chosen source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Haazda Shield Mate", "upkeep", "optional-payment", "activated-ability", "damage", "prevention", "source-choice", "duration"];
+covers = ["503.1", "603.1", "603.2", "603.3", "118.12", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 20; }
+  card "Haazda Shield Mate" as $shield {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Prodigal Sorcerer" as $chosen_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seeker of Skybreak" as $untapper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $red_source { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A activate $shield ability printed 2;
+  A choose for $shield choice 0 = $chosen_source;
+  A pass priority;
+  B activate $red_source ability printed 1;
+  B cast "Lightning Bolt" as $other_source targeting A;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+  A pass priority;
+  B activate $untapper ability printed 1 targeting $chosen_source;
+  A pass priority;
+  B activate $chosen_source ability printed 1 targeting A;
+}

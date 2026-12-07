@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.effects.oracle_activated_haste_expires";
+case = "Raccoon Rallier’s haste expires before the new controller tries to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting"];
+covers = ["302.6", "602.2b", "602.5a", "611.2a", "702.10a", "702.10b"];
+
+state {
+  mana B = { white: 1 };
+  card oracle "cce84cf1-5574-43b0-9d75-72e6451403a7" as $captor { owner = B; zone = battlefield; controlled_since = before_current_turn; };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; };
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $second_rallier { owner = B; zone = battlefield; controlled_since = before_current_turn; };
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $rallier { owner = A; zone = battlefield; controlled_since = before_current_turn; };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new_creature { owner = A; zone = battlefield; };
+}
+
+actions {
+  A activate $rallier ability printed 1 targeting $new_creature;
+  A attack [$new_creature] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B activate $captor ability printed 2 targeting $new_creature;
+  B cast oracle "b795ecfd-31ac-4a2a-9679-97b088932d93" as $untap targeting $new_creature;
+  B attack [$new_creature] at A hold;
+}

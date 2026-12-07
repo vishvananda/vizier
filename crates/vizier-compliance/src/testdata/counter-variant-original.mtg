@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.valiant.counter_variant";
+case = "counter variant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "valiant", "targeting", "trigger"];
+covers = ["207.2c", "603.2", "603.3", "115.1"];
+
+template {
+  subject @subject;
+  parameters { count = 2; power = 2; }
+}
+
+definitions {
+  card @subject { name = "Generic Valiant Subject"; types = [creature]; subtypes = ["Mouse"]; power = 2; toughness = 5; oracle_text = "Valiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, put two +1/+1 counters on it."; }
+  card @spell { name = "Generic Targeting Instant"; types = [instant]; oracle_text = "Target creature gets +0/+1 until end of turn."; }
+  card @filler { name = "Generic Library Card"; types = [artifact]; }
+  card @victim { name = "Generic Other Creature"; types = [creature]; power = 1; toughness = 5; }
+  card @pinger { name = "Generic Targeting Ability"; types = [creature]; power = 1; toughness = 2;
+    abilities { activated deal_damage target 1 { mana_cost = []; taps_source = true; } } }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast @spell as $first targeting $subject;
+}

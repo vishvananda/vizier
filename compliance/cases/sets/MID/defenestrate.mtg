@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.MID.defenestrate";
+case = "Defenestrate destroys a creature without flying and leaves a flying creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Defenestrate", "destroy", "targeting", "without-flying", "creature"];
+covers = ["115.1a", "608.2c", "701.8a", "702.9a"];
+
+state {
+  card "Balduvian Bears" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Dawn Gryff" as $flyer { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast "Defenestrate" as $spell targeting $ground;
+  A pass priority;
+  B pass priority;
+}

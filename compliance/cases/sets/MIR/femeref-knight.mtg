@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MIR.femeref-knight";
+case = "Femeref Knight attacks with vigilance, survives through flanking, then loses both temporary effects at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Femeref Knight", "flanking", "vigilance", "activated-ability"];
+covers = ["508.1f", "509.1", "611.2a", "702.20", "702.25"];
+
+state {
+  card "Femeref Knight" as $knight {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Amphin Cutthroat" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kraken Hatchling" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $knight ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$knight] at B hold;
+  B block [$blocker -> $knight];
+  A pass priority;
+  B pass priority;
+  B attack [$attacker] at A hold;
+  A block [$knight -> $attacker];
+  A attack [$knight] at B hold;
+  B block [];
+}

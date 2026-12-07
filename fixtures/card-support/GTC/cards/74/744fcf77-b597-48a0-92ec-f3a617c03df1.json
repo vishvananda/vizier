@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Dutiful Thrull",
+  "oracle_id": "744fcf77-b597-48a0-92ec-f3a617c03df1",
+  "collector_numbers": [
+    "11"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.GTC.dutiful-thrull",
+    "set.GTC.dutiful-thrull.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.GTC.dutiful-thrull",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Thrull\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.GTC.dutiful-thrull.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

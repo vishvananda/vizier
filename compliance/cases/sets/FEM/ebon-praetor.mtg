@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.FEM.ebon-praetor";
+case = "Ebon Praetor removes its upkeep counter and rewards a Thrull sacrifice once each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Ebon Praetor", "counter", "sacrifice", "thrull", "trigger", "upkeep"];
+covers = ["122.1", "503.1", "602.2b", "603.1", "603.2", "603.3", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Ebon Praetor" as $praetor {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Blood Pet" as $thrull {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $praetor ability printed 3 choosing { sacrifice = $thrull; };
+}

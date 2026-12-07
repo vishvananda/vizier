@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.M15.festergloom";
+case = "Festergloom gives nonblack creatures -1/-1 while leaving black creatures unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Festergloom", "color-restriction", "power-toughness", "until-end-of-turn"];
+covers = ["608.2c", "611.2a", "613.4b", "613.4c"];
+
+state {
+  card "Festergloom" as $festergloom { owner = A; zone = hand; }
+  card "Pearled Unicorn" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Scathe Zombies" as $black { owner = B; controller = B; zone = battlefield; }
+  card "Kingpin's Pet" as $black_white { owner = B; controller = B; zone = battlefield; }
+  card "Slaughter Drone" as $colorless { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $festergloom;
+  A pass priority;
+  B pass priority;
+}

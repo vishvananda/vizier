@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MRD.contaminated-bond";
+case = "Contaminated Bond drains the controller of an enchanted attacker and an enchanted blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Contaminated Bond", "Aura", "attacks", "blocks", "controller loses life"];
+covers = ["303.4", "508.1c", "509.1b", "603.2", "113.7a"];
+
+# Recipient impact: Composes attached combat trigger capture and controller life loss. Attack, block, source departure and resolution use existing shapes.
+# Recipient support is unverified on the unified integration base; native proof is not admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  card "Contaminated Bond" as $attack_bond { owner = A; controller = A; zone = A.hand; }
+  card "Contaminated Bond" as $block_bond { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $attack_bond targeting $attacker;
+  A cast $block_bond targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

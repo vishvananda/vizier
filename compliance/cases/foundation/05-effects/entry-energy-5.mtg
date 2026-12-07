@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.energy.entry_5";
+case = "Energy from two entry triggers totals five counters and persists after their sources depart";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Recipient support unverified: shared ApplyPlayerCounters and counter::plan_change_after.
+tags = ["foundation:5", "energy", "counter", "trigger"];
+covers = ["122.1", "603.2", "603.3", "608.2c"];
+
+state {
+  mana A = { colorless: 2, green: 1, blue: 3 };
+  card "Sage of Shaila's Claim" as $subject { owner = A; controller = A; zone = A.hand; }
+  card "Aether Meltdown" as $aura { owner = A; controller = A; zone = A.hand; }
+  card "Boomerang" as $removal { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast $subject;
+  A cast $aura targeting $subject;
+  A cast $removal targeting $subject;
+}

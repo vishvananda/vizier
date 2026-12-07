@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Jeskai Student",
+  "oracle_id": "c8ebfc8b-3cee-491b-a568-8a8dcb22541d",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.KTK.jeskai-student",
+    "set.KTK.jeskai-student.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.jeskai-student",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 1,
+        "subtypes": "[\"Human\", \"Monk\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KTK.jeskai-student.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 1
+      }
+    }
+  ]
+}

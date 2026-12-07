@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.ALL.reprisal";
+case = "Reprisal destroys a four-power creature despite its regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Reprisal", "instant", "destroy", "power", "regeneration", "targeting"];
+covers = ["107.3a", "115.1a", "601.2c", "608.2b", "608.2c", "701.8a", "701.19"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Leatherback Baloth" as $edge { owner = B; controller = B; zone = battlefield; }
+  card "Great-Horn Krushok" as $small { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 1, green: 1 };
+}
+
+actions {
+  A cast "Mending Touch" as $shield targeting $edge;
+  A cast "Reprisal" as $spell targeting $edge;
+}

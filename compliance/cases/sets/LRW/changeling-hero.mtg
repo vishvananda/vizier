@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.LRW.changeling-hero";
+case = "Changeling Hero champions a creature, is targetable as a Goblin, and gains life from its lifelink damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "changeling", "champion", "lifelink", "return"];
+covers = ["702.73a", "702.72a", "702.72b", "607.2k", "603.6c", "702.15a", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 6, red: 1, black: 2 };
+  card "Changeling Hero" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Changeling Hero" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Vodalian Soldiers" as $fodder { owner = B; controller = A; zone = battlefield; }
+  card "Goblin Taskmaster" as $probe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $entering;
+  A choose for $entering choice 0 = $fodder;
+  A activate $probe ability printed 1 targeting $entering;
+  A cast "Murder" as $destroy targeting $entering;
+  A attack [$hero] at B hold;
+  B block [];
+}

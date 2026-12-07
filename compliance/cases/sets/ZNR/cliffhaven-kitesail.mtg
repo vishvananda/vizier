@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ZNR.cliffhaven-kitesail";
+case = "Cliffhaven Kitesail attaches on entry and grants flying to its carrier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Cliffhaven Kitesail", "equipment", "attachment", "entry-trigger", "flying"];
+covers = ["603.6a", "701.3b", "702.6a", "702.9b"];
+
+definitions {
+}
+state {
+  mana A = { colorless: 1 };
+  card "Cliffhaven Kitesail" as $equipment { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aegis Turtle" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $equipment;
+  A choose for $equipment choice 0 = $carrier;
+  A pass priority;
+  B pass priority;
+  A attack [$carrier] at B hold;
+  B block [$blocker -> $carrier];
+}

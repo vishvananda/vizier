@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.oracle_nonbasic_activation_rejects_basic";
+case = "Parsed activated nonbasic land destruction rejects a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "activated-ability", "sacrifice", "nonbasic-land"];
+covers = ["602.2b", "701.17a"];
+
+state {
+  card oracle "27c3d7cd-f92e-4203-9fb5-f6b4776f6ffd" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "22e3cf1d-3559-4ce1-954c-8dc815342979" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, green: 4 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = B; controller = B; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 choosing { sacrifice = $creature; target_group 1 = [$basic]; };
+}

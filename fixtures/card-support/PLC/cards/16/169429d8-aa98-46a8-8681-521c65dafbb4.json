@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Needlepeak Spider",
+  "oracle_id": "169429d8-aa98-46a8-8681-521c65dafbb4",
+  "collector_numbers": [
+    "105"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying"
+  ],
+  "set_cases": [
+    "set.PLC.needlepeak-spider",
+    "set.PLC.needlepeak-spider.reach"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PLC.needlepeak-spider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Spider\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PLC.needlepeak-spider.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    }
+  ]
+}

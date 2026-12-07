@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.M19.root-snare";
+case = "Root Snare prevents all combat damage from multiple attackers this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Root Snare", "instant", "combat", "damage", "prevention", "all"];
+covers = ["120.3", "510.1", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  mana A = { colorless: 1, green: 1 };
+  card "Barbarian Horde" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossapede" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast "Root Snare" as $root_snare;
+  B pass priority;
+  A pass priority;
+  B attack [$first, $second] at A;
+}

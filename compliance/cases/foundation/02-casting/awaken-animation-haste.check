@@ -1,0 +1,11 @@
+legal;
+$spell.zone = A.graveyard;
+$draw1.zone = A.hand;
+$draw2.zone = A.hand;
+$land.card_types = ["Artifact", "Creature", "Land"];
+$land.subtypes = ["Clue", "Elemental"];
+$land.counter["+1/+1"] = 4;
+$land.power = 4;
+$land.toughness = 4;
+B.life = 16;
+stack.objects = [];

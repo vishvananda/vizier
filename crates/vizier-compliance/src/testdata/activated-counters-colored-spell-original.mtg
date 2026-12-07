@@ -1,0 +1,40 @@
+compliance = 3;
+id = "foundation.stack.activated_counters_colored_spell";
+case = "An activated ability counters a spell of the required color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "activated-ability", "color", "counter", "targeting"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "701.5a"];
+
+definitions {
+  card @counter_source {
+    name = "Generic Green Spell Counter";
+    types = [enchantment];
+    abilities {
+      activated counter_target_spell target spell_color green {
+        mana_cost = [generic 1];
+      }
+    }
+  }
+  card @green_spell {
+    name = "Generic Green Spark";
+    mana_cost = [colored green 1];
+    colors = [green];
+    types = [instant];
+    abilities { spell deal_damage target 1; }
+  }
+}
+
+state {
+  player B { life = 20; }
+  card @counter_source as $source { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast @green_spell as $spell targeting B hold;
+  A pass priority;
+  B activate $source ability printed 1 targeting $spell;
+}

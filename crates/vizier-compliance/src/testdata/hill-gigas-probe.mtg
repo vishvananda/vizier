@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.FIN.hill-gigas";
+case = "Hill Gigas attacks with haste, tramples through a blocker, and Mountaincycling finds a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Hill Gigas", "trample", "haste", "mountaincycling", "combat"];
+covers = ["302.6", "508.1c", "702.10a", "702.19a", "702.19b", "702.29d", "701.23a", "701.24a"];
+
+definitions {
+  card @blocker { name = "Hill Gigas Blocker"; types = [creature]; power = 1; toughness = 1; }
+  card @mountain { name = "Hill Gigas Mountain"; types = [land]; subtypes = [mountain]; }
+  card @other { name = "Hill Gigas Island"; types = [land]; subtypes = [island]; }
+}
+
+state {
+  mana A = { red: 2, colorless: 6 };
+  player B { life = 20; }
+  card "Hill Gigas" as $attacker { owner = A; controller = A; zone = hand; }
+  card "Hill Gigas" as $cycler { owner = A; controller = A; zone = hand; }
+  card @blocker as $blocker { owner = B; controller = B; zone = battlefield; }
+  card @mountain as $mountain { owner = A; zone = library; }
+  card @other as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $mountain;
+  A cast $attacker;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A assign combat_damage from $attacker = [$blocker: 1, B: 4];
+}

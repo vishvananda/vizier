@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.JOU.flamespeaker-s-will";
+case = "Flamespeaker's Will pumps its enchanted creature and may sacrifice itself to destroy an artifact after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Flamespeaker's Will", "aura", "combat damage", "sacrifice", "destroy"];
+covers = ["303.4", "603.2", "701.8", "701.17"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Flamespeaker's Will" as $will { owner = A; zone = hand; }
+  card "Grizzly Bears" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $will targeting $bear hold;
+  A pass priority; B pass priority;
+  A attack [$bear] at B;
+  A choose for $will choice 0 = $artifact;
+  A pass priority; B pass priority;
+  A choose for $will choice 0 = $will;
+  A pass priority; B pass priority;
+}

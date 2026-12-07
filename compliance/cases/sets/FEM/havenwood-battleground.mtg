@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.FEM.havenwood-battleground";
+case = "Havenwood Battleground enters tapped and produces one or two green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Havenwood Battleground", "land", "enters-tapped", "mana", "tap", "sacrifice"];
+covers = ["106.1", "107.5", "305.4", "602.2b", "605.1a", "608.2c", "701.21a"];
+
+state {
+  card "Havenwood Battleground" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Havenwood Battleground" as $single { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Havenwood Battleground" as $double { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A activate $single ability printed 2;
+  A cast "Seal of Strength" as $single_spell;
+  A activate $double ability printed 3;
+  A cast "Lifeforce" as $double_spell;
+}

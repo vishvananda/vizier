@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.outside_game_draw_replacement";
+case = "A private outside-game choice survives a checkpoint and replaces exactly one draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "checkpoint", "choice", "draw", "outside-game", "replacement", "persistence:outside-game-component-choice"];
+covers = ["108.3", "121.5", "400.11", "614.1a"];
+
+state {
+  player A { outside_game = ["Forest", "Grizzly Bears"]; }
+  mana A = { colorless: 9 };
+  card "Ring of Ma'rûf" as $ring { owner = A; controller = A; zone = battlefield; }
+  card "Jayemdae Tome" as $tome { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $ring ability printed 1;
+  A activate $tome ability printed 1;
+  checkpoint;
+  A choose for $ring choice 0 = component "Grizzly Bears";
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.M20.daggersail-aeronaut";
+case = "Daggersail Aeronaut has flying during its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Daggersail Aeronaut", "flying", "during-your-turn"];
+covers = ["109.5", "611.3a", "702.9a", "509.1b"];
+
+state {
+  mana A = { red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Daggersail Aeronaut" as $aeronaut { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Daggersail Aeronaut" as $defender { owner = A; controller = B; zone = battlefield; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Ground Rift" as $probe targeting $defender;
+  A attack [$aeronaut] at B hold;
+  B block [$blocker -> $aeronaut];
+}

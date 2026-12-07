@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.myriad.planeswalker_copy";
+case = "Myriad makes a tapped attacking copy for another opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "myriad", "multiplayer", "persistence:myriad-planeswalker-copy"];
+covers = ["702.116a", "508.4", "707.2", "603.7"];
+state {
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $walker { owner = C; controller = C; zone = battlefield; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "18ae6be7-cfb6-42e3-a04e-99e9c1471ecd" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject] at B;
+  A choose for $subject choice 0 = $walker;
+  checkpoint;
+  B block [];
+}

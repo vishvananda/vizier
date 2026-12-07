@@ -1,0 +1,12 @@
+legal;
+$spell.zone = A.hand;
+$a_creature.damage = 2;
+$b_creature.damage = 2;
+$a_fragile.zone = A.graveyard;
+$b_fragile.zone = B.graveyard;
+$artifact.zone = battlefield;
+$artifact.damage = 0;
+$walker.counter["loyalty"] = 3;
+A.life = 18;
+B.life = 18;
+stack.objects = [];

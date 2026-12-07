@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.bloodthirst.near_miss";
+case = "Bloodthirst ignores life loss, controller damage and creature damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "bloodthirst", "entry-counters", "damage-history"];
+covers = ["120.3", "614.12", "702.54a", "702.54b", "702.54c"];
+
+definitions {
+  card @subject { name = "Generic Subject Bloodthirst"; mana_cost = []; types = [creature]; power = 1; toughness = 1; oracle_text = "Bloodthirst 3"; }
+  card @variable { name = "Generic Variable Bloodthirst"; mana_cost = []; types = [creature]; power = 1; toughness = 1; oracle_text = "Bloodthirst X"; }
+}
+state {
+  mana A = { colorless: 3, black: 2, red: 2 };
+  card @subject as $subject { owner = A; zone = hand; }
+  card @variable as $variable { owner = A; zone = hand; }
+  card "Aegis Turtle" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast "Soul Feast" as $drain targeting B;
+  A cast "Shock" as $self targeting A;
+  A cast "Shock" as $creature targeting $victim;
+  A cast $subject;
+  A cast $variable;
+}

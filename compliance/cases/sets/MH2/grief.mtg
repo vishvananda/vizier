@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.MH2.grief";
+case = "Grief discards chosen nonlands when cast normally and in either evoke trigger order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "evoke", "reveal", "discard", "menace"];
+covers = ["115.1a", "608.2c", "601.2b", "603.6a", "701.9a", "701.16a", "702.74a"];
+
+state {
+  card "Grief" as $grief { owner = A; zone = hand; }
+  card "Grief" as $evoked { owner = A; zone = hand; }
+  card "Grief" as $second_evoked { owner = A; zone = hand; }
+  card "Onyx Goblet" as $second_payment { owner = A; zone = hand; }
+  card "Urza's Bauble" as $last { owner = B; zone = hand; }
+  card "Onyx Goblet" as $payment { owner = A; zone = hand; }
+  card "Urza's Bauble" as $picked { owner = B; zone = hand; }
+  card "Forest Bear" as $other { owner = B; zone = hand; }
+  card "Maze of Ith" as $land { owner = B; zone = hand; }
+  mana A = { colorless: 2, black: 2 };
+}
+
+actions {
+  A cast $grief choosing { mode_group 1 = [mode 1]; };
+  A choose for $grief choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $grief choice 0 = [$picked];
+  A cast $evoked choosing { mode_group 1 = [mode 2]; exile = $payment; };
+  A choose for $evoked choice 0 = ordered [2, 1];
+  A choose for $evoked choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $evoked choice 0 = [$other];
+  A pass priority; B pass priority;
+  A cast $second_evoked choosing { mode_group 1 = [mode 2]; exile = $second_payment; };
+  A choose for $second_evoked choice 0 = ordered [1, 2];
+  A choose for $second_evoked choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $second_evoked choice 0 = [$last];
+}

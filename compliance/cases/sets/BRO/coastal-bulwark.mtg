@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.BRO.coastal-bulwark";
+case = "Coastal Bulwark gets its Island bonus and surveils after paying two and tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Coastal Bulwark", "defender", "Island", "power", "surveil", "tap cost"];
+covers = ["602.2b", "608.2c", "611.3a", "613.4c", "701.25a", "702.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Island" as $island { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $other_island { owner = A; controller = A; zone = battlefield; }
+  card "Coastal Bulwark" as $bulwark {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Coastal Bulwark" as $unbuffed { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4 };
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Forest" as $top;
+  }
+  card "Coastal Bulwark" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bulwark ability printed 3;
+  A choose for $bulwark choice 0 = $top;
+  A activate $keeper ability printed 3;
+  A choose for $keeper choice 0 = $keeper;
+}

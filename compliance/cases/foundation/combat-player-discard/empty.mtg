@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.combat-player-discard.empty";
+case = "Damage to an empty handed player resolves without a choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "combat", "discard", "trigger"];
+covers = ["120.3a", "510.2", "603.2", "701.9a"];
+
+state {
+  card oracle "4f6c9cee-5af7-4b00-a2a4-2770dab0a2dc" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_kept { owner = A; zone = hand; }
+}
+actions {
+  A attack [$subject] at B;
+}

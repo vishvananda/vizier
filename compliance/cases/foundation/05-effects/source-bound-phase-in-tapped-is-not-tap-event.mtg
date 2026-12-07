@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.effects.source_bound_phase_in_tapped_is_not_tap_event";
+case = "Phasing in tapped does not cause tap-triggered abilities to fire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "duration", "life", "phasing", "tap", "targeting", "trigger"];
+covers = ["603.1", "603.2", "702.26b", "702.26f"];
+
+state {
+  card "Lifetap" as $lifetap { owner = A; controller = A; zone = battlefield; }
+  card "Dryad Arbor" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 3 };
+  card "Forest" as $positive_tap { owner = B; zone = battlefield; }
+  mana B = { white: 2 };
+}
+
+actions {
+  A cast "Oubliette" as $oubliette;
+  A choose for $oubliette choice 0 = $creature;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $positive_tap ability printed 1;
+  B cast "Disenchant" as $disenchant targeting $oubliette;
+}

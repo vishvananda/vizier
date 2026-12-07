@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.STX.professor-of-symbology";
+case = "Professor of Symbology learns on entry and may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "learn"];
+covers = ["701.48a", "608.2c"];
+
+state {
+  card "Professor of Symbology" as $subject { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+  card "Urza's Bauble" as $kept { owner = A; zone = hand; }
+  card "Welding Jar" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = false;
+  A choose for $subject choice 0 = false;
+}

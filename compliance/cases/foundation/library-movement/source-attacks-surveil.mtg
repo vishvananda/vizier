@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_movement.source_attacks_surveil";
+case = "The controller of the attacking source may put the top card into their graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "surveil", "trigger", "boundary:recipient-root-order"];
+covers = ["508.1m", "603.2", "701.25a"];
+
+state {
+  card oracle "1654cab1-0697-4547-b1fe-2d0a61385199" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A attack [$source] at B;
+  A choose for $source choice 0 = ordered [$forest];
+}

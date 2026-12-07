@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.DTK.pitiless-horde";
+case = "Pitiless Horde loses life only on its controller upkeep, dashes into combat and returns while the ordinary copy stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "upkeep", "dash", "haste", "return", "controller"];
+covers = ["119.3", "503.1", "603.2", "702.109a", "302.6", "603.7b"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Pitiless Horde" as $horde { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Pitiless Horde" as $dashed { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 2, black: 2 };
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $dashed choosing { mode_group 1 = [mode 2]; };
+  A attack [$dashed] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

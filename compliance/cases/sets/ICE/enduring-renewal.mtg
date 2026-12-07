@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ICE.enduring-renewal";
+case = "Enduring Renewal buries a revealed creature, draws a revealed noncreature, and returns a battlefield creature from its graveyard to its hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Enduring Renewal", "creature", "draw", "graveyard", "hand", "replacement-effect", "reveal", "trigger", "zone-change"];
+covers = ["121.1", "121.2", "400.7", "603.1", "603.2", "603.3", "608.2c", "614.1", "701.4"];
+
+state {
+  mana A = { colorless: 3, black: 2, blue: 1 };
+  card "Enduring Renewal" as $renewal { owner = A; controller = A; zone = battlefield; }
+  card "Divination" as $draw { owner = A; controller = A; zone = hand; }
+  card "Bilbo's Deadly Slice" as $destroy { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $victim {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card "Island" as $noncreature_top;
+    card "Balduvian Bears" as $creature_top;
+  }
+}
+
+actions {
+  A cast $draw hold;
+  A pass priority;
+  B pass priority;
+  A cast $destroy choosing { target_group 1 = [$victim]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

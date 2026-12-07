@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.players_cant_gain_life_source_leaves";
+case = "Life gain resumes for both players after the prohibition source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "life-gain", "static-restriction"];
+covers = ["101.2", "119.3", "611.3b"];
+
+state {
+  mana A = { white: 2 };
+  mana B = { white: 2, black: 1, colorless: 1 };
+  card oracle "bd0c0e85-ff24-46c9-a547-4f633355c131" as $ban { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $blocked_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $blocked_b choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B cast oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $remove targeting $ban;
+  A cast oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $gain_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $gain_b choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

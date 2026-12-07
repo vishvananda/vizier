@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ONE.tyrranax-rex";
+case = "Tyrranax Rex survives a counter attempt, pays no ward, attacks with haste, tramples and gives toxic four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "uncounterable", "trample", "ward", "haste", "toxic", "parsed-oracle"];
+covers = ["702.11a", "702.21a", "702.10a", "702.164a", "601.2", "608.2b", "510.1c"];
+
+state {
+  mana A = { green: 3, blue: 1, colorless: 4 };
+  mana B = { blue: 2, red: 1 };
+  card "Forest" as $draw { owner = A; zone = library; }
+  card "Tyrranax Rex" as $rex { owner = A; zone = hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $rex hold;
+  A pass priority;
+  B cast "Counterspell" as $counter targeting $rex hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $rex;
+  B payment cancel;
+  A attack [$rex] at B hold;
+  B block [$blocker -> $rex];
+  A assign combat_damage from $rex = [$blocker: 2, B: 6];
+  A cast "Reach Through Mists" as $postcombat;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.static_attached_aura_exclusion_rejects_other";
+case = "A second Aura can target the land and goes to the graveyard without entering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "land", "static-ability", "targeting", "boundary:recipient-root-order", "persistence:aura-exclusion-resolution"];
+covers = ["115.1a", "303.4", "303.4a", "303.4i", "601.2c", "611.3b"];
+
+
+state {
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Consecrate Land" as $consecration targeting $land;
+  A cast "Gift of Paradise" as $other targeting $land hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

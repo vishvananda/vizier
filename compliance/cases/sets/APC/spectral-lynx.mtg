@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.APC.spectral-lynx";
+case = "Spectral Lynx proves its printed abilities through damage, Aura removal and forced blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Spectral Lynx", "regeneration", "protection", "green", "damage"];
+covers = ["702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1b", "509.1c", "701.15a", "701.15b"];
+
+state {
+  card "Tempting Licid" as $green_aura { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tempting Licid" as $lure { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spectral Lynx" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spectral Lynx" as $regenerator { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 3, green: 4, blue: 2, red: 2, colorless: 2 };
+  card "Moss Monster" as $green_blocker { counters = {"+1/+2": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Tanglecord" as $able { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $regenerator ability printed 2;
+  A cast "Murder" as $destroy targeting $regenerator;
+  A cast "Fault Line" as $green_damage hold choosing { variable x = 1; };
+  A cast "Lifelace" as $green_damage_color targeting $green_damage;
+  A cast "Thoughtlace" as $green_aura_color targeting $green_aura;
+  A activate $green_aura ability printed 1 targeting $subject;
+  A cast "Lifelace" as $green_setter targeting $green_aura;
+  A cast "Thoughtlace" as $lure_color targeting $lure;
+  A activate $lure ability printed 1 targeting $subject;
+  A attack [$subject] at B hold;
+  B block [$able -> $subject];
+  A pass priority;
+  B pass priority;
+}

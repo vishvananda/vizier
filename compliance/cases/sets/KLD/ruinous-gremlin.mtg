@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.KLD.ruinous-gremlin";
+case = "Ruinous Gremlin sacrifices itself to destroy a target artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Ruinous Gremlin", "activated-ability", "sacrifice", "destroy", "artifact"];
+covers = ["602.2b", "608.2c", "701.8a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Ruinous Gremlin" as $gremlin { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A activate $gremlin ability printed 1 targeting $target;
+  A pass priority;
+  B pass priority;
+}

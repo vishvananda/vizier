@@ -1,0 +1,10 @@
+The shared engine or recipient defect behind this discovery fix's frozen
+occurrences is repaired in its typed owner, with a focused Rust test and the
+one declared compliance case that fails on the base and passes with the fix,
+and discovery-replay passes every frozen occurrence. When the defect is the
+discovery runner's own, the runner is repaired instead and the declared case
+shows the engine's correct behaviour at that boundary. The goal is met when
+case-check, the Rust tests the worker wrote, check, a gates run after that
+check, and audit all pass on the final tree and result-check has accepted the
+completed result. It is also met when the worker has run abandon and clean and
+result-check has accepted a needs_review, needs_foundation or refused result.

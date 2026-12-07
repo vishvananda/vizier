@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.MIR.soar";
+case = "Soar grants its printed continuous effect and sacrifices only the response-cast incarnation at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "casting", "flash", "cleanup", "sacrifice"];
+covers = ["601.2", "603.7", "514.3", "611.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Urza's Bauble" as $draw { owner = B; zone = library; }
+  mana A = { blue: 4, white: 1, colorless: 1 };
+  card "Soar" as $normal { owner = A; zone = hand; }
+  card "Soar" as $expiring { owner = A; zone = hand; }
+  card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $expired_target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $normal targeting $target;
+  A cast "Whitesun's Passage" as $probe hold;
+  A cast $expiring targeting $expired_target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  B attack [] at A;
+}

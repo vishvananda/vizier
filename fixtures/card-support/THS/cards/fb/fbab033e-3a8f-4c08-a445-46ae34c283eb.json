@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "name": "Setessan Griffin",
+  "oracle_id": "fbab033e-3a8f-4c08-a445-46ae34c283eb",
+  "collector_numbers": [
+    "30"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.activated_self_pump",
+    "foundation.effects.self_pump_activation_changes_printed_stats",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation"
+  ],
+  "set_cases": [
+    "set.THS.setessan-griffin",
+    "set.THS.setessan-griffin.activated-pump",
+    "set.THS.setessan-griffin.activated-pump-once-each-turn",
+    "set.THS.setessan-griffin.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.THS.setessan-griffin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Griffin\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.THS.setessan-griffin.activated-pump",
+      "template": "foundation.effects.self_pump_activation_changes_printed_stats",
+      "bindings": {
+        "pool": "{ green: 2, colorless: 2 }",
+        "position": 2,
+        "power": 3,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.THS.setessan-griffin.activated-pump-once-each-turn",
+      "template": "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+      "bindings": {
+        "pool": "{ green: 4, colorless: 4 }",
+        "position": 2,
+        "power": 3,
+        "power_change": 2,
+        "toughness": 2,
+        "toughness_change": 2
+      }
+    },
+    {
+      "case_id": "set.THS.setessan-griffin.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

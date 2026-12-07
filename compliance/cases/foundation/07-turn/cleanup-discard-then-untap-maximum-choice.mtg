@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.turn.cleanup_discard_then_untap_maximum_choice";
+case = "A cleanup discard chosen before the next player's limited untap still applies when that choice is answered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "cleanup", "discard", "hand-size", "static-ability", "turn", "untap-step"];
+covers = ["402.2", "502.3", "514.1"];
+
+state {
+  turn {
+    number = 2; active = A; phase = ending; step = end; upcoming = [B, A];
+  }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card "Urza's Bauble" as $a1 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a2 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a3 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a4 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a5 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a6 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a7 { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a8 { owner = A; zone = hand; }
+  card "Smoke" as $smoke {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+  }
+  card "Balduvian Bears" as $chosen {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+  card "Balduvian Bears" as $other {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+  }
+}
+
+actions {
+  B pass priority;
+  A choose for $a1 choice 0 = [$a8];
+  B choose for $smoke choice 0 = $chosen;
+}

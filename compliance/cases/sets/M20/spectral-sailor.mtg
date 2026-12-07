@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.M20.spectral-sailor";
+case = "Spectral Sailor flashes in, blocks a flyer, and draws twice without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Spectral Sailor", "flash", "flying", "draw", "activated ability"];
+covers = ["601.3", "602.2b", "510.1b", "702.8", "702.9", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { blue: 9 };
+  card "Talonrend" as $flyer { counters = {"+0/+1": 15}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spectral Sailor" as $sailor { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card "Urza's Bauble" as $drawn; card "Urza's Bauble" as $drawn_again; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A cast $sailor hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $sailor ability printed 3 hold;
+  A activate $sailor ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$sailor -> $flyer];
+}

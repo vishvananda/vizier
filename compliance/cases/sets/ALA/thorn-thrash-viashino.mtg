@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ALA.thorn-thrash-viashino";
+case = "Thorn-Thrash Viashino devours optionally, repeatedly gains trample, and loses it at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Thorn-Thrash Viashino", "devour", "trample", "green", "activation"];
+covers = ["702.82a", "602.2b", "611.2a", "702.19a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 6, red: 2, green: 2 };
+  card "Thorn-Thrash Viashino" as $viashino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Thorn-Thrash Viashino" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Thorn-Thrash Viashino" as $declined { owner = A; zone = hand; }
+  card "Urza's Bauble" as $a_draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  card "Crimson Kobolds" as $second_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $food1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $food2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $entrant hold;
+  A pass priority; B pass priority;
+  A choose for $entrant choice 0 = [$food1, $food2];
+  A cast $declined hold;
+  A pass priority; B pass priority;
+  A choose for $declined choice 0 = [];
+  A activate $viashino ability printed 2;
+  A activate $viashino ability printed 2;
+  A pass priority; B pass priority;
+  A attack [$viashino] at B hold;
+  B block [$blocker -> $viashino];
+  A assign combat_damage from $viashino = [$blocker: 1, B: 1];
+  B attack [] at A;
+  A attack [$viashino] at B hold;
+  B block [$second_blocker -> $viashino];
+}

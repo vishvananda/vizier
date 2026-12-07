@@ -1,0 +1,15 @@
+legal;
+A.life = 17;
+B.life = 17;
+$one.tapped = true;
+$two.tapped = true;
+$three.tapped = true;
+$four.tapped = true;
+$subject.zone = A.graveyard;
+$grant.zone = battlefield;
+$permanent.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.name = "Boots of Speed";
+battlefield.objects = [$grant, $one, $two, $three, $four, $permanent, $created_token_1];
+stack.objects = [];

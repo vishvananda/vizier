@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.effects.depletion_land_untap";
+case = "Making mana keeps only the depleted land tapped and its upkeep removes the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "land", "mana", "counter", "upkeep", "untap-step"];
+covers = ["106.1a", "106.3", "502.3", "503.1", "602.1", "603.1", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Land Cap" as $spent { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Land Cap" as $idle { owner = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Healing Salve" as $proof { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $spent ability printed 3 producing white;
+  A cast $proof choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  B pass priority;
+  A pass priority;
+  A choose for $spent choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

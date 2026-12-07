@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.life.compound_damage_fizzles";
+case = "An illegal target prevents every instruction of a damage spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "damage", "fizzle", "resolution", "targeting"];
+covers = ["608.2b"];
+
+state {
+  player A { life = 20; }
+  card "Island" as $island_one {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_two {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Island" as $island_three {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Mountain" as $mountain {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Dwarven Trader" as $creature { counters = {"+1/+1": 1};
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Psionic Blast" as $spell targeting $creature hold;
+  A pass priority;
+  B cast "Lightning Bolt" as $bolt targeting $creature;
+}

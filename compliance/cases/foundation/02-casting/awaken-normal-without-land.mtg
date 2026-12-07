@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.awaken.normal_without_land";
+case = "Normal casting retains the printed cost and does not require an awaken land target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "awaken", "casting"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2b", "608.2c", "702.113a", "702.113b", "613.1d", "613.1f", "613.4b", "122.1"];
+
+state {
+  card oracle "ba11a517-1dbd-4797-9f5e-46ce0f6c77c0" as $land { owner = A; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw1 { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw2 { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 3 };
+}
+actions {
+  A cast oracle "f7c84690-8c7c-41a6-b430-a9771030f903" as $spell choosing { mode_group 1 = [mode 1]; };
+}

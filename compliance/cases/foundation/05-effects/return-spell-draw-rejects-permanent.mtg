@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.effects.return_spell_draw_rejects_permanent";
+case = "Return target spell cannot target a resolved permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "targeting"];
+covers = ["115.1a", "400.3", "601.2", "602.2", "608.2b", "608.2c"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card "Reprieve" as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject targeting $target;
+}

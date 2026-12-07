@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Daybreak Charger",
+  "oracle_id": "d3de6b36-c631-4b52-b16b-0749a347d73d",
+  "collector_numbers": [
+    "172"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_pump_target_other_entry",
+    "foundation.effects.enters_pump_target_power_only",
+    "foundation.effects.enters_pump_target_template",
+    "foundation.effects.enters_pump_target_two_two"
+  ],
+  "set_cases": [
+    "set.M21.daybreak-charger",
+    "set.M21.daybreak-charger.enters-pump-target"
+  ]
+}

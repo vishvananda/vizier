@@ -1,0 +1,23 @@
+compliance = 4;
+id = "foundation.effects.self_pump_twice_each_turn_rejects_third_activation_prefix_control";
+case = "The first two paid Vampire Bats pumps both resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "activated-ability", "activation-limit", "duration", "power-toughness"];
+covers = ["514.2", "602.1", "602.5d", "611.2a"];
+
+template {
+  subject @pumper from "Vampire Bats";
+  parameters { pool = { black: 3 }; position = 2; }
+}
+
+state {
+  mana A = %{pool};
+  card @pumper as $pumper { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $pumper ability printed %{position};
+  A activate $pumper ability printed %{position};
+
+}

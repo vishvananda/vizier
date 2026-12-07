@@ -1,0 +1,10 @@
+legal;
+A.cards_drawn = 1;
+$spell.zone = A.graveyard;
+$controlled.tapped = false;
+$borrowed.tapped = false;
+$opponent_controlled.tapped = true;
+$artifact.tapped = true;
+$drawn.zone = A.hand;
+$remaining.zone = A.library;
+stack.objects = [];

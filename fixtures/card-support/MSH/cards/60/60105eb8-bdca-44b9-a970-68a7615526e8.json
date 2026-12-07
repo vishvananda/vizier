@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Dependable Quinjet",
+  "oracle_id": "60105eb8-bdca-44b9-a970-68a7615526e8",
+  "collector_numbers": [
+    "246"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.dependable-quinjet-rejects-ground-blocker",
+    "foundation.combat.flying_rejects_ground_blocker",
+    "foundation.effects.crew_combined_power",
+    "foundation.effects.crew_rejects_insufficient_power",
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.effects.crew_single_power",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.MSH.dependable-quinjet"
+  ]
+}

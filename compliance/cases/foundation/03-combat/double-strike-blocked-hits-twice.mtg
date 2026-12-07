@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.combat.double_strike_blocked_hits_twice";
+case = "A blocked double striker's two damage steps kill a blocker that survives the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "double-strike", "class-template"];
+covers = ["510.4", "702.4a", "702.4b"];
+
+template {
+  subject @striker from "Hearthfire Hobgoblin";
+}
+
+state {
+  card @striker as $striker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Consulate Skygate" as $blocker {
+    owner = B; controller = B; zone = battlefield; counters = {"-1/-1": 1};
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$striker] at B hold;
+  B block [$blocker -> $striker];
+}

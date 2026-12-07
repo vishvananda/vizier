@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "name": "Hydrosurge",
+  "oracle_id": "4c2059d5-9a2e-4b89-a617-9125eb0cd570",
+  "collector_numbers": [
+    "54"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.pump_until_end_of_turn",
+    "foundation.effects.spell_pump_target_changes_stats"
+  ],
+  "set_cases": [
+    "set.M13.hydrosurge",
+    "set.M13.hydrosurge.spell-pump-target"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M13.hydrosurge",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[blue]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.M13.hydrosurge.spell-pump-target",
+      "template": "foundation.effects.spell_pump_target_changes_stats",
+      "bindings": {
+        "pool": "{ blue: 1 }",
+        "power_change": -5,
+        "toughness_change": 0
+      }
+    }
+  ]
+}

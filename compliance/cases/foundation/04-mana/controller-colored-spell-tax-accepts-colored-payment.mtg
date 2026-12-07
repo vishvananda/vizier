@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.mana.controller_colored_spell_tax_accepts_colored_payment";
+case = "A controller's colored spell tax accepts an otherwise identical cast funded with both red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "parsed-oracle", "cost-increase", "colored-mana", "controller"];
+covers = ["105.2", "118.3", "118.8", "601.2f", "601.2h", "604.1", "611.3b"];
+
+state {
+  card "Ruby Leech" as $tax { owner = A; controller = A; zone = battlefield; }
+  card "Shock" as $spell { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $spell targeting A;
+}

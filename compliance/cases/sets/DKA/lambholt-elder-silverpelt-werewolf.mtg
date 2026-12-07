@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.DKA.lambholt-elder-silverpelt-werewolf";
+case = "Silverpelt Werewolf draws a card after combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Lambholt Elder", "transform", "combat-damage", "draw"];
+covers = ["121.1", "510.1", "701.28a"];
+
+state {
+  player B { life = 20; }
+  card "Lambholt Elder // Silverpelt Werewolf" as $werewolf {
+    owner = A; controller = A; zone = battlefield; face = back;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $drawn { owner = A; zone = library; }
+}
+
+actions { A attack [$werewolf] at B; }

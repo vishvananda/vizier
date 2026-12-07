@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.INV.mourning";
+case = "Mourning weakens its enchanted creature and can return itself to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Mourning", "attachment", "aura", "power-toughness", "activated-ability", "return"];
+covers = ["303.4", "303.4a", "602.2b", "608.2c", "611.3b", "613.4c", "701.17a"];
+
+state {
+  mana A = { black: 5, colorless: 2 };
+  card "Grizzly Bears" as $return_target { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $modified { owner = A; controller = A; zone = battlefield; }
+  card "Grizzly Bears" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Mourning" as $returning { owner = A; controller = A; zone = hand; }
+  card "Mourning" as $static { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $returning targeting $return_target;
+  A cast $static targeting $modified;
+  A activate $returning ability printed 3;
+}

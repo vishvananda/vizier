@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.land_entry_surveil_one_graveyard";
+case = "Land entry surveil one may put the top card into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "surveil", "enters", "trigger", "choice", "library", "graveyard", "ordering"];
+covers = ["401.2", "603.2", "603.6a", "608.2c", "701.25a"];
+
+# Reuses typed source entry and surveil inspection/movement/ordering.
+state {
+  card oracle "382d18a2-438e-4ae7-a83f-1658ef1f9b07" as $subject { owner = A; zone = hand; };
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A play $subject;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$first];
+}

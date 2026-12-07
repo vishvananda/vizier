@@ -1,0 +1,32 @@
+compliance = 3;
+id = "foundation.effects.attached_land_destroy_then_reattach_replaced";
+case = "After choosing a destruction replacement the land controller can move the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "destroy", "land", "boundary:recipient-root-order"];
+covers = ["608.2c", "616.1", "701.3a", "702.89a"];
+
+state {
+  card "Living Plane" as $animation { owner = A; controller = A; zone = battlefield; }
+  card "Spider Umbra" as $first_armor { owner = A; zone = A.hand; }
+  card "Spider Umbra" as $second_armor { owner = A; zone = A.hand; }
+  card "Mountain" as $enchanted { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $replacement { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 4, colorless: 1 };
+  mana B = { red: 0 };
+}
+
+actions {
+  A cast "Kudzu" as $kudzu targeting $enchanted;
+  A cast $first_armor targeting $enchanted;
+  A cast $second_armor targeting $enchanted;
+  A pass priority;
+  B cast "Spark Spray" as $spell targeting A hold;
+  B pass priority;
+  A pass priority;
+  B choose for $kudzu choice 0 = $first_armor;
+  B choose for $kudzu choice 0 = [$replacement];
+  A pass priority;
+  B pass priority;
+}

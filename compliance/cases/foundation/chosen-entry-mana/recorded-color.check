@@ -1,0 +1,8 @@
+legal;
+$subject.zone = battlefield;
+$subject.tapped = true;
+$first_untap.tapped = true;
+A.mana[0].kind = %{color};
+A.mana[0].amount = 1;
+A.mana[1].amount = absent;
+stack.objects = [];

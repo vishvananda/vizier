@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.printed_banding_survives_cleanup";
+case = "Printed banding still allows a band after Baton of Morale expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "banding", "targeting", "duration", "cleanup", "printed-witness"];
+covers = ["514.2", "602.2b", "608.2c", "611.2a", "613.1f", "702.22"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { colorless: 2 };
+  card "Baton of Morale" as $device { owner = B; controller = B; zone = battlefield; }
+  card "Staunch Shieldmate" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Benalish Infantry" as $printed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $companion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  B activate $device ability printed 1 targeting $target;
+  A attack [] at B;
+  B attack [$printed, $target] at A band [$printed, $target] hold;
+}

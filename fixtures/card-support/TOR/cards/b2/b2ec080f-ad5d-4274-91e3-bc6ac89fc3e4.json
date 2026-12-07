@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Basking Rootwalla",
+  "oracle_id": "b2ec080f-ad5d-4274-91e3-bc6ac89fc3e4",
+  "collector_numbers": [
+    "121"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.self_pump_once_each_turn_expires_and_resets",
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.madness.decline",
+    "foundation.madness.opponent_turn",
+    "foundation.madness.waits_for_trigger",
+    "foundation.madness.zero"
+  ],
+  "set_cases": [
+    "set.TOR.basking-rootwalla"
+  ]
+}

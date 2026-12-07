@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.combat.infect_shrinks_creature";
+case = "Infect gives a blocking creature counters instead of marked damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "infect", "damage", "counter"];
+covers = ["702.90a", "702.90b", "120.3b", "120.3d"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Cystbearer" as $infector {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Walking Wall" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$infector] at B hold;
+  B block [$blocker -> $infector];
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Fomori Nomad",
+  "oracle_id": "bfcaa0a4-2fc5-4e27-8b79-802e365c71f2",
+  "collector_numbers": [
+    "114"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FUT.fomori-nomad"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FUT.fomori-nomad",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Giant\", \"Nomad\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

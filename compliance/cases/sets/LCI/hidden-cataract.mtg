@@ -1,0 +1,53 @@
+compliance = 3;
+id = "set.LCI.hidden-cataract";
+case = "Hidden Cataract enters tapped, produces blue, and sacrifices for both Discover 4 choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Hidden Cataract", "land", "enters-tapped", "mana", "activated-ability", "sacrifice", "discover", "sorcery-speed"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "305.2", "307.5", "602.2b", "605.1a", "605.3a", "605.3b", "614.1c", "701.17a", "701.57"];
+
+state {
+  card "Island" as $bottom_source { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Hidden Cataract" as $entry { owner = A; controller = A; zone = A.hand; }
+  card "Hidden Cataract" as $mana_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Hidden Cataract" as $discover_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Hidden Cataract" as $cast_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Hidden Cataract" as $activation_mana { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Hidden Cataract" as $cast_mana { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Reach Through Mists" as $blue_spell { owner = A; zone = hand; }
+  card "Reach Through Mists" as $bottom_witness { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $untouched;
+    card "Gilded Sentinel" as $cast_hit;
+    card "Stone Golem" as $cast_miss;
+    card "Maze of Ith" as $cast_land;
+    card "Gilded Sentinel" as $eligible;
+    card "Stone Golem" as $expensive;
+    card "Maze of Ith" as $excluded_land;
+    card "Urza's Bauble" as $drawn;
+  }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A play $entry;
+  A activate $mana_source ability printed 2;
+  A cast $blue_spell;
+  A activate $activation_mana ability printed 2;
+  A activate $discover_source ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $discover_source choice 0 = [];
+  A activate $cast_mana ability printed 2;
+  A activate $cast_source ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $cast_source choice 0 = $cast_hit;
+  A pass priority;
+  B pass priority;
+  A activate $bottom_source ability printed 1;
+  A cast $bottom_witness;
+}

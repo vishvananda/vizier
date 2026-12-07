@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.GPT.to-arms";
+case = "To Arms untaps A's creatures and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "to-arms", "untap", "draw"];
+covers = ["121.1", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "To Arms!" as $spell { owner = A; controller = A; zone = A.hand; }
+  card "Balduvian Bears" as $controlled { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $borrowed { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card "Balduvian Bears" as $opponent_controlled { owner = A; controller = B; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top {
+    card "Welding Jar" as $remaining;
+    card "Welding Jar" as $drawn;
+  }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell;
+}

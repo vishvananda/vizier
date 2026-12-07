@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Predator's Strike",
+  "oracle_id": "f62e9a9f-9989-4a62-b063-cca32e21fe8b",
+  "collector_numbers": [
+    "128"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.spell_pump_trample_snapshot"
+  ],
+  "set_cases": [
+    "set.J25.predator-s-strike",
+    "set.J25.predator-s-strike.spell-pump-trample",
+    "set.J25.predator-s-strike.spell-pump-trample-expires",
+    "set.MRD.predator-s-strike",
+    "set.MRD.predator-s-strike.spell-pump-trample",
+    "set.MRD.predator-s-strike.spell-pump-trample-expires"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.predator-s-strike",
+      "template": "foundation.characteristics.printed_spell_face",
+      "bindings": {
+        "card_types": "[\"Instant\"]",
+        "colors": "[green]",
+        "subtypes": "[]",
+        "supertypes": "none"
+      }
+    },
+    {
+      "case_id": "set.MRD.predator-s-strike.spell-pump-trample",
+      "template": "foundation.effects.spell_pump_trample_snapshot",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "power_change": 3,
+        "toughness_change": 3
+      }
+    },
+    {
+      "case_id": "set.MRD.predator-s-strike.spell-pump-trample-expires",
+      "template": "foundation.effects.spell_pump_trample_expires",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 1 }",
+        "power_change": 3,
+        "toughness_change": 3
+      }
+    }
+  ]
+}

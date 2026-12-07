@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.splice.return_single";
+case = "Splice returns controlled Islands to their respective owners including a tapped borrowed Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "splice", "casting", "parsed-oracle"];
+covers = ["601.2b", "601.2f", "601.2h", "608.2c", "702.47"];
+
+definitions {
+  card @host { name = "Generic Arcane Host"; mana_cost = [colored green 1]; types = [instant]; subtypes = [arcane]; oracle_text = "You gain 1 life."; }
+  card @text { name = "Generic Payment Splice"; types = [instant]; subtypes = [arcane]; oracle_text = "You gain 3 life.\nSplice onto Arcane—Return an artifact you control to its owner's hand."; }
+  card @swamp { name = "Generic Wrong Land"; types = [land]; subtypes = [swamp]; }
+}
+state {
+  mana A = { green: 1 };
+  card @host as $host { owner = A; zone = hand; }
+  card @text as $text { owner = A; zone = hand; }
+  card "Urza's Bauble" as $one { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card "Urza's Bauble" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card @swamp as $wrong { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A begin_cast $host;
+  A payment splice $text;
+  A choose for $host choice 0 = [$one];
+  A payment auto;
+  A pass priority; B pass priority;
+}

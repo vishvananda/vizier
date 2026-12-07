@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.combat.wither_damages_player";
+case = "Wither gives an unblocked defender ordinary damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "wither", "damage", "counter"];
+covers = ["702.80a", "702.80b", "120.3b", "120.3d"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Sickle Ripper" as $withering {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$withering] at B;
+}

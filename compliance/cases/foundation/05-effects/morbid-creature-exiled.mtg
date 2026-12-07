@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.morbid.creature_exiled";
+case = "A creature exiled from the battlefield has not died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "morbid", "death-history"];
+covers = ["207.2c", "603.4", "614.12", "700.4"];
+
+
+state {
+  mana A = { colorless: 6, black: 1, green: 2 };
+  card oracle "60116231-cc54-4c74-b3d9-74e517182f1f" as $subject { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $destroy targeting $victim;
+  A cast $subject;
+}

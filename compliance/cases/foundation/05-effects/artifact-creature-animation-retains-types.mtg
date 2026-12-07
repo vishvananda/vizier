@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.artifact_creature_animation_retains_types";
+case = "Artifact creature animation retains Kindred and creature subtypes and expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "artifact", "kindred", "type-change", "duration", "cleanup"];
+covers = ["205.1b", "205.3m", "514.2", "602.2b", "611.2a", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4 };
+  card "Firdoch Core" as $statue { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $statue ability printed 3;
+  A pass priority;
+  B pass priority;
+}

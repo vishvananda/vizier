@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.escalate.reduction_once";
+case = "Both printed escalate modes reject an underpaid aggregate cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+
+state {
+  card oracle "e858d26f-db45-4c56-b40a-bbaeedbf5549" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $reducer { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, colorless: 2 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1, mode 2]; };
+}

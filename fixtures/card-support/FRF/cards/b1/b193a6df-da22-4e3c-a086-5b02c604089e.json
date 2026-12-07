@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Great-Horn Krushok",
+  "oracle_id": "b193a6df-da22-4e3c-a086-5b02c604089e",
+  "collector_numbers": [
+    "13"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FRF.great-horn-krushok"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FRF.great-horn-krushok",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

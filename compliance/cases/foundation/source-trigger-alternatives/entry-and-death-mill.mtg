@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.source_trigger_alternatives.entry_and_death_mill";
+case = "Stitcher's Supplier mills exactly three cards for each source event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "zone-change"];
+covers = ["603.2", "603.6a", "603.6c", "701.13a"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "7fd61a18-6e4f-40c5-aa00-3d101ec1ec82" as $subject { owner = A; zone = hand; }
+  card oracle "8d02b297-97c4-4379-9862-0a462400f66f" as $altar { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $untouched;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $sixth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fifth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $subject;
+  A activate $altar ability printed 1 producing black choosing { sacrifice = $subject; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.turn.upkeep_surveil_three_split";
+case = "Two upkeep surveils split three cards and reorder the cards kept";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "parsed-oracle", "upkeep", "surveil", "choice", "library", "graveyard", "ordering"];
+covers = ["401.2", "503.1", "603.2", "608.2c", "701.25a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Sultai Ascendancy" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Sultai Ascendancy" as $repeat { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Swamp" as $third;
+    card "Island" as $second;
+    card "Forest" as $first;
+  }
+  card "Mountain" as $untouched { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $subject choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$second];
+  A pass priority;
+  B pass priority;
+  A choose for $repeat choice 0 = ordered [];
+  A choose for $repeat choice 0 = ordered [$third, $first];
+}

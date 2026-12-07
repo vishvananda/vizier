@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Salvaged Manaworker",
+  "oracle_id": "a96814fe-dc74-4d02-a44e-f7daa794b647",
+  "collector_numbers": [
+    "237"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.self_pump_once_each_turn_rejects_second_activation",
+    "foundation.mana.any_color_mana_pays_for_spell"
+  ],
+  "set_cases": [
+    "set.DMU.salvaged-manaworker",
+    "set.DMU.salvaged-manaworker-first-payment-control"
+  ]
+}

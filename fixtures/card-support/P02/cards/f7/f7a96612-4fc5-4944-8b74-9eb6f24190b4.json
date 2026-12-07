@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Obsidian Giant",
+  "oracle_id": "f7a96612-4fc5-4944-8b74-9eb6f24190b4",
+  "collector_numbers": [
+    "109"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.P02.obsidian-giant"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.obsidian-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Giant\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

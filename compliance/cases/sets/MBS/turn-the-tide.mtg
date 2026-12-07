@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MBS.turn-the-tide";
+case = "Turn the Tide weakens opposing creatures until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Turn the Tide", "continuous-effect", "opponents", "power-toughness", "until-end-of-turn"];
+covers = ["608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Turn the Tide" as $tide { owner = A; zone = hand; }
+  card "Axebane Beast" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $friendly { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, blue: 1 };
+}
+
+actions { A cast $tide; }

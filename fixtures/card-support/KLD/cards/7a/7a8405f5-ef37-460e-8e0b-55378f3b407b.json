@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Vedalken Blademaster",
+  "oracle_id": "7a8405f5-ef37-460e-8e0b-55378f3b407b",
+  "collector_numbers": [
+    "68"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.prowess_shrink_combat"
+  ],
+  "set_cases": [
+    "set.KLD.vedalken-blademaster",
+    "set.KLD.vedalken-blademaster.prowess"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KLD.vedalken-blademaster",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Soldier\", \"Vedalken\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KLD.vedalken-blademaster.prowess",
+      "template": "foundation.casting.prowess_shrink_combat",
+      "bindings": {
+        "power": 2
+      }
+    }
+  ]
+}

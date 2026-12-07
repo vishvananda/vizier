@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.behold.flash_controlled";
+case = "Behold flash controlled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "behold"];
+covers = ["701.4", "601.2b", "601.2f", "601.2h"];
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "82aa1402-4b1c-4343-aba5-dd3271cc1ac5" as $subject { owner = A; zone = hand; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $witness { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { colorless: 1, red: 1 };
+}
+actions { A cast $subject choosing { target_group 1 = [$target]; sacrifice = $witness; }; }

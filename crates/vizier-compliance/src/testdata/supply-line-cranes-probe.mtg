@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.JOU.supply-line-cranes";
+case = "Supply-Line Cranes puts a +1/+1 counter on a target creature when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Supply-Line Cranes", "flying", "enters-battlefield", "counter", "target"];
+covers = ["115.1d", "122.1", "603.2", "608.2b", "702.9b"];
+
+state {
+  mana A = { white: 2, colorless: 3 };
+  card "Supply-Line Cranes" as $cranes { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $cranes;
+  A choose for $cranes choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.SOI.woodland-stream";
+case = "Woodland Stream enters tapped and produces green or blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Woodland Stream", "land", "enters-tapped", "mana", "green", "blue"];
+covers = ["106.1", "107.5", "305.4", "305.6", "602.2b", "605.1a", "608.2c"];
+
+state {
+  card "Woodland Stream" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Woodland Stream" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Woodland Stream" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  mana A = { green: 0, blue: 0 };
+}
+
+actions {
+  A play $entered;
+  A cast "Willow Elf" as $green_spell;
+  A cast "Fugitive Wizard" as $blue_spell;
+}

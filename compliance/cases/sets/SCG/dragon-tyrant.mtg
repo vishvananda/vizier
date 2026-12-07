@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.SCG.dragon-tyrant";
+case = "Dragon Tyrant pays one upkeep and declines another, pumps twice, tramples twice and expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Dragon Tyrant", "upkeep", "optional-payment", "red", "sacrifice", "flying", "trample", "double-strike", "activated-ability", "until-end-of-turn"];
+covers = ["118.12", "118.12a", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.4a", "702.4b", "702.9a", "702.19a", "602.2b", "611.2a", "613.4c"];
+
+state {
+  card "Bane Alley Blackguard" as $advance { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bog Imp" as $blocker { owner = A; controller = A; zone = battlefield; }
+  card "Dragon Tyrant" as $declined { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dragon Tyrant" as $paid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $m1 { owner = B; zone = battlefield; }
+  card "Mountain" as $m2 { owner = B; zone = battlefield; }
+  card "Mountain" as $m3 { owner = B; zone = battlefield; }
+  card "Mountain" as $m4 { owner = B; zone = battlefield; }
+  card "Mountain" as $m5 { owner = B; zone = battlefield; }
+  card "Mountain" as $m6 { owner = B; zone = battlefield; }
+  card "Mountain" as $draw_b { owner = B; zone = library; }
+  card "Mountain" as $draw_a { owner = A; zone = library; }
+}
+actions {
+  A attack [$advance] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $paid choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B payment activate $m1;
+B payment activate $m2;
+B payment activate $m3;
+B payment activate $m4;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B activate $paid ability printed 4;
+  B activate $paid ability printed 4;
+  B attack [$paid] at A hold;
+  A block [$blocker -> $paid];
+  B assign combat_damage from $paid = [$blocker: 1, A: 7];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

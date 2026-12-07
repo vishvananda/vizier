@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.MH2.strike-it-rich";
+case = "Strike It Rich creates Treasures from hand and for 2R flashback, then their mana pays for blue and green spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Strike It Rich", "flashback", "Treasure", "token", "artifact"];
+covers = ["106.1", "111.10a", "602.2b", "605.1a", "605.3a", "608.2c", "701.21a", "702.34a"];
+
+state {
+  player B { life = 20; }
+  card "Strike It Rich" as $rich { owner = A; controller = A; zone = hand; }
+  card "HYDRA Assault Robot" as $witness { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $blue { owner = A; zone = hand; }
+  card "Charge Through" as $green { owner = A; zone = hand; }
+  card "Urza's Bauble" as $drawn_one { owner = A; zone = library; }
+  card "Urza's Bauble" as $drawn_two { owner = A; zone = library; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $rich;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $rich;
+  A choose for $witness choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $blue;
+  A cast $green targeting $witness;
+}

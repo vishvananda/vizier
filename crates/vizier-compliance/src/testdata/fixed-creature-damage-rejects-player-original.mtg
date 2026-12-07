@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.fixed_creature_damage_rejects_player";
+case = "Oracle creature-target damage cannot target a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "damage", "target-creature", "negative"];
+covers = ["115.1a", "601.2c"];
+
+definitions {
+  card @spell { name = "Generic Creature Damage"; mana_cost = [colored red 1]; types = [sorcery]; oracle_text = "Generic Creature Damage deals 4 damage to target creature."; }
+  card @target { name = "Generic Creature Damage Target"; types = [creature]; power = 1; toughness = 4; }
+}
+state {
+  card @spell as $spell { owner = A; zone = hand; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+actions {
+  A cast $spell targeting B;
+}

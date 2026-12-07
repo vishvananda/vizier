@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.DOM.knight-of-malice";
+case = "The knight gains +1/+0 while A controls a white permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "foundation:5", "hexproof-from", "targeting", "boundary:recipient-root-order"];
+covers = ["115.1a", "115.1c", "702.11d", "702.11e"];
+
+state {
+  card oracle "b89d912a-65a0-4bc9-9e1d-ff8317458a72" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "28a52ba1-95da-44e1-8ac5-0dc23c902394" as $colored { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

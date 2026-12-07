@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.targeted_tap_choice_taps";
+case = "A resolving tap-state choice can tap its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "resolution", "tap", "targeting", "persistence:tap-state"];
+covers = ["115.1a", "608.2d", "701.26a"];
+
+state {
+  mana A = { blue: 1 };
+  card "Urza's Bauble" as $target {
+    owner = B; controller = B; zone = battlefield; tapped = false;
+  }
+}
+
+actions {
+  A cast "Twiddle" as $twiddle targeting $target;
+  checkpoint;
+  A choose for $twiddle choice 0 = tap;
+}

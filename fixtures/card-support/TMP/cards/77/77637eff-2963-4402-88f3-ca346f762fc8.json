@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Capsize",
+  "oracle_id": "77637eff-2963-4402-88f3-ca346f762fc8",
+  "collector_numbers": [
+    "55"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.buyback.all_targets_illegal",
+    "foundation.buyback.countered",
+    "foundation.buyback.mana_insufficient",
+    "foundation.buyback.mana_paid",
+    "foundation.buyback.mana_unpaid",
+    "foundation.buyback.repeat_election",
+    "foundation.effects.return_permanent_artifact_owner"
+  ],
+  "set_cases": [
+    "set.TMP.capsize"
+  ]
+}

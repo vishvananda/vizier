@@ -1,0 +1,14 @@
+legal;
+$entered.tapped = true;
+$white_source.tapped = true;
+$black_source.tapped = true;
+$green_source.tapped = true;
+$entered.card_types = ["Land"];
+$entered.subtypes = ["Plains", "Swamp", "Forest"];
+$white_spell.zone = battlefield;
+$black_spell.zone = battlefield;
+$green_spell.zone = battlefield;
+$cycler.zone = A.graveyard;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+stack.objects = [];

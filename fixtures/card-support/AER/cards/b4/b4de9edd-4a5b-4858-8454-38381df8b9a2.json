@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Ghirapur Osprey",
+  "oracle_id": "b4de9edd-4a5b-4858-8454-38381df8b9a2",
+  "collector_numbers": [
+    "20"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.AER.ghirapur-osprey",
+    "set.AER.ghirapur-osprey.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AER.ghirapur-osprey",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Bird\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.AER.ghirapur-osprey.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

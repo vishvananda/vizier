@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.resolution.optional_top_card_ante_template";
+case = "Rebirth skips empty libraries and changes only accepting players’ life totals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "ante", "choice", "life", "library", "persistence:ante-empty-library"];
+covers = ["119.4", "407.4", "608.2c"];
+
+
+state {
+  player A { life = 13; }
+  player B { life = 17; }
+  player C { life = 25; }
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_bottom;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_top;
+  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c_top { owner = C; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $existing_ante { owner = B; zone = ante; }
+  card oracle "d17576b2-4a47-4848-8908-3152c8b4afe2" as $subject { owner = A; zone = hand; }
+  mana A = { green: 3, colorless: 3 };
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  C choose for $subject choice 0 = false;
+}

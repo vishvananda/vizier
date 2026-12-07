@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "name": "Krumar Bond-Kin",
+  "oracle_id": "8e34f487-aa75-4afb-af75-3349de456c79",
+  "collector_numbers": [
+    "77"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.morph_black_turn_up",
+    "foundation.casting.morph_blue_turn_up",
+    "foundation.casting.morph_face_down",
+    "foundation.casting.morph_generic_turn_up",
+    "foundation.casting.morph_green_turn_up",
+    "foundation.casting.morph_near_miss",
+    "foundation.casting.morph_template",
+    "foundation.casting.morph_template_face_down"
+  ],
+  "set_cases": [
+    "set.KTK.krumar-bond-kin",
+    "set.KTK.krumar-bond-kin.morph",
+    "set.KTK.krumar-bond-kin.morph-template-face-down"
+  ],
+  "instances": [
+    {
+      "case_id": "set.KTK.krumar-bond-kin",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 5,
+        "subtypes": "[\"Orc\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KTK.krumar-bond-kin.morph",
+      "template": "foundation.casting.morph_template",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 7 }",
+        "power": 5,
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.KTK.krumar-bond-kin.morph-template-face-down",
+      "template": "foundation.casting.morph_template_face_down",
+      "bindings": {
+        "pool": "{ colorless: 3 }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.provoke.wrong_attacker";
+case = "An able provoked creature must block the provoking attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "provoke", "combat", "trigger", "targeting", "persistence:provoke-wrong_attacker"];
+covers = ["702.39a", "702.39b", "508.1", "509.1c", "603.3d", "608.2b"];
+
+state {
+  card oracle "de06b33f-0793-419a-bf65-1961634af8e7" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1ef5003c-f540-4cdc-913f-7d5280ad9f62" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $blocker { owner = B; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$subject, $other] at B hold;
+  checkpoint;
+  A choose for $subject choice 0 = $blocker;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  B block [$blocker -> $other];
+}

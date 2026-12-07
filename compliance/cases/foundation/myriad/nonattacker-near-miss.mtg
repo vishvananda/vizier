@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.myriad.nonattacker_near_miss";
+case = "Myriad makes a tapped attacking copy for another opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "myriad", "multiplayer"];
+covers = ["702.116a", "508.4", "707.2", "603.7"];
+state {
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "18ae6be7-cfb6-42e3-a04e-99e9c1471ecd" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$ally] at B;
+}

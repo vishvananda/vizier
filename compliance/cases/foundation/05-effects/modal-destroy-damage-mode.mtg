@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.modal_destroy_damage_mode";
+case = "A modal damage clause deals its printed amount without executing artifact destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modal", "destroy", "artifact"];
+covers = ["115.1a", "601.2b", "601.2c", "608.2c", "701.8a"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $victim { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "f9db72dc-9a5b-48a4-a86e-7464d9a2166a" as $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$victim]; };
+}

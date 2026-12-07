@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.attached-citizen-defender-static-ability-loss";
+case = "Spider-Man No More makes the enchanted creature a 1/1 Citizen with defender and no other abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attached-citizen-defender", "Aura", "Citizen", "base-power-toughness", "defender", "ability-loss"];
+covers = ["303.4", "613.1d", "613.1e", "613.1f", "613.1g", "702.4a"];
+
+state {
+  mana A = { colorless: 1, blue: 2 };
+  card oracle "163f1fce-70c8-44e3-a679-f97d52cd1e9a" as $aura { owner = A; zone = A.hand; }
+  card oracle "2cc439e8-d112-44e6-bc5a-6e99333c519a" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ECC.rain-slicked-copse";
+case = "Rain-Slicked Copse enters tapped, makes green or blue mana, and cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Rain-Slicked Copse", "land", "enters-tapped", "mana", "cycling", "discard", "draw"];
+covers = ["106.1", "305.4", "305.6", "602.2b", "605.1a", "608.2c", "702.29a", "702.29b", "701.9a", "121.1"];
+
+state {
+  mana A = { green: 0, blue: 0, colorless: 2 };
+  card "Rain-Slicked Copse" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Rain-Slicked Copse" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Rain-Slicked Copse" as $blue_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Rain-Slicked Copse" as $cycler { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A play $entered;
+  A cast "Willow Elf" as $green_spell;
+  A cast "Fugitive Wizard" as $blue_spell;
+  A activate $cycler ability printed 2;
+}

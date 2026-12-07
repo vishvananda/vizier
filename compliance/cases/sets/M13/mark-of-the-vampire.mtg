@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.M13.mark-of-the-vampire";
+case = "Mark of the Vampire gives the enchanted creature +2/+2 and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Mark of the Vampire", "attachment", "combat", "lifelink", "power-toughness"];
+covers = ["115.1a", "120.3f", "303.4", "303.4a", "608.3b", "611.3b", "613.4c", "702.15a", "702.15b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1, colorless: 4 };
+}
+
+actions {
+  A cast "Mark of the Vampire" as $aura targeting $attacker;
+  A attack [$attacker] at B;
+}

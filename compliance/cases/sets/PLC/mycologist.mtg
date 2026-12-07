@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.PLC.mycologist";
+case = "Mycologist builds spore counters, makes a Saproling, then sacrifices it to gain two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Mycologist", "upkeep", "counter", "create-token", "sacrifice", "life-gain"];
+covers = ["122.1", "503.1", "603.1", "603.2", "603.3", "602.2b", "608.2c", "701.17a", "119.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 20; }
+  card "Mycologist" as $mycologist {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Universal Automaton" as $offering { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Mountain" as $a_draw_two { owner = A; zone = library; }
+  card "Mountain" as $a_draw_three { owner = A; zone = library; }
+  card "Mountain" as $a_draw_four { owner = A; zone = library; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  card "Mountain" as $b_draw_two { owner = B; zone = library; }
+  card "Mountain" as $b_draw_three { owner = B; zone = library; }
+  card "Mountain" as $b_draw_four { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A activate $mycologist ability printed 2 creating $new_saproling;
+  A pass priority;
+  B pass priority;
+  A activate $mycologist ability printed 3 choosing { sacrifice = $offering; };
+}

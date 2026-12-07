@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DKA.hinterland-hermit-hinterland-scourge";
+case = "Hinterland Hermit transforms after no spells, then transforms back after an opponent casts twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Hinterland Hermit", "transform", "upkeep", "spell-count"];
+covers = ["603.4", "701.27a", "701.28a", "712.8a"];
+
+state {
+  card "Mountain" as $a_draw { owner = A; zone = library; }
+  card "Swamp" as $swamp { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { spells_cast = 0; }
+  player B { spells_cast = 0; }
+  card "Hinterland Hermit // Hinterland Scourge" as $subject {
+    owner = A; controller = A; zone = battlefield; face = front;
+  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B cast "Dark Ritual" as $first;
+  B cast "Dark Ritual" as $second;
+  B attack [] at A;
+  A attack [] at B hold;
+}

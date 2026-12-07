@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.casting.spell_cast_fixed_group_modifier";
+case = "A cast trigger modifies the creatures its controller controls at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "cast", "trigger", "power-toughness", "until-end-of-turn"];
+covers = ["601.2", "603.2", "603.3", "608.2c", "611.2a", "613.4c"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "a598e6ce-21ee-49c1-989e-ee864208262f" as $djinn { owner = A; controller = A; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $ally { owner = B; controller = A; zone = battlefield; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $late;
+}

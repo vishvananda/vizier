@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.entry_threshold_canopy_vista_excludes_nonbasic_forest";
+case = "Canopy Vista does not count a Forest without the Basic supertype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Canopy Vista", "entry-replacement", "land-threshold"];
+covers = ["205.4c", "305.2", "614.12"];
+
+state {
+  card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $land { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $opponent { owner = B; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+}

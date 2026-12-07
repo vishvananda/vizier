@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.effects.aura_attaches_and_buffs";
+case = "A resolving Aura attaches to its creature target and applies its static effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "continuous-effect", "targeting", "class-template"];
+covers = ["115.1a", "303.4", "303.4a", "608.3b", "611.3b", "613.4c"];
+
+template {
+  subject @aura from "Holy Strength";
+  parameters {
+    power_change = 1; toughness_change = 2;
+    pool = { white: 1 };
+  }
+}
+
+state {
+  card @aura as $aura_spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $bear { owner = A; controller = A; zone = battlefield; }
+  mana A = %{pool};
+}
+
+actions {
+  A cast $aura_spell targeting $bear;
+}

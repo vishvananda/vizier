@@ -1,0 +1,7 @@
+legal;
+$subject.power = 3;
+$subject.toughness = 3;
+$aura.zone = battlefield;
+$created_token_1.name = "Cursed";
+battlefield.objects = [$subject, $created_token_1, $aura];
+stack.objects = [];

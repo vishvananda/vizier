@@ -1,0 +1,11 @@
+legal;
+$saga.zone = battlefield;
+$saga.name = %{back_face};
+$saga.owner = B;
+$saga.controller = A;
+$saga.power = %{power};
+$saga.toughness = %{toughness};
+$saga.tapped = false;
+$saga.subtypes = %{subtypes};
+battlefield.objects = [$saga];
+stack.objects = [];

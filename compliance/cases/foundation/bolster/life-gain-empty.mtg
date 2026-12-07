@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.bolster.life_gain_empty";
+case = "Bolster with no creatures does not cancel the preceding life gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "bolster", "counter", "choice"];
+covers = ["701.39a", "122.1", "608.2c"];
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  player A { life = 20; }
+  card oracle "87e6aabb-41f5-41d2-b662-cd09ad61a1c8" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.other_legendary_controlled_permanents_indestructible";
+case = "Avacyn's Memorial grants indestructible to other legendary permanents its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Avacyn's Memorial", "indestructible", "legendary", "continuous-effect"];
+covers = ["613.1f", "701.8a", "702.12b"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+  card oracle "a8abc5db-4e0b-488d-898a-8109690d5099" as $memorial { owner = B; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $protected { owner = B; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $opposing { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonlegendary { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wrath;
+}

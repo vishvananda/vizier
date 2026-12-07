@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.effects.activated_target_shadow_expires";
+case = "A targeted shadow grant expires at cleanup so the creature can block an ordinary attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "shadow", "duration", "cleanup", "combat"];
+covers = ["514.2", "602.2b", "611.2a", "702.28b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Dauthi Trapper" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Colossodon Yearling" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $drawn { owner = B; zone = library; }
+}
+actions {
+  A activate $subject ability printed 1 targeting $blocker;
+  A pass priority;
+  B pass priority;
+  B attack [$attacker] at A hold;
+  A block [$blocker -> $attacker];
+}

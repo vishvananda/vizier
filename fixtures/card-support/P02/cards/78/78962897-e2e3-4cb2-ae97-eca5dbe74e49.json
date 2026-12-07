@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Moaning Spirit",
+  "oracle_id": "78962897-e2e3-4cb2-ae97-eca5dbe74e49",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.P02.moaning-spirit",
+    "set.P02.moaning-spirit.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.moaning-spirit",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Spirit\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.P02.moaning-spirit.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

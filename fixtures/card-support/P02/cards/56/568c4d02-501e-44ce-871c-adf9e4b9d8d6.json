@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "River Bear",
+  "oracle_id": "568c4d02-501e-44ce-871c-adf9e4b9d8d6",
+  "collector_numbers": [
+    "144"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.P02.river-bear",
+    "set.P02.river-bear.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.P02.river-bear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Bear\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.P02.river-bear.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

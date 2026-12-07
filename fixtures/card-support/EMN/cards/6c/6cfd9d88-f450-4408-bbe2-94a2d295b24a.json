@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Falkenrath Reaver",
+  "oracle_id": "6cfd9d88-f450-4408-bbe2-94a2d295b24a",
+  "collector_numbers": [
+    "127"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.EMN.falkenrath-reaver"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EMN.falkenrath-reaver",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Vampire\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

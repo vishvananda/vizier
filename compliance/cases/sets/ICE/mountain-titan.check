@@ -1,0 +1,17 @@
+legal;
+$first.counter["+1/+1"] = 2;
+$first.power = 4;
+$first.toughness = 4;
+$second.counter["+1/+1"] = 1;
+$second.power = 3;
+$second.toughness = 3;
+$departed.zone = A.hand;
+$bounce.zone = A.graveyard;
+$wrong_color.zone = A.graveyard;
+$during.zone = A.graveyard;
+$opponent.zone = B.graveyard;
+$after.zone = A.graveyard;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

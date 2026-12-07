@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.surveil_draw_choices";
+case = "Surveil cantrips discard or keep, reorder before drawing, and use the caster library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "surveil", "composed-effect", "choice"];
+covers = ["608.2b", "608.2c", "701.25a", "121.2", "611.2a", "514.2"];
+
+state {
+  mana B = { colorless: 1, blue: 1 };
+  mana A = { blue: 3, colorless: 1 };
+  zone A.library bottom_to_top {
+    card "Swamp" as $fifth;
+    card "Mountain" as $fourth;
+    card "Island" as $third;
+    card "Forest" as $second;
+    card "Plains" as $first;
+  }
+  zone B.library bottom_to_top {
+    card "Plains" as $b_draw;
+    card "Island" as $b_second;
+    card "Forest" as $b_first;
+  }
+}
+actions {
+  A cast "Consider" as $discard;
+  A choose for $discard choice 0 = ordered [$first];
+  A cast "Consider" as $keep;
+  A choose for $keep choice 0 = ordered [];
+  A cast "Curate" as $order;
+  A choose for $order choice 0 = ordered [];
+  A choose for $order choice 0 = ordered [$fifth, $fourth];
+  A pass priority;
+  B cast "Curate" as $all;
+  B choose for $all choice 0 = ordered [$b_first, $b_second];
+}

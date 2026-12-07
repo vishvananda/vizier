@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Eviscerate",
+  "oracle_id": "c3a89c67-1931-4d42-98c8-94a40cfd046e",
+  "collector_numbers": [
+    "91"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_allows_regeneration",
+    "foundation.effects.destroy_creature_indestructible",
+    "foundation.effects.destroy_creature_instant",
+    "foundation.effects.destroy_creature_prohibits_regeneration",
+    "foundation.effects.destroy_creature_rejects_hand",
+    "foundation.effects.destroy_creature_rejects_noncreature",
+    "foundation.effects.destroy_creature_sorcery",
+    "foundation.effects.destroy_creature_target_leaves"
+  ],
+  "set_cases": [
+    "set.DOM.eviscerate"
+  ]
+}

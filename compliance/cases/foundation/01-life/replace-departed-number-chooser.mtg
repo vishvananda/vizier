@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.life.replace_departed_number_chooser";
+case = "A departed number chooser and their replacement are replaced without cancelling resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "multiplayer", "concession", "choice", "Shapeshifter", "persistence:replace-number-chooser"];
+covers = ["104.3a", "800.4a", "800.4g", "800.4h", "608.2c", "609.3"];
+
+state {
+  player C { life = 20; }
+  player D { life = 20; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, C, D, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Shapeshifter" as $shape { owner = A; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  A pass priority;
+  checkpoint;
+  B concede;
+  checkpoint;
+  C choose for $shape choice 0 = D;
+  checkpoint;
+  D concede;
+  checkpoint;
+  C choose for $shape choice 0 = A;
+  checkpoint;
+  A variables x = 5;
+}

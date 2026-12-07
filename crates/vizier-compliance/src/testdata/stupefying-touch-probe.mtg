@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.TOR.stupefying-touch";
+case = "Stupefying Touch draws on entry and prevents the enchanted creature from activating an ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Stupefying Touch", "aura", "enters-draw", "activated-ability-restriction"];
+covers = ["303.4", "603.2", "608.2c", "602.1"];
+
+definitions {
+  card @regenerator {
+    name = "Stupefying Touch Test Creature";
+    types = [creature];
+    power = 2;
+    toughness = 2;
+    abilities { activated self_regenerate { mana_cost = [colored black 1]; } }
+  }
+  card @drawn { name = "Stupefying Touch Drawn Card"; types = [artifact]; }
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1, black: 1 };
+  card "Stupefying Touch" as $touch { owner = A; controller = A; zone = A.hand; }
+  card @regenerator as $creature { owner = A; controller = A; zone = battlefield; }
+  card @drawn as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $touch as $aura targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $creature ability printed 1;
+}

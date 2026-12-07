@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Meeting of Minds",
+  "oracle_id": "3b91dc3e-46ef-4a68-829f-ef7d79598cf7",
+  "collector_numbers": [
+    "66"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.convoke_casts_instant",
+    "foundation.mana.convoke_color_mismatch",
+    "foundation.mana.convoke_combines_mana_and_creature",
+    "foundation.mana.convoke_pays_colored_cost",
+    "foundation.mana.convoke_tapped_helper_unavailable"
+  ],
+  "set_cases": [
+    "set.MOM.meeting-of-minds"
+  ]
+}

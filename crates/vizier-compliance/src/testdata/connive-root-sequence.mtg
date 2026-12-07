@@ -1,0 +1,37 @@
+compliance = 3;
+id = "foundation.effects.connive_x_subset";
+case = "A generic X-target connive spell gives each creature its own discard result, then phases out only the chosen subset";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "connive", "phasing", "multi-target", "variable-cost"];
+covers = ["107.3", "115.1a", "608.2c", "701.50a", "702.26b"];
+
+definitions {
+  card @spell {
+    name = "Generic X Connive Plan";
+    mana_cost = [variable 1, generic 1, colored blue 1]; colors = [blue]; types = [instant];
+    oracle_text = "Each of X target creatures you control connive. You may have any number of them phase out.";
+  }
+}
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card @spell as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $second { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card "Maze of Ith" as $land;
+    card "Urza's Bauble" as $nonland;
+  }
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$first, $second];
+    variable x = 2;
+  };
+  A choose for $spell choice 0 = $nonland;
+  A choose for $spell choice 0 = $land;
+  A choose for $spell choice 0 = [$first];
+}

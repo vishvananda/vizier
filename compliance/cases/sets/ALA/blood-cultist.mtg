@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.ALA.blood-cultist";
+case = "Blood Cultist grows once for a creature it repeatedly damaged before another source kills it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Blood Cultist", "activated-ability", "damage", "death", "triggered-ability", "counter"];
+covers = ["120.1", "120.3", "302.6", "603.2", "608.2c", "704.5g", "122.1"];
+
+state {
+  mana A = { red: 2 };
+  card "Blood Cultist" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seeker of Skybreak" as $untapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seagraf Skaab" as $unmarked { owner = B; controller = B; zone = battlefield; }
+  card "Blood Cultist" as $cultist {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Seagraf Skaab" as $target {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $cultist ability printed 1 choosing {
+    target_group 1 = [$target];
+  };
+  A activate $untapper ability printed 1 targeting $cultist;
+  A activate $cultist ability printed 1 targeting $target;
+  A cast "Lightning Bolt" as $unmarked_blast targeting $unmarked;
+  A cast "Lightning Bolt" as $blast targeting $target;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M3C.cayth-famed-mechanist";
+case = "Cayth grants a second Fabricate 1 choice that can make a Servo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "foundation", "fabricate", "entry", "counters", "servo"];
+covers = ["702.123a", "702.123b", "603.2", "608.2c", "400.7"];
+state {
+  card oracle "d18a014e-16a0-4641-9546-ff3729437eed" as $cayth { owner = A; controller = A; zone = battlefield; }
+  card oracle "b5f35577-3d94-4835-bfca-3090cb0c63ff" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 2, white: 1 };
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = ordered [2, 1];
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = false;
+}

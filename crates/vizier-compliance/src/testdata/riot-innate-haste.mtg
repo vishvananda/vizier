@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.riot.innate_haste_counter";
+case = "Riot innate-haste-counter chooses counters or permanent haste before entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "riot", "as-enters", "persistence:riot-innate-haste-counter"];
+covers = ["302.6", "614.1c", "702.136a", "702.136b"];
+
+definitions {
+  card @subject { name = "Generic Riot Subject"; types = [creature]; power = 2; toughness = 3; oracle_text = "Riot\nHaste"; }
+}
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 1;
+  checkpoint;
+  A attack [$subject] at B hold;
+  A pass priority; B pass priority;
+}

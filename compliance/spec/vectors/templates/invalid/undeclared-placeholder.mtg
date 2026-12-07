@@ -1,0 +1,29 @@
+compliance = 4;
+id = "foundation.vectors.pump_by_bonus";
+case = "A pump subject gives its bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "vector"];
+covers = ["602.2b"];
+
+template {
+  subject @pumper;
+  parameters { bonus = 1; cost = 2; }  # the generic subject's values
+}
+
+definitions {
+  card @pumper {
+    name = "Generic Pumper";
+    types = [creature]; power = 2; toughness = 2;
+  }
+}
+
+state {
+  card @pumper as $pumper { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: %{missing} };
+}
+
+actions {
+  A activate $pumper ability printed 1;
+}

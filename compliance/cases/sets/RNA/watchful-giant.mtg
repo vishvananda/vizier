@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.RNA.watchful-giant";
+case = "Watchful Giant creates a white Human when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Watchful Giant", "creature", "enters-the-battlefield", "create-token", "human"];
+covers = ["111.1", "111.2", "603.2", "608.2c"];
+
+state {
+  card "Watchful Giant" as $subject { owner = A; zone = A.hand; }
+  mana A = { white: 6 };
+}
+
+actions {
+  A cast $subject;
+}

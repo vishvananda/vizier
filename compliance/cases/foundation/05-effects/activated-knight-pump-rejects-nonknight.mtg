@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.effects.activated_knight_pump_rejects_nonknight";
+case = "A subtype-constrained activated pump refuses a creature with another subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "target", "subtype", "restriction"];
+covers = ["115.1c", "602.2b"];
+state {
+  card "Zhalfirin Commander" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 2, colorless: 1 };
+}
+actions {
+  A activate $source ability printed 2 targeting $target;
+}

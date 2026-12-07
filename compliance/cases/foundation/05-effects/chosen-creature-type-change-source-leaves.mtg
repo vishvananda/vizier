@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.chosen_creature_type_change_source_leaves";
+case = "An activation whose source leaves before resolution does not change another object";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "creature-type", "continuous"];
+covers = ["205.3d", "205.3m", "611.2a", "613.1d"];
+
+state {
+  card "Mistform Stalker" as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Border Guard" as $neighbor { owner = A; controller = A; zone = battlefield; }
+  card "Border Guard" as $opponent { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 5, black: 2 };
+}
+actions {
+  A activate $subject ability printed 1 hold;
+  A cast "Bilbo's Deadly Slice" as $remove targeting $subject;
+  A choose for $subject choice 0 = Elf;
+}

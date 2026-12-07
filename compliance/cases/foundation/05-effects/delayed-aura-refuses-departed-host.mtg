@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.delayed_aura_refuses_departed_host";
+case = "A delayed Aura stays in the graveyard when its returned host leaves before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "set:THS", "Gift of Immortality", "aura", "death-trigger", "delayed-trigger", "return", "attachment"];
+covers = ["303.4", "603.6c", "603.7", "608.2c", "700.4"];
+
+# Recipient impact: new typed Aura return action and delayed host capture; canonical owners
+# are delayed_aura_return, return_with_counter and return_target_and_auras.
+# Local paired recipient proof: vizier-compliance::attached_return_packet_tests.
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_draw { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 2, colorless: 8, blue: 1, black: 4, green: 1 };
+}
+
+actions {
+  A cast oracle "2c11c72f-5b04-47d8-bdf8-8d9d197ebc1b" as $gift targeting $host;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $host;
+  A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

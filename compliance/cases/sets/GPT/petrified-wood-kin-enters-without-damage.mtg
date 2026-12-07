@@ -1,0 +1,16 @@
+compliance = 5;
+id = "set.GPT.petrified-wood-kin-enters-without-damage";
+case = "Petrified Wood-Kin enters with no counters before any opponent takes damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT"];
+covers = ["614.12", "702.54b"];
+
+state {
+  mana A = { green: 1, colorless: 6 };
+  card oracle "3bc9649c-4350-4c6a-8441-dc76a5f833af" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $subject;
+}

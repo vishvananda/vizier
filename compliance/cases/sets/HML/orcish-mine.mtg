@@ -1,0 +1,40 @@
+compliance = 3;
+id = "set.HML.orcish-mine";
+case = "Orcish Mine counts down on upkeep and when its enchanted land is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Orcish Mine", "aura", "land", "ore counters", "upkeep", "tap", "destroy", "damage"];
+covers = ["303.4", "603.2", "603.6a", "701.5a", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Orcish Mine" as $mine { owner = A; zone = A.hand; }
+  card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
+  mana B = { blue: 2 };
+  mana A = { red: 2, colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $mine targeting $land;
+  A pass priority;
+  B activate $land ability printed 1;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast "Twiddle" as $untap_one targeting $land;
+  B choose for $untap_one choice 0 = untap;
+  A pass priority;
+  B activate $land ability printed 1;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast "Twiddle" as $untap_two targeting $land;
+  B choose for $untap_two choice 0 = untap;
+  A pass priority;
+  B activate $land ability printed 1;
+  B pass priority;
+  A pass priority;
+  A cast "Demystify" as $remove targeting $mine;
+}

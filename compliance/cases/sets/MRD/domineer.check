@@ -1,0 +1,9 @@
+legal;
+$aura.zone = battlefield;
+$target.controller = A;
+$target.card_types = ["Artifact", "Creature"];
+stack.objects = [];
+$restored.controller = B;
+$restored.power = 3;
+$restored.toughness = 4;
+$removed_aura.zone = A.graveyard;

@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.M12.devouring-swarm";
+case = "Devouring Swarm sacrifices another creature to get +1/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Devouring Swarm", "flying", "activated-ability", "sacrifice", "duration"];
+covers = ["602.2b", "608.2c", "611.2a", "701.21a", "702.9a"];
+
+state {
+  card "Devouring Swarm" as $swarm {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $food { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+  mana B = { green: 1, colorless: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast "Aggressive Urge" as $probe targeting $swarm hold;
+  B pass priority;
+  A pass priority;
+  A activate $swarm ability printed 2 choosing { sacrifice = $food; };
+  A pass priority;
+  B pass priority;
+  A attack [$swarm] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

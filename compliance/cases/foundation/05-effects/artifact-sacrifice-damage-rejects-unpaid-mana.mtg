@@ -1,0 +1,15 @@
+compliance = 5;
+id = "foundation.effects.artifact_sacrifice_damage_rejects_unpaid_mana";
+case = "Sacrificing an artifact does not replace the activation mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "targeting", "illegal"];
+covers = ["115.1a", "602.2b", "601.2h", "701.17a"];
+
+state {
+  card oracle "2b154d55-37dd-4e5f-aa99-d4bc547cdec0" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 0 };
+}
+actions { A activate $source ability printed 2 targeting B choosing { sacrifice = $prop; }; }

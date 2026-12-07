@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.knight-of-the-new-coalition";
+case = "Knight of the New Coalition creates a vigilant white-blue Knight when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Knight of the New Coalition", "vigilance", "enters-the-battlefield", "create-token"];
+covers = ["111.1", "111.2", "508.1f", "603.2", "608.2c", "702.20a"];
+
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $body_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $token_haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30ab812f-a055-4c68-ad81-9dd23e38827f" as $knight { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $knight;
+  A activate $body_haste ability printed 1 targeting $knight;
+  A activate $token_haste ability printed 1 targeting $created_token_1;
+  A attack [$knight, $created_token_1] at B;
+}

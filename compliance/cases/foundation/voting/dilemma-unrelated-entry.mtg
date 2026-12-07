@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.voting.dilemma-unrelated-entry";
+case = "An unrelated creature entering does not start the source entry ballot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["council-s-dilemma", "voting", "counters", "life", "tokens"];
+covers = ["207.2c", "701.32", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $prop { owner = A; zone = hand; }
+ card oracle "189b7c2b-81df-41c3-94ae-6b32dbd48cec" as $subject { owner = A; controller = A; zone = battlefield; } }
+actions {
+  A cast $prop;
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Lumengrid Gargoyle",
+  "oracle_id": "1070ede7-c81d-4c77-a1a9-6f243432a640",
+  "collector_numbers": [
+    "112"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.CMR.lumengrid-gargoyle",
+    "set.CMR.lumengrid-gargoyle.flying",
+    "set.MBS.lumengrid-gargoyle",
+    "set.MBS.lumengrid-gargoyle.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MBS.lumengrid-gargoyle",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 4,
+        "subtypes": "[\"Gargoyle\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.MBS.lumengrid-gargoyle.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

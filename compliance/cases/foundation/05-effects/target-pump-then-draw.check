@@ -1,0 +1,9 @@
+legal;
+$spell.zone = A.graveyard;
+$target.power = %{2 + power_change};
+$target.toughness = %{2 + toughness_change};
+$draw.zone = A.hand;
+$reserve.zone = A.library;
+$opponent_library.zone = B.library;
+A.cards_drawn = 1;
+stack.objects = [];

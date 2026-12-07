@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GTC.tin-street-market";
+case = "Tin Street Market grants its enchanted land a tap and discard ability that draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Tin Street Market", "aura", "granted-ability", "discard", "draw"];
+covers = ["303.4", "611.3b", "602.2b", "701.8a"];
+
+
+state {
+  mana A = { red: 1, colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $discard { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast oracle "5102b7c8-6886-4004-9992-416d22b4fce7" as $market targeting $land;
+  A activate $land ability printed 2 choosing { discard = $discard; };
+}

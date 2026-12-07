@@ -1,0 +1,14 @@
+legal;
+$normal.zone = A.graveyard;
+$awaken.zone = A.graveyard;
+$draw1.zone = A.hand;
+$draw2.zone = A.hand;
+$draw3.zone = A.hand;
+$draw4.zone = A.hand;
+$land.card_types = ["Artifact", "Creature", "Land"];
+$land.subtypes = ["Elemental", "Forest", "Mountain", "Plains"];
+$land.counter["+1/+1"] = 4;
+$land.power = 4;
+$land.toughness = 4;
+B.life = 16;
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.life_drain_cantrip_sequence";
+case = "Drain and draw resolve as one spell, draw for the caster, and survive self-targeted life loss at one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "spell", "life-loss", "life-gain", "draw", "state-based-action"];
+covers = ["119.3", "121.2a", "608.2c", "704.3", "704.5a"];
+
+state {
+  player A { life = 1; }
+  player B { life = 20; }
+  mana A = { black: 2, colorless: 4 };
+  card "Bloodthirsty Aerialist" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Last Caress" as $self { owner = A; zone = hand; }
+  card "Last Caress" as $opponent { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $kept;
+    card "Urza's Bauble" as $second_draw;
+    card "Urza's Bauble" as $first_draw;
+  }
+}
+actions {
+  A cast $self targeting A;
+  A cast $opponent targeting B;
+}

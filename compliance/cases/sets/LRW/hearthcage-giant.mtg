@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.LRW.hearthcage-giant";
+case = "Hearthcage Giant creates Elementals and sacrifices one to give a Giant +3/+1 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Hearthcage Giant", "enters", "create-token", "activated-ability", "sacrifice", "until-end-of-turn"];
+covers = ["111.1", "603.2", "602.2b", "608.2c", "611.3b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, red: 2 };
+  card "Hearthcage Giant" as $giant { owner = A; controller = A; zone = hand; }
+  card "Flamekin Brawler" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $giant;
+  A activate $giant ability printed 2 targeting $giant choosing { sacrifice = $fodder; };
+  A pass priority;
+  B pass priority;
+}

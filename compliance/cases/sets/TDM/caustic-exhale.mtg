@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.TDM.caustic-exhale";
+case = "Caustic Exhale beholds a hand Dragon and applies its temporary penalty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Caustic Exhale", "behold"];
+covers = ["701.4", "601.2b", "601.2f", "601.2h"];
+state {
+  card "Caustic Exhale" as $subject { owner = A; zone = hand; }
+  card "Shivan Dragon" as $dragon { owner = A; zone = hand; }
+  card "Armored Wolf-Rider" as $target { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [$target]; sacrifice = $dragon; };
+}

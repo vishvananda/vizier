@@ -1,0 +1,9 @@
+legal;
+$spell.zone = A.graveyard;
+$borrowed.zone = battlefield;
+$borrowed.controller = A;
+$borrowed.tapped = false;
+$borrowed.power = 2;
+$other.zone = exile;
+battlefield.objects = [$borrowed];
+stack.objects = [];

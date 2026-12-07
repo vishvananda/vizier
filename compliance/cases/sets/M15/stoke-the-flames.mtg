@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.M15.stoke-the-flames";
+case = "Stoke the Flames convokes four creatures per spell to deal exactly 4 damage to a player and a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Stoke the Flames", "convoke", "damage", "any-target"];
+covers = ["601.2h", "608.2c", "702.51", "120.1a", "119.4"];
+
+state {
+  card "Dwarven Trader" as $red_helper { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $red_helper2 { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $generic_helper { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $generic_helper2 { owner = A; controller = A; zone = battlefield; }
+  card "Colossapede" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $second_red { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second_red2 { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second_generic { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $second_generic2 { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A cast "Stoke the Flames" as $spell targeting B;
+  A pass priority;
+  B cast "Stoke the Flames" as $second_spell targeting $target;
+}

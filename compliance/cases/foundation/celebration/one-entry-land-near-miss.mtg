@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.celebration.one-entry-land-near-miss";
+case = "One multitype entrant and a land do not enable celebration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "celebration", "entry-history"];
+covers = ["207.2c", "603.4", "613.1f", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Armory Mice" as $mice { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card "Grand Ball Guest" as $guest { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card "Gallant Pie-Wielder" as $pie { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card "Memnite" as $multitype { owner = A;  zone = hand; }
+  card "Wastes" as $land { owner = A;  zone = hand; }
+}
+actions {
+  A cast $multitype;
+  A play $land;
+  A attack [$pie] at B;
+}

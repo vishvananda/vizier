@@ -1,0 +1,33 @@
+compliance = 3;
+id = "foundation.turn.upkeep_optional_payment_last_payer_departs";
+case = "The last payer departs after two declines and both nonpayers take damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "boundary:recipient-root-order", "optional-payment", "multiplayer", "persistence:all-player-payment-last-payer-departure"];
+covers = ["101.4", "118.3", "120.3a", "608.2c", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  mana A = { black: 1 };
+  mana B = { black: 1 };
+  mana C = { colorless: 3 };
+  card "Island" as $library_a { owner = A; zone = library; }
+  card "Island" as $library_b { owner = B; zone = library; }
+  card "Island" as $library_c { owner = C; zone = library; }
+  card "Lim-Dûl's Hex" as $hex { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A payment cancel;
+  B payment cancel;
+  checkpoint;
+  C concede;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.buyback.life_paid";
+case = "Buyback life_paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "buyback", "life-payment", "casting", "resolution"];
+covers = ["119.4", "601.2b", "601.2f", "702.27"];
+
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  card oracle "37de575d-15d4-42a2-a3d2-3855fb6ab110" as $subject { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [$victim]; choice 0 = true; };
+}

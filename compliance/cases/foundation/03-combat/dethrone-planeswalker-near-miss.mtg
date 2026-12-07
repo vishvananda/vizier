@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.combat.dethrone_planeswalker_near_miss";
+case = "Attacking a planeswalker does not attack its life-leading controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "dethrone", "combat", "trigger"];
+covers = ["508.1", "603.2", "702.105a", "702.105b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "f4b8e856-17a9-44db-bce6-312a6bd2af32" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $walker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject -> $walker] at B hold;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.M19.aggressive-mammoth";
+case = "Aggressive Mammoth tramples alongside another creature you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+# Existing owners: vizier-content-magic-compiler Oracle lowering; vizier-magic continuous grants/combat.
+# Composition proof: set.M19.aggressive-mammoth; boundary proof: foundation.effects.other_controller_trample_ends_on_departure.
+# No representation or continuation changes; recipient support remains unverified.
+# Native evidence does not establish PlayerView admission.
+tags = ["set:M19", "trample", "other"];
+covers = ["604.1", "611.3b", "702.19b"];
+
+state {
+  player B { life = 20; }
+  card "Aggressive Mammoth" as $mammoth { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $ally { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $source_blocker { owner = B; zone = battlefield; }
+}
+actions {
+  A attack [$mammoth, $ally] at B hold;
+  B block [$blocker -> $ally, $source_blocker -> $mammoth];
+  A assign combat_damage from $mammoth = [$source_blocker: 1, B: 7];
+  A assign combat_damage from $ally = [$blocker: 1, B: 1];
+}

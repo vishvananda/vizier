@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "name": "Metathran Zombie",
+  "oracle_id": "c631887c-e157-4a95-8a59-08a44854d07f",
+  "collector_numbers": [
+    "63"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.INV.metathran-zombie",
+    "set.INV.metathran-zombie.activated-regenerate"
+  ],
+  "instances": [
+    {
+      "case_id": "set.INV.metathran-zombie",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 1,
+        "subtypes": "[\"Metathran\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.INV.metathran-zombie.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1 }",
+        "position": 1
+      }
+    }
+  ]
+}

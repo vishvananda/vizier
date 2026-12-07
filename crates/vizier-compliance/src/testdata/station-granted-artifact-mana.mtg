@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.station.static_striation";
+case = "A station striation grants mana abilities to other artifacts only at its charge threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "station", "charge counter"];
+covers = ["702.184a", "721.2a", "721.2b"];
+
+definitions {
+  card @ship { name = "Generic Station Card"; types = [artifact]; oracle_text = "Station\n2+ | All artifacts have \"{T}: Add {G}.\""; }
+  card @green_creature { name = "Generic Green Creature"; mana_cost = [colored green 1]; colors = [green]; types = [creature]; power = 1; toughness = 1; }
+  card @consumer { name = "Generic Granted Mana Artifact"; types = [artifact]; }
+  card @pilot { name = "Generic Station Pilot"; types = [creature]; power = 2; toughness = 4; }
+}
+
+state {
+  card @ship as $ship { owner = A; controller = A; zone = battlefield; }
+  card @pilot as $pilot { owner = A; controller = A; zone = battlefield; }
+  card @consumer as $consumer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $ship ability printed 1 choosing { sacrifice = $pilot; };
+  A activate $consumer ability printed 1;
+  A cast @green_creature as $creature;
+}

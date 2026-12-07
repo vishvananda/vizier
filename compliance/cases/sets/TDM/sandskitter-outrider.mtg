@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.TDM.sandskitter-outrider";
+case = "Sandskitter Outrider has menace and both Endure 2 choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sandskitter Outrider", "menace", "endure", "choice", "Spirit"];
+covers = ["509.1b", "608.2c", "701.63a", "701.63b", "702.111a"];
+
+state {
+  card "Sandskitter Outrider" as $counter_branch { owner = A; zone = A.hand; }
+  card "Sandskitter Outrider" as $token_branch { owner = A; zone = A.hand; }
+  card "Sandskitter Outrider" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kraken Hatchling" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 8 };
+}
+
+actions {
+  A cast $counter_branch;
+  A choose for $counter_branch choice 0 = true;
+  A cast $token_branch;
+  A choose for $token_branch choice 0 = false;
+  A attack [$attacker] at B hold;
+  B block [$first -> $attacker, $second -> $attacker];
+  A pass priority;
+  B pass priority;
+}

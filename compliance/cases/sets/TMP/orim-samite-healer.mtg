@@ -1,0 +1,43 @@
+compliance = 3;
+id = "set.TMP.orim-samite-healer";
+case = "Orim protects a creature, player and planeswalker with independent shields that deplete after three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Orim, Samite Healer", "activated-ability", "damage-prevention", "any-target", "duration"];
+covers = ["120.3", "602.2b", "608.2c", "615.1a", "615.7", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Orim, Samite Healer" as $orim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Orim, Samite Healer" as $other_orim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Cancrix" as $patient { owner = B; controller = B; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+  card "Lightning Bolt" as $blast { owner = B; controller = B; zone = hand; }
+  mana A = { blue: 1 };
+  mana B = { red: 7 };
+}
+
+actions {
+  A activate $orim ability printed 1 targeting $patient;
+  A pass priority;
+  B cast "Shock" as $partial targeting $patient;
+  A pass priority;
+  B cast $blast as $damage targeting $patient;
+  A pass priority;
+  B cast "Shock" as $depleted targeting $patient;
+  A pass priority;
+  B activate $other_orim ability printed 1 targeting A;
+  A pass priority;
+  B cast "Shock" as $player_partial targeting A;
+  A pass priority;
+  B cast "Lightning Bolt" as $player_depleted targeting A;
+  A cast "Twiddle" as $untap targeting $orim;
+  A choose for $untap choice 0 = untap;
+  A activate $orim ability printed 1 targeting $walker;
+  A pass priority;
+  B cast "Lightning Bolt" as $walker_prevented targeting $walker;
+  A pass priority;
+  B cast "Shock" as $walker_depleted targeting $walker;
+}

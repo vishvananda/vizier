@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DIS.simic-growth-chamber";
+case = "Simic Growth Chamber enters tapped, returns a land its controller controls, and produces green and blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Simic Growth Chamber", "land", "enters-tapped", "triggered-ability", "return-to-hand", "mana", "green", "blue"];
+covers = ["106.4", "305.2", "305.4", "603.2", "605.1a"];
+
+state {
+  mana A = { blue: 1 };
+  card "Urza's Bauble" as $witness { owner = A; zone = A.graveyard; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Simic Growth Chamber" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Simic Growth Chamber" as $source { owner = B; controller = A; zone = battlefield; tapped = false; }
+  card "Auroral Procession" as $proof_spell { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $proof_spell targeting $witness;
+  A cast "Reach Through Mists" as $draw_spell targeting A;
+  A play $entering;
+  A pass priority;
+  B pass priority;
+  A choose for $entering choice 0 = $source;
+}

@@ -1,0 +1,10 @@
+legal;
+$created_token_1.zone = battlefield;
+$created_token_1.owner = A;
+$created_token_1.controller = A;
+$created_token_1.name = "Clue Token";
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.colors = [];
+battlefield.objects = [$subject, $created_token_1];
+stack.objects = [];

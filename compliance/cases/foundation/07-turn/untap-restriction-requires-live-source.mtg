@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.turn.untap_restriction_requires_live_source";
+case = "A static untap restriction stops applying outside the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "static-ability", "turn", "untap-step", "zone"];
+covers = ["502.3", "604.2", "611.3b"];
+
+
+state {
+  card "Meekstone" as $restriction {
+    owner = A; zone = graveyard;
+  }
+  card "Giant Octopus" as $large {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $attacker_a {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Gray Ogre" as $attacker_b {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Mountain" as $draw_card {
+    owner = B; zone = library;
+  }
+}
+
+actions {
+  A attack [$attacker_a] at B;
+  B attack [$attacker_b] at A;
+}

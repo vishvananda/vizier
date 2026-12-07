@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.ROE.eel-umbra";
+case = "Eel Umbra enchants creatures, grants its printed bonus, and replaces destruction with Aura destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "umbra-armor", "replacement", "destroy"];
+covers = ["303.4", "614.1a", "702.89", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 4, black: 1, red: 1 };
+  card "Colossodon Yearling" as $host { owner = A; controller = A; zone = battlefield; damage = 1; controlled_since = before_current_turn; }
+  card "Eel Umbra" as $armor { owner = A; zone = hand; }
+  card "Eel Umbra" as $remaining { owner = A; zone = hand; };
+  card "Colossodon Yearling" as $boosted { owner = A; controller = A; zone = battlefield; };
+}
+
+actions {
+  A cast $armor targeting $host;
+  B pass priority;
+  A cast $remaining targeting $boosted;
+  B pass priority;
+  A cast "Terminate" as $remove targeting $host;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.activated_graveyard_exile_departed";
+case = "Steamclaw cannot exile the new incarnation of a card that returned to the same graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "graveyard", "targeting", "exile", "boundary:recipient-root-order", "persistence:activated-graveyard-exile-departed"];
+covers = ["115.1c", "400.7", "602.2b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3 };
+  mana B = { colorless: 5, red: 1 };
+  card oracle "8cbc0fa4-4f62-47e1-90dc-c21d2682a493" as $steamclaw { owner = A; controller = A; zone = battlefield; }
+  card oracle "ef7b11ab-24e7-4e7c-91a7-920bade6e60b" as $shredder { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = B.graveyard; }
+}
+actions {
+  A activate $steamclaw ability printed 1 targeting $bolt hold;
+  A pass priority;
+  B activate $shredder ability printed 2 targeting $bolt hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

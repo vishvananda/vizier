@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.combat.block_power_tax_cancel_unpayable";
+case = "A defender can cancel an unpayable block proposal and declare a free block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "payment", "boundary:recipient-root-order", "persistence:block-power-tax-cancel-unpayable"];
+covers = ["509.1", "509.1d", "509.1f"];
+
+state {
+  card "Centaur Courser" as $large { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $small { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Hipparion" as $blocker { counters = {"+1/+0": 1, "-0/-1": 1}; owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$large, $small] at B hold;
+  B block [$blocker -> $large];
+  checkpoint;
+  B payment cancel;
+  B block [$blocker -> $small];
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "name": "Wheel of Fortune",
+  "oracle_id": "a8abd966-de7b-46a3-8ac7-8747ab35653a",
+  "collector_numbers": [
+    "185"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.each_player_discards_hand_then_draws",
+    "foundation.effects.each_player_hand_reset_short_library"
+  ],
+  "set_cases": [
+    "set.2ED.wheel_of_fortune_resets_hands"
+  ]
+}

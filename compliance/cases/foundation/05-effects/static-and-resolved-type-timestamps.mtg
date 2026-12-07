@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.static_and_resolved_type_timestamps";
+case = "A static type change applies between earlier and later resolved type changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "layer-order", "boundary:recipient-root-order"];
+covers = ["613.1d", "613.7", "613.7a", "613.7b"];
+
+state {
+  card oracle "b4e57fba-5fa3-4fd5-8f0a-7b61593ade72" as $early_vane { owner = A; controller = A; zone = battlefield; }
+  card oracle "b4e57fba-5fa3-4fd5-8f0a-7b61593ade72" as $late_vane { owner = A; controller = A; zone = battlefield; }
+  card oracle "599247f2-7f88-40ab-be08-e284e5f231d9" as $melting { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $early_land { owner = A; controller = A; zone = battlefield; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $late_land { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 7 };
+}
+
+actions {
+  A activate $early_vane ability printed 2 targeting $early_land;
+  A cast $melting;
+  A activate $late_vane ability printed 2 targeting $late_land;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.entry_clue_pays_to_draw";
+case = "The Clue from Forecasting Fortune Teller can be sacrificed to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entry", "create-token", "clue", "draw"];
+covers = ["111.10f", "118.6", "602.2b", "603.2"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card "Forecasting Fortune Teller" as $source { owner = A; zone = A.hand; }
+  card "Urza's Bauble" as $kept { owner = A; zone = A.hand; }
+  card "Forest" as $drawn { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $source;
+  A activate $created_token_1 ability printed 1;
+  A pass priority; B pass priority;
+}

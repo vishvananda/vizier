@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.RAV.ivy-dancer";
+case = "Ivy Dancer gives an attacker forestwalk through the defending player's Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Ivy Dancer", "activated-ability", "forestwalk", "combat", "until-end-of-turn"];
+covers = ["508.1", "509.1b", "602.2b", "608.2c", "611.2a", "702.14a", "702.14b"];
+
+state {
+  card "Ivy Dancer" as $dancer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sanctuary Cat" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Forest" as $forest { owner = B; controller = B; zone = battlefield; }
+  card "Trained Jackal" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $dancer ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

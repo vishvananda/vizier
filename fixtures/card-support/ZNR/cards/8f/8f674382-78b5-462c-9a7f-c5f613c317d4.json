@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Nahiri's Binding",
+  "oracle_id": "8f674382-78b5-462c-9a7f-c5f613c317d4",
+  "collector_numbers": [
+    "29"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.auras.permanent_lock_creature_walker_rejects_artifact",
+    "foundation.auras.permanent_lock_creature_walker_targets",
+    "foundation.auras.permanent_lock_rejects_attack",
+    "foundation.auras.permanent_lock_rejects_block",
+    "foundation.auras.permanent_lock_rejects_loyalty",
+    "foundation.effects.attached_creature_lock_rejects_activation"
+  ],
+  "set_cases": [
+    "set.ZNR.nahiri-s-binding"
+  ]
+}

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "set.FIN.cloudbound-moogle";
+case = "Cloudbound Moogle's entry counter targets another creature and Plainscycling finds a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Cloudbound Moogle", "flying", "enters-battlefield", "counter", "plainscycling"];
+covers = ["115.1d", "122.1", "603.2", "608.2b", "702.29d", "701.23a", "701.24a"];
+
+definitions {
+  card @flyer { name = "Generic Harmless Sturdy Flyer"; types = [creature]; power = 0; toughness = 20; abilities { keyword flying; } }
+  card @target {
+    name = "Cloudbound Moogle Counter Target";
+    types = [creature];
+    power = 1;
+    toughness = 2;
+  }
+  card @plains { name = "Cloudbound Plains"; types = [land]; subtypes = [plains]; }
+  card @other { name = "Cloudbound Island"; types = [land]; subtypes = [island]; }
+}
+
+state {
+  card "Cloudbound Moogle" as $flying_blocker { owner = B; controller = B; zone = battlefield; }
+  card @flyer as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, colorless: 5 };
+  card "Cloudbound Moogle" as $entrant { owner = A; controller = A; zone = hand; }
+  card "Cloudbound Moogle" as $cycler { owner = A; controller = A; zone = hand; }
+  card @target as $target { owner = A; controller = A; zone = battlefield; }
+  card @plains as $plains { owner = A; zone = library; }
+  card @other as $other { owner = A; zone = library; }
+}
+
+actions {
+  A cast $entrant;
+  A choose for $entrant choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $cycler ability printed 3;
+  A choose for $cycler choice 0 = $plains;
+  A attack [$flyer] at B hold;
+  B block [$flying_blocker -> $flyer];
+}

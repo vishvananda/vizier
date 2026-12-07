@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DSK.bear-trap";
+case = "Bear Trap flashes in and sacrifices itself to deal three damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Bear Trap", "flash", "artifact", "tap", "sacrifice", "damage", "target-creature"];
+covers = ["601.3", "602.2b", "608.2c", "701.17a", "702.8"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { colorless: 4 };
+  card "Bear Trap" as $trap { owner = A; controller = A; zone = hand; }
+  card "Ancient Carp" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $trap;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $trap ability printed 2 targeting $target;
+}

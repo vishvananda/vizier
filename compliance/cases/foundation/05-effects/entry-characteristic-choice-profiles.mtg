@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.entry_characteristic_choice_profiles";
+case = "An entry-characteristic choice applies exactly one reusable copiable profile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "copiable-values", "enters-battlefield", "power-toughness", "replacement-effect", "persistence:entry-characteristics"];
+covers = ["707.2", "614.1c", "614.12"];
+
+state {
+  mana A = { colorless: 8 };
+  card "Primal Clay" as $solid { owner = A; controller = A; zone = hand; }
+  card "Primal Clay" as $flying { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $solid;
+  checkpoint;
+  A choose for $solid choice 0 = 1;
+  A cast $flying;
+  A choose for $flying choice 0 = 2;
+}

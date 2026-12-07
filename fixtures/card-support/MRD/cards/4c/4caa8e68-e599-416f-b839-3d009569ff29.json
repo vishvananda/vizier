@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Alpha Myr",
+  "oracle_id": "4caa8e68-e599-416f-b839-3d009569ff29",
+  "collector_numbers": [
+    "142"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.MRD.alpha-myr"
+  ],
+  "instances": [
+    {
+      "case_id": "set.MRD.alpha-myr",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 2,
+        "subtypes": "[\"Myr\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.PLC.piracy-charm";
+case = "Piracy Charm grants islandwalk, changes power and toughness, and makes a player discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "modal", "islandwalk", "discard", "power", "toughness"];
+covers = ["601.2", "608.2", "702.14a", "701.8a"];
+
+definitions {
+  card @walker { name = "Generic Piracy Walker"; types = [creature]; power = 2; toughness = 2; }
+  card @changed { name = "Generic Piracy Changed Creature"; types = [creature]; power = 2; toughness = 2; }
+}
+
+state {
+  card "Piracy Charm" as $walk_mode { owner = A; zone = hand; }
+  card "Piracy Charm" as $change_mode { owner = A; zone = hand; }
+  card "Piracy Charm" as $discard_mode { owner = A; zone = hand; }
+  card @walker as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @changed as $changed { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $island { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $discarded { owner = B; zone = hand; }
+  card "Forest" as $retained { owner = B; zone = hand; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast $walk_mode choosing { mode_group 1 = [mode 1]; target_group 1 = [$walker]; };
+  A cast $change_mode choosing { mode_group 1 = [mode 2]; target_group 1 = [$changed]; };
+  A cast $discard_mode choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+  B choose for $discard_mode choice 0 = $discarded;
+  A attack [$walker] at B hold;
+  B block [];
+}

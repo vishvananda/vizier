@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.escalate.colored_paid";
+case = "Both modes of Borrowed Grace require its colored escalate payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["escalate", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.120a"];
+
+state {
+  card "Borrowed Grace" as $subject { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 3 };
+  card "Grizzly Bears" as $witness { owner = A; zone = battlefield; }
+
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 1, mode 2]; };
+}

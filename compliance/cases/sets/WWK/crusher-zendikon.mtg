@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.WWK.crusher-zendikon";
+case = "Crusher Zendikon animates an enchanted land with trample and returns it to its owner's hand when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "aura", "land", "animation", "trample", "trigger", "return"];
+covers = ["303.4", "305.7", "611.2a", "613.1", "702.19", "603.6c", "701.6a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Wastes" as $doomed { owner = B; controller = A; zone = battlefield; }
+  card "Wastes" as $witness { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Raging Goblin" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 10, red: 10 };
+}
+
+actions {
+  A cast "Crusher Zendikon" as $doomed_aura targeting $doomed hold;
+  A pass priority;
+  B pass priority;
+  A cast "Crusher Zendikon" as $witness_aura targeting $witness hold;
+  A pass priority;
+  B pass priority;
+  A cast "Volcanic Upheaval" as $destroy targeting $doomed hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$witness] at B hold;
+  B block [$blocker -> $witness];
+  A assign combat_damage from $witness = [$blocker: 1, B: 3];
+}

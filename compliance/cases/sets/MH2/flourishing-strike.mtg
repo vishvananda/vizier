@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.MH2.flourishing-strike";
+case = "Flourishing Strike supports either mode and entwine; both buffs increase combat damage and expire at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Flourishing Strike", "instant", "choose-one", "entwine", "damage", "flying", "plus-three-plus-three", "until-end-of-turn"];
+covers = ["601.2b", "608.2c", "609.3", "702.42", "702.9"];
+
+# Review: Existing typed modal damage and temporary power/toughness modifiers use the existing entwine payment. Proof: foundation.entwine.mana_paid, foundation.entwine.single_modes, foundation.entwine.mana_insufficient and foundation.entwine.wrong_color; set.MH2.flourishing-strike exercises cleanup expiration.
+# Recipient support is unverified on this pre-cutover base; native evidence does not assert PlayerView admission.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5, green: 4 };
+  card "Flourishing Strike" as $strike { owner = A; controller = A; zone = hand; }
+  card "Sage-Eye Harrier" as $flying { owner = B; controller = B; zone = battlefield; }
+  card "Glory Seeker" as $pump { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Flourishing Strike" as $damage_only { owner = A; zone = hand; }
+  card "Flourishing Strike" as $pump_only { owner = A; zone = hand; }
+  card "Hover Barrier" as $durable_flying { owner = B; controller = B; zone = battlefield; }
+  card "Glory Seeker" as $second_pump { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Urza's Bauble" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $strike hold choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$flying]; target_group 2 = [$pump]; };
+  A pass priority;
+  B pass priority;
+  A cast $damage_only hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$durable_flying]; };
+  A pass priority;
+  B pass priority;
+  A cast $pump_only hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$second_pump]; };
+  A pass priority;
+  B pass priority;
+  A attack [$pump, $second_pump] at B;
+  B attack [] at A;
+}

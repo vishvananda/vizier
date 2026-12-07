@@ -1,0 +1,17 @@
+legal;
+$plain_isolation.zone = A.graveyard;
+$plain_enchantment.zone = battlefield;
+$plain_enchantment.controller = B;
+$plain_removal.zone = A.graveyard;
+$creature_isolation.zone = A.graveyard;
+$enchantment_isolation.zone = A.graveyard;
+$creature_removal.zone = A.graveyard;
+$enchantment_removal.zone = A.graveyard;
+$creature_target.zone = battlefield;
+$creature_target.controller = A;
+$enchantment_target.zone = battlefield;
+$enchantment_target.controller = A;
+$opponent_artifact.zone = battlefield;
+stack.objects = [];
+$retained_target.zone = exile;
+$retaining_isolation.zone = battlefield;

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "name": "Lava Hounds",
+  "oracle_id": "86c0dc85-d146-4dfa-819e-f78835bfffff",
+  "collector_numbers": [
+    "198",
+    "198★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.enters_damage_any_target",
+    "foundation.effects.enters_damage_controller",
+    "foundation.effects.enters_damage_near_miss",
+    "foundation.effects.enters_damage_target_creature"
+  ],
+  "set_cases": [
+    "set.8ED.lava-hounds",
+    "set.8ED.lava-hounds.enters-damage",
+    "set.8ED.lava-hounds.haste",
+    "set.WTH.lava-hounds",
+    "set.WTH.lava-hounds.enters-damage",
+    "set.WTH.lava-hounds.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.8ED.lava-hounds",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 4,
+        "subtypes": "[\"Dog\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.8ED.lava-hounds.enters-damage",
+      "template": "foundation.effects.enters_damage_controller",
+      "bindings": {
+        "amount": 4,
+        "pool": "{ red: 2, colorless: 2 }"
+      }
+    },
+    {
+      "case_id": "set.8ED.lava-hounds.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

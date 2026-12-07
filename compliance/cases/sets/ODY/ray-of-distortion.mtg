@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ODY.ray-of-distortion";
+case = "Ray of Distortion destroys an artifact from hand and an enchantment on flashback, then exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Ray of Distortion", "flashback", "artifact", "enchantment"];
+covers = ["702.34", "608.2c", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1c838441-4713-49dd-97e6-4fb7155c36c8" as $artifact_spell { owner = A; controller = A; zone = A.hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $enchantment_target { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $unrelated { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 7 };
+}
+
+actions {
+  A cast $artifact_spell as $artifact_cast targeting $artifact_target;
+  A cast $artifact_spell as $enchantment_cast targeting $enchantment_target;
+}

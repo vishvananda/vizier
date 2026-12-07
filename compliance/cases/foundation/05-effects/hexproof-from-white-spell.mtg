@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.hexproof_from_white_spell";
+case = "An opposing white spell cannot target the printed knight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof-from", "targeting", "boundary:recipient-root-order", "persistence:knight-white-hostile"];
+covers = ["115.1a", "115.1c", "702.11d", "702.11e"];
+
+state {
+  mana B = { white: 1, colorless: 1 };
+  card oracle "b89d912a-65a0-4bc9-9e1d-ff8317458a72" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $eligible { owner = A; controller = A; zone = battlefield; }
+  card oracle "a167d593-cded-43e1-b9bb-2287dbd0cbec" as $hostile { owner = B; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A pass priority;
+  B cast $hostile targeting $subject;
+}

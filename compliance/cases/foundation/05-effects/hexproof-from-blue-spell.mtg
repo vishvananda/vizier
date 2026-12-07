@@ -1,0 +1,22 @@
+compliance = 5;
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "hexproof-from", "damage", "token"];
+covers = ["115.1a", "115.1c", "603.2", "702.11d"];
+id = "foundation.effects.hexproof_from_blue_spell";
+case = "An opposing blue spell cannot target Sporeweb Weaver";
+
+state {
+  card oracle "2e7c3881-6fa6-4fd2-ae86-9e3a0fcecdbd" as $subject { owner = A; controller = A; zone = battlefield; }
+  mana B = { blue: 2 };
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $control { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $probe { owner = B; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $hostile { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $probe targeting $control;
+  B cast $hostile targeting $subject;
+}

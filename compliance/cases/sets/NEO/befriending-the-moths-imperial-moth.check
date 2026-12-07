@@ -1,0 +1,14 @@
+legal;
+$saga.zone = battlefield;
+$saga.name = "Imperial Moth";
+$saga.owner = A;
+$saga.controller = A;
+$saga.subtypes = ["Insect"];
+$saga.power = 2;
+$saga.toughness = 4;
+$early.name = "Befriending the Moths";
+$early.counter["lore"] = 2;
+$target.power = 4;
+$target.toughness = 4;
+battlefield.objects = [$saga, $early, $target, $bastion];
+stack.objects = [];

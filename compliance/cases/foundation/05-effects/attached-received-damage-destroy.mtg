@@ -1,0 +1,43 @@
+compliance = 3;
+id = "foundation.effects.attached_received_damage_destroy";
+case = "Received damage destroys only the enchanted creature and respects regeneration and indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "damage", "trigger"];
+covers = ["303.4", "603.2", "608.2c", "400.7", "701.7", "701.15"];
+
+state {
+  mana A = { white: 1, black: 7, red: 8 };
+  card "Dizzying Gaze" as $gaze { owner = A; zone = hand; }
+  card "Grizzly Bears" as $source { owner = A; zone = battlefield; }
+  card "Azure Drake" as $victim { owner = B; zone = battlefield; }
+  card "Azure Drake" as $untouched { owner = B; zone = battlefield; }
+  card "Azure Drake" as $removed { owner = A; zone = battlefield; }
+  card "Tattered Drake" as $regen { owner = A; zone = battlefield; }
+  card "Tattered Drake" as $repeat { owner = A; zone = battlefield; }
+  card "Darksteel Gargoyle" as $indestructible { owner = B; zone = battlefield; }
+  card "Mire Blight" as $aura { owner = A; zone = A.hand; }
+  card "Mire Blight" as $regen_aura { owner = A; zone = A.hand; }
+  card "Mire Blight" as $repeat_aura { owner = A; zone = A.hand; }
+  card "Mire Blight" as $indestructible_aura { owner = A; zone = A.hand; }
+  card "Mire Blight" as $removed_aura { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $gaze targeting $source;
+  A cast $aura targeting $victim;
+  A cast $regen_aura targeting $regen;
+  A cast $repeat_aura targeting $repeat;
+  A cast $indestructible_aura targeting $indestructible;
+  A cast $removed_aura targeting $removed;
+  A cast "Demystify" as $remove targeting $removed_aura;
+  A activate $gaze ability printed 2 targeting $removed;
+  A activate $gaze ability printed 2 targeting $untouched;
+  A activate $regen ability printed 2;
+  A activate $gaze ability printed 2 targeting $regen;
+  A activate $repeat ability printed 2;
+  A activate $gaze ability printed 2 targeting $repeat;
+  A activate $gaze ability printed 2 targeting $repeat;
+  A activate $gaze ability printed 2 targeting $indestructible;
+  A activate $gaze ability printed 2 targeting $victim;
+}

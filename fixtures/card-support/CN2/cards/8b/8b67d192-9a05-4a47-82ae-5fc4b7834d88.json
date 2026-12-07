@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Berserk",
+  "oracle_id": "8b67d192-9a05-4a47-82ae-5fc4b7834d88",
+  "collector_numbers": [
+    "175"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.berserk_allows_upkeep_cast",
+    "foundation.combat.berserk_doubles_power_and_tramples",
+    "foundation.combat.berserk_rejects_after_combat_damage",
+    "foundation.effects.berserk_delayed_destroy_allows_regeneration",
+    "foundation.effects.berserk_fizzles",
+    "foundation.effects.berserk_negative_power_adds_zero",
+    "foundation.effects.berserk_nonattacker_survives"
+  ],
+  "set_cases": [
+    "set.2ED.berserk"
+  ]
+}

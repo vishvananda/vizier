@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.DGM.gruul-war-chant";
+case = "Gruul War Chant gives attacking creatures menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Gruul War Chant", "attacking", "pump", "menace", "combat"];
+covers = ["508.1", "509.1b", "611.3a", "613.4c", "702.111a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Gruul War Chant" as $chant { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $bystander {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $blocker_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $blocker_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $chant;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker_one -> $attacker];
+}

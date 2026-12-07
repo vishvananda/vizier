@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Shu General",
+  "oracle_id": "0fef6729-b044-4daf-834a-ac8c9711ad8a",
+  "collector_numbers": [
+    "25"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.PTK.shu-general",
+    "set.PTK.shu-general.horsemanship",
+    "set.PTK.shu-general.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.shu-general",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.PTK.shu-general.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.PTK.shu-general.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.M19.sai-master-thopterist";
+case = "Sai makes a Thopter from an artifact spell and draws after sacrificing two artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Sai, Master Thopterist", "artifact", "cast-trigger", "sacrifice", "draw"];
+covers = ["603.2", "608.2c", "111.10", "701.21a", "121.2"];
+
+definitions {
+  card @sweep { name = "Generic Sai Ground Sweep"; types = [instant]; abilities { spell deal_damage_each 1 creature without_keyword flying and_players; } }
+  card @ground { name = "Generic Sai Ground Witness"; types = [creature]; power = 0; toughness = 1; }
+  card @artifact { name = "Generic Sai Artifact Spell"; types = [artifact]; }
+  card @draw { name = "Generic Sai Draw"; types = [instant]; }
+}
+
+state {
+  card @ground as $ground { owner = A; controller = A; zone = battlefield; }
+  card "Sai, Master Thopterist" as $sai { owner = A; controller = A; zone = battlefield; }
+  card @artifact as $first_fodder { owner = A; controller = A; zone = battlefield; }
+  card @artifact as $second_fodder { owner = A; controller = A; zone = battlefield; }
+  card @draw as $drawn { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast @artifact as $artifact;
+  A activate $sai ability printed 2 choosing { sacrifice = $first_fodder; sacrifice = $second_fodder; };
+  A cast @sweep as $sweep;
+}

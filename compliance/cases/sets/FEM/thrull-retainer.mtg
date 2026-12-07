@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.FEM.thrull-retainer";
+case = "Thrull Retainer enchants and pumps a creature, then sacrifices to regenerate it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Thrull Retainer", "aura", "attachment", "regeneration", "sacrifice"];
+covers = ["303.4", "303.4a", "602.2b", "608.2c", "614.1", "701.8a", "701.15a", "701.17a"];
+
+state {
+  mana A = { black: 3, colorless: 1 };
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; damage = 1; }
+  card "Thrull Retainer" as $retainer { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $retainer targeting $target;
+  A activate $retainer ability printed 3;
+  A cast "Murder" as $destroy targeting $target;
+}

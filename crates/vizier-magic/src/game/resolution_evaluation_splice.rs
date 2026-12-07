@@ -1,0 +1,288 @@
+//! Copied text is an ordered invocation of the same verified spell interpreter.
+use super::context::Context;
+use crate::game::{
+    EngineFault,
+    query::{AbilityTargetQueries, RulesQuery},
+};
+use crate::state::{ProgramEvaluation, StackChoices};
+use vizier_content_magic::AbilityDefinition;
+use vizier_core::ObjectId;
+
+pub(super) fn selected<'a>(
+    query: RulesQuery<'a>,
+    context: &Context<'_>,
+    ordinal: u32,
+) -> Option<(&'a AbilityDefinition, StackChoices)> {
+    let Context::Spell {
+        spell, definition, ..
+    } = context
+    else {
+        return None;
+    };
+    let index = usize::try_from(ordinal).ok()?;
+    let text = spell.choices.splices.get(index)?;
+    let ability = query.pack.spell_ability_of_face(text.face)?;
+    let host = query.pack.catalog().ability(*definition)?;
+    let mut offset = if let Some(modal) = &host.mode_choice {
+        spell
+            .choices
+            .modes
+            .iter()
+            .try_fold(0usize, |count, chosen| {
+                count.checked_add(
+                    modal
+                        .modes
+                        .iter()
+                        .find(|mode| mode.ordinal == chosen.0)?
+                        .targets
+                        .len(),
+                )
+            })?
+    } else {
+        host.targets.len()
+    };
+    for text in spell.choices.splices.iter().take(index) {
+        offset = offset.checked_add(query.pack.spell_ability_of_face(text.face)?.targets.len())?;
+    }
+    let mut choices = super::modal::mode_choices(&spell.choices, offset, ability.targets.len())?;
+    choices.modes.clear();
+    Some((ability, choices))
+}
+
+pub(super) fn new(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    ordinal: u32,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let (definition, choices) =
+        selected(query, context, ordinal).ok_or(EngineFault::AbilityDefinition)?;
+    let (program, report) = query
+        .pack
+        .verified_program(
+            definition
+                .primary_program()
+                .ok_or(EngineFault::AbilityProgram)?,
+        )
+        .ok_or(EngineFault::AbilityProgram)?;
+    let Context::Spell { object, .. } = context else {
+        return Err(EngineFault::StackObject);
+    };
+    let parameters = crate::game::resolve::spell_program_inputs_for_source(
+        program,
+        definition,
+        &choices,
+        context.controller(),
+        &query
+            .resolution_reference(*object)
+            .ok_or(EngineFault::StackObject)?,
+    )
+    .ok_or(EngineFault::ProgramEvaluation)?;
+    Ok(ProgramEvaluation {
+        splice_ordinal: Some(ordinal),
+        mode_ordinal: None,
+        clash_replenished_work: 0,
+        completed_vote: None,
+        entry_copy_answers: Vec::new(),
+        completed_mode_credit: 0,
+        program: definition
+            .primary_program()
+            .ok_or(EngineFault::AbilityProgram)?,
+        continuation: crate::state::EvaluationContinuation::new(
+            program,
+            parameters,
+            report.register_count,
+            report.worst_case_work,
+        )
+        .map_err(|_| EngineFault::ProgramEvaluation)?,
+        requests: std::collections::VecDeque::new(),
+    })
+}
+
+pub(super) fn valid(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    evaluation: &ProgramEvaluation,
+) -> bool {
+    evaluation.mode_ordinal.is_none()
+        && evaluation
+            .splice_ordinal
+            .and_then(|ordinal| selected(query, context, ordinal))
+            .is_some_and(|(ability, _)| ability.primary_program() == Some(evaluation.program))
+}
+
+pub(super) fn next(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    evaluation: &ProgramEvaluation,
+) -> Result<Option<ProgramEvaluation>, EngineFault> {
+    let Context::Spell { spell, .. } = context else {
+        return Ok(None);
+    };
+    let next = evaluation
+        .splice_ordinal
+        .map_or(Some(0), |ordinal| ordinal.checked_add(1))
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    if usize::try_from(next).map_err(|_| EngineFault::ProgramEvaluation)?
+        >= spell.choices.splices.len()
+    {
+        return Ok(None);
+    }
+    let mut next = new(query, context, next)?;
+    next.completed_mode_credit = evaluation
+        .completed_mode_credit
+        .checked_add(evaluation.continuation.state.remaining_work)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    Ok(Some(next))
+}
+
+pub(super) fn resume(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    context: &Context<'_>,
+    evaluation: &mut ProgramEvaluation,
+    work: u64,
+) -> Result<crate::game::evaluator::sequence::Chunk, EngineFault> {
+    let (definition, choices) = selected(
+        query,
+        context,
+        evaluation
+            .splice_ordinal
+            .ok_or(EngineFault::AbilityProgram)?,
+    )
+    .ok_or(EngineFault::AbilityDefinition)?;
+    if definition
+        .primary_program()
+        .ok_or(EngineFault::AbilityProgram)?
+        != evaluation.program
+    {
+        return Err(EngineFault::AbilityProgram);
+    }
+    let (program, _) = query
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let source = context.source(query, object)?;
+    let mut chunk = evaluation
+        .continuation
+        .resume(
+            &AbilityTargetQueries {
+                observation: crate::game::query::TargetObservation::default(),
+                query,
+                ability: definition.id,
+                groups: &definition.targets,
+                choices: &choices,
+                source_controller: context.controller(),
+                source: source.clone(),
+                variables: Some(&choices.variables),
+            },
+            query.pack.ruleset(),
+            program,
+            crate::game::evaluator::sequence::Mode::SliceUntilEffect { work },
+        )
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    crate::game::text_words::program_effects(query, &source, &mut chunk.effects);
+    Ok(chunk)
+}
+
+pub(super) fn added_work(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    after: Option<u32>,
+) -> Result<u64, EngineFault> {
+    let Context::Spell { spell, .. } = context else {
+        return Ok(0);
+    };
+    spell
+        .choices
+        .splices
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| after.is_none_or(|ordinal| *index > ordinal as usize))
+        .try_fold(0u64, |total, (_, text)| {
+            let ability = query
+                .pack
+                .spell_ability_of_face(text.face)
+                .ok_or(EngineFault::AbilityDefinition)?;
+            let (_, report) = query
+                .pack
+                .verified_program(
+                    ability
+                        .primary_program()
+                        .ok_or(EngineFault::AbilityProgram)?,
+                )
+                .ok_or(EngineFault::AbilityProgram)?;
+            total
+                .checked_add(report.worst_case_work)
+                .ok_or(EngineFault::ProgramEvaluation)
+        })
+}
+
+pub(super) fn all_targets_illegal(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    context: &Context<'_>,
+) -> Option<bool> {
+    let Context::Spell {
+        spell, definition, ..
+    } = context
+    else {
+        return None;
+    };
+    if spell.choices.splices.is_empty() {
+        return None;
+    }
+    if spell
+        .choices
+        .target_groups
+        .iter()
+        .all(|group| group.targets.is_empty())
+    {
+        return Some(false);
+    }
+    let host = query.pack.catalog().ability(*definition)?;
+    let host_illegal = if host.mode_choice.is_some() {
+        super::modal::all_targets_illegal(query, object, context)?
+    } else {
+        let choices = super::modal::mode_choices(&spell.choices, 0, host.targets.len())?;
+        choices
+            .target_groups
+            .iter()
+            .all(|group| group.targets.is_empty())
+            || (AbilityTargetQueries {
+                observation: crate::game::query::TargetObservation::default(),
+                query,
+                ability: host.id,
+                groups: &host.targets,
+                choices: &choices,
+                source_controller: spell.controller,
+                source: context.source(query, object).ok()?,
+                variables: Some(&choices.variables),
+            })
+            .all_selected_targets_illegal()
+    };
+    if !host_illegal {
+        return Some(false);
+    }
+    for index in 0..spell.choices.splices.len() {
+        let (ability, choices) = selected(query, context, u32::try_from(index).ok()?)?;
+        if choices
+            .target_groups
+            .iter()
+            .any(|group| !group.targets.is_empty())
+            && !(AbilityTargetQueries {
+                observation: crate::game::query::TargetObservation::default(),
+                query,
+                ability: ability.id,
+                groups: &ability.targets,
+                choices: &choices,
+                source_controller: spell.controller,
+                source: context.source(query, object).ok()?,
+                variables: Some(&choices.variables),
+            })
+            .all_selected_targets_illegal()
+        {
+            return Some(false);
+        }
+    }
+    Some(true)
+}

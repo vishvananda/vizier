@@ -1,0 +1,7 @@
+Every assigned Vizier card works end to end in this isolated worktree, with
+missing compiler, engine, runtime or rules-text support built in its typed
+owner, focused tests and the required canonical compliance cases. The goal is
+met when case-check, the Rust tests the worker wrote, check, a gates run after
+that check, and audit all pass on the final tree and result-check has accepted
+the completed result. It is also met when the worker has run abandon and clean
+and result-check has accepted a needs_review or needs_foundation result.

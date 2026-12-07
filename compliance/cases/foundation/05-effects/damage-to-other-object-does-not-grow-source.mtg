@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.damage_to_other_object_does_not_grow_source";
+case = "Damage to another permanent does not grow the trigger source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counter", "damage", "negative-boundary", "trigger"];
+covers = ["120.3e", "603.2"];
+
+state {
+  mana B = { colorless: 1 };
+  card "Fungusaur" as $grower { owner = A; controller = A; zone = battlefield; }
+  card "Valiant Guard" as $other { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Pyromancer" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $pinger ability printed 1 targeting $other;
+}

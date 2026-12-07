@@ -1,0 +1,13 @@
+legal;
+$vampire.zone = battlefield;
+$vampire.controller = A;
+$vampire.counter["+1/+1"] = 1;
+$vampire.power = 4;
+$vampire.toughness = 3;
+$flyer.zone = B.graveyard;
+stack.objects = [];
+$countered.zone = A.graveyard;
+$stolen.zone = battlefield;
+$stolen.owner = A;
+$stolen.controller = A;
+$stolen.counter["+1/+1"] = 1;

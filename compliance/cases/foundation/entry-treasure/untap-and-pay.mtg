@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entry-treasure.untap-and-pay";
+case = "An untapped Grey Dog Treasure can be sacrificed for mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "treasure", "mana-ability", "boundary:recipient-root-order", "persistence:created-tapped-treasure-mana"];
+covers = ["111.10a", "605.1a", "605.3b"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "6f83da19-fd89-44ec-88f3-0c3fddfbd1b2" as $dog { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dog;
+  checkpoint;
+  A cast $twiddle targeting $created_token_1;
+  A choose for $twiddle choice 0 = untap;
+  A activate $created_token_1 ability printed 1 producing red;
+}

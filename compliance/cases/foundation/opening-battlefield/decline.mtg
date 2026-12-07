@@ -1,0 +1,15 @@
+compliance = 3;
+id = "foundation.opening_battlefield.decline";
+case = "Declining the optional pregame placement keeps the card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "pregame"];
+covers = ["103.6", "103.6a"];
+state {
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  priority { available = false; }
+  card "Leyline of Sanctity" as $subject { owner = A; zone = hand; }
+}
+actions { A keep opening_hand; B keep opening_hand; A choose for $subject choice 0 = ordered [];  }

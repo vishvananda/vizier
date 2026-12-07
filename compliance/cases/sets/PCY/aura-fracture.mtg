@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.PCY.aura-fracture";
+case = "Aura Fracture sacrifices a land to destroy a target enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Aura Fracture", "activated-ability", "sacrifice", "land", "enchantment", "destruction"];
+covers = ["115.1a", "602.2b", "608.2c", "701.7a", "701.21a"];
+
+
+state {
+  card "Aura Fracture" as $fracture { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Seal of Cleansing" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $fracture ability printed 1 choosing {
+    sacrifice = $land;
+    target_group 1 = [$target];
+  };
+  A pass priority;
+  B pass priority;
+}

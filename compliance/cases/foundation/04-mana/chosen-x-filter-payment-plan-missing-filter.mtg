@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mana.chosen_x_filter_payment_plan_missing_filter";
+case = "Without Mana Cylix the only usable red pip comes from white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "variable-cost", "payment-plan", "as-though"];
+covers = ["107.3a", "117.1d", "601.2b", "601.2f", "601.2g", "601.2h", "605.3a", "609.4b"];
+
+state {
+  mana A = { colorless: 0, white: 0, blue: 0, black: 0, red: 0, green: 0 };
+  card oracle "eea64b1f-d6a9-4f72-8612-efab4b124b63" as $permission { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $white { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "846a4f9c-d955-403f-8a08-5c7c3d32e180" as $geyser { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $geyser choosing { target_group 1 = [B]; variable x = 1; };
+}

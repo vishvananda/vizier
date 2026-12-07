@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Fortuitous Find",
+  "oracle_id": "8cd3815d-92a6-4336-9da7-b18b1afd5460",
+  "collector_numbers": [
+    "81"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.choose_one_or_both_both",
+    "foundation.effects.choose_one_or_both_first",
+    "foundation.effects.choose_one_or_both_rejects_no_modes",
+    "foundation.effects.choose_one_or_both_rejects_wrong_target",
+    "foundation.effects.choose_one_or_both_second",
+    "foundation.effects.move_target_from_graveyard_artifact_filter",
+    "foundation.effects.move_target_from_graveyard_creature_filter",
+    "foundation.effects.move_target_from_graveyard_rejects_battlefield",
+    "foundation.effects.move_target_from_graveyard_rejects_other_player",
+    "foundation.effects.move_target_from_graveyard_to_owner_hand"
+  ],
+  "set_cases": [
+    "set.KLD.fortuitous-find"
+  ]
+}

@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.prepared_target_and_cast";
+case = "A generic targeted prepare action creates a linked spell copy that its creature's controller can cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "prepared", "casting", "exile", "target"];
+covers = ["722.1", "722.2", "722.3", "722.4"];
+
+state {
+  zone A.library bottom_to_top {
+    card "Plains" as $draw_1;
+    card "Plains" as $draw_2;
+  }
+  card "Landscape Painter // Vibrant Idea" as $scout { owner = A; controller = A; zone = battlefield; }
+  card "Skycoach Waypoint" as $waypoint { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, colorless: 7 };
+}
+
+actions {
+  A activate $waypoint ability printed 2 targeting $scout;
+  A cast prepared $scout;
+}

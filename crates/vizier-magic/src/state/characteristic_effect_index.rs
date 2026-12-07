@@ -1,0 +1,498 @@
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use vizier_core::ObjectId;
+
+use super::{
+    AffectedSetPolicy, CharacteristicError, EffectId, EffectKind, GameInstanceId, MagicState,
+    ObjectReference, RelationEndpoint, RelationKind, RulesSource, SOURCE_ATTACHMENT_SELECTOR,
+};
+
+type EffectPart = (EffectId, usize);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CharacteristicIndexDirtyReason {
+    Effect,
+    Relation,
+    Zone,
+    #[cfg(any(test, feature = "performance-harness"))]
+    Manual,
+    Rollback,
+}
+
+/// The index behind a shared pointer: a clone of the state shares its
+/// parent's index until either invalidates its own, which replaces the
+/// pointer and never touches the other's.
+#[derive(Debug, Default)]
+pub(crate) struct CharacteristicEffectIndexCache {
+    index: RefCell<Option<Arc<CharacteristicEffectIndex>>>,
+}
+
+#[cfg(test)]
+impl CharacteristicEffectIndexCache {
+    pub(super) fn is_populated(&self) -> bool {
+        self.index.borrow().is_some()
+    }
+}
+
+impl Clone for CharacteristicEffectIndexCache {
+    fn clone(&self) -> Self {
+        Self {
+            index: RefCell::new(self.index.borrow().clone()),
+        }
+    }
+}
+
+impl PartialEq for CharacteristicEffectIndexCache {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for CharacteristicEffectIndexCache {}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct CharacteristicEffectIndex {
+    by_object: BTreeMap<ObjectId, Vec<EffectPart>>,
+    operation_kinds: BTreeSet<super::EffectKindId>,
+    retained_static: Vec<EffectId>,
+}
+
+impl MagicState {
+    pub(crate) fn characteristic_effect_candidates(
+        &self,
+        game: GameInstanceId,
+        object: ObjectId,
+    ) -> Result<Vec<EffectPart>, CharacteristicError> {
+        let candidates = self.with_characteristic_effect_index(game, |index| {
+            index.by_object.get(&object).cloned().unwrap_or_default()
+        })?;
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        super::profile::record_characteristic_candidates(candidates.len());
+        if !candidates.is_empty() {
+            // An effect may apply: the derivation reads beyond its object.
+            super::note_board_read();
+        }
+        Ok(candidates)
+    }
+
+    /// Check distinct operation kinds, not every effect or affected object.
+    /// The existing effect index owns invalidation for event and relation edits.
+    pub(crate) fn characteristic_effects_may_grant_abilities(
+        &self,
+        game: GameInstanceId,
+        rules: &super::CharacteristicRules,
+    ) -> Result<bool, CharacteristicError> {
+        self.has_continuous_operation(game, rules, |operation| {
+            matches!(
+                operation,
+                super::CharacteristicEffectOperation::GrantAbility { .. }
+                    | super::CharacteristicEffectOperation::GrantAbilityInstance { .. }
+            )
+        })
+    }
+
+    pub(crate) fn has_continuous_operation(
+        &self,
+        game: GameInstanceId,
+        rules: &super::CharacteristicRules,
+        mut selected: impl FnMut(super::CharacteristicEffectOperation) -> bool,
+    ) -> Result<bool, CharacteristicError> {
+        self.with_characteristic_effect_index(game, |index| {
+            index
+                .operation_kinds
+                .iter()
+                .any(|kind| rules.effect_operation(*kind).is_some_and(&mut selected))
+        })
+    }
+
+    pub(crate) fn has_retained_static(
+        &self,
+        game: GameInstanceId,
+    ) -> Result<bool, CharacteristicError> {
+        self.with_characteristic_effect_index(game, |index| !index.retained_static.is_empty())
+    }
+
+    pub(crate) fn retained_static_effects(
+        &self,
+        game: GameInstanceId,
+    ) -> Result<Vec<EffectId>, CharacteristicError> {
+        let ids =
+            self.with_characteristic_effect_index(game, |index| index.retained_static.clone())?;
+        if !ids.is_empty() {
+            super::note_board_read();
+        }
+        Ok(ids)
+    }
+
+    fn with_characteristic_effect_index<T>(
+        &self,
+        game: GameInstanceId,
+        read: impl FnOnce(&CharacteristicEffectIndex) -> T,
+    ) -> Result<T, CharacteristicError> {
+        let runtime = self
+            .instances
+            .runtime(game)
+            .ok_or(CharacteristicError::UnknownObject)?;
+        let cache = &runtime.indexes.characteristics;
+        if cache.index.borrow().is_none() {
+            let index = CharacteristicEffectIndex::build(self, game, false)?;
+            *cache.index.borrow_mut() = Some(Arc::new(index));
+        }
+        Ok(read(
+            cache.index.borrow().as_deref().expect("initialized index"),
+        ))
+    }
+
+    #[cfg(any(test, feature = "performance-harness"))]
+    pub(crate) fn invalidate_characteristic_effect_index(&mut self) {
+        for game in self
+            .instances
+            .iter()
+            .map(|(game, _)| game)
+            .collect::<Vec<_>>()
+        {
+            self.invalidate_characteristic_effect_index_for(
+                game,
+                CharacteristicIndexDirtyReason::Manual,
+            );
+        }
+    }
+
+    pub(crate) fn invalidate_characteristic_effect_index_for(
+        &mut self,
+        game: GameInstanceId,
+        reason: CharacteristicIndexDirtyReason,
+    ) {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        super::profile::record_characteristic_index_invalidation(reason);
+        #[cfg(not(any(test, feature = "runtime-profiling")))]
+        let _ = reason;
+        if let Some(runtime) = self.instances.runtime_mut(game) {
+            runtime.indexes.characteristics.index.get_mut().take();
+        }
+    }
+
+    pub(crate) fn validate_characteristic_effect_index(&self) -> Result<bool, CharacteristicError> {
+        for (game, _) in self.instances.iter() {
+            let complete = CharacteristicEffectIndex::build(self, game, true)?;
+            let mut cached = self
+                .instances
+                .runtime(game)
+                .expect("live game")
+                .indexes
+                .characteristics
+                .index
+                .borrow_mut();
+            if let Some(index) = cached.as_ref() {
+                if **index != complete {
+                    return Ok(false);
+                }
+            } else {
+                *cached = Some(Arc::new(complete));
+            }
+        }
+        Ok(true)
+    }
+}
+
+impl CharacteristicEffectIndex {
+    fn build(
+        state: &MagicState,
+        game: GameInstanceId,
+        reference_scan: bool,
+    ) -> Result<Self, CharacteristicError> {
+        let mut index = Self::default();
+        let mut attachment_parts = BTreeMap::<ObjectId, Vec<EffectPart>>::new();
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        let mut scanned = 0;
+        for (effect_id, effect) in state.effects().in_game(game) {
+            let EffectKind::Continuous(continuous) = &effect.kind else {
+                continue;
+            };
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            {
+                scanned += 1;
+            }
+            index
+                .operation_kinds
+                .extend(continuous.parts.iter().map(|part| part.operation));
+            match &continuous.affected {
+                AffectedSetPolicy::Locked(objects)
+                | AffectedSetPolicy::LockedSpellToPermanent(objects) => {
+                    #[cfg(any(test, feature = "runtime-profiling"))]
+                    super::profile::record_characteristic_affected_policy_locked();
+                    for (part, _) in continuous.parts.iter().enumerate() {
+                        index.add_references(objects, effect_id, part);
+                    }
+                }
+                AffectedSetPolicy::PerPart(parts) => {
+                    #[cfg(any(test, feature = "runtime-profiling"))]
+                    super::profile::record_characteristic_affected_policy_per_part();
+                    for affected in parts {
+                        index.add_references(
+                            &affected.objects,
+                            effect_id,
+                            usize::from(affected.part),
+                        );
+                    }
+                }
+                AffectedSetPolicy::Dynamic(selector) if *selector == SOURCE_ATTACHMENT_SELECTOR => {
+                    #[cfg(any(test, feature = "runtime-profiling"))]
+                    super::profile::record_characteristic_affected_policy_dynamic();
+                    let RulesSource::Object(ObjectReference::Live(source)) = effect.source else {
+                        continue;
+                    };
+                    if reference_scan {
+                        // Checked mode walks the relations independently for each effect.
+                        for (_, relation) in state.relations().in_game(game) {
+                            if relation.kind == RelationKind::Attachment
+                                && relation.from == RelationEndpoint::Object(source)
+                                && let RelationEndpoint::Object(target) = relation.to
+                            {
+                                for part in 0..continuous.parts.len() {
+                                    index.add(target, effect_id, part);
+                                }
+                            }
+                        }
+                    } else if !continuous.parts.is_empty() {
+                        attachment_parts
+                            .entry(source)
+                            .or_default()
+                            .extend((0..continuous.parts.len()).map(|part| (effect_id, part)));
+                    }
+                }
+                AffectedSetPolicy::Dynamic(super::retained_static::SELECTOR) => {
+                    index.retained_static.push(effect_id);
+                }
+                AffectedSetPolicy::Dynamic(_) => {
+                    #[cfg(any(test, feature = "runtime-profiling"))]
+                    super::profile::record_characteristic_affected_policy_dynamic();
+                    return Err(CharacteristicError::UnknownEffectSelector);
+                }
+            }
+        }
+        if !attachment_parts.is_empty() {
+            // Join live sources to their targets in one pass over this game's relations.
+            for (_, relation) in state.relations().in_game(game) {
+                if let (
+                    RelationKind::Attachment,
+                    RelationEndpoint::Object(source),
+                    RelationEndpoint::Object(target),
+                ) = (relation.kind, relation.from, relation.to)
+                    && let Some(parts) = attachment_parts.get(&source)
+                {
+                    index
+                        .by_object
+                        .entry(target)
+                        .or_default()
+                        .extend_from_slice(parts);
+                }
+            }
+        }
+        for candidates in index.by_object.values_mut() {
+            candidates.sort_unstable();
+            candidates.dedup();
+        }
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        if reference_scan {
+            super::profile::record_characteristic_reference_scan(scanned);
+        } else {
+            super::profile::record_characteristic_index_build(scanned);
+        }
+        Ok(index)
+    }
+
+    fn add_references(&mut self, objects: &[ObjectReference], effect: EffectId, part: usize) {
+        for object in objects {
+            if let ObjectReference::Live(object) = object {
+                self.add(*object, effect, part);
+            }
+        }
+    }
+
+    fn add(&mut self, object: ObjectId, effect: EffectId, part: usize) {
+        self.by_object
+            .entry(object)
+            .or_default()
+            .push((effect, part));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use vizier_content_magic::ProgramId;
+    use vizier_core::{DeterministicRng, MatchId, PlayerId};
+
+    use super::*;
+    use crate::state::{
+        ContinuousEffect, ContinuousLayer, Duration, EffectKindId, EffectState, LayerPart, RuleTag,
+        Timestamp,
+    };
+
+    #[test]
+    fn returns_only_parts_indexed_for_the_requested_object() {
+        let rng = DeterministicRng::new(MatchId([1; 16]), [2; 32], 0).snapshot();
+        let mut state =
+            MagicState::new_two_player(MatchId([1; 16]), [PlayerId(1), PlayerId(2)], rng)
+                .expect("state");
+        let requested = ObjectId::from_parts(1, 1);
+        let unaffected = (2..=129)
+            .map(|slot| ObjectId::from_parts(slot, 1))
+            .collect::<Vec<_>>();
+        let game = state.root_game;
+        for object in std::iter::once(requested).chain(unaffected.iter().copied()) {
+            state
+                .effects_mut()
+                .insert_with(|id| EffectState {
+                    id,
+                    game,
+                    flow: None,
+                    source: RulesSource::Rule(RuleTag(1)),
+                    controller: Some(PlayerId(1)),
+                    created_at: Timestamp(1),
+                    duration: Duration::Permanent,
+                    program: ProgramId::from_index(0),
+                    kind: EffectKind::Continuous(ContinuousEffect {
+                        affected: AffectedSetPolicy::Locked(vec![ObjectReference::Live(object)]),
+                        duration_conditions: Vec::new(),
+                        parts: vec![LayerPart {
+                            layer: ContinuousLayer::Color,
+                            operation: EffectKindId(1),
+                            capture_range: 0..0,
+                            timestamp: Timestamp(1),
+                            depends_on: Vec::new(),
+                            reads: Vec::new(),
+                            writes: Vec::new(),
+                        }],
+                    }),
+                    captured: Vec::new(),
+                })
+                .expect("effect");
+        }
+
+        let candidates = state
+            .characteristic_effect_candidates(game, requested)
+            .expect("index");
+
+        assert_eq!(candidates.len(), 1);
+        assert!(unaffected.iter().all(|object| {
+            state
+                .characteristic_effect_candidates(game, *object)
+                .expect("index")
+                .len()
+                == 1
+        }));
+
+        Arc::make_mut(
+            state
+                .instances
+                .runtime_mut(game)
+                .unwrap()
+                .indexes
+                .characteristics
+                .index
+                .get_mut()
+                .as_mut()
+                .expect("built index"),
+        )
+        .by_object
+        .remove(&requested);
+        assert_eq!(
+            state.validate_characteristic_effect_index(),
+            Ok(false),
+            "the complete scan detects an omitted object entry"
+        );
+    }
+
+    #[test]
+    fn attachment_effect_index_joins_relations_in_one_pass() {
+        const SOURCES: u32 = 32;
+        let rng = DeterministicRng::new(MatchId([1; 16]), [2; 32], 0).snapshot();
+        let mut state =
+            MagicState::new_two_player(MatchId([1; 16]), [PlayerId(1), PlayerId(2)], rng)
+                .expect("state");
+        let game = state.root_game;
+        for slot in 0..SOURCES {
+            let source = ObjectId::from_parts(slot, 1);
+            let target = ObjectId::from_parts(SOURCES + slot, 1);
+            let decoy = ObjectId::from_parts(2 * SOURCES + slot, 1);
+            state
+                .effects_mut()
+                .insert_with(|id| EffectState {
+                    id,
+                    game,
+                    flow: None,
+                    source: RulesSource::Object(ObjectReference::Live(source)),
+                    controller: Some(PlayerId(1)),
+                    created_at: Timestamp(1),
+                    duration: Duration::Permanent,
+                    program: ProgramId::from_index(0),
+                    kind: EffectKind::Continuous(ContinuousEffect {
+                        affected: AffectedSetPolicy::Dynamic(SOURCE_ATTACHMENT_SELECTOR),
+                        duration_conditions: Vec::new(),
+                        parts: vec![LayerPart {
+                            layer: ContinuousLayer::Color,
+                            operation: EffectKindId(1),
+                            capture_range: 0..0,
+                            timestamp: Timestamp(1),
+                            depends_on: Vec::new(),
+                            reads: Vec::new(),
+                            writes: Vec::new(),
+                        }],
+                    }),
+                    captured: Vec::new(),
+                })
+                .expect("effect");
+            for (kind, to) in [
+                (RelationKind::Attachment, target),
+                (RelationKind::Paired, decoy),
+            ] {
+                state
+                    .relations_mut()
+                    .insert_with(|id| crate::state::RelationState {
+                        id,
+                        game,
+                        kind,
+                        from: RelationEndpoint::Object(source),
+                        to: RelationEndpoint::Object(to),
+                        source: RulesSource::Object(ObjectReference::Live(source)),
+                        created_at: Timestamp(1),
+                        duration: Duration::Permanent,
+                    })
+                    .expect("relation");
+            }
+        }
+
+        #[cfg(feature = "scan-profiling")]
+        crate::state::scan_profile::begin();
+        let index = CharacteristicEffectIndex::build(&state, game, false).expect("index");
+        #[cfg(feature = "scan-profiling")]
+        let optimized_visits = relation_row_visits();
+
+        #[cfg(feature = "scan-profiling")]
+        crate::state::scan_profile::begin();
+        let reference = CharacteristicEffectIndex::build(&state, game, true).expect("reference");
+        #[cfg(feature = "scan-profiling")]
+        {
+            let reference_visits = relation_row_visits();
+            assert_eq!(optimized_visits, u64::from(2 * SOURCES));
+            assert_eq!(reference_visits, u64::from(2 * SOURCES * SOURCES));
+        }
+        assert_eq!(index, reference);
+        assert_eq!(index.by_object.len(), SOURCES as usize);
+        assert!(index.by_object.values().all(|parts| parts.len() == 1));
+    }
+
+    #[cfg(feature = "scan-profiling")]
+    fn relation_row_visits() -> u64 {
+        crate::state::scan_profile::finish()
+            .iter()
+            .filter(|record| {
+                record.site.family == std::any::type_name::<crate::state::RelationKey>()
+            })
+            .map(|record| record.counts.rows_visited)
+            .sum()
+    }
+}

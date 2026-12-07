@@ -1,0 +1,17 @@
+legal;
+$ally.power = 2;
+$ally.toughness = 4;
+$enemy.power = 2;
+$enemy.toughness = 2;
+$field.zone = battlefield;
+$field.face_down = false;
+$turned.zone = battlefield;
+$turned.face_down = false;
+$turned.card_types = ["Enchantment"];
+$hidden.zone = battlefield;
+$hidden.face_down = true;
+$hidden.power = 2;
+$hidden.toughness = 4;
+$hidden.card_types = ["Creature"];
+$hidden.colors = [];
+stack.objects = [];

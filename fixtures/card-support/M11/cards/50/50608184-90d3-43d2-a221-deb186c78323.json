@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "Goblin Piker",
+  "oracle_id": "50608184-90d3-43d2-a221-deb186c78323",
+  "collector_numbers": [
+    "142"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.10E.goblin-piker",
+    "set.M10.goblin-piker",
+    "set.M11.goblin-piker",
+    "set.M12.goblin-piker",
+    "set.P02.goblin-piker"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M11.goblin-piker",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Goblin\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    }
+  ]
+}

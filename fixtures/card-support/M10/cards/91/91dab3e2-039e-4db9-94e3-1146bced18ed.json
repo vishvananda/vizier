@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Gorgon Flail",
+  "oracle_id": "91dab3e2-039e-4db9-94e3-1146bced18ed",
+  "collector_numbers": [
+    "211"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.deathtouch_attacker_kills_blocker",
+    "foundation.combat.equipped_creature_allows_wall_blocker",
+    "foundation.effects.attached_pump_keywords_rejects_ground_blocker",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing"
+  ],
+  "set_cases": [
+    "set.M10.gorgon-flail"
+  ]
+}

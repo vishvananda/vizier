@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Living Tempest",
+  "oracle_id": "d684553a-f225-49af-90eb-399f55ef65df",
+  "collector_numbers": [
+    "65"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.flash_creature_cast_on_opponents_turn",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.ZNR.living-tempest",
+    "set.ZNR.living-tempest.flash",
+    "set.ZNR.living-tempest.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ZNR.living-tempest",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 3,
+        "subtypes": "[\"Elemental\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.ZNR.living-tempest.flash",
+      "template": "foundation.casting.flash_creature_cast_on_opponents_turn",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ZNR.living-tempest.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+compliance = 3;
+id = "foundation.effects.self_pump_twice_each_turn_expires_and_resets";
+case = "Two paid self pumps stack, expire at cleanup, and reset independently on the next player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "activated-ability", "activation-limit", "duration", "power-toughness"];
+covers = ["514.2", "602.1", "602.5d", "611.2a"];
+
+definitions {
+  card @pumper {
+    name = "Generic Twice Pumper";
+    types = [creature]; power = 0; toughness = 1;
+    oracle_text = "{B}: This creature gets +1/+0 until end of turn. Activate no more than twice each turn.";
+  }
+}
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2 };
+  card @pumper as $pumper { owner = A; controller = A; zone = battlefield; }
+  card @pumper as $other { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $second { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $third { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = B; zone = B.library; }
+}
+actions {
+  A activate $pumper ability printed 1;
+  A payment spend black;
+  A payment commit;
+  A activate $pumper ability printed 1;
+  A payment spend black;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $first ability printed 1;
+  A activate $second ability printed 1;
+  A activate $third ability printed 1;
+  A activate $pumper ability printed 1;
+  B pass priority;
+  A activate $pumper ability printed 1;
+  B pass priority;
+  A activate $other ability printed 1;
+}

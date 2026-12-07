@@ -1,0 +1,18 @@
+legal;
+$host.zone = battlefield;
+$host.power = 2;
+$host.toughness = 2;
+$host.damage = 0;
+$host.tapped = true;
+$enemy.zone = A.graveyard;
+$enemy.power = 1;
+$enemy.toughness = 1;
+$late.power = 2;
+$late.toughness = 2;
+$late.tapped = true;
+A.life = 20;
+B.life = 5;
+$draw.zone = B.hand;
+$a_draw.zone = A.hand;
+turn.active_player = A;
+stack.objects = [];

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.counter_doubling.solarion";
+case = "Solarion doubles its +1/+1 counters and pays the tap cost even with no matching counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counters", "activation-cost", "zero-counters"];
+covers = ["602.2b", "608.2h", "701.10e"];
+
+state {
+  card oracle "4022e540-8fa0-4eee-bcf1-df5046289f2b" as $charged { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "4022e540-8fa0-4eee-bcf1-df5046289f2b" as $empty { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $charged ability printed 2;
+  A activate $empty ability printed 2;
+}

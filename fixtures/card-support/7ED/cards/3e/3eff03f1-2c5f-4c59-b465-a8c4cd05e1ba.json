@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Anaconda",
+  "oracle_id": "3eff03f1-2c5f-4c59-b465-a8c4cd05e1ba",
+  "collector_numbers": [
+    "229",
+    "229★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.swampwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.7ED.anaconda",
+    "set.7ED.anaconda.swampwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.anaconda",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Snake\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.7ED.anaconda.swampwalk",
+      "template": "foundation.combat.swampwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.JOU.font-of-ire";
+case = "Font of Ire pays its mana and sacrifice cost to deal five damage to a player or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Font of Ire", "activated-ability", "sacrifice", "damage", "player-or-planeswalker"];
+covers = ["115.1a", "120.3a", "602.2b", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Font of Ire" as $player_source { owner = A; controller = A; zone = battlefield; }
+  card "Font of Ire" as $walker_source { owner = A; controller = A; zone = battlefield; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 6 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $player_source ability printed 1 targeting B choosing { sacrifice = $player_source; };
+  A pass priority;
+  B pass priority;
+  A activate $walker_source ability printed 1 targeting $walker choosing { sacrifice = $walker_source; };
+  A pass priority;
+  B pass priority;
+}

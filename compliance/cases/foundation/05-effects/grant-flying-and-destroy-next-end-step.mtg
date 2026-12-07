@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.effects.grant_flying_and_destroy_next_end_step";
+case = "A source-relative activated ability grants Flying and destroys the captured creature at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "continuous-effect", "delayed-trigger", "destruction", "flying"];
+covers = ["115.1c", "509.1b", "513.1", "602.2b", "603.7b", "603.7d", "608.2c", "611.2a", "701.8", "702.9b"];
+
+state {
+  turn {
+    number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B];
+  }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Stone Giant" as $giant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Silent Attendant" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Flying Men" as $flyer {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A activate $giant ability printed 1 targeting $target hold;
+  A block [$target -> $flyer];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

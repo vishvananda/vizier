@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.UDS.capashen-standard";
+case = "Capashen Standard gives a creature +1/+1, then can be sacrificed for a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Capashen Standard", "aura", "power-toughness", "activated-ability", "sacrifice", "draw", "mana"];
+covers = ["121.1", "303.4a", "602.2a", "613.4c", "701.17a", "702.5a"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  card "Armored Warhorse" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Capashen Standard" as $sacrificed { owner = A; controller = A; zone = A.hand; }
+  card "Capashen Standard" as $attached { owner = A; controller = A; zone = A.hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $sacrificed targeting $target;
+  A cast $attached targeting $target;
+  A activate $sacrificed ability printed 3;
+}

@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.mana.channel_payment_source_is_transactional";
+case = "A life-paid mana permission commits with payment and rolls back on cancel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "colorless", "life", "mana", "payment", "special-action", "persistence:special-action-payment"];
+covers = ["106.1b", "106.4", "116.2c", "118.3", "118.4", "601.2h"];
+
+state {
+  card "Channel" as $channel { owner = A; controller = A; zone = hand; }
+  card "Sol Ring" as $cancelled { owner = A; controller = A; zone = hand; }
+  card "Mind Stone" as $paid { owner = A; controller = A; zone = hand; }
+  mana A = { green: 2, colorless: 0 };
+}
+
+actions {
+  A cast $channel;
+  A cast $cancelled;
+  A payment activate_special;
+  checkpoint;
+  A payment cancel;
+  A cast $paid;
+  A payment activate_special;
+  A payment activate_special;
+  A payment commit;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.WWK.cunning-sparkmage";
+case = "Cunning Sparkmage attacks and activates immediately against creatures, players and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Cunning Sparkmage", "haste", "activated-ability", "tap", "damage", "any-target"];
+covers = ["113.7a", "115.1a", "602.2b", "608.2c", "701.17a", "702.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Cunning Sparkmage" as $sparkmage_creature { owner = A; controller = A; zone = A.hand; }
+  card "Cunning Sparkmage" as $sparkmage_player { owner = A; controller = A; zone = A.hand; }
+  card "Staunch Shieldmate" as $creature { owner = B; controller = B; zone = battlefield; }
+  card "Cunning Sparkmage" as $sparkmage_walker { owner = A; zone = A.hand; }
+  card "Cunning Sparkmage" as $attacker { owner = A; zone = A.hand; }
+  card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 8, red: 4 };
+}
+
+actions {
+  A cast $sparkmage_creature;
+  A cast $sparkmage_player;
+  A cast $sparkmage_walker;
+  A cast $attacker;
+  A activate $sparkmage_creature ability printed 2 targeting $creature;
+  A activate $sparkmage_player ability printed 2 targeting B;
+  A activate $sparkmage_walker ability printed 2 targeting $walker;
+  A attack [$attacker] at B;
+}

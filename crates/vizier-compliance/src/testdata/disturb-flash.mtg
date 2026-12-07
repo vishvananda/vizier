@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.casting.disturb_flash";
+case = "Back face flash decides disturb timing on the other player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "disturb", "casting", "graveyard"];
+covers = ["601.2b", "702.146a", "712.8"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Generic Flash Human // Generic Flash Spirit" as $subject { owner = A; zone = A.graveyard; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $subject face back;
+}

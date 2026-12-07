@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.GTC.basilica-guards";
+case = "Basilica Guards accepts either extort color, can decline with mana available, and ignores opponents' casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Basilica Guards", "defender", "extort", "optional-payment", "life"];
+covers = ["702.3a", "702.101a", "702.101b", "119.3", "603.2"];
+
+
+state {
+  card "Wall of Ice" as $witness { owner = B; controller = B; zone = battlefield; counters = {"+0/+2": 1}; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Basilica Guards" as $guards { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Shock" as $first { owner = A; controller = A; zone = A.hand; }
+  card "Shock" as $second { owner = A; controller = A; zone = A.hand; }
+  card "Shock" as $third { owner = A; controller = A; zone = A.hand; }
+  card "Shock" as $opponent_spell { owner = B; controller = B; zone = B.hand; }
+  card "Dwarven Trader" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 1, red: 3 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $first targeting $witness;
+  A payment auto;
+  A pass priority; B pass priority;
+  A cast $second targeting $witness;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $third targeting $witness;
+  A payment auto;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $opponent_spell targeting $witness;
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.WOC.ellivere-of-the-wild-court";
+case = "Ellivere makes Virtuous Roles on entry and attack and draws for each enchanted combat hit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOC", "role-token-virtuous", "combat", "draw"];
+covers = ["111.10", "303.4", "603.2c", "603.6a", "613.4c", "704.5y", "121.2"];
+
+state {
+  card "Ellivere of the Wild Court" as $ellivere { owner = A; zone = hand; }
+  card "Armored Warhorse" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, white: 1, colorless: 2 };
+  zone A.library bottom_to_top { card "Urza's Bauble" as $third; card "Urza's Bauble" as $second_draw; card "Urza's Bauble" as $first_draw; }
+}
+actions {
+  A cast $ellivere;
+  A choose for $ellivere choice 0 = $host;
+  A pass priority;
+  B pass priority;
+  A attack [$ellivere, $host, $second, $plain] at B hold;
+  A choose for $ellivere choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $ellivere choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

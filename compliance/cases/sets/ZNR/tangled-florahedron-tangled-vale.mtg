@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.ZNR.tangled-florahedron-tangled-vale";
+case = "Tangled Florahedron taps for green mana and Tangled Vale enters tapped before making green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Tangled Florahedron", "Tangled Vale", "modal-double-faced", "mana", "enters-tapped"];
+covers = ["305.4", "601.2", "605.1a", "712"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card "Tangled Florahedron // Tangled Vale" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tangled Florahedron // Tangled Vale" as $back { owner = A; controller = A; zone = A.hand; }
+  card "Tangled Florahedron // Tangled Vale" as $cast_front { owner = A; controller = A; zone = A.hand; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  card "Tangled Florahedron // Tangled Vale" as $entered { owner = B; controller = B; zone = B.hand; }
+  card "Urza's Bauble" as $draw { owner = B; zone = B.library; }
+  card "Twiddle" as $untapper { owner = A; zone = A.hand; }
+  card "Healing Leaves" as $front_proof { owner = A; zone = A.hand; }
+  card "Healing Leaves" as $back_proof { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $cast_front;
+  A play $back face back;
+  A cast $untapper targeting $back;
+  A choose for $untapper choice 0 = untap;
+  A pass priority;
+  B pass priority;
+  A activate $back ability printed 2;
+  A cast $back_proof choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A activate $front ability printed 1;
+  A cast $front_proof choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $entered face back;
+}

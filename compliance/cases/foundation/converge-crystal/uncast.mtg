@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.converge_crystal.uncast";
+case = "Entering without casting ignores available colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "converge", "crystal", "parsed-oracle"];
+covers = ["207.2c", "601.2h", "614.12", "122.1", "602.2b"];
+
+state {
+  card oracle "8856d849-dad8-41b8-8212-bb839f2b359c" as $subject { owner = A; zone = hand; }
+  card oracle "917f2b4b-79ec-4ded-b4c8-cbcf363cb23b" as $deploy { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 3, colorless: 2 };
+}
+actions {
+  A cast $deploy;
+  A choose for $deploy choice 0 = [$subject];
+}

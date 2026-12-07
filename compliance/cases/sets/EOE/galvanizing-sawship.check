@@ -1,0 +1,13 @@
+legal;
+$pilot.tapped = true;
+$pilot_one.tapped = true;
+$ship.counter["charge"] = 3;
+$ship.card_types = ["Artifact", "Creature"];
+$ship.subtypes = ["Spacecraft"];
+$ship.power = 6;
+$ship.toughness = 5;
+$ship.zone = battlefield;
+B.life = 14;
+A.life = 20;
+$flyer.damage = 6;
+stack.objects = [];

@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.backup.backup_copy_instances";
+case = "A copied creature retains both its inherited and backup-granted attack trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "backup", "counter", "trigger", "copy"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "608.2b", "611.2a", "707.2"];
+
+definitions {
+  card @copy { name = "Generic Backup Copy"; types = [creature]; power = 0; toughness = 0; oracle_text = "You may have this creature enter as a copy of any creature on the battlefield."; }
+  card @subject {
+    name = "Generic Backup Guide"; types = [creature]; power = 2; toughness = 10;
+    oracle_text = "Backup 1\nWhenever this creature attacks, it gets +1/-2 until end of turn.";
+  }
+  card @recipient { name = "Generic Backup Recipient"; types = [creature]; power = 2; toughness = 10; }
+  card @haste { name = "Generic Backup Attack Permission"; types = [instant]; oracle_text = "Target creature gains haste until end of turn."; }
+}
+
+state {
+  card @subject as $original { owner = B; controller = B; zone = battlefield; }
+  card @subject as $subject { owner = A; zone = hand; }
+  card @copy as $copy { owner = A; zone = hand; }
+  card @recipient as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $copy;
+  A choose for $copy choice 0 = $original;
+  A choose for $copy choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A cast $subject;
+  A choose for $subject choice 0 = $copy;
+  A pass priority;
+  B pass priority;
+  A cast @haste as $permission targeting $copy;
+  A attack [$copy] at B hold;
+  A choose for $copy choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

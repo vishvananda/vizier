@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup";
+case = "A pump from a sacrificed source expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "sacrifice", "power-toughness", "duration"];
+covers = ["107.5", "113.7a", "115.1a", "514.2", "602.2b", "608.2c", "611.2a", "613.4c", "701.17a"];
+
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ae93292a-458a-441b-a7de-4b10f0d20cc0" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $target choosing { sacrifice = $source; };
+  A pass priority;
+  B pass priority;
+}

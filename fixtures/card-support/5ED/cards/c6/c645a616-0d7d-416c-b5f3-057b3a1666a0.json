@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Ironclaw Orcs",
+  "oracle_id": "c645a616-0d7d-416c-b5f3-057b3a1666a0",
+  "collector_numbers": [
+    "245"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.block_power_restriction_allows_smaller",
+    "foundation.combat.block_power_restriction_rejects_threshold",
+    "foundation.combat.block_power_restriction_uses_current_power"
+  ],
+  "set_cases": [
+    "set.2ED.ironclaw_orcs_blocks_smaller",
+    "set.2ED.ironclaw_orcs_rejects_power_two"
+  ]
+}

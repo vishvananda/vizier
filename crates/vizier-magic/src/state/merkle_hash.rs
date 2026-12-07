@@ -1,0 +1,517 @@
+//! Incremental implementation of the current canonical state-hash profile.
+//!
+//! The leaves cover the same authoritative fields as [`MagicState::canonical_hash`].
+//! A committed event marks the
+//! top-level sections it can mutate, so unchanged sections retain their cached
+//! roots and only the affected paths through the binary Merkle tree are rebuilt.
+
+use std::sync::LazyLock;
+use vizier_core::{CanonicalEncode, CanonicalHasher, Hash256};
+
+use super::hash::{
+    hash_dense_arena, hash_generational_slots, hash_instance_record_with_day_night, hash_len,
+    hash_match_header, hash_match_status, hash_participants, hash_scheduler,
+};
+use super::hash_entity::{
+    hash_component, hash_effect, hash_last_known, hash_object, hash_owner_binding,
+    hash_record_schema, hash_relation,
+};
+use super::{CommittedEvent, MagicEventKind, MagicState};
+
+const SECTION_COUNT: usize = 17;
+const LEAF_BASE: usize = SECTION_COUNT.next_power_of_two();
+
+// Padding depends only on the fixed tree shape and hash domains, never on a
+// state. Keep those branches once; each root still hashes all live sections.
+static PADDING_NODES: LazyLock<[Hash256; LEAF_BASE * 2]> = LazyLock::new(|| {
+    let mut nodes = [Hash256::ZERO; LEAF_BASE * 2];
+    for index in SECTION_COUNT..LEAF_BASE {
+        nodes[LEAF_BASE + index] = hash_leaf(index, empty_leaf(index));
+    }
+    let mut width = SECTION_COUNT;
+    let mut base = LEAF_BASE;
+    while base > 1 {
+        width = width.div_ceil(2);
+        base /= 2;
+        for node in base + width..base * 2 {
+            nodes[node] = hash_node(nodes[node * 2], nodes[node * 2 + 1]);
+        }
+    }
+    nodes
+});
+
+#[derive(Clone)]
+pub struct IncrementalStateHash {
+    leaves: [Hash256; SECTION_COUNT],
+    tree: BinaryMerkleTree,
+}
+
+impl IncrementalStateHash {
+    #[must_use]
+    pub fn from_state(state: &MagicState) -> Self {
+        let leaves = std::array::from_fn(|index| hash_section(state, Section::from_index(index)));
+        let tree = BinaryMerkleTree::from_leaves(&leaves);
+        Self { leaves, tree }
+    }
+
+    #[must_use]
+    pub fn root(&self) -> Hash256 {
+        self.tree.root()
+    }
+
+    /// Refreshes every section that the committed event kinds can mutate.
+    ///
+    /// The caller applies the complete batch to `state` before calling this
+    /// method. Batch cursors and the event-chain tip are always refreshed.
+    pub fn refresh_after_batch(&mut self, state: &MagicState, events: &[CommittedEvent]) {
+        let mut dirty = [false; SECTION_COUNT];
+        dirty[Section::Cursors.index()] = true;
+        dirty[Section::EventChain.index()] = true;
+        for event in events {
+            mark_event_sections(&event.kind, &mut dirty);
+        }
+        let mut updates = [(0, Hash256::ZERO); SECTION_COUNT];
+        let mut count = 0;
+        for section in Section::ALL {
+            if dirty[section.index()] {
+                let digest = hash_section(state, section);
+                self.leaves[section.index()] = digest;
+                updates[count] = (section.index(), digest);
+                count += 1;
+            }
+        }
+        self.tree.update_many(&updates[..count]);
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+#[repr(usize)]
+enum Section {
+    Header,
+    Participants,
+    RootGame,
+    Instances,
+    Components,
+    OwnerBindings,
+    Objects,
+    Effects,
+    Relations,
+    LastKnown,
+    RecordSchemas,
+    Records,
+    Scheduler,
+    Cursors,
+    Rng,
+    EventChain,
+    Status,
+}
+
+impl Section {
+    const ALL: [Self; SECTION_COUNT] = [
+        Self::Header,
+        Self::Participants,
+        Self::RootGame,
+        Self::Instances,
+        Self::Components,
+        Self::OwnerBindings,
+        Self::Objects,
+        Self::Effects,
+        Self::Relations,
+        Self::LastKnown,
+        Self::RecordSchemas,
+        Self::Records,
+        Self::Scheduler,
+        Self::Cursors,
+        Self::Rng,
+        Self::EventChain,
+        Self::Status,
+    ];
+
+    const fn index(self) -> usize {
+        self as usize
+    }
+
+    fn from_index(index: usize) -> Self {
+        Self::ALL[index]
+    }
+}
+
+fn hash_section(state: &MagicState, section: Section) -> Hash256 {
+    let mut hash = CanonicalHasher::new(section.domain());
+    match section {
+        Section::Header => hash_match_header(&mut hash, &state.header),
+        Section::Participants => hash_participants(&mut hash, &state.participants),
+        Section::RootGame => hash.u32(state.root_game.index()),
+        Section::Instances => {
+            hash_dense_arena(&mut hash, state.instances.records(), |hash, record| {
+                hash_instance_record_with_day_night(
+                    hash,
+                    record,
+                    state.header.state_hash_profile >= 40,
+                );
+            });
+        }
+        Section::Components => {
+            hash_dense_arena(&mut hash, &state.components, hash_component);
+        }
+        Section::OwnerBindings => {
+            hash_dense_arena(&mut hash, &state.owner_bindings, hash_owner_binding);
+        }
+        Section::Objects => {
+            hash_generational_slots(
+                &mut hash,
+                state.objects().slots(),
+                state.object_directory.free_stack(),
+                hash_object,
+            );
+        }
+        Section::Effects => {
+            hash_generational_slots(
+                &mut hash,
+                state.effects().slots(),
+                state.effect_directory.free_stack(),
+                hash_effect,
+            );
+        }
+        Section::Relations => {
+            hash_generational_slots(
+                &mut hash,
+                state.relations().slots(),
+                state.relation_directory.free_stack(),
+                hash_relation,
+            );
+        }
+        Section::LastKnown => {
+            hash_dense_arena(&mut hash, &state.last_known, hash_last_known);
+        }
+        Section::RecordSchemas => {
+            hash_len(&mut hash, state.record_schemas.len());
+            for (id, schema) in state.record_schemas.iter() {
+                hash.u32(id.0);
+                hash_record_schema(&mut hash, schema);
+            }
+        }
+        Section::Records => {
+            super::hash::hash_records(&mut hash, state.records());
+        }
+        Section::Scheduler => hash_scheduler(&mut hash, &state.scheduler),
+        Section::Cursors => {
+            hash.u64(state.revision.0);
+            hash.u64(state.next_event.0);
+            hash.u64(state.next_transaction.0);
+            hash.u64(state.next_timestamp.0);
+            hash.u64(state.next_trigger.0);
+        }
+        Section::Rng => state.rng.encode_canonical(&mut hash),
+        Section::EventChain => hash.hash(state.event_chain_hash),
+        Section::Status => hash_match_status(&mut hash, &state.status),
+    }
+    hash.finish()
+}
+
+impl Section {
+    const fn domain(self) -> &'static [u8] {
+        match self {
+            Self::Header => b"vizier-mtg-merkle-state-v1/header",
+            Self::Participants => b"vizier-mtg-merkle-state-v1/participants",
+            Self::RootGame => b"vizier-mtg-merkle-state-v1/root-game",
+            Self::Instances => b"vizier-mtg-merkle-state-v1/instances",
+            Self::Components => b"vizier-mtg-merkle-state-v1/components",
+            Self::OwnerBindings => b"vizier-mtg-merkle-state-v1/owner-bindings",
+            Self::Objects => b"vizier-mtg-merkle-state-v1/objects",
+            Self::Effects => b"vizier-mtg-merkle-state-v1/effects",
+            Self::Relations => b"vizier-mtg-merkle-state-v1/relations",
+            Self::LastKnown => b"vizier-mtg-merkle-state-v1/last-known",
+            Self::RecordSchemas => b"vizier-mtg-merkle-state-v1/record-schemas",
+            Self::Records => b"vizier-mtg-merkle-state-v1/records",
+            Self::Scheduler => b"vizier-mtg-merkle-state-v1/scheduler",
+            Self::Cursors => b"vizier-mtg-merkle-state-v1/cursors",
+            Self::Rng => b"vizier-mtg-merkle-state-v1/rng",
+            Self::EventChain => b"vizier-mtg-merkle-state-v1/event-chain",
+            Self::Status => b"vizier-mtg-merkle-state-v1/status",
+        }
+    }
+}
+
+fn mark_event_sections(kind: &MagicEventKind, dirty: &mut [bool; SECTION_COUNT]) {
+    let mut mark = |section: Section| dirty[section.index()] = true;
+    match kind {
+        MagicEventKind::ObjectInformationCaptured(_) => mark(Section::LastKnown),
+        MagicEventKind::RegionShuffled(_) => {
+            mark(Section::Instances);
+            mark(Section::Rng);
+        }
+        MagicEventKind::RegionRandomSelection(_)
+        | MagicEventKind::RandomOutcome(_)
+        | MagicEventKind::ObjectCoinFlip(_)
+        | MagicEventKind::CalledCoinFlip(_) => {
+            mark(Section::Rng);
+        }
+        MagicEventKind::ObjectCreated { object, .. } => {
+            mark(Section::Instances);
+            mark(Section::Objects);
+            if object
+                .representation
+                .card_like()
+                .is_some_and(|card| !card.components().is_empty())
+            {
+                mark(Section::Components);
+            }
+        }
+        MagicEventKind::DamageDealt(_) | MagicEventKind::InherentAbilityRemoved { .. } => {
+            mark(Section::Instances);
+            mark(Section::Objects);
+        }
+        MagicEventKind::CardsDrawn { .. }
+        | MagicEventKind::ZoneChanged(_)
+        | MagicEventKind::ObjectsMerged { .. } => {
+            mark(Section::Instances);
+            mark(Section::Components);
+            mark(Section::Objects);
+            mark(Section::Effects);
+            mark(Section::Relations);
+            mark(Section::LastKnown);
+            mark(Section::Records);
+        }
+        MagicEventKind::GameInstanceStatusChanged { after, .. } => {
+            mark(Section::Instances);
+            if matches!(after, super::GameInstanceStatus::Retired { .. }) {
+                mark(Section::Records);
+            }
+        }
+        MagicEventKind::RoomFullyUnlocked { .. }
+        | MagicEventKind::EvidenceCollected { .. }
+        | MagicEventKind::CardsLookedAt { .. }
+        | MagicEventKind::Surveilled { .. } => {}
+        MagicEventKind::RegionReordered(_)
+        | MagicEventKind::GameInstanceCreated(_)
+        | MagicEventKind::OpeningHandChanged { .. }
+        | MagicEventKind::ManaChanged { .. }
+        | MagicEventKind::LifeChanged { .. }
+        | MagicEventKind::SpeedChanged { .. }
+        | MagicEventKind::TurnUsageChanged { .. }
+        | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::FailedDrawAttemptsChanged { .. }
+        | MagicEventKind::PlayerDesignationsChanged { .. }
+        | MagicEventKind::ParticipationChanged { .. }
+        | MagicEventKind::TeamParticipationChanged { .. }
+        | MagicEventKind::PlayerCounterChanged { .. }
+        | MagicEventKind::TeamCounterChanged { .. }
+        | MagicEventKind::PriorityChanged { .. }
+        | MagicEventKind::DayNightChanged { .. }
+        | MagicEventKind::DungeonProgressChanged { .. }
+        | MagicEventKind::TurnChanged { .. }
+        | MagicEventKind::CombatChanged { .. }
+        | MagicEventKind::PendingTriggersChanged { .. }
+        | MagicEventKind::StackResolvingChanged { .. }
+        | MagicEventKind::FlowStatusChanged { .. }
+        | MagicEventKind::ExecutionChanged { .. }
+        | MagicEventKind::ObjectKnowledgeGranted { .. } => mark(Section::Instances),
+        MagicEventKind::PermanentChanged { .. }
+        | MagicEventKind::ObjectDesignationsChanged { .. }
+        | MagicEventKind::RoomDoorsUnlocked { .. }
+        | MagicEventKind::CopyStateChanged { .. }
+        | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::DamageChanged { .. }
+        | MagicEventKind::ObjectCounterChanged { .. } => mark(Section::Objects),
+        MagicEventKind::ComponentOwnerChanged { .. } => mark(Section::Components),
+        MagicEventKind::EffectCreated(_)
+        | MagicEventKind::EffectRemoved { .. }
+        | MagicEventKind::RegenerationShieldUsed { .. }
+        | MagicEventKind::EffectChanged { .. } => {
+            mark(Section::Effects);
+        }
+        MagicEventKind::RelationCreated(_) | MagicEventKind::RelationRemoved { .. } => {
+            mark(Section::Relations);
+        }
+        MagicEventKind::SchedulerChanged { .. } => mark(Section::Scheduler),
+        MagicEventKind::MatchStatusChanged { .. } => mark(Section::Status),
+    }
+}
+
+#[derive(Clone)]
+struct BinaryMerkleTree {
+    nodes: [Hash256; LEAF_BASE * 2],
+}
+
+impl BinaryMerkleTree {
+    fn from_leaves(leaves: &[Hash256; SECTION_COUNT]) -> Self {
+        let mut nodes = *PADDING_NODES;
+        for (index, value) in leaves.iter().enumerate() {
+            nodes[LEAF_BASE + index] = hash_leaf(index, *value);
+        }
+        let mut width = SECTION_COUNT;
+        let mut base = LEAF_BASE;
+        while base > 1 {
+            width = width.div_ceil(2);
+            base /= 2;
+            for node in base..base + width {
+                nodes[node] = hash_node(nodes[node * 2], nodes[node * 2 + 1]);
+            }
+        }
+        Self { nodes }
+    }
+
+    fn update_many(&mut self, updates: &[(usize, Hash256)]) {
+        let mut dirty = [false; LEAF_BASE];
+        for &(index, value) in updates {
+            let mut node = LEAF_BASE + index;
+            self.nodes[node] = hash_leaf(index, value);
+            while node > 1 {
+                node /= 2;
+                dirty[node] = true;
+            }
+        }
+        for node in (1..LEAF_BASE).rev() {
+            if dirty[node] {
+                self.nodes[node] = hash_node(self.nodes[node * 2], self.nodes[node * 2 + 1]);
+            }
+        }
+    }
+
+    fn root(&self) -> Hash256 {
+        self.nodes[1]
+    }
+}
+
+fn empty_leaf(index: usize) -> Hash256 {
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v1/empty-leaf");
+    hash.u64(index.try_into().expect("Merkle leaf index fits u64"));
+    hash.finish()
+}
+
+fn hash_leaf(index: usize, value: Hash256) -> Hash256 {
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v1/leaf");
+    hash.u64(index.try_into().expect("Merkle leaf index fits u64"));
+    hash.hash(value);
+    hash.finish()
+}
+
+fn hash_node(left: Hash256, right: Hash256) -> Hash256 {
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v1/node");
+    hash.hash(left);
+    hash.hash(right);
+    hash.finish()
+}
+
+#[cfg(test)]
+mod tests {
+    use vizier_core::{DeterministicRng, MatchId, PlayerId, ValidateDomain};
+
+    use super::*;
+    use crate::state::{MTG_EVENT_CODEC_VERSION, MTG_STATE_CODEC_VERSION, MTG_STATE_HASH_PROFILE};
+
+    fn state() -> MagicState {
+        let match_id = MatchId([31; 16]);
+        let rng = DeterministicRng::new(match_id, [47; 32], 0).snapshot();
+        MagicState::new_two_player(match_id, [PlayerId(1), PlayerId(2)], rng)
+            .expect("known-answer state")
+    }
+
+    #[test]
+    fn fixed_padding_preserves_roots_for_every_section_update() {
+        fn full_root(leaves: &[Hash256; SECTION_COUNT]) -> Hash256 {
+            let mut nodes = vec![Hash256::ZERO; LEAF_BASE * 2];
+            for index in 0..LEAF_BASE {
+                let value = leaves
+                    .get(index)
+                    .copied()
+                    .unwrap_or_else(|| empty_leaf(index));
+                nodes[LEAF_BASE + index] = hash_leaf(index, value);
+            }
+            for index in (1..LEAF_BASE).rev() {
+                nodes[index] = hash_node(nodes[index * 2], nodes[index * 2 + 1]);
+            }
+            nodes[1]
+        }
+        for seed in 0..5 {
+            let mut leaves = std::array::from_fn(|index| {
+                let mut hash = CanonicalHasher::new(b"padding-test");
+                hash.u64(seed);
+                hash.u64(index.try_into().unwrap());
+                hash.finish()
+            });
+            let mut tree = BinaryMerkleTree::from_leaves(&leaves);
+            assert_eq!(tree.root(), full_root(&leaves));
+            for index in 0..SECTION_COUNT {
+                leaves[index] = hash_leaf(index, leaves[index]);
+                tree.update_many(&[(index, leaves[index])]);
+                assert_eq!(tree.root(), full_root(&leaves), "section {index}");
+            }
+            let updates = [
+                (16, leaves[0]),
+                (0, leaves[1]),
+                (16, leaves[2]),
+                (8, leaves[3]),
+            ];
+            for (index, value) in updates {
+                leaves[index] = value;
+            }
+            tree.update_many(&updates);
+            assert_eq!(tree.root(), full_root(&leaves));
+            assert_eq!(tree.root(), BinaryMerkleTree::from_leaves(&leaves).root());
+        }
+    }
+
+    #[test]
+    fn current_hash_profile_has_a_known_answer() {
+        let live = state();
+        assert!(live.validate().is_ok());
+        assert_eq!(live.header.state_hash_profile, MTG_STATE_HASH_PROFILE);
+        assert_eq!(live.header.state_codec_version, MTG_STATE_CODEC_VERSION);
+        assert_eq!(live.header.event_codec_version, MTG_EVENT_CODEC_VERSION);
+        // State codec 166 still uses event codec 123 with hash profile 130.
+        let expected = Hash256([
+            13, 96, 68, 212, 21, 51, 26, 164, 92, 161, 21, 191, 194, 118, 131, 135, 72, 232, 156,
+            36, 38, 151, 161, 46, 104, 76, 200, 26, 205, 126, 246, 29,
+        ]);
+        assert_eq!(live.canonical_hash(), expected);
+        assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
+    }
+
+    #[test]
+    fn immediately_previous_hash_profile_keeps_its_frozen_answer_and_is_rejected() {
+        let mut record = state().serialization_record();
+        record.header.state_codec_version = crate::state::CodecVersion(165);
+        record.header.event_codec_version = crate::state::CodecVersion(123);
+        record.header.state_hash_profile = 129;
+        let old = MagicState::from_serialization_record(record);
+        let frozen = Hash256([
+            173, 171, 0, 170, 57, 184, 209, 214, 51, 116, 36, 184, 139, 119, 205, 49, 48, 110, 55,
+            136, 12, 149, 125, 21, 181, 150, 60, 218, 142, 98, 29, 207,
+        ]);
+        assert_eq!(old.canonical_hash(), frozen);
+        assert!(old.validate().is_err());
+    }
+
+    #[test]
+    fn earlier_hash_profile_128_keeps_its_frozen_answer_and_is_rejected() {
+        let mut record = state().serialization_record();
+        record.header.state_codec_version = crate::state::CodecVersion(164);
+        record.header.event_codec_version = crate::state::CodecVersion(123);
+        record.header.state_hash_profile = 128;
+        let old = MagicState::from_serialization_record(record);
+        let frozen = Hash256([
+            191, 80, 203, 127, 227, 63, 92, 91, 28, 115, 221, 171, 63, 175, 245, 38, 254, 176, 231,
+            142, 129, 14, 30, 152, 186, 186, 8, 96, 26, 228, 235, 83,
+        ]);
+        assert_eq!(old.canonical_hash(), frozen);
+        assert!(old.validate().is_err());
+    }
+
+    #[test]
+    fn previous_hash_profile_is_rejected() {
+        let mut record = state().serialization_record();
+        record.header.state_codec_version = crate::state::CodecVersion(156);
+        record.header.event_codec_version = crate::state::CodecVersion(120);
+        record.header.state_hash_profile = 122;
+        let old = MagicState::from_serialization_record(record);
+        let frozen = Hash256([
+            163, 70, 57, 48, 212, 0, 1, 241, 16, 165, 30, 197, 60, 195, 107, 13, 193, 245, 44, 114,
+            87, 163, 49, 225, 98, 194, 119, 62, 250, 153, 106, 108,
+        ]);
+        assert_eq!(old.canonical_hash(), frozen);
+        assert!(old.validate().is_err());
+    }
+}

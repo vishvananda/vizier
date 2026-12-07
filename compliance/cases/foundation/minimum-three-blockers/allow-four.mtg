@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.minimum-three-blockers.allow-four";
+case = "allow-four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "minimum-three-blockers"];
+covers = ["509.1b", "509.1c", "611.3b"];
+state {
+  card "Rampaging Ceratops" as $subject { counters = {"-1/-1": 1, "+0/+1": 5}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fortress Crab" as $b0 { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $b1 { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $b2 { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Fortress Crab" as $b3 { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$subject] at B hold;
+  B block [$b0 -> $subject, $b1 -> $subject, $b2 -> $subject, $b3 -> $subject];
+  A assign combat_damage from $subject = [$b0: 4, $b1: 0, $b2: 0, $b3: 0];
+}

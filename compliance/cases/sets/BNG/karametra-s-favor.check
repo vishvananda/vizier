@@ -1,0 +1,10 @@
+legal;
+$aura.zone = battlefield;
+$creature.tapped = true;
+$spell.zone = A.graveyard;
+$aura_draw.zone = A.hand;
+$spell_draw.zone = A.hand;
+$undrawn.zone = A.library;
+A.cards_drawn = 2;
+$other.zone = battlefield;
+stack.objects = [];

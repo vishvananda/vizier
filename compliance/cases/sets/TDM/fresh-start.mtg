@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.TDM.fresh-start";
+case = "Fresh Start flashes, shrinks its creature by -5/-0, and removes its static ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Fresh Start", "flash", "Aura", "power-toughness", "ability-loss"];
+covers = ["303.4", "702.5a", "702.8", "613.1f", "613.4c"];
+
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { blue: 2 };
+  card "Fresh Start" as $aura { owner = A; zone = A.hand; }
+  card "Elesh Norn, Grand Cenobite" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions { A cast $aura targeting $target; B pass priority; A pass priority; }

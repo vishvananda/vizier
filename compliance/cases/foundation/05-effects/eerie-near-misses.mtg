@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.eerie_near_misses";
+case = "Neither an artifact entry nor an opponent enchantment entry triggers eerie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "eerie", "enchantment", "entry-trigger"];
+covers = ["207.2c", "603.1", "603.2", "603.6a", "608.2c"];
+
+
+state {
+  mana B = { green: 1, colorless: 2 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = A; zone = library; }
+  player A { life = 20; }
+  card oracle "c9db5293-4866-46ec-9ae8-059d27bd50fc" as $source { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast oracle "15934a19-a29e-4728-816f-20b610eec377" as $opponent hold;
+  B pass priority;
+  A pass priority;
+}

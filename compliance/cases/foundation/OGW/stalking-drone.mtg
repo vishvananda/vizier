@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.ogw.stalking-drone";
+case = "Once-each-turn limit resets on the next opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "once-each-turn", "turn-boundary"];
+covers = ["500.1", "514.2", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Stalking Drone" as $drone { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $mana { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $drone ability printed 2;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $mana ability printed 1;
+  A activate $drone ability printed 2;
+}

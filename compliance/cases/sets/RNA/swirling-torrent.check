@@ -1,0 +1,8 @@
+legal;
+$topper.zone = A.library;
+$bouncer.zone = B.hand;
+$top_only.zone = A.library;
+$hand_only.zone = A.hand;
+$shared.zone = A.library;
+A.library.objects = [$existing, $top_only, $shared, $topper];
+stack.objects = [];

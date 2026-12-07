@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Deep Freeze",
+  "oracle_id": "648aead4-dc0b-47bc-911c-8dcd2cfd32d3",
+  "collector_numbers": [
+    "50"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_characteristics_sources_leave",
+    "foundation.effects.attached_freeze_defender_rejects_attack",
+    "foundation.effects.attached_freeze_loses_flying",
+    "foundation.effects.attached_freeze_removes_activation",
+    "foundation.effects.attached_later_removal_erases_defender",
+    "foundation.effects.attached_later_removal_erases_indestructible"
+  ],
+  "set_cases": [
+    "set.DOM.deep-freeze",
+    "set.DOM.deep-freeze-flying-block-legal",
+    "set.DOM.deep-freeze-flying-block-refused"
+  ]
+}

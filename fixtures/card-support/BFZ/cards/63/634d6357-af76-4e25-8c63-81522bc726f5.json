@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Turn Against",
+  "oracle_id": "634d6357-af76-4e25-8c63-81522bc726f5",
+  "collector_numbers": [
+    "135"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.effects.temporary_control_attack",
+    "foundation.effects.temporary_control_cleanup",
+    "foundation.effects.temporary_control_departed_target",
+    "foundation.effects.temporary_control_noncreature_rejected",
+    "foundation.effects.temporary_control_own_target_tap",
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.BFZ.turn-against"
+  ]
+}

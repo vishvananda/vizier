@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.offspring.insufficient_cost";
+case = "Offspring insufficient-cost uses a printed subject";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "offspring", "casting", "copy"];
+covers = ["702.175a", "601.2b", "601.2f", "603.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, white: 1 };
+  card oracle "d1f3d5ca-cb17-400f-8ed9-3b9a4f151b62" as $subject { owner = A; controller = A; zone = hand; }
+}
+actions {
+  A cast $subject hold choosing { mode_group 1 = [mode 2]; };
+}

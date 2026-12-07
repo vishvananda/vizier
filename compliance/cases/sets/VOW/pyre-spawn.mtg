@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.pyre-spawn";
+case = "Pyre Spawn deals 3 damage to any target when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Pyre Spawn", "creature", "dies", "damage", "any target"];
+covers = ["120.1", "603.2", "700.4"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "13b0a3f3-04a5-465f-898b-13a28f795a16" as $spawn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $target { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $altar ability printed 1 choosing { sacrifice = $spawn; };
+  A choose for $spawn choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.DRK.pikemen";
+case = "Pikemen strikes first inside and outside a band while banding propagates blocks and changes damage authority";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Pikemen", "first-strike", "banding", "combat", "damage-assignment"];
+covers = ["508.1e", "509.1b", "510.1c", "510.1d", "510.2", "510.4", "702.7a", "702.7b", "702.22c", "702.22d", "702.22g", "702.22h", "702.22j", "702.22k"];
+
+state {
+  card "Pikemen" as $pikemen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $ground {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Pikemen" as $duel_pikemen {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Benalish Infantry" as $bander {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $ordinary {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$pikemen, $ground, $duel_pikemen] at B band [$pikemen, $ground] hold;
+  B block [$bander -> $ground, $ordinary -> $duel_pikemen];
+  B assign combat_damage from $pikemen = [$bander: 1];
+  A assign combat_damage from $bander = [$pikemen: 1, $ground: 0];
+  B assign combat_damage from $ground = [$bander: 2];
+}

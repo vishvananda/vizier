@@ -1,0 +1,49 @@
+compliance = 3;
+id = "set.ICE.orcish-farmer";
+case = "Orcish Farmer makes an opponent's land produce black until that opponent's untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Orcish Farmer", "activated-ability", "basic-land-type", "mana", "tap", "untap-step"];
+covers = ["305.6", "305.7", "602.1", "602.2b", "608.2c", "611.2a"];
+
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Orcish Farmer" as $farmer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $land {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dark Ritual" as $proof { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $drawn;
+    card "Forest" as $turn_draw;
+  }
+  card "Reach Through Mists" as $cantrip { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $farmer ability printed 1 targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $land ability printed 1;
+  B cast $proof hold;
+  B payment spend black from $land;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B activate $land ability printed 1;
+  B cast $cantrip hold;
+  B payment spend blue from $land;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+}

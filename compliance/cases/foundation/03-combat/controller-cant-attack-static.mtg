@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.combat.controller_cant_attack_static";
+case = "A controller wide static prohibition rejects its creature's attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attack-restriction", "controller", "static-ability", "illegal"];
+covers = ["508.1c", "604.1", "611.3a", "611.3b"];
+
+state {
+  card "Glacial Chasm" as $chasm {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions { A attack [$attacker] at B hold; }

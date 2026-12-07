@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MH2.chatterstorm";
+case = "Chatterstorm creates a Squirrel token for the spell and its Storm copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Chatterstorm", "squirrel", "token", "storm"];
+covers = ["111.1", "702.40a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Fog" as $seed { owner = A; controller = A; zone = A.hand; }
+  card "Chatterstorm" as $storm { owner = A; controller = A; zone = A.hand; }
+  mana A = { colorless: 1, green: 2 };
+}
+
+actions {
+  A cast $seed as $seed_spell;
+  A cast $storm as $storm_spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

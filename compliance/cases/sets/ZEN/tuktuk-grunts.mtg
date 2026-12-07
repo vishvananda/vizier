@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.ZEN.tuktuk-grunts";
+case = "Tuktuk Grunts optionally grows on its own and another controlled Ally entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "ally", "optional-counter"];
+covers = ["122.1", "603.2", "603.6a", "608.2d", "702.10"];
+
+definitions {}
+state {
+  card "Tuktuk Grunts" as $source { owner = A; zone = hand; }
+  mana A = { colorless: 5, red: 1, white: 3 };
+}
+actions {
+  A cast $source hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $source;
+  A cast "Expedition Envoy" as $ally hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = $source;
+  A cast "Expedition Envoy" as $declined hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A cast "Squire" as $human hold;
+  A pass priority; B pass priority;
+  A attack [$source] at B;
+}

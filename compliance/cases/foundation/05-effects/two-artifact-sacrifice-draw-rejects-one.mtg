@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.two_artifact_sacrifice_draw_rejects_one";
+case = "Generic two-artifact-sacrifice-draw obeys its printed filters and payload";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cast-trigger", "token", "typed-selector"];
+covers = ["603.2", "608.2c", "111.10", "701.21a", "121.2"];
+
+state {
+  card "Sai, Master Thopterist" as $sai { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $second_fodder { owner = A; controller = A; zone = battlefield; }
+  card "Reach Through Mists" as $drawn { owner = A; zone = library; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A activate $sai ability printed 2 choosing { sacrifice = $first_fodder; };
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.WOE.return-from-the-wilds";
+case = "Return from the Wilds resolves each of its three mode pairs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Return from the Wilds", "choose-two", "search", "token"];
+covers = ["601.2b", "608.2c", "700.2", "701.19", "701.20", "111.10b"];
+
+state {
+  card "Return from the Wilds" as $human_search { owner = A; zone = hand; }
+  card "Return from the Wilds" as $food_search { owner = A; zone = hand; }
+  card "Return from the Wilds" as $both_tokens { owner = A; zone = hand; }
+  card "Forest" as $forest { owner = A; zone = library; }
+  card "Island" as $island { owner = A; zone = library; }
+  mana A = { colorless: 6, green: 3 };
+}
+actions {
+  A cast $human_search choosing { mode_group 1 = [mode 1, mode 2]; };
+  A choose for $human_search choice 0 = [$forest];
+  A cast $food_search choosing { mode_group 1 = [mode 1, mode 3]; };
+  A choose for $food_search choice 0 = [$island];
+  A cast $both_tokens choosing { mode_group 1 = [mode 2, mode 3]; };
+}

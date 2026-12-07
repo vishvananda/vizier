@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.lich_departure_last_controller_loses";
+case = "Lich departing for the graveyard makes its last controller lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "damage", "sacrifice", "persistence:lich_departure_last_controller_loses"];
+covers = ["603.3a", "608.2c", "609.3", "701.21a"];
+
+state {
+  card "Lich" as $lich { owner = A; controller = B; zone = battlefield; }
+  card "Disenchant" as $disenchant { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $disenchant targeting $lich hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

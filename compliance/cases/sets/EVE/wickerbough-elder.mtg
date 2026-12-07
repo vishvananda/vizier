@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EVE.wickerbough-elder";
+case = "Wickerbough Elder removes its entry counter to destroy an artifact or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Wickerbough Elder", "enters-with-counter", "activated-ability", "counter-removal", "destroy", "artifact", "enchantment"];
+covers = ["122.1", "122.2", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card oracle "3d794629-9014-460a-8d3b-785eadc1cdb5" as $artifact_elder {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card oracle "3d794629-9014-460a-8d3b-785eadc1cdb5" as $enchantment_elder {
+    owner = A; controller = A; zone = A.hand;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card oracle "492e0e6c-8c27-4376-938b-f8a8b6205810" as $enchantment {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { green: 10 };
+}
+
+actions {
+  A cast $artifact_elder;
+  A activate $artifact_elder ability printed 2 targeting $artifact;
+  A cast $enchantment_elder;
+  A activate $enchantment_elder ability printed 2 targeting $enchantment;
+}

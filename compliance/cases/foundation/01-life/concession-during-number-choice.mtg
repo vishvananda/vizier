@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.life.concession_during_number_choice";
+case = "A survivor keeps an optional number choice after another player concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:1", "multiplayer", "concession", "Shapeshifter", "choice", "persistence:surviving-number-choice"];
+covers = ["104.3a", "800.4a", "608.2c", "208.2a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Shapeshifter" as $shape { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  checkpoint;
+  C concede;
+  checkpoint;
+  B variables x = 5;
+}

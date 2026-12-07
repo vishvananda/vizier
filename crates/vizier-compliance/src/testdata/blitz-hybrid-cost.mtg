@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.casting.blitz_hybrid_cost";
+case = "Blitz accepts the blue half of its hybrid cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "blitz", "casting", "haste", "death", "delayed-trigger"];
+covers = ["702.152a", "601.2b", "603.7b", "400.7", "302.6"];
+
+definitions {
+  card @subject { name = "Generic Blitz Subject"; mana_cost = [generic 7]; types = [creature]; power = 3; toughness = 3; oracle_text = "Blitz {G/U}"; }
+}
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @subject as $subject { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  mana A = { blue: 1 };
+}
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2];  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

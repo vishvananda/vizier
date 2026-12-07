@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.heroic.copy_near_miss";
+case = "Copying a spell targeting a heroic creature does not cast it again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "heroic", "cast", "target", "trigger"];
+covers = ["207.2c", "601.2c", "603.2", "603.3"];
+
+
+state {
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $copy { owner = A; zone = hand; }
+  mana A = { green: 1, white: 1, colorless: 2, red: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "e2886098-0309-4da5-b2e5-a06af5cfe5b8" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+}
+
+actions {
+  A cast $spell targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A cast $copy targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = $subject;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

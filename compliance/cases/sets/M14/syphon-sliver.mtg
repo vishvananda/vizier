@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.M14.syphon-sliver";
+case = "Syphon Sliver grants lifelink to a Sliver dealing combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Syphon Sliver", "Sliver", "lifelink"];
+
+# Recipient impact: composes existing subtype/controller static keyword grants.
+# Native cases cover source inclusion and selector near misses; recipient support
+# remains unverified on this base.
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 17; }
+  mana A = { colorless: 5, red: 1, blue: 1 };
+  player B { life = 20; }
+  card "Syphon Sliver" as $syphon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinneret Sliver" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Armored Warhorse" as $outsider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Spinneret Sliver" as $enemy { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sliver Construct" as $pinger { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Pyrotechnics" as $witness choosing {
+    target_group 1 = [A, B, $outsider, $enemy];
+    divisions 1 = [1, 1, 1, 1];
+  };
+  A cast "Hermetic Study" as $study targeting $pinger;
+  A activate $pinger ability printed 1 targeting B;
+  A attack [$syphon, $attacker, $outsider] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ATQ.urzas_tower_overlapping_subtypes";
+case = "One differently named permanent may satisfy both subtype predicates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "land", "mana", "subtype", "conditional"];
+covers = ["205.3i", "106.3", "601.2h", "605.1a", "605.3b"];
+
+definitions {
+  card @companion {
+    name = "Generic Combined Land";
+    types = [land];
+    subtypes = ["Urza's", "Mine", "Power-Plant"];
+  }
+  card @payoff { name = "Generic Overlapping Subtype Payoff"; mana_cost = [generic 3]; types = [artifact]; }
+}
+
+state {
+  card "Urza's Tower" as $tower { owner = A; controller = A; zone = battlefield; }
+  card @companion as $companion { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A activate $tower ability printed 1;
+  A cast @payoff as $payoff;
+}

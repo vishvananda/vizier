@@ -1,0 +1,16 @@
+compliance = 3;
+id = "set.VIS.scalebane-s-elite";
+case = "Scalebane's Elite rejects black spells as targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Scalebane's Elite", "color", "protection", "targeting"];
+covers = ["601.2c", "702.16a", "702.16b"];
+
+state {
+  card "Grizzly Bears" as $legal_target { owner = B; controller = B; zone = battlefield; }
+  card "Scalebane's Elite" as $elite { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions { A cast "Disfigure" as $spell targeting $elite; }

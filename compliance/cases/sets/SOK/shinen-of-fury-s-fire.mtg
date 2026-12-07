@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.SOK.shinen-of-fury-s-fire";
+case = "Shinen of Fury's Fire attacks immediately and channels haste to another new creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "channel", "activated-ability", "discard"];
+covers = ["207.2c", "113.6j", "602.2b", "701.9a", "611.2a"];
+
+state {
+  mana A = { red: 1 };
+  card "Shinen of Fury's Fire" as $shinen { owner = A; controller = A; zone = battlefield; }
+  card "Shinen of Fury's Fire" as $channel { owner = A; controller = A; zone = hand; }
+  card "Alaborn Trooper" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $channel ability printed 2 targeting $target;
+  A attack [$shinen, $target] at B;
+}

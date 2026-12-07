@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.woolly-mammoths";
+case = "Woolly Mammoths tramples while its controller controls a snow land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Woolly Mammoths", "combat", "snow", "trample", "continuous-effect"];
+covers = ["510.1c", "510.2", "611.2a", "613.4c", "702.19a", "702.19b"];
+
+state {
+  card "Woolly Mammoths" as $mammoth {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Snow-Covered Forest" as $forest {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$mammoth] at B hold;
+  B block [$bear -> $mammoth];
+  A assign combat_damage from $mammoth = [$bear: 2, B: 1];
+}

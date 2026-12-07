@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Blind Phantasm",
+  "oracle_id": "3b91be0e-0683-48df-91b0-25e90b492796",
+  "collector_numbers": [
+    "49"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.FUT.blind-phantasm"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FUT.blind-phantasm",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[blue]",
+        "power": 2,
+        "subtypes": "[\"Illusion\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

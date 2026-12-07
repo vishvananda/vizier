@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "The Weatherseed Treaty",
+  "oracle_id": "7d723a6f-854f-43df-9401-a4eb0c0f639f",
+  "collector_numbers": [
+    "188"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.domain.power_toughness_distinct_types",
+    "foundation.domain.pump-incarnations",
+    "foundation.domain.resolving_pump_expires",
+    "foundation.domain.resolving_pump_keyword",
+    "foundation.read_ahead.final_entry",
+    "foundation.read_ahead.first_entry",
+    "foundation.read_ahead.grouped_entry",
+    "foundation.read_ahead.ordinary_near_miss",
+    "foundation.read_ahead.ordinary_number_near_miss",
+    "foundation.read_ahead.reject_above_final",
+    "foundation.read_ahead.reject_zero",
+    "foundation.saga.final_sacrifice",
+    "foundation.saga.final_sacrifice_pending_control",
+    "foundation.saga.read_ahead_effect_entry",
+    "foundation.saga.read_ahead_final_entry"
+  ],
+  "set_cases": [
+    "set.DMU.the-weatherseed-treaty"
+  ]
+}

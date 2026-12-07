@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Melancholy",
+  "oracle_id": "58cc7682-f8ce-47cf-a291-0301fea9ddfd",
+  "collector_numbers": [
+    "88"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_entry_taps_attached_creature",
+    "foundation.turn.optional_upkeep_sacrifice_accepts_choice",
+    "foundation.turn.static_untap_restriction",
+    "foundation.turn.upkeep_attached_controller_ignores_other_upkeep"
+  ],
+  "set_cases": [
+    "set.PLC.melancholy"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Colossapede",
+  "oracle_id": "b2cede1a-3a76-4658-bd12-e9df464d61e5",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.AKH.colossapede"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AKH.colossapede",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 5,
+        "subtypes": "[\"Insect\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    }
+  ]
+}

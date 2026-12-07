@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.mana.nonland_tapped_for_mana_does_not_trigger";
+case = "Tapping a nonland mana source does not trigger land-mana damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "artifact", "damage", "mana", "trigger"];
+covers = ["106.12", "106.12a", "603.1", "603.2", "605.1a", "605.3a", "605.3b"];
+
+
+state {
+  card "Manabarbs" as $observer { owner = B; controller = B; zone = battlefield; }
+  card "Manalith" as $artifact { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $artifact ability printed 1 producing red;
+}

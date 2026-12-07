@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.damage.entry_excludes_its_own_source";
+case = "Bartz and Boko counts only other Birds its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "entry-trigger", "subtype", "boundary:recipient-root-order", "persistence:entry-excludes-source"];
+covers = ["120.2b", "603.3d", "608.2b", "702.41a"];
+
+state {
+  mana A = { colorless: 2, green: 2 };
+  card oracle "2d995c47-e548-4fc4-9182-fef46af20ca5" as $source { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $our_bird { owner = A; zone = battlefield; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $vampire { owner = A; zone = battlefield; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $their_bird { owner = B; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $recipient { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $recipient;
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

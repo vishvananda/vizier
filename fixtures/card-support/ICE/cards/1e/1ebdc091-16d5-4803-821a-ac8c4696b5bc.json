@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Binding Grasp",
+  "oracle_id": "1ebdc091-16d5-4803-821a-ac8c4696b5bc",
+  "collector_numbers": [
+    "60"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_attaches_and_buffs",
+    "foundation.effects.aura_controls_attached_permanent",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.ICE.binding-grasp"
+  ]
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.MSC.sadistic-slash";
+case = "Sadistic Slash shrinks a creature by five and can be cast for its Mayhem cost from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Sadistic Slash", "mayhem", "graveyard", "power-toughness", "until-end-of-turn"];
+covers = ["601.2b", "601.2f", "611.2a", "702.187a"];
+
+
+state {
+  card "Colossapede" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Sadistic Slash" as $ordinary { owner = A; controller = A; zone = hand; }
+  card "Tireless Tribe" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Sadistic Slash" as $slash { owner = A; controller = A; zone = hand; }
+  card "Cowl Prowler" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2, colorless: 4 };
+}
+
+actions {
+  A cast $ordinary hold targeting $victim;
+  A pass priority; B pass priority;
+  A activate $device ability printed 1 choosing { discard = $slash; };
+  A cast $slash targeting $target;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DRK.uncle-istvan";
+case = "Uncle Istvan prevents combat damage dealt to it by creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Uncle Istvan", "combat", "prevention", "creature", "damage"];
+covers = ["120.3a", "510.1", "615.1", "615.7"];
+
+state {
+  card "Uncle Istvan" as $uncle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Grizzly Bears" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$uncle -> $attacker];
+}

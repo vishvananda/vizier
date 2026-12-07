@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.repeatable_paid_prevention_special_action";
+case = "A repeatable paid prevention permission creates shields as special actions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "mana", "payment", "prevention", "special-action", "variable-cost"];
+covers = ["107.3a", "116.2c", "117.1c", "117.3c", "615.1a", "615.7"];
+
+state {
+  card "Plains" as $plains_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_three { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_four { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_five { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $mountain_six { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 0, red: 0 };
+}
+
+actions {
+  A cast "Guardian Angel" as $guardian choosing {
+    target_group 1 = [B];
+    variable x = 1;
+  };
+  A take special_action;
+  A payment auto;
+  A take special_action;
+  A payment auto;
+  A cast "Flame Javelin" as $blast targeting B;
+}

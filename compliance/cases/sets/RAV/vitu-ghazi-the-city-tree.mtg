@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.RAV.vitu-ghazi-the-city-tree";
+case = "Vitu-Ghazi taps for colorless mana and creates a green Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Vitu-Ghazi, the City-Tree", "land", "activated-ability", "colorless", "tap", "token", "Saproling"];
+covers = ["106.1a", "111.10", "602.2b", "605.1a", "701.21a"];
+
+state {
+  card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Vitu-Ghazi, the City-Tree" as $mana_source { owner = A; controller = A; zone = battlefield; }
+  card "Vitu-Ghazi, the City-Tree" as $token_source { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $payment_drawn { owner = A; controller = A; zone = library; }
+  mana A = { green: 3, white: 2, blue: 1 };
+}
+
+actions {
+  A attack [] at B;
+  A activate $mana_source ability printed 1;
+  A cast $payment_spell targeting $witness;
+  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A pass priority;
+  B pass priority;
+  A activate $token_source ability printed 2;
+  A pass priority;
+  B pass priority;
+}

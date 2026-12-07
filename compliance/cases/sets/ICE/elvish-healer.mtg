@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.ICE.elvish-healer";
+case = "Elvish Healer prevents two damage from a green creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Elvish Healer", "activated-ability", "conditional", "damage-prevention", "targeting"];
+covers = ["602.1", "602.2b", "608.2c", "615.1a", "616.1"];
+
+state {
+  card "Elvish Healer" as $healer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kamahl, Pit Fighter" as $pinger {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Kalonian Tusker" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $healer ability printed 1 targeting $target;
+  A activate $pinger ability printed 2 targeting $target;
+}

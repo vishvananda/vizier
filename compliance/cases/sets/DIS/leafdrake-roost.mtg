@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DIS.leafdrake-roost";
+case = "Leafdrake Roost grants the enchanted land an ability that creates a flying Drake";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Leafdrake Roost", "aura", "granted-ability", "create-token", "flying"];
+covers = ["303.4", "611.3b", "602.2b", "701.6a"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  mana A = { green: 10, blue: 10, colorless: 10 };
+}
+
+actions {
+  A cast oracle "b5ff42a1-1ac4-472b-8479-5e3749845305" as $roost targeting $land;
+  A activate $land ability printed 2 creating $drake;
+}

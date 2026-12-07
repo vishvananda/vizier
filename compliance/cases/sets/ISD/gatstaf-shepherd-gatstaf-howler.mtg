@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ISD.gatstaf-shepherd-gatstaf-howler";
+case = "Gatstaf transforms after a quiet turn, evades a different-colored blocker, and transforms back after one player casts multiple spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Gatstaf Shepherd", "Gatstaf Howler", "transform", "upkeep", "spell-count", "intimidate", "combat"];
+covers = ["603.4", "701.28a"];
+
+state {
+  mana B = { green: 3, colorless: 1 };
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { spells_cast = 0; }
+  player B { spells_cast = 0; }
+  card "Imperial Outrider" as $blocker { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $green_one { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $green_two { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw_a { owner = A; zone = library; }
+  card "Forest" as $draw_b { owner = B; zone = library; }
+  card "Gatstaf Shepherd // Gatstaf Howler" as $werewolf { owner = B; controller = B; zone = battlefield; face = front; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast "Lure" as $lure targeting $werewolf;
+  B attack [$werewolf] at A hold;
+  A block [];
+  B cast "Mending Touch" as $spell_one targeting $werewolf;
+  B cast "Mending Touch" as $spell_two targeting $werewolf;
+  A attack [] at B;
+}

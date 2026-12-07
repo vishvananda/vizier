@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.MH2.captured-by-lagacs";
+case = "Captured by Lagacs enchants either player's creature and supports two, one or zero creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "aura", "attack restriction", "block restriction", "support"];
+covers = ["303.4a", "508.1c", "509.1b", "701.41a", "122.1"];
+
+definitions {
+  card @creature { name = "Generic Lagacs Creature"; types = [creature]; power = 2; toughness = 3; }
+}
+
+state {
+  mana A = { colorless: 3, green: 3, white: 3 };
+  card "Captured by Lagacs" as $aura { owner = A; zone = A.hand; }
+  card @creature as $locked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @creature as $first { owner = A; controller = A; zone = battlefield; }
+  card @creature as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Captured by Lagacs" as $one { owner = A; zone = hand; }
+  card "Captured by Lagacs" as $zero { owner = A; zone = hand; }
+  card @creature as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $aura targeting $locked;
+  A choose for $aura choice 0 = [$first, $second];
+  A pass priority;
+  B pass priority;
+  A cast $one targeting $second;
+  A choose for $one choice 0 = [$locked];
+  A pass priority; B pass priority;
+  A cast $zero targeting $first;
+  A choose for $zero choice 0 = [];
+  A pass priority; B pass priority;
+}

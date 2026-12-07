@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.WOE.curse-of-the-werefox";
+case = "Curse of the Werefox creates its Monster then fights with the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token-monster", "aura", "token", "trample"];
+covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
+
+state {
+  card "Blanchwood Treefolk" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Rotting Mastodon" as $enemy { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast "Curse of the Werefox" as $spell targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = $enemy;
+  A pass priority;
+  B pass priority;
+}

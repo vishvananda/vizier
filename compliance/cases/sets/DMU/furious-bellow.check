@@ -1,0 +1,10 @@
+legal;
+$target_bottom.power = 5;
+$target_bottom.toughness = 2;
+$target_bottom.tapped = true;
+$target_bottom.zone = battlefield;
+$target_keep.power = 5;
+$target_keep.toughness = 2;
+$blocker.zone = B.graveyard;
+A.library.objects = [$first, $bottom];
+stack.objects = [];

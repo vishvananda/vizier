@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.S99.pride-of-lions";
+case = "Two Prides of Lions independently choose to bypass a blocker or damage it normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:S99", "Pride of Lions", "combat", "assign-as-unblocked"];
+covers = ["510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Pride of Lions" as $lions {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Pride of Lions" as $normal {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Dwarven Trader" as $normal_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Dwarven Trader" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$lions, $normal] at B hold;
+  B block [$blocker -> $lions, $normal_blocker -> $normal];
+  A assign combat_damage from $lions = [B: 4];
+  A assign combat_damage from $normal = [$normal_blocker: 4];
+}

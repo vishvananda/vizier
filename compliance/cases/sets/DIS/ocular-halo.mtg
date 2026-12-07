@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.DIS.ocular-halo";
+case = "Ocular Halo grants its enchanted creature a tap draw ability and grants vigilance through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Ocular Halo", "aura", "draw", "vigilance", "until-end-of-turn"];
+covers = ["303.4a", "611.2a", "611.3b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Ocular Halo" as $draw_halo { owner = A; controller = A; zone = hand; }
+  card "Ocular Halo" as $vigilance_halo { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $draw_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $vigilance_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 6, blue: 2, white: 1 };
+}
+
+actions {
+  A cast $draw_halo targeting $draw_creature;
+  A cast $vigilance_halo targeting $vigilance_creature;
+  A activate $draw_creature ability printed 1;
+  A activate $vigilance_halo ability printed 3;
+  A attack [$vigilance_creature] at B;
+}

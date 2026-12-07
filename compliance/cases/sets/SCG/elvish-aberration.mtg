@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.SCG.elvish-aberration";
+case = "Elvish Aberration makes three green mana for a spell and forestcycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Elvish Aberration", "mana", "forestcycling", "search"];
+covers = ["106.1", "106.4", "605.1a", "605.3a", "701.23", "701.24", "702.29"];
+
+state {
+  card "Elvish Aberration" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Aberration" as $cycler { owner = A; controller = A; zone = hand; }
+  card "Woodland Chasm" as $forest { owner = A; zone = library; }
+  card "Mountain" as $mountain { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $elf ability printed 1;
+  A cast "Leatherback Baloth" as $proof;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $forest;
+}

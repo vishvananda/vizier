@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RAV.caregiver";
+case = "Caregiver sacrifices a creature to prevent the next 1 damage to another player this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Caregiver", "activated-ability", "creature", "sacrifice", "prevention", "any-target", "this-turn"];
+covers = ["602.2b", "608.2c", "615.1a", "615.7", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1 };
+  card "Caregiver" as $caregiver {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Dwarven Trader" as $payment { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $caregiver ability printed 1 targeting B choosing { sacrifice = $payment; };
+  A activate $source ability printed 1 targeting B;
+}

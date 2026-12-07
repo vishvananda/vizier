@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Finishing Blow",
+  "oracle_id": "3c8a6c58-f4af-4809-af86-a931313fa71e",
+  "collector_numbers": [
+    "99"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_creature_or_planeswalker_indestructible",
+    "foundation.effects.destroy_creature_or_planeswalker_reject_artifact",
+    "foundation.effects.destroy_creature_or_planeswalker_reject_player",
+    "foundation.effects.destroy_creature_or_planeswalker_spell"
+  ],
+  "set_cases": [
+    "set.M21.finishing-blow"
+  ]
+}

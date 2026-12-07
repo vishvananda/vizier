@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.ICE.krovikan-sorcerer";
+case = "Krovikan Sorcerer restricts its second ability's discard to the two cards drawn this way";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Krovikan Sorcerer", "activated-ability", "discard", "draw", "additional-cost", "colored-cost", "boundary:recipient-root-order"];
+covers = ["121.1", "121.2", "602.1", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Krovikan Sorcerer" as $nonblack_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Krovikan Sorcerer" as $black_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $nonblack { owner = A; zone = hand; }
+  card "Hoar Shade" as $black { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $first_draw;
+    card "Mountain" as $second_draw;
+    card "Plains" as $third_draw;
+  }
+}
+
+actions {
+  A activate $nonblack_source ability printed 1 choosing { sacrifice = $nonblack; };
+  A activate $black_source ability printed 2 choosing { sacrifice = $black; };
+  A choose for $black_source choice 0 = $second_draw;
+}

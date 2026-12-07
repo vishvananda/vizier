@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.ONS.mobilization";
+case = "Mobilization grants Soldiers vigilance and creates a 1/1 white Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Mobilization", "Soldier", "vigilance", "token"];
+
+# Recipient impact: existing static grants, mana payments and token creation only.
+# Native proof is not PlayerView admission; recipient support is unverified.
+definitions {
+}
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 4 };
+  card "Mobilization" as $mobilization { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Capital Guard" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Fervor" as $haste { owner = A; controller = A; zone = battlefield; }
+  card "Sanctuary Cat" as $outsider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Capital Guard" as $enemy { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sanctuary Cat" as $enemy_outsider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $mobilization ability printed 2 creating $soldier_token;
+  A activate $mobilization ability printed 2 creating $second_token;
+  A attack [$attacker, $outsider, $soldier_token, $second_token] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  B attack [$enemy, $enemy_outsider] at A hold;
+}

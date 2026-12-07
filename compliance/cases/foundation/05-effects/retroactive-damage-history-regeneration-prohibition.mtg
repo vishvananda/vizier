@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.effects.retroactive_damage_history_regeneration_prohibition";
+case = "A later rule effect sees creatures its source damaged earlier this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "combat", "damage-history", "regeneration", "restriction", "until-end-of-turn"];
+covers = ["115.1a", "508.1", "510.1", "602.2b", "608.2c", "611.3b", "701.8a", "701.15c"];
+
+
+state {
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+  card oracle "690ba846-964e-44ba-8637-9a1ce62f5931" as $bone {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "8ffe4986-9e09-4421-ad26-296a4c0df9e4" as $victim {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 4 };
+  mana B = { black: 1 };
+}
+
+actions {
+  A pass priority;
+  B activate $victim ability printed 2;
+  A attack [$bone] at B hold;
+  B block [$victim -> $bone];
+  A pass priority;
+  B pass priority;
+  A activate $bone ability printed 1;
+  A cast $destroy targeting $victim;
+}

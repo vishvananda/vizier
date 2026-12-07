@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.MRD.thoughtcast";
+case = "Thoughtcast reduces its generic cost for artifacts and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Thoughtcast", "affinity", "artifact", "cost-reduction", "draw"];
+covers = ["601.2f", "601.2h", "702.41", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1 };
+  card "Thoughtcast" as $spell { owner = A; controller = A; zone = hand; }
+  card "Ornithopter" as $artifact1 { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $artifact2 { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $artifact3 { owner = A; controller = A; zone = battlefield; }
+  card "Ornithopter" as $artifact4 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $drawn1 { owner = A; zone = library; }
+  card "Island" as $drawn2 { owner = A; zone = library; }
+}
+
+actions { A cast $spell; }

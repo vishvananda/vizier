@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.GPT.ghor-clan-savage";
+case = "Ghor-Clan Savage enters normally before damage and with 3 counters after opponent damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Ghor-Clan Savage", "bloodthirst", "entry-counters"];
+covers = ["120.3", "614.12", "702.54a"];
+
+state {
+  mana A = { green: 10, red: 1 };
+  card "Ghor-Clan Savage" as $early { owner = A; zone = hand; }
+  card "Ghor-Clan Savage" as $subject { owner = A; zone = hand; }
+}
+actions {
+  A cast $early;
+  A cast "Shock" as $blast targeting B;
+  A cast $subject;
+}

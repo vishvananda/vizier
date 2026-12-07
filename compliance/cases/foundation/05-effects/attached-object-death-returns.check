@@ -1,0 +1,14 @@
+legal;
+$creature.zone = battlefield;
+$creature.controller = A;
+$creature.owner = B;
+$land.zone = B.hand;
+$land.owner = B;
+$artifact.zone = B.hand;
+$artifact.owner = B;
+stack.objects = [];
+$noncreature_land.zone = B.hand;
+$noncreature_aura.zone = A.graveyard;
+$strip_animation.zone = A.graveyard;
+A.life = 21;
+$second_creature_aura.zone = A.graveyard;

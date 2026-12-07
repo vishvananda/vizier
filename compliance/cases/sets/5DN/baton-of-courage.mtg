@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.5DN.baton-of-courage";
+case = "Baton of Courage flashes in, spends two Sunburst counters on an opponent's creature, and its stacked pumps expire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Baton of Courage", "artifact", "flash", "sunburst", "charge-counter", "plus-one-plus-one", "until-end-of-turn"];
+covers = ["702.8", "702.44a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = []; }
+  mana A = { white: 1, blue: 1, red: 1 };
+  card "Baton of Courage" as $baton { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $baton hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $baton ability printed 3 choosing { target_group 1 = [$target]; };
+  B pass priority;
+  A activate $baton ability printed 3 choosing { target_group 1 = [$target]; };
+  B attack [$target] at A;
+  A attack [] at B;
+}

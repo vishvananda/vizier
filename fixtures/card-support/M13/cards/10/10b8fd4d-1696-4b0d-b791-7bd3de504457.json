@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "name": "Knight of Glory",
+  "oracle_id": "10b8fd4d-1696-4b0d-b791-7bd3de504457",
+  "collector_numbers": [
+    "21"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_instances_stack",
+    "foundation.combat.exalted_multiple_attackers_near_miss",
+    "foundation.combat.exalted_opponent_near_miss",
+    "foundation.combat.exalted_self_and_expiry",
+    "foundation.combat.exalted_strengthens_other_attacker",
+    "foundation.combat.protection_allows_nonmatching_color_blocker",
+    "foundation.combat.protection_rejects_black_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.M13.knight-of-glory"
+  ]
+}

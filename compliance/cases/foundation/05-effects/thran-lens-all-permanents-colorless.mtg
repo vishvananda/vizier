@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.thran_lens_all_permanents_colorless";
+case = "A global static color effect makes permanents colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "color"];
+covers = ["611.3b", "613.1e"];
+
+state {
+  mana A = { colorless: 1, red: 1 };
+  card "Thran Lens" as $lens { owner = A; controller = A; zone = battlefield; }
+  card "Barbed Batterfist" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; }
+  card "Barbed Batterfist" as $hand_card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast "Goblin Instigator" as $maker;
+  A pass priority;
+  B pass priority;
+}

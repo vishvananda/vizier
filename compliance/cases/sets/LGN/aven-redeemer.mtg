@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.LGN.aven-redeemer";
+case = "Aven Redeemer protects creatures and players, depletes and expires shields, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Aven Redeemer", "flying", "activated-ability", "damage-prevention", "any-target", "duration"];
+covers = ["702.9", "602.2b", "608.2c", "615.1a", "611.2a"];
+
+definitions {
+}
+
+state {
+  mana A = { green: 1, red: 1 };
+  mana B = { red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Aven Redeemer" as $creature_redeemer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Redeemer" as $expiring_redeemer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bane Alley Blackguard" as $patient { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card "Aven Redeemer" as $redeemer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Giant Octopus" as $unblocked_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Bog Imp" as $flying_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $creature_redeemer ability printed 2 targeting $patient;
+  A cast "Hornet Sting" as $ping targeting $patient;
+  A cast "Lightning Bolt" as $creature_blast targeting $patient;
+  A activate $expiring_redeemer ability printed 2 targeting A;
+  A attack [$unblocked_attacker, $flying_attacker] at B hold;
+  A pass priority;
+  B block [$redeemer -> $flying_attacker];
+  A pass priority;
+  B activate $redeemer ability printed 2 targeting B hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast "Lightning Bolt" as $expired_blast targeting A;
+
+}

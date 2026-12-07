@@ -1,0 +1,5 @@
+compliance = 4;
+id = "foundation.turn.catalog_subject_with_definition";
+template { subject @subject from "Reckless Waif // Merciless Predator"; }
+definitions { card @subject { name = "Local subject"; types = [creature]; } }
+state { card @subject as $subject { owner = A; zone = battlefield; } }

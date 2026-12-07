@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.effects.attached_conditional_keyword_black";
+case = "A controlled black permanent grants first strike independently of the white alternative";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "continuous-effect"];
+covers = ["109.5", "303.4a", "611.3b", "613.1f", "613.4c", "702.7a"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Mardu Runemark" as $aura { owner = A; zone = A.hand; }
+  card "Balduvian Bears" as $recipient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Alpine Grizzly" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $white { owner = A; controller = B; zone = battlefield; }
+  card "Seal of Doom" as $black { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $recipient;
+  A attack [$recipient] at B hold;
+  B block [$blocker -> $recipient];
+}

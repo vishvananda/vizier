@@ -1,0 +1,28 @@
+compliance = 3;
+id = "foundation.madness.variable_unpayable";
+case = "Variable madness refuses an X above the available payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["madness", "discard", "casting", "persistence:madness-foundation-variable-unpayable"];
+covers = ["601.2", "701.9a", "702.35a"];
+
+definitions {
+  card @mad { name = "Generic Foundation Madness Creature"; mana_cost = [generic 5, colored black 1]; types = [creature]; power = 2; toughness = 2; oracle_text = "Madness {X}{B}"; }
+}
+state {
+  card "Raven's Crime" as $source { owner = A; zone = hand; }
+  card "Urza's Bauble" as $spare { owner = A; zone = hand; }
+  card @mad as $mad { owner = A; zone = hand; }
+  mana A = { black: 4 };
+}
+actions {
+  A cast $source targeting A;
+  checkpoint;
+  A choose for $source choice 0 = $mad;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $mad choice 0 = $mad;
+  A variables x = 3;
+}

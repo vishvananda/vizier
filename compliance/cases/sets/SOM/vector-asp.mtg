@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.SOM.vector-asp";
+case = "Vector Asp independently gains infect, repeated activation does not stack, and infect expires at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Vector Asp", "artifact creature", "activated ability", "black mana", "infect", "duration"];
+covers = ["602.2b", "702.90a", "611.2a"];
+
+state {
+  card "Island" as $a_draw { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Serra's Blessing" as $vigilance { owner = A; controller = A; zone = battlefield; }
+  card "Aegis Turtle" as $late_attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Vector Asp" as $asp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Vector Asp" as $blocked_asp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Earth" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A activate $asp ability printed 1;
+  A activate $asp ability printed 1;
+  A activate $blocked_asp ability printed 1;
+  A attack [$asp, $blocked_asp] at B hold;
+  B block [$blocker -> $blocked_asp];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$late_attacker] at A hold;
+  A block [$asp -> $late_attacker];
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.JUD.crush-of-wurms";
+case = "Crush of Wurms creates three 6/6 green Wurms normally and through flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Crush of Wurms", "sorcery", "create-token", "flashback", "graveyard", "exile"];
+covers = ["111.1", "111.2", "111.3", "601.2", "608.2c", "702.34a"];
+
+state {
+  card "Crush of Wurms" as $normal_spell { owner = A; zone = A.hand; }
+  card "Crush of Wurms" as $flashback_spell { owner = A; zone = A.graveyard; }
+  mana A = { green: 21 };
+}
+
+actions {
+  A cast $normal_spell;
+  A cast $flashback_spell;
+}

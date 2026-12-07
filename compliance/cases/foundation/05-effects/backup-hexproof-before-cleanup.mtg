@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.backup.backup_hexproof_before_cleanup";
+case = "Backup-granted hexproof prevents an opponent from targeting before cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "backup", "counter", "trigger"];
+covers = ["702.165a", "702.165b", "702.165c", "122.1", "603.2", "608.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b" as $subject { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $recipient { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw { owner = B; zone = library; }
+}
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = $recipient;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast $bolt targeting $recipient;
+}

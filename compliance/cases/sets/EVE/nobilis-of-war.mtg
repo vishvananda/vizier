@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.EVE.nobilis-of-war";
+case = "Nobilis of War gives your attacking creatures +2/+0 for combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Nobilis of War", "flying", "attacking", "power-toughness", "static-effect"];
+covers = ["508.1", "611.3b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Nobilis of War" as $nobilis {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $bench { owner = A; controller = A; zone = battlefield; }
+  card "Nobilis of War" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $teammate {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$nobilis, $teammate] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

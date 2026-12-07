@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.flash_cleanup.opponent_turn";
+case = "The cast is temporary during an opponent's main phase too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "casting", "cleanup", "sacrifice"];
+covers = ["601.2", "603.7", "514.3"];
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Parapet" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

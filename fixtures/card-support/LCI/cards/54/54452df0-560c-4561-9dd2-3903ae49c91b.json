@@ -1,0 +1,72 @@
+{
+  "schema": 2,
+  "name": "Pathfinding Axejaw",
+  "oracle_id": "54452df0-560c-4561-9dd2-3903ae49c91b",
+  "collector_numbers": [
+    "206"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_explore_bin_template",
+    "foundation.effects.enters_explore_empty_template",
+    "foundation.effects.enters_explore_keep_template",
+    "foundation.effects.enters_explore_land_template",
+    "foundation.effects.explore_empty_library",
+    "foundation.effects.explore_land_to_hand",
+    "foundation.effects.explore_near_miss_draw",
+    "foundation.effects.explore_nonland_on_top",
+    "foundation.effects.explore_nonland_to_graveyard"
+  ],
+  "set_cases": [
+    "set.LCI.pathfinding-axejaw",
+    "set.LCI.pathfinding-axejaw.enters-explore",
+    "set.LCI.pathfinding-axejaw.enters-explore-bin-template",
+    "set.LCI.pathfinding-axejaw.enters-explore-empty-template",
+    "set.LCI.pathfinding-axejaw.enters-explore-keep-template"
+  ],
+  "instances": [
+    {
+      "case_id": "set.LCI.pathfinding-axejaw",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 4,
+        "subtypes": "[\"Dinosaur\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.LCI.pathfinding-axejaw.enters-explore",
+      "template": "foundation.effects.enters_explore_land_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }",
+        "power": 4,
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.LCI.pathfinding-axejaw.enters-explore-bin-template",
+      "template": "foundation.effects.enters_explore_bin_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.pathfinding-axejaw.enters-explore-empty-template",
+      "template": "foundation.effects.enters_explore_empty_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }"
+      }
+    },
+    {
+      "case_id": "set.LCI.pathfinding-axejaw.enters-explore-keep-template",
+      "template": "foundation.effects.enters_explore_keep_template",
+      "bindings": {
+        "pool": "{ green: 1, colorless: 3 }"
+      }
+    }
+  ]
+}

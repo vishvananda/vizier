@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.DRK.merfolk-assassin";
+case = "Merfolk Assassin destroys a target creature with islandwalk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Merfolk Assassin", "activated-ability", "creature", "destroy", "islandwalk"];
+covers = ["115.1a", "602.1", "602.2b", "608.2c", "701.8a"];
+
+state {
+  card "Merfolk Assassin" as $assassin {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "River Bear" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A activate $assassin ability printed 1 targeting $target;
+}

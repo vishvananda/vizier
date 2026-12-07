@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.APC.ceta-disciple";
+case = "Ceta Disciple pumps a target and its second ability makes red mana spendable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Ceta Disciple", "activated-ability", "power-toughness", "mana", "targeting", "duration"];
+covers = ["106.1a", "106.3", "602.2b", "605.1a", "605.3a", "611.2a", "613.4c"];
+
+state {
+  mana A = { red: 1, green: 1 };
+  card "Ceta Disciple" as $pump {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Ceta Disciple" as $mana_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Balduvian Bears" as $target { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $pump ability printed 1 targeting $target;
+  A cast "Dwarven Trader" as $red_spell;
+}

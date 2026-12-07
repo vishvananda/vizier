@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.characteristics.attachment_control_return_restarts_continuity";
+case = "Removing a control Aura restarts control continuity for the returning creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "persistence:aura-control-return", "aura", "control", "summoning-sickness"];
+covers = ["302.6", "611.3b", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $aura { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = B; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $other { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $elf;
+  checkpoint;
+  A pass priority;
+  B cast $disenchant targeting $aura;
+  checkpoint;
+  A pass priority;
+  B activate $other ability printed 1;
+  B activate $elf ability printed 1;
+}

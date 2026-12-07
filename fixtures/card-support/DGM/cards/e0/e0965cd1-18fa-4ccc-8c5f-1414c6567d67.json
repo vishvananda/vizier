@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Armored Wolf-Rider",
+  "oracle_id": "e0965cd1-18fa-4ccc-8c5f-1414c6567d67",
+  "collector_numbers": [
+    "52"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DGM.armored-wolf-rider"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DGM.armored-wolf-rider",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, white]",
+        "power": 4,
+        "subtypes": "[\"Elf\", \"Knight\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    }
+  ]
+}

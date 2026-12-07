@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.NEO.colossal-skyturtle";
+case = "Colossal Skyturtle has flying and ward, and both channel modes return their target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "channel", "activated-ability", "discard", "flying", "ward", "parsed-oracle"];
+covers = ["702.9a", "702.21a", "602.2b", "701.9a", "113.6j", "611.2a"];
+
+state {
+  mana A = { red: 3, green: 1, blue: 1, colorless: 5 };
+  mana B = { red: 1 };
+  card "Colossal Skyturtle" as $skyturtle {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossal Skyturtle" as $opponent_turtle {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Colossal Skyturtle" as $channel_any { owner = A; zone = hand; }
+  card "Colossal Skyturtle" as $channel_creature { owner = A; zone = hand; }
+  card "Keen-Eyed Archers" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $return_card { owner = A; zone = A.graveyard; }
+  card "Grizzly Bears" as $return_creature { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $channel_any ability printed 2 targeting $return_card;
+  A activate $channel_creature ability printed 3 targeting $return_creature;
+  A cast "Lightning Bolt" as $bolt targeting $opponent_turtle;
+  A payment cancel;
+  A attack [$skyturtle] at B hold;
+  B block [$blocker -> $skyturtle];
+  A pass priority;
+  B pass priority;
+  A cast "Fault Line" as $ground_damage choosing { variable x = 2; };
+}

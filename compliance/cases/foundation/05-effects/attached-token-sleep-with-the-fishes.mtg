@@ -1,0 +1,44 @@
+compliance = 5;
+id = "foundation.attached-token-sleep-with-the-fishes";
+case = "Sleep with the Fishes taps the enchanted creature, creates an unblockable Fish, and keeps the creature tapped through its untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "set:SNC", "Sleep with the Fishes", "aura", "enters", "tap", "create-token", "can't-be-blocked", "doesn't-untap"];
+covers = ["303.4", "603.2", "608.2c", "701.6a", "701.21a"];
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_draw { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b_draw { owner = B; zone = library; }
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "48533a2d-1bdb-40a6-939e-9c8337e0dc5a" as $fishes { owner = A; controller = A; zone = A.hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $fishes targeting $creature;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+}

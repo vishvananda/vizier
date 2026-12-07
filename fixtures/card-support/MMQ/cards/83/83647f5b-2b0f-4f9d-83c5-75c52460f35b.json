@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Devout Witness",
+  "oracle_id": "83647f5b-2b0f-4f9d-83c5-75c52460f35b",
+  "collector_numbers": [
+    "17"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_destroys_all_permanent_types",
+    "foundation.effects.destroy_target_artifact_or_enchantment",
+    "foundation.effects.destroy_target_artifact_or_enchantment_rejects_land",
+    "foundation.mana.activated_discard_last_drawn_cost"
+  ],
+  "set_cases": [
+    "set.MMQ.devout-witness"
+  ]
+}

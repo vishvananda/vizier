@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "Hedge Troll",
+  "oracle_id": "500663c1-390c-4598-b614-4168c4f7debe",
+  "collector_numbers": [
+    "151"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_source_buff_controller_controls_basic_land",
+    "foundation.effects.conditional_source_buff_ignores_opponents_basic_land",
+    "foundation.effects.conditional_source_buff_uses_current_controller",
+    "foundation.effects.mass_destruction_regenerates_two_blockers",
+    "foundation.effects.regeneration_does_not_replace_zero_toughness",
+    "foundation.effects.regeneration_does_not_replace_zone_move",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shield_expires",
+    "foundation.effects.regeneration_shields_are_one_shot"
+  ],
+  "set_cases": [
+    "set.PLC.hedge-troll"
+  ]
+}

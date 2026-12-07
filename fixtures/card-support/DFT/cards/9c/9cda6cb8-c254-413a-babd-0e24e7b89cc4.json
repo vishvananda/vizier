@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Jibbirik Omnivore",
+  "oracle_id": "9cda6cb8-c254-413a-babd-0e24e7b89cc4",
+  "collector_numbers": [
+    "166"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.DFT.jibbirik-omnivore"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DFT.jibbirik-omnivore",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

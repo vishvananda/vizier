@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.BRO.moment-of-defiance";
+case = "Moment of Defiance's power and lifelink win combat, then its bonus expires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Moment of Defiance", "lifelink", "power", "toughness", "draw", "until-end-of-turn"];
+covers = ["121.1", "510.1", "611.2a", "613.4b", "702.15"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 2 };
+  card "Moment of Defiance" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colossodon Yearling" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $draw { owner = A; zone = library; }
+  card "Urza's Bauble" as $next_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

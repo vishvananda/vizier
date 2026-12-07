@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.2ED.helm_of_chatzuk_grants_banding";
+case = "Helm of Chatzuk grants Banding so its target can lead an attack band";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Helm of Chatzuk", "activated-ability", "banding", "combat", "targeting"];
+covers = ["115.1a", "508.1e", "602.1", "602.2b", "608.2c", "611.2a", "613.1f", "702.22c"];
+
+state {
+  card "Helm of Chatzuk" as $helm {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Norwood Ranger" as $target {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Norwood Ranger" as $companion {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $helm ability printed 1 targeting $target;
+  A attack [$target, $companion] at B band [$target, $companion] hold;
+}

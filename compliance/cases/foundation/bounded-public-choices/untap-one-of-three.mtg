@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.bounded_public_choices.untap_one_of_three";
+case = "Cloud of Faeries can choose fewer lands than its limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "choice", "untap"];
+covers = ["603.6a", "608.2c", "608.2d", "701.26b"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "adc1f3b4-cce7-42c9-a208-dbab1d1924f5" as $subject { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = B; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = B; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = [$second];
+}

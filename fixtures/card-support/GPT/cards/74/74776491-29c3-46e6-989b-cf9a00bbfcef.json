@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Pillory of the Sleepless",
+  "oracle_id": "74776491-29c3-46e6-989b-cf9a00bbfcef",
+  "collector_numbers": [
+    "125"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_ends_with_source",
+    "foundation.combat.attached_combat_prohibition_rejects_attack",
+    "foundation.combat.attached_combat_prohibition_rejects_block",
+    "foundation.turn.upkeep_life_loss_controller_not_owner",
+    "foundation.turn.upkeep_life_loss_one",
+    "foundation.turn.upkeep_life_loss_other_upkeep"
+  ],
+  "set_cases": [
+    "set.GPT.pillory-of-the-sleepless"
+  ]
+}

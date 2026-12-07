@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.effects.mutual_departure_retains_sacrificing_controller";
+case = "Reciprocal departure triggers can only sacrifice a creature their controller still controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "delayed-trigger", "sacrifice", "control"];
+covers = ["400.7", "603.7b", "603.7e", "608.2c", "701.21a"];
+
+
+state {
+  mana A = { black: 4, colorless: 2 };
+  mana B = { blue: 2, colorless: 6 };
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy_mount { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy_companion { owner = A; zone = hand; }
+  card oracle "8c7723a5-04c7-4241-b0ba-6a821449ca43" as $departing_mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8c7723a5-04c7-4241-b0ba-6a821449ca43" as $stolen_mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $stolen_companion { owner = A; controller = A; zone = battlefield; }
+  card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $departing_companion { owner = A; controller = A; zone = battlefield; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $companion_control { owner = B; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $mount_control { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $departing_mount ability printed 2 targeting $stolen_companion;
+  A activate $stolen_mount ability printed 2 targeting $departing_companion;
+  A pass priority;
+  B cast $companion_control targeting $stolen_companion;
+  A pass priority;
+  B cast $mount_control targeting $stolen_mount;
+  A cast $destroy_mount targeting $departing_mount;
+  A cast $destroy_companion targeting $departing_companion;
+}

@@ -1,0 +1,32 @@
+compliance = 4;
+id = "foundation.morbid.entry_counters";
+case = "A death enables entry counters as a replacement before entry triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "morbid", "death-history"];
+covers = ["207.2c", "603.4", "614.12", "700.4"];
+
+template {
+  subject @subject from "Somberwald Spider";
+  parameters { pool = { colorless: 4, green: 1 }; base_power = 2; base_toughness = 4; count = 2; }
+}
+
+
+state {
+  mana A = %{pool};
+  card "Swamp" as $sacrifice_mana_0 { owner = A; zone = battlefield; }
+  card "Swamp" as $sacrifice_mana_1 { owner = A; zone = battlefield; }
+  card "Swamp" as $sacrifice_mana_2 { owner = A; zone = battlefield; }
+
+  card @subject as $subject { owner = A; zone = hand; }
+  card "Phyrexian Walker" as $victim { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $sacrifice_mana_0 ability printed 1;
+  A activate $sacrifice_mana_1 ability printed 1;
+  A activate $sacrifice_mana_2 ability printed 1;
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A cast $subject;
+}

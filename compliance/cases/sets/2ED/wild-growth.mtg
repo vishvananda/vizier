@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.2ED.wild_growth";
+case = "Wild Growth adds green mana immediately when its enchanted land pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Wild Growth", "attachment", "aura", "green", "land", "mana", "trigger"];
+covers = ["106.12", "106.12a", "303.4", "303.4a", "603.3b", "605.1b", "605.3b"];
+
+state {
+  card "Forest" as $forest {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast "Wild Growth" as $growth targeting $forest;
+  A cast "Balduvian Bears" as $spell;
+}

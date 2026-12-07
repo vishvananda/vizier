@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.DGM.advent-of-the-wurm";
+case = "Advent of the Wurm creates a 5/5 trampling green Wurm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Advent of the Wurm", "Wurm", "token", "trample"];
+covers = ["111.1", "111.2", "111.10b", "608.2c", "701.6a", "702.19a"];
+
+state {
+  mana A = { green: 2, white: 1, colorless: 1, red: 1 };
+  card "Advent of the Wurm" as $spell { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A cast "Unnatural Speed" as $haste targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  B block [$blocker -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$blocker: 2, B: 3];
+}

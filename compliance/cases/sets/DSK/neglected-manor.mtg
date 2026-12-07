@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.DSK.neglected-manor";
+case = "Neglected Manor enters tapped above 13 life, untapped at and below 13, and pays both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Neglected Manor", "land", "enters-tapped", "mana", "life", "white", "black"];
+covers = ["106.1a", "106.3", "106.4", "305.4", "601.2", "605.1a", "605.3a", "605.3b", "608.2c", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 14; }
+  card "Azusa, Lost but Seeking" as $azusa { owner = A; controller = A; zone = battlefield; }
+  card "Crucible of Worlds" as $crucible { owner = A; controller = A; zone = battlefield; }
+  card "Prodigal Sorcerer" as $threshold_damage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Prodigal Sorcerer" as $below_damage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Neglected Manor" as $entering { owner = A; controller = A; zone = A.hand; }
+  card "Neglected Manor" as $source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Neglected Manor" as $high { owner = A; zone = A.graveyard; }
+  card "Neglected Manor" as $below { owner = A; zone = A.graveyard; }
+  mana A = { white: 0, black: 0 };
+}
+
+actions {
+  A play $high;
+  A activate $threshold_damage ability printed 1 targeting B;
+  A play $entering;
+  A activate $source ability printed 2 producing white;
+  A activate $entering ability printed 2 producing black;
+  A cast "Imperious Oligarch" as $dual_spell;
+  A activate $below_damage ability printed 1 targeting B;
+  A play $below;
+}

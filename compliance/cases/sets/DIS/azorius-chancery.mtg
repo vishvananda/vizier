@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.DIS.azorius-chancery";
+case = "Azorius Chancery enters tapped, returns a land you control to its owner's hand, and pays for a white-blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Azorius Chancery", "land", "enters-tapped", "trigger", "return", "owner", "mana", "white", "blue"];
+covers = ["106.1", "305.4", "305.6", "603.2", "603.3", "605.1a", "608.2c", "701.8a"];
+
+state {
+  mana B = { blue: 1 };
+  card "Urza's Bauble" as $drawn { owner = B; zone = B.library; }
+  card "Azorius Chancery" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Azorius Chancery" as $mana_source { owner = A; controller = A; zone = battlefield; tapped = false; }
+  card "Maze of Ith" as $return_target { owner = A; controller = A; zone = battlefield; tapped = false; }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B pass priority;
+  A choose for $entered choice 0 = $return_target;
+  A pass priority;
+  B cast "Reach Through Mists" as $probe targeting B hold;
+  B pass priority;
+  A activate $mana_source ability printed 3;
+  A cast "Dovin's Veto" as $paid_spell targeting $probe;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vizier.fyi/schemas/card-edit-result-v1.json",
+  "title": "Vizier card edit result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "schema_version", "job_id", "decision", "summary", "reason"],
+  "properties": {
+    "contract": { "const": "card-edit-result-v1" },
+    "schema_version": { "const": 1 },
+    "job_id": { "type": "string" },
+    "decision": { "enum": ["completed", "needs_foundation", "needs_review", "refused"] },
+    "summary": { "type": "string", "maxLength": 4000 },
+    "reason": { "type": "string", "maxLength": 4000 },
+    "route": { "enum": ["A", "B", "C", "D", "E"] },
+    "capability_id": { "type": "string", "maxLength": 96 },
+    "implementation_kind": { "enum": ["compiler-cluster", "typed-foundation", "review-only"] },
+    "contract_spec": { "type": "string", "maxLength": 4000 },
+    "existing_owner_paths": { "$ref": "#/$defs/strings" },
+    "source_domains": { "$ref": "#/$defs/strings" },
+    "proposed_changed_paths": { "$ref": "#/$defs/strings" },
+    "serialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["representation_change", "semantic_hash", "artifact_codec", "rules_text_renderer", "rules_text_decoder", "version_migration"],
+      "properties": {
+        "representation_change": { "type": "boolean" },
+        "semantic_hash": { "type": "boolean" },
+        "artifact_codec": { "type": "boolean" },
+        "rules_text_renderer": { "type": "boolean" },
+        "rules_text_decoder": { "type": "boolean" },
+        "version_migration": { "type": "boolean" }
+      }
+    },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "dependencies": { "$ref": "#/$defs/strings" },
+    "remaining_clauses": { "$ref": "#/$defs/strings" },
+    "case_ids": { "$ref": "#/$defs/strings" },
+    "test_filters": { "$ref": "#/$defs/strings" },
+    "changed_semantics": { "$ref": "#/$defs/strings" },
+    "changed_serialization": { "$ref": "#/$defs/strings" },
+    "commit_message": { "type": "string", "maxLength": 72, "pattern": "^[^\\r\\n]*$" }
+  },
+  "oneOf": [
+    {
+      "required": ["route", "capability_id", "implementation_kind", "contract_spec", "existing_owner_paths", "source_domains", "proposed_changed_paths", "serialization", "evidence", "dependencies", "remaining_clauses"]
+    },
+    {
+      "required": ["case_ids", "test_filters", "changed_semantics", "changed_serialization", "remaining_clauses", "commit_message"]
+    }
+  ],
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "maxItems": 48,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compiler_tests", "foundation_cases", "set_cases", "roundtrip_tests", "runtime_tests", "performance_workloads"],
+      "properties": {
+        "compiler_tests": { "$ref": "#/$defs/strings" },
+        "foundation_cases": { "$ref": "#/$defs/strings" },
+        "set_cases": { "$ref": "#/$defs/strings" },
+        "roundtrip_tests": { "$ref": "#/$defs/strings" },
+        "runtime_tests": { "$ref": "#/$defs/strings" },
+        "performance_workloads": { "$ref": "#/$defs/strings" }
+      }
+    }
+  }
+}

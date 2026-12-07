@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.TDM.wingblade-disciple";
+case = "Wingblade Disciple proves every printed clause with only the second spell triggering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "flurry", "cast", "trigger"];
+covers = ["207.2c", "601.2", "603.2", "608.2c", "702.9a"];
+
+state {
+  mana A = { red: 2, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Wingblade Disciple" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast "Urza's Bauble" as $first;
+  A cast "Urza's Bauble" as $second;
+  A cast "Fault Line" as $sweep choosing { variable x = 3; };
+}

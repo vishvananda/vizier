@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.counter-placement.current-recipient-toughness";
+case = "Canopy Gargantuan uses each other controlled creature's current toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters", "upkeep", "boundary:recipient-root-order", "persistence:counter-placement-by-toughness"];
+covers = ["122.1a", "503.1", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "ec1e69b1-f664-494b-8da2-c7199872b08b" as $subject { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $larger { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $smaller { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = A; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $noncreature { owner = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

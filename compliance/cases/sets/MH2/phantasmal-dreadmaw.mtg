@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.MH2.phantasmal-dreadmaw";
+case = "Phantasmal Dreadmaw sacrifices only targeted instances to spells and abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Phantasmal Dreadmaw", "triggered-ability", "targeting", "sacrifice", "trample", "combat"];
+covers = ["115.1a", "603.2", "701.17a", "702.19a", "510.1c"];
+
+state {
+  mana A = { white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Prodigal Sorcerer" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phantasmal Dreadmaw" as $ability_target { owner = A; controller = B; zone = battlefield; }
+  card "Phantasmal Dreadmaw" as $untargeted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Phantasmal Dreadmaw" as $dreadmaw { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $blocker { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Holy Strength" as $aura targeting $dreadmaw;
+  A activate $pinger ability printed 1 targeting $ability_target;
+  A attack [$untargeted] at B hold;
+  B block [$blocker -> $untargeted];
+  A assign combat_damage from $untargeted = [$blocker: 1, B: 5];
+}

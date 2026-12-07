@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.MIR.ethereal-champion";
+case = "Ethereal Champion pays 1 life to prevent only the next 1 damage dealt to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Ethereal Champion", "activation", "damage", "life-payment", "prevention", "source"];
+covers = ["115.1a", "120.3", "602.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  player A { life = 20; }
+  card "Ethereal Champion" as $champion {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Devoted Hero" as $other { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $champion ability printed 1;
+  A pass priority;
+  B cast "Shock" as $blast targeting $champion;
+}

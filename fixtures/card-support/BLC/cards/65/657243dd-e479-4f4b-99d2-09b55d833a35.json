@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Gruul Turf",
+  "oracle_id": "657243dd-e479-4f4b-99d2-09b55d833a35",
+  "collector_numbers": [
+    "310"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.permanent_enters_tapped",
+    "foundation.land_entry_return.no_lands",
+    "foundation.land_entry_return.nonland_rejected",
+    "foundation.land_entry_return.opponent_rejected",
+    "foundation.land_entry_return.owner",
+    "foundation.land_entry_return.self",
+    "foundation.land_entry_return.source_left"
+  ],
+  "set_cases": [
+    "set.GPT.gruul-turf"
+  ]
+}

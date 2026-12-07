@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.PLC.dunerider-outlaw-protection";
+case = "Dunerider Outlaw prevents green damage, sheds a green Aura, and excludes a green blocker even when able creatures must block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Dunerider Outlaw", "protection", "green", "damage", "aura", "blocking"];
+covers = ["120.3e", "615.1a", "702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1b", "509.1c", "704.5m"];
+
+state {
+  card "Tempting Licid" as $removed_lure { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Tempting Licid" as $lure { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 4, blue: 2, red: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Dunerider Outlaw" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Moss Monster" as $matching_blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Venser's Sliver" as $witness { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Fault Line" as $spell hold choosing { variable x = 1; };
+  A cast "Lifelace" as $spell_color targeting $spell;
+  A cast "Thoughtlace" as $removed_lure_color targeting $removed_lure;
+  A activate $removed_lure ability printed 1 targeting $subject;
+  A cast "Lifelace" as $setter targeting $removed_lure;
+  A cast "Thoughtlace" as $lure_color targeting $lure;
+  A activate $lure ability printed 1 targeting $subject;
+  A attack [$subject] at B hold;
+  B block [];
+}

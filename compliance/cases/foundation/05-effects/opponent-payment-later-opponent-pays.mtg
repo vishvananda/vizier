@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.effects.opponent_payment_later_opponent_pays";
+case = "An opponent can pay after the active opponent declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "optional-payment", "multiplayer", "persistence:opponent-payment-order", "boundary:recipient-root-order"];
+covers = ["101.4", "118.12a", "605.3a", "608.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  priority { holder = A; started_with = C; passed = [C]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "7fcc8aab-6f7b-4474-b4e4-58cf4a119b22" as $source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = C; controller = C; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $declined_mana { owner = C; controller = C; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $payer_mana { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 targeting $artifact;
+  C payment activate $declined_mana;
+  checkpoint;
+  C payment cancel;
+  checkpoint;
+  B payment auto;
+}

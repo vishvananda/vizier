@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.characteristics.printed_face";
+case = "A permanent on the battlefield has its printed characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:0", "characteristics", "class-template"];
+covers = ["202.2", "205.2", "205.3", "208.1"];
+
+template {
+  subject @card from "Isamaru, Hound of Konda";
+  parameters {
+    colors = [white];            # the printed colors; [] on a colorless card
+    supertypes = ["Legendary"];  # none on a card printing no supertype, which omits the line
+    card_types = ["Creature"];
+    subtypes = ["Dog"];         # [] on a card printing none
+    power = 2;                   # none on a card without printed stats, which omits both lines
+    toughness = 2;
+  }
+}
+
+state {
+  card @card as $card {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions { A pass priority; }

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Bull Cerodon",
+  "oracle_id": "363f5ed8-a7a0-4cde-b09d-9baa26bad347",
+  "collector_numbers": [
+    "161"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.ALA.bull-cerodon",
+    "set.ALA.bull-cerodon.haste",
+    "set.ALA.bull-cerodon.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ALA.bull-cerodon",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red, white]",
+        "power": 5,
+        "subtypes": "[\"Beast\"]",
+        "supertypes": "none",
+        "toughness": 5
+      }
+    },
+    {
+      "case_id": "set.ALA.bull-cerodon.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.ALA.bull-cerodon.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

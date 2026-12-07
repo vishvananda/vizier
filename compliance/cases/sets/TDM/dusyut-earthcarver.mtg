@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.TDM.dusyut-earthcarver";
+case = "Dusyut Earthcarver has reach and both Endure 3 choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Dusyut Earthcarver", "reach", "endure", "choice", "Spirit"];
+covers = ["509.1b", "603.6a", "608.2c", "701.63a", "701.63b", "702.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Dusyut Earthcarver" as $counter_branch { owner = B; zone = B.hand; }
+  card "Dusyut Earthcarver" as $token_branch { owner = B; zone = B.hand; }
+  card "Dusyut Earthcarver" as $reach { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dawn Gryff" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { green: 12 };
+}
+
+actions {
+  B cast $counter_branch;
+  B choose for $counter_branch choice 0 = true;
+  B cast $token_branch;
+  B choose for $token_branch choice 0 = false;
+  B attack [$attacker] at A hold;
+  A block [$reach -> $attacker];
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.M19.take-vengeance";
+case = "Take Vengeance destroys a target tapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Take Vengeance", "destroy", "tapped", "targeting"];
+covers = ["115.1a", "601.2c", "608.2b", "608.2c", "701.8a", "701.15a", "702.12a"];
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  card "Take Vengeance" as $subject { owner = A; controller = A; zone = hand; }
+  card "Axebane Beast" as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $subject targeting $target;
+}

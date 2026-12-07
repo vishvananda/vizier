@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Black Knight",
+  "oracle_id": "9456c5b6-946d-403a-8ed0-dff9f921d98c",
+  "collector_numbers": [
+    "85"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_kills_before_return_damage",
+    "foundation.combat.protection_rejects_matching_color_blocker",
+    "foundation.effects.protection_prevents_matching_color_damage",
+    "foundation.effects.protection_rejects_matching_color_target",
+    "foundation.effects.protection_removes_newly_illegal_aura"
+  ],
+  "set_cases": [
+    "set.2ED.black_knight_rejects_white_blocker",
+    "set.2ED.black_knight_rejects_white_target",
+    "set.2ED.knights_protection_prevents_damage_and_removes_auras"
+  ]
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.draw_then_discard_flashback";
+case = "A spell cast with flashback draws before its controller chooses discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "casting", "draw", "discard"];
+covers = ["121.1", "608.2c", "701.8a", "702.34a"];
+
+state {
+  mana A = { red: 1, colorless: 2 };
+  card "Faithless Looting" as $spell { owner = A; zone = graveyard; }
+  card "Forest" as $old { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Mountain" as $bottom;
+    card "Swamp" as $keep;
+    card "Island" as $drawn;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = $old;
+  A choose for $spell choice 0 = $drawn;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.mana.static_activated_ability_cost_increase_rejects_insufficient";
+case = "Gloom prevents an underpaid white enchantment ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "cost-increase", "mana", "static-ability"];
+covers = ["105.2", "118.8", "602.2b", "604.1", "611.3b"];
+
+state {
+  card "Gloom" as $gloom { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 2, colorless: 5 };
+}
+
+actions {
+  A cast "Holy Armor" as $source targeting $target;
+  A activate $source ability printed 3;
+}

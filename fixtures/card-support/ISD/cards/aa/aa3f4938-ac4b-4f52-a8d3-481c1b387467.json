@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "name": "Manor Skeleton",
+  "oracle_id": "aa3f4938-ac4b-4f52-a8d3-481c1b387467",
+  "collector_numbers": [
+    "106"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.regeneration_replaces_destruction",
+    "foundation.effects.regeneration_shields_are_one_shot",
+    "foundation.effects.self_regenerate_activation_survives_destruction"
+  ],
+  "set_cases": [
+    "set.ISD.manor-skeleton",
+    "set.ISD.manor-skeleton.activated-regenerate",
+    "set.ISD.manor-skeleton.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ISD.manor-skeleton",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 1,
+        "subtypes": "[\"Skeleton\"]",
+        "supertypes": "none",
+        "toughness": 1
+      }
+    },
+    {
+      "case_id": "set.ISD.manor-skeleton.activated-regenerate",
+      "template": "foundation.effects.self_regenerate_activation_survives_destruction",
+      "bindings": {
+        "pool": "{ black: 1, colorless: 1 }",
+        "position": 2
+      }
+    },
+    {
+      "case_id": "set.ISD.manor-skeleton.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

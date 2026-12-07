@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.MOM.ramosian-greatsword";
+case = "Ramosian Greatsword convokes its cast, equips for +3/+1, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ramosian Greatsword", "convoke", "equipment", "equip", "trample"];
+covers = ["301.5", "613.4b", "702.6a", "702.19", "702.51"];
+
+state {
+  card "Ramosian Greatsword" as $sword { owner = A; controller = A; zone = hand; }
+  card "Eager Cadet" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Memnite" as $helper_one { owner = A; controller = A; zone = battlefield; }
+  card "Memnite" as $helper_two { owner = A; controller = A; zone = battlefield; }
+  card "Memnite" as $helper_three { owner = A; controller = A; zone = battlefield; }
+  card "Memnite" as $helper_four { owner = A; controller = A; zone = battlefield; }
+  card "Crimson Kobolds" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Sol Ring" as $equip_mana { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $sword;
+  A payment activate $helper_one;
+  A payment activate $helper_two;
+  A payment activate $helper_three;
+  A payment activate $helper_four;
+  A payment spend red;
+  A payment commit;
+  A activate $equip_mana ability printed 1;
+  A activate $sword ability printed 3 targeting $bearer;
+  A attack [$bearer] at B hold;
+  B block [$blocker -> $bearer];
+  A assign combat_damage from $bearer = [$blocker: 1, B: 3];
+}

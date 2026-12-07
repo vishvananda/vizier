@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.DIS.rakdos-pit-dragon";
+case = "Rakdos Pit Dragon gains flying and power, then deals double-strike damage while hellbent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Rakdos Pit Dragon", "Hellbent", "flying", "pump", "double-strike"];
+covers = ["702.9", "613.4", "611.2a", "702.4a", "702.4b"];
+
+definitions {
+  card @flying_probe { name = "Rakdos Pit Dragon Flying Check"; types = [instant]; oracle_text = "Target creature with flying gets +0/+1 until end of turn."; }
+}
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card "Rakdos Pit Dragon" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A activate $dragon ability printed 1;
+  A activate $dragon ability printed 2;
+  A cast @flying_probe as $probe targeting $dragon;
+  A attack [$dragon] at B;
+}

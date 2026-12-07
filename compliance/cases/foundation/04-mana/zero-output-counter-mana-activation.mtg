@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.mana.zero_output_counter_mana_activation";
+case = "A counter-scaled mana ability with zero counters still permits paying its tap cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana-ability", "counter", "zero-output", "tap"];
+covers = ["106.1", "602.2b", "605.1a", "605.3"];
+
+
+state {
+  mana A = {};
+  card "Gyre Sage" as $subject {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $subject ability printed 2;
+}

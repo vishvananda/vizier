@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MRD.slith-predator";
+case = "Slith Predator gains counters only from player damage, including trample damage through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Slith Predator", "trample", "combat-damage", "plus-one-counter"];
+covers = ["510.2", "603.2", "122.1", "702.19a"];
+
+
+state {
+  card "Slith Predator" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $large { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ornithopter" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; damage = 1; }
+  card "Slith Predator" as $slith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A attack [$slith, $blocked] at B hold;
+  B block [$small -> $slith, $large -> $blocked];
+  A assign combat_damage from $slith = [$small: 1, B: 1];
+}

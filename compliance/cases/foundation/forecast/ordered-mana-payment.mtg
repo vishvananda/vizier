@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.forecast.ordered-mana-payment";
+case = "Skyscribing keeps its revealed source and mana sources distinct through an ordered payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "forecast", "mana-payment", "boundary:committed-mana-source-order", "boundary:recipient-root-order", "persistence:forecast-ordered-mana"];
+covers = ["602.2b", "605.3b", "702.57a", "702.57b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1 };
+  card oracle "c3416e6c-ec46-410c-ab80-6e8fdb89f42d" as $subject { owner = A; zone = hand; }
+  card oracle "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e" as $wall { owner = A; zone = battlefield; }
+  card oracle "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df" as $temple { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = battlefield; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second_plains { owner = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $subject ability printed 2;
+  checkpoint;
+  A payment spend blue;
+  A payment activate $wall;
+  A payment activate $temple;
+  A payment commit;
+}

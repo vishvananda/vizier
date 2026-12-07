@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.converge.uncast_entry";
+case = "Uncast entry has no casting payment colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+state {
+  card oracle "ac87cc33-4a71-471b-917d-6a92721ea0b9" as $subject { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A pass priority;
+}

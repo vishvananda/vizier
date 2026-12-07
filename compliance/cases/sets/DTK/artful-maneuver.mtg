@@ -1,0 +1,35 @@
+compliance = 3;
+id = "set.DTK.artful-maneuver";
+case = "Artful Maneuver resolves from hand, then rebounds free with a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "rebound", "delayed-trigger", "casting"];
+covers = ["702.88a", "603.7", "601.2", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $a_extra { owner = A; zone = library; }
+  card "Island" as $b_draw { owner = B; zone = library; }
+  card "Artful Maneuver" as $subject { owner = A; zone = hand; }
+  card "Ageless Guardian" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ageless Guardian" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $subject targeting $first;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = $subject;
+  A choose for $subject choice 0 = $second;
+  A pass priority;
+  B pass priority;
+}

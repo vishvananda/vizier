@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Stasis",
+  "oracle_id": "a8cf1379-0195-4e11-b994-481ef1284245",
+  "collector_numbers": [
+    "1103"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.global_skip_untap_step",
+    "foundation.turn.global_skip_untap_step_requires_live_source",
+    "foundation.turn.upkeep_declined_payment_sacrifices_source",
+    "foundation.turn.upkeep_payment_preserves_source"
+  ],
+  "set_cases": [
+    "set.2ED.stasis_declines_and_restores_untap",
+    "set.2ED.stasis_pays_and_skips_untap"
+  ]
+}

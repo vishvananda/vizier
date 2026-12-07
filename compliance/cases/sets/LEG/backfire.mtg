@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.LEG.backfire";
+case = "Backfire reflects damage from the enchanted creature to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Backfire", "attachment", "aura", "damage", "trigger"];
+covers = ["120.3a", "303.4", "603.1", "603.2", "603.3", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card "Urza's Bauble" as $fuel { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 1 };
+  card "Orcish Vandal" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Backfire" as $backfire targeting $attacker;
+  A pass priority;
+  B activate $attacker ability printed 1 choosing { sacrifice = $fuel; target_group 1 = [A]; };
+}

@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.ROE.nirkana-cutthroat";
+case = "Nirkana Cutthroat crosses both level bands, gaining first strike at level three while retaining deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Nirkana Cutthroat", "level up", "level counter", "deathtouch", "first strike"];
+covers = ["702.87a", "711.2", "711.3", "702.2a", "702.7a"];
+
+state {
+  card "Nirkana Cutthroat" as $level_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 1}; }
+  card "Nirkana Cutthroat" as $level_three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 2}; }
+  card "Yoked Ox" as $blocker { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 4}; }
+  mana A = { black: 2, colorless: 4 };
+}
+
+actions {
+  A activate $level_two ability printed 1;
+  A activate $level_three ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [$level_three] at B hold;
+  B block [$blocker -> $level_three];
+}

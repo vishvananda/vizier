@@ -1,0 +1,23 @@
+compliance = 3;
+id = "foundation.mana.basic_land_pays_for_spell";
+case = "A basic land pays for a spell with its intrinsic mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "basic-land"];
+covers = ["106.3", "106.4", "305.6", "605.1a", "605.3a", "605.3b"];
+
+
+state {
+  card "Plains" as $plains {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+  }
+  mana A = { white: 0 };
+}
+
+actions {
+  A activate $plains ability printed 1;
+  A cast "Eager Cadet" as $creature;
+}

@@ -1,0 +1,6 @@
+legal;
+$source.tapped = true;
+$target.zone = A.library;
+$other.zone = B.graveyard;
+A.library.objects = [$target, $bottom, $top];
+stack.objects = [];

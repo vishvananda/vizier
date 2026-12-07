@@ -1,0 +1,30 @@
+compliance = 3;
+id = "set.USG.annul";
+case = "Annul counters artifact and enchantment spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Annul", "counter", "artifact", "enchantment"];
+covers = ["115.1a", "601.2", "608.2b", "701.5a"];
+
+state {
+  card "Sol Ring" as $artifact_card { owner = A; controller = A; zone = hand; }
+  card "Seal of Fire" as $enchantment_card { owner = A; controller = A; zone = hand; }
+  card "Annul" as $artifact_annul { owner = B; controller = B; zone = hand; }
+  card "Annul" as $enchantment_annul { owner = B; controller = B; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $artifact_card hold;
+  A pass priority;
+  B cast $artifact_annul targeting $artifact_card hold;
+  B pass priority;
+  A pass priority;
+  A cast $enchantment_card hold;
+  A pass priority;
+  B cast $enchantment_annul targeting $enchantment_card hold;
+  B pass priority;
+  A pass priority;
+}

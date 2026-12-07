@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.casting.instant_sorcery_cost_instant";
+case = "Controller pays only colored mana after the printed generic discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "spell-cost-reduction", "instant", "sorcery"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Goblin Electromancer";
+}
+
+state {
+  card "Forest" as $draw { owner = A; zone = library; }
+  mana A = { blue: 1 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Think Twice" as $spell;
+}

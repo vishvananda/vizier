@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.FEM.implements-of-sacrifice";
+case = "Implements of Sacrifice pays {1}, taps, sacrifices itself, and spends two chosen-color mana on a matching spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Implements of Sacrifice", "activated-ability", "mana", "tap", "sacrifice", "choice"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "118.3", "601.2h", "602.1", "602.2b", "605.1a", "605.3a", "605.3b", "608.2d", "701.17a", "701.21a"];
+
+state {
+  card "Implements of Sacrifice" as $implements {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $implements ability printed 1 producing green;
+  A cast "Willow Elf" as $green_spell;
+}

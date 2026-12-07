@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.spell_search_announced_count";
+case = "Diabolic Revelation binds the announced X as the search count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["search", "shuffle", "boundary:recipient-root-order", "persistence:spell-search-announced-count"];
+covers = ["608.2c", "701.23b", "701.24a", "107.3a"];
+
+state {
+  mana A = { black: 2, colorless: 5 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+}
+
+actions {
+  A cast oracle "dcf438a7-adc4-4658-b75a-2dd633f595a7" as $source choosing { variable x = 2; };
+  checkpoint;
+  A choose for $source choice 0 = [$giant, $forest];
+}

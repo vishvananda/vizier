@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "Starting Column",
+  "oracle_id": "d608a3fa-faee-44a4-9ab6-be701d3b7a49",
+  "collector_numbers": [
+    "244"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.mana.any_color_mana_cannot_pay_colorless",
+    "foundation.mana.any_color_mana_pays_for_spell",
+    "foundation.max_speed.activated_at_four",
+    "foundation.max_speed.activated_below_four",
+    "foundation.speed.cap_and_extra_turns",
+    "foundation.speed.once_per_turn",
+    "foundation.speed.other_turn_near_miss",
+    "foundation.speed.own_loss_near_miss",
+    "foundation.speed.source_departs",
+    "foundation.speed.starts_at_one"
+  ],
+  "set_cases": [
+    "set.DFT.starting-column"
+  ]
+}

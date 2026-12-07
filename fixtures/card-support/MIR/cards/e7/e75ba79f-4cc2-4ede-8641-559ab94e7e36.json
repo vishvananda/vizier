@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Drain Life",
+  "oracle_id": "e75ba79f-4cc2-4ede-8641-559ab94e7e36",
+  "collector_numbers": [
+    "118"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.drain_life_counts_unprevented_damage",
+    "foundation.effects.drain_life_creature_toughness_cap",
+    "foundation.effects.drain_life_player_life_cap",
+    "foundation.mana.drain_life_x_rejects_white_as_red",
+    "foundation.mana.drain_life_x_requires_actual_black"
+  ],
+  "set_cases": [
+    "set.2ED.drain_life"
+  ]
+}

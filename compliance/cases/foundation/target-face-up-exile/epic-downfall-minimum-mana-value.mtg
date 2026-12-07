@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.target_face_up_exile.epic_downfall_minimum_mana_value";
+case = "Epic Downfall exiles a creature at the inclusive mana value threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:target-face-up-exile", "targeting", "exile", "zone-change"];
+covers = ["115.1a", "202.3", "406.3", "608.2b"];
+
+state {
+  mana A = { colorless: 1, black: 1 };
+  card oracle "ed5d6aba-0b8d-48b3-a84c-618f45fb67b1" as $spell { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

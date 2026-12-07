@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Blood Fountain",
+  "oracle_id": "abfa5753-8c02-4e2f-8f98-b0636907293a",
+  "collector_numbers": [
+    "95"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.blood_fountain_token_unpaid",
+    "foundation.effects.blood_fountain_wrong_owner",
+    "foundation.effects.return_up_to_two_activated"
+  ],
+  "set_cases": [
+    "set.VOW.blood-fountain"
+  ]
+}

@@ -1,0 +1,93 @@
+//! Public ordered entry-choice continuation export.
+#![forbid(clippy::wildcard_enum_match_arm)]
+use super::{CommandOrigin, Context, InFlightStage, InFlightSubject, MagicEngine, SimulationError};
+use crate::state::TypedValue;
+use crate::{SemanticEntryValue, SemanticPendingEntryValues};
+pub(in crate::game::analysis) fn pending_entry_values(
+    engine: &MagicEngine,
+    context: &Context,
+) -> Result<Option<SemanticPendingEntryValues>, SimulationError> {
+    let Some(cursor) = engine.in_flight.as_ref() else {
+        return Ok(None);
+    };
+    let InFlightStage::EntryValues(progress) = &cursor.stage else {
+        return Ok(None);
+    };
+    let effect_entry = crate::game::resolution_evaluation::entry_integer_pending(engine);
+    let object = match cursor.subject {
+        InFlightSubject::ResolutionSpell(object) | InFlightSubject::PlayLand(object) => object,
+        InFlightSubject::ResolutionAbility(object) if effect_entry => object,
+        InFlightSubject::Cast(_)
+        | InFlightSubject::CastBack(_)
+        | InFlightSubject::ActivatedAbility(_)
+        | InFlightSubject::ResolutionAbility(_)
+        | InFlightSubject::SpecialAction(_)
+        | InFlightSubject::TurnUntap(_)
+        | InFlightSubject::CombatDamage
+        | InFlightSubject::CombatDamageAssignment
+        | InFlightSubject::CombatDeclaration
+        | InFlightSubject::TurnBoundary
+        | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::OpeningHand => return Ok(None),
+    };
+    if engine.boundary_work.is_some()
+        || (cursor.meta.origin != CommandOrigin::Player && !effect_entry)
+        || (cursor.evaluation.is_some()
+            && !effect_entry
+            && !crate::game::resolution_evaluation::public_discover_cast(engine, cursor)
+            && crate::game::resolution_evaluation::draw_cast::instruction(engine).is_none())
+        || cursor.boundary_damage.is_some()
+        || !cursor.activated_mana_abilities.is_empty()
+        || !cursor.activated_special_mana.is_empty()
+        || !cursor.object_group_selections.is_empty()
+        || !cursor.discard_placement_selections.is_empty()
+        || !cursor.rule_replacement_selections.is_empty()
+        || progress.copy.is_some()
+        || (!progress.designations.is_empty() && !effect_entry)
+        || (!progress.chosen.is_empty()
+            && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
+    {
+        return Ok(None);
+    }
+    let Ok(chosen) = progress
+        .chosen
+        .iter()
+        .map(|value| encode_choice(value.as_ref()))
+        .collect()
+    else {
+        return Ok(None);
+    };
+    let history = if effect_entry {
+        crate::game::resolution_evaluation::public_entry_history(engine, cursor)
+            .map_err(|_| SimulationError::IncompleteKnowledge)?
+    } else {
+        crate::game::resolution_evaluation::entry_integer::EntryHistory::default()
+    };
+    let prior_choices = history
+        .values
+        .iter()
+        .map(|value| encode_choice(value.as_ref()))
+        .collect::<Result<Vec<_>, _>>()?;
+    let land_play = matches!(cursor.subject, InFlightSubject::PlayLand(_));
+    Ok(Some(SemanticPendingEntryValues {
+        effect_entry,
+        entry_integers: history.integers,
+        prior_choices,
+        land_play,
+        land_face: land_play.then_some(cursor.cast_face).flatten(),
+        spell: context.bound_object(object)?,
+        command_player: cursor.meta.player,
+        decision_player: cursor.decision_player,
+        chosen,
+    }))
+}
+
+fn encode_choice(
+    value: Option<&TypedValue>,
+) -> Result<Option<SemanticEntryValue>, SimulationError> {
+    value
+        .map(|value| {
+            SemanticEntryValue::from_typed(value).ok_or(SimulationError::IncompleteKnowledge)
+        })
+        .transpose()
+}

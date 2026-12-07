@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.enchant_power_rechecks_resolution";
+case = "A power bounded Aura fails to resolve when its target grows in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "target-power"];
+covers = ["303.4"];
+
+state {
+  mana A = { blue: 1, green: 1, colorless: 2 };
+  card "Forest" as $draw { owner = A; zone = library; }
+  card "Runner's Bane" as $aura { owner = A; zone = A.hand; }
+  card "Giant Octopus" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $target hold;
+  A cast "Aggressive Urge" as $pump targeting $target;
+  A pass priority; B pass priority;
+}

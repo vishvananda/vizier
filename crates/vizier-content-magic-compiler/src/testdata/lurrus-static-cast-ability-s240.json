@@ -1,0 +1,120 @@
+{
+  "args": {
+    "affected": {
+      "Players": {
+        "args": {
+          "kind": "AbilityController"
+        },
+        "kind": "One"
+      }
+    },
+    "changes": [
+      {
+        "args": {
+          "PlayPermission": {
+            "action": "CastSpell",
+            "cards": {
+              "args": {
+                "filter": {
+                  "kind": "Any"
+                },
+                "kind": "Card",
+                "scope": {
+                  "Players": {
+                    "players": {
+                      "args": {
+                        "kind": "Affected"
+                      },
+                      "kind": "One"
+                    },
+                    "zone": "Graveyard"
+                  }
+                }
+              },
+              "kind": "Zone"
+            },
+            "cast_effects": null,
+            "counter_payment": null,
+            "filter": {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "args": "Artifact",
+                      "kind": "CardType"
+                    },
+                    {
+                      "args": "Battle",
+                      "kind": "CardType"
+                    },
+                    {
+                      "args": "Creature",
+                      "kind": "CardType"
+                    },
+                    {
+                      "args": "Enchantment",
+                      "kind": "CardType"
+                    },
+                    {
+                      "args": "Land",
+                      "kind": "CardType"
+                    },
+                    {
+                      "args": "Planeswalker",
+                      "kind": "CardType"
+                    }
+                  ],
+                  "kind": "AnyOf"
+                },
+                {
+                  "args": {
+                    "property": "ManaValue",
+                    "test": {
+                      "args": {
+                        "comparison": "LessOrEqual",
+                        "value": {
+                          "args": 2,
+                          "kind": "Constant"
+                        }
+                      },
+                      "kind": "Compare"
+                    }
+                  },
+                  "kind": "Property"
+                }
+              ],
+              "kind": "AllOf"
+            },
+            "origins": [
+              "Graveyard"
+            ],
+            "terms": {
+              "cast_filter": null,
+              "condition": null,
+              "cost": "Normal",
+              "during": {
+                "args": {
+                  "kind": "AbilityController"
+                },
+                "kind": "One"
+              },
+              "effects": [],
+              "face_down": null,
+              "flash": false,
+              "into_exile": false,
+              "limit": {
+                "EachTurn": 1
+              },
+              "may_look": false,
+              "spend_as": null,
+              "then": null
+            }
+          }
+        },
+        "kind": "PlayerRule"
+      }
+    ],
+    "kind": "Ordinary"
+  },
+  "kind": "Static"
+}

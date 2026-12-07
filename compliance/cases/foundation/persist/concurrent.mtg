@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.persist.concurrent";
+case = "Concurrent persist triggers retain separate successors and owners";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "persist", "parsed-oracle", "zone-change", "counter"];
+covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
+
+state {
+  mana A = { colorless: 2, white: 2 };
+  card oracle "2141b48d-5a04-40dd-a76b-457ac06b56c2" as $subject { owner = A; controller = A; zone = battlefield; }
+  card oracle "2141b48d-5a04-40dd-a76b-457ac06b56c2" as $other { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $removal;
+}

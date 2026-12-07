@@ -1,0 +1,38 @@
+compliance = 3;
+id = "set.MIR.teferi-s-isle";
+case = "Teferi's Isle enters tapped, produces two blue mana, and phases out and in before untapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Teferi's Isle", "land", "phasing", "enters-tapped", "mana"];
+covers = ["702.26", "305.4", "605.1a", "106.1"];
+
+# Recipient impact: Existing enters-tapped, Phasing and fixed ProduceResources.
+# Owners: turn.rs and compiler_mana.rs. Set case and foundation.turn.
+# enchanted_permanent_phasing_in / enchanted_permanent_phasing_out cover untap boundaries.
+# No new representation or serialized shape. Recipient support is unverified
+# on this base; these native fixtures do not establish PlayerView admission.
+state {
+  card "Forest" as $draw_a { owner = A; zone = A.library; }
+  card "Forest" as $draw_b { owner = B; zone = B.library; }
+  card "Forest" as $draw_b2 { owner = B; zone = B.library; }
+  card "Teferi's Isle" as $entered { owner = A; controller = A; zone = A.hand; }
+  card "Teferi's Isle" as $source { owner = B; controller = B; zone = battlefield; tapped = false; }
+  card "Tormod's Crypt" as $returnee { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $entered;
+  A pass priority;
+  B activate $source ability printed 3;
+  B cast "Boomerang" as $payment targeting $returnee;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

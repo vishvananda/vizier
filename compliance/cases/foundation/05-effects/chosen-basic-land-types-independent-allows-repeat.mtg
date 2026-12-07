@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.chosen_basic_land_types_independent_allows_repeat";
+case = "Two independent as-enters abilities can each choose Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "basic-land-type", "choice", "replacement"];
+covers = ["305.6", "608.3b", "614.1c", "614.12"];
+
+state {
+  mana A = { blue: 3, colorless: 1 };
+  card "Forest" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $second { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Convincing Mirage" as $independent targeting $first;
+  A choose for $independent choice 0 = island;
+  A cast "Phantasmal Terrain" as $other targeting $second;
+  A choose for $other choice 0 = island;
+}

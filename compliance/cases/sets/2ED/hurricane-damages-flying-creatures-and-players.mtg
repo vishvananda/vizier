@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.hurricane_damages_flying_creatures_and_players";
+case = "Hurricane damages each player and each creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Hurricane", "damage", "mass-effect", "variable-cost"];
+covers = ["107.3", "107.3a", "107.3i", "120.3a", "120.3e", "608.2c", "702.9a", "704.5g"];
+
+state {
+  card "Forest" as $forest_one { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_two { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $forest_three { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $ground {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card "Dawn Gryff" as $flyer {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Hurricane" as $hurricane choosing { variable x = 2; };
+}

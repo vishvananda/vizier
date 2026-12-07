@@ -1,0 +1,23 @@
+compliance = 3;
+id = "set.STH.crystalline-sliver";
+case = "Crystalline Sliver makes every Sliver an illegal spell target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Crystalline Sliver", "continuous-effect", "subtype", "shroud", "targeting"];
+covers = ["115.1a", "115.1c", "611.3a", "613.1f", "702.18a"];
+
+state {
+  mana B = { colorless: 1, black: 2 };
+  card "Crystalline Sliver" as $lord {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Metallic Sliver" as $sliver {
+    owner = B; controller = B; zone = battlefield;
+    counters = {"+1/+1": 1};
+  }
+}
+
+actions {
+  B cast "Murder" as $removal targeting $sliver;
+}

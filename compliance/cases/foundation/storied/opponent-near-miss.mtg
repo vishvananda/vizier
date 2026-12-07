@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.storied.opponent_near_miss";
+case = "Opponents qualifying permanents and your ordinary creatures do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "storied", "enduring-story"];
+covers = ["702.195"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "69cc089a-abd3-4edb-bc79-f02daac70837" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69cc089a-abd3-4edb-bc79-f02daac70837" as $opponent { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop0 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $prop2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $prop3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $prop4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $prop5 { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $probe;
+}

@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.effects.sequential_permanent_entry_life";
+case = "A hand entrant pays life before the next player can place a permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sequential-entry-life", "each-player", "hand", "entry-replacement", "life"];
+covers = ["119.4", "208.2a", "400.6", "608.2c", "614.12"];
+
+state {
+  card "Nameless Race" as $race { owner = A; controller = A; zone = hand; }
+  card "Marble Chalice" as $witness { owner = B; controller = B; zone = battlefield; }
+  card "Sol Ring" as $later { owner = B; controller = B; zone = hand; }
+  mana A = { green: 4 };
+}
+actions {
+  A cast "Eureka" as $effect;
+  A choose for $effect choice 0 = [$race];
+  checkpoint;
+  A variables x = 1;
+  B choose for $effect choice 0 = [$later];
+}

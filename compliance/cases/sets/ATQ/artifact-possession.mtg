@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.ATQ.artifact_possession";
+case = "Artifact Possession damages the controller of its enchanted artifact when it taps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Artifact Possession", "artifact", "attachment", "damage", "tap", "trigger"];
+covers = ["120.3a", "303.4", "603.1", "603.2", "603.3", "701.26a"];
+
+state {
+  mana A = { black: 3 };
+  card "Urza's Blueprints" as $device { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast "Artifact Possession" as $possession targeting $device;
+  A activate $device ability printed 2;
+}

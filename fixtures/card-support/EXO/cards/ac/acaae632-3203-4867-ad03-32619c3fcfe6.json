@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Sabertooth Wyvern",
+  "oracle_id": "acaae632-3203-4867-ad03-32619c3fcfe6",
+  "collector_numbers": [
+    "99"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+    "foundation.combat.flying_rejects_ground_blocker"
+  ],
+  "set_cases": [
+    "set.EXO.sabertooth-wyvern",
+    "set.EXO.sabertooth-wyvern.first-strike",
+    "set.EXO.sabertooth-wyvern.flying"
+  ],
+  "instances": [
+    {
+      "case_id": "set.EXO.sabertooth-wyvern",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Drake\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.EXO.sabertooth-wyvern.first-strike",
+      "template": "foundation.combat.first_strike_blocker_survives_lethal_attacker",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.EXO.sabertooth-wyvern.flying",
+      "template": "foundation.combat.flying_rejects_ground_blocker",
+      "bindings": {}
+    }
+  ]
+}

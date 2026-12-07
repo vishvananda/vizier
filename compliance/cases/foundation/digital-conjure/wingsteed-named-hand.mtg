@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.digital_conjure.wingsteed_named_hand";
+case = "Wingsteed Trainer conjures distinct cards on entry and attack beside an ordinary copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "conjure", "digital", "trigger", "boundary:recipient-root-order", "persistence:named-conjure"];
+covers = ["508.1m", "603.2", "603.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "adc18cdb-fe35-4ca3-82c1-a723b17f8c6f" as $entering { owner = A; zone = A.hand; }
+  card oracle "adc18cdb-fe35-4ca3-82c1-a723b17f8c6f" as $attacker { owner = B; controller = A; zone = battlefield; }
+  card oracle "b35c1b30-c1dc-489f-bd79-ad6566fb9389" as $ordinary { owner = A; zone = A.hand; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A cast $entering hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A attack [$attacker] at B;
+  A pass priority;
+  B pass priority;
+}

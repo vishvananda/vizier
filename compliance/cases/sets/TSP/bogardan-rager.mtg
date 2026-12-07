@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.TSP.bogardan-rager";
+case = "Bogardan Rager uses flash and gives its target +4/+0 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Bogardan Rager", "flash", "triggered-ability", "target", "power-toughness", "until-end-of-turn"];
+covers = ["601.2a", "702.8", "603.2", "611.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Bogardan Rager" as $entry { owner = A; controller = A; zone = hand; }
+  card "Headwater Sentries" as $target { owner = B; controller = B; zone = battlefield; counters = {"+0/+1": 15}; }
+  mana A = { red: 6 };
+}
+
+actions {
+  A cast $entry hold;
+  A pass priority;
+  B pass priority;
+  A choose for $entry choice 0 = $target;
+  B pass priority;
+  A pass priority;
+}

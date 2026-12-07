@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.FEM.tourach-s-gate";
+case = "Tourach's Gate sacrifices itself during upkeep when it has no time counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Tourach's Gate", "aura", "counter", "sacrifice", "trigger", "upkeep", "boundary:recipient-root-order"];
+covers = ["122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 1 };
+  card "Tourach's Gate" as $gate { owner = A; zone = A.hand; }
+  card "Swamp" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $draw { owner = A; zone = A.library; }
+  card "Mountain" as $draw_b { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $gate targeting $land;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

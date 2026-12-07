@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "name": "Zhang Fei, Fierce Warrior",
+  "oracle_id": "f3f815b8-75c6-40e0-9716-872f0f5c9d46",
+  "collector_numbers": [
+    "32"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.horsemanship_rejects_reach_blockers",
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.PTK.zhang-fei-fierce-warrior",
+    "set.PTK.zhang-fei-fierce-warrior.horsemanship",
+    "set.PTK.zhang-fei-fierce-warrior.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.PTK.zhang-fei-fierce-warrior",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 4,
+        "subtypes": "[\"Human\", \"Soldier\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.PTK.zhang-fei-fierce-warrior.horsemanship",
+      "template": "foundation.combat.horsemanship_rejects_reach_blockers",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.PTK.zhang-fei-fierce-warrior.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

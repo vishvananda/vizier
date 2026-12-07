@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Flameborn Viron",
+  "oracle_id": "3fd2651d-89fb-4bd1-af4a-f7eae7ef9fd2",
+  "collector_numbers": [
+    "83"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.NPH.flameborn-viron"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.flameborn-viron",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 6,
+        "subtypes": "[\"Insect\", \"Phyrexian\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    }
+  ]
+}

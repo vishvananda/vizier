@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.SOI.explosive-apparatus";
+case = "Explosive Apparatus can target either a player or a creature with its two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Explosive Apparatus", "activated-ability", "mana", "tap", "sacrifice", "damage", "any-target"];
+covers = ["115.1a", "120.3e", "602.2b", "608.2c", "701.17a"];
+
+state {
+  card "Explosive Apparatus" as $apparatus_player { owner = A; controller = A; zone = battlefield; }
+  card "Explosive Apparatus" as $apparatus_creature { owner = A; controller = A; zone = battlefield; }
+  card "Ageless Guardian" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A activate $apparatus_player ability printed 1 targeting B;
+  A activate $apparatus_creature ability printed 1 targeting $creature;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

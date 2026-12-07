@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Rune of Protection: Green",
+  "oracle_id": "c7fca3f3-b48e-4ac5-be31-ce7ae3c7432c",
+  "collector_numbers": [
+    "38"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.chosen_source_prevention_follows_last_known_source",
+    "foundation.effects.chosen_source_prevention_follows_permanent_spell",
+    "foundation.effects.chosen_source_prevention_locks_source",
+    "foundation.effects.chosen_source_prevention_rejects_wrong_color",
+    "foundation.effects.cycling_generic_two"
+  ],
+  "set_cases": [
+    "set.USG.rune-of-protection-green",
+    "set.USG.rune-of-protection-green-nongreen-refused",
+    "set.USG.rune-of-protection-green-recheck-control"
+  ]
+}

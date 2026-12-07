@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.spree.both_modes";
+case = "Selected modes pay additive costs and resolve in printed order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spree", "modal", "additional-cost"];
+covers = ["601.2b", "601.2c", "601.2f", "601.2h", "608.2c", "702.172a"];
+
+
+state {
+  card oracle "b23dc81d-01bb-4bf0-9932-5d32a6b22cf7" as $subject { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $subject choosing { mode_group 1 = [mode 2, mode 1]; target_group 1 = [$creature]; target_group 2 = [$artifact]; };
+}

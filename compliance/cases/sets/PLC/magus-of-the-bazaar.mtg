@@ -1,0 +1,39 @@
+compliance = 3;
+id = "set.PLC.magus-of-the-bazaar";
+case = "Magus of the Bazaar draws two cards before choosing three cards to discard, or the whole hand when fewer remain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Magus of the Bazaar", "activated-ability", "tap", "draw", "discard", "choice"];
+covers = ["121.2", "602.2b", "608.2c", "701.9a"];
+
+state {
+  card "Magus of the Bazaar" as $magus {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Urza's Bauble" as $kept { owner = A; controller = A; zone = hand; }
+  card "Magus of the Bazaar" as $short_hand_magus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card "Urza's Bauble" as $short_library_remaining;
+    card "Urza's Bauble" as $short_drawn_first;
+    card "Urza's Bauble" as $short_drawn_second;
+  }
+  card "Urza's Bauble" as $discarded_from_hand { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $library_remaining;
+    card "Urza's Bauble" as $discarded_drawn_first;
+    card "Urza's Bauble" as $discarded_drawn_second;
+  }
+}
+
+actions {
+  A activate $magus ability printed 1;
+  A choose for $magus choice 0 = $discarded_from_hand;
+  A choose for $magus choice 0 = $discarded_drawn_first;
+  A choose for $magus choice 0 = $discarded_drawn_second;
+  A pass priority;
+  B activate $short_hand_magus ability printed 1;
+  B choose for $short_hand_magus choice 0 = $short_drawn_first;
+  B choose for $short_hand_magus choice 0 = $short_drawn_second;
+}

@@ -1,0 +1,19 @@
+compliance = 3;
+id = "set.SOS.eager-glyphmage";
+case = "Eager Glyphmage creates the Inkling token and a keyword-restricted tapper targets its flying token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Eager Glyphmage", "token", "Inkling", "flying"];
+covers = ["111.1", "111.2", "111.3", "115.1a", "602.1", "603.2", "608.2c", "701.21a", "702.9a"];
+
+state {
+  card "Eager Glyphmage" as $subject { owner = A; controller = A; zone = A.hand; }
+  card "Storm Front" as $tapper { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 3, green: 2 };
+}
+
+actions {
+  A cast $subject;
+  A activate $tapper ability printed 1 targeting $created_token_1;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.library_piles.opponent_chooses";
+case = "Steam Augury preserves the controller's empty pile when a new opponent chooses it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "library-piles", "boundary:recipient-root-order", "concession", "persistence:library-pile-opponent-departure"];
+covers = ["404.3", "608.2c", "700.3a", "700.3b", "700.3d", "800.4g"];
+
+state {
+  player C { life = 20; }
+  player D { life = 20; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  card oracle "0aa556a6-66aa-42f1-ba41-0001e10c20a4" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $bottom;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $top;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = [];
+  checkpoint;
+  A choose for $subject choice 0 = B;
+  checkpoint;
+  B concede;
+  checkpoint;
+  A choose for $subject choice 0 = D;
+  checkpoint;
+  D choose for $subject choice 0 = false;
+  A choose for $subject choice 0 = ordered [$top, $bottom];
+}

@@ -1,0 +1,14 @@
+compliance = 5;
+id = "foundation.riot.rhythm_token_control";
+case = "Creature tokens do not receive the printed Riot grant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "riot", "as-enters"];
+covers = ["702.136a", "702.136b"];
+state {
+  mana A = { red: 1, colorless: 1 };
+  card oracle "acfa77fd-3610-4f12-9c3c-bd860ce91700" as $rhythm { owner = A; controller = A; zone = battlefield; }
+  card oracle "d0d2c45b-b6e3-4999-bdab-976e8f0d6617" as $spell { owner = A; zone = hand; }
+}
+actions { A cast $spell; }

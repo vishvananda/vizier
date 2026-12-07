@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.library_movement.observed_entry_all_prohibited";
+case = "Cartographer's Survey has no land to offer while Worms of the Earth prohibits entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "entry-restriction"];
+covers = ["101.2", "608.2d"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  card oracle "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241" as $worms { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast oracle "e05029b4-552d-4691-a5c4-885284fb1636" as $source;
+}

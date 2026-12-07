@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.meld.entry_modal_discard_modifiers";
+case = "Mishra’s melded entry executes the chosen three modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["meld", "foundation:7", "boundary:recipient-root-order"];
+covers = ["603.6a", "608.2c"];
+state {
+ card oracle "26a623a1-60c9-47e3-af96-616e29551865" as $front { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+ card oracle "022b42a6-ee0f-4080-b973-c1b68938c3be" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+ card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $ally { owner = A; controller = A; zone = battlefield; }
+ card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $enemy { owner = B; controller = B; zone = battlefield; }
+ card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+ card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard1 { owner = B; zone = hand; }
+ card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard2 { owner = B; zone = hand; }
+ card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $retained { owner = B; zone = hand; }
+}
+actions {
+ A attack [$front, $subject] at B hold;
+ A pass priority; B pass priority;
+ A choose for $front choice 0 = $subject;
+ A choose for $subject choice 0 = [1, 4, 5];
+ A choose for $subject choice 0 = B;
+ A pass priority; B pass priority;
+ B choose for $subject choice 0 = $discard1;
+ B choose for $subject choice 0 = $discard2;
+}

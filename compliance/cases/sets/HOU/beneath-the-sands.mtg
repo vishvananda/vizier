@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.HOU.beneath-the-sands";
+case = "Beneath the Sands puts a searched basic land tapped, shuffles, and cycles to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Beneath the Sands", "search", "basic-land", "enters-tapped", "shuffle", "cycling", "draw"];
+covers = ["608.2c", "701.23", "701.23a", "701.23d", "701.23e", "701.24", "701.24a", "702.29a", "702.29b"];
+
+state {
+  mana A = { green: 3, colorless: 2 };
+  card "Beneath the Sands" as $search_spell { owner = A; zone = hand; }
+  card "Beneath the Sands" as $cycling { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card "Forest" as $forest;
+    card "Urza's Bauble" as $drawn;
+  }
+}
+
+actions {
+  A cast $search_spell;
+  A choose for $search_spell choice 0 = [$forest];
+  A activate $cycling ability printed 2;
+}

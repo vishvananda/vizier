@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Triton Shorestalker",
+  "oracle_id": "71a60247-17e5-44bd-9fed-f7d550b09ef3",
+  "collector_numbers": [
+    "121"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.intrinsic_cant_be_blocked_composed_rejects_flyer",
+    "foundation.combat.intrinsic_cant_be_blocked_deals_damage",
+    "foundation.combat.intrinsic_cant_be_blocked_rejects_block",
+    "foundation.combat.intrinsic_cant_be_blocked_wall_near_miss"
+  ],
+  "set_cases": [
+    "set.JOU.triton-shorestalker",
+    "set.JOU.triton-shorestalker.cant-be-blocked"
+  ]
+}

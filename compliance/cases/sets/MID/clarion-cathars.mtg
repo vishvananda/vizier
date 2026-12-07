@@ -1,0 +1,17 @@
+compliance = 3;
+id = "set.MID.clarion-cathars";
+case = "Clarion Cathars creates a white Human when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Clarion Cathars", "creature", "enters-the-battlefield", "create-token", "human"];
+covers = ["111.1", "111.2", "603.2", "608.2c"];
+
+state {
+  card "Clarion Cathars" as $subject { owner = A; zone = A.hand; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A cast $subject;
+}

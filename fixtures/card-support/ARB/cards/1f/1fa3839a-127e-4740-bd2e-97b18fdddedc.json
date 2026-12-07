@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "Marisi's Twinclaws",
+  "oracle_id": "1fa3839a-127e-4740-bd2e-97b18fdddedc",
+  "collector_numbers": [
+    "140"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocked_hits_twice"
+  ],
+  "set_cases": [
+    "set.ARB.marisi-s-twinclaws",
+    "set.ARB.marisi-s-twinclaws.double-strike"
+  ],
+  "instances": [
+    {
+      "case_id": "set.ARB.marisi-s-twinclaws",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green, red, white]",
+        "power": 2,
+        "subtypes": "[\"Cat\", \"Warrior\"]",
+        "supertypes": "none",
+        "toughness": 4
+      }
+    },
+    {
+      "case_id": "set.ARB.marisi-s-twinclaws.double-strike",
+      "template": "foundation.combat.double_strike_blocked_hits_twice",
+      "bindings": {}
+    }
+  ]
+}

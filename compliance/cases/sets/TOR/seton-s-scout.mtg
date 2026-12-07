@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.TOR.seton-s-scout";
+case = "Seton's Scout reaches a flyer and dynamically gains and loses +2/+2 as graveyards cross seven cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Seton's Scout", "reach", "threshold", "graveyard", "power", "toughness"];
+covers = ["702.17a", "207.2c", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Seton's Scout" as $threshold { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Seton's Scout" as $six_cards { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $a1 { owner = A; zone = graveyard; }
+  card "Forest" as $a2 { owner = A; zone = graveyard; }
+  card "Forest" as $a3 { owner = A; zone = graveyard; }
+  card "Forest" as $a4 { owner = A; zone = graveyard; }
+  card "Forest" as $a5 { owner = A; zone = graveyard; }
+  card "Forest" as $a6 { owner = A; zone = graveyard; }
+  card "Forest" as $a7 { owner = A; zone = graveyard; }
+  card "Forest" as $b1 { owner = B; zone = graveyard; }
+  card "Forest" as $b2 { owner = B; zone = graveyard; }
+  card "Forest" as $b3 { owner = B; zone = graveyard; }
+  card "Forest" as $b4 { owner = B; zone = graveyard; }
+  card "Forest" as $b5 { owner = B; zone = graveyard; }
+  card "Forest" as $b6 { owner = B; zone = graveyard; }
+  card "Codex Shredder" as $recall { owner = B; controller = A; zone = battlefield; }
+  mana A = { colorless: 5 };
+  card "Valiant Guard" as $ground { owner = B; controller = B; zone = battlefield; }
+  card "Talonrend" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$threshold, $flyer] at B hold;
+  B block [$six_cards -> $flyer, $ground -> $threshold];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $recall ability printed 2 choosing { target_group 1 = [$a7]; };
+}

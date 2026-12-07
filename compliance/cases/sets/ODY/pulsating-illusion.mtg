@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.ODY.pulsating-illusion";
+case = "Pulsating Illusion flies, discards a card, and gets +4/+4 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Pulsating Illusion", "creature", "flying", "discard", "power", "toughness", "until end of turn", "once each turn"];
+covers = ["602.2b", "608.2c", "611.2a", "701.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Pulsating Illusion" as $illusion { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $discard { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $second_discard { owner = A; controller = A; zone = hand; }
+  card "Squall Line" as $probe { owner = A; controller = A; zone = hand; }
+  mana A = { green: 2, colorless: 1 };
+}
+
+actions {
+  A activate $illusion ability printed 2 hold choosing { discard = $discard; };
+  A pass priority;
+  B pass priority;
+  A cast $probe choosing { variable x = 1; };
+  A pass priority;
+  B pass priority;
+}

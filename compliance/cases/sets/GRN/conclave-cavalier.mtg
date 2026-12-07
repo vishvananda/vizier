@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.GRN.conclave-cavalier";
+case = "Conclave Cavalier creates two green and white Elf Knights when it dies and all three attack without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Conclave Cavalier", "vigilance", "dies", "create-token", "Elf", "Knight"];
+covers = ["603.6a", "111.1", "702.21a"];
+
+state {
+  card "Urza's Bauble" as $haste_draw_two { owner = A; zone = library; };
+  card "Urza's Bauble" as $haste_draw { owner = A; zone = library; };
+  mana A = { black: 2, colorless: 1, red: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Conclave Cavalier" as $victim { owner = A; controller = A; zone = battlefield; }
+  card "Conclave Cavalier" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast "Bilbo's Deadly Slice" as $destroy targeting $victim;
+  A cast "Expedite" as $haste_1 targeting $created_token_1;
+  A cast "Expedite" as $haste_2 targeting $created_token_2;
+  A attack [$attacker, $created_token_1, $created_token_2] at B hold;
+}

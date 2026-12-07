@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Counterspell",
+  "oracle_id": "cc187110-1148-4090-bbb8-e205694a39f5",
+  "collector_numbers": [
+    "43"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.counter_target_spell",
+    "foundation.void.opponent_ordinary_cast_countered",
+    "foundation.void.opponent_warp_countered"
+  ],
+  "set_cases": [
+    "set.2ED.counterspell_counters_bolt"
+  ]
+}

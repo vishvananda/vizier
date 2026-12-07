@@ -1,0 +1,50 @@
+compliance = 3;
+id = "set.NEM.jolting-merfolk";
+case = "Jolting Merfolk enters with four counters, fades on upkeep and repeatedly taps a creature without tapping itself, surviving the last counter payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Jolting Merfolk", "Fading", "activated-ability", "counter-cost", "tap", "target-creature"];
+covers = ["602.2b", "702.32a", "122.1", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, colorless: 2 };
+  card "Jolting Merfolk" as $merfolk { owner = A; zone = hand; }
+  card "Jolting Merfolk" as $empty { owner = A; controller = B; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; tapped = false; }
+}
+actions {
+  A cast $merfolk;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $merfolk ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A activate $merfolk ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+  A activate $merfolk ability printed 2 targeting $target hold;
+  A pass priority;
+  B pass priority;
+}

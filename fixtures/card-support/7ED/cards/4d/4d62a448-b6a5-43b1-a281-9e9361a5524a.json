@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Bull Hippo",
+  "oracle_id": "4d62a448-b6a5-43b1-a281-9e9361a5524a",
+  "collector_numbers": [
+    "233",
+    "233★"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.islandwalk_rejects_colorless_reach_blocker"
+  ],
+  "set_cases": [
+    "set.7ED.bull-hippo",
+    "set.7ED.bull-hippo.islandwalk"
+  ],
+  "instances": [
+    {
+      "case_id": "set.7ED.bull-hippo",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[green]",
+        "power": 3,
+        "subtypes": "[\"Hippo\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.7ED.bull-hippo.islandwalk",
+      "template": "foundation.combat.islandwalk_rejects_colorless_reach_blocker",
+      "bindings": {}
+    }
+  ]
+}

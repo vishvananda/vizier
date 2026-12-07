@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Undead Minotaur",
+  "oracle_id": "19b25d09-563f-4159-9ce0-c0343564bd3b",
+  "collector_numbers": [
+    "119"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.M14.undead-minotaur"
+  ],
+  "instances": [
+    {
+      "case_id": "set.M14.undead-minotaur",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[black]",
+        "power": 2,
+        "subtypes": "[\"Minotaur\", \"Zombie\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    }
+  ]
+}

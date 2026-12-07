@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "name": "Death Stroke",
+  "oracle_id": "3ebaa91f-5cbf-4a82-9759-9bd4d93a3e87",
+  "collector_numbers": [
+    "57"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_tapped_indestructible",
+    "foundation.effects.destroy_tapped_opponent",
+    "foundation.effects.destroy_tapped_own",
+    "foundation.effects.destroy_tapped_rechecks",
+    "foundation.effects.destroy_tapped_regeneration",
+    "foundation.effects.destroy_tapped_reject_noncreature",
+    "foundation.effects.destroy_tapped_reject_untapped",
+    "foundation.effects.destroy_tapped_without_regeneration"
+  ],
+  "set_cases": [
+    "set.STH.death-stroke"
+  ]
+}

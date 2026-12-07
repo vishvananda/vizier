@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.effects.aura_menace_trample_rejects_single_blocker";
+case = "A parsed Aura granting menace and trample rejects one blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "oracle-parser", "illegal", "aura", "menace", "trample"];
+covers = ["303.4", "509.1b", "702.110a"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card "Demonic Ruckus" as $aura { owner = A; zone = hand; }
+  card "Giant Octopus" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Dwarven Trader" as $blocker { owner = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $host;
+  A attack [$host] at B hold;
+  B block [$blocker -> $host];
+}

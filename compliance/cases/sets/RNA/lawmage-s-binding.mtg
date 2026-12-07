@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.RNA.lawmage-s-binding";
+case = "Lawmage's Binding flashes onto an opposing attacker after declaration and leaves it in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "aura", "restriction", "activated-ability"];
+covers = ["303.4a", "508.1c", "509.1b", "602.1", "605.1a", "611.3b", "116.2c"];
+
+
+state {
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "227ed0b7-7a9a-41f1-a190-1d1b85a44720" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  card oracle "10f0e797-3887-4c2b-9cff-80f110b952e1" as $lock { owner = B; zone = hand; }
+  mana B = { white: 1, blue: 1, colorless: 1 };
+}
+
+actions {
+  A attack [$other] at B hold;
+  A pass priority;
+  B cast $lock targeting $other hold;
+  B pass priority;
+  A pass priority;
+  B block [];
+}

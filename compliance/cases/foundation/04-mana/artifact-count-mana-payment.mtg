@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.artifact_count.mana_payment";
+case = "Controlled artifacts produce exactly enough mana to pay a two-blue cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "artifact-count", "continuous", "mana"];
+covers = ["205.2b", "611.3a", "613.4c", "605.1a"];
+
+
+state {
+  mana A = { blue: 0 };
+  card "Tolarian Academy" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card "Urza's Bauble" as $foreign { owner = A; controller = B; zone = battlefield; }
+  card "Urza's Bauble" as $hand { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $graveyard { owner = A; controller = A; zone = graveyard; }
+  card "Lord of Atlantis" as $payment { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast $payment;
+}

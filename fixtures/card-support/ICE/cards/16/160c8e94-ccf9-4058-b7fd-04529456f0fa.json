@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Mountain Titan",
+  "oracle_id": "160c8e94-ccf9-4058-b7fd-04529456f0fa",
+  "collector_numbers": [
+    "299"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_sacrifice_target_pump_expires_at_cleanup",
+    "foundation.effects.spell_cast_opponent_adds_source_counter",
+    "foundation.effects.spell_cast_wrong_color_does_not_trigger"
+  ],
+  "set_cases": [
+    "set.ICE.mountain-titan"
+  ]
+}

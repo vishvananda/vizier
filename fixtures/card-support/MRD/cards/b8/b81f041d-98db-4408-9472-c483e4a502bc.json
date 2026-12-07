@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "Terror",
+  "oracle_id": "b81f041d-98db-4408-9472-c483e4a502bc",
+  "collector_numbers": [
+    "79"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.constrained_destroy_accepts_matching_creature",
+    "foundation.effects.constrained_destroy_rechecks_color",
+    "foundation.effects.constrained_destroy_rejects_artifact_creature",
+    "foundation.effects.constrained_destroy_rejects_black_creature",
+    "foundation.effects.destroy_target_without_regeneration"
+  ],
+  "set_cases": [
+    "set.2ED.terror_destroys_nonblack_nonartifact_creature",
+    "set.2ED.terror_rejects_artifact_creature",
+    "set.2ED.terror_rejects_black_creature"
+  ]
+}

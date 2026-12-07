@@ -1,0 +1,28 @@
+compliance = 3;
+id = "set.ICE.ray-of-command";
+case = "Ray of Command untaps, temporarily controls, and taps a creature after control ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Ray of Command", "control", "haste", "tap", "temporary-effect"];
+covers = ["302.6", "611.2a", "611.3b", "613.1b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card "Steadfast Sentinel" as $target {
+    owner = B; controller = B; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  mana A = { colorless: 3, blue: 1 };
+}
+
+actions {
+  A cast "Ray of Command" as $ray targeting $target;
+  A attack [$target] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,36 @@
+compliance = 3;
+id = "set.NPH.pith-driller";
+case = "Pith Driller uses black mana or life and its mandatory entry counter can target an opponents creature or itself and persists past cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Pith Driller", "phyrexian-mana", "enters-battlefield", "minus-one-minus-one-counter"];
+covers = ["107.4f", "601.2h", "122.1", "603.2", "608.2b"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Island" as $b_draw { owner = B; zone = B.library; }
+  card "Island" as $a_draw { owner = A; zone = A.library; }
+  player A { life = 20; }
+  mana A = { colorless: 8, black: 1 };
+  card "Pith Driller" as $driller { owner = A; zone = A.hand; }
+  card "Pith Driller" as $self_target { owner = A; zone = A.hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $untargeted { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+A cast $driller;
+  A choose for $driller choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast $self_target;
+  A choose for $self_target choice 0 = $self_target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+}

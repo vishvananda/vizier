@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.P02.bloodcurdling-scream";
+case = "Bloodcurdling Scream adds the chosen X to its target's power through end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Bloodcurdling Scream", "continuous-effect", "power-toughness", "targeting", "variable-cost", "until-end-of-turn"];
+covers = ["107.3", "107.3a", "107.3i", "115.1a", "608.2c", "611.2a", "613.4c"];
+
+state {
+  card "Ageless Guardian" as $target { owner = A; controller = A; zone = battlefield; }
+  card "Bloodcurdling Scream" as $spell { owner = A; controller = A; zone = hand; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast $spell choosing {
+    target_group 1 = [$target];
+    variable x = 3;
+  };
+}

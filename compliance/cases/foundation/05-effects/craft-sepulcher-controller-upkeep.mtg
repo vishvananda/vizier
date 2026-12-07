@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.craft.sepulcher_controller_upkeep";
+case = "Consuming Sepulcher drains both opponents but gains life only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "craft", "upkeep", "life", "multiplayer"];
+covers = ["503.1", "603.6d", "608.2c"];
+
+state {
+  player C { life = 11; }
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  priority { holder = C; started_with = C; passed = []; }
+  card oracle "883a4180-9ede-4249-a4b8-3a29c998fb63" as $sepulcher { owner = A; controller = A; zone = battlefield; face = back; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $library_a { owner = A; zone = library; }
+}
+actions {
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

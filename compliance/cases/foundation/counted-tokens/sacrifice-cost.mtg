@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.counted_tokens.sacrifice_cost";
+case = "Marrow-Gnawer counts controlled Rats after its activation cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "create-token", "count-objects", "boundary:recipient-root-order"];
+covers = ["111.2","601.2h","602.2b","608.2h"];
+
+state {
+  card oracle "2b934761-5720-477b-94b7-d1d91dc581a6" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $payment { owner = A; zone = battlefield; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $remaining { owner = A; zone = battlefield; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $foreign { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 choosing { sacrifice = $payment; };
+}

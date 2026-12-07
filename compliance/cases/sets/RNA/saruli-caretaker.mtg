@@ -1,0 +1,27 @@
+compliance = 3;
+id = "set.RNA.saruli-caretaker";
+case = "Saruli Caretaker taps an untapped creature to make red mana that pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Saruli Caretaker", "Defender", "mana ability", "tap", "any color"];
+covers = ["302.6", "605.1a", "605.3a", "702.3a"];
+
+
+state {
+  card "Soulmender" as $life_source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  card "Crimson Kobolds" as $helper { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Saruli Caretaker" as $caretaker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+}
+
+actions {
+  A activate $caretaker ability printed 2 producing red choosing { sacrifice = $helper; };
+  A cast "Brute Force" as $spell targeting $helper;
+  A activate $life_source ability printed 1;
+  A pass priority;
+  B pass priority;
+}

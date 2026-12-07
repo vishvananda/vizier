@@ -1,0 +1,8 @@
+legal;
+A.life = %{20 - damage};
+B.life = 20;
+$source.power = %{base_power + power_delta};
+$source.toughness = %{base_toughness + toughness_delta};
+$other.power = %{base_power};
+$other.toughness = %{base_toughness};
+stack.objects = [];

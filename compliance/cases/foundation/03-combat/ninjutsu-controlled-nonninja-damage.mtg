@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.combat.ninjutsu_controlled_nonninja_damage";
+case = "Ingenious Infiltrator does not draw for a controlled non-Ninja";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "ninja", "combat", "trigger", "draw", "near-miss"];
+covers = ["603.2", "603.6", "510.1"];
+state {
+  card oracle "354defd2-f63f-4a48-9fd4-2526b3878a84" as $watcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $undrawn { owner = A; zone = library; }
+}
+actions {
+  A attack [$bear] at B hold;
+  B block [];
+}

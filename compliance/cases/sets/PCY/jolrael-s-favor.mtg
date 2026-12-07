@@ -1,0 +1,32 @@
+compliance = 3;
+id = "set.PCY.jolrael-s-favor";
+case = "Jolrael's Favor flashes in and regenerates its enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Jolrael's Favor", "flash", "aura", "regeneration"];
+covers = ["303.4", "702.7a", "701.15a", "701.15b"];
+
+definitions {}
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = { black: 1, green: 4, colorless: 2 };
+  card "Jolrael's Favor" as $favor { owner = A; zone = hand; }
+  card "Balduvian Bears" as $creature { owner = A; controller = A; zone = battlefield; damage = 1; }
+}
+
+actions {
+  A cast $favor targeting $creature hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $favor ability printed 3;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Go for the Throat" as $destroy targeting $creature hold;
+  A pass priority;
+  B pass priority;
+}

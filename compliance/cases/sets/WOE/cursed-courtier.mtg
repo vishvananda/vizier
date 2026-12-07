@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.WOE.cursed-courtier";
+case = "Cursed Courtier creates its Cursed Role and gains life through lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "role-token", "lifelink", "trigger"];
+covers = ["111.10", "303.4", "608.2c", "704.5y"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  card "Cursed Courtier" as $courtier { owner = A; zone = hand; }
+  card "Utopia Tree" as $ready { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Utopia Tree" as $advance { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $drawA { owner = A; zone = library; }
+  card "Maze of Ith" as $drawB { owner = B; zone = library; }
+}
+
+actions {
+  A cast $courtier;
+  A attack [$ready] at B;
+  B attack [$advance] at A hold;
+  A block [$courtier -> $advance];
+}

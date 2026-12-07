@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.oracle_activated_shrink_sacrifice_paid_before_resolution";
+case = "A parsed shrink sacrifices its source while the effect waits on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "oracle-parser", "targeting"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c", "701.6a"];
+
+state {
+  mana A = { black: 2, colorless: 4 };
+  card oracle "3a09c951-9861-4e95-acf1-5ce1a3778493" as $small_shrink {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "3a09c951-9861-4e95-acf1-5ce1a3778493" as $large_shrink {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "ac41171e-c454-49e9-9004-c082ae099630" as $first_target { counters = {"+0/+2": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "ac41171e-c454-49e9-9004-c082ae099630" as $second_target { counters = {"+0/+2": 3}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $large_shrink ability printed 2 targeting $second_target hold creating $shrink;
+}

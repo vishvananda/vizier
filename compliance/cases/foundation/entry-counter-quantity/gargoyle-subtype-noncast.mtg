@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entry-counter-quantity.gargoyle-subtype-noncast";
+case = "Gatekeeper Gargoyle counts only controlled Gates when it enters from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "entry", "counters", "boundary:recipient-root-order", "persistence:prospective-entry-subtypes"];
+covers = ["614.1c", "614.12", "122.6"];
+
+state {
+  mana A = { colorless: 3, black: 1 };
+  card oracle "a175de44-3a7e-4165-8f9a-8173c0df13d6" as $gargoyle { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "ad1712d8-809f-410c-8b91-ffe6fb8a69a1" as $own_gate { owner = A; zone = battlefield; }
+  card oracle "fa2da325-6859-45bb-b185-35526b01bcc1" as $other_gate { owner = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ordinary_land { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $zombify targeting $gargoyle hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 3;
+id = "set.BRO.ambush-paratrooper";
+case = "Ambush Paratrooper flashes in during an attack, pumps your creatures, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Ambush Paratrooper", "flash", "flying", "activated-ability", "creatures-you-control", "pump"];
+covers = ["601.3", "602.2b", "611.2a", "613.4c", "702.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card "Ambush Paratrooper" as $paratrooper { owner = A; zone = A.hand; }
+  card "Aven Skirmisher" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Devoted Hero" as $ally { owner = A; controller = A; zone = battlefield; }
+  card "Dwarven Trader" as $observer { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1, colorless: 6 };
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A cast $paratrooper hold;
+  A pass priority;
+  B pass priority;
+  A block [$paratrooper -> $flyer];
+  B pass priority;
+  A activate $paratrooper ability printed 3;
+  B pass priority;
+  A pass priority;
+}

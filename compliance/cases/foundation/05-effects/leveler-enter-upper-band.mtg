@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.leveler.enter_upper_band";
+case = "Level up at the upper edge of a band applies the next band's base size";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "leveler", "level up"];
+covers = ["711.2", "711.3", "702.87a"];
+
+template {
+  subject @subject from "Beastbreaker of Bala Ged";
+  parameters { pool = { colorless: 2, green: 1 }; upper_min = 4; power = 6; toughness = 6; }
+}
+
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; counters = {"level": %{upper_min - 1}}; }
+  mana A = %{pool};
+}
+
+actions {
+  A activate $subject ability printed 1;
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Rift Bolt",
+  "oracle_id": "2b8afa9f-4236-4c02-a8d5-3c145caecfd6",
+  "collector_numbers": [
+    "176"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.suspend_blue_spell",
+    "foundation.casting.suspend_last_counter_cast",
+    "foundation.casting.suspend_last_counter_decline",
+    "foundation.casting.suspend_no_keyword_near_miss",
+    "foundation.life.joined_drain_domains",
+    "foundation.life.joined_drain_without_gain_near_miss"
+  ],
+  "set_cases": [
+    "set.TSP.rift-bolt"
+  ]
+}

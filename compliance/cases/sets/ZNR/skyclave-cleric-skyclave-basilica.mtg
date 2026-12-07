@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ZNR.skyclave-cleric-skyclave-basilica";
+case = "Skyclave Cleric gains life and Skyclave Basilica enters tapped and pays white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Skyclave Cleric", "Skyclave Basilica", "modal-double-faced", "triggered-ability", "life", "land", "enters-tapped", "mana"];
+covers = ["601.2a", "603.2", "120.3", "305.2", "305.4", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Skyclave Cleric // Skyclave Basilica" as $cleric { owner = A; controller = A; zone = hand; }
+  card "Skyclave Cleric // Skyclave Basilica" as $land { owner = A; controller = A; zone = hand; }
+  card "Twiddle" as $untap_spell { owner = A; controller = A; zone = hand; }
+  card "Bandage" as $white_spell { owner = A; controller = A; zone = hand; }
+  card "Urza's Bauble" as $drawn { owner = A; zone = library; }
+  mana A = { white: 1, blue: 2 };
+}
+
+actions {
+  A play $land face back;
+  A cast $cleric hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $untap_spell targeting $land;
+  A choose for $untap_spell choice 0 = untap;
+  A activate $land ability printed 2;
+  A cast $white_spell targeting A;
+  A pass priority;
+  B pass priority;
+}

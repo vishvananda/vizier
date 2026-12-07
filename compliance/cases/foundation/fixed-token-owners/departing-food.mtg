@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.fixed_token_owners.departing_food";
+case = "A bounced City Pigeon creates Food for its last controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "token", "departure", "persistence:departure-fixed-food"];
+covers = ["111.2", "603.3a", "603.6c", "603.10a"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "ac8cae63-270c-4f73-b29b-50f8f2395fd9" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bounce targeting $source hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

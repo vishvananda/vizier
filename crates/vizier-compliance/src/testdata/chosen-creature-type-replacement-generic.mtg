@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.effects.chosen_creature_type_replacement";
+case = "A chosen type replaces every existing creature subtype and preserves other characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "creature-type", "continuous", "persistence:chosen-creature-type-change"];
+covers = ["205.3d", "205.3m", "611.2a", "613.1d"];
+
+definitions {
+  card @subject { name = "Generic Type Shifter"; types = [artifact, creature]; subtypes = [Illusion, Wizard]; supertypes = ["Legendary"]; power = 2; toughness = 3;
+    oracle_text = "{1}: This creature becomes the creature type of your choice until end of turn."; }
+  card @prop { name = "Generic Unchanged Neighbor"; types = [creature]; subtypes = [Human]; power = 1; toughness = 4; }
+}
+state {
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card @prop as $neighbor { owner = A; controller = A; zone = battlefield; }
+  card @prop as $opponent { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+actions {
+  A activate $subject ability printed 1;
+  checkpoint;
+  A choose for $subject choice 0 = Elf;
+}

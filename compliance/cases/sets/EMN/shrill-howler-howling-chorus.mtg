@@ -1,0 +1,21 @@
+compliance = 3;
+id = "set.EMN.shrill-howler-howling-chorus";
+case = "Shrill Howler transforms, damages a player as Howling Chorus, and creates its Eldrazi Horror";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Shrill Howler", "Howling Chorus", "transform", "power restriction", "combat damage", "Eldrazi Horror"];
+covers = ["509.1b", "701.27", "712", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  card "Shrill Howler // Howling Chorus" as $howler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $howler ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [$howler] at B;
+}

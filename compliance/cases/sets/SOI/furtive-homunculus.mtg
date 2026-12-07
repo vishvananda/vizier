@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.SOI.furtive-homunculus";
+case = "Furtive Homunculus permits an equal-power block and applies all printed damage keywords";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "skulk", "combat", "boundary:recipient-root-order"];
+covers = ["509.1b", "702.118a", "702.118b"];
+
+state {
+  card "Furtive Homunculus" as $evader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Furtive Homunculus" as $fighter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Custodian of the Trove" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Etherium-Horn Sorcerer" as $large { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$evader, $fighter] at B hold;
+  B block [$blocker -> $fighter];
+}

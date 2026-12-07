@@ -1,0 +1,8 @@
+legal;
+$marker.tapped = true;
+$land.tapped = true;
+$land.counter["mire"] = 1;
+$land.subtypes = ["Swamp"];
+$proof.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];

@@ -1,0 +1,37 @@
+compliance = 3;
+id = "set.MH1.faerie-seer";
+case = "Faerie Seer enters and scries two, bottoming them in the chosen order, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Faerie Seer", "flying", "scry", "enters"];
+covers = ["603.2", "701.22a", "702.9a"];
+
+definitions {
+  card @flyer { name = "Generic Flying Attacker"; types = [creature]; power = 0; toughness = 20; abilities { keyword flying; } }
+  card @library_card { name = "Generic Library Card"; types = [artifact]; }
+}
+
+state {
+  card "Faerie Seer" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card @flyer as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+  card "Faerie Seer" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card @library_card as $bottom;
+    card @library_card as $third;
+    card @library_card as $second;
+    card @library_card as $first;
+  }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = ordered [$second, $first];
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

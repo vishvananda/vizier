@@ -1,0 +1,13 @@
+legal;
+$before.zone = battlefield;
+$after.zone = battlefield;
+$victim.zone = A.hand;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Servo"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+battlefield.objects = [$before, $after, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,34 @@
+compliance = 3;
+id = "set.ICE.foxfire";
+case = "Foxfire untaps an attacker, shields its combat damage, and draws at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Foxfire", "combat", "damage", "delayed-trigger", "draw", "prevention", "untap"];
+covers = ["121.1", "120.4", "506.4", "603.7", "608.2c", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2, green: 1 };
+  card "Balduvian Bears" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn; tapped = false;
+  }
+  card "Mountain" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  A cast "Foxfire" as $foxfire targeting $attacker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

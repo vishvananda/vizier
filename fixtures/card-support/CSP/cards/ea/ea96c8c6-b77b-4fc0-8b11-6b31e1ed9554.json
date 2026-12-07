@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Survivor of the Unseen",
+  "oracle_id": "ea96c8c6-b77b-4fc0-8b11-6b31e1ed9554",
+  "collector_numbers": [
+    "48"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.effects.draw_two_topdeck_existing_hand",
+    "foundation.turn.cumulative_upkeep_generic_mana",
+    "foundation.turn.cumulative_upkeep_mana_decline",
+    "foundation.turn.cumulative_upkeep_other_players_upkeep"
+  ],
+  "set_cases": [
+    "set.CSP.survivor-of-the-unseen"
+  ]
+}

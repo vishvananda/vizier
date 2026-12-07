@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.legend_rule_copy_choice";
+case = "A copy that shares a legendary name joins its original's legend-rule group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "choice", "copy", "legend-rule", "legendary", "state-based-action", "zone-change"];
+covers = ["205.4a", "704.5j", "707.2"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card "Kasimir the Lone Wolf" as $kasimir {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A cast "Clone" as $clone;
+  A choose for $clone choice 0 = $kasimir;
+  A choose for $clone choice 0 = $kasimir;
+}

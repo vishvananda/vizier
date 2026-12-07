@@ -1,0 +1,16 @@
+legal;
+$partner.zone = battlefield;
+$partner.name = "Generic Integer Meld Result";
+$partner.power = 2;
+$partner.toughness = 5;
+stack.objects = [];
+$reset.zone = battlefield;
+$old_a.zone = A.graveyard;
+$from_hand.zone = battlefield;
+$draw1.zone = A.hand;
+$draw2.zone = A.hand;
+$draw3.zone = A.hand;
+$declined.zone = battlefield;
+$old_b.zone = B.hand;
+A.cards_drawn = 3;
+B.cards_drawn = 0;

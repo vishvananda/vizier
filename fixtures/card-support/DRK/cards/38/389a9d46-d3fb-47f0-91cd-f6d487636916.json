@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "name": "Sisters of the Flame",
+  "oracle_id": "389a9d46-d3fb-47f0-91cd-f6d487636916",
+  "collector_numbers": [
+    "74"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.creature_mana_ability_pays_for_spell",
+    "foundation.mana.tap_mana_activation_pays_its_color"
+  ],
+  "set_cases": [
+    "set.4ED.sisters-of-the-flame",
+    "set.4ED.sisters-of-the-flame.activated-tap-mana",
+    "set.DRK.sisters-of-the-flame",
+    "set.DRK.sisters-of-the-flame.activated-tap-mana"
+  ],
+  "instances": [
+    {
+      "case_id": "set.DRK.sisters-of-the-flame",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 2,
+        "subtypes": "[\"Human\", \"Shaman\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    },
+    {
+      "case_id": "set.DRK.sisters-of-the-flame.activated-tap-mana",
+      "template": "foundation.mana.tap_mana_activation_pays_its_color",
+      "bindings": {
+        "color": "red",
+        "consumer": "\"Raging Goblin\"",
+        "consumer_extra": 0
+      }
+    }
+  ]
+}

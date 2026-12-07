@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "name": "Sokka, Wolf Cove's Protector",
+  "oracle_id": "7dd518f9-1ddd-4950-add3-fc21f675f4dc",
+  "collector_numbers": [
+    "219",
+    "274"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.vigilance_attacks_untapped",
+    "foundation.effects.legend_rule_duplicate_names"
+  ],
+  "set_cases": [
+    "set.TLE.sokka-wolf-cove-s-protector",
+    "set.TLE.sokka-wolf-cove-s-protector.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.TLE.sokka-wolf-cove-s-protector",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 3,
+        "subtypes": "[\"Ally\", \"Human\", \"Warrior\"]",
+        "supertypes": "[\"Legendary\"]",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.TLE.sokka-wolf-cove-s-protector.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

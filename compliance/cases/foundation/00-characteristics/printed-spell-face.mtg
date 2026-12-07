@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.characteristics.printed_spell_face";
+case = "An instant or sorcery in its owner's hand has its printed characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:0", "characteristics", "class-template"];
+covers = ["202.2", "205.2", "205.3", "208.1"];
+
+template {
+  subject @card from "Lava Spike";
+  parameters {
+    colors = [red];              # the printed colors; [] on a colorless card
+    supertypes = [];  # none on a card printing no supertype, which omits the line
+    card_types = ["Sorcery"];
+    subtypes = ["Arcane"];               # the printed spell subtypes, such as ["Arcane"]
+  }
+}
+
+state {
+  card @card as $card {
+    owner = A; controller = A; zone = hand;
+  }
+}
+
+actions { A pass priority; }

@@ -1,0 +1,11 @@
+legal;
+$aura.zone = A.hand;
+$host.zone = A.graveyard;
+$destroy.zone = A.graveyard;
+stack.objects = [];
+$live_aura.zone = battlefield;
+$live_host.zone = battlefield;
+$live_host.power = 4;
+$live_host.toughness = 2;
+B.life = 16;
+$live_host.subtypes = ["Dragon", "Human", "Soldier"];

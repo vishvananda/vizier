@@ -1,0 +1,28 @@
+compliance = 4;
+id = "foundation.dredge.number_6";
+case = "Dredge 6 replaces a draw and recovers its graveyard source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "dredge", "draw", "graveyard", "mill"];
+covers = ["702.52a", "702.52b", "121.2", "614.9"];
+
+template { subject @subject from "Golgari Grave-Troll"; }
+
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  card @subject as $subject { owner = A; zone = graveyard; }
+  card "Urza's Bauble" as $card0 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card1 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card2 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card3 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card4 { owner = A; zone = library; }
+  card "Urza's Bauble" as $card5 { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = true;
+}

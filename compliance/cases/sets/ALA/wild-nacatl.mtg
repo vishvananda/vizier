@@ -1,0 +1,20 @@
+compliance = 3;
+id = "set.ALA.wild-nacatl";
+case = "Wild Nacatl gets a separate +1/+1 for controlling a Mountain and a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Wild Nacatl", "creature", "Mountain", "Plains", "continuous-effect", "power-toughness"];
+covers = ["611.2a", "613.4"];
+
+state {
+  card "Wild Nacatl" as $nacatl_both { owner = A; controller = A; zone = battlefield; }
+  card "Wild Nacatl" as $nacatl_mountain { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $a_mountain { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

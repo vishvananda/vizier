@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.converge.tokens_colorless";
+case = "Colorless payment yields no converge tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["converge", "mana-payment", "foundation:4"];
+covers = ["207.2c", "601.2h", "614.12", "701.9a"];
+
+definitions {
+  card @subject { name = "Generic Paid Color Subject"; types = [sorcery]; mana_cost = [colorless 3];  oracle_text = "Converge — Create a 1/1 white Kor Ally creature token for each color of mana spent to cast this spell."; }
+}
+
+state {
+  card @subject as $subject { owner = A; zone = hand; }
+  mana A = { white: 2, blue: 2, black: 2, red: 2, green: 2, colorless: 3 };
+}
+
+actions {
+  A cast $subject;
+}

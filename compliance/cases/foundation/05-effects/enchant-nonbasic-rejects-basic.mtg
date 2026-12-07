@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.enchant_nonbasic_rejects_basic";
+case = "Nonbasic enchant restriction rejects a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "oracle-parser"];
+covers = ["303.4", "400.7", "601.2c", "611.3b", "613.1f", "613.7", "704.5m"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card oracle "1de91c79-e9e6-4e37-98ff-ed92fc89d4bc" as $aura { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $host { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $aura targeting $host;
+}

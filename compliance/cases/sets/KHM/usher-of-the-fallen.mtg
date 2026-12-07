@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.KHM.usher-of-the-fallen";
+case = "Usher of the Fallen may boast after attacking to create a 1/1 white Human Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Usher of the Fallen", "Boast", "attacked-this-turn", "once-each-turn", "token"];
+covers = ["508.1", "602.2", "701.6", "702.142"];
+
+state {
+  card "Usher of the Fallen" as $usher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2 };
+}
+
+actions {
+  A attack [$usher] at B hold;
+  A activate $usher ability printed 1;
+}

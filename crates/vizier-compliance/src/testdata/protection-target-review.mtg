@@ -1,0 +1,35 @@
+compliance = 3;
+id = "foundation.effects.protection_rejects_matching_color_target";
+case = "Protection from a color rejects a spell of that color as a target source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "color", "illegal", "protection", "targeting"];
+covers = ["601.2c", "702.16a", "702.16b"];
+
+definitions {
+  card @protected {
+    name = "Generic Red-Protected Creature";
+    colors = [green];
+    types = [creature];
+    power = 2;
+    toughness = 2;
+    abilities { static protection_from color red; }
+  }
+  card @red_damage {
+    name = "Generic Red Damage";
+    mana_cost = [colored red 1];
+    colors = [red];
+    types = [instant];
+    abilities { spell deal_damage target 1; }
+  }
+}
+
+state {
+  card @protected as $protected {
+    owner = B; controller = B; zone = battlefield;
+  }
+  mana A = { red: 1 };
+}
+
+actions { A cast @red_damage as $spell targeting $protected; }

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.enchant_basic_land_rejects_nonbasic_subtyped_land";
+case = "enchant basic land rejects nonbasic subtyped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "oracle-parser", "attachment"];
+covers = ["303.4", "601.2c", "611.3a"];
+
+
+state {
+  mana A = { white: 1, colorless: 1 };
+  card oracle "e29bfd62-286f-4982-813f-7086573c333b" as $aura { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $host { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $host;
+}

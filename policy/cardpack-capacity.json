@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "definition_count": 10000,
+  "lookup_iterations": 100000,
+  "max_artifact_bytes": 8388608,
+  "max_rss_mib": 256,
+  "max_stage_ms": {
+    "compile": 2000,
+    "evidence": 1500,
+    "link": 5000,
+    "encode": 1000,
+    "decode": 2000,
+    "validation": 1000,
+    "lookup": 500
+  }
+}

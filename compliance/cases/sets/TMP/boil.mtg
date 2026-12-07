@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.TMP.boil";
+case = "Boil destroys every Island controlled by either player and leaves other lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Boil", "destroy", "island", "all-players"];
+covers = ["205.3i", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Island" as $a_island { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $b_island { owner = B; controller = B; zone = battlefield; }
+  card "Volcanic Island" as $mixed_land { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $forest { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 3, red: 1 };
+}
+
+actions {
+  A cast "Boil" as $boil;
+}

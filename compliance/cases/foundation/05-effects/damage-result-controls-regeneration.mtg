@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.damage_result_controls_regeneration";
+case = "A regeneration restriction follows dealt damage through prevention and redirection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "regeneration", "prevention", "redirection"];
+covers = ["120.4", "608.2c", "614.9", "615.1a", "701.19a", "704.5g"];
+
+
+state {
+  card oracle "4ed55e9c-84ea-42a3-a32f-469da56b3eb5" as $shield { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, red: 2, black: 4, colorless: 5 };
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $protected { owner = A; zone = battlefield; }
+  card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $redirected { owner = A; zone = battlefield; }
+  card oracle "d8fd7a34-8418-4e98-b79b-119c4348c667" as $prevented { owner = A; zone = A.hand; }
+  card oracle "d8fd7a34-8418-4e98-b79b-119c4348c667" as $shot { owner = A; zone = A.hand; }
+  card oracle "2c5c8250-1860-42a1-a335-071f54830d37" as $aura { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $shield targeting $protected;
+  A activate $protected ability printed 1;
+  A cast $prevented targeting $protected;
+  A cast $destroy targeting $protected;
+  A cast $aura targeting $redirected;
+  A activate $redirected ability printed 1;
+  A cast $shot targeting A;
+}

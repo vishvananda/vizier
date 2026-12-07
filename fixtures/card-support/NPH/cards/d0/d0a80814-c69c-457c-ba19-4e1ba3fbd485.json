@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "name": "Loxodon Convert",
+  "oracle_id": "d0a80814-c69c-457c-ba19-4e1ba3fbd485",
+  "collector_numbers": [
+    "14"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.bear_damages_player"
+  ],
+  "set_cases": [
+    "set.NPH.loxodon-convert"
+  ],
+  "instances": [
+    {
+      "case_id": "set.NPH.loxodon-convert",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[white]",
+        "power": 4,
+        "subtypes": "[\"Elephant\", \"Phyrexian\", \"Soldier\"]",
+        "supertypes": "none",
+        "toughness": 2
+      }
+    }
+  ]
+}

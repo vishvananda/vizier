@@ -1,0 +1,47 @@
+compliance = 3;
+id = "set.ROE.dreamstone-hedron";
+case = "Dreamstone Hedron makes three colorless mana and draws three cards after its other ability sacrifices it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Dreamstone Hedron", "activated-ability", "mana", "colorless", "draw", "sacrifice", "tap"];
+covers = ["106.1b", "106.3", "106.4", "121.1", "602.2b", "605.1a", "608.2c", "701.17a"];
+
+state {
+  card "Craw Wurm" as $witness1 { owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $witness2 { owner = B; controller = B; zone = battlefield; }
+  card "Craw Wurm" as $witness3 { owner = B; controller = B; zone = battlefield; }
+
+  card "Dreamstone Hedron" as $mana_hedron { owner = A; controller = A; zone = battlefield; }
+  card "Dreamstone Hedron" as $draw_hedron { owner = A; controller = A; zone = battlefield; }
+  card "Spatial Contortion" as $payment { owner = A; zone = hand; }
+  card "Urza's Bauble" as $draw_one { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_two { owner = A; zone = library; }
+  card "Urza's Bauble" as $draw_three { owner = A; zone = library; }
+  mana A = { green: 3, white: 3 };
+}
+
+actions {
+  A activate $mana_hedron ability printed 1;
+  A cast $payment targeting $witness1 hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment commit;
+  A cast "Spatial Contortion" as $payment2 targeting $witness2 hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment commit;
+  A cast "Spatial Contortion" as $payment3 targeting $witness3 hold;
+  A payment spend colorless;
+  A payment spend white;
+  A payment commit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A activate $draw_hedron ability printed 2;
+  A pass priority;
+  B pass priority;
+}

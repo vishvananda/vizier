@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "name": "Iron Giant",
+  "oracle_id": "325b4288-fe1b-4e29-ae13-72924b4db3dd",
+  "collector_numbers": [
+    "260"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.reach_blocks_flying",
+    "foundation.combat.trample_reaches_player_after_blocker_leaves",
+    "foundation.combat.vigilance_attacks_untapped"
+  ],
+  "set_cases": [
+    "set.FIN.iron-giant",
+    "set.FIN.iron-giant.reach",
+    "set.FIN.iron-giant.trample",
+    "set.FIN.iron-giant.vigilance"
+  ],
+  "instances": [
+    {
+      "case_id": "set.FIN.iron-giant",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Artifact\", \"Creature\"]",
+        "colors": "[]",
+        "power": 6,
+        "subtypes": "[\"Demon\"]",
+        "supertypes": "none",
+        "toughness": 6
+      }
+    },
+    {
+      "case_id": "set.FIN.iron-giant.reach",
+      "template": "foundation.combat.reach_blocks_flying",
+      "bindings": {}
+    },
+    {
+      "case_id": "set.FIN.iron-giant.trample",
+      "template": "foundation.combat.trample_reaches_player_after_blocker_leaves",
+      "bindings": {
+        "power": 6
+      }
+    },
+    {
+      "case_id": "set.FIN.iron-giant.vigilance",
+      "template": "foundation.combat.vigilance_attacks_untapped",
+      "bindings": {}
+    }
+  ]
+}

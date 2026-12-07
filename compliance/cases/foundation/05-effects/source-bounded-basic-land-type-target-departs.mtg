@@ -1,0 +1,27 @@
+compliance = 3;
+id = "foundation.effects.source_bounded_basic_land_type_target_departs";
+case = "A source-bounded land-type ability revalidates its target at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "basic-land-type", "fizzle", "targeting", "zone-change"];
+covers = ["400.7", "608.2b", "608.2c"];
+
+state {
+  mana B = { blue: 2 };
+  card "Forest" as $support { owner = A; controller = A; zone = battlefield; }
+  card "Gaea's Liege" as $liege {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Island" as $land {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $liege ability printed 2 targeting $land hold;
+  A pass priority;
+  B cast "Boomerang" as $return targeting $land;
+}

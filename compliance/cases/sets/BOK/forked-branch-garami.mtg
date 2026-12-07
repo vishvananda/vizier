@@ -1,0 +1,42 @@
+compliance = 3;
+id = "set.BOK.forked-branch-garami";
+case = "Forked-Branch Garami returns two Spirits and makes independent choices when both triggers target one Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Forked-Branch Garami", "soulshift", "two-targets", "spirit", "graveyard"];
+covers = ["702.46a", "603.3d", "608.2b", "608.2d"];
+
+state {
+  card "Forked-Branch Garami" as $garami { owner = A; controller = A; zone = battlefield; }
+  card "Forked-Branch Garami" as $declined { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 4, colorless: 2 };
+  card "Wandering Ones" as $shared_target { owner = A; zone = A.graveyard; }
+  card "Bilbo's Deadly Slice" as $second_removal { owner = A; zone = hand; }
+  card "Wandering Ones" as $first { owner = A; zone = A.graveyard; }
+  card "Wandering Ones" as $second { owner = A; zone = A.graveyard; }
+  card "Bilbo's Deadly Slice" as $removal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $removal targeting $garami;
+  A choose for $garami choice 0 = ordered [1, 2];
+  A choose for $garami choice 0 = $first;
+  A choose for $garami choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  A choose for $garami choice 0 = $garami;
+  A pass priority;
+  B pass priority;
+  A choose for $garami choice 0 = $garami;
+  A cast $second_removal targeting $declined;
+  A choose for $declined choice 0 = ordered [1, 2];
+  A choose for $declined choice 0 = $shared_target;
+  A choose for $declined choice 0 = $shared_target;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+  A pass priority;
+  B pass priority;
+  A choose for $declined choice 0 = $declined;
+}

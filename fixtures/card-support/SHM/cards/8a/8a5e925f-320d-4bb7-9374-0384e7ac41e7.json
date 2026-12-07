@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "name": "Sinking Feeling",
+  "oracle_id": "8a5e925f-320d-4bb7-9374-0384e7ac41e7",
+  "collector_numbers": [
+    "51"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_packet_sinking_feeling",
+    "foundation.effects.aura_packet_sinking_feeling_cost_kills_source",
+    "foundation.effects.aura_packet_sinking_feeling_rejects_aura_controller",
+    "foundation.effects.aura_packet_sinking_feeling_rejects_without_mana"
+  ],
+  "set_cases": [
+    "set.SHM.sinking-feeling"
+  ]
+}

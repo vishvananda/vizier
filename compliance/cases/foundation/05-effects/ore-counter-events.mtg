@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.ore_counter_upkeep_and_attached_tap";
+case = "The Aura removes an ore counter when its enchanted land becomes tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "counter", "land", "tap", "trigger", "upkeep"];
+covers = ["303.4", "603.2", "603.3", "122.1", "605.1a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { red: 2, colorless: 1 };
+  card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Orcish Mine" as $aura { owner = B; zone = B.hand; }
+  card "Island" as $draw { owner = A; zone = A.library; }
+}
+
+actions {
+  B cast $aura targeting $land;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $land ability printed 1;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

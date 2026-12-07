@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "name": "Rictus Robber",
+  "oracle_id": "91e49e8e-575f-43c8-9263-a8568697e7f4",
+  "collector_numbers": [
+    "102"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.plot_combat_timing",
+    "foundation.casting.plot_later_turn_cast",
+    "foundation.casting.plot_same_turn",
+    "foundation.morbid.entry_investigate",
+    "foundation.morbid.entry_no_death",
+    "foundation.morbid.entry_prior_turn"
+  ],
+  "set_cases": [
+    "set.OTJ.rictus-robber"
+  ]
+}

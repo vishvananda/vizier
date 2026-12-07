@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.cloak_noncreature_cannot_turn_up";
+case = "A cloaked noncreature cannot be turned face up for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "cloak", "face-down", "near-miss", "artifact"];
+covers = ["701.58", "708.2"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e8aa0d7d-e5f6-4d66-bdc1-315483e1b256" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $subject { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $subject;
+  A activate $subject ability printed 1;
+}

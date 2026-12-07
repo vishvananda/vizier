@@ -1,0 +1,18 @@
+legal;
+$visit.zone = A.graveyard;
+$keep.zone = A.graveyard;
+$all.zone = A.graveyard;
+$short.zone = A.graveyard;
+$empty.zone = A.graveyard;
+$target.zone = B.graveyard;
+$all_target.zone = B.graveyard;
+$short_target.zone = B.graveyard;
+$empty_target.zone = B.graveyard;
+$indestructible.zone = battlefield;
+$second.zone = A.graveyard;
+$first.zone = A.graveyard;
+$third.zone = A.graveyard;
+$bottom.zone = A.graveyard;
+A.library.objects = [];
+B.library.objects = [$opponent_bottom, $opponent_top];
+stack.objects = [];

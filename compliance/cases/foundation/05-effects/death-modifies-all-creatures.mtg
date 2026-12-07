@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.death_modifies_all_creatures";
+case = "Death's-Head Buzzard weakens creatures on both sides when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "death-trigger", "power-toughness", "creature-group"];
+covers = ["603.2", "603.6c", "611.2a", "704.5f"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $removal { owner = A; zone = A.hand; }
+  card oracle "0dd73855-6a7a-4eb4-80e0-1509f9397e5a" as $buzzard { owner = B; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $ally { owner = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $opponent { owner = B; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $removal targeting $buzzard;
+}

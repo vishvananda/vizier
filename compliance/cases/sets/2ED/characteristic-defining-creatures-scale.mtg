@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.2ED.characteristic_defining_creatures_scale";
+case = "Unlimited characteristic-defining creatures use their live battlefield counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Keldon Warlord", "Nightmare", "Plague Rats", "characteristic-defining-ability", "power", "toughness"];
+covers = ["208.2", "208.2a", "604.3", "604.3a", "611.3a", "613.4a"];
+
+state {
+  card "Plague Rats" as $rats_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plague Rats" as $rats_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Plague Rats" as $rats_three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Keldon Warlord" as $warlord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Nightmare" as $nightmare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Wall of Wood" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Swamp" as $swamp_one { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $swamp_two { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $opposing_swamp { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$rats_one, $rats_two, $warlord, $nightmare] at B;
+}

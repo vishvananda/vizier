@@ -1,0 +1,29 @@
+compliance = 3;
+id = "set.LEG.radjan-spirit";
+case = "Radjan Spirit removes flying so its target can be blocked this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Radjan Spirit", "activated-ability", "flying", "combat", "tap", "targeting", "until-end-of-turn"];
+covers = ["508.1", "509.1b", "602.2b", "608.2c", "611.2a", "613.1f", "702.9b"];
+
+state {
+  card "Radjan Spirit" as $spirit {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colorful Feiyi Sparrow" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Aegis Turtle" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $spirit ability printed 1 targeting $flyer;
+  A attack [$flyer] at B hold;
+  B block [$blocker -> $flyer];
+}

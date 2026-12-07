@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "name": "Dauthi Slayer",
+  "oracle_id": "c1d0537b-954f-4d3b-b9fe-1dd7ffaa1197",
+  "collector_numbers": [
+    "41"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attacks_each_combat_allows_unable",
+    "foundation.combat.attacks_each_combat_rejects_omission",
+    "foundation.combat.shadow_blocks_shadow",
+    "foundation.combat.shadow_cannot_block_nonshadow_attacker",
+    "foundation.combat.shadow_rejects_nonshadow_blocker"
+  ],
+  "set_cases": [
+    "set.TMP.dauthi-slayer"
+  ]
+}

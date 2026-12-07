@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.chosen_type_bonus_numeric_no_keyword";
+case = "Rally the Ranks gives matching creatures its numeric bonus but no indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "chosen-type", "continuous"];
+covers = ["611.3b", "613.4c", "614.12", "702.12b"];
+
+state {
+  mana A = { colorless: 2, white: 1, black: 2 };
+  card oracle "eeb07c8a-21d1-43fa-a5f3-ee3fe328a671" as $subject { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $probe { owner = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $opponent { owner = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $human { owner = A; zone = battlefield; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $noncreature { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject;
+  A choose for $subject choice 0 = Elf;
+  A cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $probe;
+}

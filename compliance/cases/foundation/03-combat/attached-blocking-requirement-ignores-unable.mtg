@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.combat.attached_blocking_requirement_ignores_unable";
+case = "An attached blocking requirement ignores a creature that cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "attachment", "aura", "blocking", "combat", "flying", "requirement", "restriction"];
+covers = ["303.4", "303.4a", "509.1b", "509.1c", "611.3b", "702.9a", "702.9b"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  card "Azure Drake" as $flyer {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Colorful Feiyi Sparrow" as $flying_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Amphin Cutthroat" as $ground_blocker { counters = {"-1/-1": 1};
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast "Lure" as $lure targeting $flyer;
+  A attack [$flyer] at B hold;
+  B block [$flying_blocker -> $flyer];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.spell-mastery.resolution-recheck";
+case = "Mastery sees the graveyard when its instruction resolves, after a response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spell-mastery", "parsed-oracle", "graveyard"];
+covers = ["207.2c", "608.2c"];
+
+
+state {
+  card oracle "f8c2d9c5-6fe6-4698-9972-83cdd625d94b" as $response { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ours { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $drawn { owner = A; zone = library; }
+  mana A = { red: 1, white: 1 };
+  card oracle "27c84ad1-1491-459b-bf8a-0146062084dc" as $subject { owner = A; zone = hand; }
+  card oracle "1e3e1916-bb82-481e-9b10-225504ef06b3" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "e83c617f-1e07-40db-9b12-ae01122a3e24" as $seed { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $subject targeting $target hold;
+  A cast $response targeting $ours;
+}

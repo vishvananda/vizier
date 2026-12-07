@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.tithing-blade";
+case = "Tithing Blade skips the opponent with no creatures and requires the next opponent’s sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "multiplayer", "sacrifice", "trigger", "boundary:recipient-root-order"];
+covers = ["101.4", "603.6a", "608.2d", "609.3", "701.21a"];
+
+state {
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "883a4180-9ede-4249-a4b8-3a29c998fb63" as $blade { owner = A; zone = hand; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $own { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_land { owner = B; zone = battlefield; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $c_pay { owner = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_keep { owner = C; zone = battlefield; }
+}
+actions {
+  A cast $blade hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  C choose for $blade choice 0 = [$c_pay];
+}

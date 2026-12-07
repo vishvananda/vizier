@@ -1,0 +1,11 @@
+legal;
+$ferry.card_types = ["Artifact"];
+$ferry.subtypes = ["Vehicle"];
+$ferry.zone = battlefield;
+$helper_one.zone = A.graveyard;
+$helper_two.zone = A.graveyard;
+$cycler.zone = A.graveyard;
+$drawn_card.zone = A.hand;
+$next_turn_draw.zone = B.hand;
+B.life = 15;
+stack.objects = [];

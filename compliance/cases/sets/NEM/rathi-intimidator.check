@@ -1,0 +1,12 @@
+legal;
+$searcher.tapped = true;
+$mercenary.zone = battlefield;
+$mercenary.controller = A;
+$mercenary.tapped = false;
+$expensive.zone = A.library;
+$wrong.zone = A.library;
+A.library.identity_epoch = 1;
+$blocker.zone = B.graveyard;
+$attacker.zone = A.graveyard;
+B.life = 20;
+stack.objects = [];

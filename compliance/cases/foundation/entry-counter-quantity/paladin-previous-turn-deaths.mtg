@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.entry-counter-quantity.paladin-previous-turn-deaths";
+case = "Bloodcrazed Paladin excludes the preceding turn's deaths";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "entry", "death-history", "boundary:recipient-root-order", "persistence:prospective-entry-deaths-turn-bound"];
+covers = ["700.4", "500.1", "614.12", "122.6"];
+
+state {
+  turn { number = 1; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1, red: 1 };
+  card oracle "7e7ec48c-e31d-4ddf-a128-1969951dacf9" as $paladin { owner = A; zone = hand; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $sweep { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $own { owner = A; zone = battlefield; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $other { owner = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first_swamp { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second_swamp { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $sweep;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $paladin hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

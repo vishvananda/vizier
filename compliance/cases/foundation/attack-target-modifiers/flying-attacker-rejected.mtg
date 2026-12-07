@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.attack-target-modifiers.flying-attacker-rejected";
+case = "Trusted Pegasus cannot choose a creature that already has flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attack-trigger", "flying", "targeting"];
+covers = ["508.1m", "603.3d"];
+
+state {
+  card oracle "18729459-8669-4c56-a78d-fd5982c3b2ac" as $pegasus { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$pegasus, $bear] at B hold;
+  A choose for $pegasus choice 0 = $pegasus;
+}

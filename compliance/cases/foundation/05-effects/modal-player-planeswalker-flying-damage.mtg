@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.modal_player_planeswalker_flying_damage";
+case = "Parsed modal damage binds each target domain and deals only the selected amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "parsed-oracle", "modal", "damage", "targeting"];
+covers = ["115.1a", "120.3c", "601.2b", "601.2c", "608.2c"];
+
+state {
+  mana A = { red: 3, colorless: 3 };
+  card "Jace Beleren" as $walker { counters = {"loyalty": 8}; owner = B; controller = B; zone = battlefield; }
+  card "Silent Observer" as $flyer { owner = B; controller = B; zone = battlefield; }
+  card "Grizzled Leotau" as $ground { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Thunderbolt" as $player_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast "Thunderbolt" as $walker_spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$walker]; };
+  A cast "Thunderbolt" as $flyer_spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$flyer]; };
+}

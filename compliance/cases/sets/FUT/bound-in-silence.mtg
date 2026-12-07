@@ -1,0 +1,26 @@
+compliance = 3;
+id = "set.FUT.bound-in-silence";
+case = "Bound in Silence enchants a creature and prohibits attacking and blocking even when required";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "aura", "combat", "restriction"];
+covers = ["303.4a", "508.1c", "508.1d", "509.1b", "509.1c", "611.3b"];
+
+
+state {
+  card "Goblin Brigand" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Maze of Ith" as $land { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_draw { owner = A; zone = library; }
+  card "Forest" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 1, colorless: 3, green: 2 };
+}
+
+actions {
+  A cast "Bound in Silence" as $restraint targeting $victim;
+  A cast "Lure" as $lure targeting $other;
+  A attack [] at B hold;
+  B attack [$other] at A hold;
+  A block [];
+}

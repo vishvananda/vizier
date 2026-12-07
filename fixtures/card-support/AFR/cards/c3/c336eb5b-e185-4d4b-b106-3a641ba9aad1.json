@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "name": "Hulking Bugbear",
+  "oracle_id": "c336eb5b-e185-4d4b-b106-3a641ba9aad1",
+  "collector_numbers": [
+    "149",
+    "319"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately"
+  ],
+  "set_cases": [
+    "set.AFR.hulking-bugbear",
+    "set.AFR.hulking-bugbear.haste"
+  ],
+  "instances": [
+    {
+      "case_id": "set.AFR.hulking-bugbear",
+      "template": "foundation.characteristics.printed_face",
+      "bindings": {
+        "card_types": "[\"Creature\"]",
+        "colors": "[red]",
+        "power": 3,
+        "subtypes": "[\"Goblin\"]",
+        "supertypes": "none",
+        "toughness": 3
+      }
+    },
+    {
+      "case_id": "set.AFR.hulking-bugbear.haste",
+      "template": "foundation.combat.haste_attacks_immediately",
+      "bindings": {}
+    }
+  ]
+}

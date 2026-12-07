@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MRD.altar-s-light";
+case = "Altar's Light exiles a target artifact or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Altar's Light", "exile", "artifact", "enchantment"];
+covers = ["601.2b", "601.2c", "608.2c"];
+
+
+state {
+  mana A = { white: 4, colorless: 4 };
+  card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card "Altar's Light" as $artifact_card { owner = A; controller = A; zone = A.hand; }
+  card "Altar's Light" as $enchantment_card { owner = A; controller = A; zone = A.hand; }
+}
+
+actions {
+  A cast "Altar's Light" as $artifact_spell targeting $artifact;
+  A cast "Altar's Light" as $enchantment_spell targeting $enchantment;
+}

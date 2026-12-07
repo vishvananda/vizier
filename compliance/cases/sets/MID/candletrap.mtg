@@ -1,0 +1,22 @@
+compliance = 3;
+id = "set.MID.candletrap";
+case = "Candletrap attaches to a creature and its coven ability can exile it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Candletrap", "Aura", "defender", "combat-damage-prevention", "coven", "sacrifice", "exile"];
+covers = ["303.4", "702.157", "702.3", "701.11", "701.20"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card "Candletrap" as $aura { owner = A; controller = A; zone = hand; }
+  card "Grizzly Bears" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $coven_one { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $coven_two { owner = A; controller = A; zone = battlefield; }
+  card "Barony Vampire" as $coven_three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $target;
+  A activate $aura ability printed 4;
+}

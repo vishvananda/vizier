@@ -1,0 +1,21 @@
+compliance = 3;
+id = "foundation.effects.scry_one_bottom";
+case = "Scry one may put the looked-at card on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "activated-ability", "choice", "hidden-zone", "library", "scry"];
+covers = ["401.2", "602.2b", "608.2c", "701.22a"];
+
+state {
+  card "Sigiled Starfish" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card "Urza's Bauble" as $bottom;
+    card "Urza's Bauble" as $first;
+  }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = $first;
+}

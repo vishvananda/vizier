@@ -1,0 +1,33 @@
+compliance = 3;
+id = "set.MMQ.buoyancy";
+case = "Buoyancy gives its enchanted creature flying, so only the flying creature can obey a blocking requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Buoyancy", "flash", "aura", "flying", "combat"];
+covers = ["303.4", "509.1b", "702.9a", "702.9b", "702.8"];
+
+state {
+  mana B = { white: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  player B { life = 17; }
+  mana A = { colorless: 2, blue: 1, green: 2 };
+  card "Buoyancy" as $buoyancy { owner = A; controller = A; zone = hand; }
+  card "Barbary Apes" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Aven Skirmisher" as $flying_blocker { owner = B; controller = B; zone = battlefield; }
+  card "Devoted Hero" as $ground_blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B cast "Healing Salve" as $probe hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A cast $buoyancy targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast "Lure" as $lure targeting $bear;
+  A attack [$bear] at B hold;
+  B block [$flying_blocker -> $bear];
+}

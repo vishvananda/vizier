@@ -1,0 +1,41 @@
+compliance = 3;
+id = "set.LEG.infinite-authority";
+case = "Infinite Authority destroys a small blocking creature and rewards its enchanted creature at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Infinite Authority", "aura", "combat", "blocking", "delayed-trigger", "destruction", "counter"];
+covers = ["303.4", "509.1h", "603.2", "603.7", "701.8"];
+
+state {
+  mana A = { white: 3 };
+  card "Infinite Authority" as $authority_small { owner = A; controller = A; zone = hand; }
+  card "Balduvian Bears" as $enchanted {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Staunch Shieldmate" as $small_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $authority_small targeting $enchanted;
+  A attack [$enchanted] at B hold;
+  B block [$small_blocker -> $enchanted];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.forecast.battlefield";
+case = "Forecast refuses battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "forecast", "activated-ability", "hand", "upkeep"];
+covers = ["702.57a", "702.57b", "602.2b", "608.2c"];
+
+definitions {
+card @subject { name = "Generic Forecast Source"; types = [enchantment]; oracle_text = "Forecast — {W}, Reveal this card from your hand: Tap target creature."; }
+card @creature { name = "Generic Forecast Target"; types = [creature]; power = 2; toughness = 5; }
+}
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card @creature as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1 targeting $target;
+}

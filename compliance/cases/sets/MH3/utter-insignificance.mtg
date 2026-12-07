@@ -1,0 +1,25 @@
+compliance = 3;
+id = "set.MH3.utter-insignificance";
+case = "Utter Insignificance removes the enchanted creature's abilities and can exile it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Utter Insignificance", "Aura", "ability-loss", "base-power-toughness", "exile"];
+covers = ["303.4", "601.2", "613.1d", "613.1e", "613.1f", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card "Elesh Norn, Grand Cenobite" as $source { owner = B; controller = B; zone = battlefield; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  card "Axebane Beast" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 2, colorless: 5 };
+}
+
+actions {
+  A cast "Utter Insignificance" as $aura targeting $source;
+  B pass priority;
+  A cast "Utter Insignificance" as $exile_aura targeting $target;
+  B pass priority;
+  A activate $exile_aura ability printed 4;
+}

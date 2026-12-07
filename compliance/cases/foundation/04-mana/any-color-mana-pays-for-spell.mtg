@@ -1,0 +1,36 @@
+compliance = 3;
+id = "foundation.mana.any_color_mana_pays_for_spell";
+case = "One mana ability can choose each colored mana kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "choice", "activated-ability"];
+covers = ["106.1a", "106.1b", "106.3", "106.4", "605.1a", "605.3a", "605.3b", "608.2d"];
+
+
+state {
+  card "Birds of Paradise" as $white_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Birds of Paradise" as $blue_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Birds of Paradise" as $black_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Birds of Paradise" as $red_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card "Birds of Paradise" as $green_source {
+    owner = A; controller = A; zone = battlefield;
+  }
+  mana A = { white: 0, blue: 0, black: 0, red: 0, green: 0 };
+}
+
+actions {
+  A cast "Eager Cadet" as $white_spell;
+  A cast "Fugitive Wizard" as $blue_spell;
+  A cast "Muck Rats" as $black_spell;
+  A cast "Dwarven Trader" as $red_spell;
+  A cast "Willow Elf" as $green_spell;
+}

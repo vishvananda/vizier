@@ -1,0 +1,24 @@
+compliance = 3;
+id = "set.TSP.fury-sliver";
+case = "Fury Sliver gives an opposing Sliver double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Fury Sliver", "sliver", "double-strike"];
+covers = ["510.4", "611.3b", "702.4a", "702.4b"];
+
+state {
+  player B { life = 20; }
+  card "Fury Sliver" as $source {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card "Sliver Construct" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker] at B;
+}
